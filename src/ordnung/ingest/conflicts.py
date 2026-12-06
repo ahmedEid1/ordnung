@@ -24,9 +24,10 @@ second statement:
   eingehen, bearbeiten wir noch …") — and a period after this letter's date or its arrival ("binnen 14
   Tagen nach Zugang dieses Schreibens", never "nach Erhalt unseres Schreibens vom …"); and, for any
   period counted from the letter, a date the letter gives for itself ("mit diesem Bescheid vom …", "mit
-  Bescheid vom … entscheiden wir", "this letter dated …", and the first "Datum:" / "Date:" label of its
-  first page's header, :func:`_header_date` — on the label's line or right under it on the page, never
-  a "Datum" in its body, a table's, an event's or another decision's, nor a date that reads two ways).
+  Bescheid vom … entscheiden wir" or "… ordne ich an", "this letter dated …", and the first "Datum:" /
+  "Date:" label of its first page's header, :func:`_header_date` — on the label's line or right under it on
+  the page, never a "Datum" in its body, a table's, an event's or another decision's, nor a date that reads
+  two ways).
   Only statements that plausibly concern the *same* obligation count:
   never a recurring to-do, money coming in, or a to-do with no date; never a statement whose sentence
   is the to-do's own quote, whose date is another to-do's, which names a different amount (an
@@ -245,11 +246,14 @@ _SELF_DATE = re.compile(
     r"(?:vom|dated|of)\s*$",
     re.IGNORECASE,
 )
-#: "mit Bescheid vom 16.03.2026 entscheiden wir …": the letter's own decision, in the present tense.
+#: "mit Bescheid vom 16.03.2026 entscheiden wir …": the letter's own decision, in the present tense — by an office
+#: ("wir") or by the head of an authority who signs for it ("ordne ich an", "setze ich … fest": a Landrat, a mayor).
 _OWN_DECISION_BEFORE = re.compile(r"\bmit\s+(?:dem\s+)?(?:bescheid|schreiben)\s+vom\s*$", re.IGNORECASE)
 _OWN_DECISION_AFTER = re.compile(
-    r"^\s*(?:entscheiden|setzen|lehnen|bewilligen|gewähren|fordern|erheben|stellen|teilen|ändern|heben"
-    r"|erstatten|erlassen|bestätigen)\s+wir\b",
+    r"^\s*(?:(?:entscheiden|setzen|lehnen|bewilligen|gewähren|fordern|erheben|stellen|teilen|ändern|heben"
+    r"|erstatten|erlassen|bestätigen|ordnen|untersagen|erteilen|verfügen|widerrufen|genehmigen)\s+wir"
+    r"|(?:entscheide|setze|lehne|bewillige|gewähre|fordere|erhebe|stelle|teile|ändere|hebe|erstatte|erlasse"
+    r"|bestätige|ordne|untersage|erteile|verfüge|widerrufe|genehmige)\s+ich)\b",
     re.IGNORECASE,
 )
 #: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote.

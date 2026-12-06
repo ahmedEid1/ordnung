@@ -302,8 +302,10 @@ class PredictedItem(BaseModel):
     notes: list[str] = Field(default_factory=list)  # Ordnung: the receipt's warnings
     #: ``code``: the to-do Ordnung files itself for an incomplete reading (``ingest/gaps.py``), not one the
     #: model read — its date is scored (a wrong one has cause "check"), but it counts for none of the reading's
-    #: extraction and grounding metrics, which match the reading's own to-dos alone.
-    origin: Literal["model", "code"] = "model"
+    #: extraction and grounding metrics, which match the reading's own to-dos alone. ``rule``: a deadline the law
+    #: adds to a high-stakes letter (``ingest.plan.law_dates``), filed by the app as it is here — scored the same
+    #: way, a wrong one with cause "computing".
+    origin: Literal["model", "code", "rule"] = "model"
 
     @property
     def dated(self) -> bool:

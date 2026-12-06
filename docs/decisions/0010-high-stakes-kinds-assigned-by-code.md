@@ -1,6 +1,7 @@
 # ADR 0010 — High-stakes letters: kinds assigned by code from the reading
 
-**Status:** accepted · **Date:** 2026-09-26 · **Updated:** 2026-09-29 (extraction prompt version 9)
+**Status:** accepted · **Date:** 2026-09-26 · **Updated:** 2026-09-29 (extraction prompt version 9), 2026-12-06
+(the objection period of an operating-cost statement)
 
 ## Context
 Some letters are rare but catastrophic when missed — a court payment order (*Mahnbescheid*), an
@@ -120,3 +121,18 @@ missed: all of these when the model names no kind either; and a labour court nam
 order is filed from the model's kind, but code can't tell it is a labour court, so the law's to-do gives
 the civil courts' two weeks rather than one week (when the reading has the letter's own one-week date, that
 earlier date is the one filed).
+
+## Update: the objection period of an operating-cost statement
+**Date:** 2026-12-06
+
+An operating-cost statement is still recognised on read and never filed under a kind of its own (point 1), but
+it now brings a deadline the law adds, like the filed kinds: the tenant's twelve months to object
+(§ 556 Abs. 3 S. 5 BGB), after which objections are excluded unless the delay wasn't the tenant's fault (S. 6).
+That deadline was the one thing on a statement that could be lost for good, yet the person got it only as a
+sentence on the card, with no date and no reminder; a reading rarely dates it either, as the letter never
+mentions it. The to-do (`bgb_556_3`) counts from the delivery day the letter states, else from its date
+(`low`, the earliest plausible start, until the person enters the arrival day), and from the statement's own
+date when a later letter about it dates it with its year — the same arrival the card's late-statement check
+uses, so the two never disagree. A letter the person filed as another kind gets none (the recognition never
+overrides their choice), nor does a reminder (`dunning`), and a to-do of the letter's own that names § 556 Abs. 3
+BGB or the objections stands in for it. Closing the to-do is what deals with the letter, as for the filed kinds.

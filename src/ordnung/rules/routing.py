@@ -85,7 +85,8 @@ Code's own kind, from structured parts of the reading first:
 
 These are the letters whose *dates* depend on their kind, so the kind is filed with the letter. An
 operating-cost statement's dates don't (its objection period is an ordinary twelve months), so it
-is recognised on read for its card only (:func:`names_statement`: the model names it one
+is recognised on read, for its card and the objection to-do the law adds (policy 3), not filed
+(:func:`names_statement`: the model names it one
 (``operating_costs``), or the reading names a Betriebs-, Heiz- or Nebenkostenabrechnung in its title, or
 with a tenancy or a billing period; either way the model didn't read it as a reminder (``dunning``), which
 quotes an old statement without being it, and the sender is not a utility or a public body, which may ask
@@ -152,6 +153,12 @@ says why (§ 574b Abs. 2 S. 2 BGB). The objection is for a home only
 (§§ 549, 574 BGB): its to-do and card say it
 isn't for a garage, parking space or business premises let on their own (§ 578 BGB) — code doesn't try
 to tell those apart.
+An operating-cost statement (recognised on read, policy 1) brings the tenant's objection period: twelve
+months from its arrival (§ 556 Abs. 3 S. 5 BGB), after which the tenant can no longer object unless the
+delay wasn't their fault (S. 6) — counted from the delivery day the letter states, else the letter's date
+(the earliest plausible start), and from the statement's own date when a later letter about it dates it
+with its year (``statement_date``, :func:`~ordnung.rules.advice.statement_arrival`). A letter's own
+objection date that names § 556 Abs. 3 BGB or objections to the statement is computed under it.
 """
 
 from __future__ import annotations
@@ -408,6 +415,12 @@ _SGB3_38 = re.compile(
 )
 _BGB_558B = re.compile(r"\b558b\b[^§]{0,20}\bBGB\b", re.I)
 _BGB_574B = re.compile(r"\b574b?\b[^§]{0,20}\bBGB\b", re.I)
+#: The tenant's objections to an operating-cost statement: its statute or its words.
+_BGB_556_3 = re.compile(
+    r"\b556\s+Abs\.?\s*3\b[^§]{0,20}\bBGB\b"
+    r"|\beinwendungen?\b[^.]{0,40}\b(?:betriebs|neben|heiz)kosten\w*abrechnung|\bobjections?\b[^.]{0,40}\bstatement\b",
+    re.I,
+)
 _WITHDRAWAL = re.compile(
     r"\b35[56]\b[^§]{0,20}\bBGB\b|widerrufs(?:frist|recht|belehrung)|right of withdrawal|withdrawal period",
     re.I,
@@ -1093,6 +1106,23 @@ _NEXT_END_OBJECTION = replace(
     ),
 )
 
+_STATEMENT_OBJECTION = DerivedDeadline(
+    rule_id="bgb_556_3",
+    title="Check the operating-cost statement (objections)",
+    action=(
+        "Compare it with last year's statement and your lease, and ask to see the receipts if something looks "
+        "wrong — Ordnung can draft that letter, and a tenants' association can help. Send any objection in "
+        "writing and keep proof of when it arrived. The twelve months run from the day the statement itself "
+        "reached you."
+    ),
+    consequence=(
+        "After this day you can no longer object to this statement, unless the delay wasn't your fault "
+        "(§ 556 Abs. 3 S. 6 BGB)."
+    ),
+    priority="normal",
+    spec=_relative(12, "months", "objection", "§ 556 Abs. 3 S. 5 BGB", "Einwendungen gegen die Abrechnung"),
+)
+
 #: The letter rules (:mod:`ordnung.rules.letters`): a date routed to one was computed under it.
 LETTER_RULES = ("sgb3_38", "bgb_558b", "bgb_574b", "bgb_355")
 
@@ -1103,9 +1133,14 @@ def computed_under(spec: DateSpec, rule_ids: Sequence[str], rule_id: str) -> boo
     letter rule, or a period counted under a court rule — and it asks what the law's to-do asks, an
     objection or a declaration. A fixed date that only cites a court rule keeps the letter's day, which
     may not be the law's, so the law's to-do is filed next to it; and a court order's payment date
-    ("pay within two weeks") is only half of "pay *or object*", so that to-do is filed next to it too."""
+    ("pay within two weeks") is only half of "pay *or object*", so that to-do is filed next to it too. The
+    objection to an operating-cost statement is no rule of the engine's: a period that names it (§ 556 Abs. 3
+    BGB, "Einwendungen gegen die Betriebskostenabrechnung") was counted under it."""
+    named = rule_id == _STATEMENT_OBJECTION.rule_id and bool(
+        _BGB_556_3.search(f"{spec.legal_basis or ''} {spec.text}")
+    )
     return (
-        rule_id in rule_ids
+        (rule_id in rule_ids or named)
         and spec.nature in ("objection", "declaration")
         and (rule_id in LETTER_RULES or spec.type == "relative")
     )
@@ -1157,6 +1192,7 @@ def derived_deadlines(
     labour_court: bool = False,
     alternative: bool = False,
     dated: bool = False,
+    statement_date: date | None = None,
 ) -> list[DerivedDeadline]:
     """The deadlines the law adds to a kind of letter; ``end`` is the end its termination announces.
     A court order from a labour court (``labour_court``) gives one week (§ 46a Abs. 3, § 59 ArbGG).
@@ -1173,6 +1209,10 @@ def derived_deadlines(
     objection's deadline later (the earliest plausible date) — unless an ordinary
     notice without an end gives an objection date of its own that can be computed (``dated``,
     :func:`objection_dated`): that date counts from the end the landlord knows.
+
+    An operating-cost statement (``letter`` ``operating_costs``) gives twelve months to object from its
+    arrival (§ 556 Abs. 3 S. 5 BGB) — from ``statement_date`` when a later letter about it dates it (the
+    statement's own date, the earliest it can have arrived).
     """
     if letter == "court_payment_order":
         return [_LABOUR_COURT_ORDER if labour_court else _COURT_ORDER]
@@ -1182,6 +1222,11 @@ def derived_deadlines(
         return [_COURT_ACTION, _REGISTER]
     if letter == "rent_increase":
         return [_CONSENT_DECISION]
+    if letter == "operating_costs":
+        if statement_date is None:
+            return [_STATEMENT_OBJECTION]
+        update = {"anchor": "explicit_date", "anchor_date": statement_date.isoformat()}
+        return [replace(_STATEMENT_OBJECTION, spec=_STATEMENT_OBJECTION.spec.model_copy(update=update))]
     if letter == "landlord_notice" and not extraordinary:
         if end is None and dated and not alternative:
             return []

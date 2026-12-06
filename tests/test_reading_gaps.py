@@ -513,8 +513,10 @@ def test_a_letter_whose_deadline_the_law_files_is_no_gap() -> None:
     pages = [page("Amtsgericht Beispielhausen", "Zahlen Sie 85,00 EUR an die Antragstellerin.", ORDER_TEXT)]
     assert remedy_notices(pages) and shows_administrative_act(ORDER_TEXT)
     assert check_item(court_order(), pages) is None  # two weeks: no shorter than the law's own two weeks
-    # the kinds left out are exactly those the law dates itself (routing.derived_deadlines)
-    assert {kind for kind in LETTER_KINDS if derived_deadlines(kind, end=None)} == LAW_DATED_KINDS
+    # the kinds left out are exactly those the law dates itself (routing.derived_deadlines) — but an operating-cost
+    # statement, which code never files as a kind (it is recognised on read) and which has no remedy notice
+    law_dated = {kind for kind in LETTER_KINDS if derived_deadlines(kind, end=None)}
+    assert law_dated - {"operating_costs"} == LAW_DATED_KINDS
 
 
 KINDS_THE_LAW_DATES = sorted(LAW_DATED_KINDS)

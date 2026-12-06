@@ -922,7 +922,7 @@ def commit_ledger(store: Store, data: LedgerInput, *, trace: Span = NO_SPAN) -> 
             hidden_text=data.hidden_text,
             full_text=full_text,
             kind=kind,
-            derived=law_deadlines(kind, reading, ctx),
+            derived=law_deadlines(kind, reading, ctx, text=full_text, chosen=chosen_as_filed),
             trace=trace,
         )
 

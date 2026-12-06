@@ -230,7 +230,13 @@ def _refresh_rule_items(
     ones only with ``create``; returns the rule to-dos that are new or whose dates changed."""
     before = {item.id: item for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
     extraction = store.get_extraction(document.id)
-    derived = law_deadlines(document.kind, extraction, ctx)
+    derived = law_deadlines(
+        document.kind,
+        extraction,
+        ctx,
+        text=store.get_document_text(document.id),
+        chosen=kind_chosen(store, document),
+    )
     change = extraction.change if extraction is not None else None
     after = sync_rule_items(
         store,

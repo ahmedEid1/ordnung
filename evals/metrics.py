@@ -464,6 +464,11 @@ class DocScore:
     deadline_filed: int = 0
     deadline_false_alarms: int = 0
     deadline_letters: int = 0
+    #: The dated to-dos for the deadlines the law adds to a letter (``origin == "rule"``, ``ingest.plan.law_dates``)
+    #: and those that match no obligation of the letter: they can take a match from the reading's own to-dos, so
+    #: the report counts what they filed that the labels don't ask for.
+    rule_filed: int = 0
+    rule_false_alarms: int = 0
 
     @property
     def deadline_calls(self) -> int:
@@ -599,6 +604,8 @@ def _item_outcome(
         result.region_ignored = truth.due_if_region_ignored == result.predicted
         if read and item.spec is not None:
             result.cause = "reading" if result.reading_diffs else "computing"
+        elif item.origin == "rule":
+            result.cause = "computing"  # the law's date: the rules engine's, from the letter's kind
         elif not read:
             result.cause = "check"
     if pred.tools is not None and item is not None and predicted is not None:
@@ -880,6 +887,12 @@ def score_document(entry: Entry, pred: Prediction) -> DocScore:
             if _code_check(item, dropped=True) and item.dated and index not in matched_preds
         ),
         deadline_letters=int("deadline_left_out" in pred.signals),
+        rule_filed=sum(1 for item in preds if item.origin == "rule" and item.dated),
+        rule_false_alarms=sum(
+            1
+            for index, item in enumerate(preds)
+            if item.origin == "rule" and item.dated and index not in matched_preds
+        ),
     )
 
 
@@ -1191,6 +1204,11 @@ def summarise_condition(
             "filed": sum(score.deadline_filed for score in scores),
             "unmatched": sum(score.deadline_false_alarms for score in scores),
             "letters": sum(score.deadline_letters for score in scores),
+        },
+        # the dated to-dos for the deadlines the law adds (Ordnung's alone), and those matching no obligation
+        "law_deadlines": {
+            "filed": sum(score.rule_filed for score in scores),
+            "unmatched": sum(score.rule_false_alarms for score in scores),
         },
         "failed": sum(1 for score in scores if score.failed),
         "errors": sum(1 for score in scores if score.error),

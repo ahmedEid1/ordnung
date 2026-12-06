@@ -3,6 +3,37 @@
 What changed in each version of Ordnung, newest first. `ordnung --version` shows the one you have, and
 [Updating](docs/guide.md#updating) says how to get the newest.
 
+## Unreleased
+
+### Added
+
+- **An operating-cost statement gets a to-do for its objection period.** The twelve months a tenant has to
+  object to a Betriebskostenabrechnung (§ 556 Abs. 3 S. 5 BGB: later objections are excluded) were only a
+  sentence on the letter's card. Every letter Ordnung recognises as a statement now gets *Check the
+  operating-cost statement (objections)*, dated twelve months after it arrived — from the delivery day the
+  letter states, else from its date until you enter the day it arrived (ADR 0010, updated).
+
+### Changed
+
+- **A posting day the letter states is counted from.** A decision that says when it went to the post ("Zur Post
+  gegeben am 20.11.2026", an info block's *Aufgabe zur Post*) counts as notified from that day, as the law says,
+  not from the earlier date printed on it; a warning still names the earlier date, so acting by then is on time
+  either way. Ordnung finds the day itself in the letter's visible text and uses it only when it is the one such
+  day, at most two weeks after the letter's date, and the reading doesn't name another.
+- **A delivery day the letter states is counted from.** A court order with the server's note ("Zugestellt am
+  23.11.2026") or a letter a messenger put in your letter box ("am 19.11.2026 … in Ihren Briefkasten
+  eingeworfen") counts its periods from that day when the reading gives none. A Mahnbescheid or
+  Vollstreckungsbescheid that states its service day no longer gets a second, earlier to-do counted from its
+  printed date, nor a question about the yellow envelope's date.
+- **A head of an authority's own decision is a date the letter gives for itself.** "Mit Bescheid vom … ordne ich
+  an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
+  letter gives two dates for itself, its periods count from the earlier.
+- **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
+  them (`ingest.plan.law_dates`, shared by both) and counted apart in the report (`law_deadlines`: filed, and
+  unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
+  scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
+  declares each date the replay moved and why).
+
 ## 0.5.0 — 2026-11-27
 
 The fourth numbered release. [Updating](docs/guide.md#updating) says how to install it; *Upgrading* below says

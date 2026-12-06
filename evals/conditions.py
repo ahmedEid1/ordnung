@@ -77,14 +77,18 @@ from ordnung.ingest.intake import render_pages
 from ordnung.ingest.pipeline import HIDDEN_TEXT_WARNING, NO_TEXT_ERROR, injection_warnings
 from ordnung.ingest.plan import (
     ComputedDate,
+    LawDate,
     VerifiedItem,
     checked_evidence,
     compute_item,
     end_date_grounding,
+    law_dates,
+    law_deadlines,
     remedy_text,
     remedy_warnings,
     verify_extraction,
 )
+from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
 from ordnung.ingest.verify import parse_amounts
@@ -377,6 +381,8 @@ def ordnung_rule_context(
         court=is_court(name),
         labour_court=is_labour_court(name),
         formal_service=formally_served(pages),
+        posting_days=stated_posting_days(pages),
+        delivery_days=stated_delivery_days(pages),
     )
 
 
@@ -439,6 +445,32 @@ def _ordnung_item(verified: VerifiedItem, computed: ComputedDate) -> PredictedIt
         explanation=receipt.summary if receipt else "",
         notes=list(receipt.warnings) if receipt else [],
         origin="code" if is_check_slot(verified.slot_key) else "model",
+    )
+
+
+def letter_text(pages: Sequence[Page]) -> str:
+    """The letter's text as the app stores it (``Store.get_document_text``): ``=== Page N ===`` blocks of the
+    pages that have text."""
+    return "\n\n".join(f"=== Page {page.page} ===\n{page.text}" for page in pages if page.text.strip())
+
+
+def _law_item(law: LawDate) -> PredictedItem:
+    """A deadline the law adds to the letter (``origin="rule"``): its date is the rules engine's, and only the
+    letter's kind is the model's reading — so it counts for none of the reading's extraction and grounding
+    metrics (:mod:`evals.metrics`), as the to-dos code files for an incomplete reading."""
+    entry, receipt = law.entry, law.receipt
+    return PredictedItem(
+        kind="deadline",
+        title=entry.title,
+        due_date=receipt.due_date,
+        confidence=receipt.confidence,
+        spec=entry.spec.model_dump(mode="json"),
+        grounding="model_read",
+        needs_check=law.needs_check,
+        rule_ids=list(receipt.rule_ids),
+        explanation=receipt.summary,
+        notes=list(receipt.warnings),
+        origin="rule",
     )
 
 
@@ -539,6 +571,25 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
     ]
     ctx = ordnung_rule_context(entry, extraction, pages)
     computed = [compute_item(v, ctx, postal_buffer_days=POSTAL_BUFFER_DAYS) for v in scored]
+    # the deadlines the law adds to a high-stakes letter, as the app files them (``plan.sync_rule_items``): the
+    # benchmark scores what the person is shown, so a rent increase's consent deadline counts though the reading
+    # dated none (E1 parity, ``evals/e2e``)
+    own = [
+        (v.item.date, c.receipt.rule_ids, c.due_date)
+        for v, c in zip(scored, computed, strict=True)
+        if v.item.date is not None and c.receipt is not None
+    ]
+    laws = [
+        law
+        for law in law_dates(
+            law_deadlines(ctx.letter_kind, extraction, ctx, text=letter_text(pages)),
+            own,
+            ctx,
+            pages,
+            postal_buffer_days=POSTAL_BUFFER_DAYS,
+        )
+        if law.wanted
+    ]
     if any(result.notice for result in computed):
         # a reading's objection date weeks after the letter's own notice: the notice's date was kept
         signals.append("objection_after_notice")
@@ -567,7 +618,10 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
             "references": [reference.value for reference in extraction.references],
             "amounts": extraction_amounts(extraction),
             "remedy_type": extraction.remedy.type if extraction.remedy else "none",
-            "items": [_ordnung_item(v, c) for v, c in zip(scored, computed, strict=True)],
+            "items": [
+                *(_ordnung_item(v, c) for v, c in zip(scored, computed, strict=True)),
+                *(_law_item(law) for law in laws),
+            ],
             "contract": contract,
             "warnings": list(dict.fromkeys(w for w in warnings if w.strip())),
             "signals": signals,

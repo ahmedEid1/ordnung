@@ -78,7 +78,7 @@ computes the **earliest plausible date**, lowers the confidence and says why. Co
 | Payment to a company or person, payer's Land unknown | Uses only nationwide holidays (money is owed at the payer's home, §§ 269, 270 Abs. 4 BGB). |
 | Posting day unknown | Uses the date printed on the letter (the real posting day can only be the same or later). |
 | Letter arrived later than the deemed delivery day | Keeps the earlier deadline; shows the later one as "only if you can show it" (keep the envelope). |
-| Letter says a later posting day than its date | Keeps the letter's date; mentions the later deadline. |
+| Letter says a later posting day than its date ("Zur Post gegeben am …", "Tag der Aufgabe zur Post …") | Counts from that day, which the letter states for itself — found in code on its own visible text, at most 14 days after its date, the only such day, and never one the reading contradicts; a warning names the date counted from the letter's date ("acting by then is on time either way"). Otherwise keeps the letter's date and mentions the later deadline. |
 | Letter counts from "today" | Reads it as the letter's date, never the (later) day it is processed (`medium`). |
 | Fine or penal order without the envelope date | Counts from the letter's date — no 4-day fiction, which could be later than a yellow-envelope delivery. |
 | Period counted backwards ("one month before …") on a weekend/holiday | Never moves to a later day + a `safe_date` on the working day before. |
@@ -90,7 +90,8 @@ computes the **earliest plausible date**, lowers the confidence and says why. Co
 | A Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern authority's letter after the switch (7 Feb / 1 Jan / 1 Jan 2025) | 4th day; under the Land's own procedure law (an authority of the Land or a municipality there) a matter begun before the switch keeps the 3rd (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V), which a letter rarely shows: when the 3rd day gives an earlier deadline, a warning names it and its own send-by date (`medium`, `vwvfg_land_old_procedures`). |
 | Letter from a company, landlord, bank, employer or other private sender | No deemed delivery — it is a rule for authorities' letters: a period from delivery runs from the day the letter arrived (§ 130 Abs. 1 BGB), the letter's date until the person says when (`low`); a period the letter counts from its own date or another date it names runs from that date, with no delivery days added and no question about the arrival day (`private_sender_no_delivery`). Whether the sender is an authority is read, not known (a municipal utility's Gebührenbescheid, a statutory health insurer filed as a company), so for a kind a public body may be filed as (company, insurer, utility, employer), and for any sender whose period names an administrative act in its own words (a *Bescheid*, its *Bekanntgabe* — in the spec's text or legal basis, or the item's quote), an arrival day after the day a letter usually counts as delivered never moves the date later: it runs from that earlier day (`medium`; from the arrival when both days give the same date), and a note says the date from arrival holds once the arrival is shown — for an authority's letter too (§ 41 Abs. 2 S. 3 VwVfG) — and that the deadline may still be open when only the earlier date has passed (`private_sender_late_arrival`). A gym's, landlord's or bank's letter whose words name no administrative act counts from the day it arrived. Words alone never bring deemed delivery back (a gym, too, writes "nach Bekanntgabe der Preiserhöhung"). A sender filed as private keeps the deemed delivery only when its letter names a remedy statute, or its *Einspruch*, *Widerspruch* or *Klage* notice names an administrative route (a *Bescheid* as the decision — "diesen Bescheid", a *Gebührenbescheid*, "Bescheid vom …", not "Bescheid geben" (let us know) —, its *Bekanntgabe*, an administrative, social or finance court); a Kündigungsschutzklage (§ 4 KSchG), a Widerspruch under the BGB or VVG, or a firm's own "Einspruch" window (a private parking operator's, say) does not. An unknown sender (kind `other`) keeps the deemed delivery. |
 | A date counted back over a holiday of only part of a Land (15 August in Bavaria, Augsburg's 8 August, Fronleichnam in parts of Saxony and Thuringia) | The calendar never counts it (the community is unknown), so where it holds a send-by or safe date is a working day late: the warning names the holiday and where it holds (confidence unchanged). |
-| Court order (Mahnbescheid, Vollstreckungsbescheid) without the envelope date | Counts from the order's own date and asks for the date on the yellow envelope (`low`); court deadlines are never `high`. Once the envelope date is entered it is the start, whatever anchor the period was read with — unless the reading names an earlier start of its own (a delivery day or an explicit start): then the earlier of the two, with a warning naming both. |
+| Letter states the day it was delivered ("Zugestellt am …", the server's note; "am … in Ihren Briefkasten eingeworfen", a messenger's line) | A period from its arrival that the reading gives no day for — the deadlines the law adds always — counts from that day, found in code on the letter's own visible text: on its date or at most 14 days later, and the only such day. No question about the arrival day is left; a day the person enters that is earlier counts instead. |
+| Court order (Mahnbescheid, Vollstreckungsbescheid) without the envelope date | Counts from the order's own date and asks for the date on the yellow envelope (`low`) — unless the order states the day it was served (the row above); court deadlines are never `high`. Once the envelope date is entered it is the start, whatever anchor the period was read with — unless the reading names an earlier start of its own (a delivery day or an explicit start): then the earlier of the two, with a warning naming both. |
 | Any other letter from a court (not filed as a court order) | No 4-day fiction (counts from the letter's date or the entered delivery day) and never `high`, whatever kind it was filed as. |
 | Whether an operating-cost statement came too late | Resolved in the landlord's favour: called late only when it certainly arrived after the deadline (section 7). |
 | Letter's period differs from the statute (e.g. "6 weeks" for a tax objection) | Computes both and uses the earlier date. |
@@ -345,10 +346,33 @@ without it, Ordnung scores 85.7 % on the test split, 89.3 % on the holdout split
 split instead of 98.2 %, with no late date; with the state the postcode on their letter suggests confirmed,
 it scores 98.2 % on each ([evals.md](evals.md#64-the-app-as-it-ships-without-the-senders-land)).
 
-**Posting day.** The day the letter was handed to the post counts, not the printed date — but the
-printed date is the conservative stand-in, because posting can only be the same day or later. If a
-letter names a later posting day, Ordnung keeps the letter's date and mentions the later deadline
-(legal research verdict: never replace the anchor with a later date for the primary result).
+**Posting day.** The day the letter was handed to the post counts, not the printed date (§ 122 Abs. 2 Nr. 1 AO,
+§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post") — the printed date is the conservative
+stand-in while that day is unknown, because posting can only be the same day or later. A letter that states
+its posting day itself ("Zur Post gegeben am 20.11.2026", an info block's "Aufgabe zur Post" over its date)
+gives the legal start, and Ordnung counts from it (`ordnung.ingest.stated_days`, `stated_posting_day`): the day
+is found in code on the letter's own visible text, never its hidden text nor the rule a remedy notice explains
+("am vierten Tag nach der Aufgabe zur Post"); it must be after the letter's date and at most 14 days later
+(`POSTING_DAY_SPAN`), the only such day, and the reading must name that day or none. The receipt says "Letter
+sent … counts as delivered on …", and a warning names the date counted from the letter's own date: acting by
+then is on time either way. A later posting day the reading names but the letter doesn't state (or two
+different days) still leaves the letter's date as the start, with the later deadline mentioned. Up to
+version 0.5.0 Ordnung kept the letter's date even then (an earlier legal-research verdict: never replace the anchor
+with a later date); a day the authority prints on the letter itself is no estimate, so the verdict now covers
+only days the letter doesn't state.
+
+**Delivery day.** A formally served court order's periods run from its service (§ 692 Abs. 1 Nr. 3, § 339
+Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB). When the letter states that day — the
+server's note ("Zugestellt am 23.11.2026", "Zustellvermerk: am … in den Briefkasten eingelegt", "Zustelldatum:
+…"), or the line a messenger adds ("Durch Boten am 19.11.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen")
+— a period from its arrival whose reading gives no day counts from it (`stated_delivery_day`), and the deadlines
+the law adds, which never have a day of their own, count from it too: a Mahnbescheid that states its service
+day gets one objection to-do, not a second, earlier one from its printed date asking for the envelope's date.
+The day is found in code on the letter's own visible text: on the letter's date or at most 14 days later
+(`DELIVERY_DAY_SPAN`), the only such day, never the rule a notice explains ("zwei Wochen nach dem Tag der
+Zustellung"), a delivery yet to come ("wird Ihnen am … zugestellt") or another document's ("der Ihnen am
+28.10.2026 zugestellte Mahnbescheid", "Mahnbescheid vom …, zugestellt am …"). A day the reading names wins; a
+day the person enters counts when it is earlier (the earlier of the two, as for any start the letter names).
 
 **Early receipt changes nothing** (BFH X R 96/98; BSG B 14 AS 12/09 R) — except an e-mailed decision of a
 Brandenburg authority, which counts from the day it arrived when that can be shown (§ 7 VwVfGBbg). **Late receipt** only helps
@@ -953,8 +977,13 @@ the cards and the catalog say so and point to a tenants' association. Examples: 
 **Operating-cost statement** (`bgb_556_3`, § 556 Abs. 3, 4 BGB). The statement must reach the tenant by
 the end of the twelfth month after the billing period; after that a back-payment is no longer owed
 unless the landlord was not responsible for the delay (a credit stays the tenant's). The tenant's
-objections are due twelve months after it arrived (an ordinary period the engine already computes),
-and the tenant may inspect the receipts. The card's check is written so that it never wrongly says
+objections are due twelve months after it arrived (§ 556 Abs. 3 S. 5 BGB; later ones are excluded unless the
+delay wasn't the tenant's fault, S. 6), and the tenant may inspect the receipts. Ordnung files that deadline as
+a to-do the law adds (`bgb_556_3`, "Check the operating-cost statement (objections)") on every letter it
+recognises as a statement: twelve months from the delivery day the letter states, else from its date (`low`,
+until the person enters the arrival day), and from the statement's own date when a later letter about it
+dates it with its year (the arrival rule below). A to-do of the letter's own that names § 556 Abs. 3 BGB or
+the objections stands in for it. The card's check is written so that it never wrongly says
 "you don't owe it":
 
 * **The billing period** is read from the letter's text (and the reading's title): every date range in it
