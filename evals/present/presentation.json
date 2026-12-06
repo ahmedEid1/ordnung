@@ -9718,7 +9718,12 @@
     },
     "moved": {
      "items": 8,
-     "disputed": 8
+     "answers": 24,
+     "other_reading": 23,
+     "undated": 0,
+     "neither": 1,
+     "late": 4,
+     "now_right": 24
     }
    },
    "llm_only": {
@@ -9806,7 +9811,12 @@
     },
     "moved": {
      "items": 0,
-     "disputed": 0
+     "answers": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "now_right": 0
     }
    },
    "llm_rules_text": {
@@ -9894,7 +9904,12 @@
     },
     "moved": {
      "items": 0,
-     "disputed": 0
+     "answers": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "now_right": 0
     }
    },
    "llm_rules_tool": {
@@ -9982,7 +9997,12 @@
     },
     "moved": {
      "items": 0,
-     "disputed": 0
+     "answers": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "now_right": 0
     }
    }
   },
@@ -10009,6 +10029,15 @@
         0.0,
         0.1234361185
        ]
+      },
+      "moved": {
+       "items": 7,
+       "answers": 7,
+       "other_reading": 0,
+       "undated": 7,
+       "neither": 0,
+       "late": 0,
+       "now_right": 7
       }
      },
      "llm_only": {
@@ -10029,6 +10058,15 @@
         0.08296061239,
         0.4095310265
        ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "now_right": 0
       }
      },
      "llm_rules_text": {
@@ -10049,6 +10087,15 @@
         0.06064290882,
         0.3689333494
        ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "now_right": 0
       }
      },
      "llm_rules_tool": {
@@ -10069,9 +10116,48 @@
         0.0403356308,
         0.3266526693
        ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "now_right": 0
       }
      }
     }
+   }
+  },
+  "because": {
+   "holdout4": {
+    "ordnung": [
+     {
+      "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run",
+      "items": 7,
+      "answers": 21
+     },
+     {
+      "because": "ddfa037c: \"Mit Bescheid vom … ordne ich an\", a head of an authority's own decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates (ingest/conflicts.py), written after this run",
+      "items": 1,
+      "answers": 3
+     }
+    ]
+   },
+   "newkinds": {
+    "ordnung": [
+     {
+      "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run",
+      "items": 5,
+      "answers": 5
+     },
+     {
+      "because": "ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2 BGB), counted from the delivery day the letter states; written after this run",
+      "items": 2,
+      "answers": 2
+     }
+    ]
    }
   }
  }

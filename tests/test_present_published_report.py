@@ -15,7 +15,6 @@ These tests print counts, ids, paths and rates only, never a letter, a label or 
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -336,22 +335,17 @@ def test_the_earlier_splits_note_points_above_where_the_section_shows_the_final_
 
 
 @published
-def test_the_readme_gives_the_new_kinds_replayed_only_beside_their_pre_registered_result() -> None:
-    """The README's block counts the letters of new kinds end to end only (their benchmark result is no README slot);
-    its note on the replay gives Ordnung's result on them replayed with later code beside the final analysis's own,
-    never alone; outside its generated parts the README says nothing of them."""
+def test_the_readme_never_gives_the_new_kinds_result_which_the_report_gives_replayed_beside_it() -> None:
+    """The letters of new kinds' benchmark result is no README slot (pre-registration § 19), so the README never
+    gives it: not its block, not the note on the replay after it, not its own text. The report's section 6.1 gives the
+    final analysis's, and section 6.5 the replay's beside it, never alone."""
     _, analysis = _final_json()
     recorded = analysis["secondary"]["newkinds"]["conditions"]["ordnung"]["exact"]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    note = _flat(readme[readme.index("<!-- evals:replay:begin") : readme.index("<!-- evals:replay:end -->")])
-    replayed = re.search(r"(\d+)/(\d+) on the letters of new kinds \((\d+)/(\d+) as pre-registered\)", note)
-    assert replayed is not None, note
-    assert (int(replayed[3]), int(replayed[4])) == (recorded["k"], recorded["n"])
-    assert int(replayed[2]) == recorded["n"]
-    block = _flat(readme[readme.index("<!-- evals:begin") : readme.index("<!-- evals:end -->")])
-    assert "new kinds" not in block
-    outside = _flat(readme[readme.index("<!-- evals:end -->") :]).replace(note, "")
-    assert "new kinds" not in outside
+    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    assert "new kinds" not in readme and "newkinds" not in readme
+    section = _section("6. Results").split("### 6.5 ", 1)[1]
+    ordnung = next(line for line in section.splitlines() if line.startswith("| Ordnung | ") and "/28" in line)
+    assert ordnung.split(" | ")[1].startswith(f"{recorded['k']}/{recorded['n']} ")
 
 
 @published

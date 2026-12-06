@@ -832,7 +832,8 @@ def test_the_committed_presentation_is_today_s_or_the_published_final_run_s(
     pooled numbers (the headline, Ask, the replays, the test split's first run) beside the final run's section, takes
     its row order from the final run, and the committed report says the final run's registered sentences as
     registered; the README's block said every registered README sentence for every 0.4.x release and 0.5.0, and
-    after them says those of ``text.README_SLOTS`` (the headline, the agent and S-conv among them), each word for word, as
+    after them says those of ``text.README_SLOTS`` (the headline, the rest of its accuracy family, late or missed dates
+    and S-conv among them), each word for word, as
     computed afresh from the final analysis; its charts are committed beside today's, and its report page passes its
     own check."""
     committed = json.loads(PRESENTATION_PATH.read_text(encoding="utf-8"))

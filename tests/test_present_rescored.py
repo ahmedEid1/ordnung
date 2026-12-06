@@ -151,8 +151,10 @@ def test_without_a_whole_replay_of_every_read_there_is_none_and_two_of_one_read_
 def test_the_replay_s_numbers_are_the_final_analysis_of_its_files(doc: dict[str, Any]) -> None:
     """Every number of ``rescored`` is the final analysis's own function's on the replay's files, with the registered
     manifest's disputed readings (``evals.analysis.final_analysis``): the means and intervals, each read, the late or
-    missed rates, S-conv and each other split's rates; and ``moved`` counts the deadlines whose answers differ from
-    the final run's in any read, and those of them the manifest tags with another reading of the law."""
+    missed rates, S-conv and each other split's rates; and ``moved`` counts, per split, the answers that differ from
+    the final run's, on how many deadlines, and what the final run had answered: the date the manifest gives for the
+    other side of a disputed reading, no date, or a date neither reading gives; how many had been late, and how many
+    are now exactly right."""
     shown, again = doc["final"], doc["rescored"]
     source = json.loads((RESULTS / shown["source"]["file"]).read_text(encoding="utf-8"))
     manifest = source["meta"]["frozen_check"]["manifest"]
@@ -172,33 +174,92 @@ def test_the_replay_s_numbers_are_the_final_analysis_of_its_files(doc: dict[str,
             ]
         s_conv = body["sensitivities"]["s_conv"]["conditions"][condition]
         assert numbers["s_conv"] == {key: s_conv[key] for key in ("exact_per_read", "mean_accuracy")}
-        moved: set[tuple[str, int]] = set()
-        for row in [row for row in shown["inputs"] if row["role"] == "primary"]:
-            name = next(n for n in again["files"] if f"-r{row['repeat']}-" in n)
-            before = {
-                (i.entry_id, i.index): i for i in analysis.read_run(RESULTS / row["file"]).items[condition]
-            }
-            after = {(i.entry_id, i.index): i for i in analysis.read_run(RESULTS / name).items[condition]}
-            moved |= {
-                key
-                for key in before
-                if (before[key].outcome, before[key].predicted) != (after[key].outcome, after[key].predicted)
-            }
-        assert numbers["moved"] == {"items": len(moved), "disputed": len(moved & set(conventions))}, condition
     for split, block in again["secondary"].items():
         for condition, rates in block["conditions"].items():
             for key in ("exact", "harmful"):
                 mine = body["secondary"][split]["conditions"][condition][key]
                 assert rates[key] == {field: mine[field] for field in rescored.RATE_FIELDS}
+    replays = {}
+    for name in again["files"]:
+        meta = json.loads((RESULTS / name).read_text(encoding="utf-8"))["meta"]
+        replays[(meta["split"], meta["repeat"])] = name
+    for split in (again["split"], *again["secondary"]):
+        reads = [
+            row for row in shown["inputs"] if row["role"] in rescored.READ_ROLES and row["split"] == split
+        ]
+        for condition in shown["conditions"]:
+            changed = []
+            for row in reads:
+                before = analysis.read_run(RESULTS / row["file"]).items[condition]
+                after = analysis.read_run(RESULTS / replays[(split, row["repeat"])]).items[condition]
+                assert [(i.entry_id, i.index) for i in before] == [(i.entry_id, i.index) for i in after]
+                changed += [
+                    (b, a)
+                    for b, a in zip(before, after, strict=True)
+                    if (b.outcome, b.predicted) != (a.outcome, a.predicted)
+                ]
+            expected = {
+                "items": len({(b.entry_id, b.index) for b, _ in changed}),
+                "answers": len(changed),
+                "other_reading": sum(
+                    b.predicted in conventions.get((b.entry_id, b.index), ()) for b, _ in changed
+                ),
+                "undated": sum(b.predicted is None for b, _ in changed),
+                "neither": sum(
+                    b.predicted is not None and b.predicted not in conventions.get((b.entry_id, b.index), ())
+                    for b, _ in changed
+                ),
+                "late": sum(b.direction == "late" for b, _ in changed),
+                "now_right": sum(a.outcome == "correct" for _, a in changed),
+            }
+            block = again if split == again["split"] else again["secondary"][split]
+            assert block["conditions"][condition]["moved"] == expected, (split, condition)
+            assert tuple(expected) == rescored.MOVED_FIELDS
+            assert (
+                expected["other_reading"] + expected["undated"] + expected["neither"] == expected["answers"]
+            )
+    # every changed answer has its reason, as INDEX.json declares it for the answer the final run's file recorded
+    index = json.loads((RESULTS / "INDEX.json").read_text(encoding="utf-8"))
+    declared = {
+        (
+            row["file"],
+            condition,
+            change["entry_id"],
+            change["item"],
+            json.dumps(change["recorded"], sort_keys=True),
+        ): (change["because"])
+        for row in index["results"]
+        for condition, block in (row.get("conditions") or {}).items()
+        for change in block.get("changes") or ()
+    }
+    for split, by_condition in again["because"].items():
+        block = again if split == again["split"] else again["secondary"][split]
+        for condition, reasons in by_condition.items():
+            moved = block["conditions"][condition]["moved"]
+            assert sum(reason["answers"] for reason in reasons) == moved["answers"], (split, condition)
+            assert all(reason["because"] in declared.values() for reason in reasons), (split, condition)
+    # the published replay changes Ordnung's answers alone, on holdout4 mostly to the labels' side of a disputed
+    # reading, on newkinds where the final run gave no date
+    ordnung = again["conditions"]["ordnung"]["moved"]
+    assert ordnung["other_reading"] > ordnung["neither"] and ordnung["now_right"] == ordnung["answers"]
+    kinds = again["secondary"]["newkinds"]["conditions"]["ordnung"]["moved"]
+    assert kinds["answers"] == kinds["undated"] == kinds["now_right"] > 0
+    assert not any(
+        block["conditions"][c]["moved"]["answers"]
+        for block in (again, *again["secondary"].values())
+        for c in block["conditions"]
+        if c != "ordnung"
+    )
 
 
 @published
 def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(doc: dict[str, Any]) -> None:
     """The README's block says only registered sentences; the replay is the note after it, headed as written after
-    the results and not held out, naming its day and commit; it gives Ordnung's replayed numbers, the letters of new
-    kinds beside their pre-registered count, how many of the deadlines it changed rest on the disputed reading, and
-    S-conv replayed beside the final run's; it never says "not pre-registered" (the README test on the evaluation card
-    holds that phrase to the card)."""
+    the results and not held out, naming its day and commit; it gives Ordnung's replayed numbers on the primary split,
+    its late or missed answers beside the pre-registered count, the answers it changed and what they had been (the
+    other side of the disputed reading above, or not), and S-conv replayed beside the final run's. The letters of new
+    kinds, which the pre-registration keeps out of the README, are section 6.5's. It never says "not pre-registered"
+    (the README test on the evaluation card holds that phrase to the card)."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert build.readme_problems(readme, doc) == []
     assert "replayed" not in _block(readme)
@@ -207,23 +268,40 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
     again, shown = doc["rescored"], doc["final"]
     ours = again["conditions"]["ordnung"]
     assert note.startswith(
-        f"**Written after the results, and not held out.** Replayed on {again['date']} with Ordnung's code of commit "
+        f"**Written after the results, and not held out.** Replayed on {again['date']} with the code of commit "
         f"`{again['commits'][0]}` and no model called"
     )
     assert f"give Ordnung {fmt.pct(ours['mean_accuracy']['value'])} exactly right" in note
-    assert f"{fmt.pct(ours['mean_harmful']['value'])} late or missed" in note
-    kinds = again["secondary"]["newkinds"]["conditions"]["ordnung"]["exact"]
-    recorded = shown["newkinds"]["conditions"]["ordnung"]["exact"]
-    assert f"{fmt.kn(kinds)} on the letters of new kinds ({fmt.kn(recorded)} as pre-registered)" in note
+
+    def late(per_read: list[dict[str, Any]]) -> int:
+        return sum(int(rate["k"]) for rate in per_read)
+
+    answers = sum(int(rate["n"]) for rate in ours["harmful_per_read"])
+    pre_registered = late(shown["conditions"]["ordnung"]["harmful_per_read"])
+    assert (
+        f"{late(ours['harmful_per_read'])} of its {answers} answers late or missed ({pre_registered} as "
+        "pre-registered)"
+    ) in note
+    # the pre-registered count is the registered sentence's, in the block above
+    assert f"{pre_registered} from Ordnung" in " ".join(_block(readme).split())
+    assert "new kinds" not in note and "newkinds" not in note
     assert "the other conditions score as they did." in note
     moved = ours["moved"]
-    assert moved["items"] and moved["disputed"] == moved["items"]
-    assert f"it changed Ordnung's answers on {moved['items']} of the {again['items']} deadlines" in note
+    assert (
+        f"That code was written after these results, on this run's misses: of the {moved['answers']} answers it "
+        f"changed, on {moved['items']} of the {again['items']} deadlines, {moved['other_reading']} had given the "
+        "other side of the disputed reading above"
+    ) in note
+    assert f"{moved['neither']} a date neither reading gives ({moved['late']} had been late)" in note
+    assert "all now give the label's date." in note
+    # "the disputed reading above" is the registered S-conv sentence, in the block
+    assert "rests on a disputed reading of the law" in " ".join(_block(readme).split())
     before = shown["sensitivities"]["s_conv"]["conditions"]["ordnung"]["mean_accuracy"]
     assert (
-        f"with any defensible reading accepted it gives {fmt.pct(ours['s_conv']['mean_accuracy'])}, against "
+        f"With any defensible reading accepted it gives {fmt.pct(ours['s_conv']['mean_accuracy'])}, against "
         f"{fmt.pct(before)} as pre-registered."
     ) in note
+    assert "documentation" not in note and "fixed" not in note
     assert f"](docs/evals.md#{text.slug(text.RESCORED_HEADING)})" in note
     assert "not pre-registered" not in readme and "today's code" not in note
 
@@ -257,10 +335,25 @@ def test_section_6_5_gives_the_replay_beside_the_final_run_s_numbers(doc: dict[s
         assert f"`{name}`" in section, name
     again, shown = doc["rescored"], doc["final"]
     moved = again["conditions"]["ordnung"]["moved"]
+    kinds = again["secondary"]["newkinds"]["conditions"]["ordnung"]["moved"]
     assert (
-        f"The replay changes Ordnung's answers on {moved['items']} {again['split']} deadlines; every one of them rests on a disputed reading"
-        in flat
-    )
+        f"The replay changes Ordnung's answers and no other condition's. On {again['split']}, of the "
+        f"{moved['answers']} answers it changed, on {moved['items']} of the {again['items']} deadlines, "
+        f"{moved['other_reading']} had given the other side of a disputed reading of the law and {moved['neither']} a "
+        "date neither reading gives"
+    ) in flat
+    assert (
+        f"On newkinds, of the {kinds['answers']} answers it changed, on {kinds['items']} of the "
+        f"{again['secondary']['newkinds']['items']} deadlines, all had given no date; all now give the label's date."
+    ) in flat
+    assert "which side the code takes is a choice" in flat and "documentation shares" not in flat
+    for split, by_condition in again["because"].items():
+        for reason in by_condition["ordnung"]:
+            n = reason["items"]
+            assert (
+                f"- {split}: {n} {'deadline' if n == 1 else 'deadlines'}, {reason['answers']} "
+                f"{'answer' if reason['answers'] == 1 else 'answers'}: {' '.join(reason['because'].split())}"
+            ) in flat
     ordnung = next(line for line in section.splitlines() if line.startswith("| Ordnung | "))
     for numbers in (shown["conditions"]["ordnung"], again["conditions"]["ordnung"]):
         mean = numbers["mean_accuracy"]
@@ -269,4 +362,46 @@ def test_section_6_5_gives_the_replay_beside_the_final_run_s_numbers(doc: dict[s
     before = shown["sensitivities"]["s_conv"]["conditions"]["ordnung"]["mean_accuracy"]
     assert (
         f"{fmt.pct(before)} → {fmt.pct(again['conditions']['ordnung']['s_conv']['mean_accuracy'])}" in ordnung
+    )
+
+
+def test_the_changed_answers_are_said_as_counted() -> None:
+    """The clause on the answers a replay changed says each count it has, and only those, in any mix."""
+    one = {
+        "items": 1,
+        "answers": 1,
+        "other_reading": 0,
+        "undated": 1,
+        "neither": 0,
+        "late": 0,
+        "now_right": 0,
+    }
+    assert text._moved_clause(one, 28, "x") == (
+        "the one answer it changed, on 1 of the 28 deadlines, had given no date; it still does not give the label's date"
+    )
+    some = {
+        "items": 3,
+        "answers": 5,
+        "other_reading": 2,
+        "undated": 3,
+        "neither": 0,
+        "late": 5,
+        "now_right": 4,
+    }
+    assert text._moved_clause(some, 28, "a reading") == (
+        "of the 5 answers it changed, on 3 of the 28 deadlines, 2 had given the other side of a reading and 3 no date "
+        "(all had been late); 4 now give the label's date"
+    )
+    every = {
+        "items": 2,
+        "answers": 6,
+        "other_reading": 6,
+        "undated": 0,
+        "neither": 0,
+        "late": 1,
+        "now_right": 6,
+    }
+    assert text._moved_clause(every, 112, "a reading") == (
+        "of the 6 answers it changed, on 2 of the 112 deadlines, all had given the other side of a reading (1 had been "
+        "late); all now give the label's date"
     )

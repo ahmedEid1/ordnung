@@ -6,8 +6,9 @@ no model called, are results files of their own (``…-rescored.json``, role ``r
 held out, as the fix was made after its results were known). This module scores them with the pre-registered
 analysis's own function (:func:`evals.analysis.final_analysis`, with the registered manifest's disputed conventions),
 so the means, intervals, late-or-missed counts and S-conv sensitivity are computed as the final run's were; it takes
-no decision from them. It also counts, per condition, the deadlines of the primary split whose answer the replay
-moved, and how many of them rest on a disputed reading of the law (the manifest's ``convention_alternatives``).
+no decision from them. It also counts, per split and condition, the answers the replay changed and what the final run
+had answered there: the other side of a disputed reading of the law (the manifest's ``convention_alternatives``), no
+date, or a date neither reading gives; and why each changed, as INDEX.json declares it.
 
 It holds a replay only when one day's re-scored files replay every read the final analysis read, each once, with
 every condition and no filter; the replay names its day and its commit, so a newer day that replays only some of them,
@@ -109,33 +110,101 @@ def _analysed(prereg_path: Path, results_dir: Path, names: Sequence[str], conven
     return rendered
 
 
+#: How :func:`_moved` sorts the answers a replay changed, by what the final run had answered: the other side of a
+#: disputed reading (a date the manifest's ``convention_alternatives`` gives), no date (missed or declined), or a date
+#: neither reading gives; and how many of them had been late, and are now exactly right.
+MOVED_FIELDS = ("items", "answers", "other_reading", "undated", "neither", "late", "now_right")
+
+
+def _declared(results_dir: Path) -> dict[tuple[str, str, str, int], list[Mapping[str, Any]]]:
+    """The dates INDEX.json declares moved, by results file, condition, entry and item: what each file recorded, and
+    why it moved (``because``); empty without an index."""
+    index = results_dir / "INDEX.json"
+    if not index.exists():
+        return {}
+    found: dict[tuple[str, str, str, int], list[Mapping[str, Any]]] = {}
+    for row in json.loads(index.read_text(encoding="utf-8")).get("results") or []:
+        for condition, block in (row.get("conditions") or {}).items():
+            for change in block.get("changes") or ():
+                key = (str(row["file"]), condition, str(change["entry_id"]), int(change["item"]))
+                found.setdefault(key, []).append(change)
+    return found
+
+
 def _moved(
     results_dir: Path, final: Mapping[str, Any], files: Mapping[tuple[str, int], str], conventions: Any
-) -> dict[str, dict[str, int]]:
-    """Per condition: how many deadlines of the primary split the replay answers otherwise than the final run in any
-    read, and how many of them rest on a disputed reading (``conventions``)."""
+) -> tuple[dict[str, dict[str, dict[str, int]]], dict[str, dict[str, list[dict[str, Any]]]]]:
+    """Per split the final analysis read, per condition: the answers the replay changed (``answers``, over every
+    read), on how many deadlines (``items``), what the final run had answered there (:data:`MOVED_FIELDS`), how many
+    of them had been late (``late``) and how many the replay now gets exactly right (``now_right``); and, for each
+    condition with a changed answer, why, as INDEX.json declares it for the answer the final run's file recorded
+    (``because``, ``None`` for an answer it declares nothing for), with the deadlines and answers of each reason."""
     from evals import analysis
 
-    split = str(final["split"])
-    moved: dict[str, set[tuple[str, int]]] = {condition: set() for condition in final["conditions"]}
+    declared = _declared(results_dir)
+    moved: dict[str, dict[str, dict[str, Any]]] = {}
+    reasons: dict[str, dict[str, dict[str | None, dict[str, Any]]]] = {}
     for row in final["inputs"]:
-        if row.get("role") != "primary":
+        if row.get("role") not in READ_ROLES:
             continue
+        split = str(row["split"])
         name = files[(split, int(row.get("repeat") or 1))]
         before, now = analysis.read_run(results_dir / row["file"]), analysis.read_run(results_dir / name)
-        for condition, keys in moved.items():
+        for condition in final["conditions"]:
+            counts = moved.setdefault(split, {}).setdefault(
+                condition, {"keys": set(), **{field: 0 for field in MOVED_FIELDS if field != "items"}}
+            )
             old = {(item.entry_id, item.index): item for item in before.items[condition]}
             new = {(item.entry_id, item.index): item for item in now.items[condition]}
             if set(old) != set(new):
                 raise PresentError(f"{name}: does not replay the deadlines of {row['file']} ({condition})")
-            keys.update(
-                key
-                for key in old
-                if (old[key].outcome, old[key].predicted) != (new[key].outcome, new[key].predicted)
-            )
+            for key, was in old.items():
+                if (was.outcome, was.predicted) == (new[key].outcome, new[key].predicted):
+                    continue
+                counts["keys"].add(key)
+                counts["answers"] += 1
+                because = next(
+                    (
+                        str(change["because"])
+                        for change in declared.get((str(row["file"]), condition, *key), ())
+                        if (change.get("recorded") or {}).get("outcome") == was.outcome
+                        and (change.get("recorded") or {}).get("predicted") == was.predicted
+                    ),
+                    None,
+                )
+                reason = (
+                    reasons.setdefault(split, {})
+                    .setdefault(condition, {})
+                    .setdefault(because, {"keys": set(), "answers": 0})
+                )
+                reason["keys"].add(key)
+                reason["answers"] += 1
+                counts["now_right"] += new[key].outcome == "correct"
+                counts["late"] += was.direction == "late"
+                if was.predicted is None:
+                    counts["undated"] += 1
+                elif was.predicted in conventions.get(key, ()):
+                    counts["other_reading"] += 1
+                else:
+                    counts["neither"] += 1
     return {
-        condition: {"items": len(keys), "disputed": sum(1 for key in keys if key in conventions)}
-        for condition, keys in moved.items()
+        split: {
+            condition: {"items": len(counts.pop("keys")), **counts}
+            for condition, counts in sorted(by_condition.items())
+        }
+        for split, by_condition in sorted(moved.items())
+    }, {
+        split: {
+            condition: sorted(
+                (
+                    {"because": because, "items": len(reason["keys"]), "answers": reason["answers"]}
+                    for because, reason in by_reason.items()
+                ),
+                key=lambda reason: (reason["because"] is None, -reason["items"], reason["because"] or ""),
+            )
+            for condition, by_reason in sorted(by_condition.items())
+        }
+        for split, by_condition in sorted(reasons.items())
     }
 
 
@@ -154,6 +223,7 @@ def section(results_dir: Path, found: Found, final: Mapping[str, Any] | None) ->
     root = results_dir.parent.parent
     names = sorted(files.values())
     read = [
+        *([results_dir / "INDEX.json"] if (results_dir / "INDEX.json").exists() else []),
         root / final["prereg"]["file"],
         results_dir / final["source"]["file"],
         *(results_dir / row["file"] for row in inputs),
@@ -187,7 +257,10 @@ def _section(
         if "not_recorded" not in block
     }
     s_conv = (body["sensitivities"].get("s_conv") or {}).get("conditions") or {}
-    moved = _moved(results_dir, final, files, conventions)
+    moved, because = _moved(results_dir, final, files, conventions)
+    for other, block in secondary.items():
+        for c in conditions:
+            block["conditions"][c]["moved"] = moved[other][c]
     commits = sorted({str((found[name][2].get("meta") or {}).get("commit")) for name in names})
     return {
         "date": day,
@@ -211,9 +284,10 @@ def _section(
                 "s_conv": {
                     key: (s_conv.get(c) or {}).get(key) for key in ("exact_per_read", "mean_accuracy")
                 },
-                "moved": moved[c],
+                "moved": moved[split][c],
             }
             for c in conditions
         },
         "secondary": secondary,
+        "because": because,
     }

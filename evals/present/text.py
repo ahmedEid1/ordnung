@@ -351,12 +351,23 @@ def readme_block(doc: Mapping[str, Any]) -> str:
 #: The report's subsection on the final run's reads replayed with later code (section 6, after 6.4).
 RESCORED_HEADING = "6.5 The final run's answers, replayed with later code"
 
-#: The registered README slots the README's block says after 0.4.x and 0.5.0, word for word in the registered layout: the
-#: headline and its confirmatory decision, the agent's decision, where it falls short, S-conv (which the
-#: pre-registration prints in the README whatever it shows) and the letters' writer. Every 0.4.x release said every
-#: slot (the pledge), and so did 0.5.0; the report's section 6.1 says every page sentence.
-README_SLOTS = ("head", "agent", "flags", "e2e", "limitations.s_conv", "limitations.absolute")
-#: How the README's note on the replay names each secondary split.
+#: The registered README slots the README's block says after 0.4.x and 0.5.0, word for word in the registered layout:
+#: the headline and its confirmatory decision, the rest of its accuracy family (the model with the rules pasted in, the
+#: agent), every condition's late or missed dates, where it falls short, S-conv (which the pre-registration prints in
+#: the README whatever it shows) and the letters' writer. Left to the report: the secondary family's tests on late or
+#: missed dates and on stability, Ask and the ambiguous-date count. Every 0.4.x release said every slot (the pledge),
+#: and so did 0.5.0; the report's section 6.1 says every page sentence.
+README_SLOTS = (
+    "head",
+    "rules_text",
+    "agent",
+    "harm",
+    "flags",
+    "e2e",
+    "limitations.s_conv",
+    "limitations.absolute",
+)
+#: How section 6.5 names each secondary split.
 _SPLIT_WORDS = {"newkinds": "the letters of new kinds"}
 
 
@@ -416,18 +427,47 @@ def _same_replayed(doc: Mapping[str, Any]) -> bool:
     return True
 
 
-def _moved_clause(moved: Mapping[str, int], items: int) -> str:
-    """The deadlines whose answers the replay changed, of ``items``, and how many rest on a disputed reading."""
-    n, k = int(moved["items"]), int(moved["disputed"])
-    changed = f"it changed Ordnung's answers on {n} of the {items} deadlines"
-    if k == n:
-        return changed + (", and it rests" if n == 1 else f", and all {n} rest")
-    if k == 0:
-        return changed + (", and it does not rest" if n == 1 else ", none of which rests")
-    return changed + f", {k} of which {'rests' if k == 1 else 'rest'}"
+def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
+    """The answers of Ordnung's the replay changed, on how many of the ``items`` deadlines, what the final run had
+    answered there (the other side of ``reading``, no date, or a date neither reading gives), how many of them had
+    been late, and how many now give the label's date (:data:`evals.present.rescored.MOVED_FIELDS`)."""
+    answers, deadlines = int(moved["answers"]), int(moved["items"])
+    kinds = [
+        (int(moved[field]), text)
+        for field, text in (
+            ("other_reading", f"the other side of {reading}"),
+            ("undated", "no date"),
+            ("neither", "a date neither reading gives"),
+        )
+        if moved[field]
+    ]
+    if answers == 1:
+        clause = f"the one answer it changed, on 1 of the {items} deadlines, had given {kinds[0][1]}"
+    else:
+        given = [
+            ("all" if count == answers else str(count)) + (" had given " if i == 0 else " ") + text
+            for i, (count, text) in enumerate(kinds)
+        ]
+        clause = (
+            f"of the {answers} answers it changed, on {deadlines} of the {items} deadlines, {fmt.join(given)}"
+        )
+    late, right = int(moved["late"]), int(moved["now_right"])
+    if late:
+        clause += f" ({'it' if answers == 1 else 'all' if late == answers else late} had been late)"
+    if right == answers:
+        return clause + (
+            "; it now gives the label's date" if answers == 1 else "; all now give the label's date"
+        )
+    if not right:
+        return clause + (
+            "; it still does not give the label's date" if answers == 1 else "; none gives it now"
+        )
+    return clause + f"; {right} now {'gives' if right == 1 else 'give'} the label's date"
 
 
 def _replay_note(doc: Mapping[str, Any]) -> str:
+    """The README's note on the replay of the final run's primary split: what it gives Ordnung beside the final run's
+    numbers, what it changed and S-conv; the other splits are section 6.5's."""
     shown, again = doc.get("final"), doc.get("rescored")
     if shown is None or again is None:
         return ""
@@ -438,20 +478,18 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
         if len(per_read) == 1
         else " · ".join(fmt.kn(rate) for rate in ours["exact_per_read"])
     )
-    kinds = []
-    for split, block in sorted(again["secondary"].items()):
-        recorded = ((shown.get(split) or {}).get("conditions") or {}).get(_REFERENCE)
-        kinds.append(
-            f"{fmt.kn(block['conditions'][_REFERENCE]['exact'])} on {_SPLIT_WORDS.get(split, split)}"
-            + (f" ({fmt.kn(recorded['exact'])} as pre-registered)" if recorded else "")
-        )
+
+    def harmful(per_read: Sequence[Mapping[str, Any]]) -> tuple[int, int]:
+        return sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)
+
+    late, answers = harmful(ours["harmful_per_read"])
+    before_late, _ = harmful(shown["conditions"][_REFERENCE]["harmful_per_read"])
     commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
     note = (
-        f"**Written after the results, and not held out.** Replayed on {again['date']} with Ordnung's code of commit "
+        f"**Written after the results, and not held out.** Replayed on {again['date']} with the code of commit "
         f"{commits} and no model called, this run's recorded answers give Ordnung "
-        f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right ({reads}), "
-        f"{fmt.pct(ours['mean_harmful']['value'])} late or missed"
-        + (f" and {fmt.join(kinds)}" if kinds else "")
+        f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right ({reads}) and {late} of its {answers} answers late "
+        f"or missed ({before_late} as pre-registered)"
     )
     if _same_replayed(doc):
         note += "; the other conditions score as they did."
@@ -462,23 +500,28 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
             if c != _REFERENCE
         ]
         note += f"; the other conditions, replayed: {fmt.join(others)}."
-    moved = ours.get("moved") or {"items": 0, "disputed": 0}
-    if not moved["items"]:
+    moved = ours["moved"]
+    if not moved["answers"]:
         return (
             note
-            + " That code was written after this run's results were known; it changes none of these answers."
+            + f" That code was written after this run's results; it changes none of Ordnung's answers on its "
+            f"{again['items']} deadlines."
         )
-    note += f" That code was fixed on this run's misses: {_moved_clause(moved, again['items'])} on the disputed reading above"
+    note += (
+        " That code was written after these results, on this run's misses: "
+        + _moved_clause(moved, again["items"], "the disputed reading above")
+        + "."
+    )
     before = (((shown.get("sensitivities") or {}).get("s_conv") or {}).get("conditions") or {}).get(
         _REFERENCE
     )
     after = ours.get("s_conv") or {}
     if before and after.get("mean_accuracy") is not None:
         note += (
-            f"; with any defensible reading accepted it gives {fmt.pct(after['mean_accuracy'])}, against "
-            f"{fmt.pct(before['mean_accuracy'])} as pre-registered"
+            f" With any defensible reading accepted it gives {fmt.pct(after['mean_accuracy'])}, against "
+            f"{fmt.pct(before['mean_accuracy'])} as pre-registered."
         )
-    return note + "."
+    return note
 
 
 def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
@@ -494,13 +537,12 @@ def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
     reads = f"its {fmt.words(len(again['reads']))} reads of {again['split']}" + (
         f" and its read of {fmt.join(secondary)}" if secondary else ""
     )
-    moved = again["conditions"][_REFERENCE].get("moved") or {"items": 0, "disputed": 0}
     blocks: list[Block] = [
         Subheading(RESCORED_HEADING),
         Paragraph(
             f"Written after the results, and not held out: the final run's recorded answers, {reads} ({files}), "
             f"replayed on {again['date']} with {code}, no model called. That code was written after the final run's "
-            "results were known, and fixed on its misses ([the results index](repo:evals/results/INDEX.json) names "
+            "results were known, with its misses in view ([the results index](repo:evals/results/INDEX.json) names "
             "each date that moved, and why), so this shows how that code scores the answers the model gave then, "
             "not how it reads letters it has not seen. Each number is computed by the pre-registered analysis's own "
             "function, with the registered manifest's disputed readings: the mean over the reads with its interval "
@@ -508,23 +550,67 @@ def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
             "defensible reading of the law. No decision is taken from it: the final run's are in 6.1."
         ),
     ]
-    if moved["items"]:
-        n, k = int(moved["items"]), int(moved["disputed"])
-        which = (
-            ("it rests" if k else "it does not rest")
-            if n == 1
-            else "every one of them rests"
-            if k == n
-            else f"{k} of them {'rests' if k == 1 else 'rest'}"
+    splits = [
+        (again["split"], again["items"], again["conditions"][_REFERENCE]["moved"]),
+        *(
+            (
+                split,
+                again["secondary"][split]["items"],
+                again["secondary"][split]["conditions"][_REFERENCE]["moved"],
+            )
+            for split in secondary
+        ),
+    ]
+    said = [
+        f"On {split}, " + _moved_clause(moved, items, "a disputed reading of the law") + "."
+        for split, items, moved in splits
+        if moved["answers"]
+    ]
+    others = sorted(
+        {
+            condition
+            for condition in doc["order"]
+            if condition != _REFERENCE
+            and (
+                again["conditions"][condition]["moved"]["answers"]
+                or any(
+                    block["conditions"][condition]["moved"]["answers"]
+                    for block in again["secondary"].values()
+                )
+            )
+        }
+    )
+    lead = (
+        "The replay changes Ordnung's answers and no other condition's."
+        if said and not others
+        else f"The replay changes the answers of {fmt.join([_label(c) for c in others])} too."
+        if said
+        else "The replay changes none of Ordnung's answers."
+    )
+    if said and any(int(moved["other_reading"]) for _, _, moved in splits):
+        said.append(
+            "A disputed reading is one the manifest gives a second date for (`convention_alternatives`), and "
+            "S-conv, in 6.1 and below, accepts either; which side the code takes is a choice, and where this run's "
+            "answers took the side the labels do not, the later code takes the labels' ([how Ordnung computes "
+            "dates](repo:docs/deadline-rules.md) says which side it takes now, and why)."
         )
+    blocks.append(Paragraph(" ".join([lead, *said])))
+    why = [
+        f"{split}{'' if condition == _REFERENCE else f', {_label(condition)}'}: "
+        f"{reason['items']} {'deadline' if reason['items'] == 1 else 'deadlines'}, {reason['answers']} "
+        f"{'answer' if reason['answers'] == 1 else 'answers'}: {reason['because'] or 'no reason declared'}"
+        for split, _, _ in splits
+        for condition in doc["order"]
+        for reason in (again.get("because") or {}).get(split, {}).get(condition, ())
+    ]
+    if why:
         blocks.append(
             Paragraph(
-                f"The replay changes Ordnung's answers on {n} {again['split']} "
-                f"{'deadline' if n == 1 else 'deadlines'}; {which} on a disputed reading of the law that the engine's "
-                "documentation shares, the one the labels take (the manifest's `convention_alternatives`; S-conv, in "
-                "6.1 and below, accepts either reading)."
+                "Why each changed, as [the results index](repo:evals/results/INDEX.json) declares it for the answer "
+                "the final run recorded:"
             )
         )
+        blocks.append(Bullets(why))
 
     def harm(per_read: Sequence[Mapping[str, Any]], mean: Mapping[str, Any]) -> str:
         k, n = sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)

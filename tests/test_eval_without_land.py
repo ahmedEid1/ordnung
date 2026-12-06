@@ -1,6 +1,7 @@
 """scripts/eval_without_land.py: the benchmark's Ordnung condition replayed as the app runs it, without the
 sender's Land (which only the person can set), and with the state the postcode on their letter suggests
-confirmed; its published numbers are checked in test_docs_claims.py."""
+confirmed. Its published replay is the one INDEX.json names; test_docs_claims.py checks deadline-rules.md against
+that file, and the history page and ADR 0019 against the 2026-10-08 replay they cite."""
 
 from __future__ import annotations
 

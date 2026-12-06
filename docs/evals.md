@@ -319,16 +319,36 @@ Written after the results, and not held out: the final run's recorded answers, i
 read of newkinds (`2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json`,
 `2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json`, `2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json` and
 `2026-12-06-claude-sonnet-5-newkinds-rescored.json`), replayed on 2026-12-06 with the code of commit `028d2048`, no
-model called. That code was written after the final run's results were known, and fixed on its misses ([the results
+model called. That code was written after the final run's results were known, with its misses in view ([the results
 index](../evals/results/INDEX.json) names each date that moved, and why), so this shows how that code scores the
 answers the model gave then, not how it reads letters it has not seen. Each number is computed by the pre-registered
 analysis's own function, with the registered manifest's disputed readings: the mean over the reads with its interval
 over letter clusters, each other split's rates with their exact intervals, and S-conv, which accepts any defensible
 reading of the law. No decision is taken from it: the final run's are in 6.1.
 
-The replay changes Ordnung's answers on 8 holdout4 deadlines; every one of them rests on a disputed reading of the
-law that the engine's documentation shares, the one the labels take (the manifest's `convention_alternatives`;
-S-conv, in 6.1 and below, accepts either reading).
+The replay changes Ordnung's answers and no other condition's. On holdout4, of the 24 answers it changed, on 8 of
+the 112 deadlines, 23 had given the other side of a disputed reading of the law and 1 a date neither reading gives
+(4 had been late); all now give the label's date. On newkinds, of the 7 answers it changed, on 7 of the 28
+deadlines, all had given no date; all now give the label's date. A disputed reading is one the manifest gives a
+second date for (`convention_alternatives`), and S-conv, in 6.1 and below, accepts either; which side the code takes
+is a choice, and where this run's answers took the side the labels do not, the later code takes the labels' ([how
+Ordnung computes dates](deadline-rules.md) says which side it takes now, and why).
+
+Why each changed, as [the results index](../evals/results/INDEX.json) declares it for the answer the final run
+recorded:
+
+- holdout4: 7 deadlines, 21 answers: ddfa037c: a posting day the letter states (an info block's "Aufgabe zur Post",
+  "Zur Post gegeben am …") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days,
+  docs/deadline-rules.md), written after this run
+- holdout4: 1 deadline, 3 answers: ddfa037c: "Mit Bescheid vom … ordne ich an", a head of an authority's own
+  decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates
+  (ingest/conflicts.py), written after this run
+- newkinds: 5 deadlines, 5 answers: ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the
+  law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and
+  scored as the app files it, written after this run
+- newkinds: 2 deadlines, 2 answers: ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as
+  the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2
+  BGB), counted from the delivery day the letter states; written after this run
 
 | Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Each read, replayed | Any defensible reading (S-conv), as pre-registered → replayed | Late or missed, as pre-registered | Late or missed, replayed |
 |---|---|---|---|---|---|---|
@@ -941,4 +961,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `18342a8aa330c507d6875b6dca7aac92c0c8ce73c684a011a0d48eb3afd0caff` |
+| `evals/present/presentation.json` as rendered for this report | `a6e97e707ea8344e137927c0235ca20972199cb7eea68b058addcf820d558019` |

@@ -1,7 +1,10 @@
 """holdout3 was recorded once, on the code frozen for it (2026-10-06); the code has changed since. Replayed on the
-current code, its one recording must give the Ordnung path the same prediction for every letter — but for the
-confidence the Länder delivery rules moved on two of them —, so README row ¹⁰ still describes what the app does.
-Replay only: no model call, nothing written to ``evals/results``."""
+current code, its one recording must give the Ordnung path the same prediction for every letter but five: the Länder
+delivery rules lower the confidence on municipal_decision-I1 and -J1, the deadline the law adds (the § 692 ZPO
+objection period) is filed for the fake payment order adversarial-scam-2 and its photo, and tax_assessment-J1's
+deadline, its date unchanged, is now explained from the posting day the letter states. So the holdout3 row of
+docs/evals.md § 3 still describes what the app does. Replay only: no model call, nothing written to
+``evals/results``."""
 
 from __future__ import annotations
 

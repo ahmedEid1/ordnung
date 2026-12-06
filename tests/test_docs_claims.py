@@ -308,9 +308,14 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-#: scripts/eval_without_land.py's published results: with the letterhead's Land, without the sender's Land, and
-#: with the state the postcode on the sender's letter suggests confirmed (ADR 0019).
+#: scripts/eval_without_land.py's replay the history page renders and ADR 0019 cites: with the letterhead's Land,
+#: without the sender's Land, and with the state the postcode on the sender's letter suggests confirmed.
 WITHOUT_LAND = "2026-10-08-claude-sonnet-5-without-land.json"
+#: Its replay at the current code, the one INDEX.json names, which deadline-rules.md cites and the report's section
+#: 6.4 renders.
+CURRENT_WITHOUT_LAND = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))[
+    "gates"
+]["without-land"]["published"]
 #: The splits the README and deadline-rules.md cite (dev is the page's only).
 PUBLISHED_SPLITS = ("test", "holdout", "holdout2", "holdout3")
 
@@ -332,7 +337,6 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
         name: splits[name]["without_land"]["due_date_accuracy"]
         for name in ("test", "holdout", "holdout2", "holdout3")
     }
-    test, holdout, holdout2, _ = (_pct(metric["value"]) for metric in without.values())
     days = sorted({-change["days_off"] for name in without for change in splits[name]["changed"]})
     # the rows with the Land are the published replays of the same recordings
     published = {
@@ -378,11 +382,19 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
         f"({days[0]}–{days[-1]} days early on the benchmark's letters, up to {christmas} around Christmas)"
     ) in limitation
     assert "[evaluation report](evals.md#6-results) gives its numbers without it" in limitation
-    # deadline-rules.md section 5 and the history page, which renders the file itself
+    # deadline-rules.md section 5 cites the replay at the current code (the report's section 6.4), the history page
+    # renders the file itself
+    current = _results(CURRENT_WITHOUT_LAND)["splits"]
+    now = {
+        name: current[name]["without_land"]["due_date_accuracy"]["value"]
+        for name in ("test", "holdout", "holdout2")
+    }
+    assert all(current[name]["without_land"]["dangerous_late_rate"]["k"] == 0 for name in now)
+    (with_land,) = {_pct(current[name]["with_land"]["due_date_accuracy"]["value"]) for name in now}
     rules = _flat((ROOT / "docs" / "deadline-rules.md").read_text(encoding="utf-8"))
     assert (
-        f"Ordnung scores {test} % on the test split, {holdout} % on the holdout split and {holdout2} % on the "
-        "holdout2 split instead of"
+        f"Ordnung scores {_pct(now['test'])} % on the test split, {_pct(now['holdout'])} % on the holdout split and "
+        f"{_pct(now['holdout2'])} % on the holdout2 split instead of {with_land} %, with no late date"
     ) in rules
     section = _history_page().split("## Without the sender's Land", 1)[1].split("\n## ", 1)[0]
     for name, numbers in splits.items():
@@ -419,8 +431,10 @@ def test_the_numbers_with_the_suggested_state_match_their_results_file() -> None
     # the one letterhead letter without a suggestion has a postcode GeoNames doesn't list
     assert published["none"] == published["not_listed"] == published["letterhead"] - published["right"] == 1
     rules = _flat((ROOT / "docs" / "deadline-rules.md").read_text(encoding="utf-8"))
+    current = _results(CURRENT_WITHOUT_LAND)["splits"]
+    assert all(current[name]["with_suggestion"] == current[name]["with_land"] for name in PUBLISHED_SPLITS)
     (again,) = {
-        _pct(splits[name]["with_suggestion"]["due_date_accuracy"]["value"]) for name in PUBLISHED_SPLITS[:3]
+        _pct(current[name]["with_suggestion"]["due_date_accuracy"]["value"]) for name in PUBLISHED_SPLITS[:3]
     }
     assert (
         f"with the state the postcode on their letter suggests confirmed, it scores {again} % on each"
