@@ -60,3 +60,17 @@ PAGES_URL = "https://ahmedeid1.github.io/ordnung/evals/"
 
 class PresentError(ValueError):
     """The results files or the committed outputs do not fit what the presenter shows."""
+
+
+#: The kinds of results file a later commit re-scores in a file of its own, named ``…-rescored.json``: a replay of a
+#: final split's reads (without the Land, with the checks off, end to end) or the stress test, replayed with later
+#: code. The final run's own file stays as published, byte for byte (``tests/test_preregistration.py``); the
+#: re-scoring is what ``evals.reproduce`` checks at HEAD, and it is never the final run's.
+RESCORED_KINDS = ("without-land", "checks-ablated", "e2e", "stress")
+
+
+def is_rescoring(name: str, kind: str) -> bool:
+    """Whether a results file of ``kind`` (``evals.present.model.kind_of``) is a re-scoring with later code of one the
+    final run published: named ``…-rescored.json`` (the end-to-end one ``<date>-<model>-<splits>-e2e-rescored.json``,
+    which the registered sentences' pattern for the final run's own, ``*-<model>-e2e*.json``, never reads)."""
+    return kind in RESCORED_KINDS and name.endswith("-rescored.json")

@@ -1369,6 +1369,35 @@ def test_the_final_run_end_to_end_is_held_to_what_it_publishes(tmp_path: Path) -
     assert "--exact-parity" in held and held[held.index("--max-late-reminders") + 1] == "0"
 
 
+def test_a_re_scoring_of_a_final_replay_is_checked_and_the_published_file_is_pinned(tmp_path: Path) -> None:
+    """A later commit that moves a final split's replay writes a re-scoring beside it (``…-rescored.json``; the
+    end-to-end one names its splits before ``e2e``): that is the file the replay is checked against, and the published
+    file stays as it is, checked by its hash."""
+    results = _copy_results(tmp_path, [WITHOUT_LAND, E2E])
+    model = DEFAULT_MODEL
+    published = f"2027-01-12-{model}-without-land-holdout4-r2.json"
+    rescored = f"2027-02-01-{model}-without-land-holdout4-r2-rescored.json"
+    _a_read_of_holdout4(results, WITHOUT_LAND, published, 2)
+    _a_read_of_holdout4(results, WITHOUT_LAND, rescored, 2)
+    data = json.loads((results / E2E).read_text(encoding="utf-8"))
+    data["meta"]["splits"] = ["holdout4", "newkinds"]
+    e2e_published = f"2027-01-14-{model}-e2e-holdout4-newkinds.json"
+    e2e_rescored = f"2027-02-01-{model}-holdout4-newkinds-e2e-rescored.json"
+    for name in (e2e_published, e2e_rescored):
+        (results / name).write_text(json.dumps(data), encoding="utf-8")
+    static = reproduce.static_index(results)
+    rows = {row["file"]: row for row in static["results"]}
+    cells = {cell["cell"]: cell for cell in static["cells"]}
+    assert cells["without-land/holdout4/r2"]["checks"] == [rescored]
+    assert cells["e2e/holdout4-newkinds"]["checks"] == [e2e_rescored]
+    assert (rows[published]["check"], rows[e2e_published]["check"]) == ("hash", "hash")
+    assert (rows[rescored]["role"], rows[e2e_rescored]["role"]) == ("re-scored", "re-scored")
+    assert (rows[published]["role"], rows[e2e_published]["role"]) == ("replay", "replay")
+    tasks = {task.name: task.argv for task in reproduce.plan(static, results, tmp_path / "work")}
+    held = tasks["e2e/holdout4-newkinds"]
+    assert held[held.index("--compare") + 1] == str(results / e2e_rescored)
+
+
 def _gate_replay(right: int, late: int, n: int = 100) -> dict[str, Any]:
     """A benchmark replay's results as the scoreboard reads them: Ordnung's exact dates right and dangerously late."""
     return {

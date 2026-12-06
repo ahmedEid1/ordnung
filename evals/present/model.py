@@ -8,7 +8,8 @@ second list of files can drift from the folder:
 * ``held-out`` — the one live recording of a held-out split (holdout, holdout2, holdout3);
 * ``re-analysis`` — the held-out splits as recorded, re-analysed after their results were known (not
   pre-registered);
-* ``re-scored`` — a replay of a held-out or final split's recordings with later code;
+* ``re-scored`` — a replay of a held-out or final split's recordings with later code (a run, or a replay of the
+  final run's reads another way or its stress test, named ``…-rescored.json``: :func:`evals.present.is_rescoring`);
 * ``iterated`` — the dev and test splits (tuned or iterated on) and Ask's development set;
 * ``replay`` — a replay of the recordings another way (without the sender's Land, the check ablation, end to end);
 * ``archive`` — a run on another model than the pinned one: listed by date in the history, never charted.
@@ -30,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from evals import stats
-from evals.present import MODEL, RESULTS_DIR, PresentError, finalrun, palette, views
+from evals.present import MODEL, RESULTS_DIR, PresentError, finalrun, is_rescoring, palette, views
 
 SCHEMA = "ordnung-eval-presentation/1"
 ROLES = ("final", "held-out", "re-analysis", "re-scored", "iterated", "replay", "archive")
@@ -120,6 +121,8 @@ def role_of(name: str, data: Mapping[str, Any]) -> str:
     if kind == "ask":
         # the held-out Ask set is the final run's (shown only through its file of runs); the rest is the dev set
         return "final" if data.get("set") == "heldout" else "iterated"
+    if is_rescoring(name, kind):
+        return "re-scored"
     if kind in ("ask-final", "stress"):
         return "final"
     if kind == "analysis":

@@ -609,6 +609,52 @@ def test_every_final_companion_file_has_one_kind_and_role(tmp_path: Path) -> Non
     assert text.ask_line(built) == text.ask_line(pooled)
 
 
+def test_a_re_scoring_of_the_final_run_s_replays_stays_out_of_the_final_run(
+    tmp_path: Path, realistic: Analysed
+) -> None:
+    """A later commit re-scores the final run's replays with its code in files of their own (``…-rescored.json``:
+    the stress test, the end-to-end replay, a read without the sender's Land and with the checks off), so the final
+    run's own files stay as published. Each is a re-scoring, the role ``evals.reproduce`` gives it too, and the final
+    run shows its own files alone: the same as with none of them. The end-to-end re-scoring names its splits before
+    ``e2e``, so the registered sentences' pattern for the final run's end-to-end file (``*-claude-sonnet-5-e2e*``,
+    frozen) never reads it."""
+    doc, src, reads = realistic
+    root = hf.final_root(
+        tmp_path, doc, sources=src, prereg=hf.complete_prereg(builders.prereg()), reads=reads
+    )
+    results = root / "evals" / "results"
+    before = model.build(results)
+    without_land = next(
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted(hf.RESULTS.glob("*-without-land.json"))
+    )
+    without_land["splits"] = {"holdout4": next(iter(without_land["splits"].values()))}
+    rescored = {
+        "2027-02-01-claude-sonnet-5-stress-rescored.json": (results / hf.STRESS_NAME).read_text(
+            encoding="utf-8"
+        ),
+        "2027-02-01-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json": (results / hf.E2E_NAME).read_text(
+            encoding="utf-8"
+        ),
+        "2027-02-01-claude-sonnet-5-without-land-holdout4-rescored.json": hf._text(without_land),
+    }
+    for name, body in rescored.items():
+        (results / name).write_text(body, encoding="utf-8")
+    after = model.build(results)
+    roles = {row["file"]: row["role"] for row in after["files"]}
+    for name in rescored:
+        data = json.loads((results / name).read_text(encoding="utf-8"))
+        assert roles[name] == model.role_of(name, data) == "re-scored", name
+        assert reproduce._kind(name, data)[1] == "re-scored", name
+    assert after["final"] == before["final"]
+    # named so no more, the stress test is a second file of the final run's that its analysis doesn't account for
+    (results / "2027-02-01-claude-sonnet-5-stress.json").write_text(
+        (results / hf.STRESS_NAME).read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    with pytest.raises(PresentError, match=re.escape("2027-02-01-claude-sonnet-5-stress.json")):
+        model.build(results)
+
+
 def test_a_read_the_final_analysis_does_not_read_is_refused(tmp_path: Path, realistic: Analysed) -> None:
     """A read of a final split is shown only through the analysis that reads it: one more read beside it, or an
     analysis that reads a file that is not there, is refused by name."""
