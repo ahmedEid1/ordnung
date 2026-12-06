@@ -908,4 +908,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `8ae528d73821d2a58c6504d372108f657bd7827ad1e48e912dc84c2685657abe` |
+| `evals/present/presentation.json` as rendered for this report | `8d14c97d5228d55eb73cc378bede43da42e8ba840366ebe65c2db00053ba688f` |

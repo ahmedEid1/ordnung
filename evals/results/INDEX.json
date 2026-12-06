@@ -278,7 +278,8 @@
    ],
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-holdout4-r1.json"
+    "2026-11-24-claude-sonnet-5-holdout4-r1.json",
+    "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json"
    ],
    "gate": "benchmark/holdout4"
   },
@@ -292,7 +293,8 @@
    ],
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-holdout4-r2.json"
+    "2026-11-24-claude-sonnet-5-holdout4-r2.json",
+    "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json"
    ],
    "gate": "benchmark/holdout4/r2"
   },
@@ -306,7 +308,8 @@
    ],
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-holdout4-r3.json"
+    "2026-11-24-claude-sonnet-5-holdout4-r3.json",
+    "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json"
    ],
    "gate": "benchmark/holdout4/r3"
   },
@@ -320,7 +323,8 @@
    ],
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-newkinds.json"
+    "2026-11-24-claude-sonnet-5-newkinds.json",
+    "2026-12-06-claude-sonnet-5-newkinds-rescored.json"
    ],
    "gate": "benchmark/newkinds"
   },
@@ -4328,6 +4332,366 @@
    "gates": [],
    "check": "e2e --compare",
    "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json",
+   "sha256": "4933af1f46b3b02ebeabd4d7573b1697d366eb6599ce019ff2701166a34013c4",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "028d2048",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "replay",
+   "verdict": "exact",
+   "conditions": {
+    "ordnung": {
+     "verdict": "exact",
+     "right": [
+      112,
+      112
+     ],
+     "right_at_head": [
+      112,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "6c506f34d6c72e6a"
+    },
+    "llm_only": {
+     "verdict": "exact",
+     "right": [
+      101,
+      112
+     ],
+     "right_at_head": [
+      101,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "71b00d9a183cda82"
+    },
+    "llm_rules_text": {
+     "verdict": "exact",
+     "right": [
+      110,
+      112
+     ],
+     "right_at_head": [
+      110,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "87e085e64dbf35c9"
+    },
+    "llm_rules_tool": {
+     "verdict": "exact",
+     "right": [
+      111,
+      112
+     ],
+     "right_at_head": [
+      111,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "3e0789c32952a06f"
+    }
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json",
+   "sha256": "87c7f97c74d0e6338f79a20168d3f8963f983a78a883d7384949fccb795964b1",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "repeat": 2,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "028d2048",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "replay",
+   "verdict": "exact",
+   "conditions": {
+    "ordnung": {
+     "verdict": "exact",
+     "right": [
+      112,
+      112
+     ],
+     "right_at_head": [
+      112,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "a8acd90b92393b30"
+    },
+    "llm_only": {
+     "verdict": "exact",
+     "right": [
+      97,
+      112
+     ],
+     "right_at_head": [
+      97,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "776649b5aedd4bfc"
+    },
+    "llm_rules_text": {
+     "verdict": "exact",
+     "right": [
+      110,
+      112
+     ],
+     "right_at_head": [
+      110,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "aaa644fd0597d869"
+    },
+    "llm_rules_tool": {
+     "verdict": "exact",
+     "right": [
+      110,
+      112
+     ],
+     "right_at_head": [
+      110,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "6a97bd037b5234fd"
+    }
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json",
+   "sha256": "7e39e3bcbc41a016ef49c36d0ab062d3b94f00ca3e946116ac5f8c6a89b7cb13",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "repeat": 3,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "028d2048",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "replay",
+   "verdict": "exact",
+   "conditions": {
+    "ordnung": {
+     "verdict": "exact",
+     "right": [
+      112,
+      112
+     ],
+     "right_at_head": [
+      112,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "bcc7578e06524a68"
+    },
+    "llm_only": {
+     "verdict": "exact",
+     "right": [
+      97,
+      112
+     ],
+     "right_at_head": [
+      97,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "801047ddb48f1d56"
+    },
+    "llm_rules_text": {
+     "verdict": "exact",
+     "right": [
+      109,
+      112
+     ],
+     "right_at_head": [
+      109,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "0007f5cce4eb865d"
+    },
+    "llm_rules_tool": {
+     "verdict": "exact",
+     "right": [
+      111,
+      112
+     ],
+     "right_at_head": [
+      111,
+      112
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "d8290b69c7809629"
+    }
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-newkinds-rescored.json",
+   "sha256": "9d63834677247dfcb88a2391d241b5e7e5e90caca06666cfca3b896c4c5da95c",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "newkinds",
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "028d2048",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "replay",
+   "verdict": "exact",
+   "conditions": {
+    "ordnung": {
+     "verdict": "exact",
+     "right": [
+      28,
+      28
+     ],
+     "right_at_head": [
+      28,
+      28
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "9b96e39c06b4800b"
+    },
+    "llm_only": {
+     "verdict": "exact",
+     "right": [
+      21,
+      28
+     ],
+     "right_at_head": [
+      21,
+      28
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "f2d1ef1a7106bac3"
+    },
+    "llm_rules_text": {
+     "verdict": "exact",
+     "right": [
+      22,
+      28
+     ],
+     "right_at_head": [
+      22,
+      28
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "a4146f9fa176abe2"
+    },
+    "llm_rules_tool": {
+     "verdict": "exact",
+     "right": [
+      23,
+      28
+     ],
+     "right_at_head": [
+      23,
+      28
+     ],
+     "drift": {
+      "added": [],
+      "removed": [],
+      "values": []
+     },
+     "changes": [],
+     "metrics_at_head": "68752760d5f7397b"
+    }
+   }
   },
   {
    "file": "2026-12-06-claude-sonnet-5-stress-rescored.json",

@@ -75,6 +75,10 @@ Each file's role says what it may support:
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-checks-ablated.json` | check ablation |  | replay |  |  |
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-e2e.json` | end to end |  | replay |  |  |
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json` | end to end |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json` | reading benchmark | holdout4 | re-scored | Ordnung, LLM only, LLM + rules text, LLM + rules tool | 112/112 |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json` | reading benchmark | holdout4 | re-scored | Ordnung, LLM only, LLM + rules text, LLM + rules tool | 112/112 |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json` | reading benchmark | holdout4 | re-scored | Ordnung, LLM only, LLM + rules text, LLM + rules tool | 112/112 |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-newkinds-rescored.json` | reading benchmark | newkinds | re-scored | Ordnung, LLM only, LLM + rules text, LLM + rules tool | 28/28 |
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-stress-rescored.json` | stress test |  | re-scored |  |  |
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json` | replay without the sender's Land |  | re-scored |  |  |
 | 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json` | replay without the sender's Land |  | re-scored |  |  |

@@ -4394,6 +4394,98 @@
    "ordnung": null
   },
   {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-newkinds-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "newkinds",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 28,
+    "n": 28,
+    "value": 1.0,
+    "ci": [
+     0.8620237953250198,
+     1.0
+    ]
+   }
+  },
+  {
    "file": "2026-12-06-claude-sonnet-5-stress-rescored.json",
    "date": "2026-12-06",
    "kind": "stress",
