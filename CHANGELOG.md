@@ -33,6 +33,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
   scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
   declares each date the replay moved and why).
+- **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
+  final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
+  checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
+  by their hash, and the final run's report shows them alone. The earlier splits' replays are written again for
+  this version, and CI's gates on the earlier splits rise to what it gets right. A final read's replay may differ
+  from its file only by dates INDEX.json declares, each for the better (`tests/test_final_gates.py`).
 
 ## 0.5.0 — 2026-11-27
 

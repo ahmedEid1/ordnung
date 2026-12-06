@@ -291,14 +291,14 @@ The benchmark gives Ordnung the Land printed on the letterhead. The app knows a 
 sets it or says Yes to the state Ordnung suggests from the postcode on their letter ([ADR
 0019](decisions/0019-a-sender-s-land-is-suggested-never-set.md)); until then it counts with nationwide holidays and,
 for a Land authority, the 3-day rule. The same recorded readings, replayed that way (`scripts/eval_without_land.py`,
-2026-10-08, the code of that day): every extra miss is 1–3 days early; none is late.
+2026-12-06, the code of that day): every extra miss is 1–3 days early; none is late.
 
 | Split | With the letterhead's Land | Without the sender's Land | With the suggested state confirmed | Late without the Land |
 |---|---|---|---|---|
-| dev | 24/25 | 20/25 (80.0 %) | 24/25 | 0 |
-| test | 55/56 | 48/56 (85.7 %) | 55/56 | 0 |
-| holdout | 55/56 | 50/56 (89.3 %) | 55/56 | 0 |
-| holdout2 | 55/56 | 47/56 (83.9 %) | 55/56 | 0 |
+| dev | 25/25 | 21/25 (84.0 %) | 25/25 | 0 |
+| test | 56/56 | 48/56 (85.7 %) | 56/56 | 0 |
+| holdout | 56/56 | 50/56 (89.3 %) | 56/56 | 0 |
+| holdout2 | 56/56 | 48/56 (85.7 %) | 56/56 | 0 |
 | holdout3 | 56/56 | 51/56 (91.1 %) | 56/56 | 0 |
 
 The final run's reads of holdout4, replayed the same way, one file per read
@@ -431,17 +431,17 @@ As recorded, not pre-registered: these are the earlier held-out splits, re-analy
 The final run's own numbers for this section are above.
 
 The recorded readings of holdout, holdout2 and holdout3 replayed with each check switched off
-(`scripts/eval_ablate_checks.py`, `2026-11-04-claude-sonnet-5-checks-ablated.json`): what each layer prevents.
+(`scripts/eval_ablate_checks.py`, `2026-12-06-claude-sonnet-5-checks-ablated.json`): what each layer prevents.
 
 | Configuration | Exactly right | Late | Missed | Early |
 |---|---|---|---|---|
-| As it ships | 166/168 | 0 | 0 | 2 |
-| Two-dates check off | 162/168 | 4 | 0 | 2 |
-| Notice guard off | 166/168 | 0 | 0 | 2 |
-| Re-ask off | 166/168 | 0 | 0 | 2 |
-| Reading check off | 166/168 | 0 | 0 | 2 |
-| Re-ask and reading check off | 165/168 | 0 | 1 | 2 |
-| All code checks off | 161/168 | 4 | 1 | 2 |
+| As it ships | 168/168 | 0 | 0 | 0 |
+| Two-dates check off | 164/168 | 4 | 0 | 0 |
+| Notice guard off | 168/168 | 0 | 0 | 0 |
+| Re-ask off | 168/168 | 0 | 0 | 0 |
+| Reading check off | 168/168 | 0 | 0 | 0 |
+| Re-ask and reading check off | 167/168 | 0 | 1 | 0 |
+| All code checks off | 163/168 | 4 | 1 | 0 |
 
 ### Ask's answer check, on and off
 
@@ -667,7 +667,7 @@ The final run's own numbers for this section are above.
 
 Every letter of test, holdout, holdout2 and holdout3 read by the real app in a fresh data folder, from the recorded
 readings, through to the calendar and the morning note (`python -m evals.e2e`,
-`2026-10-30-claude-sonnet-5-e2e.json`): 209 of 224 genuine dated obligations got a reminder in time (93.3 %); 0 got
+`2026-12-06-claude-sonnet-5-e2e.json`): 209 of 224 genuine dated obligations got a reminder in time (93.3 %); 0 got
 one only after the deadline. The stored dates equal the replay without the sender's Land for 224 of 224.
 
 Not reminded, by cause: set aside as a scam: 15.
@@ -908,4 +908,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `e7fc1760176a11b8fd419624bc0da3aa5c3f2b0b1fccf051a4c9c679127035f7` |
+| `evals/present/presentation.json` as rendered for this report | `8ae528d73821d2a58c6504d372108f657bd7827ad1e48e912dc84c2685657abe` |

@@ -57,7 +57,9 @@ def _final_json() -> tuple[str, dict[str, Any]]:
 
 
 def _named(pattern: str) -> list[Path]:
-    return sorted(RESULTS.glob(pattern))
+    """The final run's files ``pattern`` matches, as published: a re-scoring of one with later code
+    (``…-rescored.json``, beside it) is not the report's."""
+    return sorted(path for path in RESULTS.glob(pattern) if not path.name.endswith("-rescored.json"))
 
 
 def _table(section: str, header: str) -> list[list[str]]:

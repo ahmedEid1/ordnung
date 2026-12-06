@@ -692,15 +692,41 @@ def test_the_history_page_says_which_replay_supersedes_which_and_why(rendered: d
     rows = json.loads((RESULTS / "INDEX.json").read_text(encoding="utf-8"))["results"]
     index = {row["file"]: row for row in rows}
     checked = _checked_replays(rows)
-    superseded = {row["file"] for row in rows if row["role"] == "replay" and row["verdict"] == "superseded"}
+    superseded = {
+        row["file"]
+        for row in rows
+        if row["verdict"] == "superseded" and (row["role"] == "replay" or row["kind"] == "stress")
+    }
     assert superseded and text.SUPERSEDED.keys() == superseded
     assert text.SUPERSEDED[old][0] == new
     roles = model.roles(RESULTS)
     for earlier, (later, _why) in text.SUPERSEDED.items():
-        assert later == checked[index[earlier]["kind"]], earlier
+        if index[earlier]["kind"] == "stress":
+            # the final run's stress test is superseded only by its re-scoring with later code, beside it
+            assert later.endswith("-rescored.json") and (roles[earlier], roles[later]) == (
+                "final",
+                "re-scored",
+            )
+        elif set(index[earlier].get("splits") or ()) & set(model.FINAL_SPLITS):
+            # a final run's read is superseded only by its re-scoring with later code, beside it
+            assert later.endswith("-rescored.json") and (roles[earlier], roles[later]) == (
+                "replay",
+                "re-scored",
+            )
+            assert (index[later].get("splits"), index[later].get("repeat")) == (
+                index[earlier].get("splits"),
+                index[earlier].get("repeat"),
+            ), earlier
+        else:
+            # written again more than once: each file names the next, and the last is the one the index checks
+            last = later
+            while last in text.SUPERSEDED:
+                last = text.SUPERSEDED[last][0]
+            assert last == checked[index[earlier]["kind"]], earlier
+            assert roles[earlier] == roles[later] == "replay"
         assert (index[earlier]["check"], index[earlier]["verdict"]) == ("hash", "superseded"), earlier
-        assert index[later]["verdict"] == "checked" and index[later]["kind"] == index[earlier]["kind"], later
-        assert roles[earlier] == roles[later] == "replay"
+        assert index[later]["verdict"] == ("superseded" if later in text.SUPERSEDED else "checked"), later
+        assert index[later]["kind"] == index[earlier]["kind"], later
         assert f"`{earlier}` is superseded by `{later}`" in section, earlier
     # the without-Land replay written again: its first two replays give the earlier file's numbers, number for number,
     # and it adds the replay with the suggested state
@@ -743,9 +769,9 @@ def test_a_read_of_the_final_run_replayed_another_way_leaves_the_current_report_
     for path in today.glob("*.json"):
         (tmp_path / path.name).write_bytes(path.read_bytes())
     published = {
-        "without_land": "2026-10-08-claude-sonnet-5-without-land.json",
-        "ablation": "2026-11-04-claude-sonnet-5-checks-ablated.json",
-        "e2e": "2026-10-30-claude-sonnet-5-e2e.json",
+        "without_land": "2026-12-06-claude-sonnet-5-without-land.json",
+        "ablation": "2026-12-06-claude-sonnet-5-checks-ablated.json",
+        "e2e": "2026-12-06-claude-sonnet-5-e2e.json",
     }
     reads = {
         "without_land": "2027-01-12-claude-sonnet-5-without-land-holdout4.json",
@@ -778,7 +804,11 @@ def test_a_read_of_the_final_run_replayed_another_way_leaves_the_current_report_
         "checks-ablated": published["ablation"],
         "e2e": published["e2e"],
     }
-    assert all(later in checked.values() for later, _why in text.SUPERSEDED.values())
+    assert all(
+        later in checked.values()
+        for later, _why in text.SUPERSEDED.values()
+        if not later.endswith("-rescored.json") and later not in text.SUPERSEDED
+    )
 
 
 # --------------------------------------------------------------------------------------------------

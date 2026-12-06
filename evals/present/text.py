@@ -1402,7 +1402,11 @@ ROLE_MEANINGS = (
     ("final", "a run of the pre-registered final evaluation"),
     ("held-out", "the one recording of a held-out split: nothing was tuned on it"),
     ("re-analysis", "held-out recordings analysed again after their results were known (not pre-registered)"),
-    ("re-scored", "a held-out split's recordings replayed with later code: not held-out"),
+    (
+        "re-scored",
+        "a held-out or final split's recordings replayed with later code (a run, or the final run's replays and "
+        "stress test written again beside its files): never held-out or final",
+    ),
     ("iterated", "the dev and test splits, tuned or iterated on, and Ask's development set"),
     (
         "replay",
@@ -1422,7 +1426,8 @@ _KINDS = {
 #: words, as a changed date's ``because`` in ``evals/results/INDEX.json``). The history page says so under its table
 #: while both files are in the results. Every replay the index keeps as superseded has its entry here, naming the file
 #: of its kind the index checks among the earlier splits' replays; a final run's read, replayed once per read,
-#: supersedes none (``tests/test_present.py`` holds it).
+#: supersedes none, and only its re-scoring with later code (``…-rescored.json``) supersedes it, as it does the
+#: final run's stress test (``tests/test_present.py`` holds it).
 SUPERSEDED = {
     "2026-10-06-claude-sonnet-5-without-land.json": (
         "2026-10-08-claude-sonnet-5-without-land.json",
@@ -1433,6 +1438,71 @@ SUPERSEDED = {
         "2026-11-04-claude-sonnet-5-checks-ablated.json",
         "the Länder delivery rules checked against the law on 4 November 2026 moved one ablated confidence (one item "
         "with the two-dates check off, high to medium), and no count changed",
+    ),
+    "2026-10-08-claude-sonnet-5-without-land.json": (
+        "2026-12-06-claude-sonnet-5-without-land.json",
+        "with the code of commit ddfa037c, which counts from a posting day the letter states, every split gets every "
+        "date right with the letterhead's Land and with the suggested state (test, holdout, holdout2 and dev one more "
+        "each), and without the sender's Land holdout2 and dev one more each; still none late",
+    ),
+    "2026-11-04-claude-sonnet-5-checks-ablated.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated.json",
+        "with the code of commit ddfa037c, which counts from a posting day the letter states, the code as it ships "
+        "and every ablation get four more dates right, the four that were early",
+    ),
+    "2026-10-30-claude-sonnet-5-e2e.json": (
+        "2026-12-06-claude-sonnet-5-e2e.json",
+        "with the code of commit ddfa037c two more stored dates are exactly right (218 of 249, was 216) and two more "
+        "objection drafts name the right deadline (93 of 119 complete, was 91); parity, reminders and the scam "
+        "letters as before",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json",
+        "a re-scoring of the final run's read 1 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 98 "
+        "(was 92), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json",
+        "a re-scoring of the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 97 "
+        "(was 91), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json",
+        "a re-scoring of the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, two late), without the sender's Land 97 "
+        "(was 91, one late), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json",
+        "a re-scoring of the final run's read 1 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: one late, seven early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r2.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json",
+        "a re-scoring of the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: one late, seven early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r3.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json",
+        "a re-scoring of the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: two late, six early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json": (
+        "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+        "a re-scoring of the final letters' run with the code of commit ddfa037c, beside its file, which stays as "
+        "published: 126 of 140 stored dates exactly right (was 115), 133 reminded in time (was 128), the app "
+        "stores the benchmark's date for all 140 (was 138), and 51 of 65 objection drafts complete (was 35)",
+    ),
+    "2026-11-24-claude-sonnet-5-stress.json": (
+        "2026-12-06-claude-sonnet-5-stress-rescored.json",
+        "a re-scoring of the final run's stress test, its recorded answers replayed with the code of commit ddfa037c, "
+        "beside its file, which stays as published: Ordnung gets 50 of 50 right in each cell, clean, I1 and D1 (was "
+        "48, two early), the same as the rules tool; still nothing late, missed or harmful",
     ),
 }
 

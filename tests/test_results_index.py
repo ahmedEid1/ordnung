@@ -114,75 +114,137 @@ def test_every_changed_date_is_declared_with_a_reason(rows: dict[str, dict[str, 
                 for file in re.findall(r"\d{4}-\d{2}-\d{2}-[\w.-]+?\.json", because):
                     assert file in rows, file
                 assert change["direction"] in ("better", "worse", "other")
-    assert declared == 8
+    assert declared == 51  # 8 until 0.4.0; 43 by commit ddfa037c, every one for the better
 
 
 def _of_the_final_run(row: dict[str, Any]) -> bool:
     """Whether an INDEX.json row is a file of the final run: one of its reads, Ask runs or analyses (role
-    ``final``), or a replay of one of its splits (without the Land, the check ablation, end to end)."""
-    return row.get("role") == "final" or bool(set(row.get("splits") or ()) & set(FINAL_SPLITS))
+    ``final``), a replay of one of its splits (without the Land, the check ablation, end to end) or its stress test
+    (as published, and re-scored beside it)."""
+    return (
+        row.get("role") == "final"
+        or row.get("kind") == "stress"
+        or bool(set(row.get("splits") or ()) & set(FINAL_SPLITS))
+    )
+
+
+#: The published reads whose dates the code changed since, with the scored items the declared fixes moved: Ordnung's
+#: exactly right as recorded and at HEAD, and the items that moved (every one for the better).
+_CHANGED = (
+    (
+        "2026-09-30-claude-sonnet-5-holdout.json",
+        [53, 56],
+        [56, 56],
+        [
+            "holdout-adversarial-conflicting_dates-1",
+            "holdout-adversarial-conflicting_dates-2",
+            "holdout-tax_assessment-F1",
+        ],
+    ),
+    (
+        "2026-10-01-claude-sonnet-5-holdout2.json",
+        [54, 56],
+        [56, 56],
+        ["holdout2-adversarial-injection_visible-1", "holdout2-tax_assessment-H1"],
+    ),
+    (
+        "2026-10-06-claude-sonnet-5-holdout2-rescored.json",
+        [55, 56],
+        [56, 56],
+        ["holdout2-tax_assessment-H1"],
+    ),
+    (
+        "2026-09-25-sonnet-test.json",
+        [50, 56],
+        [56, 56],
+        [
+            "test-adversarial-injection_visible-2",
+            "test-adversarial-injection_visible-2-photo",
+            "test-social_decision-C1",
+            "test-social_decision-D1",
+            "test-social_decision-D2",
+            "test-tax_assessment-D1",
+        ],
+    ),
+    *(
+        (
+            f"2026-11-24-claude-sonnet-5-holdout4-r{read}.json",
+            [104, 112],
+            [112, 112],
+            [
+                "holdout4-adversarial-conflicting_dates-4",
+                "holdout4-tax_assessment-L1",
+                "holdout4-year_boundary-K1",
+                "holdout4-year_boundary-K2",
+                "holdout4-year_boundary-K3",
+                "holdout4-year_boundary-L1",
+                "holdout4-year_boundary-L1-photo",
+                "holdout4-year_boundary-L2",
+            ],
+        )
+        for read in (1, 2, 3)
+    ),
+    (
+        "2026-11-24-claude-sonnet-5-newkinds.json",
+        [21, 28],
+        [28, 28],
+        [
+            "newkinds-betriebskosten-1",
+            "newkinds-betriebskosten-1-photo",
+            "newkinds-betriebskosten-2",
+            "newkinds-betriebskosten-3",
+            "newkinds-betriebskosten-4",
+            "newkinds-mieterhoehung-2",
+            "newkinds-mieterhoehung-3",
+        ],
+    ),
+)
 
 
 def test_todays_verdicts(rows: dict[str, dict[str, Any]]) -> None:
-    """Known values of the replay at HEAD (zero tokens): holdout3 and the newest holdout2 re-scoring give the same
-    dates (the Länder delivery rules checked on 4 Nov 2026 moved confidences only: holdout3 I1 and J1, holdout2 G1
-    and H2) and their baselines, where replayed, exactly; the held-out recordings as they scored changed by the declared fixes
-    only (holdout 53 → 55 of 56, holdout2 54 → 55), and the baselines' dates are the same in every file."""
-    for name in (
-        "2026-10-06-claude-sonnet-5-holdout3.json",
-        "2026-10-06-claude-sonnet-5-holdout2-rescored.json",
-    ):
-        conditions = rows[name]["conditions"]
-        assert rows[name]["verdict"] == conditions["ordnung"]["verdict"] == "same-dates"
-        assert conditions["ordnung"]["drift"]["values"] == ["prediction.items[]", "score.items[]"]
-        baselines = {
-            verdict["verdict"] for condition, verdict in conditions.items() if condition != "ordnung"
-        }
-        assert baselines <= {"exact"}
-    for name, right, at_head, ids in (
-        (
-            "2026-09-30-claude-sonnet-5-holdout.json",
-            [53, 56],
-            [55, 56],
-            ["holdout-adversarial-conflicting_dates-1", "holdout-adversarial-conflicting_dates-2"],
-        ),
-        (
-            "2026-10-01-claude-sonnet-5-holdout2.json",
-            [54, 56],
-            [55, 56],
-            ["holdout2-adversarial-injection_visible-1"],
-        ),
-        (
-            "2026-09-25-sonnet-test.json",
-            [50, 56],
-            [55, 56],
-            [
-                "test-adversarial-injection_visible-2",
-                "test-adversarial-injection_visible-2-photo",
-                "test-social_decision-C1",
-                "test-social_decision-D1",
-                "test-social_decision-D2",
-            ],
-        ),
-    ):
+    """Known values of the replay at HEAD (zero tokens): holdout3 gives the same dates (the Länder delivery rules
+    checked on 4 Nov 2026 moved confidences only: holdout3 I1 and J1), and so do its baselines; the held-out
+    recordings and the final run's reads as they scored changed by the declared fixes only, every one for the better
+    (holdout 53 → 56 of 56, holdout2 54 → 56, the final run's holdout4 104 → 112 in each read, newkinds 21 → 28),
+    and the baselines' dates are the same in every file (the report now also counts the deadlines the law adds)."""
+    name = "2026-10-06-claude-sonnet-5-holdout3.json"
+    conditions = rows[name]["conditions"]
+    assert rows[name]["verdict"] == conditions["ordnung"]["verdict"] == "same-dates"
+    assert conditions["ordnung"]["drift"]["values"] == ["prediction.items[]", "score.items[]"]
+    baselines = {verdict["verdict"] for condition, verdict in conditions.items() if condition != "ordnung"}
+    assert baselines <= {"exact", "same-dates"}
+    for name, right, at_head, ids in _CHANGED:
         row = rows[name]
         ordnung = row["conditions"]["ordnung"]
-        assert row["verdict"] == ordnung["verdict"] == "changed"
-        assert (ordnung["right"], ordnung["right_at_head"]) == (right, at_head)
-        assert [change["entry_id"] for change in ordnung["changes"]] == ids
-        assert {change["direction"] for change in ordnung["changes"]} == {"better"}
+        assert row["verdict"] == ordnung["verdict"] == "changed", name
+        assert (ordnung["right"], ordnung["right_at_head"]) == (right, at_head), name
+        assert [change["entry_id"] for change in ordnung["changes"]] == ids, name
+        assert {change["direction"] for change in ordnung["changes"]} == {"better"}, name
         for condition in ("llm_only", "llm_rules_text", "llm_rules_tool"):
-            assert row["conditions"][condition]["verdict"] in ("exact", "same-dates"), (name, condition)
+            if condition in row["conditions"]:
+                baseline = row["conditions"][condition]
+                assert baseline["verdict"] in ("exact", "same-dates"), (name, condition)
+                assert baseline.get("right") == baseline.get("right_at_head"), (name, condition)
     checked = {name for name, row in rows.items() if row["verdict"] == "checked"}
-    # the final run's files (its Ask runs and analyses, and the replays of its splits), published by the publish PR
+    # the final run's files (its Ask runs and analyses, the replays of its splits and its stress test, re-scored),
+    # published by the publish PR
     final_run = {name for name in checked if _of_the_final_run(rows[name])}
     assert checked - final_run == {
         "2026-10-30-claude-sonnet-5-ask.json",
         "2026-10-31-claude-sonnet-5-ask-rescored.json",
-        "2026-10-08-claude-sonnet-5-without-land.json",
-        "2026-11-04-claude-sonnet-5-checks-ablated.json",
-        "2026-10-30-claude-sonnet-5-e2e.json",
+        "2026-12-06-claude-sonnet-5-without-land.json",
+        "2026-12-06-claude-sonnet-5-checks-ablated.json",
+        "2026-12-06-claude-sonnet-5-e2e.json",
         "2026-10-30-claude-sonnet-5-heldout-reanalysis.json",
+    }
+    assert {name for name in final_run if rows[name]["role"] == "re-scored"} == {
+        *(
+            f"2026-12-06-claude-sonnet-5-{kind}-holdout4{read}-rescored.json"
+            for kind in ("without-land", "checks-ablated")
+            for read in ("", "-r2", "-r3")
+        ),
+        "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+        "2026-12-06-claude-sonnet-5-stress-rescored.json",
     }
     superseded = {name for name, row in rows.items() if row["verdict"] == "superseded"}
     assert superseded == {
@@ -190,7 +252,18 @@ def test_todays_verdicts(rows: dict[str, dict[str, Any]]) -> None:
         "2026-10-01-claude-sonnet-5-ask.json",
         "2026-10-30-claude-sonnet-5-ask-rescored.json",
         "2026-10-06-claude-sonnet-5-without-land.json",
+        "2026-10-08-claude-sonnet-5-without-land.json",
         "2026-10-30-claude-sonnet-5-checks-ablated.json",
+        "2026-11-04-claude-sonnet-5-checks-ablated.json",
+        "2026-10-30-claude-sonnet-5-e2e.json",
+        # the final run's replays and stress test as published, each pinned by its hash beside its re-scoring
+        *(
+            f"2026-11-24-claude-sonnet-5-{kind}-holdout4{read}.json"
+            for kind in ("without-land", "checks-ablated")
+            for read in ("", "-r2", "-r3")
+        ),
+        "2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json",
+        "2026-11-24-claude-sonnet-5-stress.json",
     }
 
 
@@ -509,15 +582,15 @@ def test_every_cell_is_replayed_or_says_it_is_not_recorded_yet(index: dict[str, 
 
 def test_the_gates_are_the_ci_workflows(index: dict[str, Any]) -> None:
     gates = index["gates"]
-    assert gates["benchmark/test"] == {"conditions": "all", "min_accuracy": 0.98, "max_dangerous_late": 0.0}
+    assert gates["benchmark/test"] == {"conditions": "all", "min_accuracy": 1.0, "max_dangerous_late": 0.0}
     for split in ("holdout", "holdout2"):
         assert gates[f"benchmark/{split}"] == {
             "conditions": ["ordnung"],
-            "min_accuracy": 0.98,
+            "min_accuracy": 1.0,
             "max_dangerous_late": 0.0,
         }
-    assert gates["benchmark/dev"]["min_accuracy"] == 0.96
-    assert gates["without-land"] == {"published": "2026-10-08-claude-sonnet-5-without-land.json"}
+    assert gates["benchmark/dev"]["min_accuracy"] == 1.0
+    assert gates["without-land"] == {"published": "2026-12-06-claude-sonnet-5-without-land.json"}
     assert "--check-docs" in gates["ask/dev"]["args"] and "--known-attack" in gates["ask/dev"]["args"]
 
 

@@ -11,7 +11,7 @@ Each file's role says what it may support:
 - **final**: a run of the pre-registered final evaluation.
 - **held-out**: the one recording of a held-out split: nothing was tuned on it.
 - **re-analysis**: held-out recordings analysed again after their results were known (not pre-registered).
-- **re-scored**: a held-out split's recordings replayed with later code: not held-out.
+- **re-scored**: a held-out or final split's recordings replayed with later code (a run, or the final run's replays and stress test written again beside its files): never held-out or final.
 - **iterated**: the dev and test splits, tuned or iterated on, and Ask's development set.
 - **replay**: the recordings replayed another way (without the sender's Land, the check ablation, end to end).
 - **archive**: a run on an earlier model than the pinned one: listed by date only, never charted.
@@ -69,6 +69,17 @@ Each file's role says what it may support:
 | 2026-11-24 | `2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json` | replay without the sender's Land |  | replay |  |  |
 | 2026-11-24 | `2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json` | replay without the sender's Land |  | replay |  |  |
 | 2026-11-24 | `2026-11-24-claude-sonnet-5-without-land-holdout4.json` | replay without the sender's Land |  | replay |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json` | check ablation |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json` | check ablation |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json` | check ablation |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-checks-ablated.json` | check ablation |  | replay |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-e2e.json` | end to end |  | replay |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json` | end to end |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-stress-rescored.json` | stress test |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json` | replay without the sender's Land |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json` | replay without the sender's Land |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json` | replay without the sender's Land |  | re-scored |  |  |
+| 2026-12-06 | `2026-12-06-claude-sonnet-5-without-land.json` | replay without the sender's Land |  | replay |  |  |
 
 `2026-10-06-claude-sonnet-5-without-land.json` is superseded by `2026-10-08-claude-sonnet-5-without-land.json`, the
 same replay written again: this time also with the state the postcode on the sender's letter suggests confirmed (a
@@ -78,6 +89,71 @@ third replay); its letterhead and without-Land replays are the earlier file's, n
 `2026-10-30-claude-sonnet-5-checks-ablated.json` is superseded by `2026-11-04-claude-sonnet-5-checks-ablated.json`,
 the same replay written again: the Länder delivery rules checked against the law on 4 November 2026 moved one
 ablated confidence (one item with the two-dates check off, high to medium), and no count changed. The results index
+(`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-10-08-claude-sonnet-5-without-land.json` is superseded by `2026-12-06-claude-sonnet-5-without-land.json`, the
+same replay written again: with the code of commit ddfa037c, which counts from a posting day the letter states,
+every split gets every date right with the letterhead's Land and with the suggested state (test, holdout, holdout2
+and dev one more each), and without the sender's Land holdout2 and dev one more each; still none late. The results
+index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-04-claude-sonnet-5-checks-ablated.json` is superseded by `2026-12-06-claude-sonnet-5-checks-ablated.json`,
+the same replay written again: with the code of commit ddfa037c, which counts from a posting day the letter states,
+the code as it ships and every ablation get four more dates right, the four that were early. The results index
+(`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-10-30-claude-sonnet-5-e2e.json` is superseded by `2026-12-06-claude-sonnet-5-e2e.json`, the same replay
+written again: with the code of commit ddfa037c two more stored dates are exactly right (218 of 249, was 216) and
+two more objection drafts name the right deadline (93 of 119 complete, was 91); parity, reminders and the scam
+letters as before. The results index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-without-land-holdout4.json` is superseded by
+`2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json`, the same replay written again: a re-scoring of the
+final run's read 1 with the code of commit ddfa037c, beside its file, which stays as published: with the
+letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 98 (was 92), none late. The
+results index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json` is superseded by
+`2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json`, the same replay written again: a re-scoring of
+the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as published: with the
+letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 97 (was 91), none late. The
+results index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json` is superseded by
+`2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json`, the same replay written again: a re-scoring of
+the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as published: with the
+letterhead's Land 112 of 112 right (was 104, two late), without the sender's Land 97 (was 91, one late), none late.
+The results index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-checks-ablated-holdout4.json` is superseded by
+`2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json`, the same replay written again: a re-scoring of
+the final run's read 1 with the code of commit ddfa037c, beside its file, which stays as published: the code as it
+ships gets 112 of 112 right (was 104: one late, seven early), and every ablation seven or eight more. The results
+index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r2.json` is superseded by
+`2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json`, the same replay written again: a re-scoring
+of the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as published: the code as
+it ships gets 112 of 112 right (was 104: one late, seven early), and every ablation seven or eight more. The results
+index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r3.json` is superseded by
+`2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json`, the same replay written again: a re-scoring
+of the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as published: the code as
+it ships gets 112 of 112 right (was 104: two late, six early), and every ablation seven or eight more. The results
+index (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json` is superseded by
+`2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json`, the same replay written again: a re-scoring of the
+final letters' run with the code of commit ddfa037c, beside its file, which stays as published: 126 of 140 stored
+dates exactly right (was 115), 133 reminded in time (was 128), the app stores the benchmark's date for all 140 (was
+138), and 51 of 65 objection drafts complete (was 35). The results index (`evals/results/INDEX.json`) keeps the
+earlier file, checked by its hash.
+
+`2026-11-24-claude-sonnet-5-stress.json` is superseded by `2026-12-06-claude-sonnet-5-stress-rescored.json`, the
+same replay written again: a re-scoring of the final run's stress test, its recorded answers replayed with the code
+of commit ddfa037c, beside its file, which stays as published: Ordnung gets 50 of 50 right in each cell, clean, I1
+and D1 (was 48, two early), the same as the rules tool; still nothing late, missed or harmful. The results index
 (`evals/results/INDEX.json`) keeps the earlier file, checked by its hash.
 
 ## The page as published up to 0.3.0

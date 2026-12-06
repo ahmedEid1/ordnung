@@ -286,12 +286,12 @@ jobs:
         # current code gives on each split, and none dangerously late ("with_land" in the file the without-Land
         # gate compares with, in the second part of the job "reproduce"; tests/test_ci_workflow.py checks each
         # gate against it)
-        run: .venv/bin/ordnung eval --min-accuracy 0.98 --max-dangerous-late 0
+        run: .venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0
       - name: Benchmark replayed on the holdout, holdout2 and dev splits (Ordnung alone, no model calls)
         run: |
-          .venv/bin/ordnung eval --split holdout --conditions ordnung --min-accuracy 0.98 --max-dangerous-late 0 --quiet
-          .venv/bin/ordnung eval --split holdout2 --conditions ordnung --min-accuracy 0.98 --max-dangerous-late 0 --quiet
-          .venv/bin/ordnung eval --split dev --conditions ordnung --min-accuracy 0.96 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split holdout --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split holdout2 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split dev --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
       - name: Final run replayed (holdout4 r1-r3 and newkinds, Ordnung alone; held-out Ask r1-r3)
         run: |
           .venv/bin/ordnung eval --split holdout4 --repeat 1 --conditions ordnung --min-accuracy 0.928 --max-dangerous-late 0.009 --quiet
@@ -358,7 +358,7 @@ jobs:
       - name: The replay without the sender's Land gives the published numbers
         if: matrix.part == 2
         env:
-          PUBLISHED: evals/results/2026-10-08-claude-sonnet-5-without-land.json
+          PUBLISHED: evals/results/2026-12-06-claude-sonnet-5-without-land.json
         # every split replayed three ways (scripts/eval_without_land.py) into a temporary folder, then compared
         # with the published file, split by split
         run: |

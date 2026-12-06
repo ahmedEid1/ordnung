@@ -42,10 +42,12 @@ def of_the_final_run(name: str, data: Mapping[str, Any]) -> bool:
     """Whether the results file ``name`` (its JSON ``data``) is one the publish PR adds: the final run's own (the
     presenter's role ``final``: its reads, its analysis, the held-out Ask set's runs and their file of runs, the stress
     test), or a replay or re-scoring of one of its splits (without the sender's Land, with the checks off, end to
-    end)."""
+    end) or of its stress test (``…-stress-rescored.json``, written beside it with later code)."""
     if present_model.role_of(name, data) == "final":
         return True
     kind = present_model.kind_of(name, data)
+    if kind == "stress":
+        return True
     found = data.get("meta")
     meta: Mapping[str, Any] = found if isinstance(found, Mapping) else {}
     if kind == "run":

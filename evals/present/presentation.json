@@ -3168,36 +3168,36 @@
   "two_todays": true
  },
  "without_land": {
-  "file": "2026-10-08-claude-sonnet-5-without-land.json",
-  "date": "2026-10-08",
+  "file": "2026-12-06-claude-sonnet-5-without-land.json",
+  "date": "2026-12-06",
   "splits": {
    "dev": {
     "entries": 28,
     "with_land": {
-     "k": 24,
+     "k": 25,
      "n": 25,
-     "value": 0.96,
+     "value": 1.0,
      "ci": [
-      0.875,
+      0.8318207759473838,
       1.0
      ]
     },
     "without_land": {
-     "k": 20,
+     "k": 21,
      "n": 25,
-     "value": 0.8,
+     "value": 0.84,
      "ci": [
-      0.6427857142857144,
-      0.9523809523809523
+      0.6818181818181818,
+      0.9629629629629629
      ]
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 24,
+     "k": 25,
      "n": 25,
-     "value": 0.96,
+     "value": 1.0,
      "ci": [
-      0.875,
+      0.8318207759473838,
       1.0
      ]
     },
@@ -3210,11 +3210,11 @@
    "test": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3229,11 +3229,11 @@
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3246,11 +3246,11 @@
    "holdout": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3265,11 +3265,11 @@
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3282,30 +3282,30 @@
    "holdout2": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
     "without_land": {
-     "k": 47,
+     "k": 48,
      "n": 56,
-     "value": 0.8392857142857143,
+     "value": 0.8571428571428571,
      "ci": [
-      0.7287750385208013,
-      0.9310344827586207
+      0.75,
+      0.946452067669173
      ]
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3354,7 +3354,7 @@
   }
  },
  "ablation": {
-  "file": "2026-11-04-claude-sonnet-5-checks-ablated.json",
+  "file": "2026-12-06-claude-sonnet-5-checks-ablated.json",
   "splits": [
    "holdout",
    "holdout2",
@@ -3365,69 +3365,69 @@
     "name": "all_on",
     "label": "As it ships",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_two_dates_check",
     "label": "Two-dates check off",
     "scored": 168,
-    "right": 162,
+    "right": 164,
     "late": 4,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_notice_guard",
     "label": "Notice guard off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reask",
     "label": "Re-ask off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reading_check",
     "label": "Reading check off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reask_no_reading_check",
     "label": "Re-ask and reading check off",
     "scored": 168,
-    "right": 165,
+    "right": 167,
     "late": 0,
     "missed": 1,
-    "early": 2
+    "early": 0
    },
    {
     "name": "all_off",
     "label": "All code checks off",
     "scored": 168,
-    "right": 161,
+    "right": 163,
     "late": 4,
     "missed": 1,
-    "early": 2
+    "early": 0
    }
   ]
  },
  "e2e": {
-  "file": "2026-10-30-claude-sonnet-5-e2e.json",
+  "file": "2026-12-06-claude-sonnet-5-e2e.json",
   "splits": [
    "test",
    "holdout",
@@ -4326,6 +4326,116 @@
   {
    "file": "2026-11-24-claude-sonnet-5-without-land-holdout4.json",
    "date": "2026-11-24",
+   "kind": "without-land",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-e2e.json",
+   "date": "2026-12-06",
+   "kind": "e2e",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+   "date": "2026-12-06",
+   "kind": "e2e",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-stress-rescored.json",
+   "date": "2026-12-06",
+   "kind": "stress",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land.json",
+   "date": "2026-12-06",
    "kind": "without-land",
    "role": "replay",
    "split": null,

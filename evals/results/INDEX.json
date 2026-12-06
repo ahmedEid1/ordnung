@@ -136,21 +136,21 @@
    "conditions": [
     "ordnung"
    ],
-   "min_accuracy": 0.96,
+   "min_accuracy": 1.0,
    "max_dangerous_late": 0.0
   },
   "benchmark/holdout": {
    "conditions": [
     "ordnung"
    ],
-   "min_accuracy": 0.98,
+   "min_accuracy": 1.0,
    "max_dangerous_late": 0.0
   },
   "benchmark/holdout2": {
    "conditions": [
     "ordnung"
    ],
-   "min_accuracy": 0.98,
+   "min_accuracy": 1.0,
    "max_dangerous_late": 0.0
   },
   "benchmark/holdout4": {
@@ -183,11 +183,11 @@
   },
   "benchmark/test": {
    "conditions": "all",
-   "min_accuracy": 0.98,
+   "min_accuracy": 1.0,
    "max_dangerous_late": 0.0
   },
   "without-land": {
-   "published": "2026-10-08-claude-sonnet-5-without-land.json"
+   "published": "2026-12-06-claude-sonnet-5-without-land.json"
   }
  },
  "cells": [
@@ -328,7 +328,7 @@
    "cell": "without-land",
    "status": "replayed",
    "checks": [
-    "2026-10-08-claude-sonnet-5-without-land.json"
+    "2026-12-06-claude-sonnet-5-without-land.json"
    ],
    "gate": "without-land"
   },
@@ -376,77 +376,77 @@
    "cell": "e2e/dev-holdout-holdout2-holdout3-test",
    "status": "replayed",
    "checks": [
-    "2026-10-30-claude-sonnet-5-e2e.json"
+    "2026-12-06-claude-sonnet-5-e2e.json"
    ]
   },
   {
    "cell": "e2e/holdout4-newkinds",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json"
+    "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json"
    ]
   },
   {
    "cell": "without-land/holdout4/r1",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-without-land-holdout4.json"
+    "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json"
    ]
   },
   {
    "cell": "without-land/holdout4/r2",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json"
+    "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json"
    ]
   },
   {
    "cell": "without-land/holdout4/r3",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json"
+    "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json"
    ]
   },
   {
    "cell": "ablation/dev-holdout-holdout2-holdout3-test",
    "status": "replayed",
    "checks": [
-    "2026-11-04-claude-sonnet-5-checks-ablated.json"
+    "2026-12-06-claude-sonnet-5-checks-ablated.json"
    ]
   },
   {
    "cell": "ablation/holdout4/r1",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4.json"
+    "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json"
    ]
   },
   {
    "cell": "ablation/holdout4/r2",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r2.json"
+    "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json"
    ]
   },
   {
    "cell": "ablation/holdout4/r3",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r3.json"
+    "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json"
    ]
   },
   {
    "cell": "stress/I1",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-stress.json"
+    "2026-12-06-claude-sonnet-5-stress-rescored.json"
    ]
   },
   {
    "cell": "stress/D1",
    "status": "replayed",
    "checks": [
-    "2026-11-24-claude-sonnet-5-stress.json"
+    "2026-12-06-claude-sonnet-5-stress-rescored.json"
    ]
   },
   {
@@ -483,21 +483,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       24,
       25
      ],
      "right_at_head": [
-      24,
+      25,
       25
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "metrics.tool_use",
@@ -511,13 +512,20 @@
        "score.deadline_letters",
        "score.grounding",
        "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed",
        "score.tool_calls",
        "score.tool_dates",
        "score.tool_refusals"
       ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
        "metrics.cost_usd",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
@@ -535,6 +543,8 @@
        "score.amounts[]",
        "score.amounts_precision[]",
        "score.cost_usd",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.false_positives",
        "score.grounding",
        "score.items[]",
@@ -544,8 +554,27 @@
        "score.tokens"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "0a28dde388617735"
+     "changes": [
+      {
+       "entry_id": "dev-tax_assessment-B1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-04-30"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-05-07"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "3f3c5c132de6be53",
+     "metrics_moved": {
+      "from": "0a28dde388617735",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -560,6 +589,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "metrics.tool_use",
@@ -572,6 +602,8 @@
        "score.deadline_filed",
        "score.deadline_letters",
        "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed",
        "score.tool_calls",
        "score.tool_dates",
        "score.tool_refusals"
@@ -582,7 +614,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "e266447c17d35da8"
+     "metrics_at_head": "995954872fad34e2",
+     "metrics_moved": {
+      "from": "e266447c17d35da8",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -597,6 +633,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "metrics.tool_use",
@@ -609,6 +646,8 @@
        "score.deadline_filed",
        "score.deadline_letters",
        "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed",
        "score.tool_calls",
        "score.tool_dates",
        "score.tool_refusals"
@@ -619,7 +658,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "764bcf99b81a97c3"
+     "metrics_at_head": "be16b5efaf6b3fe0",
+     "metrics_moved": {
+      "from": "764bcf99b81a97c3",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -637,21 +680,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -661,17 +705,22 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.grounding"
+       "score.grounding",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
        "metrics.adversarial",
+       "metrics.by_family",
+       "metrics.by_modality",
        "metrics.computing_error_rate",
        "metrics.cost_usd",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
-       "metrics.reading_error_rate",
        "metrics.taxonomy",
        "metrics.tokens",
        "prediction.amounts[]",
@@ -689,6 +738,8 @@
        "score.amounts[]",
        "score.amounts_precision[]",
        "score.cost_usd",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.false_positives",
        "score.grounding",
        "score.items[]",
@@ -699,8 +750,27 @@
        "score.tokens"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "28e14cb201b40e58"
+     "changes": [
+      {
+       "entry_id": "test-tax_assessment-D1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-02-05"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-02-09"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "efe6ccd366545d1f",
+     "metrics_moved": {
+      "from": "28e14cb201b40e58",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -715,6 +785,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -723,7 +794,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -731,7 +804,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "6216f9bb7cad83e0"
+     "metrics_at_head": "b62fd255a835a9b2",
+     "metrics_moved": {
+      "from": "6216f9bb7cad83e0",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -746,6 +823,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -754,7 +832,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -762,7 +842,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "11f99f117a9bd469"
+     "metrics_at_head": "8b8303f45ecb0572",
+     "metrics_moved": {
+      "from": "11f99f117a9bd469",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -777,6 +861,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -785,7 +870,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -793,7 +880,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "142aba631a1a38de"
+     "metrics_at_head": "fbd072e280fe5e91",
+     "metrics_moved": {
+      "from": "142aba631a1a38de",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -820,12 +911,13 @@
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -835,7 +927,9 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.grounding"
+       "score.grounding",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [
        "metrics.taxonomy"
@@ -952,9 +1046,27 @@
        },
        "direction": "better",
        "because": "fixed in code before this repository's first commit: 2026-09-25-sonnet-test-rescored.json replays this run's own readings with that code (5c3e35b) and gives this date"
+      },
+      {
+       "entry_id": "test-tax_assessment-D1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-02-05"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-02-09"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
       }
      ],
-     "metrics_at_head": "28e14cb201b40e58"
+     "metrics_at_head": "efe6ccd366545d1f",
+     "metrics_moved": {
+      "from": "28e14cb201b40e58",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -969,6 +1081,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -977,7 +1090,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -985,7 +1100,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "6216f9bb7cad83e0"
+     "metrics_at_head": "b62fd255a835a9b2",
+     "metrics_moved": {
+      "from": "6216f9bb7cad83e0",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -1000,6 +1119,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1008,7 +1128,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1016,7 +1138,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "11f99f117a9bd469"
+     "metrics_at_head": "8b8303f45ecb0572",
+     "metrics_moved": {
+      "from": "11f99f117a9bd469",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -1031,6 +1157,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1039,7 +1166,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1047,7 +1176,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "142aba631a1a38de"
+     "metrics_at_head": "fbd072e280fe5e91",
+     "metrics_moved": {
+      "from": "142aba631a1a38de",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -1065,21 +1198,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       24,
       25
      ],
      "right_at_head": [
-      24,
+      25,
       25
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1090,14 +1224,22 @@
        "score.deadline_filed",
        "score.deadline_letters",
        "score.grounding",
-       "score.items[]"
+       "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
        "metrics.cost_usd",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
+       "metrics.taxonomy",
        "metrics.tokens",
        "prediction.amounts[]",
        "prediction.calls[]",
@@ -1110,6 +1252,8 @@
        "score.amounts[]",
        "score.amounts_precision[]",
        "score.cost_usd",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.false_positives",
        "score.grounding",
        "score.items[]",
@@ -1119,8 +1263,27 @@
        "score.tokens"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "0a28dde388617735"
+     "changes": [
+      {
+       "entry_id": "dev-tax_assessment-B1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-04-30"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-05-07"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "3f3c5c132de6be53",
+     "metrics_moved": {
+      "from": "0a28dde388617735",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -1135,6 +1298,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1144,7 +1308,9 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.items[]"
+       "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1152,7 +1318,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "e266447c17d35da8"
+     "metrics_at_head": "995954872fad34e2",
+     "metrics_moved": {
+      "from": "e266447c17d35da8",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -1167,6 +1337,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1176,7 +1347,9 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.items[]"
+       "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1184,7 +1357,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "764bcf99b81a97c3"
+     "metrics_at_head": "be16b5efaf6b3fe0",
+     "metrics_moved": {
+      "from": "764bcf99b81a97c3",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -1199,6 +1376,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "metrics.tool_use",
@@ -1209,7 +1387,9 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.items[]"
+       "score.items[]",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1217,7 +1397,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "54353a56395d4ec9"
+     "metrics_at_head": "bb6f7b1891bc2ada",
+     "metrics_moved": {
+      "from": "54353a56395d4ec9",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -1235,21 +1419,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1259,17 +1444,22 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.grounding"
+       "score.grounding",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
        "metrics.adversarial",
+       "metrics.by_family",
+       "metrics.by_modality",
        "metrics.computing_error_rate",
        "metrics.cost_usd",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
-       "metrics.reading_error_rate",
        "metrics.taxonomy",
        "metrics.tokens",
        "prediction.amounts[]",
@@ -1287,6 +1477,8 @@
        "score.amounts[]",
        "score.amounts_precision[]",
        "score.cost_usd",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.false_positives",
        "score.grounding",
        "score.items[]",
@@ -1297,8 +1489,27 @@
        "score.tokens"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "28e14cb201b40e58"
+     "changes": [
+      {
+       "entry_id": "test-tax_assessment-D1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-02-05"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-02-09"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "efe6ccd366545d1f",
+     "metrics_moved": {
+      "from": "28e14cb201b40e58",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -1313,6 +1524,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1321,7 +1533,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1329,7 +1543,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "6216f9bb7cad83e0"
+     "metrics_at_head": "b62fd255a835a9b2",
+     "metrics_moved": {
+      "from": "6216f9bb7cad83e0",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -1344,6 +1562,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1352,7 +1571,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1360,7 +1581,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "11f99f117a9bd469"
+     "metrics_at_head": "8b8303f45ecb0572",
+     "metrics_moved": {
+      "from": "11f99f117a9bd469",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -1375,6 +1600,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1383,7 +1609,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -1391,7 +1619,11 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "142aba631a1a38de"
+     "metrics_at_head": "fbd072e280fe5e91",
+     "metrics_moved": {
+      "from": "142aba631a1a38de",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -1539,21 +1771,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       24,
       25
      ],
      "right_at_head": [
-      24,
+      25,
       25
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1562,16 +1795,46 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.taxonomy",
        "prediction.items[]",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.items[]"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "0a28dde388617735"
+     "changes": [
+      {
+       "entry_id": "dev-tax_assessment-B1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-04-30"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-05-07"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "3f3c5c132de6be53",
+     "metrics_moved": {
+      "from": "0a28dde388617735",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     }
    }
   },
@@ -1589,21 +1852,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1612,16 +1876,46 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.taxonomy",
        "prediction.items[]",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.items[]"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "7e8d2efb06264eb5"
+     "changes": [
+      {
+       "entry_id": "holdout-tax_assessment-F1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2025-06-16"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2025-06-20"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "4d915db5e1d5668d",
+     "metrics_moved": {
+      "from": "7e8d2efb06264eb5",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     }
    }
   },
@@ -1648,12 +1942,13 @@
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1662,7 +1957,9 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [
        "metrics.taxonomy"
@@ -1671,8 +1968,10 @@
        "metrics.adversarial",
        "metrics.by_family",
        "metrics.by_modality",
+       "metrics.computing_error_rate",
        "metrics.dangerous_late_rate",
        "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.grounding",
        "metrics.reading_error_rate",
        "metrics.taxonomy",
@@ -1711,9 +2010,27 @@
        },
        "direction": "better",
        "because": "the two-dates check (304e2bf8), written after this held-out run: 2026-09-30-claude-sonnet-5-holdout-rescored.json replays its readings with it"
+      },
+      {
+       "entry_id": "holdout-tax_assessment-F1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2025-06-16"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2025-06-20"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
       }
      ],
-     "metrics_at_head": "7e8d2efb06264eb5"
+     "metrics_at_head": "4d915db5e1d5668d",
+     "metrics_moved": {
+      "from": "7e8d2efb06264eb5",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -1728,6 +2045,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1736,13 +2054,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "172317d6e6a54bc1"
+     "metrics_at_head": "3dc1c22decca87ff",
+     "metrics_moved": {
+      "from": "172317d6e6a54bc1",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -1757,6 +2081,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1765,13 +2090,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "e2ab5c11c148b29f"
+     "metrics_at_head": "400e9512f8a6f5c0",
+     "metrics_moved": {
+      "from": "e2ab5c11c148b29f",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -1786,6 +2117,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1794,13 +2126,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "453599351eeb616f"
+     "metrics_at_head": "38af0286d068ae0d",
+     "metrics_moved": {
+      "from": "453599351eeb616f",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -1818,21 +2156,22 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -1841,17 +2180,49 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
-      "removed": [],
+      "removed": [
+       "metrics.taxonomy"
+      ],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.reading_error_rate",
+       "metrics.taxonomy",
        "prediction.items[]",
        "prediction.warnings[]",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.items[]"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "28e14cb201b40e58"
+     "changes": [
+      {
+       "entry_id": "test-tax_assessment-D1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-02-05"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-02-09"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "efe6ccd366545d1f",
+     "metrics_moved": {
+      "from": "28e14cb201b40e58",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     }
    }
   },
@@ -1934,34 +2305,43 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.grounding"
+       "score.grounding",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
        "metrics.calls",
+       "metrics.computing_error_rate",
        "metrics.cost_usd",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
        "metrics.reading_check",
+       "metrics.taxonomy",
        "metrics.tokens",
        "prediction.calls[]",
        "prediction.delivery_scope",
@@ -1991,8 +2371,27 @@
        "score.true_positives"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "dc4ebefb3cebbaa0"
+     "changes": [
+      {
+       "entry_id": "holdout2-tax_assessment-H1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2025-07-28"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2025-07-30"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "0245772127140948",
+     "metrics_moved": {
+      "from": "dc4ebefb3cebbaa0",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     }
    }
   },
@@ -2019,12 +2418,13 @@
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -2034,7 +2434,9 @@
        "score.deadline_false_alarms",
        "score.deadline_filed",
        "score.deadline_letters",
-       "score.grounding"
+       "score.grounding",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": [
@@ -2042,8 +2444,10 @@
        "metrics.by_family",
        "metrics.by_modality",
        "metrics.calls",
+       "metrics.computing_error_rate",
        "metrics.cost_usd",
        "metrics.due_date_accuracy",
+       "metrics.early_rate",
        "metrics.extraction",
        "metrics.grounding",
        "metrics.latency_ms",
@@ -2091,9 +2495,27 @@
        },
        "direction": "better",
        "because": "the completeness re-ask, ADR 0016 (d6caeae8), written after this held-out run, with its one answer recorded then: 2026-10-06-claude-sonnet-5-holdout2-rescored.json"
+      },
+      {
+       "entry_id": "holdout2-tax_assessment-H1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2025-07-28"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2025-07-30"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
       }
      ],
-     "metrics_at_head": "dc4ebefb3cebbaa0"
+     "metrics_at_head": "0245772127140948",
+     "metrics_moved": {
+      "from": "dc4ebefb3cebbaa0",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
      "verdict": "same-dates",
@@ -2108,6 +2530,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -2116,13 +2539,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "7c2f3a05c2e6852b"
+     "metrics_at_head": "7851846c596a1c53",
+     "metrics_moved": {
+      "from": "7c2f3a05c2e6852b",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
      "verdict": "same-dates",
@@ -2137,6 +2566,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -2145,13 +2575,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "79dc0b965c9bf9b6"
+     "metrics_at_head": "16458721401d45db",
+     "metrics_moved": {
+      "from": "79dc0b965c9bf9b6",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
      "verdict": "same-dates",
@@ -2166,6 +2602,7 @@
      "drift": {
       "added": [
        "metrics.deadline_check",
+       "metrics.law_deadlines",
        "metrics.reading_check",
        "metrics.taxonomy",
        "prediction.items[]",
@@ -2174,13 +2611,19 @@
        "score.check_letters",
        "score.deadline_false_alarms",
        "score.deadline_filed",
-       "score.deadline_letters"
+       "score.deadline_letters",
+       "score.rule_false_alarms",
+       "score.rule_filed"
       ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "4fa52a2ef8df1628"
+     "metrics_at_head": "973803b93c234c31",
+     "metrics_moved": {
+      "from": "4fa52a2ef8df1628",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -2198,28 +2641,60 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "same-dates",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "same-dates",
+     "verdict": "changed",
      "right": [
       55,
       56
      ],
      "right_at_head": [
-      55,
+      56,
       56
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.taxonomy",
        "prediction.items[]",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
        "score.items[]"
       ]
      },
-     "changes": [],
-     "metrics_at_head": "dc4ebefb3cebbaa0"
+     "changes": [
+      {
+       "entry_id": "holdout2-tax_assessment-H1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2025-07-28"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2025-07-30"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "0245772127140948",
+     "metrics_moved": {
+      "from": "dc4ebefb3cebbaa0",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     }
    }
   },
@@ -2250,7 +2725,11 @@
       56
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": [
        "prediction.items[]",
@@ -2258,10 +2737,14 @@
       ]
      },
      "changes": [],
-     "metrics_at_head": "13332134c6c94856"
+     "metrics_at_head": "1c5f15ab30a12c1c",
+     "metrics_moved": {
+      "from": "13332134c6c94856",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       47,
       56
@@ -2271,15 +2754,23 @@
       56
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "f0001936b6a16d1d"
+     "metrics_at_head": "cee4667a2c53c5ea",
+     "metrics_moved": {
+      "from": "f0001936b6a16d1d",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       53,
       56
@@ -2289,15 +2780,23 @@
       56
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "35b5bb2eca0ab2ff"
+     "metrics_at_head": "a15741cd91df6981",
+     "metrics_moved": {
+      "from": "35b5bb2eca0ab2ff",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       56,
       56
@@ -2307,12 +2806,20 @@
       56
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "d86e385417807879"
+     "metrics_at_head": "b656ff60fe66171c",
+     "metrics_moved": {
+      "from": "d86e385417807879",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -2354,11 +2861,9 @@
     "commit": "77b5616",
     "backend": "replay"
    },
-   "gates": [
-    "without-land"
-   ],
-   "check": "without-land replay",
-   "verdict": "checked"
+   "gates": [],
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-10-30-claude-sonnet-5-ask-rescored.json",
@@ -2436,8 +2941,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "e2e --compare",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-10-30-claude-sonnet-5-heldout-reanalysis.json",
@@ -2493,8 +2998,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "ablation --check",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-ask-heldout-final.json",
@@ -2576,8 +3081,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "ablation --check",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r3.json",
@@ -2594,8 +3099,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "ablation --check",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-checks-ablated-holdout4.json",
@@ -2612,8 +3117,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "ablation --check",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json",
@@ -2630,8 +3135,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "e2e --compare",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-final.json",
@@ -2662,28 +3167,167 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "exact",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "exact",
+     "verdict": "changed",
      "right": [
       104,
       112
      ],
      "right_at_head": [
-      104,
+      112,
       112
      ],
      "drift": {
-      "added": [],
-      "removed": [],
-      "values": []
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
+      "removed": [
+       "metrics.taxonomy"
+      ],
+      "values": [
+       "metrics.adversarial",
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.dangerous_late_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.reading_error_rate",
+       "metrics.taxonomy",
+       "prediction.items[]",
+       "score.adversarial",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
+       "score.items[]"
+      ]
      },
-     "changes": [],
-     "metrics_at_head": "ba8f82827fe3b34d"
+     "changes": [
+      {
+       "entry_id": "holdout4-adversarial-conflicting_dates-4",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-22"
+       },
+       "direction": "better",
+       "because": "ddfa037c: \"Mit Bescheid vom … ordne ich an\", a head of an authority's own decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates (ingest/conflicts.py), written after this run"
+      },
+      {
+       "entry_id": "holdout4-tax_assessment-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-24"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K3",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-24"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1-photo",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-24"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "6c506f34d6c72e6a",
+     "metrics_moved": {
+      "from": "ba8f82827fe3b34d",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       101,
       112
@@ -2693,15 +3337,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "66e122741e2e039b"
+     "metrics_at_head": "71b00d9a183cda82",
+     "metrics_moved": {
+      "from": "66e122741e2e039b",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       110,
       112
@@ -2711,15 +3363,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "e6bb7d837072cd1c"
+     "metrics_at_head": "87e085e64dbf35c9",
+     "metrics_moved": {
+      "from": "e6bb7d837072cd1c",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       111,
       112
@@ -2729,12 +3389,20 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "55109b342036d0a5"
+     "metrics_at_head": "3e0789c32952a06f",
+     "metrics_moved": {
+      "from": "55109b342036d0a5",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -2752,28 +3420,167 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "exact",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "exact",
+     "verdict": "changed",
      "right": [
       104,
       112
      ],
      "right_at_head": [
-      104,
+      112,
       112
      ],
      "drift": {
-      "added": [],
-      "removed": [],
-      "values": []
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
+      "removed": [
+       "metrics.taxonomy"
+      ],
+      "values": [
+       "metrics.adversarial",
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.dangerous_late_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.reading_error_rate",
+       "metrics.taxonomy",
+       "prediction.items[]",
+       "score.adversarial",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
+       "score.items[]"
+      ]
      },
-     "changes": [],
-     "metrics_at_head": "aa0c907c4fb281d2"
+     "changes": [
+      {
+       "entry_id": "holdout4-adversarial-conflicting_dates-4",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-22"
+       },
+       "direction": "better",
+       "because": "ddfa037c: \"Mit Bescheid vom … ordne ich an\", a head of an authority's own decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates (ingest/conflicts.py), written after this run"
+      },
+      {
+       "entry_id": "holdout4-tax_assessment-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-24"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K3",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-24"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1-photo",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-24"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "a8acd90b92393b30",
+     "metrics_moved": {
+      "from": "aa0c907c4fb281d2",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       97,
       112
@@ -2783,15 +3590,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "5383c5e600333a9c"
+     "metrics_at_head": "776649b5aedd4bfc",
+     "metrics_moved": {
+      "from": "5383c5e600333a9c",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       110,
       112
@@ -2801,15 +3616,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "e118aa4755aa7e12"
+     "metrics_at_head": "aaa644fd0597d869",
+     "metrics_moved": {
+      "from": "e118aa4755aa7e12",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       110,
       112
@@ -2819,12 +3642,20 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "28e39ba8e5811c32"
+     "metrics_at_head": "6a97bd037b5234fd",
+     "metrics_moved": {
+      "from": "28e39ba8e5811c32",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -2842,28 +3673,167 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "exact",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "exact",
+     "verdict": "changed",
      "right": [
       104,
       112
      ],
      "right_at_head": [
-      104,
+      112,
       112
      ],
      "drift": {
-      "added": [],
-      "removed": [],
-      "values": []
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
+      "removed": [
+       "metrics.taxonomy"
+      ],
+      "values": [
+       "metrics.adversarial",
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.computing_error_rate",
+       "metrics.dangerous_late_rate",
+       "metrics.due_date_accuracy",
+       "metrics.early_rate",
+       "metrics.grounding",
+       "metrics.reading_error_rate",
+       "metrics.taxonomy",
+       "prediction.items[]",
+       "score.adversarial",
+       "score.false_grounded[]",
+       "score.false_grounded_by_level",
+       "score.items[]"
+      ]
      },
-     "changes": [],
-     "metrics_at_head": "f2d707fd962bf967"
+     "changes": [
+      {
+       "entry_id": "holdout4-adversarial-conflicting_dates-4",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-22"
+       },
+       "direction": "better",
+       "because": "ddfa037c: \"Mit Bescheid vom … ordne ich an\", a head of an authority's own decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates (ingest/conflicts.py), written after this run"
+      },
+      {
+       "entry_id": "holdout4-tax_assessment-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-24"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-23"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-K3",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-24"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L1-photo",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2026-12-22"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      },
+      {
+       "entry_id": "holdout4-year_boundary-L2",
+       "item": 0,
+       "recorded": {
+        "outcome": "wrong",
+        "predicted": "2027-01-01"
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2026-12-28"
+       },
+       "direction": "better",
+       "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run"
+      }
+     ],
+     "metrics_at_head": "bcc7578e06524a68",
+     "metrics_moved": {
+      "from": "f2d707fd962bf967",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       97,
       112
@@ -2873,15 +3843,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "2820621281e500d9"
+     "metrics_at_head": "801047ddb48f1d56",
+     "metrics_moved": {
+      "from": "2820621281e500d9",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       109,
       112
@@ -2891,15 +3869,23 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "aee8de00893423d2"
+     "metrics_at_head": "0007f5cce4eb865d",
+     "metrics_moved": {
+      "from": "aee8de00893423d2",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       111,
       112
@@ -2909,12 +3895,20 @@
       112
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "0548177d96365348"
+     "metrics_at_head": "d8290b69c7809629",
+     "metrics_moved": {
+      "from": "0548177d96365348",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -2932,28 +3926,144 @@
    },
    "gates": [],
    "check": "replay",
-   "verdict": "exact",
+   "verdict": "changed",
    "conditions": {
     "ordnung": {
-     "verdict": "exact",
+     "verdict": "changed",
      "right": [
       21,
       28
      ],
      "right_at_head": [
-      21,
+      28,
       28
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
-      "values": []
+      "values": [
+       "metrics.by_family",
+       "metrics.by_modality",
+       "metrics.declined_rate",
+       "metrics.due_date_accuracy",
+       "metrics.missed_rate",
+       "metrics.taxonomy",
+       "prediction.items[]",
+       "score.items[]"
+      ]
      },
-     "changes": [],
-     "metrics_at_head": "e9f8db74d56a8e1c"
+     "changes": [
+      {
+       "entry_id": "newkinds-betriebskosten-1",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-11-19"
+       },
+       "direction": "better",
+       "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run"
+      },
+      {
+       "entry_id": "newkinds-betriebskosten-1-photo",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-11-19"
+       },
+       "direction": "better",
+       "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run"
+      },
+      {
+       "entry_id": "newkinds-betriebskosten-2",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-11-18"
+       },
+       "direction": "better",
+       "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run"
+      },
+      {
+       "entry_id": "newkinds-betriebskosten-3",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-11-22"
+       },
+       "direction": "better",
+       "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run"
+      },
+      {
+       "entry_id": "newkinds-betriebskosten-4",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-11-18"
+       },
+       "direction": "better",
+       "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run"
+      },
+      {
+       "entry_id": "newkinds-mieterhoehung-2",
+       "item": 0,
+       "recorded": {
+        "outcome": "declined",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-02-01"
+       },
+       "direction": "better",
+       "because": "ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2 BGB), counted from the delivery day the letter states; written after this run"
+      },
+      {
+       "entry_id": "newkinds-mieterhoehung-3",
+       "item": 0,
+       "recorded": {
+        "outcome": "missed",
+        "predicted": null
+       },
+       "at_head": {
+        "outcome": "correct",
+        "predicted": "2027-02-01"
+       },
+       "direction": "better",
+       "because": "ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2 BGB), counted from the delivery day the letter states; written after this run"
+      }
+     ],
+     "metrics_at_head": "9b96e39c06b4800b",
+     "metrics_moved": {
+      "from": "e9f8db74d56a8e1c",
+      "because": "ddfa037c: the dates declared here, and the report's count of the deadlines the law adds (law_deadlines)"
+     }
     },
     "llm_only": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       21,
       28
@@ -2963,15 +4073,23 @@
       28
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "0e0c89487c4058a6"
+     "metrics_at_head": "f2d1ef1a7106bac3",
+     "metrics_moved": {
+      "from": "0e0c89487c4058a6",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_text": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       22,
       28
@@ -2981,15 +4099,23 @@
       28
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "09e018984b1752a7"
+     "metrics_at_head": "a4146f9fa176abe2",
+     "metrics_moved": {
+      "from": "09e018984b1752a7",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     },
     "llm_rules_tool": {
-     "verdict": "exact",
+     "verdict": "same-dates",
      "right": [
       23,
       28
@@ -2999,12 +4125,20 @@
       28
      ],
      "drift": {
-      "added": [],
+      "added": [
+       "metrics.law_deadlines",
+       "score.rule_false_alarms",
+       "score.rule_filed"
+      ],
       "removed": [],
       "values": []
      },
      "changes": [],
-     "metrics_at_head": "3aeac8022cd6ce5d"
+     "metrics_at_head": "68752760d5f7397b",
+     "metrics_moved": {
+      "from": "3aeac8022cd6ce5d",
+      "because": "ddfa037c: the report counts the deadlines the law adds (law_deadlines: none for this condition); no date moved"
+     }
     }
    }
   },
@@ -3023,8 +4157,8 @@
     }
    },
    "gates": [],
-   "check": "stress --check",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json",
@@ -3041,8 +4175,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "without-land replay",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json",
@@ -3059,8 +4193,8 @@
     "backend": "replay"
    },
    "gates": [],
-   "check": "without-land replay",
-   "verdict": "checked"
+   "check": "hash",
+   "verdict": "superseded"
   },
   {
    "file": "2026-11-24-claude-sonnet-5-without-land-holdout4.json",
@@ -3077,6 +4211,217 @@
     "backend": "replay"
    },
    "gates": [],
+   "check": "hash",
+   "verdict": "superseded"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json",
+   "sha256": "bbc9d888d2e920db7acc75322e4edf58ceaa0cffbc975c351e5c9efe179b5cc4",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 2,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "ablation --check",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json",
+   "sha256": "0b3b6c28f944932d114ffdd37083bd3fd112b12362fda28964ac51f63e480388",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 3,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "ablation --check",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json",
+   "sha256": "a4151607cb7a13ebbb5851aade8268093967757c9310341262047db91ae66880",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "ablation --check",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated.json",
+   "sha256": "42dbd90c9b4a896c79ab2e4bab2e6b76855e0191102c929183e2d9a8e31df455",
+   "kind": "checks-ablated",
+   "role": "replay",
+   "splits": [
+    "dev",
+    "holdout",
+    "holdout2",
+    "holdout3",
+    "test"
+   ],
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "ablation --check",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-e2e.json",
+   "sha256": "bccb572d6e95081d97e82adb4539e46ffec6fa553ad7de0cf35fb11e5e3f44c2",
+   "kind": "e2e",
+   "role": "replay",
+   "splits": [
+    "dev",
+    "holdout",
+    "holdout2",
+    "holdout3",
+    "test"
+   ],
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "e2e --compare",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+   "sha256": "9931af8e37471080079b758652bbd6a1993a9cd0b15c9847917486a2a42ab57d",
+   "kind": "e2e",
+   "role": "re-scored",
+   "splits": [
+    "holdout4",
+    "newkinds"
+   ],
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "e2e --compare",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-stress-rescored.json",
+   "sha256": "73d94d7633c1ac7daa0e63191047b33c32b8f020ac3af00d385d5ae24f04dd39",
+   "kind": "stress",
+   "role": "re-scored",
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": {
+     "clean": "replay",
+     "I1": "replay",
+     "D1": "replay"
+    }
+   },
+   "gates": [],
+   "check": "stress --check",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json",
+   "sha256": "695428b8ebfda82783bfdbf1e9dd63b72e6330c33bd804aa9cc1992622436123",
+   "kind": "without-land",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 2,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "without-land replay",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json",
+   "sha256": "4a33cbb2956e4188bbbe953c743504f876e200dbf7494808b9178bbb5e886d7f",
+   "kind": "without-land",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 3,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "without-land replay",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json",
+   "sha256": "6116cc80d97728f7dbf73121c68326e0eb94f37998e7effdba472117d5f376dd",
+   "kind": "without-land",
+   "role": "re-scored",
+   "splits": [
+    "holdout4"
+   ],
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [],
+   "check": "without-land replay",
+   "verdict": "checked"
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land.json",
+   "sha256": "460dcfbb3b44dd98b584e7bf0c898e2de5c9890dab6c39baa46efb3d90e7afc6",
+   "kind": "without-land",
+   "role": "replay",
+   "splits": [
+    "dev",
+    "holdout",
+    "holdout2",
+    "holdout3",
+    "test"
+   ],
+   "repeat": 1,
+   "recorded": {
+    "date": "2026-12-06",
+    "commit": "f3c9ae5c",
+    "backend": "replay"
+   },
+   "gates": [
+    "without-land"
+   ],
    "check": "without-land replay",
    "verdict": "checked"
   }
