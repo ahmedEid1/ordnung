@@ -280,13 +280,14 @@ def _benchmark_numbers() -> tuple[set[str], set[tuple[int, int]]]:
 
 
 def test_the_readme_types_no_benchmark_number_by_hand() -> None:
-    """Outside its generated block, the README states no benchmark rate or count (they drift: README once said CI
-    requires 95 % while CI gated at 98 %): no percentage with a decimal that a results file holds, no "k of n" of
-    one, and no CI threshold."""
-    from evals.present import BEGIN, END
+    """Outside its generated block and its generated note on the final run replayed, the README states no benchmark
+    rate or count (they drift: README once said CI requires 95 % while CI gated at 98 %): no percentage with a decimal
+    that a results file holds, no "k of n" of one, and no CI threshold."""
+    from evals.present import BEGIN, END, REPLAY_BEGIN, REPLAY_END
 
     readme = _readme()
-    outside = readme.split(BEGIN, 1)[0] + readme.split(END, 1)[1]
+    after = readme.split(END, 1)[1]
+    outside = readme.split(BEGIN, 1)[0] + after.split(REPLAY_BEGIN, 1)[0] + after.split(REPLAY_END, 1)[1]
     percents, pairs = _benchmark_numbers()
     typed = [value for value in re.findall(r"(\d+\.\d) ?%", outside) if value in percents]
     assert not typed, typed

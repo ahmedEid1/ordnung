@@ -2,7 +2,7 @@
 code lines that fit GitHub's column, nothing folded that a reader must see, a CI badge that shows ``main``, the
 Python versions CI tests and pyproject.toml allows, an install that says what it needs and names no tag, a scam
 caption that says what SPEC §21 says, a trust table that names the phone's listener, a pre-registration bullet that
-says what the evaluation card says, a lead into the evaluation block that names the pre-registration's paired tests,
+says what the evaluation card says, a *Pre-registered* bullet that names the pre-registration's paired tests,
 the privacy statement SPEC §1 asks for.
 
 Most of the rest of what README states is pinned where the fact lives (``tests/test_docs_claims.py``,
@@ -68,22 +68,27 @@ PUBLISH_ROOM = 2
 
 
 def test_the_readme_has_room_for_the_largest_final_block() -> None:
-    """README.md is under its limit, today and once the final run is published: then its block
-    (``evals.present.final.readme_block``) takes the place of today's and may take up to ``README_BLOCK_MAX_LINES``
-    lines, a budget registered before any result, and the README's own text outside the block leaves room for it,
-    whatever the final run shows. Until then it also keeps ``PUBLISH_ROOM`` lines spare, so that the publish PR can
-    rewrite its two bullets on today's analysis without cutting anything else. A line added to the README later has
-    to make room too."""
-    from evals.present import BEGIN, END, final
+    """README.md is under its limit, today and once the final run is published: then its generated parts, the block
+    and the note on the final run replayed after it, take the place of today's and may take up to
+    ``README_BLOCK_MAX_LINES`` lines together, the block's budget registered before any result, and the README's own
+    text outside them leaves room for that, whatever the final run shows. Until then it also keeps ``PUBLISH_ROOM``
+    lines spare, so that the publish PR can rewrite its two bullets on today's analysis without cutting anything else.
+    A line added to the README later has to make room too."""
+    from evals.present import BEGIN, END, REPLAY_BEGIN, REPLAY_END, final
 
     lines = _readme().splitlines()
     assert len(lines) < MAX_LINES, f"README.md has {len(lines)} lines; move the detail to docs/guide.md"
     begin, end = lines.index(BEGIN), lines.index(END)
-    outside = len(lines) - (end - begin - 1)
+    generated = end - begin - 1
+    if REPLAY_BEGIN in lines:
+        generated += lines.index(REPLAY_END) - lines.index(REPLAY_BEGIN) - 1
+    assert generated <= final.README_BLOCK_MAX_LINES, generated
+    outside = len(lines) - generated
     spare = PUBLISH_ROOM if final.published(ROOT) is None else 0
     assert outside + final.README_BLOCK_MAX_LINES + spare < MAX_LINES, (
-        f"README.md has {outside} lines outside its block; with the final block's {final.README_BLOCK_MAX_LINES} "
-        f"and {spare} spare for the publish PR it would reach {outside + final.README_BLOCK_MAX_LINES + spare}"
+        f"README.md has {outside} lines outside its generated parts; with the final block's "
+        f"{final.README_BLOCK_MAX_LINES} and {spare} spare for the publish PR it would reach "
+        f"{outside + final.README_BLOCK_MAX_LINES + spare}"
     )
 
 

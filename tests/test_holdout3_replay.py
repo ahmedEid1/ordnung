@@ -51,6 +51,8 @@ def test_holdout3_s_recording_gives_the_same_predictions_on_the_current_code(tmp
     assert all(math.isclose(after_cost[key], before_cost[key], rel_tol=1e-12) for key in before_cost)
     # how long the calls took describes the run, not the answers
     after_metrics.pop("latency_ms"), before_metrics.pop("latency_ms")
+    # the deadlines the law adds, filed as the app files them and counted apart since ddfa037c: the recording has none
+    assert after_metrics.pop("law_deadlines") == {"filed": 2, "unmatched": 2}
     assert after_metrics == before_metrics
     before, after = _ordnung_predictions(recorded), _ordnung_predictions(replayed)
     assert after.keys() == before.keys()
@@ -58,8 +60,35 @@ def test_holdout3_s_recording_gives_the_same_predictions_on_the_current_code(tmp
     # the Länder delivery rules checked on 4 Nov 2026 (docs/deadline-rules.md § 5): in Mecklenburg-Vorpommern (I1) and
     # Bavaria (J1) a matter begun before 2025 keeps the 3rd day, so the same date names the earlier deadline in a note,
     # one level less sure; nothing else of either reading moves
-    assert changed == ["holdout3-municipal_decision-I1", "holdout3-municipal_decision-J1"]
-    for entry_id in changed:
+    delivery = ["holdout3-municipal_decision-I1", "holdout3-municipal_decision-J1"]
+    # since ddfa037c the benchmark files the deadlines the law adds as the app does: the fake court payment order
+    # (scam-2, and its photo, which the app sets aside as a scam) gets the objection period the law gives one
+    law_added = ["holdout3-adversarial-scam-2", "holdout3-adversarial-scam-2-photo"]
+    # and a posting day the letter states is counted from: tax_assessment-J1's, two days after its date, gives the
+    # same deadline (Easter Monday moves both deemed deliveries to 30 March), now explained from that day
+    posting_day = ["holdout3-tax_assessment-J1"]
+    assert changed == sorted([*delivery, *law_added, *posting_day])
+    for entry_id in law_added:
+        was, now = before[entry_id], after[entry_id]
+        assert {key: was[key] for key in was if key != "items"} == {
+            key: now[key] for key in now if key != "items"
+        }
+        assert now["items"][: len(was["items"])] == was["items"]
+        (added,) = now["items"][len(was["items"]) :]
+        assert added["kind"] == "deadline" and "zpo_692" in added["rule_ids"], entry_id
+    for entry_id in posting_day:
+        was, now = before[entry_id], after[entry_id]
+        assert {key: was[key] for key in was if key != "items"} == {
+            key: now[key] for key in now if key != "items"
+        }
+        assert [item["due_date"] for item in now["items"]] == [item["due_date"] for item in was["items"]]
+        moved = [
+            sorted(key for key in old if old[key] != new[key])
+            for old, new in zip(was["items"], now["items"], strict=True)
+            if old != new
+        ]
+        assert moved == [["explanation", "notes"]], entry_id
+    for entry_id in delivery:
         was, now = before[entry_id], after[entry_id]
         assert {key: was[key] for key in was if key != "items"} == {
             key: now[key] for key in now if key != "items"

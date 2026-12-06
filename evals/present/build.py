@@ -10,7 +10,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from evals.present import BEGIN, END, ROOT, PresentError, charts, model, text
+from evals.present import BEGIN, END, REPLAY_BEGIN, REPLAY_END, ROOT, PresentError, charts, model, text
 
 README = "README.md"
 REPORT = "docs/evals.md"
@@ -76,20 +76,30 @@ def legacy_page(results_dir: Path) -> str:
     return report.render_markdown(runs, prompt_note=prompt_note, **loaded)
 
 
-def splice(readme: str, block: str) -> str:
-    """``readme`` with the text from :data:`BEGIN` to :data:`END` replaced by ``block`` (markers included)."""
-    if readme.count(BEGIN) != 1 or readme.count(END) != 1 or readme.index(BEGIN) > readme.index(END):
-        raise PresentError(f"README.md needs one {BEGIN} line and one {END} line after it")
-    before, rest = readme.split(BEGIN, 1)
-    _, after = rest.split(END, 1)
+def splice(readme: str, block: str, begin: str = BEGIN, end: str = END) -> str:
+    """``readme`` with the text from ``begin`` to ``end`` (:data:`BEGIN` and :data:`END` by default) replaced by
+    ``block`` (markers included)."""
+    if readme.count(begin) != 1 or readme.count(end) != 1 or readme.index(begin) > readme.index(end):
+        raise PresentError(f"README.md needs one {begin} line and one {end} line after it")
+    before, rest = readme.split(begin, 1)
+    _, after = rest.split(end, 1)
     return before + block.removesuffix("\n") + after
+
+
+def _readme(doc: Mapping[str, Any], readme: str) -> str:
+    """``readme`` with its generated block and, when it has their markers or the replay is there to say, its note on
+    the final run's answers replayed with later code (:func:`evals.present.text.readme_replay`)."""
+    readme = splice(readme, text.readme_block(doc))
+    if REPLAY_BEGIN in readme or REPLAY_END in readme or doc.get("rescored") is not None:
+        readme = splice(readme, text.readme_replay(doc), REPLAY_BEGIN, REPLAY_END)
+    return readme
 
 
 def render(doc: Mapping[str, Any], readme: str, legacy: str) -> dict[str, str]:
     """Every output of ``doc``: ``{path from the root: text}``."""
     outputs = {
         PRESENTATION: model.dumps(doc),
-        README: splice(readme, text.readme_block(doc)),
+        README: _readme(doc, readme),
         REPORT: text.report(doc),
         HISTORY: text.history(doc, legacy),
     }
@@ -102,18 +112,55 @@ def render(doc: Mapping[str, Any], readme: str, legacy: str) -> dict[str, str]:
 
 
 def _final_problems(doc: Mapping[str, Any], outputs: Mapping[str, str]) -> None:
-    """docs/evals.md's final section says every registered sentence exactly as registered
-    (:func:`evals.present.final.page_problems`), or nothing is written. The README's block said the registered README
-    sentences for every 0.4.x release (the pledge ``tests/test_preregistration.py`` holds); since 0.5.0 it is a table of
-    the final run's numbers (:func:`evals.present.text.readme_block`), and the sentences are the report's."""
+    """The final run's pages say its registered sentences as registered, or nothing is written: docs/evals.md's final
+    section every page sentence (:func:`evals.present.final.page_problems`), and the README's block the README
+    sentences of :data:`evals.present.text.README_SLOTS` as rendered, in registered order, with nothing about the run
+    beside them but the registered leads and link line (:func:`readme_problems`). Every 0.4.x release's README said
+    every README sentence in the registered layout, chart included (the pledge ``tests/test_preregistration.py``
+    holds), and so did 0.5.0's."""
     from evals.present import final
 
     shown = doc["final"]
-    problems = final.page_problems(
+    problems = readme_problems(outputs[README], doc) + final.page_problems(
         outputs[REPORT], [sentence["text"] for sentence in shown["sentences"]["page"]]
     )
     if problems:
         raise PresentError(f"the final run's pages are not its registered sentences: {'; '.join(problems)}")
+
+
+def readme_problems(readme: str, doc: Mapping[str, Any]) -> list[str]:
+    """What keeps the README's generated block from saying exactly the final run's rendered README sentences of
+    :data:`~evals.present.text.README_SLOTS` (each slot the pre-registration names there, the headline, the agent and
+    S-conv among them), in registered order, beside only the registered leads and the registered link line; empty
+    when nothing does. Whitespace is not compared."""
+    from evals.present import final
+
+    shown = doc["final"]
+    layout = shown["layout"]["readme_layout"]
+    if readme.count(BEGIN) != 1 or readme.count(END) != 1:
+        return ["the README has no generated evaluation block"]
+    block = final.normalised(readme.split(BEGIN, 1)[1].split(END, 1)[0])
+    slots = {sentence["slot"] for sentence in shown["sentences"]["readme"]}
+    missing = sorted(set(text.README_SLOTS) - slots)
+    if missing:
+        return [f"the final run has no README sentence for {', '.join(missing)}"]
+    said = [final.normalised(sentence["text"]) for sentence in text.readme_sentences(doc)]
+    leads = [
+        item["lead"]
+        for item in layout["lines"]
+        if item["lead"] and set(item["slots"]) & set(text.README_SLOTS)
+    ]
+    rest = words = block
+    for piece in said:
+        if piece not in rest:
+            return [f"the block does not say, in registered order, {piece!r}"]
+        rest = rest.split(piece, 1)[1]
+    for piece in [*said, *(final.normalised(lead) for lead in leads), final.normalised(layout["link"])]:
+        words = words.replace(piece, " ", 1)
+    left = words.replace("<br>", " ").split()
+    if left:
+        return [f"the block says more about the run than its registered sentences: {' '.join(left)!r}"]
+    return []
 
 
 def outputs(root: Path = ROOT, results_dir: Path | None = None) -> dict[str, str]:

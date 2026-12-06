@@ -14,7 +14,7 @@
 | Data | 126 synthetic letters in the final split, holdout4: 112 dated deadlines in 88 letter clusters |
 | Primary metric | Exact date right: the deadline's date exactly, no tolerance |
 | Safety metric | Harmful: late or missed (the person would act too late, or never) |
-| Held-out protocol | Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it; deviations from the pre-registration recorded at the time: 14 ([Deviations](#16-deviations); [Data and labels](#3-data-and-labels)) |
+| Held-out protocol | Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it before the final run (code fixed after it, on its misses, is scored apart and not held out); deviations from the pre-registration recorded at the time: 14 ([Deviations](#16-deviations); [Data and labels](#3-data-and-labels)) |
 | Pre-registration | Pre-registered: `evals/preregistration/final-0.4.0.json` (hash `369591c9eafc`), the file the final analysis names by its hash; the code frozen at commit `f2cacf64771a` (pull request 51) |
 | Reads | 3 of the 3 pre-registered reads of each letter |
 | Intervals | Clopper–Pearson for a rate in one read; a bootstrap over letter clusters for a mean over the reads and for a difference; sign-flip tests over letter clusters with Holm within each family, non-inferiority by inverting the sign-flip test, and McNemar for stability ([Statistics](#7-statistics)) |
@@ -146,7 +146,7 @@ page](evals-history.md) lists them), the baselines' prompts were tuned on the de
 ### 6.1 The final run
 
 Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's
-block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed
+block says some of them word for word. Each is filled from the final analysis and the files it names by rules fixed
 before any result.
 
 <!-- evals:final:begin: the pre-registered sentences, in page_block order; do not edit -->
@@ -313,24 +313,29 @@ without it.
 | 2 | 104/112 | 91/112 (81.2 %) | 104/112 | 0 | 15 |
 | 3 | 104/112 | 91/112 (81.2 %) | 104/112 | 1 | 15 |
 
-### 6.5 The final run's answers, replayed with today's code
+### 6.5 The final run's answers, replayed with later code
 
 Written after the results, and not held out: the final run's recorded answers, its three reads of holdout4 and its
 read of newkinds (`2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json`,
 `2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json`, `2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json` and
 `2026-12-06-claude-sonnet-5-newkinds-rescored.json`), replayed on 2026-12-06 with the code of commit `028d2048`, no
-model called. That code was fixed after the final run, on these letters' misses ([the results
-index](../evals/results/INDEX.json) names each date that moved, and why), so this shows how today's code scores the
+model called. That code was written after the final run's results were known, and fixed on its misses ([the results
+index](../evals/results/INDEX.json) names each date that moved, and why), so this shows how that code scores the
 answers the model gave then, not how it reads letters it has not seen. Each number is computed by the pre-registered
-analysis's own methods (the mean over the reads with its interval over letter clusters; each other split's rates
-with their exact intervals). No decision is taken from it: the final run's are in 6.1.
+analysis's own function, with the registered manifest's disputed readings: the mean over the reads with its interval
+over letter clusters, each other split's rates with their exact intervals, and S-conv, which accepts any defensible
+reading of the law. No decision is taken from it: the final run's are in 6.1.
 
-| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Each read, replayed | Late or missed, as pre-registered | Late or missed, replayed |
-|---|---|---|---|---|---|
-| LLM + rules tool | 98.8 % [96.6–100.0] | 98.8 % [96.6–100.0] | 111/112 · 110/112 · 111/112 | 4 of 336 (1.2 %) | 4 of 336 (1.2 %) |
-| LLM + rules text | 97.9 % [95.4–99.7] | 97.9 % [95.4–99.7] | 110/112 · 110/112 · 109/112 | 6 of 336 (1.8 %) | 6 of 336 (1.8 %) |
-| Ordnung | 92.9 % [87.0–97.4] | 100.0 % [95.9–100.0] | 112/112 · 112/112 · 112/112 | 4 of 336 (1.2 %) | 0 of 336 (0.0 %) |
-| LLM only | 87.8 % [82.2–92.9] | 87.8 % [82.2–92.9] | 101/112 · 97/112 · 97/112 | 22 of 336 (6.5 %) | 22 of 336 (6.5 %) |
+The replay changes Ordnung's answers on 8 holdout4 deadlines; every one of them rests on a disputed reading of the
+law that the engine's documentation shares, the one the labels take (the manifest's `convention_alternatives`;
+S-conv, in 6.1 and below, accepts either reading).
+
+| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Each read, replayed | Any defensible reading (S-conv), as pre-registered → replayed | Late or missed, as pre-registered | Late or missed, replayed |
+|---|---|---|---|---|---|---|
+| LLM + rules tool | 98.8 % [96.6–100.0] | 98.8 % [96.6–100.0] | 111/112 · 110/112 · 111/112 | 100.0 % → 100.0 % | 4 of 336 (1.2 %) | 4 of 336 (1.2 %) |
+| LLM + rules text | 97.9 % [95.4–99.7] | 97.9 % [95.4–99.7] | 110/112 · 110/112 · 109/112 | 99.4 % → 99.4 % | 6 of 336 (1.8 %) | 6 of 336 (1.8 %) |
+| Ordnung | 92.9 % [87.0–97.4] | 100.0 % [95.9–100.0] | 112/112 · 112/112 · 112/112 | 99.7 % → 100.0 % | 4 of 336 (1.2 %) | 0 of 336 (0.0 %) |
+| LLM only | 87.8 % [82.2–92.9] | 87.8 % [82.2–92.9] | 101/112 · 97/112 · 97/112 | 96.1 % → 96.1 % | 22 of 336 (6.5 %) | 22 of 336 (6.5 %) |
 
 Its read of newkinds, the letters of new kinds:
 
@@ -936,4 +941,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `e85ce1d96b58fe07c4c04bc08dfe05cfda1a56e5702e78a1a0fab56c6f7da18f` |
+| `evals/present/presentation.json` as rendered for this report | `18342a8aa330c507d6875b6dca7aac92c0c8ce73c684a011a0d48eb3afd0caff` |

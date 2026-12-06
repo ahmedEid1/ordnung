@@ -40,13 +40,16 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   written again for this version, and CI's gates on the earlier splits rise to what it gets right. A final read's
   replay may differ from its file only by dates INDEX.json declares, each for the better
   (`tests/test_final_gates.py`).
-- **The README's evaluation is shorter, and shows the final run replayed with this version.** Its generated block
-  is now a table of the final run's means over its reads, with the letters of new kinds beside them: Ordnung's
-  pre-registered row first and, under it, the same recorded answers replayed with this version's code (written
-  after the results and not held out, as the fixes were made after seeing these letters' misses). The final run's
-  sentences, statistics and chart are the full report's, where a new section 6.5 gives the replay beside the final
-  run's numbers, scored by the pre-registered analysis's own methods (`evals.present.rescored`). The README said the
-  registered sentences word for word for every 0.4.x release, as pledged.
+- **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
+  keeps, word for word in the registered layout, the final run's headline and its decision against the model alone,
+  the agent's lead over Ordnung, where it falls short, S-conv (which the pre-registration prints in the README
+  whatever it shows) and the letters' writer; the build refuses a block that says anything else about the run
+  (`evals.present.build.readme_problems`). Every 0.4.x release said every registered sentence, as pledged; all of
+  them stay in the report's section 6.1. A generated note after the block, headed as written after the results and
+  not held out, gives the same recorded answers replayed with this version's code, which was fixed on the final run's
+  misses: every holdout4 deadline it changes rests on the disputed reading S-conv accepts either way. The report's
+  new section 6.5 gives the replay beside the final run's numbers, scored by the final analysis's own function
+  (`evals.present.rescored`).
 
 ## 0.5.0 — 2026-11-27
 

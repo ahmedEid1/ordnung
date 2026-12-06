@@ -31,8 +31,11 @@ from ordnung.rules.postcodes import Reason, suggest_land_why
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: The published replay (``python -m scripts.eval_without_land --date 2026-10-08``).
-PUBLISHED = "2026-10-08-claude-sonnet-5-without-land.json"
+#: The published replay, the one the results index names (``python -m scripts.eval_without_land``, written again at
+#: each change that moves it; 2026-10-08's until ddfa037c, which counts from the posting day a letter states).
+PUBLISHED = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))["gates"][
+    "without-land"
+]["published"]
 
 #: Every reason a letter gets no suggestion, each counted (zero included).
 NO_SUGGESTION = dict.fromkeys((reason for reason in get_args(Reason) if reason != "suggested"), 0)

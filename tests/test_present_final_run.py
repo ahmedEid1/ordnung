@@ -4,8 +4,9 @@ Every final run here is synthetic and lives in a temporary checkout (``tests/hel
 of ``tests/test_present_final.py`` completed to the real analysis's shape, and a real ``evals.analysis`` final analysis
 of synthetic reads written beside it. With a final analysis in ``evals/results``, ``model.build`` finds it, its
 pre-registration and the files it names (``final.published``), refuses anything that does not fit them, and puts the
-final run into ``presentation.json``'s ``final``; the README's block is then the registered README sentences laid out
-as registered, and ``docs/evals.md`` says every registered page sentence, in order, between its own markers under
+final run into ``presentation.json``'s ``final``; the README's block is then registered README sentences laid out as
+registered (those of ``text.README_SLOTS`` after 0.4.x and 0.5.0), the note after it is empty until the final run's
+reads are replayed with later code, and ``docs/evals.md`` says every registered page sentence, in order, between its own markers under
 "6.1 The final run". Every word the final path adds beside the registered sentences is a template of
 ``evals/present/templates/views.json``. With no final file, every output stays what it is (``tests/test_present.py``).
 """
@@ -33,6 +34,8 @@ from evals import reproduce
 from evals.present import (
     BEGIN,
     END,
+    REPLAY_BEGIN,
+    REPLAY_END,
     PresentError,
     build,
     charts,
@@ -187,38 +190,37 @@ def _block(readme: str) -> list[str]:
     return readme.split(BEGIN + "\n", 1)[1].split("\n" + END, 1)[0].split("\n")
 
 
-def _readme_table(block: list[str], doc: dict[str, Any]) -> list[list[str]]:
-    """The README's block with a final run (``text.readme_block``): the final run named first, then a table of each
-    condition's mean over the reads as the final analysis has it, Ordnung's pre-registered row first and every other
-    condition in the pages' row order, a column for the letters of new kinds when they were read; Ordnung's row
-    replayed with today's code only when the presentation holds that replay; no chart, within the block's budget.
-    Its rows as cells, header first."""
+def _readme_said(block: list[str], doc: dict[str, Any]) -> None:
+    """The README's block with a final run (``text.readme_block``): the final run's rendered README sentences of
+    ``text.README_SLOTS``, word for word, laid out as the registered ``readme_layout`` lays them out with the other
+    slots left out (the paragraph wrapped, then one ``<br>`` line per layout item that keeps a slot, its registered
+    lead first, then the registered link line); no chart and nothing else, within the registered block's budget, and
+    what ``build.readme_problems`` accepts. The headline's slot, the agent's and S-conv are among them whatever the
+    result."""
     shown = doc["final"]
+    assert {"head", "agent", "limitations.s_conv", "limitations.absolute"} <= set(text.README_SLOTS)
+    layout = shown["layout"]["readme_layout"]
+    kept = [s for s in shown["sentences"]["readme"] if s["slot"] in text.README_SLOTS]
+    assert {s["slot"] for s in kept} == set(text.README_SLOTS)
+
+    def said(slots: list[str]) -> list[str]:
+        return [s["text"] for slot in slots for s in kept if s["slot"] == slot]
+
+    lines = [
+        " ".join(([item["lead"]] if item["lead"] else []) + said(item["slots"])) + "<br>"
+        for item in layout["lines"]
+        if said(item["slots"])
+    ]
+    paragraph = len(block) - len(lines) - 2
     assert block[0].startswith("**Final run, pre-registered.**")
-    assert not any("<picture>" in line for line in block)
+    assert block[paragraph] == ""
+    assert _flat(" ".join(block[:paragraph])) == _flat(" ".join(said(layout["paragraph"])))
+    assert all(len(line) <= text.WIDTH for line in block[:paragraph])
+    assert block[paragraph + 1 :] == [*lines, layout["link"]]
+    assert not any("<picture" in line for line in block)
     assert len(block) <= final.README_BLOCK_MAX_LINES
     assert all(len(line) <= final.README_LINE_MAX for line in block)
-    rows = [line.strip("| ").split(" | ") for line in block if line.startswith("| ")]
-    newkinds = None if "not_recorded" in shown["newkinds"] else shown["newkinds"]
-    assert rows[0] == ["Condition", "Exactly right", "Late or missed"] + (
-        ["New kinds: exactly right"] if newkinds is not None else []
-    )
-
-    def cells(condition: str) -> list[str]:
-        numbers = shown["conditions"][condition]
-        found = [fmt.pct(numbers["mean_accuracy"]["value"]), fmt.pct(numbers["mean_harmful"]["value"])]
-        if newkinds is not None:
-            found.append(fmt.pct(newkinds["conditions"][condition]["exact"]["value"]))
-        return found
-
-    assert rows[1] == ["**Ordnung**, as pre-registered", *cells("ordnung")]
-    replayed = doc.get("rescored") is not None
-    assert any("replayed with today's code" in row[0] for row in rows) == replayed
-    others = [c for c in doc["order"] if c != "ordnung"]
-    assert [row[0] for row in rows[2 + replayed :]] == [palette.LABELS[c] for c in others]
-    if not replayed:
-        assert [row[1:] for row in rows[2:]] == [cells(c) for c in others]
-    return rows
+    assert build.readme_problems("\n".join([BEGIN, *block, END]), doc) == []
 
 
 def _card(report: str) -> dict[str, str]:
@@ -239,7 +241,8 @@ def _views() -> dict[str, Any]:
 
 def test_a_published_final_takes_the_headline_by_rule(made: Callable[[str], Made]) -> None:
     """Whatever the result, the final run is the headline: ``presentation.json``'s ``final`` holds it, the row order
-    is its mean accuracy's, the README's block is the table of its numbers and nothing of the pooled re-analysis, and
+    is its mean accuracy's, the README's block is some of its registered README sentences and nothing of the pooled
+    re-analysis, and
     the report's summary is the registered paragraph with the final run's chart. The pooled held-out splits stay in
     section 6.2, as recorded, with their chart."""
 
@@ -250,8 +253,9 @@ def test_a_published_final_takes_the_headline_by_rule(made: Callable[[str], Made
         means = {c: source["primary"]["conditions"][c]["mean_accuracy"]["value"] for c in final.CONDITIONS}
         assert doc["order"] == sorted(final.CONDITIONS, key=lambda c: (-means[c], final.CONDITIONS.index(c)))
         said = final.coded(source, prereg, block="readme", sources=named)
+        assert [s["text"] for s in doc["final"]["sentences"]["readme"]] == [s.text for s in said]
         block = _block(outputs["README.md"])
-        _readme_table(block, doc)
+        _readme_said(block, doc)
         assert "Held out, read once" not in "\n".join(block) and "**Ask:**" not in "\n".join(block)
         report = outputs["docs/evals.md"]
         summary = _section(report, "1. Summary")
@@ -790,26 +794,59 @@ def test_a_final_is_presented_from_a_checkout_only(tmp_path: Path) -> None:
 README_FINALS = [*hf.SCENARIO_IDS, "realistic"]
 
 
-def test_the_readme_block_is_the_table_of_the_final_run_s_numbers(made: Callable[[str], Made]) -> None:
-    """Since 0.5.0 the README's block is a table of the final run's numbers, whatever they are
-    (:func:`_readme_table`): no chart (the final run's chart is the report's summary's), within the block's budget.
-    The registered README sentences stay docs/evals.md's (section 1's paragraph, every page sentence in 6.1), and
-    the layout they had in the README for every 0.4.x release stays checked on synthetic READMEs
-    (``tests/test_present_final.py``)."""
+def test_the_readme_block_is_the_final_run_s_registered_sentences_word_for_word(
+    made: Callable[[str], Made],
+) -> None:
+    """After 0.4.x and 0.5.0 the README's block says the final run's registered README sentences of ``text.README_SLOTS``,
+    whatever the result, word for word in the registered layout (:func:`_readme_said`), with no chart (the final run's
+    chart is the report's summary's). Every page sentence stays docs/evals.md's (section 1's paragraph, all of 6.1),
+    and the layout of every 0.4.x release's README stays checked on synthetic READMEs (``tests/test_present_final.py``).
+    A synthetic final has no replay of its reads: the note after the block is empty, and there is no section 6.5."""
 
     def check(name: str) -> None:
         _, doc, outputs = made(name)
-        _readme_table(_block(outputs["README.md"]), doc)
-        assert doc.get("rescored") is None  # a synthetic final has no replay of its reads
+        _readme_said(_block(outputs["README.md"]), doc)
+        assert doc.get("rescored") is None
+        note = outputs["README.md"].split(REPLAY_BEGIN, 1)[1].split(REPLAY_END, 1)[0]
+        assert note == "\n"
         assert "### 6.5 " not in outputs["docs/evals.md"]
 
     check_rows(README_FINALS, check)
 
 
-def test_the_readme_outside_the_block_is_unchanged_with_a_final(made: Callable[[str], Made]) -> None:
-    def outside(readme: str) -> tuple[str, str]:
+def test_the_build_refuses_a_readme_block_that_says_more_or_less_than_its_registered_sentences(
+    made: Callable[[str], Made], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``build.readme_problems`` refuses a block that rewords a registered sentence, leaves one out, puts two out of
+    their registered order, or says anything else about the run; and the build writes nothing from such a block."""
+    root, doc, outputs = made("realistic")
+    readme = outputs["README.md"]
+    assert build.readme_problems(readme, doc) == []
+    slot = {s["slot"]: _flat(s["text"]) for s in reversed(text.readme_sentences(doc))}
+    base = "\n".join([BEGIN, _flat("\n".join(_block(readme))), END])
+    assert build.readme_problems(base, doc) == []
+    swapped = base.replace(slot["flags"], "\0").replace(slot["limitations.s_conv"], slot["flags"])
+    for broken in (
+        base.replace("Final run", "Final test", 1),
+        base.replace(slot["agent"], "", 1),
+        base.replace(slot["limitations.s_conv"], "", 1),
+        base.replace(END, "Ordnung is the best way to read a letter.\n" + END, 1),
+        swapped.replace("\0", slot["limitations.s_conv"]),
+    ):
+        assert broken != base
+        assert build.readme_problems(broken, doc), broken
+    monkeypatch.setattr(text, "readme_block", lambda d: "\n".join([BEGIN, *_block(readme)[:-2], END]) + "\n")
+    with pytest.raises(PresentError, match="not its registered sentences"):
+        build.outputs(root)
+
+
+def test_the_readme_outside_its_generated_parts_is_unchanged_with_a_final(
+    made: Callable[[str], Made],
+) -> None:
+    def outside(readme: str) -> tuple[str, str, str]:
         before, rest = readme.split(BEGIN, 1)
-        return before, rest.split(END, 1)[1]
+        between, rest = rest.split(END, 1)[1].split(REPLAY_BEGIN, 1)
+        return before, between, rest.split(REPLAY_END, 1)[1]
 
     readme = made("bad").outputs["README.md"]
     assert outside(readme) == outside((hf.ROOT / "README.md").read_text(encoding="utf-8"))
@@ -2522,7 +2559,7 @@ def test_every_synthetic_final_renders_through_the_whole_presenter(
     tmp_path: Path, calibration: Callable[[], Analysed]
 ) -> None:
     """Each synthetic final goes through the presenter as the publish PR's will: ``--write``, then ``--check`` finds
-    nothing; the README's block is the table of the final run's numbers and the report's final section the
+    nothing; the README's block is its registered README sentences and the report's final section the
     registered page sentences; the report page passes ``--check-site``; and README.md, with this block, keeps under
     its limit with the room the largest block needs."""
 
@@ -2537,7 +2574,7 @@ def test_every_synthetic_final_renders_through_the_whole_presenter(
         out = tmp_path / name / "site"
         assert main(["--root", str(root), "--site", str(out), "--check-site"]) == 0
         doc = json.loads((root / build.PRESENTATION).read_text(encoding="utf-8"))
-        _readme_table(_block(readme), doc)
+        _readme_said(_block(readme), doc)
         assert doc["final"]["source"]["file"] == hf.FINAL_NAME
         assert sorted(f"{name}.csv" for name in charts.names(doc)) == sorted(
             p.name for p in out.glob("*.csv")

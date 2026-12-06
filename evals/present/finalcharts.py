@@ -1,7 +1,8 @@
 """The final run's charts (standard library only), drawn with :mod:`evals.present.charts`'s primitives from
 ``presentation.json``'s ``final`` alone.
 
-* ``final`` is the headline chart once the final run is published (the README's, the summary's and the page's): per
+* ``final`` is the headline chart once the final run is published (the summary's and the page's, and the README's in
+  every 0.4.x release and 0.5.0): per
   condition, the mean over the reads of the exact dates right and of the late or missed ones, each with its
   letter-cluster bootstrap interval, and each read alone as a hollow ring.
 * ``final-differences`` is the forest of the pre-registered comparisons (the statistics section's): Ordnung minus
@@ -16,7 +17,8 @@
   ran, that is with two reads or more; with one read the registered sentence says it was not measured.
 
 Every title, heading, column, tooltip, description, footnote and caption is a view template
-(:mod:`evals.present.views`) filled with values; the description (the README picture's alt text for ``final``) names
+(:mod:`evals.present.views`) filled with values; the description (the chart's ``<desc>``, and the README picture's alt
+text for ``final`` in every 0.4.x release and 0.5.0) names
 every condition and value, and the table twin holds the same numbers. The rows follow the page's one order
 (``presentation.json``'s ``order``, the final run's mean accuracy).
 """

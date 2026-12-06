@@ -1,13 +1,15 @@
 """The final run's pre-registered sentences (``evals/present/final.py``, ``evals/present/final_templates.json``).
 
-The templates are written before any final result exists and are frozen with the code: every sentence the README
-and docs/evals.md say about the final run comes from them, filled from the final analysis and the results files it
+The templates are written before any final result exists and are frozen with the code: every sentence the README's
+block and docs/evals.md's 6.1 say about the final run comes from them, filled from the final analysis and the results files it
 names. These tests render every code on synthetic finals (results in Ordnung's favour and against it), check that no
 template holds a number of its own, that each sentence names every condition it compares and that no sentence
 contradicts the interval it prints. The README says the slots its role list names (``readme_block`` of
 ``page_block``), word for word and in the same order, whatever the result, laid out as ``final.readme_block`` lays
-them out within the block's registered budget. The last tests hold the README and docs/evals.md to their sentences
-once the final analysis is published.
+them out within the block's registered budget (every 0.4.x release and 0.5.0; after them the README says those of
+``evals.present.text.README_SLOTS`` alone, and the note after its block, written after the results, is not a
+template's). The last tests hold docs/evals.md, and the README of a 0.4.x release, to their sentences once the final
+analysis is published.
 """
 
 from __future__ import annotations
@@ -1252,9 +1254,10 @@ def test_published_finds_the_final_analysis_and_the_files_it_names(tmp_path: Pat
 
 def test_the_readme_block_is_the_final_sentences_in_their_registered_order() -> None:
     """Once the final analysis is published, the README's generated block is exactly the registered README
-    sentences, for every 0.4.x release (the pledge, which ``tests/test_preregistration.py`` holds word for word). From
-    0.5.0 the block is a table of the final run's numbers (``evals.present.text.readme_block``, tested in
-    ``tests/test_present_final_run.py``); the registered sentences stay docs/evals.md's (the test below)."""
+    sentences, for every 0.4.x release (the pledge, which ``tests/test_preregistration.py`` holds word for word), and so
+    was 0.5.0's. After that it says the README sentences of ``evals.present.text.README_SLOTS`` alone, word for word in
+    the registered layout with no chart, which ``evals.present.build.readme_problems`` holds at every build and
+    ``tests/test_present_final_run.py`` tests; every page sentence stays docs/evals.md's (the test below)."""
     from ordnung import __version__
 
     found = final.published(ROOT)

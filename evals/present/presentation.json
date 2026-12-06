@@ -8102,7 +8102,7 @@
      "fields": []
     },
     "card.protocol": {
-     "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it; deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
+     "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it before the final run (code fixed after it, on its misses, is scored apart and not held out); deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
      "fields": [
       "count",
       "deviations",
@@ -8185,7 +8185,7 @@
      ]
     },
     "results.final.lead": {
-     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed before any result.",
+     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says some of them word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
      "fields": []
     },
     "history.kind.ask-final": {
@@ -9707,7 +9707,19 @@
        0.03239992593
       ]
      }
-    ]
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      112,
+      112,
+      112
+     ],
+     "mean_accuracy": 1.0
+    },
+    "moved": {
+     "items": 8,
+     "disputed": 8
+    }
    },
    "llm_only": {
     "mean_accuracy": {
@@ -9783,7 +9795,19 @@
        0.1358967752
       ]
      }
-    ]
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      108,
+      108,
+      107
+     ],
+     "mean_accuracy": 0.9613095238
+    },
+    "moved": {
+     "items": 0,
+     "disputed": 0
+    }
    },
    "llm_rules_text": {
     "mean_accuracy": {
@@ -9859,7 +9883,19 @@
        0.07628622473
       ]
      }
-    ]
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      111,
+      112,
+      111
+     ],
+     "mean_accuracy": 0.994047619
+    },
+    "moved": {
+     "items": 0,
+     "disputed": 0
+    }
    },
    "llm_rules_tool": {
     "mean_accuracy": {
@@ -9935,7 +9971,19 @@
        0.04874330473
       ]
      }
-    ]
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      112,
+      112,
+      112
+     ],
+     "mean_accuracy": 1.0
+    },
+    "moved": {
+     "items": 0,
+     "disputed": 0
+    }
    }
   },
   "secondary": {

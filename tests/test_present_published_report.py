@@ -15,6 +15,7 @@ These tests print counts, ids, paths and rates only, never a letter, a label or 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -335,29 +336,21 @@ def test_the_earlier_splits_note_points_above_where_the_section_shows_the_final_
 
 
 @published
-def test_the_readme_block_gives_the_new_kinds_result_as_the_final_analysis_has_it() -> None:
-    """Since 0.5.0 the README's block gives the letters of new kinds as the final analysis scored them (a column of
-    its table, beside each condition's mean over the reads), and the README says nothing more about them outside it:
-    their end-to-end count and the reminders' causes are the report's (section 13)."""
+def test_the_readme_gives_the_new_kinds_replayed_only_beside_their_pre_registered_result() -> None:
+    """The README's block counts the letters of new kinds end to end only (their benchmark result is no README slot);
+    its note on the replay gives Ordnung's result on them replayed with later code beside the final analysis's own,
+    never alone; outside its generated parts the README says nothing of them."""
     _, analysis = _final_json()
-    exact = {
-        c: block["exact"]["value"] for c, block in analysis["secondary"]["newkinds"]["conditions"].items()
-    }
+    recorded = analysis["secondary"]["newkinds"]["conditions"]["ordnung"]["exact"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    block = readme[readme.index("<!-- evals:begin") : readme.index("<!-- evals:end -->")]
-    rows = {
-        cells[0]: cells
-        for cells in (line.strip("| ").split(" | ") for line in block.splitlines() if line.startswith("| "))
-    }
-    assert rows["Condition"][-1] == "New kinds: exactly right"
-    assert rows["**Ordnung**, as pre-registered"][-1] == fmt.pct(exact["ordnung"])
-    for condition, label in (
-        ("llm_only", "LLM only"),
-        ("llm_rules_text", "LLM + rules text"),
-        ("llm_rules_tool", "LLM + rules tool"),
-    ):
-        assert rows[label][-1] == fmt.pct(exact[condition]), condition
-    outside = _flat(readme[readme.index("<!-- evals:end -->") :])
+    note = _flat(readme[readme.index("<!-- evals:replay:begin") : readme.index("<!-- evals:replay:end -->")])
+    replayed = re.search(r"(\d+)/(\d+) on the letters of new kinds \((\d+)/(\d+) as pre-registered\)", note)
+    assert replayed is not None, note
+    assert (int(replayed[3]), int(replayed[4])) == (recorded["k"], recorded["n"])
+    assert int(replayed[2]) == recorded["n"]
+    block = _flat(readme[readme.index("<!-- evals:begin") : readme.index("<!-- evals:end -->")])
+    assert "new kinds" not in block
+    outside = _flat(readme[readme.index("<!-- evals:end -->") :]).replace(note, "")
     assert "new kinds" not in outside
 
 

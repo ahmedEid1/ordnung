@@ -13,7 +13,7 @@
   },
   "card.protocol.label": {"text": "Held-out protocol", "fields": []},
   "card.protocol": {
-   "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it; deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
+   "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it before the final run (code fixed after it, on its misses, is scored apart and not held out); deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
    "fields": ["count", "deviations", "anchor"]
   },
   "card.prereg.label": {"text": "Pre-registration", "fields": []},
@@ -36,7 +36,7 @@
   "card.newest.alone": {"text": "{date}", "fields": ["date"]},
   "results.final.heading": {"text": "{number} The final run", "fields": ["number"]},
   "results.final.lead": {
-   "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed before any result.",
+   "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says some of them word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
    "fields": []
   },
   "history.kind.ask-final": {"text": "Ask held-out set, its runs together", "fields": []},

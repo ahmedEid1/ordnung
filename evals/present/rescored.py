@@ -4,17 +4,22 @@ A fix written after the final run can change what its recorded answers score. Th
 and decided (``presentation.json``'s ``final``, every number its analysis's); its reads replayed with a later version,
 no model called, are results files of their own (``…-rescored.json``, role ``re-scored``: never the final run, never
 held out, as the fix was made after its results were known). This module scores them with the pre-registered
-analysis's own functions (:func:`evals.analysis.multi_read` over the primary split's reads, :func:`~evals.analysis.
-single_read` for each secondary split's), so the means, intervals and late-or-missed counts are computed as the
-final run's were; it takes no decision from them.
+analysis's own function (:func:`evals.analysis.final_analysis`, with the registered manifest's disputed conventions),
+so the means, intervals, late-or-missed counts and S-conv sensitivity are computed as the final run's were; it takes
+no decision from them. It also counts, per condition, the deadlines of the primary split whose answer the replay
+moved, and how many of them rest on a disputed reading of the law (the manifest's ``convention_alternatives``).
 
-It holds a replay only when one day's re-scored files replay every read the final analysis read, each once.
+It holds a replay only when one day's re-scored files replay every read the final analysis read, each once, with
+every condition and no filter; the replay names its day and its commit, so a newer day that replays only some of them,
+passed over, never makes an older one read as newer than it is.
 """
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -28,31 +33,110 @@ READ_ROLES = ("primary", "secondary")
 
 Found = Mapping[str, tuple[str, str, Mapping[str, Any]]]
 
+#: Each replay's section, by its day, its files and the sha256 of every file it reads (``model.build`` runs many
+#: times in one test session).
+_CACHE: dict[tuple[str, ...], dict[str, Any]] = {}
+
 
 def _rate(value: Mapping[str, Any]) -> dict[str, Any]:
     return {key: value[key] for key in RATE_FIELDS}
 
 
-def _replays(found: Found, wanted: set[tuple[str, int]]) -> tuple[str, dict[tuple[str, int], str]] | None:
-    """The newest day whose re-scored runs replay every read in ``wanted``, and its file for each; ``None`` when no
-    day does. Two files of one day for one read are refused."""
+def _whole(meta: Mapping[str, Any], conditions: Sequence[str]) -> bool:
+    """Whether a re-scoring replays its whole read: every condition, no filter, not partial."""
+    filters = meta.get("filters") or {}
+    return (
+        not meta.get("partial")
+        and all(value is None for value in filters.values())
+        and set(conditions) <= set(meta.get("conditions") or ())
+    )
+
+
+def _replays(
+    found: Found, wanted: set[tuple[str, int]], conditions: Sequence[str]
+) -> tuple[str, dict[tuple[str, int], str]] | None:
+    """The newest day whose re-scored runs replay every read in ``wanted``, each whole (:func:`_whole`), and its
+    file for each; ``None`` when no day does. A day that replays only some reads, or some of a read, is passed over
+    (its files stay history rows); two files of one day for one read are refused."""
     days: dict[str, dict[tuple[str, int], list[str]]] = {}
     for name, (kind, role, data) in found.items():
         meta = data.get("meta") or {}
         if kind != "run" or role != "re-scored" or meta.get("backend") != "replay":
             continue
         key = (str(meta.get("split")), int(meta.get("repeat") or 1))
-        if key in wanted:
+        if key in wanted and _whole(meta, conditions):
             days.setdefault(str(meta.get("date")), {}).setdefault(key, []).append(name)
     for day in sorted(days, reverse=True):
         by_read = days[day]
-        if set(by_read) != wanted:
-            continue
         twice = sorted(name for names in by_read.values() if len(names) > 1 for name in names)
         if twice:
             raise PresentError(f"{', '.join(twice)}: two re-scorings of one final read on {day}")
-        return day, {key: names[0] for key, names in by_read.items()}
+        if set(by_read) == wanted:
+            return day, {key: names[0] for key, names in by_read.items()}
     return None
+
+
+def _conventions(root: Path, results_dir: Path, final: Mapping[str, Any]) -> Any:
+    """The disputed conventions' other dates, from the manifest the final analysis read (checked by its sha256)."""
+    from evals import analysis
+
+    source = json.loads((results_dir / final["source"]["file"]).read_text(encoding="utf-8"))
+    manifest = ((source.get("meta") or {}).get("frozen_check") or {}).get("manifest") or {}
+    if not manifest.get("file") or not manifest.get("sha256"):
+        raise PresentError(
+            f"{final['source']['file']}: names no manifest, so the replay has no disputed readings"
+        )
+    try:
+        return analysis._conventions(analysis._manifest_entries(root / manifest["file"], manifest["sha256"]))
+    except analysis.AnalysisError as exc:
+        raise PresentError(f"the replay's disputed readings: {exc}") from exc
+
+
+def _analysed(prereg_path: Path, results_dir: Path, names: Sequence[str], conventions: Any) -> dict[str, Any]:
+    """The final analysis of the replay's files ``names``, rounded as its file is."""
+    from evals import analysis
+
+    prereg = analysis.parse_prereg(json.loads(prereg_path.read_text(encoding="utf-8")))
+    try:
+        body = analysis.final_analysis(
+            prereg, [analysis.read_run(results_dir / name) for name in names], conventions=conventions
+        )
+    except (analysis.AnalysisError, KeyError, ValueError) as exc:
+        raise PresentError(
+            f"{', '.join(names)}: the replay cannot be scored as the final run was: {exc}"
+        ) from exc
+    rendered: dict[str, Any] = json.loads(analysis.render(body))
+    return rendered
+
+
+def _moved(
+    results_dir: Path, final: Mapping[str, Any], files: Mapping[tuple[str, int], str], conventions: Any
+) -> dict[str, dict[str, int]]:
+    """Per condition: how many deadlines of the primary split the replay answers otherwise than the final run in any
+    read, and how many of them rest on a disputed reading (``conventions``)."""
+    from evals import analysis
+
+    split = str(final["split"])
+    moved: dict[str, set[tuple[str, int]]] = {condition: set() for condition in final["conditions"]}
+    for row in final["inputs"]:
+        if row.get("role") != "primary":
+            continue
+        name = files[(split, int(row.get("repeat") or 1))]
+        before, now = analysis.read_run(results_dir / row["file"]), analysis.read_run(results_dir / name)
+        for condition, keys in moved.items():
+            old = {(item.entry_id, item.index): item for item in before.items[condition]}
+            new = {(item.entry_id, item.index): item for item in now.items[condition]}
+            if set(old) != set(new):
+                raise PresentError(f"{name}: does not replay the deadlines of {row['file']} ({condition})")
+            keys.update(
+                key
+                for key in old
+                if (old[key].outcome, old[key].predicted) != (new[key].outcome, new[key].predicted)
+            )
+    return {
+        condition: {"items": len(keys), "disputed": sum(1 for key in keys if key in conventions)}
+        for condition, keys in moved.items()
+    }
 
 
 def section(results_dir: Path, found: Found, final: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -60,46 +144,57 @@ def section(results_dir: Path, found: Found, final: Mapping[str, Any] | None) ->
     reads; else the replay scored as the final run's reads were (see the module's docstring)."""
     if final is None:
         return None
+    conditions = list(final["conditions"])
     inputs = [row for row in final["inputs"] if row.get("role") in READ_ROLES]
     wanted = {(str(row["split"]), int(row.get("repeat") or 1)) for row in inputs}
-    chosen = _replays(found, wanted)
+    chosen = _replays(found, wanted, conditions)
     if chosen is None:
         return None
     day, files = chosen
-    from evals import analysis
-
     root = results_dir.parent.parent
-    prereg = analysis.parse_prereg(json.loads((root / final["prereg"]["file"]).read_text(encoding="utf-8")))
-    split = str(final["split"])
-    repeats = sorted(repeat for name, repeat in files if name == split)
-    reads = [analysis.read_run(results_dir / files[(split, repeat)]) for repeat in repeats]
-    primary = json.loads(analysis.render(analysis.multi_read(reads, prereg)))
+    names = sorted(files.values())
+    read = [
+        root / final["prereg"]["file"],
+        results_dir / final["source"]["file"],
+        *(results_dir / row["file"] for row in inputs),
+        *(results_dir / name for name in names),
+    ]
+    key = (day, *names, *(hashlib.sha256(path.read_bytes()).hexdigest() for path in read))
+    if key not in _CACHE:
+        _CACHE[key] = _section(results_dir, found, final, day, files)
+    return copy.deepcopy(_CACHE[key])
+
+
+def _section(
+    results_dir: Path, found: Found, final: Mapping[str, Any], day: str, files: Mapping[tuple[str, int], str]
+) -> dict[str, Any]:
+    root = results_dir.parent.parent
     conditions = list(final["conditions"])
-    secondary: dict[str, Any] = {}
-    for other in sorted({name for name, _ in files if name != split}):
-        (repeat,) = [r for name, r in files if name == other]
-        body = json.loads(
-            analysis.render(
-                analysis.single_read(
-                    [analysis.read_run(results_dir / files[(other, repeat)])], prereg.settings, paired=False
-                )
-            )
-        )
-        secondary[other] = {
-            "items": body["items"],
-            "letters": body["letters"],
+    names = sorted(files.values())
+    conventions = _conventions(root, results_dir, final)
+    body = _analysed(root / final["prereg"]["file"], results_dir, names, conventions)
+    primary, split = body["primary"], str(final["split"])
+    secondary = {
+        other: {
+            "items": block["items"],
+            "letters": block["letters"],
             "conditions": {
-                c: {key: _rate(body["conditions"][c][key]) for key in ("exact", "harmful")}
+                c: {key: _rate(block["conditions"][c][key]) for key in ("exact", "harmful")}
                 for c in conditions
             },
         }
-    commits = sorted({str((found[name][2].get("meta") or {}).get("commit")) for name in files.values()})
+        for other, block in sorted(body["secondary"].items())
+        if "not_recorded" not in block
+    }
+    s_conv = (body["sensitivities"].get("s_conv") or {}).get("conditions") or {}
+    moved = _moved(results_dir, final, files, conventions)
+    commits = sorted({str((found[name][2].get("meta") or {}).get("commit")) for name in names})
     return {
         "date": day,
         "commits": commits,
-        "files": sorted(files.values()),
+        "files": names,
         "split": split,
-        "reads": repeats,
+        "reads": sorted(repeat for name, repeat in files if name == split),
         "items": primary["items"],
         "letters": primary["letters"],
         "clusters": primary["clusters"],
@@ -113,6 +208,10 @@ def section(results_dir: Path, found: Found, final: Mapping[str, Any] | None) ->
                     key: [_rate(rate) for rate in primary["conditions"][c][key]]
                     for key in ("exact_per_read", "harmful_per_read")
                 },
+                "s_conv": {
+                    key: (s_conv.get(c) or {}).get(key) for key in ("exact_per_read", "mean_accuracy")
+                },
+                "moved": moved[c],
             }
             for c in conditions
         },

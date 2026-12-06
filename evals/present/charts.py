@@ -26,7 +26,8 @@ from evals.present import fmt, palette
 
 #: The charts, in the order the report shows them.
 NAMES = ("held-out", "timeline", "differences", "risk-coverage", "cost")
-#: Committed as ``docs/assets/eval-<name>-{light,dark}.svg`` (``docs/evals.md`` shows each; the README the first).
+#: Committed as ``docs/assets/eval-<name>-{light,dark}.svg`` (``docs/evals.md`` shows each; before the final run, the
+#: README the first).
 COMMITTED = NAMES
 #: The final run's charts, once ``presentation.json`` holds it (:mod:`evals.present.finalcharts`): the headline, the
 #: differences and, with two reads or more, how steady the dates are over the reads.

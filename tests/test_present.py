@@ -38,7 +38,6 @@ from evals.present import (
     charts,
     final,
     finalrun,
-    fmt,
     model,
     palette,
     site,
@@ -832,9 +831,10 @@ def test_the_committed_presentation_is_today_s_or_the_published_final_run_s(
     """With no final run the committed presentation is today's. Once the final run is published, it keeps today's
     pooled numbers (the headline, Ask, the replays, the test split's first run) beside the final run's section, takes
     its row order from the final run, and the committed report says the final run's registered sentences as
-    registered, as the README's block did for every 0.4.x release (since 0.5.0 a table of the final run's numbers,
-    Ordnung's pre-registered row first); its charts are committed beside today's, and its report page passes its own
-    check."""
+    registered; the README's block said every registered README sentence for every 0.4.x release and 0.5.0, and
+    after them says those of ``text.README_SLOTS`` (the headline, the agent and S-conv among them), each word for word, as
+    computed afresh from the final analysis; its charts are committed beside today's, and its report page passes its
+    own check."""
     committed = json.loads(PRESENTATION_PATH.read_text(encoding="utf-8"))
     assert tuple(build.output_paths(committed)) == OUTPUTS
     if not PUBLISHED:
@@ -853,10 +853,14 @@ def test_the_committed_presentation_is_today_s_or_the_published_final_run_s(
         said = final.coded(source, prereg, block="readme", sources=named)
         assert final.readme_problems(readme, said, prereg["sentences"]) == []
     else:
-        block = readme.split(BEGIN, 1)[1].split(END, 1)[0]
-        ordnung = committed["final"]["conditions"]["ordnung"]
-        row = f"| **Ordnung**, as pre-registered | {fmt.pct(ordnung['mean_accuracy']['value'])} | "
-        assert row in block and block.index(row) < block.index("| LLM only |")
+        said = final.coded(source, prereg, block="readme", sources=named)
+        assert [s["text"] for s in committed["final"]["sentences"]["readme"]] == [s.text for s in said]
+        assert build.readme_problems(readme, committed) == []
+        block = " ".join(readme.split(BEGIN, 1)[1].split(END, 1)[0].split())
+        for sentence in said:
+            assert (" ".join(sentence.text.split()) in block) == (sentence.slot in text.README_SLOTS), (
+                sentence.slot
+            )
     page = [sentence.text for sentence in final.coded(source, prereg, block="page", sources=named)]
     assert final.page_problems((ROOT / "docs" / "evals.md").read_text(encoding="utf-8"), page) == []
     assert charts.committed(committed) == (*charts.COMMITTED, *FINAL_CHARTS)
@@ -1208,8 +1212,9 @@ def test_ci_checks_the_outputs_with_no_model_call() -> None:
 
 
 def test_pypi_shows_the_readme_charts_from_the_pages_copy() -> None:
-    """On PyPI's page the README's charts load from the report page's copy, which the site build writes next to
-    the page."""
+    """On PyPI's page any evaluation chart in the README loads from the report page's copy, which the site build writes
+    next to the page; once the final run is published the README's block has no chart (the 0.4.x releases' and
+    0.5.0's had the final run's, and their PyPI pages still load it from there)."""
     import tomllib
 
     hook = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["hatch"]["metadata"][
@@ -1221,8 +1226,8 @@ def test_pypi_shows_the_readme_charts_from_the_pages_copy() -> None:
     for name in (*charts.COMMITTED, *FINAL_CHARTS):
         for theme in ("light", "dark"):
             assert f"docs/assets/eval-{name}-{theme}.svg" not in readme
-    # the README's chart: today's held-out headline; once the final run is published the block is a table, and the
-    # final run's chart is the report's
+    # the README's chart: today's held-out headline; once the final run is published the block holds registered README
+    # sentences and no chart, and the final run's chart is the report's
     if PUBLISHED:
         assert "eval-" not in readme.split(BEGIN, 1)[1].split(END, 1)[0]
         return
