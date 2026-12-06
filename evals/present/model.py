@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from evals import stats
-from evals.present import MODEL, RESULTS_DIR, PresentError, finalrun, is_rescoring, palette, views
+from evals.present import MODEL, RESULTS_DIR, PresentError, finalrun, is_rescoring, palette, rescored, views
 
 SCHEMA = "ordnung-eval-presentation/1"
 ROLES = ("final", "held-out", "re-analysis", "re-scored", "iterated", "replay", "archive")
@@ -697,6 +697,8 @@ def build(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
         "splits": _composition(found, final),
         "files": _file_rows(found),
         "final": final,
+        # the final run's reads replayed with later code: beside the final run, never in it
+        "rescored": rescored.section(results_dir, found, final),
     }
 
 

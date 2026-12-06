@@ -36,9 +36,17 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
   final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
   checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
-  by their hash, and the final run's report shows them alone. The earlier splits' replays are written again for
-  this version, and CI's gates on the earlier splits rise to what it gets right. A final read's replay may differ
-  from its file only by dates INDEX.json declares, each for the better (`tests/test_final_gates.py`).
+  by their hash, and the final run's own sections of the report show them alone. The earlier splits' replays are
+  written again for this version, and CI's gates on the earlier splits rise to what it gets right. A final read's
+  replay may differ from its file only by dates INDEX.json declares, each for the better
+  (`tests/test_final_gates.py`).
+- **The README's evaluation is shorter, and shows the final run replayed with this version.** Its generated block
+  is now a table of the final run's means over its reads, with the letters of new kinds beside them: Ordnung's
+  pre-registered row first and, under it, the same recorded answers replayed with this version's code (written
+  after the results and not held out, as the fixes were made after seeing these letters' misses). The final run's
+  sentences, statistics and chart are the full report's, where a new section 6.5 gives the replay beside the final
+  run's numbers, scored by the pre-registered analysis's own methods (`evals.present.rescored`). The README said the
+  registered sentences word for word for every 0.4.x release, as pledged.
 
 ## 0.5.0 — 2026-11-27
 

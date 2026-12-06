@@ -22,8 +22,9 @@ pre-registration and the files it names; checkpoints under ``evals/results/pendi
 :mod:`evals.present.finalrun` checks the analysis against them, refuses what does not fit (nothing is written then)
 and puts the final run into ``presentation.json``'s ``final``. From there:
 
-* the README's block is the registered README sentences, laid out as registered (:mod:`evals.present.final`), with
-  the final run's chart;
+* the README's block is a table of the final run's means over the reads (it said the registered README sentences, laid
+  out as registered by :mod:`evals.present.final`, for every 0.4.x release), with Ordnung's row replayed with today's
+  code beside its pre-registered one once :mod:`evals.present.rescored` finds that replay;
 * ``docs/evals.md`` names the final analysis as its headline, says every registered page sentence in order between
   its markers under 6.1, opens with the final run's summary and verdict table, gives its statistics, failures and
   limitations, and ends with sections 16 (every deviation as recorded) and 17 (where every number comes from);

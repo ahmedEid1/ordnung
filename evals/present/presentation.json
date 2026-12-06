@@ -8185,7 +8185,7 @@
      ]
     },
     "results.final.lead": {
-     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says the ones its role list names, word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
+     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed before any result.",
      "fields": []
     },
     "history.kind.ask-final": {
@@ -9608,6 +9608,421 @@
     "e2e.cause.no_date": {
      "text": "stored without a date",
      "fields": []
+    }
+   }
+  }
+ },
+ "rescored": {
+  "date": "2026-12-06",
+  "commits": [
+   "028d2048"
+  ],
+  "files": [
+   "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json",
+   "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json",
+   "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json",
+   "2026-12-06-claude-sonnet-5-newkinds-rescored.json"
+  ],
+  "split": "holdout4",
+  "reads": [
+   1,
+   2,
+   3
+  ],
+  "items": 112,
+  "letters": 126,
+  "clusters": 88,
+  "conditions": {
+   "ordnung": {
+    "mean_accuracy": {
+     "value": 1.0,
+     "ci": [
+      0.9589473709,
+      1.0
+     ],
+     "method": "clopper-pearson over clusters"
+    },
+    "mean_harmful": {
+     "value": 0.0,
+     "ci": [
+      0.0,
+      0.04105262906
+     ],
+     "method": "clopper-pearson over clusters"
+    },
+    "exact_per_read": [
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     },
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     },
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     },
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     },
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     }
+    ]
+   },
+   "llm_only": {
+    "mean_accuracy": {
+     "value": 0.8779761905,
+     "ci": [
+      0.8216374269,
+      0.9287749288
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.06547619048,
+     "ci": [
+      0.0244648318,
+      0.1142997199
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 101,
+      "n": 112,
+      "value": 0.9017857143,
+      "ci": [
+       0.8310606742,
+       0.9499442655
+      ]
+     },
+     {
+      "k": 97,
+      "n": 112,
+      "value": 0.8660714286,
+      "ci": [
+       0.7887417306,
+       0.923061405
+      ]
+     },
+     {
+      "k": 97,
+      "n": 112,
+      "value": 0.8660714286,
+      "ci": [
+       0.7887417306,
+       0.923061405
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 6,
+      "n": 112,
+      "value": 0.05357142857,
+      "ci": [
+       0.01991094539,
+       0.1129596592
+      ]
+     },
+     {
+      "k": 8,
+      "n": 112,
+      "value": 0.07142857143,
+      "ci": [
+       0.0313407524,
+       0.1358967752
+      ]
+     },
+     {
+      "k": 8,
+      "n": 112,
+      "value": 0.07142857143,
+      "ci": [
+       0.0313407524,
+       0.1358967752
+      ]
+     }
+    ]
+   },
+   "llm_rules_text": {
+    "mean_accuracy": {
+     "value": 0.9791666667,
+     "ci": [
+      0.9537037037,
+      0.9971264368
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.01785714286,
+     "ci": [
+      0.0,
+      0.04281572653
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 109,
+      "n": 112,
+      "value": 0.9732142857,
+      "ci": [
+       0.9237137753,
+       0.9944417079
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     },
+     {
+      "k": 2,
+      "n": 112,
+      "value": 0.01785714286,
+      "ci": [
+       0.002169946385,
+       0.06301894719
+      ]
+     },
+     {
+      "k": 3,
+      "n": 112,
+      "value": 0.02678571429,
+      "ci": [
+       0.005558292065,
+       0.07628622473
+      ]
+     }
+    ]
+   },
+   "llm_rules_tool": {
+    "mean_accuracy": {
+     "value": 0.9880952381,
+     "ci": [
+      0.9658119658,
+      1.0
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.0119047619,
+     "ci": [
+      0.0,
+      0.03418803419
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 111,
+      "n": 112,
+      "value": 0.9910714286,
+      "ci": [
+       0.9512566953,
+       0.9997739737
+      ]
+     },
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 111,
+      "n": 112,
+      "value": 0.9910714286,
+      "ci": [
+       0.9512566953,
+       0.9997739737
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     },
+     {
+      "k": 2,
+      "n": 112,
+      "value": 0.01785714286,
+      "ci": [
+       0.002169946385,
+       0.06301894719
+      ]
+     },
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     }
+    ]
+   }
+  },
+  "secondary": {
+   "newkinds": {
+    "items": 28,
+    "letters": 32,
+    "conditions": {
+     "ordnung": {
+      "exact": {
+       "k": 28,
+       "n": 28,
+       "value": 1.0,
+       "ci": [
+        0.8765638815,
+        1.0
+       ]
+      },
+      "harmful": {
+       "k": 0,
+       "n": 28,
+       "value": 0.0,
+       "ci": [
+        0.0,
+        0.1234361185
+       ]
+      }
+     },
+     "llm_only": {
+      "exact": {
+       "k": 21,
+       "n": 28,
+       "value": 0.75,
+       "ci": [
+        0.5512845485,
+        0.8930920082
+       ]
+      },
+      "harmful": {
+       "k": 6,
+       "n": 28,
+       "value": 0.2142857143,
+       "ci": [
+        0.08296061239,
+        0.4095310265
+       ]
+      }
+     },
+     "llm_rules_text": {
+      "exact": {
+       "k": 22,
+       "n": 28,
+       "value": 0.7857142857,
+       "ci": [
+        0.5904689735,
+        0.9170393876
+       ]
+      },
+      "harmful": {
+       "k": 5,
+       "n": 28,
+       "value": 0.1785714286,
+       "ci": [
+        0.06064290882,
+        0.3689333494
+       ]
+      }
+     },
+     "llm_rules_tool": {
+      "exact": {
+       "k": 23,
+       "n": 28,
+       "value": 0.8214285714,
+       "ci": [
+        0.6310666506,
+        0.9393570912
+       ]
+      },
+      "harmful": {
+       "k": 4,
+       "n": 28,
+       "value": 0.1428571429,
+       "ci": [
+        0.0403356308,
+        0.3266526693
+       ]
+      }
+     }
     }
    }
   }

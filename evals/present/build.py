@@ -102,14 +102,14 @@ def render(doc: Mapping[str, Any], readme: str, legacy: str) -> dict[str, str]:
 
 
 def _final_problems(doc: Mapping[str, Any], outputs: Mapping[str, str]) -> None:
-    """The README's block and docs/evals.md's final section say the registered sentences exactly as registered
-    (:func:`evals.present.final.readme_problems`, :func:`~evals.present.final.page_problems`), or nothing is
-    written."""
+    """docs/evals.md's final section says every registered sentence exactly as registered
+    (:func:`evals.present.final.page_problems`), or nothing is written. The README's block said the registered README
+    sentences for every 0.4.x release (the pledge ``tests/test_preregistration.py`` holds); since 0.5.0 it is a table of
+    the final run's numbers (:func:`evals.present.text.readme_block`), and the sentences are the report's."""
     from evals.present import final
 
     shown = doc["final"]
-    said = [final.Sentence(**sentence) for sentence in shown["sentences"]["readme"]]
-    problems = final.readme_problems(outputs[README], said, shown["layout"]) + final.page_problems(
+    problems = final.page_problems(
         outputs[REPORT], [sentence["text"] for sentence in shown["sentences"]["page"]]
     )
     if problems:

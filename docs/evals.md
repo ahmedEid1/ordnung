@@ -146,8 +146,8 @@ page](evals-history.md) lists them), the baselines' prompts were tuned on the de
 ### 6.1 The final run
 
 Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's
-block says the ones its role list names, word for word. Each is filled from the final analysis and the files it
-names by rules fixed before any result.
+block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed
+before any result.
 
 <!-- evals:final:begin: the pre-registered sentences, in page_block order; do not edit -->
 
@@ -312,6 +312,34 @@ without it.
 | 1 | 104/112 | 92/112 (82.1 %) | 104/112 | 0 | 14 |
 | 2 | 104/112 | 91/112 (81.2 %) | 104/112 | 0 | 15 |
 | 3 | 104/112 | 91/112 (81.2 %) | 104/112 | 1 | 15 |
+
+### 6.5 The final run's answers, replayed with today's code
+
+Written after the results, and not held out: the final run's recorded answers, its three reads of holdout4 and its
+read of newkinds (`2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json`,
+`2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json`, `2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json` and
+`2026-12-06-claude-sonnet-5-newkinds-rescored.json`), replayed on 2026-12-06 with the code of commit `028d2048`, no
+model called. That code was fixed after the final run, on these letters' misses ([the results
+index](../evals/results/INDEX.json) names each date that moved, and why), so this shows how today's code scores the
+answers the model gave then, not how it reads letters it has not seen. Each number is computed by the pre-registered
+analysis's own methods (the mean over the reads with its interval over letter clusters; each other split's rates
+with their exact intervals). No decision is taken from it: the final run's are in 6.1.
+
+| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Each read, replayed | Late or missed, as pre-registered | Late or missed, replayed |
+|---|---|---|---|---|---|
+| LLM + rules tool | 98.8 % [96.6–100.0] | 98.8 % [96.6–100.0] | 111/112 · 110/112 · 111/112 | 4 of 336 (1.2 %) | 4 of 336 (1.2 %) |
+| LLM + rules text | 97.9 % [95.4–99.7] | 97.9 % [95.4–99.7] | 110/112 · 110/112 · 109/112 | 6 of 336 (1.8 %) | 6 of 336 (1.8 %) |
+| Ordnung | 92.9 % [87.0–97.4] | 100.0 % [95.9–100.0] | 112/112 · 112/112 · 112/112 | 4 of 336 (1.2 %) | 0 of 336 (0.0 %) |
+| LLM only | 87.8 % [82.2–92.9] | 87.8 % [82.2–92.9] | 101/112 · 97/112 · 97/112 | 22 of 336 (6.5 %) | 22 of 336 (6.5 %) |
+
+Its read of newkinds, the letters of new kinds:
+
+| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Late or missed, as pre-registered | Late or missed, replayed |
+|---|---|---|---|---|
+| LLM + rules tool | 23/28 (82.1 %) [63.1–93.9] | 23/28 (82.1 %) [63.1–93.9] | 4/28 | 4/28 |
+| LLM + rules text | 22/28 (78.6 %) [59.0–91.7] | 22/28 (78.6 %) [59.0–91.7] | 5/28 | 5/28 |
+| Ordnung | 21/28 (75.0 %) [55.1–89.3] | 28/28 (100.0 %) [87.7–100.0] | 6/28 | 0/28 |
+| LLM only | 21/28 (75.0 %) [55.1–89.3] | 21/28 (75.0 %) [55.1–89.3] | 6/28 | 6/28 |
 
 ## 7. Statistics
 
@@ -908,4 +936,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `8d14c97d5228d55eb73cc378bede43da42e8ba840366ebe65c2db00053ba688f` |
+| `evals/present/presentation.json` as rendered for this report | `e85ce1d96b58fe07c4c04bc08dfe05cfda1a56e5702e78a1a0fab56c6f7da18f` |

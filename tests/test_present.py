@@ -38,6 +38,7 @@ from evals.present import (
     charts,
     final,
     finalrun,
+    fmt,
     model,
     palette,
     site,
@@ -46,6 +47,7 @@ from evals.present import (
 
 from helpers_publication import final_published, results_before_publication
 from helpers_tables import check_rows
+from ordnung import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "evals" / "results"
@@ -829,8 +831,10 @@ def test_the_committed_presentation_is_today_s_or_the_published_final_run_s(
 ) -> None:
     """With no final run the committed presentation is today's. Once the final run is published, it keeps today's
     pooled numbers (the headline, Ask, the replays, the test split's first run) beside the final run's section, takes
-    its row order from the final run, and the committed README block and report say the final run's registered
-    sentences as registered; its charts are committed beside today's, and its report page passes its own check."""
+    its row order from the final run, and the committed report says the final run's registered sentences as
+    registered, as the README's block did for every 0.4.x release (since 0.5.0 a table of the final run's numbers,
+    Ordnung's pre-registered row first); its charts are committed beside today's, and its report page passes its own
+    check."""
     committed = json.loads(PRESENTATION_PATH.read_text(encoding="utf-8"))
     assert tuple(build.output_paths(committed)) == OUTPUTS
     if not PUBLISHED:
@@ -844,9 +848,15 @@ def test_the_committed_presentation_is_today_s_or_the_published_final_run_s(
     found = final.published(ROOT)
     assert found is not None
     source, prereg, named = found
-    said = final.coded(source, prereg, block="readme", sources=named)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert final.readme_problems(readme, said, prereg["sentences"]) == []
+    if __version__.startswith("0.4."):
+        said = final.coded(source, prereg, block="readme", sources=named)
+        assert final.readme_problems(readme, said, prereg["sentences"]) == []
+    else:
+        block = readme.split(BEGIN, 1)[1].split(END, 1)[0]
+        ordnung = committed["final"]["conditions"]["ordnung"]
+        row = f"| **Ordnung**, as pre-registered | {fmt.pct(ordnung['mean_accuracy']['value'])} | "
+        assert row in block and block.index(row) < block.index("| LLM only |")
     page = [sentence.text for sentence in final.coded(source, prereg, block="page", sources=named)]
     assert final.page_problems((ROOT / "docs" / "evals.md").read_text(encoding="utf-8"), page) == []
     assert charts.committed(committed) == (*charts.COMMITTED, *FINAL_CHARTS)
@@ -1211,10 +1221,13 @@ def test_pypi_shows_the_readme_charts_from_the_pages_copy() -> None:
     for name in (*charts.COMMITTED, *FINAL_CHARTS):
         for theme in ("light", "dark"):
             assert f"docs/assets/eval-{name}-{theme}.svg" not in readme
-    # the README's chart: today's held-out headline, or the final run's once it is published
-    chart = "final" if PUBLISHED else "held-out"
-    assert f'srcset="{PAGES_URL}eval-{chart}-dark.svg"' in readme
-    assert f'src="{PAGES_URL}eval-{chart}-light.svg"' in readme
+    # the README's chart: today's held-out headline; once the final run is published the block is a table, and the
+    # final run's chart is the report's
+    if PUBLISHED:
+        assert "eval-" not in readme.split(BEGIN, 1)[1].split(END, 1)[0]
+        return
+    assert f'srcset="{PAGES_URL}eval-held-out-dark.svg"' in readme
+    assert f'src="{PAGES_URL}eval-held-out-light.svg"' in readme
 
 
 # --------------------------------------------------------------------------------------------------

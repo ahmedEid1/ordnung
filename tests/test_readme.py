@@ -241,14 +241,17 @@ def test_the_readme_says_pre_registered_as_the_card_does() -> None:
 
 
 def test_the_readme_names_the_paired_tests_the_pre_registration_uses() -> None:
-    """The paragraph that leads into the evaluation block names both paired tests the pre-registration uses: the
-    sign-flip test over letter clusters for the three comparisons, and McNemar for the dates' stability and the
-    stress endpoints. Each p value the block prints comes from one of them (today's exact p is McNemar's)."""
-    from evals.present import BEGIN
-
+    """The evaluation's *Pre-registered* bullet names both paired tests the pre-registration uses: the sign-flip test
+    over letter clusters for the three comparisons, and McNemar for the dates' stability and the stress endpoints.
+    Each p value the full report prints for the final run comes from one of them."""
     prereg = ROOT / "evals" / "preregistration" / "final-0.4.0.json"
     rules = json.loads(prereg.read_text(encoding="utf-8"))["analysis"]["rules"]
-    lead = _flat(_readme().split(BEGIN, 1)[0].rstrip().rsplit("\n\n", 1)[1])
+    bullets = _section("Evaluation").split("### Why these numbers can be checked", 1)[1]
+    (lead,) = [
+        _flat(item)
+        for item in re.split(r"\n(?=- )", bullets)
+        if item.startswith("- **Pre-registered (written after the results).**")
+    ]
     assert "signflip" in rules["f1_f2_test"]
     assert "sign-flip test over letter clusters" in lead
     assert "mcnemar" in rules["f3_test"]

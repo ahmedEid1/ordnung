@@ -8,8 +8,9 @@ subset of Markdown: ``**bold**``, ```code```, and ``[text](target)`` where a tar
 Every sentence that judges a result is chosen by rule from the numbers (:func:`headline`), so a bad result is said in
 the same place and at the same size as a good one. Nothing here is typed by hand that a results file holds.
 
-Once ``presentation.json`` holds the final run (its ``final``), the final run is the headline: the README's block is the
-registered README sentences laid out as registered (:func:`evals.present.final.readme_block`), and the report's header,
+Once ``presentation.json`` holds the final run (its ``final``), the final run is the headline: the README's block is a
+table of its means over the reads, with Ordnung's row replayed with today's code beside it when ``presentation.json``
+holds that replay (its ``rescored``, section 6.5 of the report), and the report's header,
 evaluation card, summary, section 6.1, the final run's statistics and failures, the limitations and the sections on
 deviations and provenance are :mod:`evals.present.finaltext`'s, every word a registered sentence or a view template;
 section 6.1 holds the registered page sentences between the page's markers (:class:`Marker`). Every section that still
@@ -25,7 +26,6 @@ from typing import Any
 from urllib.parse import quote
 
 from evals.present import BEGIN, END, MODEL, PAGES_URL, REPO_URL, charts, fmt, palette
-from evals.present import final as registered
 
 REPORT_TITLE = "Evaluation: reading German letters for deadlines"
 HISTORY_TITLE = "Evaluation history: every run, in the order it happened"
@@ -336,17 +336,203 @@ def readme_block(doc: Mapping[str, Any]) -> str:
     return "\n".join([BEGIN, _wrap(headline(doc)), "", picture, "", *lines, END]) + "\n"
 
 
+#: The report's subsection on the final run's reads replayed with later code (section 6, after 6.4).
+RESCORED_HEADING = "6.5 The final run's answers, replayed with today's code"
+
+
+def _same_replayed(doc: Mapping[str, Any]) -> bool:
+    """Whether every condition but Ordnung scores the same in the replay as in the final run: its mean over the
+    reads, its late or missed dates and, for each secondary split, its rates."""
+    shown, again = doc["final"], doc["rescored"]
+    for condition in shown["conditions"]:
+        if condition == _REFERENCE:
+            continue
+        for key in ("mean_accuracy", "mean_harmful"):
+            if again["conditions"][condition][key]["value"] != shown["conditions"][condition][key]["value"]:
+                return False
+        for split, block in again["secondary"].items():
+            published = shown.get(split) or {}
+            for key in ("exact", "harmful"):
+                if block["conditions"][condition][key]["k"] != (published.get("conditions") or {}).get(
+                    condition, {}
+                ).get(key, {}).get("k"):
+                    return False
+    return True
+
+
 def _final_readme_block(doc: Mapping[str, Any]) -> str:
-    """The README's block with a final run: the registered README sentences, laid out by the registered
-    ``readme_layout`` (:func:`evals.present.final.readme_block`), the final run's chart on its line."""
-    shown = doc["final"]
-    said = [registered.Sentence(**sentence) for sentence in shown["sentences"]["readme"]]
-    alt = charts.description("final", doc).replace('"', "'")
-    picture = (
-        '<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/eval-final-dark.svg">'
-        f'<img src="docs/assets/eval-final-light.svg" width="{charts.WIDE}" alt="{alt}"></picture>'
+    """The README's block with a final run: one line on what was run, a table of each condition's mean over the reads
+    as the final run was analysed (and the letters of new kinds), Ordnung's row replayed with today's code beside its
+    pre-registered one when ``presentation.json`` holds that replay (``rescored``), what the replay is and is not,
+    and the link to the full report. Every number is the final analysis's or the replay's, scored by the same
+    methods; the final run's own sentences, its statistics and its decisions are the report's (section 6.1)."""
+    shown, again = doc["final"], doc.get("rescored")
+    newkinds = None if "not_recorded" in shown["newkinds"] else shown["newkinds"]
+    reads = len(shown["reads_used"])
+    lead = (
+        f"**Final run, pre-registered.** {shown['items']} deadlines in {shown['letters']} synthetic letters written "
+        f"after the code freeze, each read {fmt.words(reads)} times by the version that shipped ({shown['date']})"
     )
-    return "\n".join([BEGIN, *registered.readme_block(said, shown["layout"], picture), END]) + "\n"
+    if newkinds is not None:
+        lead += (
+            f", and {newkinds['items']} deadlines in {newkinds['letters']} letters of new kinds, read once"
+        )
+    lead += ". Each rate is the mean over the reads."
+    header = ["Condition", "Exactly right", "Late or missed"] + (
+        ["New kinds: exactly right"] if newkinds is not None else []
+    )
+
+    def cells(numbers: Mapping[str, Any], kinds: Mapping[str, Any] | None) -> list[str]:
+        row = [fmt.pct(numbers["mean_accuracy"]["value"]), fmt.pct(numbers["mean_harmful"]["value"])]
+        if newkinds is not None:
+            row.append(fmt.pct(kinds["exact"]["value"]) if kinds is not None else "n/a")
+        return row
+
+    def kinds_of(block: Mapping[str, Any] | None, condition: str) -> Mapping[str, Any] | None:
+        return None if block is None else block["conditions"][condition]
+
+    replayed_kinds = (again["secondary"].get("newkinds") if again is not None else None) or None
+    rows = [
+        [
+            f"**{_label(_REFERENCE)}**, as pre-registered",
+            *cells(shown["conditions"][_REFERENCE], kinds_of(newkinds, _REFERENCE)),
+        ]
+    ]
+    same = again is not None and _same_replayed(doc)
+    if again is not None:
+        rows.append(
+            [
+                f"**{_label(_REFERENCE)}**, the same answers replayed with today's code",
+                *cells(again["conditions"][_REFERENCE], kinds_of(replayed_kinds, _REFERENCE)),
+            ]
+        )
+    for condition in doc["order"]:
+        if condition == _REFERENCE:
+            continue
+        row = [_label(condition), *cells(shown["conditions"][condition], kinds_of(newkinds, condition))]
+        if again is not None and not same:
+            replayed = cells(again["conditions"][condition], kinds_of(replayed_kinds, condition))
+            row = [
+                row[0],
+                *(f"{a} ({b} replayed)" if a != b else a for a, b in zip(row[1:], replayed, strict=True)),
+            ]
+        rows.append(row)
+    table = [
+        "| " + " | ".join(header) + " |",
+        "|" + "|".join("---" for _ in header) + "|",
+        *("| " + " | ".join(row) + " |" for row in rows),
+    ]
+    after = []
+    if again is not None:
+        commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
+        after.append(
+            f"The replay ({again['date']}, the code of commit {commits}, no model call) scores the answers the model "
+            "gave then with code fixed after that run, on its letters' misses: written after the results, it is not "
+            "held out and decides nothing."
+            + (" The other conditions score the same replayed." if same else "")
+        )
+    after.append(
+        "The letters were written by a model of the benchmarked model's family, so every condition may score higher on "
+        "them than on real mail."
+    )
+    link = (
+        f"**[Full evaluation report →]({PAGES_URL})** every pre-registered sentence, decided or not, with the "
+        "statistics, baselines, safety, failures and cost"
+    )
+    if again is not None:
+        link += f" · [the replay](docs/evals.md#{slug(RESCORED_HEADING)})"
+    link += " · [as Markdown](docs/evals.md) · [reproduce it with no API key](docs/evals.md#15-reproduce)"
+    return "\n".join([BEGIN, _wrap(lead), "", *table, "", _wrap(" ".join(after)) + "<br>", link, END]) + "\n"
+
+
+def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
+    """Section 6.5: the final run's reads replayed with today's code (``presentation.json``'s ``rescored``), beside
+    the final run's numbers; nothing without a final run or its replay."""
+    shown, again = doc.get("final"), doc.get("rescored")
+    if shown is None or again is None:
+        return []
+    files = fmt.join([f"`{name}`" for name in again["files"]])
+    commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
+    secondary = sorted(again["secondary"])
+    reads = f"its {fmt.words(len(again['reads']))} reads of {again['split']}" + (
+        f" and its read of {fmt.join(secondary)}" if secondary else ""
+    )
+    blocks: list[Block] = [
+        Subheading(RESCORED_HEADING),
+        Paragraph(
+            f"Written after the results, and not held out: the final run's recorded answers, {reads} ({files}), "
+            f"replayed on {again['date']} with the code of commit {commits}, no model called. That code was fixed "
+            "after the final run, on these letters' misses ([the results index](repo:evals/results/INDEX.json) names "
+            "each date that moved, and why), so this shows how today's code scores the answers the model gave then, "
+            "not how it reads letters it has not seen. Each number is computed by the pre-registered analysis's own "
+            "methods (the mean over the reads with its interval over letter clusters; each other split's rates with "
+            "their exact intervals). No decision is taken from it: the final run's are in 6.1."
+        ),
+    ]
+
+    def harm(per_read: Sequence[Mapping[str, Any]], mean: Mapping[str, Any]) -> str:
+        k, n = sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)
+        return f"{k} of {n} ({fmt.pct(mean['value'])})"
+
+    rows = []
+    for condition in doc["order"]:
+        before, now = shown["conditions"][condition], again["conditions"][condition]
+        rows.append(
+            [
+                _label(condition),
+                f"{fmt.pct(before['mean_accuracy']['value'])} [{fmt.ci(before['mean_accuracy']['ci'])}]",
+                f"{fmt.pct(now['mean_accuracy']['value'])} [{fmt.ci(now['mean_accuracy']['ci'])}]",
+                " · ".join(fmt.kn(rate) for rate in now["exact_per_read"]),
+                harm(before["harmful_per_read"], before["mean_harmful"]),
+                harm(now["harmful_per_read"], now["mean_harmful"]),
+            ]
+        )
+    blocks.append(
+        Table(
+            [
+                "Condition",
+                "Exactly right, as pre-registered [95 % CI]",
+                "Exactly right, replayed [95 % CI]",
+                "Each read, replayed",
+                "Late or missed, as pre-registered",
+                "Late or missed, replayed",
+            ],
+            rows,
+            f"The final run's {again['split']} reads, as pre-registered and replayed with today's code",
+        )
+    )
+    for split in secondary:
+        published = shown.get(split)
+        if not isinstance(published, Mapping) or "conditions" not in published:
+            continue
+        block = again["secondary"][split]
+        split_rows = []
+        for condition in doc["order"]:
+            before, now = published["conditions"][condition], block["conditions"][condition]
+            split_rows.append(
+                [
+                    _label(condition),
+                    f"{fmt.kn(before['exact'])} ({fmt.pct(before['exact']['value'])}) [{fmt.ci(before['exact']['ci'])}]",
+                    f"{fmt.kn(now['exact'])} ({fmt.pct(now['exact']['value'])}) [{fmt.ci(now['exact']['ci'])}]",
+                    fmt.kn(before["harmful"]),
+                    fmt.kn(now["harmful"]),
+                ]
+            )
+        blocks.append(Paragraph(f"Its read of {split}, the letters of new kinds:"))
+        blocks.append(
+            Table(
+                [
+                    "Condition",
+                    "Exactly right, as pre-registered [95 % CI]",
+                    "Exactly right, replayed [95 % CI]",
+                    "Late or missed, as pre-registered",
+                    "Late or missed, replayed",
+                ],
+                split_rows,
+                f"The final run's {split} read, as pre-registered and replayed with today's code",
+            )
+        )
+    return blocks
 
 
 # --------------------------------------------------------------------------------------------------
@@ -763,6 +949,7 @@ def _results(doc: Mapping[str, Any]) -> Section:
             ),
         ]
     blocks += final_without  # the final run's reads, replayed the same way
+    blocks += _rescored_part(doc)  # and replayed with today's code, written after the results
     return Section("6. Results", blocks)
 
 

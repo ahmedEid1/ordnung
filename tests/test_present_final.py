@@ -1252,10 +1252,18 @@ def test_published_finds_the_final_analysis_and_the_files_it_names(tmp_path: Pat
 
 def test_the_readme_block_is_the_final_sentences_in_their_registered_order() -> None:
     """Once the final analysis is published, the README's generated block is exactly the registered README
-    sentences."""
+    sentences, for every 0.4.x release (the pledge, which ``tests/test_preregistration.py`` holds word for word). From
+    0.5.0 the block is a table of the final run's numbers (``evals.present.text.readme_block``, tested in
+    ``tests/test_present_final_run.py``); the registered sentences stay docs/evals.md's (the test below)."""
+    from ordnung import __version__
+
     found = final.published(ROOT)
     if found is None:
         pytest.skip("the final analysis is not published yet")
+    if not __version__.startswith("0.4."):
+        pytest.skip(
+            f"the README says the registered sentences for every 0.4.x release; this is {__version__}"
+        )
     final_doc, registration, named = found
     said = final.coded(final_doc, registration, block="readme", sources=named)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")

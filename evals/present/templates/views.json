@@ -36,7 +36,7 @@
   "card.newest.alone": {"text": "{date}", "fields": ["date"]},
   "results.final.heading": {"text": "{number} The final run", "fields": ["number"]},
   "results.final.lead": {
-   "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says the ones its role list names, word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
+   "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block gives the numbers in a table. Each is filled from the final analysis and the files it names by rules fixed before any result.",
    "fields": []
   },
   "history.kind.ask-final": {"text": "Ask held-out set, its runs together", "fields": []},

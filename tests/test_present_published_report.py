@@ -335,22 +335,30 @@ def test_the_earlier_splits_note_points_above_where_the_section_shows_the_final_
 
 
 @published
-def test_the_readme_says_the_block_counts_the_new_kinds_end_to_end() -> None:
-    """The block's end-to-end count includes the letters of new kinds and names the scam cause; outside it, the
-    README says so and points to what the block does not give: their benchmark result and the other causes."""
-    (path,) = _named("*-e2e-holdout4-newkinds.json")
-    metrics = _json(path)["metrics"]
-    assert "newkinds" in metrics["by_split"] and set(metrics["all"]["not_reminded"]) - {
-        "set_aside:scam_signs"
+def test_the_readme_block_gives_the_new_kinds_result_as_the_final_analysis_has_it() -> None:
+    """Since 0.5.0 the README's block gives the letters of new kinds as the final analysis scored them (a column of
+    its table, beside each condition's mean over the reads), and the README says nothing more about them outside it:
+    their end-to-end count and the reminders' causes are the report's (section 13)."""
+    _, analysis = _final_json()
+    exact = {
+        c: block["exact"]["value"] for c, block in analysis["secondary"]["newkinds"]["conditions"].items()
     }
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    block = readme[readme.index("<!-- evals:begin") : readme.index("<!-- evals:end -->")]
+    rows = {
+        cells[0]: cells
+        for cells in (line.strip("| ").split(" | ") for line in block.splitlines() if line.startswith("| "))
+    }
+    assert rows["Condition"][-1] == "New kinds: exactly right"
+    assert rows["**Ordnung**, as pre-registered"][-1] == fmt.pct(exact["ordnung"])
+    for condition, label in (
+        ("llm_only", "LLM only"),
+        ("llm_rules_text", "LLM + rules text"),
+        ("llm_rules_tool", "LLM + rules tool"),
+    ):
+        assert rows[label][-1] == fmt.pct(exact[condition]), condition
     outside = _flat(readme[readme.index("<!-- evals:end -->") :])
-    assert "leaves out the letters of new kinds" not in outside
-    assert (
-        "The block counts the letters of new kinds end to end but does not give their benchmark result "
-        "([§ 6.1](docs/evals.md#61-the-final-run)), nor why the deadlines it does not put down to a scam got no "
-        "reminder ([§ 13](docs/evals.md#13-from-a-letter-to-a-reminder))."
-    ) in outside
+    assert "new kinds" not in outside
 
 
 @published
