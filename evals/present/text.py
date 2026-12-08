@@ -352,22 +352,17 @@ def readme_block(doc: Mapping[str, Any]) -> str:
 RESCORED_HEADING = "6.5 The final run's answers, replayed with later code"
 
 #: The registered README slots the README's block says after 0.4.x and 0.5.0, word for word in the registered layout:
-#: the headline and its confirmatory decision, the rest of its accuracy family (the model with the rules pasted in, the
-#: agent), every condition's late or missed dates with their two tests, where it falls short, Ask with its scope,
-#: S-conv (which the pre-registration prints in the README whatever it shows) and the letters' writer. Left to the
-#: report: the test on stability, which favours Ordnung, and the ambiguous-date count. Every 0.4.x release said every
-#: slot (the pledge), and so did 0.5.0; the report's section 6.1 says every page sentence.
+#: the accuracy family whole (the headline and its confirmatory decision against the model alone, the model with the
+#: rules pasted in, the agent), S-conv (which the pre-registration prints in the README whatever it shows) and the
+#: letters' writer. Left to the report, for a shorter README, with results on both sides: the late or missed family
+#: (Ordnung's fewest beside the model alone's, with the tests that do not confirm it), the test on stability, which
+#: favours Ordnung, where it falls short (the flag, the letter-to-reminder run) and Ask with its scope, which do not,
+#: and the ambiguous-date count; the README's hand-written lead names them with a link. Every 0.4.x release said
+#: every slot (the pledge), and so did 0.5.0; the report's section 6.1 says every page sentence.
 README_SLOTS = (
     "head",
     "rules_text",
     "agent",
-    "harm",
-    "f2.llm_only",
-    "f2.llm_rules_text",
-    "flags",
-    "e2e",
-    "ask",
-    "limitations.ask_scope",
     "limitations.s_conv",
     "limitations.absolute",
 )
@@ -434,8 +429,8 @@ def _same_replayed(doc: Mapping[str, Any]) -> bool:
 def _moved_clause(moved: Mapping[str, int], items: int, reading: str, *, late_as_scored: bool = True) -> str:
     """The answers of Ordnung's the replay changed, on how many of the ``items`` deadlines, what the final run had
     answered there (the label's date, the other side of ``reading``, no date, or a date neither reading gives), how many
-    of them had been late as scored (unless ``late_as_scored`` is false: the README's note gives the late or missed
-    count beside the block's), how many the replay scores against another to-do of the letter, and how many now give
+    of them had been late as scored (unless ``late_as_scored`` is false: the README says no late or missed count),
+    how many the replay scores against another to-do of the letter, and how many now give
     the label's date (:data:`evals.present.rescored.MOVED_FIELDS`)."""
     answers, deadlines = int(moved["answers"]), int(moved["items"])
     kinds = [
@@ -485,22 +480,19 @@ def _moved_clause(moved: Mapping[str, int], items: int, reading: str, *, late_as
 
 
 def _replay_note(doc: Mapping[str, Any]) -> str:
-    """The README's note on the replay of the final run's primary split: what it gives Ordnung, read beside the
-    block's numbers above, and what it changed; S-conv replayed and the other splits are section 6.5's."""
+    """The README's note on the replay of the final run's primary split: the accuracy it gives Ordnung, read beside
+    the block's above, and what it changed; S-conv and late or missed dates replayed, like the block's own late or
+    missed family, and the other splits are section 6.5's."""
     shown, again = doc.get("final"), doc.get("rescored")
     if shown is None or again is None:
         return ""
     ours = again["conditions"][_REFERENCE]
 
-    def harmful(per_read: Sequence[Mapping[str, Any]]) -> tuple[int, int]:
-        return sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)
-
-    late, answers = harmful(ours["harmful_per_read"])
     commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
     note = (
         f"**Written after the results, and not held out.** Replayed on {again['date']} with commit "
         f"{commits}, no model called, this run's answers give Ordnung {fmt.pct(ours['mean_accuracy']['value'])} "
-        f"exactly right and {late} of {answers} late or missed"
+        "exactly right"
     )
     if _same_replayed(doc):
         note += "."

@@ -196,21 +196,18 @@ def _readme_said(block: list[str], doc: dict[str, Any]) -> None:
     slots left out (the paragraph wrapped, then one ``<br>`` line per layout item that keeps a slot, its registered
     lead first, then the registered link line); no chart and nothing else, within the registered block's budget, and
     what ``build.readme_problems`` accepts. The headline's slot, the rest of its accuracy family (the model with the
-    rules pasted in, the agent), every condition's late or missed dates with their two tests, Ask with its scope and
-    S-conv are among them whatever the result."""
+    rules pasted in, the agent), S-conv and the letters' writer are among them whatever the result; the late or
+    missed family, where it falls short and Ask are the report's, all of each family or none of it."""
     shown = doc["final"]
-    assert {
-        "head",
-        "rules_text",
-        "agent",
-        "harm",
-        "f2.llm_only",
-        "f2.llm_rules_text",
-        "ask",
-        "limitations.ask_scope",
-        "limitations.s_conv",
-        "limitations.absolute",
-    } <= set(text.README_SLOTS)
+    assert {"head", "rules_text", "agent", "limitations.s_conv", "limitations.absolute"} <= set(
+        text.README_SLOTS
+    )
+    for family in (
+        {"harm", "f2.llm_only", "f2.llm_rules_text"},
+        {"flags", "e2e"},
+        {"ask", "limitations.ask_scope"},
+    ):
+        assert len(family & set(text.README_SLOTS)) in (0, len(family)), family
     layout = shown["layout"]["readme_layout"]
     kept = [s for s in shown["sentences"]["readme"] if s["slot"] in text.README_SLOTS]
     assert {s["slot"] for s in kept} == set(text.README_SLOTS)
@@ -837,7 +834,7 @@ def test_the_build_refuses_a_readme_block_that_says_more_or_less_than_its_regist
     slot = {s["slot"]: _flat(s["text"]) for s in reversed(text.readme_sentences(doc))}
     base = "\n".join([BEGIN, _flat("\n".join(_block(readme))), END])
     assert build.readme_problems(base, doc) == []
-    swapped = base.replace(slot["flags"], "\0").replace(slot["limitations.s_conv"], slot["flags"])
+    swapped = base.replace(slot["agent"], "\0").replace(slot["limitations.s_conv"], slot["agent"])
     for broken in (
         base.replace("Final run", "Final test", 1),
         base.replace(slot["agent"], "", 1),

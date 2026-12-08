@@ -41,19 +41,21 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   replay may differ from its file only by dates INDEX.json declares, each for the better
   (`tests/test_final_gates.py`).
 - **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
-  keeps, word for word in the registered layout, the final run's headline and its decision against the model alone,
-  the rest of that accuracy family (the model with the rules pasted in, the agent), every condition's late or missed
-  dates with their two tests, where it falls short, Ask with its scope, S-conv (which the pre-registration prints in
-  the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about the
-  run (`evals.present.build.readme_problems`). Left to the report: the test on stability and the ambiguous-date
+  keeps, word for word in the registered layout, the final run's accuracy family whole (the headline and its decision
+  against the model alone, the model with the rules pasted in, the agent), S-conv (which the pre-registration prints
+  in the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about
+  the run (`evals.present.build.readme_problems`). Left to the report, with results on both sides, and named in the
+  README's lead with a link to section 6.1: the late or missed family with its tests, the test on stability, where it
+  falls short (the "please check" flag, the run from letter to reminder), Ask with its scope and the ambiguous-date
   count. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
-  6.1. A generated note after the block, headed as written after the results and not held out, gives the holdout4
-  answers replayed with this version's code, written after the results with the final run's misses in view: every
-  answer it changes had given the other side of a disputed reading the labels take (where a letter states a later
-  posting day, or gives two dates for itself), and it says so, as it says that which side the code takes is a
-  choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers, scored by the
-  final analysis's own function, with what each changed answer had been (compared with the same to-do when the
-  scorer pairs a label with another one) and why it changed, as INDEX.json declares it (`evals.present.rescored`).
+  6.1. A generated note after the block, headed as written after the results and not held out, gives the accuracy of
+  the holdout4 answers replayed with this version's code, written after the results with the final run's misses in
+  view: every answer it changes had given the other side of a disputed reading the labels take (where a letter
+  states a later posting day, or gives two dates for itself), and it says so, as it says that which side the code
+  takes is a choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers,
+  scored by the final analysis's own function, with what each changed answer had been (compared with the same to-do
+  when the scorer pairs a label with another one) and why it changed, as INDEX.json declares it
+  (`evals.present.rescored`).
 
 ## 0.5.0 — 2026-11-27
 

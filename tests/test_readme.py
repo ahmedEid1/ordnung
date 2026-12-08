@@ -270,6 +270,24 @@ def test_the_readme_names_the_paired_tests_the_pre_registration_uses() -> None:
     assert "midp" in rules["f3_test"] and "mid-p" in lead
 
 
+def test_the_evaluation_s_lead_names_what_its_block_leaves_to_the_report() -> None:
+    """The README's block quotes some of the final run's registered families (``evals.present.text.README_SLOTS``);
+    the lead before it, written after the results, names each family with a result that the block leaves to the
+    report, and links the report's section 6.1, which says every registered sentence."""
+    from evals.present import text
+
+    lead = _flat(_section("Evaluation").split("<!-- evals:begin", 1)[0])
+    assert lead.count("*Written after the results:*") == 1
+    left = {
+        "late or missed dates": {"harm", "f2.llm_only", "f2.llm_rules_text"},
+        "where it falls short": {"flags", "e2e"},
+        "Ask": {"ask", "limitations.ask_scope"},
+    }
+    for words, slots in left.items():
+        assert (words in lead) == (not slots & set(text.README_SLOTS)), words
+    assert "(docs/evals.md#61-the-final-run)" in lead
+
+
 def test_the_readme_s_privacy_says_spec_s_statement_and_what_stays_off() -> None:
     """SPEC §1's honest privacy statement ("use this wording everywhere"), then the features that send anything
     beyond Claude, each off until it is turned on, as docs/privacy.md's table says."""

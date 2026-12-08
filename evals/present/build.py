@@ -131,7 +131,7 @@ def _final_problems(doc: Mapping[str, Any], outputs: Mapping[str, str]) -> None:
 def readme_problems(readme: str, doc: Mapping[str, Any]) -> list[str]:
     """What keeps the README's generated block from saying exactly the final run's rendered README sentences of
     :data:`~evals.present.text.README_SLOTS` (each slot the pre-registration names there, the headline, the model with
-    the rules pasted in, the agent, late or missed dates with their tests and S-conv among them), in registered order,
+    the rules pasted in, the agent and S-conv among them), in registered order,
     beside only the registered leads and the registered link line; empty when nothing does. Whitespace is not
     compared."""
     from evals.present import final

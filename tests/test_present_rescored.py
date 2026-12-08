@@ -324,11 +324,12 @@ def test_a_count_index_json_declares_moved_is_no_answer(tmp_path: Path) -> None:
 @published
 def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(doc: dict[str, Any]) -> None:
     """The README's block says only registered sentences; the replay is the note after it, headed as written after
-    the results and not held out, naming its day and commit; it gives Ordnung's replayed accuracy and late or missed
-    answers on the primary split, to read beside the block's, the answers it changed and what they had been (the
-    other side of the disputed reading above, or not), and that which side the code takes is a choice. S-conv
-    replayed, and the letters of new kinds, which the pre-registration keeps out of the README, are section 6.5's. It
-    never says "not pre-registered" (the README test on the evaluation card holds that phrase to the card)."""
+    the results and not held out, naming its day and commit; it gives Ordnung's replayed accuracy on the primary split,
+    to read beside the block's, the answers it changed and what they had been (the other side of the disputed reading
+    above, or not), and that which side the code takes is a choice. S-conv and late or missed dates replayed (the
+    block leaves its late or missed family to the report), and the letters of new kinds, which the pre-registration
+    keeps out of the README, are section 6.5's. It never says "not pre-registered" (the README test on the evaluation
+    card holds that phrase to the card)."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert build.readme_problems(readme, doc) == []
     assert "replayed" not in _block(readme)
@@ -343,14 +344,14 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
     )
     assert "defensible" not in note and "as pre-registered" not in note
 
-    def late(per_read: list[dict[str, Any]]) -> int:
-        return sum(int(rate["k"]) for rate in per_read)
-
-    answers = sum(int(rate["n"]) for rate in ours["harmful_per_read"])
-    pre_registered = late(shown["conditions"]["ordnung"]["harmful_per_read"])
-    assert f" exactly right and {late(ours['harmful_per_read'])} of {answers} late or missed. " in note
-    # the pre-registered count to read it beside is the registered sentence's, in the block above
-    assert f"{pre_registered} from Ordnung" in " ".join(_block(readme).split())
+    assert f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right. " in note
+    # the accuracy to read it beside is the registered headline's, in the block above; late or missed dates, which the
+    # block leaves to the report, the note leaves to section 6.5
+    assert (
+        f"Ordnung dates **{fmt.pct(shown['conditions']['ordnung']['mean_accuracy']['value'])}** exactly right"
+        in (" ".join(_block(readme).split()))
+    )
+    assert "late or missed" not in note
     assert "new kinds" not in note and "newkinds" not in note
     # the other conditions replay as they scored, so the note names none of them
     assert "the other conditions" not in note and "score as they did" not in note
