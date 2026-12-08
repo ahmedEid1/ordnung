@@ -324,11 +324,11 @@ def test_a_count_index_json_declares_moved_is_no_answer(tmp_path: Path) -> None:
 @published
 def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(doc: dict[str, Any]) -> None:
     """The README's block says only registered sentences; the replay is the note after it, headed as written after
-    the results and not held out, naming its day and commit; it gives Ordnung's replayed numbers on the primary split,
-    S-conv and its late or missed answers beside the pre-registered ones, the answers it changed and what they had
-    been (the other side of the disputed reading above, or not), and that which side the code takes is a choice. The
-    letters of new kinds, which the pre-registration keeps out of the README, are section 6.5's. It never says "not
-    pre-registered" (the README test on the evaluation card holds that phrase to the card)."""
+    the results and not held out, naming its day and commit; it gives Ordnung's replayed accuracy and late or missed
+    answers on the primary split, to read beside the block's, the answers it changed and what they had been (the
+    other side of the disputed reading above, or not), and that which side the code takes is a choice. S-conv
+    replayed, and the letters of new kinds, which the pre-registration keeps out of the README, are section 6.5's. It
+    never says "not pre-registered" (the README test on the evaluation card holds that phrase to the card)."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert build.readme_problems(readme, doc) == []
     assert "replayed" not in _block(readme)
@@ -341,21 +341,15 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
         f"`{again['commits'][0]}`, no model called, this run's answers give Ordnung "
         f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right"
     )
-    before = shown["sensitivities"]["s_conv"]["conditions"]["ordnung"]["mean_accuracy"]
-    assert (
-        f", {fmt.pct(ours['s_conv']['mean_accuracy'])} with any defensible reading accepted ({fmt.pct(before)} as "
-        "pre-registered)"
-    ) in note
+    assert "defensible" not in note and "as pre-registered" not in note
 
     def late(per_read: list[dict[str, Any]]) -> int:
         return sum(int(rate["k"]) for rate in per_read)
 
     answers = sum(int(rate["n"]) for rate in ours["harmful_per_read"])
     pre_registered = late(shown["conditions"]["ordnung"]["harmful_per_read"])
-    assert (
-        f" and {late(ours['harmful_per_read'])} of {answers} late or missed ({pre_registered} as pre-registered). "
-    ) in note
-    # the pre-registered count is the registered sentence's, in the block above
+    assert f" exactly right and {late(ours['harmful_per_read'])} of {answers} late or missed. " in note
+    # the pre-registered count to read it beside is the registered sentence's, in the block above
     assert f"{pre_registered} from Ordnung" in " ".join(_block(readme).split())
     assert "new kinds" not in note and "newkinds" not in note
     # the other conditions replay as they scored, so the note names none of them
@@ -364,9 +358,10 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
     assert (
         f"That code was written after these results, with their misses in view: of the {moved['answers']} answers it "
         f"changed, on {moved['items']} of the {again['items']} deadlines, all had given the other side of the "
-        f"disputed reading above ({moved['late']} had been late as scored; {moved['repaired']} had been scored against "
-        "another to-do); all now give the label's date."
+        f"disputed reading above ({moved['repaired']} had been scored against another to-do); all now give the label's "
+        "date."
     ) in note
+    assert "late as scored" not in note
     # "the disputed reading above" is the registered S-conv sentence, in the block; which side is a choice
     assert "rests on a disputed reading of the law" in " ".join(_block(readme).split())
     assert (
@@ -463,6 +458,24 @@ def test_the_changed_answers_are_said_as_counted() -> None:
     ) == (
         "of the 3 answers it changed, on 2 of the 28 deadlines, 1 had given the other side of a reading, 1 no date and "
         "1 a date neither reading gives (1 had been late as scored); none now gives the label's date"
+    )
+    assert text._moved_clause(
+        counts(items=2, answers=6, other_reading=6, late=1, repaired=6, now_right=6),
+        112,
+        "a reading",
+        late_as_scored=False,
+    ) == (
+        "of the 6 answers it changed, on 2 of the 112 deadlines, all had given the other side of a reading (all had "
+        "been scored against another to-do); all now give the label's date"
+    )
+    assert (
+        text._moved_clause(
+            counts(items=1, answers=1, other_reading=1, late=1, now_right=1),
+            112,
+            "a reading",
+            late_as_scored=False,
+        )
+        == "the one answer it changed, on 1 of the 112 deadlines, had given the other side of a reading; it now gives the label's date"
     )
     assert text._moved_clause(counts(items=1, answers=1, right_before=1), 112, "a reading") == (
         "the one answer it changed, on 1 of the 112 deadlines, had given the label's date; it no longer does"

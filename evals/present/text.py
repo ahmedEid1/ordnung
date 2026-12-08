@@ -431,12 +431,12 @@ def _same_replayed(doc: Mapping[str, Any]) -> bool:
     return True
 
 
-def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
+def _moved_clause(moved: Mapping[str, int], items: int, reading: str, *, late_as_scored: bool = True) -> str:
     """The answers of Ordnung's the replay changed, on how many of the ``items`` deadlines, what the final run had
     answered there (the label's date, the other side of ``reading``, no date, or a date neither reading gives), how many
-    of them had been late as scored, how many the replay scores against another to-do of the letter, and how many now
-    give the label's date
-    (:data:`evals.present.rescored.MOVED_FIELDS`)."""
+    of them had been late as scored (unless ``late_as_scored`` is false: the README's note gives the late or missed
+    count beside the block's), how many the replay scores against another to-do of the letter, and how many now give
+    the label's date (:data:`evals.present.rescored.MOVED_FIELDS`)."""
     answers, deadlines = int(moved["answers"]), int(moved["items"])
     kinds = [
         (int(moved[field]), text)
@@ -462,7 +462,7 @@ def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
     notes = [
         f"{'it' if answers == 1 else 'all' if count == answers else count} {text}"
         for count, text in (
-            (late, "had been late as scored"),
+            (late if late_as_scored else 0, "had been late as scored"),
             (repaired, "had been scored against another to-do"),
         )
         if count
@@ -485,8 +485,8 @@ def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
 
 
 def _replay_note(doc: Mapping[str, Any]) -> str:
-    """The README's note on the replay of the final run's primary split: what it gives Ordnung beside the final run's
-    numbers, what it changed and S-conv; the other splits are section 6.5's."""
+    """The README's note on the replay of the final run's primary split: what it gives Ordnung, read beside the
+    block's numbers above, and what it changed; S-conv replayed and the other splits are section 6.5's."""
     shown, again = doc.get("final"), doc.get("rescored")
     if shown is None or again is None:
         return ""
@@ -496,22 +496,11 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
         return sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)
 
     late, answers = harmful(ours["harmful_per_read"])
-    before_late, _ = harmful(shown["conditions"][_REFERENCE]["harmful_per_read"])
     commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
-    before = (((shown.get("sensitivities") or {}).get("s_conv") or {}).get("conditions") or {}).get(
-        _REFERENCE
-    )
-    after = (ours.get("s_conv") or {}).get("mean_accuracy")
-    either = (
-        f", {fmt.pct(after)} with any defensible reading accepted ({fmt.pct(before['mean_accuracy'])} as "
-        "pre-registered)"
-        if before and after is not None
-        else ""
-    )
     note = (
         f"**Written after the results, and not held out.** Replayed on {again['date']} with commit "
         f"{commits}, no model called, this run's answers give Ordnung {fmt.pct(ours['mean_accuracy']['value'])} "
-        f"exactly right{either} and {late} of {answers} late or missed ({before_late} as pre-registered)"
+        f"exactly right and {late} of {answers} late or missed"
     )
     if _same_replayed(doc):
         note += "."
@@ -530,7 +519,7 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
         )
     note += (
         " That code was written after these results, with their misses in view: "
-        + _moved_clause(moved, again["items"], "the disputed reading above")
+        + _moved_clause(moved, again["items"], "the disputed reading above", late_as_scored=False)
         + "."
     )
     if moved["other_reading"]:
