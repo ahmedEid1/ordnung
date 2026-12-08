@@ -111,11 +111,21 @@ def _analysed(prereg_path: Path, results_dir: Path, names: Sequence[str], conven
 
 
 #: How :func:`_moved` sorts the answers a replay changed, by the date the final run had given the to-do the replay
-#: scores: the other side of a disputed reading (a date the manifest's ``convention_alternatives`` gives), no date
-#: (missed or declined), or a date neither reading gives; how many of them had been late as scored, how many the
-#: replay scores against another to-do of the letter than the final run did (``repaired``), and how many are now
-#: exactly right.
-MOVED_FIELDS = ("items", "answers", "other_reading", "undated", "neither", "late", "repaired", "now_right")
+#: scores: the label's date (``right_before``), the other side of a disputed reading (a date the manifest's
+#: ``convention_alternatives`` gives), no date (missed or declined), or a date neither reading gives; how many of them
+#: had been late as scored, how many the replay scores against another to-do of the letter than the final run did
+#: (``repaired``), and how many are now exactly right.
+MOVED_FIELDS = (
+    "items",
+    "answers",
+    "right_before",
+    "other_reading",
+    "undated",
+    "neither",
+    "late",
+    "repaired",
+    "now_right",
+)
 
 
 def _declared(results_dir: Path) -> dict[tuple[str, str, str, int], list[Mapping[str, Any]]]:
@@ -135,25 +145,32 @@ def _declared(results_dir: Path) -> dict[tuple[str, str, str, int], list[Mapping
     return found
 
 
-def _todos(path: Path, condition: str) -> dict[tuple[str, int], tuple[int | None, list[Mapping[str, Any]]]]:
+def _todos(
+    path: Path, condition: str
+) -> dict[tuple[str, int], tuple[int | None, list[Mapping[str, Any]], Any]]:
     """Per (entry, label item) of ``condition`` in a results file: the to-do of its prediction the scorer paired the
-    label with (``pred_index``), and the prediction's to-dos."""
+    label with (``pred_index``), the prediction's to-dos, and the label's date."""
     data = json.loads(path.read_text(encoding="utf-8"))
     found = {}
     for entry in data.get("entries") or ():
         block = (entry.get("conditions") or {}).get(condition) or {}
         todos = list(((block.get("prediction") or {}).get("items")) or ())
         for scored in (block.get("score") or {}).get("items") or ():
-            found[(str(entry["id"]), int(scored["index"]))] = (scored.get("pred_index"), todos)
+            found[(str(entry["id"]), int(scored["index"]))] = (
+                scored.get("pred_index"),
+                todos,
+                scored.get("expected"),
+            )
     return found
 
 
 def _repaired(
-    before: tuple[int | None, list[Mapping[str, Any]]], now: tuple[int | None, list[Mapping[str, Any]]]
+    before: tuple[int | None, list[Mapping[str, Any]], Any],
+    now: tuple[int | None, list[Mapping[str, Any]], Any],
 ) -> tuple[bool, str | None]:
     """Whether the replay pairs a label with another to-do of the letter than the final run did, one the final run's
     prediction has too (the same title and kind at the same place), and the date the final run gave that to-do."""
-    (was, old), (index, new) = before, now
+    (was, old, _), (index, new, _) = before, now
     if index is None or index == was or not (0 <= index < len(old) and index < len(new)):
         return False, None
     if any(old[index].get(field) != new[index].get(field) for field in ("title", "kind")):
@@ -166,7 +183,7 @@ def _moved(
 ) -> tuple[dict[str, dict[str, dict[str, int]]], dict[str, dict[str, list[dict[str, Any]]]]]:
     """Per split the final analysis read, per condition: the answers the replay changed (``answers``, over every
     read), on how many deadlines (``items``), what the final run had answered there (:data:`MOVED_FIELDS`), how many
-    of them had been late (``late``) and how many the replay now gets exactly right (``now_right``); and, for each
+    of them had been late as scored (``late``) and how many the replay now gets exactly right (``now_right``); and, for each
     condition with a changed answer, why, as INDEX.json declares it for the answer the final run's file recorded
     (``because``, ``None`` for an answer it declares nothing for), with the deadlines and answers of each reason."""
     from evals import analysis
@@ -215,13 +232,16 @@ def _moved(
                 if todos_before is None or todos_now is None:
                     todos_before = _todos(results_dir / row["file"], condition)
                     todos_now = _todos(results_dir / name, condition)
-                date = was.predicted
+                date, label = was.predicted, None
                 if key in todos_before and key in todos_now:
+                    label = todos_before[key][2]
                     repaired, earlier = _repaired(todos_before[key], todos_now[key])
                     if repaired:
                         counts["repaired"] += 1
                         date = earlier
-                if date is None:
+                if (date is not None and date == label) if label is not None else was.outcome == "correct":
+                    counts["right_before"] += 1
+                elif date is None:
                     counts["undated"] += 1
                 elif date in conventions.get(key, ()):
                     counts["other_reading"] += 1

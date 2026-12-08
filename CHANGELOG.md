@@ -43,9 +43,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
   keeps, word for word in the registered layout, the final run's headline and its decision against the model alone,
   the rest of that accuracy family (the model with the rules pasted in, the agent), every condition's late or missed
-  dates with their two tests, where it falls short, S-conv (which the pre-registration prints in the README whatever
-  it shows) and the letters' writer; the build refuses a block that says anything else about the run
-  (`evals.present.build.readme_problems`). Left to the report: the test on stability, Ask and the ambiguous-date
+  dates with their two tests, where it falls short, Ask with its scope, S-conv (which the pre-registration prints in
+  the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about the
+  run (`evals.present.build.readme_problems`). Left to the report: the test on stability and the ambiguous-date
   count. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
   6.1. A generated note after the block, headed as written after the results and not held out, gives the holdout4
   answers replayed with this version's code, written after the results with the final run's misses in view: every

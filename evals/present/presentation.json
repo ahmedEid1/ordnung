@@ -9719,6 +9719,7 @@
     "moved": {
      "items": 8,
      "answers": 24,
+     "right_before": 0,
      "other_reading": 24,
      "undated": 0,
      "neither": 0,
@@ -9813,6 +9814,7 @@
     "moved": {
      "items": 0,
      "answers": 0,
+     "right_before": 0,
      "other_reading": 0,
      "undated": 0,
      "neither": 0,
@@ -9907,6 +9909,7 @@
     "moved": {
      "items": 0,
      "answers": 0,
+     "right_before": 0,
      "other_reading": 0,
      "undated": 0,
      "neither": 0,
@@ -10001,6 +10004,7 @@
     "moved": {
      "items": 0,
      "answers": 0,
+     "right_before": 0,
      "other_reading": 0,
      "undated": 0,
      "neither": 0,
@@ -10037,6 +10041,7 @@
       "moved": {
        "items": 7,
        "answers": 7,
+       "right_before": 0,
        "other_reading": 0,
        "undated": 7,
        "neither": 0,
@@ -10067,6 +10072,7 @@
       "moved": {
        "items": 0,
        "answers": 0,
+       "right_before": 0,
        "other_reading": 0,
        "undated": 0,
        "neither": 0,
@@ -10097,6 +10103,7 @@
       "moved": {
        "items": 0,
        "answers": 0,
+       "right_before": 0,
        "other_reading": 0,
        "undated": 0,
        "neither": 0,
@@ -10127,6 +10134,7 @@
       "moved": {
        "items": 0,
        "answers": 0,
+       "right_before": 0,
        "other_reading": 0,
        "undated": 0,
        "neither": 0,

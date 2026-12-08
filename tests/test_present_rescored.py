@@ -244,17 +244,30 @@ def test_the_replay_s_numbers_are_the_final_analysis_of_its_files(doc: dict[str,
                     assert because["recorded"]["predicted"] == b.predicted
                     keys, answers = reasons.get(because["because"], (set(), 0))
                     reasons[because["because"]] = (keys | {key}, answers + 1)
+
+            def label(b: analysis.Item) -> Any:
+                return next(
+                    e["expected"][b.index]["expected_due"]
+                    for e in json.loads((RESULTS / reads[0]["file"]).read_text(encoding="utf-8"))["entries"]
+                    if e["id"] == b.entry_id
+                )
+
+            labels = {(b.entry_id, b.index): label(b) for b, *_ in changed}
+            right = [date is not None and date == labels[(b.entry_id, b.index)] for b, _, _, date in changed]
             expected = {
                 "items": len({(b.entry_id, b.index) for b, *_ in changed}),
                 "answers": len(changed),
+                "right_before": sum(right),
                 "other_reading": sum(
-                    date is not None and date in conventions.get((b.entry_id, b.index), ())
-                    for b, _, _, date in changed
+                    not was_right and date is not None and date in conventions.get((b.entry_id, b.index), ())
+                    for (b, _, _, date), was_right in zip(changed, right, strict=True)
                 ),
                 "undated": sum(date is None for *_, date in changed),
                 "neither": sum(
-                    date is not None and date not in conventions.get((b.entry_id, b.index), ())
-                    for b, _, _, date in changed
+                    not was_right
+                    and date is not None
+                    and date not in conventions.get((b.entry_id, b.index), ())
+                    for (b, _, _, date), was_right in zip(changed, right, strict=True)
                 ),
                 "late": sum(b.direction == "late" for b, *_ in changed),
                 "repaired": sum(other for _, _, other, _ in changed),
@@ -264,7 +277,11 @@ def test_the_replay_s_numbers_are_the_final_analysis_of_its_files(doc: dict[str,
             assert block["conditions"][condition]["moved"] == expected, (split, condition)
             assert tuple(expected) == rescored.MOVED_FIELDS
             assert (
-                expected["other_reading"] + expected["undated"] + expected["neither"] == expected["answers"]
+                expected["right_before"]
+                + expected["other_reading"]
+                + expected["undated"]
+                + expected["neither"]
+                == expected["answers"]
             )
             # every changed answer's reason, as INDEX.json declares it for the answer the final run recorded
             assert again["because"].get(split, {}).get(condition, []) == sorted(
@@ -279,6 +296,7 @@ def test_the_replay_s_numbers_are_the_final_analysis_of_its_files(doc: dict[str,
     # another; on newkinds the final run had given no date
     ordnung = again["conditions"]["ordnung"]["moved"]
     assert ordnung["answers"] == ordnung["other_reading"] == ordnung["now_right"] > ordnung["repaired"] > 0
+    assert ordnung["right_before"] == 0
     kinds = again["secondary"]["newkinds"]["conditions"]["ordnung"]["moved"]
     assert kinds["answers"] == kinds["undated"] == kinds["now_right"] > 0
     assert not any(
@@ -319,7 +337,7 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
     again, shown = doc["rescored"], doc["final"]
     ours = again["conditions"]["ordnung"]
     assert note.startswith(
-        f"**Written after the results, and not held out.** Replayed on {again['date']} with the code of commit "
+        f"**Written after the results, and not held out.** Replayed on {again['date']} with commit "
         f"`{again['commits'][0]}`, no model called, this run's answers give Ordnung "
         f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right"
     )
@@ -335,24 +353,24 @@ def test_the_readme_s_note_after_its_block_says_the_replay_beside_the_final_run(
     answers = sum(int(rate["n"]) for rate in ours["harmful_per_read"])
     pre_registered = late(shown["conditions"]["ordnung"]["harmful_per_read"])
     assert (
-        f" and {late(ours['harmful_per_read'])} of {answers} late or missed ({pre_registered} as pre-registered); "
+        f" and {late(ours['harmful_per_read'])} of {answers} late or missed ({pre_registered} as pre-registered). "
     ) in note
     # the pre-registered count is the registered sentence's, in the block above
     assert f"{pre_registered} from Ordnung" in " ".join(_block(readme).split())
     assert "new kinds" not in note and "newkinds" not in note
-    assert "the other conditions score as they did." in note
+    # the other conditions replay as they scored, so the note names none of them
+    assert "the other conditions" not in note and "score as they did" not in note
     moved = ours["moved"]
     assert (
         f"That code was written after these results, with their misses in view: of the {moved['answers']} answers it "
         f"changed, on {moved['items']} of the {again['items']} deadlines, all had given the other side of the "
-        f"disputed reading above ({moved['late']} had been late; {moved['repaired']} had been scored against another "
-        "to-do of its letter); all now give the label's date."
+        f"disputed reading above ({moved['late']} had been late as scored; {moved['repaired']} had been scored against "
+        "another to-do); all now give the label's date."
     ) in note
     # "the disputed reading above" is the registered S-conv sentence, in the block; which side is a choice
     assert "rests on a disputed reading of the law" in " ".join(_block(readme).split())
     assert (
-        "Which side the code takes is a choice ([how Ordnung computes dates](docs/deadline-rules.md) says which it "
-        "takes now, and why)."
+        "Which side the code takes is a choice ([the rules](docs/deadline-rules.md) say which, and why)."
     ) in note
     assert "documentation shares" not in note and "fixed" not in note
     assert f"](docs/evals.md#{text.slug(text.RESCORED_HEADING)})" in note
@@ -392,8 +410,8 @@ def test_section_6_5_gives_the_replay_beside_the_final_run_s_numbers(doc: dict[s
     assert (
         f"The replay changes Ordnung's answers and no other condition's. On {again['split']}, of the "
         f"{moved['answers']} answers it changed, on {moved['items']} of the {again['items']} deadlines, all had given "
-        f"the other side of a disputed reading of the law ({moved['late']} had been late; {moved['repaired']} had "
-        "been scored against another to-do of its letter); all now give the label's date."
+        f"the other side of a disputed reading of the law ({moved['late']} had been late as scored; "
+        f"{moved['repaired']} had been scored against another to-do); all now give the label's date."
     ) in flat
     assert (
         f"On newkinds, of the {kinds['answers']} answers it changed, on {kinds['items']} of the "
@@ -432,17 +450,26 @@ def test_the_changed_answers_are_said_as_counted() -> None:
         counts(items=3, answers=5, other_reading=2, undated=3, late=2, now_right=4), 28, "a reading"
     ) == (
         "of the 5 answers it changed, on 3 of the 28 deadlines, 2 had given the other side of a reading and 3 no date "
-        "(2 had been late); 4 now give the label's date"
+        "(2 had been late as scored); 4 now give the label's date"
     )
     assert text._moved_clause(
         counts(items=2, answers=6, other_reading=6, late=1, repaired=6, now_right=6), 112, "a reading"
     ) == (
         "of the 6 answers it changed, on 2 of the 112 deadlines, all had given the other side of a reading (1 had been "
-        "late; all had been scored against another to-do of its letter); all now give the label's date"
+        "late as scored; all had been scored against another to-do); all now give the label's date"
     )
     assert text._moved_clause(
         counts(items=2, answers=3, other_reading=1, undated=1, neither=1, late=1), 28, "a reading"
     ) == (
         "of the 3 answers it changed, on 2 of the 28 deadlines, 1 had given the other side of a reading, 1 no date and "
-        "1 a date neither reading gives (1 had been late); none now gives the label's date"
+        "1 a date neither reading gives (1 had been late as scored); none now gives the label's date"
+    )
+    assert text._moved_clause(counts(items=1, answers=1, right_before=1), 112, "a reading") == (
+        "the one answer it changed, on 1 of the 112 deadlines, had given the label's date; it no longer does"
+    )
+    assert text._moved_clause(
+        counts(items=2, answers=3, right_before=1, other_reading=2, now_right=2), 112, "a reading"
+    ) == (
+        "of the 3 answers it changed, on 2 of the 112 deadlines, 1 had given the label's date and 2 the other side of "
+        "a reading; 2 now give the label's date"
     )
