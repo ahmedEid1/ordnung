@@ -327,12 +327,12 @@ over letter clusters, each other split's rates with their exact intervals, and S
 reading of the law. No decision is taken from it: the final run's are in 6.1.
 
 The replay changes Ordnung's answers and no other condition's. On holdout4, of the 24 answers it changed, on 8 of
-the 112 deadlines, 23 had given the other side of a disputed reading of the law and 1 a date neither reading gives
-(4 had been late); all now give the label's date. On newkinds, of the 7 answers it changed, on 7 of the 28
-deadlines, all had given no date; all now give the label's date. A disputed reading is one the manifest gives a
-second date for (`convention_alternatives`), and S-conv, in 6.1 and below, accepts either; which side the code takes
-is a choice, and where this run's answers took the side the labels do not, the later code takes the labels' ([how
-Ordnung computes dates](deadline-rules.md) says which side it takes now, and why).
+the 112 deadlines, all had given the other side of a disputed reading of the law (4 had been late; 1 had been scored
+against another to-do of its letter); all now give the label's date. On newkinds, of the 7 answers it changed, on 7
+of the 28 deadlines, all had given no date; all now give the label's date. A disputed reading is one the manifest
+gives a second date for (`convention_alternatives`), and S-conv, in 6.1 and below, accepts either. Which side the
+code takes is a choice: where this run's answers took the side the labels do not, the later code takes the labels'
+([how Ordnung computes dates](deadline-rules.md) says which side it takes now, and why).
 
 Why each changed, as [the results index](../evals/results/INDEX.json) declares it for the answer the final run
 recorded:
@@ -961,4 +961,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `a6e97e707ea8344e137927c0235ca20972199cb7eea68b058addcf820d558019` |
+| `evals/present/presentation.json` as rendered for this report | `066b837cd4ff0e203aa5e09ab8a279c5969b038fd2c8ee95b42d4bb5b75772ea` |

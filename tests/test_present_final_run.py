@@ -196,12 +196,19 @@ def _readme_said(block: list[str], doc: dict[str, Any]) -> None:
     slots left out (the paragraph wrapped, then one ``<br>`` line per layout item that keeps a slot, its registered
     lead first, then the registered link line); no chart and nothing else, within the registered block's budget, and
     what ``build.readme_problems`` accepts. The headline's slot, the rest of its accuracy family (the model with the
-    rules pasted in, the agent), every condition's late or missed dates and S-conv are among them whatever the
-    result."""
+    rules pasted in, the agent), every condition's late or missed dates with their two tests and S-conv are among
+    them whatever the result."""
     shown = doc["final"]
-    assert {"head", "rules_text", "agent", "harm", "limitations.s_conv", "limitations.absolute"} <= set(
-        text.README_SLOTS
-    )
+    assert {
+        "head",
+        "rules_text",
+        "agent",
+        "harm",
+        "f2.llm_only",
+        "f2.llm_rules_text",
+        "limitations.s_conv",
+        "limitations.absolute",
+    } <= set(text.README_SLOTS)
     layout = shown["layout"]["readme_layout"]
     kept = [s for s in shown["sentences"]["readme"] if s["slot"] in text.README_SLOTS]
     assert {s["slot"] for s in kept} == set(text.README_SLOTS)

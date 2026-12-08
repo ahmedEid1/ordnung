@@ -110,10 +110,12 @@ def _analysed(prereg_path: Path, results_dir: Path, names: Sequence[str], conven
     return rendered
 
 
-#: How :func:`_moved` sorts the answers a replay changed, by what the final run had answered: the other side of a
-#: disputed reading (a date the manifest's ``convention_alternatives`` gives), no date (missed or declined), or a date
-#: neither reading gives; and how many of them had been late, and are now exactly right.
-MOVED_FIELDS = ("items", "answers", "other_reading", "undated", "neither", "late", "now_right")
+#: How :func:`_moved` sorts the answers a replay changed, by the date the final run had given the to-do the replay
+#: scores: the other side of a disputed reading (a date the manifest's ``convention_alternatives`` gives), no date
+#: (missed or declined), or a date neither reading gives; how many of them had been late as scored, how many the
+#: replay scores against another to-do of the letter than the final run did (``repaired``), and how many are now
+#: exactly right.
+MOVED_FIELDS = ("items", "answers", "other_reading", "undated", "neither", "late", "repaired", "now_right")
 
 
 def _declared(results_dir: Path) -> dict[tuple[str, str, str, int], list[Mapping[str, Any]]]:
@@ -126,9 +128,37 @@ def _declared(results_dir: Path) -> dict[tuple[str, str, str, int], list[Mapping
     for row in json.loads(index.read_text(encoding="utf-8")).get("results") or []:
         for condition, block in (row.get("conditions") or {}).items():
             for change in block.get("changes") or ():
+                if change.get("item") is None:  # a published count that moved, not an answer
+                    continue
                 key = (str(row["file"]), condition, str(change["entry_id"]), int(change["item"]))
                 found.setdefault(key, []).append(change)
     return found
+
+
+def _todos(path: Path, condition: str) -> dict[tuple[str, int], tuple[int | None, list[Mapping[str, Any]]]]:
+    """Per (entry, label item) of ``condition`` in a results file: the to-do of its prediction the scorer paired the
+    label with (``pred_index``), and the prediction's to-dos."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    found = {}
+    for entry in data.get("entries") or ():
+        block = (entry.get("conditions") or {}).get(condition) or {}
+        todos = list(((block.get("prediction") or {}).get("items")) or ())
+        for scored in (block.get("score") or {}).get("items") or ():
+            found[(str(entry["id"]), int(scored["index"]))] = (scored.get("pred_index"), todos)
+    return found
+
+
+def _repaired(
+    before: tuple[int | None, list[Mapping[str, Any]]], now: tuple[int | None, list[Mapping[str, Any]]]
+) -> tuple[bool, str | None]:
+    """Whether the replay pairs a label with another to-do of the letter than the final run did, one the final run's
+    prediction has too (the same title and kind at the same place), and the date the final run gave that to-do."""
+    (was, old), (index, new) = before, now
+    if index is None or index == was or not (0 <= index < len(old) and index < len(new)):
+        return False, None
+    if any(old[index].get(field) != new[index].get(field) for field in ("title", "kind")):
+        return False, None
+    return True, old[index].get("due_date")
 
 
 def _moved(
@@ -151,6 +181,7 @@ def _moved(
         name = files[(split, int(row.get("repeat") or 1))]
         before, now = analysis.read_run(results_dir / row["file"]), analysis.read_run(results_dir / name)
         for condition in final["conditions"]:
+            todos_before = todos_now = None
             counts = moved.setdefault(split, {}).setdefault(
                 condition, {"keys": set(), **{field: 0 for field in MOVED_FIELDS if field != "items"}}
             )
@@ -181,9 +212,18 @@ def _moved(
                 reason["answers"] += 1
                 counts["now_right"] += new[key].outcome == "correct"
                 counts["late"] += was.direction == "late"
-                if was.predicted is None:
+                if todos_before is None or todos_now is None:
+                    todos_before = _todos(results_dir / row["file"], condition)
+                    todos_now = _todos(results_dir / name, condition)
+                date = was.predicted
+                if key in todos_before and key in todos_now:
+                    repaired, earlier = _repaired(todos_before[key], todos_now[key])
+                    if repaired:
+                        counts["repaired"] += 1
+                        date = earlier
+                if date is None:
                     counts["undated"] += 1
-                elif was.predicted in conventions.get(key, ()):
+                elif date in conventions.get(key, ()):
                     counts["other_reading"] += 1
                 else:
                     counts["neither"] += 1

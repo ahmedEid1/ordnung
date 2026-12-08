@@ -353,15 +353,17 @@ RESCORED_HEADING = "6.5 The final run's answers, replayed with later code"
 
 #: The registered README slots the README's block says after 0.4.x and 0.5.0, word for word in the registered layout:
 #: the headline and its confirmatory decision, the rest of its accuracy family (the model with the rules pasted in, the
-#: agent), every condition's late or missed dates, where it falls short, S-conv (which the pre-registration prints in
-#: the README whatever it shows) and the letters' writer. Left to the report: the secondary family's tests on late or
-#: missed dates and on stability, Ask and the ambiguous-date count. Every 0.4.x release said every slot (the pledge),
-#: and so did 0.5.0; the report's section 6.1 says every page sentence.
+#: agent), every condition's late or missed dates with their two tests, where it falls short, S-conv (which the
+#: pre-registration prints in the README whatever it shows) and the letters' writer. Left to the report: the test on
+#: stability, Ask and the ambiguous-date count. Every 0.4.x release said every slot (the pledge), and so did 0.5.0;
+#: the report's section 6.1 says every page sentence.
 README_SLOTS = (
     "head",
     "rules_text",
     "agent",
     "harm",
+    "f2.llm_only",
+    "f2.llm_rules_text",
     "flags",
     "e2e",
     "limitations.s_conv",
@@ -430,7 +432,8 @@ def _same_replayed(doc: Mapping[str, Any]) -> bool:
 def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
     """The answers of Ordnung's the replay changed, on how many of the ``items`` deadlines, what the final run had
     answered there (the other side of ``reading``, no date, or a date neither reading gives), how many of them had
-    been late, and how many now give the label's date (:data:`evals.present.rescored.MOVED_FIELDS`)."""
+    been late, how many the replay scores against another to-do of the letter, and how many now give the label's date
+    (:data:`evals.present.rescored.MOVED_FIELDS`)."""
     answers, deadlines = int(moved["answers"]), int(moved["items"])
     kinds = [
         (int(moved[field]), text)
@@ -451,16 +454,26 @@ def _moved_clause(moved: Mapping[str, int], items: int, reading: str) -> str:
         clause = (
             f"of the {answers} answers it changed, on {deadlines} of the {items} deadlines, {fmt.join(given)}"
         )
-    late, right = int(moved["late"]), int(moved["now_right"])
-    if late:
-        clause += f" ({'it' if answers == 1 else 'all' if late == answers else late} had been late)"
+    late, repaired, right = int(moved["late"]), int(moved["repaired"]), int(moved["now_right"])
+    notes = [
+        f"{'it' if answers == 1 else 'all' if count == answers else count} {text}"
+        for count, text in (
+            (late, "had been late"),
+            (repaired, "had been scored against another to-do of its letter"),
+        )
+        if count
+    ]
+    if notes:
+        clause += f" ({'; '.join(notes)})"
     if right == answers:
         return clause + (
             "; it now gives the label's date" if answers == 1 else "; all now give the label's date"
         )
     if not right:
         return clause + (
-            "; it still does not give the label's date" if answers == 1 else "; none gives it now"
+            "; it still does not give the label's date"
+            if answers == 1
+            else "; none now gives the label's date"
         )
     return clause + f"; {right} now {'gives' if right == 1 else 'give'} the label's date"
 
@@ -485,11 +498,20 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
     late, answers = harmful(ours["harmful_per_read"])
     before_late, _ = harmful(shown["conditions"][_REFERENCE]["harmful_per_read"])
     commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
+    before = (((shown.get("sensitivities") or {}).get("s_conv") or {}).get("conditions") or {}).get(
+        _REFERENCE
+    )
+    after = (ours.get("s_conv") or {}).get("mean_accuracy")
+    either = (
+        f", {fmt.pct(after)} with any defensible reading accepted ({fmt.pct(before['mean_accuracy'])} as "
+        "pre-registered)"
+        if before and after is not None
+        else ""
+    )
     note = (
         f"**Written after the results, and not held out.** Replayed on {again['date']} with the code of commit "
-        f"{commits} and no model called, this run's recorded answers give Ordnung "
-        f"{fmt.pct(ours['mean_accuracy']['value'])} exactly right ({reads}) and {late} of its {answers} answers late "
-        f"or missed ({before_late} as pre-registered)"
+        f"{commits}, no model called, this run's answers give Ordnung {fmt.pct(ours['mean_accuracy']['value'])} "
+        f"exactly right ({reads}){either} and {late} of {answers} late or missed ({before_late} as pre-registered)"
     )
     if _same_replayed(doc):
         note += "; the other conditions score as they did."
@@ -503,23 +525,18 @@ def _replay_note(doc: Mapping[str, Any]) -> str:
     moved = ours["moved"]
     if not moved["answers"]:
         return (
-            note
-            + f" That code was written after this run's results; it changes none of Ordnung's answers on its "
+            note + f" That code was written after these results; it changes none of Ordnung's answers on its "
             f"{again['items']} deadlines."
         )
     note += (
-        " That code was written after these results, on this run's misses: "
+        " That code was written after these results, with their misses in view: "
         + _moved_clause(moved, again["items"], "the disputed reading above")
         + "."
     )
-    before = (((shown.get("sensitivities") or {}).get("s_conv") or {}).get("conditions") or {}).get(
-        _REFERENCE
-    )
-    after = ours.get("s_conv") or {}
-    if before and after.get("mean_accuracy") is not None:
+    if moved["other_reading"]:
         note += (
-            f" With any defensible reading accepted it gives {fmt.pct(after['mean_accuracy'])}, against "
-            f"{fmt.pct(before['mean_accuracy'])} as pre-registered."
+            " Which side the code takes is a choice ([how Ordnung computes dates](docs/deadline-rules.md) says which it "
+            "takes now, and why)."
         )
     return note
 
@@ -590,7 +607,7 @@ def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
     if said and any(int(moved["other_reading"]) for _, _, moved in splits):
         said.append(
             "A disputed reading is one the manifest gives a second date for (`convention_alternatives`), and "
-            "S-conv, in 6.1 and below, accepts either; which side the code takes is a choice, and where this run's "
+            "S-conv, in 6.1 and below, accepts either. Which side the code takes is a choice: where this run's "
             "answers took the side the labels do not, the later code takes the labels' ([how Ordnung computes "
             "dates](repo:docs/deadline-rules.md) says which side it takes now, and why)."
         )

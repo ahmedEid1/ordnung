@@ -43,17 +43,17 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
   keeps, word for word in the registered layout, the final run's headline and its decision against the model alone,
   the rest of that accuracy family (the model with the rules pasted in, the agent), every condition's late or missed
-  dates, where it falls short, S-conv (which the pre-registration prints in the README whatever it shows) and the
-  letters' writer; the build refuses a block that says anything else about the run
-  (`evals.present.build.readme_problems`). Left to the report: the secondary tests on late or missed dates and on
-  stability, Ask and the ambiguous-date count. Every 0.4.x release said every registered sentence, as pledged; all of
-  them stay in the report's section 6.1. A generated note after the block, headed as written after the results and
-  not held out, gives the holdout4 answers replayed with this version's code, written after the results with the
-  final run's misses in view: of the 24 answers it changes, 23 had given the other side of the disputed reading the
-  labels take (counted from the letter's date where the letter states a later posting day), and one a late date
-  neither reading gives, which is why S-conv rises from 99.7 % to 100.0 %. The report's new section 6.5 gives the
-  replay of every split beside the final run's numbers, scored by the final analysis's own function, with what each
-  changed answer had been and why it changed, as INDEX.json declares it (`evals.present.rescored`).
+  dates with their two tests, where it falls short, S-conv (which the pre-registration prints in the README whatever
+  it shows) and the letters' writer; the build refuses a block that says anything else about the run
+  (`evals.present.build.readme_problems`). Left to the report: the test on stability, Ask and the ambiguous-date
+  count. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
+  6.1. A generated note after the block, headed as written after the results and not held out, gives the holdout4
+  answers replayed with this version's code, written after the results with the final run's misses in view: every
+  answer it changes had given the other side of a disputed reading the labels take (where a letter states a later
+  posting day, or gives two dates for itself), and it says so, as it says that which side the code takes is a
+  choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers, scored by the
+  final analysis's own function, with what each changed answer had been (compared with the same to-do when the
+  scorer pairs a label with another one) and why it changed, as INDEX.json declares it (`evals.present.rescored`).
 
 ## 0.5.0 — 2026-11-27
 

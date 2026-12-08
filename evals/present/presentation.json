@@ -9719,10 +9719,11 @@
     "moved": {
      "items": 8,
      "answers": 24,
-     "other_reading": 23,
+     "other_reading": 24,
      "undated": 0,
-     "neither": 1,
+     "neither": 0,
      "late": 4,
+     "repaired": 1,
      "now_right": 24
     }
    },
@@ -9816,6 +9817,7 @@
      "undated": 0,
      "neither": 0,
      "late": 0,
+     "repaired": 0,
      "now_right": 0
     }
    },
@@ -9909,6 +9911,7 @@
      "undated": 0,
      "neither": 0,
      "late": 0,
+     "repaired": 0,
      "now_right": 0
     }
    },
@@ -10002,6 +10005,7 @@
      "undated": 0,
      "neither": 0,
      "late": 0,
+     "repaired": 0,
      "now_right": 0
     }
    }
@@ -10037,6 +10041,7 @@
        "undated": 7,
        "neither": 0,
        "late": 0,
+       "repaired": 0,
        "now_right": 7
       }
      },
@@ -10066,6 +10071,7 @@
        "undated": 0,
        "neither": 0,
        "late": 0,
+       "repaired": 0,
        "now_right": 0
       }
      },
@@ -10095,6 +10101,7 @@
        "undated": 0,
        "neither": 0,
        "late": 0,
+       "repaired": 0,
        "now_right": 0
       }
      },
@@ -10124,6 +10131,7 @@
        "undated": 0,
        "neither": 0,
        "late": 0,
+       "repaired": 0,
        "now_right": 0
       }
      }
