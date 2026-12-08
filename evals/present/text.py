@@ -357,7 +357,7 @@ RESCORED_HEADING = "6.5 The final run's answers, replayed with later code"
 #: letters' writer. Left to the report, for a shorter README, with results on both sides: the late or missed family
 #: (Ordnung's fewest beside the model alone's, with the tests that do not confirm it), the test on stability, which
 #: favours Ordnung, where it falls short (the flag, the letter-to-reminder run) and Ask with its scope, which do not,
-#: and the ambiguous-date count; the README's hand-written lead names them with a link. Every 0.4.x release said
+#: which the README's hand-written lead names with a link, and the ambiguous-date count. Every 0.4.x release said
 #: every slot (the pledge), and so did 0.5.0; the report's section 6.1 says every page sentence.
 README_SLOTS = (
     "head",
@@ -395,8 +395,9 @@ def _final_readme_block(doc: Mapping[str, Any]) -> str:
 
 def readme_replay(doc: Mapping[str, Any]) -> str:
     """The README's note on the final run's answers replayed with later code (``presentation.json``'s
-    ``rescored``), markers included: headed as written after the results and not held out, what the replay gives
-    Ordnung beside the final run's own S-conv, and a link to section 6.5; empty between its markers without one."""
+    ``rescored``), markers included: headed as written after the results and not held out, the accuracy the replay
+    gives Ordnung, to read beside the block's headline, what it changed, and a link to section 6.5; empty between its
+    markers without one."""
     note = _replay_note(doc)
     lines = (
         [_wrap(note) + "<br>", f"[The replay in full →](docs/evals.md#{slug(RESCORED_HEADING)})"]
@@ -481,8 +482,8 @@ def _moved_clause(moved: Mapping[str, int], items: int, reading: str, *, late_as
 
 def _replay_note(doc: Mapping[str, Any]) -> str:
     """The README's note on the replay of the final run's primary split: the accuracy it gives Ordnung, read beside
-    the block's above, and what it changed; S-conv and late or missed dates replayed, like the block's own late or
-    missed family, and the other splits are section 6.5's."""
+    the block's above, and what it changed; S-conv and late or missed dates replayed (the block leaves the final run's
+    late or missed family to the report too) and the other splits are section 6.5's."""
     shown, again = doc.get("final"), doc.get("rescored")
     if shown is None or again is None:
         return ""

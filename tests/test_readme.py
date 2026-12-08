@@ -272,14 +272,16 @@ def test_the_readme_names_the_paired_tests_the_pre_registration_uses() -> None:
 
 def test_the_evaluation_s_lead_names_what_its_block_leaves_to_the_report() -> None:
     """The README's block quotes some of the final run's registered families (``evals.present.text.README_SLOTS``);
-    the lead before it, written after the results, names each family with a result that the block leaves to the
-    report, and links the report's section 6.1, which says every registered sentence."""
+    the lead before it, written after the results, names each family with a decided or counted result that the block
+    leaves to the report (late or missed dates, how steady the dates are, where it falls short, Ask), and links the
+    report's section 6.1, which says every registered sentence, the ambiguous-date count among them."""
     from evals.present import text
 
     lead = _flat(_section("Evaluation").split("<!-- evals:begin", 1)[0])
     assert lead.count("*Written after the results:*") == 1
     left = {
         "late or missed dates": {"harm", "f2.llm_only", "f2.llm_rules_text"},
+        "how steady its dates are": {"stability"},
         "where it falls short": {"flags", "e2e"},
         "Ask": {"ask", "limitations.ask_scope"},
     }

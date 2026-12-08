@@ -46,8 +46,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   in the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about
   the run (`evals.present.build.readme_problems`). Left to the report, with results on both sides, and named in the
   README's lead with a link to section 6.1: the late or missed family with its tests, the test on stability, where it
-  falls short (the "please check" flag, the run from letter to reminder), Ask with its scope and the ambiguous-date
-  count. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
+  falls short (the "please check" flag, the run from letter to reminder) and Ask with its scope; the ambiguous-date
+  count is left to it too. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
   6.1. A generated note after the block, headed as written after the results and not held out, gives the accuracy of
   the holdout4 answers replayed with this version's code, written after the results with the final run's misses in
   view: every answer it changes had given the other side of a disputed reading the labels take (where a letter
