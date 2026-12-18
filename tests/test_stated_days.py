@@ -1,5 +1,5 @@
-"""The days a letter states for its own posting and delivery (``ordnung.ingest.stated_days``), and how the rules
-engine counts from them (``ordnung.rules.deadlines``: ``stated_posting_day``, ``stated_delivery_day``)."""
+"""The days a letter states for its own posting and delivery, found in its text (``ordnung.ingest.stated_days``).
+How the rules engine counts from them is in ``test_rules_stated_days.py``."""
 
 from __future__ import annotations
 
@@ -8,10 +8,7 @@ from datetime import date
 import pytest
 
 from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
-from ordnung.models import DateSpec, Page
-from ordnung.rules import RuleContext, compute_due
-
-BUFFER = 4
+from ordnung.models import Page
 
 
 def _page(text: str) -> tuple[int, str, list[object], str]:
@@ -138,107 +135,3 @@ def test_a_page_s_hidden_text_is_never_read() -> None:
 def test_each_day_is_found_once_in_the_order_written() -> None:
     pages = [_page("Zugestellt am 20.11.2026"), _page("zugestellt am 20.11.2026\nZugestellt: 23.11.2026")]
     assert stated_delivery_days(pages) == (date(2026, 11, 20), date(2026, 11, 23))
-
-
-# --------------------------------------------------------------------------------------------------
-# Counting from a stated delivery day
-# --------------------------------------------------------------------------------------------------
-
-#: Two weeks from the arrival, as a deadline the law adds names none (``routing.derived_deadlines``).
-TWO_WEEKS = DateSpec(type="relative", anchor="receipt", amount=2, unit="weeks", nature="objection")
-
-
-def _private(days: tuple[date, ...], **overrides: object) -> RuleContext:
-    """A landlord's letter dated Wed 18 Nov 2026."""
-    fields: dict[str, object] = {
-        "today": date(2026, 11, 25),
-        "document_date": date(2026, 11, 18),
-        "private_sender": True,
-        "sender_kind": "landlord",
-        "delivery_days": days,
-    }
-    return RuleContext(**{**fields, **overrides})  # type: ignore[arg-type]
-
-
-def test_a_period_from_arrival_counts_from_the_delivery_day_the_letter_states() -> None:
-    assumed = compute_due(TWO_WEEKS, _private(()), postal_buffer_days=BUFFER)
-    stated = compute_due(TWO_WEEKS, _private((date(2026, 11, 20),)), postal_buffer_days=BUFFER)
-    # from the letter's date until the arrival is known, with a warning that asks for it
-    assert assumed.due_date == "2026-12-02" and assumed.confidence == "low"
-    # from the day the letter says it was put in the letter box: no question left
-    assert stated.due_date == "2026-12-04" and stated.confidence == "high"
-    assert "(as stated on the letter)" in stated.summary
-
-
-@pytest.mark.parametrize(
-    ("days", "why"),
-    [
-        ((date(2026, 11, 17),), "before the letter's date: another document's"),
-        ((date(2026, 12, 3),), "more than two weeks after it: a misread date"),
-        ((date(2026, 11, 19), date(2026, 11, 20)), "two different days"),
-    ],
-)
-def test_a_delivery_day_it_cant_be_sure_of_is_never_counted_from(days: tuple[date, ...], why: str) -> None:
-    receipt = compute_due(TWO_WEEKS, _private(days), postal_buffer_days=BUFFER)
-    assert receipt.due_date == "2026-12-02", why
-
-
-def test_the_reading_s_own_day_and_the_person_s_come_first() -> None:
-    days = (date(2026, 11, 20),)
-    # the day the reading names wins over the one code found
-    named = TWO_WEEKS.model_copy(update={"anchor_date": "2026-11-19"})
-    assert compute_due(named, _private(days), postal_buffer_days=BUFFER).due_date == "2026-12-03"
-    # an earlier arrival the person entered counts: the earlier of the two
-    entered = _private(days, received_date=date(2026, 11, 19), received_confirmed=True)
-    assert compute_due(TWO_WEEKS, entered, postal_buffer_days=BUFFER).due_date == "2026-12-03"
-
-
-# --------------------------------------------------------------------------------------------------
-# Counting from a stated posting day
-# --------------------------------------------------------------------------------------------------
-
-#: A tax assessment's month from notification (deemed delivery under the AO).
-ONE_MONTH = DateSpec(
-    type="relative",
-    anchor="deemed_delivery",
-    amount=1,
-    unit="months",
-    delivery_rule="de_admin_post",
-    nature="objection",
-)
-
-
-def _tax_office(days: tuple[date, ...]) -> RuleContext:
-    """A tax office's letter dated Wed 18 Nov 2026."""
-    return RuleContext(
-        today=date(2026, 11, 25),
-        document_date=date(2026, 11, 18),
-        delivery_scope="ao",
-        sender_kind="tax_office",
-        posting_days=days,
-    )
-
-
-def test_deemed_delivery_counts_from_the_posting_day_the_letter_states() -> None:
-    from_date = compute_due(ONE_MONTH, _tax_office(()), postal_buffer_days=BUFFER)
-    stated = compute_due(ONE_MONTH, _tax_office((date(2026, 11, 20),)), postal_buffer_days=BUFFER)
-    # posted Wed 18 Nov: notified Sun 22 → Mon 23 Nov (§ 108 Abs. 3 AO), one month → Wed 23 Dec
-    assert from_date.due_date == "2026-12-23"
-    # posted Fri 20 Nov: notified Tue 24 Nov, one month → Thu 24 Dec
-    assert stated.due_date == "2026-12-24"
-    assert stated.summary.startswith("Letter sent Fri 20 Nov 2026 counts as delivered on Tue 24 Nov")
-    # the date counted from the letter's own date is named: acting by then is on time either way
-    assert any("Wed 23 Dec 2026" in warning for warning in stated.warnings)
-
-
-def test_a_posting_day_the_reading_contradicts_is_never_counted_from() -> None:
-    found = _tax_office((date(2026, 11, 20),))
-    # the reading names another later day: neither is sure, the letter's date counts
-    other = ONE_MONTH.model_copy(update={"anchor_date": "2026-11-21"})
-    assert compute_due(other, found, postal_buffer_days=BUFFER).due_date == "2026-12-23"
-    # the reading names the day found: counted from it
-    same = ONE_MONTH.model_copy(update={"anchor_date": "2026-11-20"})
-    assert compute_due(same, found, postal_buffer_days=BUFFER).due_date == "2026-12-24"
-    # a day long after the letter's date is no posting day of this letter's
-    late = _tax_office((date(2026, 12, 10),))
-    assert compute_due(ONE_MONTH, late, postal_buffer_days=BUFFER).due_date == "2026-12-23"
