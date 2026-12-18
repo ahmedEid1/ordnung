@@ -2,7 +2,7 @@
 
     .venv/bin/python evals/generate.py                 # writes evals/dataset/<split>/ + manifest.json
     .venv/bin/python evals/generate.py --out /tmp/x    # same, elsewhere (used by the determinism test)
-    .venv/bin/python -m evals.generate --final-day D   # same, naming the final splits' day (refused unless theirs)
+    .venv/bin/python -m evals.generate --final-day D   # same, naming a plug-in's day (refused unless one's)
 
 Everything is deterministic: fixed seeds, fixed PDF metadata and creation dates, no clock reads.
 Labels come from the small, commented date arithmetic in ``evals/gen/law.py`` — never from
@@ -38,6 +38,15 @@ When that module exists it adds its splits (``FAMILIES``), its labelling convent
 every final entry records ``final_day`` and ``valid_until``, every scored date, contract date and
 appointment lies after ``VALID_UNTIL``, and every scored item names the conventions its label rests on
 (:func:`check_final_case`). Without the module the output is the five splits above, byte for byte.
+
+Two later plug-ins have the same tables, each with a day and a window of its own (:data:`PLUGINS`): ``gen/final_h5.py``
+adds ``holdout5`` (variants O to R) and ``newkinds2``, the next pair of final splits, and ``gen/final_dev2.py`` adds
+``dev2``, a second development split in variants S and T that also holds a letter of each newkinds family. Each
+letter is checked against its own plug-in's day and window. In place of ``FAMILIES`` they name their builders in
+``PLAN``, by module of ``gen`` and function, so a builder module may import its plug-in's days: a family whose module
+is not written yet has no letters, a split without letters is left out of the manifest, and a split with families
+still to be written is not checked for completeness. ``--final-day``, when given, must be one plug-in's day; every
+split is built all the same.
 """
 
 from __future__ import annotations
@@ -51,7 +60,7 @@ import re
 import sys
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, TypedDict
@@ -188,10 +197,15 @@ else:
     from gen.text import seed_for
 
 DEFAULT_OUT = HERE / "dataset"
-#: The whole dataset's cap: the five splits below take about 20 MB, the final splits about 11 MB more.
-MAX_TOTAL_BYTES = 40 * 1024 * 1024
-#: The splits this module's own builders write (a final split comes from the plug-in, ``gen/final.py``).
+#: The whole dataset's cap: the five splits below take about 20 MB, holdout4 and newkinds about 11 MB more, and
+#: holdout5, newkinds2 and dev2 about 20 MB more.
+MAX_TOTAL_BYTES = 72 * 1024 * 1024
+#: The splits this module's own builders write (the others come from the plug-ins, :data:`PLUGINS`).
 SPLITS: tuple[str, ...] = ("dev", "test", "holdout", "holdout2", "holdout3")
+#: The plug-ins, modules of ``gen`` each loaded when it exists, in this order, and the numbers of the convention ids
+#: each may define (``f01``…): ``final`` (holdout4, newkinds), ``final_h5`` (holdout5, newkinds2), ``final_dev2``
+#: (dev2).
+PLUGINS: dict[str, range] = {"final": range(1, 12), "final_h5": range(12, 40), "final_dev2": range(40, 60)}
 assert set(SPLITS) <= set(SPLIT_VARIANTS), SPLITS
 #: The years whose holidays ``law``'s tables are checked for against the ``holidays`` package (contracts reach 2028).
 HOLIDAY_YEARS = range(2024, 2030)
@@ -262,7 +276,7 @@ HOLDOUT3_FAMILIES = (
 
 
 class Convention(TypedDict):
-    """One labelling convention: a stable id (``c01``…; a final split's own are ``f01``…), whether another defensible
+    """One labelling convention: a stable id (``c01``…; a plug-in's own are ``f01``…), whether another defensible
     reading contests it (``disputed``: here, exactly the conventions that the "Judgement calls kept on purpose"
     sections of evals/dataset/VERIFICATION.md name), and its text."""
 
@@ -368,7 +382,7 @@ KIND_ALSO_ACCEPTED: dict[str, list[str]] = {
 
 #: The twelve template families (adversarial letters are one-offs, not a template family).
 TEMPLATE_FAMILIES = frozenset(name for name, _ in FAMILIES if name != "adversarial")
-_FINAL_CONVENTION_ID = re.compile(r"f\d{2}")
+_FINAL_CONVENTION_ID = re.compile(r"f(\d{2})")
 _ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 #: A contract's scored dates.
 CONTRACT_SLOTS = ("expected_current_term_end", "expected_cancel_by")
@@ -383,36 +397,64 @@ class FinalSplitError(ValueError):
 
 @dataclass(frozen=True)
 class FinalPlugin:
-    """The final splits' plug-in, ``gen/final.py``, with its tables checked (:func:`final_plugin`)."""
+    """A plug-in of :data:`PLUGINS` (``gen/final.py`` …), with its tables checked (:func:`final_plugin`)."""
 
     final_day: date
     valid_until: date
     families: dict[str, tuple[tuple[str, Builder], ...]]
     conventions: list[Convention]
     kind_also_accepted: dict[str, list[str]]
+    #: Each split's families whose builder module is not written yet (from ``PLAN``).
+    pending: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    name: str = "final"
 
     @property
     def splits(self) -> tuple[str, ...]:
         return tuple(self.families)
 
 
-def final_plugin(module: Any) -> FinalPlugin:
-    """The plug-in's tables from ``module`` (``gen/final.py``), checked: ``FINAL_DAY`` and ``VALID_UNTIL`` (dates,
-    in that order), ``FAMILIES`` (each new split's ``(family, builder)`` pairs; a split without template variants
-    names no template family), ``CONVENTIONS_FINAL`` (ids ``f01``…) and ``KIND_ALSO_ACCEPTED_FINAL``."""
+def _planned(plan: Any) -> tuple[dict[str, tuple[tuple[str, Builder], ...]], dict[str, tuple[str, ...]]]:
+    """A ``PLAN`` (each split's ``(family, module of gen, function)`` rows) as ``FAMILIES``, the builders of the modules
+    that exist, and the families of each split whose module does not exist yet."""
+    if not isinstance(plan, Mapping):
+        raise FinalSplitError("PLAN must map each split to its (family, module, function) rows")
+    package = law.__name__.rpartition(".")[0]
+    families: dict[str, tuple[tuple[str, Builder], ...]] = {}
+    pending: dict[str, tuple[str, ...]] = {}
+    for split, rows in plan.items():
+        built: list[tuple[str, Builder]] = []
+        for family, module_name, function in rows:
+            if importlib.util.find_spec(f"{package}.{module_name}") is None:
+                pending[split] = (*pending.get(split, ()), family)
+                continue
+            builder = getattr(importlib.import_module(f"{package}.{module_name}"), function, None)
+            if not callable(builder):
+                raise FinalSplitError(
+                    f"PLAN[{split!r}]: gen/{module_name}.py defines no {function}() for {family}"
+                )
+            built.append((family, builder))
+        families[split] = tuple(built)
+    return families, pending
 
-    def need(name: str) -> Any:
-        if not hasattr(module, name):
-            raise FinalSplitError(f"the final plug-in defines no {name}")
-        return getattr(module, name)
+
+def final_plugin(module: Any, ids: range | None = None, name: str = "final") -> FinalPlugin:
+    """The plug-in's tables from ``module`` (``gen/final.py`` or another of :data:`PLUGINS`, called ``name``),
+    checked: ``FINAL_DAY`` and ``VALID_UNTIL`` (dates, in that order), ``FAMILIES`` (each new split's ``(family,
+    builder)`` pairs; a split without template variants names no template family) or ``PLAN`` (:func:`_planned`),
+    ``CONVENTIONS_FINAL`` (ids ``f01``…, their numbers in ``ids`` when given) and ``KIND_ALSO_ACCEPTED_FINAL``."""
+
+    def need(attribute: str) -> Any:
+        if not hasattr(module, attribute):
+            raise FinalSplitError(f"the plug-in {name} defines no {attribute}")
+        return getattr(module, attribute)
 
     final_day, valid_until = need("FINAL_DAY"), need("VALID_UNTIL")
-    for name, value in (("FINAL_DAY", final_day), ("VALID_UNTIL", valid_until)):
+    for attribute, value in (("FINAL_DAY", final_day), ("VALID_UNTIL", valid_until)):
         if type(value) is not date:
-            raise FinalSplitError(f"{name} must be a date, not {type(value).__name__}")
+            raise FinalSplitError(f"{attribute} must be a date, not {type(value).__name__}")
     if valid_until < final_day:
         raise FinalSplitError(f"VALID_UNTIL {valid_until} is before FINAL_DAY {final_day}")
-    listed = need("FAMILIES")
+    listed, pending = _planned(module.PLAN) if hasattr(module, "PLAN") else (need("FAMILIES"), {})
     if not isinstance(listed, Mapping) or not listed:
         raise FinalSplitError("FAMILIES must map each final split to its (family, builder) pairs")
     families: dict[str, tuple[tuple[str, Builder], ...]] = {}
@@ -420,8 +462,8 @@ def final_plugin(module: Any) -> FinalPlugin:
         if split in SPLITS:
             raise FinalSplitError(f"FAMILIES: {split} is a split this module builds itself")
         built = tuple((str(family), builder) for family, builder in pairs)
-        names = [family for family, _ in built]
-        if not built or len(names) != len(set(names)) or not all(callable(b) for _, b in built):
+        names = [family for family, _ in built] + list(pending.get(split, ()))
+        if not names or len(names) != len(set(names)) or not all(callable(b) for _, b in built):
             raise FinalSplitError(f"FAMILIES[{split!r}]: each family once, each with its builder")
         reused = sorted(set(names) & TEMPLATE_FAMILIES)
         if split not in SPLIT_VARIANTS and reused:
@@ -434,8 +476,13 @@ def final_plugin(module: Any) -> FinalPlugin:
         if not isinstance(entry, Mapping) or list(entry) != ["id", "disputed", "text"]:
             raise FinalSplitError("CONVENTIONS_FINAL: each entry has an id, disputed and text, in that order")
         id_, disputed, text = entry["id"], entry["disputed"], entry["text"]
-        if not isinstance(id_, str) or not _FINAL_CONVENTION_ID.fullmatch(id_):
+        number = _FINAL_CONVENTION_ID.fullmatch(id_) if isinstance(id_, str) else None
+        if number is None:
             raise FinalSplitError(f"CONVENTIONS_FINAL: {id_!r} is not an id like f01")
+        if ids is not None and int(number.group(1)) not in ids:
+            raise FinalSplitError(
+                f"CONVENTIONS_FINAL: {id_} is not one of {name}'s, f{ids[0]:02d} to f{ids[-1]:02d}"
+            )
         if not isinstance(disputed, bool):
             raise FinalSplitError(f"CONVENTIONS_FINAL {id_}: disputed must be true or false")
         if not isinstance(text, str) or not text.strip():
@@ -454,21 +501,49 @@ def final_plugin(module: Any) -> FinalPlugin:
         families=families,
         conventions=conventions,
         kind_also_accepted={str(case_id): list(kinds) for case_id, kinds in also.items()},
+        pending=pending,
+        name=name,
     )
 
 
-def load_final() -> FinalPlugin | None:
-    """The plug-in ``gen/final.py`` when that module exists (it is written after the code freeze), checked; else
-    None. It is imported, not named in an import statement, so this file reads the same before and after."""
-    name = f"{law.__name__.rpartition('.')[0]}.final"
-    if importlib.util.find_spec(name) is None:
-        return None
-    return final_plugin(importlib.import_module(name))
+def load_plugins() -> tuple[FinalPlugin, ...]:
+    """The plug-ins of :data:`PLUGINS` whose modules exist (each is written after a code freeze), checked, in that
+    order. They are imported, not named in an import statement, so this file reads the same before and after."""
+    package = law.__name__.rpartition(".")[0]
+    plugins = []
+    for name, ids in PLUGINS.items():
+        if importlib.util.find_spec(f"{package}.{name}") is not None:
+            try:
+                plugins.append(final_plugin(importlib.import_module(f"{package}.{name}"), ids, name))
+            except FinalSplitError as exc:
+                raise FinalSplitError(f"the plug-in gen/{name}.py: {exc}") from exc
+    return tuple(plugins)
 
 
-def all_conventions(final: FinalPlugin | None) -> list[Convention]:
-    """The manifest's conventions: :data:`CONVENTIONS`, then the plug-in's own."""
-    return [*CONVENTIONS, *(final.conventions if final else [])]
+Plugins = FinalPlugin | Sequence[FinalPlugin] | None
+
+
+def _plugins(final: Plugins | Literal["installed"]) -> tuple[FinalPlugin, ...]:
+    """The installed plug-ins (``"installed"``), the given one or ones, or none; no split or convention id in two."""
+    if isinstance(final, str):
+        plugins: Sequence[FinalPlugin] = load_plugins()
+    elif isinstance(final, FinalPlugin):
+        plugins = (final,)
+    else:
+        plugins = final or ()
+    for kind, names in (
+        ("split", [split for plugin in plugins for split in plugin.splits]),
+        ("convention", [c["id"] for plugin in plugins for c in plugin.conventions]),
+    ):
+        twice = sorted({name for name in names if names.count(name) > 1})
+        if twice:
+            raise FinalSplitError(f"a {kind} of two plug-ins: {', '.join(twice)}")
+    return tuple(plugins)
+
+
+def all_conventions(final: Plugins) -> list[Convention]:
+    """The manifest's conventions: :data:`CONVENTIONS`, then the plug-ins' own."""
+    return [*CONVENTIONS, *(c for plugin in _plugins(final) for c in plugin.conventions)]
 
 
 def _day(value: Any) -> date | None:
@@ -561,11 +636,12 @@ def _check_tags(
             after(f"{where} alternative", day)
 
 
-def build_cases(final: FinalPlugin | Literal["installed"] | None = "installed") -> list[Case]:
-    """Every case: the five splits this module builds and a final plug-in's splits (the installed ``gen/final.py``
-    by default, the given one, or none). The twelve template families are complete in every split with template
-    variants, and no variant is in two splits; a final split without variants has its own families."""
-    plugin = load_final() if isinstance(final, str) else final
+def build_cases(final: Plugins | Literal["installed"] = "installed") -> list[Case]:
+    """Every case: the five splits this module builds and the plug-ins' splits (the installed ones, :data:`PLUGINS`,
+    by default; the given one or ones; or none). The twelve template families are complete in every split with
+    template variants but one with families still to be written, and no variant is in two splits; a final split
+    without variants has its own families."""
+    plugins = _plugins(final)
     cases: list[Case] = []
     with law.earlier_splits_words():  # their letters keep the words they were written with
         for family, builder in (*FAMILIES, *HOLDOUT_FAMILIES, *HOLDOUT2_FAMILIES, *HOLDOUT3_FAMILIES):
@@ -574,30 +650,31 @@ def build_cases(final: FinalPlugin | Literal["installed"] | None = "installed") 
             for case in built:
                 assert case.family == family, (case.id, family)
             cases.extend(built)
-    final_splits = plugin.splits if plugin else ()
-    final_ids: set[str] = set()
-    for split, pairs in (plugin.families if plugin else {}).items():
-        for family, builder in pairs:
-            built = builder()
-            if not built:
-                raise FinalSplitError(f"{split}: the {family} builder made no letter")
-            for case in built:
-                if (case.split, case.family) != (split, family):
-                    raise FinalSplitError(
-                        f"{case.id}: built as {split}/{family}, not {case.split}/{case.family}"
-                    )
-            cases.extend(built)
-            final_ids |= {case.id for case in built}
-    ids = [c.id for c in cases]
-    assert len(ids) == len(set(ids)), "duplicate case ids"
+    final_splits = tuple(split for plugin in plugins for split, pairs in plugin.families.items() if pairs)
+    pending = {split for plugin in plugins for split in plugin.pending}
     kinds = dict(KIND_ALSO_ACCEPTED)
-    if plugin:
+    for plugin in plugins:
+        final_ids: set[str] = set()
+        for split, pairs in plugin.families.items():
+            for family, builder in pairs:
+                built = builder()
+                if not built:
+                    raise FinalSplitError(f"{split}: the {family} builder made no letter")
+                for case in built:
+                    if (case.split, case.family) != (split, family):
+                        raise FinalSplitError(
+                            f"{case.id}: built as {split}/{family}, not {case.split}/{case.family}"
+                        )
+                cases.extend(built)
+                final_ids |= {case.id for case in built}
         stray = sorted(set(plugin.kind_also_accepted) - final_ids)
         if stray:
             raise FinalSplitError(
                 f"KIND_ALSO_ACCEPTED_FINAL names no letter of a final split: {', '.join(stray)}"
             )
         kinds |= plugin.kind_also_accepted
+    ids = [c.id for c in cases]
+    assert len(ids) == len(set(ids)), "duplicate case ids"
     assert set(KIND_ALSO_ACCEPTED) <= set(ids), set(KIND_ALSO_ACCEPTED) - set(ids)
     for case in cases:
         also = kinds.get(case.id, [])
@@ -607,21 +684,22 @@ def build_cases(final: FinalPlugin | Literal["installed"] | None = "installed") 
     assert all(c.split != "dev" for c in cases if c.family == "adversarial")
     with_variants = [split for split in (*SPLITS, *final_splits) if split in SPLIT_VARIANTS]
     variants = {
-        split: {(c.family, c.variant) for c in cases if c.split == split and c.family != "adversarial"}
+        split: {(c.family, c.variant) for c in cases if c.split == split and c.family in TEMPLATE_FAMILIES}
         for split in with_variants
     }
     assert {c.family for c in cases if c.family != "adversarial" and c.split in SPLITS} == TEMPLATE_FAMILIES
     for i, split in enumerate(with_variants):
-        assert {f for f, _ in variants[split]} == TEMPLATE_FAMILIES, f"{split}: a template family is missing"
-        assert {v for _, v in variants[split]} == set(SPLIT_VARIANTS[split]), split
+        if split not in pending:  # complete once its last builder module is written
+            assert {f for f, _ in variants[split]} == TEMPLATE_FAMILIES, f"{split}: a family is missing"
+            assert {v for _, v in variants[split]} == set(SPLIT_VARIANTS[split]), split
         for other in with_variants[i + 1 :]:
             assert not variants[split] & variants[other], (
                 f"a template variant appears in both {split} and {other}"
             )
-    if plugin:
-        known = {c["id"]: c for c in all_conventions(plugin)}
+    known = {c["id"]: c for c in all_conventions(plugins)}
+    for plugin in plugins:
         for case in cases:
-            if case.split in final_splits:
+            if case.split in plugin.families:
                 check_final_case(case, plugin, known)
     return cases
 
@@ -684,10 +762,11 @@ def environment() -> dict[str, str]:
     }
 
 
-def write_case(case: Case, out: Path, final: FinalPlugin | None = None) -> list[dict[str, Any]]:
-    """Render one case (and its phone photo) into ``out/<split>/`` and return its manifest entries; a letter of
-    ``final``'s splits records the planned day and the end of its window."""
-    window = (final.final_day, final.valid_until) if final and case.split in final.families else None
+def write_case(case: Case, out: Path, final: Plugins = None) -> list[dict[str, Any]]:
+    """Render one case (and its phone photo) into ``out/<split>/`` and return its manifest entries; a letter of a
+    split of ``final`` (a plug-in, or several) records its plug-in's planned day and the end of its window."""
+    windows = {split: (p.final_day, p.valid_until) for p in _plugins(final) for split in p.families}
+    window = windows.get(case.split)
     (out / case.split).mkdir(parents=True, exist_ok=True)
     pdf, pages = render_letter(case.letter)
     stem = case.id.removeprefix(f"{case.split}-")
@@ -703,19 +782,21 @@ def write_case(case: Case, out: Path, final: FinalPlugin | None = None) -> list[
     return entries
 
 
-def generate(out: Path, final: FinalPlugin | Literal["installed"] | None = "installed") -> dict[str, Any]:
-    """Write every split's letters and the manifest into ``out``: the five splits above and a final plug-in's (the
-    installed ``gen/final.py`` by default, the given one, or none)."""
-    plugin = load_final() if isinstance(final, str) else final
+def generate(out: Path, final: Plugins | Literal["installed"] = "installed") -> dict[str, Any]:
+    """Write every split's letters and the manifest into ``out``: the five splits above and the plug-ins' splits
+    that have letters (the installed plug-ins by default; the given one or ones; or none)."""
+    plugins = _plugins(final)
     law.cross_check_with_holidays_package(HOLIDAY_YEARS)
-    cases = build_cases(plugin)
-    splits = (*SPLITS, *(plugin.splits if plugin else ()))
-    for split in splits:
+    cases = build_cases(plugins)
+    for split in (*SPLITS, *(split for plugin in plugins for split in plugin.splits)):
         folder = out / split
-        folder.mkdir(parents=True, exist_ok=True)
         for stale in [*folder.glob("*.pdf"), *folder.glob("*.jpg")]:
             stale.unlink()
-    entries = [entry for case in cases for entry in write_case(case, out, plugin)]
+    splits = [
+        *SPLITS,
+        *(split for plugin in plugins for split in plugin.splits if any(c.split == split for c in cases)),
+    ]
+    entries = [entry for case in cases for entry in write_case(case, out, plugins)]
     entries.sort(key=lambda e: (e["split"], e["family"], e["id"]))
     total = sum(e["bytes"] for e in entries)
     assert total < MAX_TOTAL_BYTES, f"dataset too large: {total} bytes"
@@ -732,7 +813,7 @@ def generate(out: Path, final: FinalPlugin | Literal["installed"] | None = "inst
         "version": 1,
         "generator": "evals/generate.py",
         "environment": environment(),
-        "conventions": all_conventions(plugin),
+        "conventions": all_conventions(plugins),
         "counts": counts,
         "total_bytes": total,
         "entries": entries,
@@ -751,20 +832,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--final-day",
         type=date.fromisoformat,
         metavar="YYYY-MM-DD",
-        help="the final splits' planned day: refused unless it is the plug-in's FINAL_DAY (default: that day)",
+        help="a plug-in's planned day: refused unless it is one plug-in's FINAL_DAY (every split is built anyway)",
     )
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     try:
-        final = load_final()
+        plugins = load_plugins()
     except FinalSplitError as exc:
-        parser.exit(1, f"{parser.prog}: the final-split plug-in (gen/final.py): {exc}\n")
-    if args.final_day is not None and final is None:
+        parser.exit(1, f"{parser.prog}: {exc}\n")
+    if args.final_day is not None and not plugins:
         parser.error("--final-day: there is no final-split plug-in (gen/final.py) to build for that day")
-    if final is not None and args.final_day not in (None, final.final_day):
-        parser.error(f"--final-day {args.final_day} is not the plug-in's FINAL_DAY {final.final_day}")
+    if plugins and args.final_day not in (None, *(plugin.final_day for plugin in plugins)):
+        days = ", ".join(f"{plugin.name} {plugin.final_day}" for plugin in plugins)
+        parser.error(f"--final-day {args.final_day} is no plug-in's FINAL_DAY ({days})")
     try:
-        manifest = generate(args.out, final)
+        manifest = generate(args.out, plugins)
     except FinalSplitError as exc:
         parser.exit(1, f"{parser.prog}: {exc}\n")
     if not args.quiet:
@@ -784,10 +866,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             + "   photos: "
             + ", ".join(f"{split} {c[split]['photos']}" for split in splits)
         )
-        if final is not None:
+        for plugin in plugins:
             print(
-                f"final splits {', '.join(final.splits)}: read on {final.final_day}, valid until {final.valid_until}"
+                f"{plugin.name}: splits {', '.join(plugin.splits)}, read on {plugin.final_day}, valid until "
+                f"{plugin.valid_until}"
             )
+            for split, waiting in plugin.pending.items():
+                print(f"  {split}: no builder module yet for {', '.join(waiting)}")
         print(f"size: {manifest['total_bytes'] / 1e6:.1f} MB → {args.out}")
     return 0
 

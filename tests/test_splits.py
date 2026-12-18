@@ -27,7 +27,10 @@ def _results(folder: Path, name: str, **meta: Any) -> Path:
 
 def test_no_constant_says_whether_a_split_is_recorded() -> None:
     assert "recorded" not in {field.name for field in dataclasses.fields(splits.Split)}
-    assert splits.names() == ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert splits.names() == (
+        *("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds"),
+        *("dev2", "holdout5", "newkinds2"),
+    )
 
 
 def test_the_checked_out_results_record_the_five_earlier_splits() -> None:
@@ -70,5 +73,6 @@ def test_letters_exist_when_the_manifest_has_entries_of_the_split(tmp_path: Path
 
 
 def test_the_final_splits_are_named_by_their_role() -> None:
-    assert [name for name in splits.names() if splits.is_final(name)] == ["holdout4", "newkinds"]
+    finals = [name for name in splits.names() if splits.is_final(name)]
+    assert finals == ["holdout4", "newkinds", "holdout5", "newkinds2"]
     assert not splits.is_final("holdout3") and not splits.is_final("stress-I1")

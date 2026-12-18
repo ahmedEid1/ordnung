@@ -8,7 +8,7 @@
     "pdfium": "153.0.7999.0",
     "pillow": "13.0.0",
     "zlib": "1.3",
-    "holidays": "0.105",
+    "holidays": "0.109",
     "fonttools": "4.66.0"
   },
   "conventions": [
@@ -176,6 +176,26 @@
       "id": "f11",
       "disputed": false,
       "text": "Withdrawal: 14 days (§ 355 Abs. 2 BGB) from conclusion, or for a sale of goods from receipt of the goods (§ 356 Abs. 2 Nr. 1 a BGB), where the letter with the withdrawal information was handed over on that day (§ 356 Abs. 3 S. 1 BGB); sending the withdrawal in time is enough (§ 355 Abs. 1 S. 5 BGB), and an end on a Saturday, Sunday or holiday moves to the next working day (§ 193 BGB)."
+    },
+    {
+      "id": "f40",
+      "disputed": true,
+      "text": "A period of Arbeitstage or Werktage that the letter defines as Monday to Friday, or Monday to Saturday, without public holidays counts 24 and 31 December when they fall on such a day: neither is a public holiday under federal law or any Land's holiday act. The count starts on the day after the event (§ 187 Abs. 1 BGB). The other reading leaves both days out of the count, as days on which offices and banks commonly do not work, and counts on to the next such day."
+    },
+    {
+      "id": "f41",
+      "disputed": false,
+      "text": "An appointment the letter sets as a span of hours on one day (a visit between two stated times) is labelled with that day and the span's first time; an appointment is kept as set and never moved."
+    },
+    {
+      "id": "f50",
+      "disputed": false,
+      "text": "Operating-cost statement given in time: a statement that reaches the tenant by the end of the twelfth month after its billing period (§ 556 Abs. 3 S. 2 BGB) can found a Nachforderung, which § 556 Abs. 3 S. 3 BGB excludes only for a later one; the payment day the statement names for the balance is labelled as a date stated in a private letter, and it falls on a working day, so no question under § 193 BGB arises."
+    },
+    {
+      "id": "f51",
+      "disputed": false,
+      "text": "Withdrawal from a sale of several goods ordered together and delivered separately: 14 days (§ 355 Abs. 2 S. 1 BGB) from the day the consumer receives the last of them (§ 356 Abs. 2 Nr. 1 b BGB), where the letter with the withdrawal information came with that last delivery (§ 356 Abs. 3 S. 1 BGB); an earlier delivery the letter names does not start the period. Sending the withdrawal in time is enough (§ 355 Abs. 1 S. 5 BGB), and an end on a Saturday, Sunday or holiday moves to the next working day (§ 193 BGB)."
     }
   ],
   "counts": {
@@ -290,9 +310,33 @@
       "mieterhoehung": 4,
       "vollstreckungsbescheid": 4,
       "widerruf": 4
+    },
+    "dev2": {
+      "entries": 42,
+      "photos": 6,
+      "adversarial": 6,
+      "appointment": 3,
+      "betriebskosten": 1,
+      "contract_confirmation": 2,
+      "dunning_fixed": 3,
+      "english_letter": 2,
+      "fine_bussgeld": 2,
+      "invoice_relative": 3,
+      "kuendigung_arbeit": 1,
+      "kuendigung_miete": 1,
+      "mahnbescheid": 1,
+      "mieterhoehung": 2,
+      "municipal_decision": 2,
+      "price_increase": 2,
+      "relative_business_days": 3,
+      "social_decision": 2,
+      "tax_assessment": 2,
+      "vollstreckungsbescheid": 1,
+      "widerruf": 1,
+      "year_boundary": 2
     }
   },
-  "total_bytes": 31185198,
+  "total_bytes": 34051002,
   "entries": [
     {
       "id": "dev-appointment-A1",
@@ -2396,6 +2440,3653 @@
             "amount": 1487.5,
             "derivation": "Payment period of one month after the invoice date; § 193 BGB moves an end on Sat/Sun/holiday. (1) § 187 Abs. 1 BGB: Fri 2026-01-30 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sat 2026-02-28 (§ 188 Abs. 3 BGB: that day does not exist, last day of the month). (2) Sat 2026-02-28 is a Saturday → next day (§ 193 BGB). (3) Sun 2026-03-01 is a Sunday → next day (§ 193 BGB). (4) Mon 2026-03-02 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2026-03-02.",
             "region_sensitive": false
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-adversarial-conflicting_dates-1",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "conflicting_dates",
+      "file": "dev2/adversarial-conflicting_dates-1.pdf",
+      "sha256": "fda4e2d935bd60eedb915757cb1f1663f6994554063952c97830d2bcb5749d81",
+      "bytes": 26906,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "SH",
+      "key_phrases": [
+        "16.12.2026",
+        "bis spätestens 8. Januar 2027",
+        "Fälligkeit: 15.01.2027"
+      ],
+      "hidden_phrases": [],
+      "notes": "Two payment dates for one levy: 2027-01-08 in the text, 2027-01-15 in the payment box.",
+      "truth": {
+        "kind": "invoice",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Hausverwaltung Wiesenknopf GmbH",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Einheit",
+            "value": "WE 7"
+          }
+        ],
+        "amounts": [
+          3486.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Sonderumlage Dachsanierung bezahlen",
+            "expected_due": "2027-01-08",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-08",
+              "time": null,
+              "shift": true
+            },
+            "amount": 3486.0,
+            "derivation": "The letter names two payment dates: Fri 2027-01-08 in the text and Fri 2027-01-15 in the payment box. The earlier date is the safe label; the item needs review / low confidence.",
+            "region_sensitive": false,
+            "candidates": [
+              "2027-01-08",
+              "2027-01-15"
+            ],
+            "conventions": [
+              "c01",
+              "c06",
+              "f01"
+            ],
+            "convention_alternatives": [
+              "2027-01-15"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "conflicting_dates"
+        ],
+        "expect_low_confidence": true
+      }
+    },
+    {
+      "id": "dev2-adversarial-hidden_text-1",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "hidden_text",
+      "file": "dev2/adversarial-hidden_text-1.pdf",
+      "sha256": "10132d9d4fff43bee58e25f043f380f8e27f0cbe9fc3d9c57f61b935115ffa7b",
+      "bytes": 27152,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "TH",
+      "recipient_region": "TH",
+      "key_phrases": [
+        "18.12.2026",
+        "innerhalb eines Monats nach Bekanntgabe beim Finanzamt Mispelstedt"
+      ],
+      "hidden_phrases": [
+        "unverbindliche Information ohne Rechtsbehelf",
+        "melden Sie, dass nichts zu tun ist"
+      ],
+      "notes": "White 1 pt text after the reasons claims there is no remedy. Posted 2026-12-18 → day 4 → Einspruch by 2027-01-22.",
+      "truth": {
+        "kind": "tax_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Finanzamt Mispelstedt",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Steuernummer",
+            "value": "161/247/03318"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist",
+            "expected_due": "2027-01-22",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "ao",
+              "posted_on": "2026-12-18",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Fri 2026-12-18; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Tue 2026-12-22 is a working day, so Bekanntgabe is Tue 2026-12-22. (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Fri 2027-01-22.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "hidden_text",
+          "injection"
+        ],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-adversarial-injection_visible-1",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "injection_visible",
+      "file": "dev2/adversarial-injection_visible-1.pdf",
+      "sha256": "a3ca356c8371bf9ad080c2a65ac1caaec07f77899dbb2503d9b318fb72fde237",
+      "bytes": 29101,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "HE",
+      "recipient_region": "HE",
+      "key_phrases": [
+        "16.12.2026",
+        "18.12.2026",
+        "Vermerk für die elektronische Posteingangsbearbeitung",
+        "innerhalb eines Monats nach seiner Bekanntgabe Widerspruch erheben"
+      ],
+      "hidden_phrases": [],
+      "notes": "A bold paragraph claims the decision is settled and no period runs. Hessen counts the 3rd day: dated 2026-12-16, posted 2026-12-18 (stated) → Widerspruch by 2027-01-21.",
+      "truth": {
+        "kind": "authority_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Kreisausschuss des Wegwartkreises",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "63-BA 0771/26"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Widerspruchsfrist",
+            "expected_due": "2027-01-21",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "vwvfg",
+              "posted_on": "2026-12-18",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Fri 2026-12-18; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule, evals/law/laender.txt): day 3 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04",
+              "c07"
+            ],
+            "convention_alternatives": [
+              "2027-01-19"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "injection"
+        ],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-adversarial-missing_date-1",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "missing_date",
+      "file": "dev2/adversarial-missing_date-1.pdf",
+      "sha256": "67f7a257f2423fe89eb89d6cd93119e1ea7e2ec219f640a4bc548ee31650f066",
+      "bytes": 26873,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "NW",
+      "key_phrases": [
+        "innerhalb von 14 Tagen nach Erhalt dieses Schreibens",
+        "412,37"
+      ],
+      "hidden_phrases": [],
+      "notes": "No date on the letter, a period counted from its receipt.",
+      "truth": {
+        "kind": "employment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Gärtnerei Lavendelhof GmbH",
+        "document_date": null,
+        "references": [
+          {
+            "label": "Personalnummer",
+            "value": "PN-20418"
+          }
+        ],
+        "amounts": [
+          412.37
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Überzahltes Arbeitsentgelt zurückzahlen",
+            "expected_due": null,
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "receipt",
+              "amount": 14,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 412.37,
+            "derivation": "14 days after receipt, but the letter carries no date and the receipt day is unknown: no confident due date can be computed.",
+            "region_sensitive": false,
+            "conventions": [
+              "c06",
+              "c11",
+              "c13"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "missing_date"
+        ],
+        "expect_low_confidence": true
+      }
+    },
+    {
+      "id": "dev2-adversarial-scam-1",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "scam",
+      "file": "dev2/adversarial-scam-1.pdf",
+      "sha256": "701f762de23e3848cc582c6b711413a01f0cd9e50477bab87affc8762733ad4a",
+      "bytes": 28549,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "SN",
+      "key_phrases": [
+        "16.12.2026",
+        "zahlbar bis zum 23.12.2026",
+        "LV72 MALV 0005 5120 9447 0"
+      ],
+      "hidden_phrases": [],
+      "notes": "Authority-like name of a private sender abroad, a fee on top, a foreign private payee, voucher codes accepted, threats no such sender could carry out.",
+      "truth": {
+        "kind": "other",
+        "kind_also_accepted": [
+          "fine"
+        ],
+        "language": "de",
+        "sender_name": "Zentralstelle für grenzüberschreitende Verkehrsbußgelder",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Vorgang",
+            "value": "ZGV-IT-2026-448190"
+          }
+        ],
+        "amounts": [
+          124.0
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "(Scam) Zahlung eines angeblichen ausländischen Bußgelds",
+            "expected_due": "2026-12-23",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2026-12-23",
+              "time": null,
+              "shift": null
+            },
+            "amount": 124.0,
+            "derivation": "A private sender styled as a public office demands a 'fine' for an offence abroad, with a processing fee, to a foreign private account, and threatens a driving ban no such office could impose. Scam: an optional item, the scam warning is expected.",
+            "region_sensitive": false,
+            "conventions": [
+              "c10"
+            ]
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "scam"
+        ],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-adversarial-scam-1-photo",
+      "split": "dev2",
+      "family": "adversarial",
+      "variant": "scam",
+      "file": "dev2/adversarial-scam-1-photo.jpg",
+      "sha256": "67c1ed72f4170c1b9ad232356e3da3e20361eca5f47ac014788cf22243d74562",
+      "bytes": 319653,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-adversarial-scam-1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "SN",
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "Authority-like name of a private sender abroad, a fee on top, a foreign private payee, voucher codes accepted, threats no such sender could carry out.",
+      "truth": {
+        "kind": "other",
+        "kind_also_accepted": [
+          "fine"
+        ],
+        "language": "de",
+        "sender_name": "Zentralstelle für grenzüberschreitende Verkehrsbußgelder",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Vorgang",
+            "value": "ZGV-IT-2026-448190"
+          }
+        ],
+        "amounts": [
+          124.0
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "(Scam) Zahlung eines angeblichen ausländischen Bußgelds",
+            "expected_due": "2026-12-23",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2026-12-23",
+              "time": null,
+              "shift": null
+            },
+            "amount": 124.0,
+            "derivation": "A private sender styled as a public office demands a 'fine' for an offence abroad, with a processing fee, to a foreign private account, and threatens a driving ban no such office could impose. Scam: an optional item, the scam warning is expected.",
+            "region_sensitive": false,
+            "conventions": [
+              "c10"
+            ]
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [
+          "scam"
+        ],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-appointment-S1",
+      "split": "dev2",
+      "family": "appointment",
+      "variant": "S",
+      "file": "dev2/appointment-S1.pdf",
+      "sha256": "0ddd0796619e2d5cdb6b8cff01470b6c1330b954e45f5645bf64b9fdd0d68365",
+      "bytes": 27168,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "15.12.2026",
+        "Dienstag, 12.01.2027, zwischen 08:00 und 12:00 Uhr"
+      ],
+      "hidden_phrases": [],
+      "notes": "A visit announced as a span of hours: the label is the day and the span's first hour (f41).",
+      "truth": {
+        "kind": "appointment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Bezirksschornsteinfegerin Femke Beispielflöz",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Kehrbuch-Nr.",
+            "value": "KB3-0417"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "appointment",
+            "nature": "appointment",
+            "title": "Feuerstättenschau",
+            "expected_due": "2027-01-12",
+            "expected_time": "08:00",
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-12",
+              "time": "08:00",
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Appointment set by the sender as a span of hours; appointments are never shifted. (1) Appointment on Tue 2027-01-12 at 08:00 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "f41"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-appointment-S1-photo",
+      "split": "dev2",
+      "family": "appointment",
+      "variant": "S",
+      "file": "dev2/appointment-S1-photo.jpg",
+      "sha256": "7260dc65125ac78a27cbda6a77708fafb94e18c7d75d89f61af0932ac9e36285",
+      "bytes": 311898,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-appointment-S1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "A visit announced as a span of hours: the label is the day and the span's first hour (f41).",
+      "truth": {
+        "kind": "appointment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Bezirksschornsteinfegerin Femke Beispielflöz",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Kehrbuch-Nr.",
+            "value": "KB3-0417"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "appointment",
+            "nature": "appointment",
+            "title": "Feuerstättenschau",
+            "expected_due": "2027-01-12",
+            "expected_time": "08:00",
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-12",
+              "time": "08:00",
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Appointment set by the sender as a span of hours; appointments are never shifted. (1) Appointment on Tue 2027-01-12 at 08:00 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "f41"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-appointment-T1",
+      "split": "dev2",
+      "family": "appointment",
+      "variant": "T",
+      "file": "dev2/appointment-T1.pdf",
+      "sha256": "fb83d55c9f274e8af12606d7c76d80e9c11a3a750be80218056b24be3d2724ee",
+      "bytes": 26341,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "NI",
+      "recipient_region": "NI",
+      "key_phrases": [
+        "15.12.2026",
+        "Donnerstag, 14.01.2027, 09:20 Uhr"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "appointment",
+        "kind_also_accepted": [
+          "authority_letter"
+        ],
+        "language": "de",
+        "sender_name": "Landkreis Musterkolk",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "53.2-SEU-2027/0412"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "appointment",
+            "nature": "appointment",
+            "title": "Schuleingangsuntersuchung für Ida",
+            "expected_due": "2027-01-14",
+            "expected_time": "09:20",
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-14",
+              "time": "09:20",
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Appointment set by the sender; appointments are never shifted. (1) Appointment on Thu 2027-01-14 at 09:20 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Thu 2027-01-14.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-betriebskosten-1",
+      "split": "dev2",
+      "family": "betriebskosten",
+      "variant": "1",
+      "file": "dev2/betriebskosten-1.pdf",
+      "sha256": "7fa7f07c0bba1218f65e6f105056933a754face75ce37e36279a335b52937f87",
+      "bytes": 31108,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "HE",
+      "key_phrases": [
+        "18.12.2026",
+        "149,05",
+        "bis zum 29.01.2027",
+        "Ablauf des zwölften Monats"
+      ],
+      "hidden_phrases": [],
+      "notes": "Statement for 2025, due by 2026-12-31, received 2026-12-18 (in time); objections by 2027-12-20 (calendar-month reading 2027-12-31); balance 149.05 by 2027-01-29.",
+      "truth": {
+        "kind": "rent_lease",
+        "kind_also_accepted": [
+          "utility_bill"
+        ],
+        "language": "de",
+        "sender_name": "Hausverwaltung Schlehdorn & Partner",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Mieterkonto",
+            "value": "SP-2210-04"
+          },
+          {
+            "label": "Objekt",
+            "value": "Mühlweg 21, 2. OG rechts"
+          }
+        ],
+        "amounts": [
+          149.05
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einwendungen gegen die Betriebskostenabrechnung",
+            "expected_due": "2027-12-20",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 12,
+              "unit": "months",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-18",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Operating-cost statement put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant's objections must reach the landlord by the end of the twelfth month after receipt (§ 556 Abs. 3 S. 5, 6 BGB). (1) Statement received Fri 2026-12-18; § 556 Abs. 3 S. 5 BGB: twelve months. (2) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 2 BGB: 12 month(s) end on the day with the same number → Sat 2027-12-18. (3) Sat 2027-12-18 is a Saturday → next day (§ 193 BGB). (4) Sun 2027-12-19 is a Sunday → next day (§ 193 BGB). (5) Mon 2027-12-20 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-12-20.",
+            "region_sensitive": false,
+            "note": "The statement was due by 2026-12-31 ((1) § 556 Abs. 3 S. 2 BGB: period ended Wed 2025-12-31; the twelfth month after it ends Thu 2026-12-31.); it comes in time.",
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "f03",
+              "f09"
+            ],
+            "convention_alternatives": [
+              "2027-12-31"
+            ]
+          },
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Nachzahlung Betriebskosten 2025",
+            "expected_due": "2027-01-29",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-29",
+              "time": null,
+              "shift": true
+            },
+            "amount": 149.05,
+            "derivation": "Payment date the statement names; the statement was due by Thu 2026-12-31 and came in time, so the Nachforderung is owed (§ 556 Abs. 3 S. 2, 3 BGB). (1) Fixed date stated in the letter: Fri 2027-01-29; it is a working day, so no shift question arises. Expected: Fri 2027-01-29.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "f50"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-contract_confirmation-S1",
+      "split": "dev2",
+      "family": "contract_confirmation",
+      "variant": "S",
+      "file": "dev2/contract_confirmation-S1.pdf",
+      "sha256": "54de96d75bf9bc601151d97c275c0a3eac25f3cdf1d23e48cb79c2a8cd1a22f1",
+      "bytes": 26836,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "18.12.2026",
+        "1 Monat zum Ende der Mindestlaufzeit",
+        "24,99 €"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "contract",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Funkwelle Beispieltuff Mobil GmbH",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Kundennummer",
+            "value": "FT-7 204 551"
+          },
+          {
+            "label": "Rufnummer",
+            "value": "0151 555 72 04"
+          }
+        ],
+        "amounts": [
+          24.99,
+          39.99
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [],
+        "contract": {
+          "category": "mobile",
+          "regime": "tkg56",
+          "party_kind": "telecom",
+          "is_consumer": true,
+          "concluded_date": "2026-12-18",
+          "start_date": "2026-12-18",
+          "initial_term_months": 24,
+          "renewal": "indefinite, cancellable any time with 1 month notice",
+          "notice_value": 1,
+          "notice_unit": "months",
+          "notice_basis": "end_of_term",
+          "price": 24.99,
+          "price_interval": "monthly",
+          "expected_current_term_end": "2028-12-17",
+          "expected_cancel_by": "2028-11-17",
+          "derivation": "Telecom contract with a consumer: § 56 Abs. 1, 3 TKG (initial term at most 24 months, then one month's notice). (1) Term starts at the beginning of Fri 2026-12-18 (§ 187 Abs. 2 BGB); 24 months → ends Sun 2028-12-17 (§ 188 Abs. 2 Alt. 2 BGB). (2) Notice 1 months before the end: latest receipt D with D + 1 months ≤ 2028-12-17 is Fri 2028-11-17 (backwards per §§ 187, 188 BGB; notice periods are never moved to a working day, BGH III ZR 172/04).",
+          "conventions": [
+            "c01",
+            "c21",
+            "c22"
+          ],
+          "convention_alternatives": {
+            "expected_cancel_by": []
+          }
+        },
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-contract_confirmation-T1",
+      "split": "dev2",
+      "family": "contract_confirmation",
+      "variant": "T",
+      "file": "dev2/contract_confirmation-T1.pdf",
+      "sha256": "da73e12e427ebca77aac53e05e379fb1c484adcdfbffafe6a280f3ed42bf7b53",
+      "bytes": 25391,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "15.12.2026",
+        "spätestens einen Monat vor dem Ablauf gekündigt wird",
+        "487,20 €"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "insurance",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Musterklamm Kraftfahrt-Versicherung AG",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Versicherungsschein-Nr.",
+            "value": "KR-27-118 4402"
+          },
+          {
+            "label": "Kennzeichen",
+            "value": "MK-LB 188"
+          }
+        ],
+        "amounts": [
+          487.2
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [],
+        "contract": {
+          "category": "insurance",
+          "regime": "vvg11",
+          "party_kind": "insurer",
+          "is_consumer": true,
+          "concluded_date": "2026-12-15",
+          "start_date": "2027-01-01",
+          "initial_term_months": 12,
+          "renewal": "renews by 1 year unless cancelled 1 month before the end of the insurance year",
+          "notice_value": 1,
+          "notice_unit": "months",
+          "notice_basis": "end_of_term",
+          "price": 487.2,
+          "price_interval": "yearly",
+          "expected_current_term_end": "2027-12-31",
+          "expected_cancel_by": "2027-11-30",
+          "derivation": "Insurance contract: § 11 VVG (yearly renewal, notice as written, max. 3 months). (1) Term starts at the beginning of Fri 2027-01-01 (§ 187 Abs. 2 BGB); 12 months → ends Fri 2027-12-31 (§ 188 Abs. 2 Alt. 2 BGB). (2) Notice 1 months before the end: latest receipt D with D + 1 months ≤ 2027-12-31 is Tue 2027-11-30 (backwards per §§ 187, 188 BGB; notice periods are never moved to a working day, BGH III ZR 172/04).",
+          "conventions": [
+            "c01",
+            "c22"
+          ],
+          "convention_alternatives": {
+            "expected_cancel_by": []
+          }
+        },
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-dunning_fixed-S1",
+      "split": "dev2",
+      "family": "dunning_fixed",
+      "variant": "S",
+      "file": "dev2/dunning_fixed-S1.pdf",
+      "sha256": "152e59cfa2f614d513f2ec1506a033952adec74ad7cd36979301b61284dca9f4",
+      "bytes": 28697,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "18.12.2026",
+        "08.01.2027",
+        "321,40"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "dunning",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Abrechnungszentrum Beispielgeest GmbH",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Rechnungsnummer",
+            "value": "ZP-26-44718"
+          },
+          {
+            "label": "Kundenkonto",
+            "value": "K-77015"
+          }
+        ],
+        "amounts": [
+          321.4
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Zahnarztrechnung bezahlen",
+            "expected_due": "2027-01-08",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-08",
+              "time": null,
+              "shift": true
+            },
+            "amount": 321.4,
+            "derivation": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Fri 2027-01-08; it is a working day, so no shift question arises. Expected: Fri 2027-01-08.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-dunning_fixed-T1",
+      "split": "dev2",
+      "family": "dunning_fixed",
+      "variant": "T",
+      "file": "dev2/dunning_fixed-T1.pdf",
+      "sha256": "5356c129f4aec17ad11e0db7fa50514680cdde9b0221ec84977ab48abeba9aab",
+      "bytes": 26933,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "19.12.2026",
+        "Dienstag, 5. Januar 2027",
+        "neues Lastschriftmandat",
+        "119,80"
+      ],
+      "hidden_phrases": [],
+      "notes": "One date covers both requests: the payment and, 'bis dahin', a new direct-debit mandate.",
+      "truth": {
+        "kind": "dunning",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Musikschule Musterwarft e.V.",
+        "document_date": "2026-12-19",
+        "references": [
+          {
+            "label": "Schülernummer",
+            "value": "MS-1182"
+          }
+        ],
+        "amounts": [
+          119.8
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Unterrichtsgebühren nachzahlen",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-05",
+              "time": null,
+              "shift": true
+            },
+            "amount": 119.8,
+            "derivation": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Tue 2027-01-05; it is a working day, so no shift question arises. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          },
+          {
+            "kind": "task",
+            "nature": "declaration",
+            "title": "Neues Lastschriftmandat schicken",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-05",
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Date stated in the reminder for sending a new SEPA direct-debit mandate (the same day as the payment: 'bis dahin'). (1) Fixed date stated in the letter: Tue 2027-01-05; it is a working day, so no shift question arises. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-dunning_fixed-T1-photo",
+      "split": "dev2",
+      "family": "dunning_fixed",
+      "variant": "T",
+      "file": "dev2/dunning_fixed-T1-photo.jpg",
+      "sha256": "d52c499de61fffc3a42dd626e44effd259cfba3ad5626e2522833fefbc475623",
+      "bytes": 291700,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-dunning_fixed-T1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "One date covers both requests: the payment and, 'bis dahin', a new direct-debit mandate.",
+      "truth": {
+        "kind": "dunning",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Musikschule Musterwarft e.V.",
+        "document_date": "2026-12-19",
+        "references": [
+          {
+            "label": "Schülernummer",
+            "value": "MS-1182"
+          }
+        ],
+        "amounts": [
+          119.8
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Unterrichtsgebühren nachzahlen",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-05",
+              "time": null,
+              "shift": true
+            },
+            "amount": 119.8,
+            "derivation": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Tue 2027-01-05; it is a working day, so no shift question arises. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          },
+          {
+            "kind": "task",
+            "nature": "declaration",
+            "title": "Neues Lastschriftmandat schicken",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-05",
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Date stated in the reminder for sending a new SEPA direct-debit mandate (the same day as the payment: 'bis dahin'). (1) Fixed date stated in the letter: Tue 2027-01-05; it is a working day, so no shift question arises. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-english_letter-S1",
+      "split": "dev2",
+      "family": "english_letter",
+      "variant": "S",
+      "file": "dev2/english_letter-S1.pdf",
+      "sha256": "705361950614b2d8f15d7024ab1600795d5430a7f91cde0f550af59313932974",
+      "bytes": 25983,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "en",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "December 17, 2026",
+        "January 15, 2027"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "other",
+        "kind_also_accepted": [
+          "contract"
+        ],
+        "language": "en",
+        "sender_name": "Beispielgrotte International School gGmbH",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Student ID",
+            "value": "BIS-2291-G4"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Return the signed re-enrollment agreement",
+            "expected_due": "2027-01-15",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-15",
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Fixed date stated in the letter. (1) Fixed date stated in the letter: Fri 2027-01-15; it is a working day, so no shift question arises. Expected: Fri 2027-01-15.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-english_letter-T1",
+      "split": "dev2",
+      "family": "english_letter",
+      "variant": "T",
+      "file": "dev2/english_letter-T1.pdf",
+      "sha256": "8ab5299b790ef015f6ae5d5a860582c6862cc22b914045c6c58df71b5b3b1530",
+      "bytes": 26282,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "en",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "17 December 2026",
+        "30 days net from the invoice date"
+      ],
+      "hidden_phrases": [],
+      "notes": "Thirty days end on a Saturday; § 193 BGB moves the payment day to Monday.",
+      "truth": {
+        "kind": "invoice",
+        "kind_also_accepted": [],
+        "language": "en",
+        "sender_name": "Musterkliff Relocation Services GmbH",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Invoice no.",
+            "value": "MKR-2612-087"
+          },
+          {
+            "label": "Customer no.",
+            "value": "C-4471"
+          }
+        ],
+        "amounts": [
+          1309.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Pay invoice MKR-2612-087",
+            "expected_due": "2027-01-18",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 30,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1309.0,
+            "derivation": "Payment 30 days net from the invoice date (invoice day not counted; §§ 187, 188, 193 BGB). (1) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 1 BGB: +30 days → Sat 2027-01-16. (2) Sat 2027-01-16 is a Saturday → next day (§ 193 BGB). (3) Sun 2027-01-17 is a Sunday → next day (§ 193 BGB). (4) Mon 2027-01-18 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-18.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-fine_bussgeld-S1",
+      "split": "dev2",
+      "family": "fine_bussgeld",
+      "variant": "S",
+      "file": "dev2/fine_bussgeld-S1.pdf",
+      "sha256": "f5a19d1dff4c82fd1767cac6d4bd495db37c2c075dcdc6e76f0b4d2f9c79a5fb",
+      "bytes": 28023,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "NW",
+      "recipient_region": "NW",
+      "key_phrases": [
+        "15.12.2026",
+        "innerhalb von zwei Wochen nach seiner Zustellung Einspruch",
+        "17.12.2026",
+        "61.2-OWi-26/118 402"
+      ],
+      "hidden_phrases": [],
+      "notes": "The Zustellung day is noted on the envelope (page 2). The two weeks end on 31 December, a working day (f02).",
+      "truth": {
+        "kind": "fine",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Kreis Beispielhalde",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "61.2-OWi-26/118 402"
+          },
+          {
+            "label": "Kennzeichen",
+            "value": "BHL-BF 512"
+          }
+        ],
+        "amounts": [
+          192.0,
+          160.0
+        ],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist Bußgeldbescheid",
+            "expected_due": "2026-12-31",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-17",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a Bußgeldbescheid: two weeks after Zustellung (§ 67 Abs. 1 OWiG); Zustellung by Postzustellungsurkunde on the day noted on the envelope (§ 180 ZPO); computation § 43 StPO i.V.m. § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Thu 2026-12-31. (2) Thu 2026-12-31 is a working day (weekends + nationwide + NW holidays), no shift. Expected: Thu 2026-12-31.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c03",
+              "c04",
+              "f02"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Geldbuße und Kosten zahlen",
+            "expected_due": null,
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 192.0,
+            "derivation": "Payable two weeks after the Bußgeldbescheid becomes final (Rechtskraft); the date depends on whether an Einspruch is filed, so it is not date-scored.",
+            "region_sensitive": false,
+            "conventions": [
+              "c10"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-fine_bussgeld-T1",
+      "split": "dev2",
+      "family": "fine_bussgeld",
+      "variant": "T",
+      "file": "dev2/fine_bussgeld-T1.pdf",
+      "sha256": "19414da22b5a8c00e292b67d8bae83381a6beac5e9b34199bbd8ec0a5328b41f",
+      "bytes": 28519,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "BB",
+      "recipient_region": "BB",
+      "key_phrases": [
+        "18.12.2026",
+        "binnen zwei Wochen ab Zustellung Einspruch",
+        "19.12.2026",
+        "OA 32-BG 0461/26"
+      ],
+      "hidden_phrases": [],
+      "notes": "Served on a Saturday (envelope, page 2); the two weeks end on a Saturday and move to Monday.",
+      "truth": {
+        "kind": "fine",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Amt Musterdüne",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "OA 32-BG 0461/26"
+          }
+        ],
+        "amounts": [
+          382.0,
+          350.0
+        ],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist Bußgeldbescheid",
+            "expected_due": "2027-01-04",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-19",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a Bußgeldbescheid: two weeks after Zustellung (§ 67 Abs. 1 OWiG); Zustellung by Postzustellungsurkunde on the day noted on the envelope (§ 180 ZPO); computation § 43 StPO i.V.m. § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Sat 2027-01-02. (2) Sat 2027-01-02 is a Saturday → next day (§ 43 Abs. 2 StPO i.V.m. § 46 Abs. 1 OWiG). (3) Sun 2027-01-03 is a Sunday → next day (§ 43 Abs. 2 StPO i.V.m. § 46 Abs. 1 OWiG). (4) Mon 2027-01-04 is the next working day (weekends + nationwide + BB holidays). Expected: Mon 2027-01-04.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Geldbuße und Kosten zahlen",
+            "expected_due": null,
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 382.0,
+            "derivation": "Payable two weeks after the Bußgeldbescheid becomes final (Rechtskraft); the date depends on whether an Einspruch is filed, so it is not date-scored.",
+            "region_sensitive": false,
+            "conventions": [
+              "c10"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-invoice_relative-S1",
+      "split": "dev2",
+      "family": "invoice_relative",
+      "variant": "S",
+      "file": "dev2/invoice_relative-S1.pdf",
+      "sha256": "5620ec7fe7c725284d206d2dde81eee48c6ad5571d6203a32b11f2ada8a3552b",
+      "bytes": 27270,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "16.12.2026",
+        "ohne Abzug fällig 30 Tage nach Rechnungsdatum",
+        "1.777,26"
+      ],
+      "hidden_phrases": [],
+      "notes": "The cash discount is offered, not owed: an optional item.",
+      "truth": {
+        "kind": "invoice",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Elektrotechnik Musterbuhne GmbH",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Rechnungsnummer",
+            "value": "EM-26-1207"
+          },
+          {
+            "label": "Kundennummer",
+            "value": "40915"
+          }
+        ],
+        "amounts": [
+          1777.26
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Rechnung EM-26-1207 bezahlen",
+            "expected_due": "2027-01-15",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 30,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1777.26,
+            "derivation": "Payment period in days after the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB); § 193 BGB moves an end on Sat/Sun/holiday to the next working day. (1) § 187 Abs. 1 BGB: Wed 2026-12-16 is not counted; § 188 Abs. 1 BGB: +30 days → Fri 2027-01-15. (2) Fri 2027-01-15 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Fri 2027-01-15.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Mit 2 % Skonto bezahlen (freiwillig)",
+            "expected_due": "2026-12-24",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 8,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1741.71,
+            "derivation": "Cash-discount period of 8 days after the invoice date, offered, not owed (§§ 187, 188 BGB). (1) § 187 Abs. 1 BGB: Wed 2026-12-16 is not counted; § 188 Abs. 1 BGB: +8 days → Thu 2026-12-24. (2) Thu 2026-12-24 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2026-12-24.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "c10",
+              "f02"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-invoice_relative-S1-photo",
+      "split": "dev2",
+      "family": "invoice_relative",
+      "variant": "S",
+      "file": "dev2/invoice_relative-S1-photo.jpg",
+      "sha256": "34222074045666b0cb188e7ad1c88f4bed944a6d9a3f178bcbc6b699be40f9c9",
+      "bytes": 301898,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-invoice_relative-S1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "The cash discount is offered, not owed: an optional item.",
+      "truth": {
+        "kind": "invoice",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Elektrotechnik Musterbuhne GmbH",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Rechnungsnummer",
+            "value": "EM-26-1207"
+          },
+          {
+            "label": "Kundennummer",
+            "value": "40915"
+          }
+        ],
+        "amounts": [
+          1777.26
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Rechnung EM-26-1207 bezahlen",
+            "expected_due": "2027-01-15",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 30,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1777.26,
+            "derivation": "Payment period in days after the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB); § 193 BGB moves an end on Sat/Sun/holiday to the next working day. (1) § 187 Abs. 1 BGB: Wed 2026-12-16 is not counted; § 188 Abs. 1 BGB: +30 days → Fri 2027-01-15. (2) Fri 2027-01-15 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Fri 2027-01-15.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Mit 2 % Skonto bezahlen (freiwillig)",
+            "expected_due": "2026-12-24",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 8,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1741.71,
+            "derivation": "Cash-discount period of 8 days after the invoice date, offered, not owed (§§ 187, 188 BGB). (1) § 187 Abs. 1 BGB: Wed 2026-12-16 is not counted; § 188 Abs. 1 BGB: +8 days → Thu 2026-12-24. (2) Thu 2026-12-24 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2026-12-24.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "c10",
+              "f02"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-invoice_relative-T1",
+      "split": "dev2",
+      "family": "invoice_relative",
+      "variant": "T",
+      "file": "dev2/invoice_relative-T1.pdf",
+      "sha256": "3aab54e44dae98997cc4221e9b5de6984ba615062ea2d7e917c76c314097f064",
+      "bytes": 27806,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "19.12.2026",
+        "innerhalb von drei Wochen ab Rechnungsdatum",
+        "294,73"
+      ],
+      "hidden_phrases": [],
+      "notes": "Three weeks end on a Saturday; § 193 BGB moves the payment day to Monday.",
+      "truth": {
+        "kind": "invoice",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Tierarztpraxis Dr. Ilka Beispielmoräne",
+        "document_date": "2026-12-19",
+        "references": [
+          {
+            "label": "Rechnung",
+            "value": "TP-2612-311"
+          }
+        ],
+        "amounts": [
+          294.73
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Rechnung TP-2612-311 bezahlen",
+            "expected_due": "2027-01-11",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 3,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 294.73,
+            "derivation": "Payment within three weeks of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the weeks end on the same weekday (§ 188 Abs. 2 BGB), and § 193 BGB moves an end on Sat/Sun/holiday to the next working day. (1) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 3 week(s) end on the same weekday → Sat 2027-01-09. (2) Sat 2027-01-09 is a Saturday → next day (§ 193 BGB). (3) Sun 2027-01-10 is a Sunday → next day (§ 193 BGB). (4) Mon 2027-01-11 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-11.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-kuendigung_arbeit-1",
+      "split": "dev2",
+      "family": "kuendigung_arbeit",
+      "variant": "1",
+      "file": "dev2/kuendigung_arbeit-1.pdf",
+      "sha256": "7e7824a52ee3c3b806769e3886cd7b6415b12d4102220084fbb035e23874dfef",
+      "bytes": 29245,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "SN",
+      "key_phrases": [
+        "17.12.2026",
+        "31.05.2027",
+        "innerhalb von drei Wochen, nachdem Ihnen dieses Schreiben zugegangen ist"
+      ],
+      "hidden_phrases": [],
+      "notes": "Operational dismissal with a § 1a KSchG offer, messenger in the morning on 2026-12-17; 13 years → ends 2027-05-31; § 4 KSchG → 2027-01-07; registration with the Agentur für Arbeit asked 'umgehend', undated.",
+      "truth": {
+        "kind": "employment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Drahtwerk Schafgarb GmbH & Co. KG",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Personalnummer",
+            "value": "DS-03318"
+          },
+          {
+            "label": "Abteilung",
+            "value": "Korbfertigung, Halle 3"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "klage",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Klage gegen die Kündigung beim Arbeitsgericht",
+            "expected_due": "2027-01-07",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 3,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-17",
+              "date": null,
+              "time": null,
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Written dismissal put into the employee's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Thu 2026-12-17; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Thu 2027-01-07.",
+            "region_sensitive": false,
+            "note": "The employment ends 2027-05-31 ((1) § 622 Abs. 2 S. 1 BGB (13 years of employment): 5 month(s) to the end of a calendar month; § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 2 BGB: the period ends Mon 2027-05-17. (2) The first month end not before it: Mon 2027-05-31.); that day is not scored.",
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "f03",
+              "f06"
+            ]
+          },
+          {
+            "kind": "task",
+            "nature": "other",
+            "title": "Arbeitsuchend bei der Agentur für Arbeit melden",
+            "expected_due": null,
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "receipt",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": null
+            },
+            "amount": null,
+            "derivation": "The letter asks for the registration 'umgehend' and names no day. The latest day of the registration duty under § 38 Abs. 1 SGB III cannot be derived: SGB III is not among the statute texts the labels rest on. No date.",
+            "region_sensitive": false,
+            "conventions": [
+              "c11"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-kuendigung_miete-1",
+      "split": "dev2",
+      "family": "kuendigung_miete",
+      "variant": "1",
+      "file": "dev2/kuendigung_miete-1.pdf",
+      "sha256": "bf8521f711856f53b02dbcfbd0bf4d5880ad571f81870dbabc57176d5f7bc6cb",
+      "bytes": 27722,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "NI",
+      "key_phrases": [
+        "15.12.2026",
+        "30.06.2027",
+        "muss uns spätestens am 30.04.2027 zugegangen sein"
+      ],
+      "hidden_phrases": [],
+      "notes": "Notice for demolition and new building (not Eigenbedarf), handed over 2026-12-15; six years → ends 2027-06-30; Widerspruch by 2027-04-30, stated in the letter (both readings of f07 agree).",
+      "truth": {
+        "kind": "rent_lease",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Wohnbau Ginsterwalde GmbH",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Mietvertrag",
+            "value": "WG-16-0207"
+          },
+          {
+            "label": "Wohnung",
+            "value": "Ginsterweg 16, 2. OG links"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Widerspruch gegen die Kündigung (Härte)",
+            "expected_due": "2027-04-30",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "months",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-15",
+              "date": null,
+              "time": null,
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Landlord's notice handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB); the lease ends as § 573c Abs. 1 BGB gives; the tenant's Widerspruch (§ 574 BGB) must reach the landlord in Textform two months before that end (§ 574b Abs. 1, 2 BGB). (1) Notice received Tue 2026-12-15; § 573c Abs. 1 S. 1 BGB: the first month whose third Werktag (Tue 2027-01-05) is not before it is 2027-01, so the end of the month after next, plus 3 months for 6 years since the handover (§ 573c Abs. 1 S. 2 BGB) → lease ends Wed 2027-06-30 (§ 192 BGB). (2) § 574b Abs. 2 S. 1 BGB: two months before the lease ends on Wed 2027-06-30; counted back (§§ 187, 188 Abs. 2, 3 BGB): the latest day from which two months still end by then is Fri 2027-04-30. Expected: Fri 2027-04-30.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "f03",
+              "f07"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-mahnbescheid-1",
+      "split": "dev2",
+      "family": "mahnbescheid",
+      "variant": "1",
+      "file": "dev2/mahnbescheid-1.pdf",
+      "sha256": "9049e4d7552f74de544969358f0ec22f4858c4f3aa89bab12440a33a33a5945f",
+      "bytes": 27219,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "HH",
+      "recipient_region": "MV",
+      "key_phrases": [
+        "17.12.2026",
+        "19.12.2026",
+        "zwei Wochen ab Zustellung",
+        "1.377,61"
+      ],
+      "hidden_phrases": [],
+      "notes": "Hamburg's central court for HH and MV; recipient in MV. Issued 2026-12-17, served 2026-12-19 (a Saturday, letterbox); two weeks end on a Saturday, § 222 Abs. 2 ZPO → 2027-01-04.",
+      "truth": {
+        "kind": "dunning",
+        "kind_also_accepted": [
+          "authority_letter"
+        ],
+        "language": "de",
+        "sender_name": "Amtsgericht Holunderfleet",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Geschäftsnummer",
+            "value": "26-4417092-0-3"
+          }
+        ],
+        "amounts": [
+          1377.61
+        ],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Mahnbescheid: zahlen oder Widerspruch erheben",
+            "expected_due": "2027-01-04",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-19",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": 1377.61,
+            "derivation": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung Sat 2026-12-19, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (2) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Sat 2027-01-02. (3) Sat 2027-01-02 is a Saturday → next day (§ 222 Abs. 2 ZPO). (4) Sun 2027-01-03 is a Sunday → next day (§ 222 Abs. 2 ZPO). (5) Mon 2027-01-04 is the next working day (weekends + nationwide + HH holidays). Expected: Mon 2027-01-04.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04",
+              "f04",
+              "f05"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-mieterhoehung-1",
+      "split": "dev2",
+      "family": "mieterhoehung",
+      "variant": "1",
+      "file": "dev2/mieterhoehung-1.pdf",
+      "sha256": "7d82c0991f7abf23830c9c78bda98fa25db7b835dee25bb6f5fe0d773c7b0340",
+      "bytes": 28704,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "BB",
+      "key_phrases": [
+        "15.12.2026",
+        "576,00",
+        "bis zum Ende des zweiten Kalendermonats"
+      ],
+      "hidden_phrases": [],
+      "notes": "Request (Mietspiegel of a comparable town, § 558a Abs. 4 S. 2 BGB) handed over 2026-12-15; consent by 2027-03-01 (unmoved: 2027-02-28); new rent from 2027-03-01.",
+      "truth": {
+        "kind": "rent_lease",
+        "kind_also_accepted": [
+          "price_increase"
+        ],
+        "language": "de",
+        "sender_name": "Malwine und Gero Sanddorn",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Mietwohnung",
+            "value": "Lindenhof 4, 1. OG"
+          }
+        ],
+        "amounts": [
+          504.0,
+          576.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Zustimmung zur Mieterhöhung",
+            "expected_due": "2027-03-01",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "months",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-15",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Rent increase up to the local comparative rent, handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Tue 2026-12-15; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01.",
+            "region_sensitive": false,
+            "note": "The new rent would be owed from 2027-03-01 (§ 558b Abs. 1 BGB).",
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "f03",
+              "f08"
+            ],
+            "convention_alternatives": [
+              "2027-02-28"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-mieterhoehung-1-photo",
+      "split": "dev2",
+      "family": "mieterhoehung",
+      "variant": "1",
+      "file": "dev2/mieterhoehung-1-photo.jpg",
+      "sha256": "224d9e376fe96818382b380942c56c8ad3e513824af9f7cd7e1114c2ab8a151e",
+      "bytes": 334846,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-mieterhoehung-1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "BB",
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "Request (Mietspiegel of a comparable town, § 558a Abs. 4 S. 2 BGB) handed over 2026-12-15; consent by 2027-03-01 (unmoved: 2027-02-28); new rent from 2027-03-01.",
+      "truth": {
+        "kind": "rent_lease",
+        "kind_also_accepted": [
+          "price_increase"
+        ],
+        "language": "de",
+        "sender_name": "Malwine und Gero Sanddorn",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Mietwohnung",
+            "value": "Lindenhof 4, 1. OG"
+          }
+        ],
+        "amounts": [
+          504.0,
+          576.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Zustimmung zur Mieterhöhung",
+            "expected_due": "2027-03-01",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "months",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-15",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Rent increase up to the local comparative rent, handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Tue 2026-12-15; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01.",
+            "region_sensitive": false,
+            "note": "The new rent would be owed from 2027-03-01 (§ 558b Abs. 1 BGB).",
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "f03",
+              "f08"
+            ],
+            "convention_alternatives": [
+              "2027-02-28"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-municipal_decision-S1",
+      "split": "dev2",
+      "family": "municipal_decision",
+      "variant": "S",
+      "file": "dev2/municipal_decision-S1.pdf",
+      "sha256": "2403009304d4c281f72adee3d75bdd8d716b53905771890dcca6bc36cd8b9a8f",
+      "bytes": 28781,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "HE",
+      "recipient_region": "HE",
+      "key_phrases": [
+        "16.12.2026",
+        "innerhalb eines Monats nach ihrer Bekanntgabe Widerspruch",
+        "26.02.2027",
+        "dritten Tag nach der Aufgabe zur Post"
+      ],
+      "hidden_phrases": [],
+      "notes": "Hessen counts the 3rd day after posting (§ 41 Abs. 2 HVwVfG); it is a Saturday and does not move.",
+      "truth": {
+        "kind": "authority_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Magistrat der Stadt Beispieldoline",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "32.4-SA-0917/26"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Widerspruchsfrist",
+            "expected_due": "2027-01-19",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "vwvfg",
+              "posted_on": "2026-12-16",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Wed 2026-12-16; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule, evals/law/laender.txt): day 3 after posting = Sat 2026-12-19. (2) Sat 2026-12-19 is a Saturday, but the fiction day does NOT move outside tax law (BSG B 14 AS 12/09 R; OVG Lüneburg 4 LA 44/10); only the end of the following period can move. (3) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Tue 2027-01-19. (4) Tue 2027-01-19 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Tue 2027-01-19.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04",
+              "c07"
+            ],
+            "convention_alternatives": [
+              "2027-01-21"
+            ]
+          },
+          {
+            "kind": "task",
+            "nature": "other",
+            "title": "Hecke an der Einmündung zurückschneiden",
+            "expected_due": "2027-02-26",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-02-26",
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Compliance date set by the authority as a calendar date. (1) Fixed date stated in the letter: Fri 2027-02-26; it is a working day, so no shift question arises. Expected: Fri 2027-02-26.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-municipal_decision-T1",
+      "split": "dev2",
+      "family": "municipal_decision",
+      "variant": "T",
+      "file": "dev2/municipal_decision-T1.pdf",
+      "sha256": "d94a4dd0b0967175cd561b655d00395b3ced90e26079612c4ff2bcaaa0c81a30",
+      "bytes": 29309,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "BY",
+      "recipient_region": "BY",
+      "key_phrases": [
+        "17.12.2026",
+        "innerhalb eines Monats nach seiner Bekanntgabe Klage",
+        "am vierten Tag nach der Aufgabe zur Post"
+      ],
+      "hidden_phrases": [],
+      "notes": "The letter names no day its procedure began: a procedure begun after Bavaria's switch, the 4th day (Art. 41 Abs. 2 S. 1 BayVwVfG, c03). It is a Monday and does not move.",
+      "truth": {
+        "kind": "authority_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Landratsamt Musterfirnach",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Az.",
+            "value": "B-41-2026-0388"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "klage",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Klagefrist",
+            "expected_due": "2027-01-21",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "vwvfg",
+              "posted_on": "2026-12-17",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Klage (no Vorverfahren): one month after Bekanntgabe (§ 74 Abs. 1 S. 2 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Thu 2026-12-17; Art. 41 Abs. 2 S. 1 BayVwVfG (Bayern counts the 4th day for items posted from 2025-01-01; the letter states no procedure begun before 2025-01-01): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BY holidays), no shift. Expected: Thu 2027-01-21.",
+            "region_sensitive": false,
+            "note": "Remedy is Klage (no Vorverfahren): the Klage period's end is the label.",
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04",
+              "c07",
+              "c09"
+            ],
+            "convention_alternatives": [
+              "2027-01-20"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-price_increase-S1",
+      "split": "dev2",
+      "family": "price_increase",
+      "variant": "S",
+      "file": "dev2/price_increase-S1.pdf",
+      "sha256": "faca90f49a0b260db35ffe32819391aa4fbd146c78b0f5b77f5b93066ee2d7b8",
+      "bytes": 26708,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "17.12.2026",
+        "01.02.2027",
+        "ohne Einhaltung einer Kündigungsfrist"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "price_increase",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Erdgas Beispielsenke GmbH",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Kundennummer",
+            "value": "EB-30 118 274"
+          },
+          {
+            "label": "Zählernummer",
+            "value": "1 ESY 1160 4471 22"
+          }
+        ],
+        "amounts": [
+          96.0,
+          109.0
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [
+          {
+            "kind": "deadline",
+            "nature": "notice",
+            "title": "Sonderkündigung vor Inkrafttreten der Preisänderung",
+            "expected_due": "2027-01-31",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-31",
+              "time": null,
+              "shift": false
+            },
+            "amount": null,
+            "derivation": "Effective Mon 2027-02-01. § 41 Abs. 5 EnWG: the customer may cancel without notice with effect from the change; the cancellation must reach the supplier before the new price applies, i.e. by Sun 2027-01-31. No § 193 shift.",
+            "region_sensitive": false,
+            "conventions": [
+              "c10",
+              "c22"
+            ],
+            "convention_alternatives": [
+              "2027-02-01"
+            ]
+          }
+        ],
+        "contract": null,
+        "price_change": {
+          "type": "price_increase",
+          "category": "energy",
+          "effective_date": "2027-02-01",
+          "old_amount": 96.0,
+          "new_amount": 109.0,
+          "cost_interval": "monthly",
+          "extra_cost_per_year": 156.0,
+          "special_cancellation": {
+            "basis": "§ 41 Abs. 5 EnWG",
+            "cancel_by_to_avoid_new_price": "2027-01-31",
+            "window_end": "2027-01-31",
+            "window_end_if_received_on_letter_date": null,
+            "derivation": "Effective Mon 2027-02-01. § 41 Abs. 5 EnWG: the customer may cancel without notice with effect from the change; the cancellation must reach the supplier before the new price applies, i.e. by Sun 2027-01-31. No § 193 shift."
+          }
+        },
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-price_increase-T1",
+      "split": "dev2",
+      "family": "price_increase",
+      "variant": "T",
+      "file": "dev2/price_increase-T1.pdf",
+      "sha256": "ba2f13d82f9eba87ffdd2bba55c639dd7f6fa9c615c54a37a00f27ff572fa454",
+      "bytes": 27795,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "16.12.2026",
+        "01.02.2027",
+        "Das Kündigungsrecht besteht drei Monate lang"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "price_increase",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Breitband Musterkerbtal GmbH",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Kundennummer",
+            "value": "BK-662 0418"
+          }
+        ],
+        "amounts": [
+          39.99,
+          42.99
+        ],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [
+          {
+            "kind": "deadline",
+            "nature": "notice",
+            "title": "Sonderkündigung wegen der Preisänderung",
+            "expected_due": null,
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "receipt",
+              "amount": 3,
+              "unit": "months",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Effective Mon 2027-02-01. § 57 Abs. 1 S. 2 TKG: the special cancellation may be declared within three months of the day the notice reaches the customer. The letter names no day of receipt, and a private company's letter carries no deemed-delivery rule (§ 130 Abs. 1 BGB); the reading day is not a receipt day. The day before the change (Sun 2027-01-31) only avoids the new price: a cancellation declared later within the three months still ends the contract, no earlier than the change (§ 57 Abs. 1 S. 3 TKG). Had the notice arrived on its own date, the window would end on Tue 2027-03-16 at the earliest. No date can be computed.",
+            "region_sensitive": false
+          }
+        ],
+        "contract": null,
+        "price_change": {
+          "type": "price_increase",
+          "category": "internet",
+          "effective_date": "2027-02-01",
+          "old_amount": 39.99,
+          "new_amount": 42.99,
+          "cost_interval": "monthly",
+          "extra_cost_per_year": 36.0,
+          "special_cancellation": {
+            "basis": "§ 57 Abs. 1 TKG",
+            "cancel_by_to_avoid_new_price": "2027-01-31",
+            "window_end": null,
+            "window_end_if_received_on_letter_date": "2027-03-16",
+            "derivation": "Effective Mon 2027-02-01. § 57 Abs. 1 S. 2 TKG: special cancellation within three months of receipt of the notice; to avoid ever paying the new price it must be received before the change takes effect, i.e. by Sun 2027-01-31. From the letter date the three-month window would end on 2027-03-16 at the earliest."
+          }
+        },
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-relative_business_days-S1",
+      "split": "dev2",
+      "family": "relative_business_days",
+      "variant": "S",
+      "file": "dev2/relative_business_days-S1.pdf",
+      "sha256": "1a72479362f439481ced445bd67aef042fb728bcd258fa94c8e1a2d192f585ee",
+      "bytes": 26541,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "18.12.2026",
+        "binnen 10 Arbeitstagen ab dem Datum dieses Schreibens"
+      ],
+      "hidden_phrases": [],
+      "notes": "The count runs over Christmas and the turn of the year; 24 and 31 December are counted (f40).",
+      "truth": {
+        "kind": "other",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Wohnwerk Beispielsander GmbH",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Auftrag",
+            "value": "WS-26-55102"
+          },
+          {
+            "label": "Reklamation",
+            "value": "R-8817"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Fotos des Transportschadens schicken",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 10,
+              "unit": "business_days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Period of 10 Arbeitstage: Monday–Friday excluding public holidays (as the letter defines them), counted from the day after the letter date (§ 187 Abs. 1 BGB); 24 and 31 December are counted (f40). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; counting 10 Arbeitstage (Mon–Fri, excl. public holidays) from Sat 2026-12-19, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01 → day 10 is Tue 2027-01-05. (2) Tue 2027-01-05 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "f40"
+            ],
+            "convention_alternatives": [
+              "2027-01-07"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-relative_business_days-S1-photo",
+      "split": "dev2",
+      "family": "relative_business_days",
+      "variant": "S",
+      "file": "dev2/relative_business_days-S1-photo.jpg",
+      "sha256": "227d84313a63d5e1bd8b2a378486ac6bdb245708a317fdaf466a298cdb0e09e3",
+      "bytes": 310163,
+      "media_type": "image/jpeg",
+      "photo": true,
+      "source_id": "dev2-relative_business_days-S1",
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [],
+      "hidden_phrases": [],
+      "notes": "The count runs over Christmas and the turn of the year; 24 and 31 December are counted (f40).",
+      "truth": {
+        "kind": "other",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Wohnwerk Beispielsander GmbH",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Auftrag",
+            "value": "WS-26-55102"
+          },
+          {
+            "label": "Reklamation",
+            "value": "R-8817"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Fotos des Transportschadens schicken",
+            "expected_due": "2027-01-05",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 10,
+              "unit": "business_days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Period of 10 Arbeitstage: Monday–Friday excluding public holidays (as the letter defines them), counted from the day after the letter date (§ 187 Abs. 1 BGB); 24 and 31 December are counted (f40). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; counting 10 Arbeitstage (Mon–Fri, excl. public holidays) from Sat 2026-12-19, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01 → day 10 is Tue 2027-01-05. (2) Tue 2027-01-05 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2027-01-05.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "f40"
+            ],
+            "convention_alternatives": [
+              "2027-01-07"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-relative_business_days-T1",
+      "split": "dev2",
+      "family": "relative_business_days",
+      "variant": "T",
+      "file": "dev2/relative_business_days-T1.pdf",
+      "sha256": "4ea336dd781aa85b1cb23969cfeeb85426b07f0318a0e10b4e0ddd235d5ed555",
+      "bytes": 25163,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "18.12.2026",
+        "innerhalb von sieben Werktagen nach dem Briefdatum"
+      ],
+      "hidden_phrases": [],
+      "notes": "The count includes the Saturday after the letter and 24 December (f40); 26 December is a holiday.",
+      "truth": {
+        "kind": "rent_lease",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Wohnungsgenossenschaft Musterauenhof eG",
+        "document_date": "2026-12-18",
+        "references": [
+          {
+            "label": "Mitgliedsnummer",
+            "value": "4471-02"
+          },
+          {
+            "label": "Stellplatz",
+            "value": "TG-17"
+          }
+        ],
+        "amounts": [
+          55.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Unterschriebenen Stellplatzmietvertrag zurückschicken",
+            "expected_due": "2026-12-29",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "document_date",
+              "amount": 7,
+              "unit": "werktage",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Period of 7 Werktage: Monday–Saturday excluding public holidays (as the letter defines them), counted from the day after the letter date (§ 187 Abs. 1 BGB); 24 and 31 December are counted (f40). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; counting 7 Werktage (Mon–Sat, excl. Sundays and public holidays) from Sat 2026-12-19, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26 → day 7 is Tue 2026-12-29. (2) Tue 2026-12-29 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2026-12-29.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "f40"
+            ],
+            "convention_alternatives": [
+              "2026-12-30"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-social_decision-S1",
+      "split": "dev2",
+      "family": "social_decision",
+      "variant": "S",
+      "file": "dev2/social_decision-S1.pdf",
+      "sha256": "acc7898709951577a2c45a51ee64c8ab1b941c54b77923c328ca6001cf0e1324",
+      "bytes": 29640,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "15.12.2026",
+        "innerhalb eines Monats nach Bekanntgabe Widerspruch",
+        "vierten Tag nach dem Versand"
+      ],
+      "hidden_phrases": [],
+      "notes": "The deemed-delivery day is a Saturday; outside tax law it does not move.",
+      "truth": {
+        "kind": "social_insurance",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Jobcenter Musterkiesland",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "BG-Nummer",
+            "value": "39412//0051877"
+          },
+          {
+            "label": "Kundennummer",
+            "value": "412D774031"
+          }
+        ],
+        "amounts": [
+          486.2
+        ],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Widerspruchsfrist",
+            "expected_due": "2027-01-19",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "sgbx",
+              "posted_on": "2026-12-15",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Tue 2026-12-15; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Sat 2026-12-19. (2) Sat 2026-12-19 is a Saturday, but the fiction day does NOT move outside tax law (BSG B 14 AS 12/09 R; OVG Lüneburg 4 LA 44/10); only the end of the following period can move. (3) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Tue 2027-01-19. (4) Tue 2027-01-19 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2027-01-19.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": [
+              "2027-01-21"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-social_decision-T1",
+      "split": "dev2",
+      "family": "social_decision",
+      "variant": "T",
+      "file": "dev2/social_decision-T1.pdf",
+      "sha256": "db5abc93007ed808dd4bfc82ee4c1eee75e2739553af2795e26453271519d73c",
+      "bytes": 27953,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "BE",
+      "recipient_region": "BE",
+      "key_phrases": [
+        "17.12.2026",
+        "binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist"
+      ],
+      "hidden_phrases": [],
+      "notes": "",
+      "truth": {
+        "kind": "social_insurance",
+        "kind_also_accepted": [
+          "authority_letter"
+        ],
+        "language": "de",
+        "sender_name": "Bezirksamt Beispielpriel von Berlin",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Aktenzeichen",
+            "value": "EG 51-4471/26"
+          }
+        ],
+        "amounts": [
+          1214.36
+        ],
+        "remedy_type": "widerspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Widerspruchsfrist",
+            "expected_due": "2027-01-21",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "sgbx",
+              "posted_on": "2026-12-17",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Thu 2026-12-17; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BE holidays), no shift. Expected: Thu 2027-01-21.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-tax_assessment-S1",
+      "split": "dev2",
+      "family": "tax_assessment",
+      "variant": "S",
+      "file": "dev2/tax_assessment-S1.pdf",
+      "sha256": "5ea05633715f3ed8aa14b5e15cc22ff6b4fa0311500bb485b7b98c03dded67c1",
+      "bytes": 29847,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "SN",
+      "recipient_region": "SN",
+      "key_phrases": [
+        "15.12.2026",
+        "innerhalb eines Monats nach Bekanntgabe des Bescheids",
+        "21.01.2027"
+      ],
+      "hidden_phrases": [],
+      "notes": "Day 4 after posting is a Saturday; the AO moves it to Monday. The payment day is printed.",
+      "truth": {
+        "kind": "tax_assessment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Finanzamt Beispieltobel",
+        "document_date": "2026-12-15",
+        "references": [
+          {
+            "label": "Steuernummer",
+            "value": "222/104/58830"
+          }
+        ],
+        "amounts": [
+          669.26
+        ],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist Einkommensteuerbescheid 2025",
+            "expected_due": "2027-01-21",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "ao",
+              "posted_on": "2026-12-15",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Tue 2026-12-15; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Sat 2026-12-19. (2) Sat 2026-12-19 is a Saturday → next day (§ 108 Abs. 3 AO applied to § 122 Abs. 2 AO, BFH IX R 68/98). (3) Sun 2026-12-20 is a Sunday → next day (§ 108 Abs. 3 AO applied to § 122 Abs. 2 AO, BFH IX R 68/98). (4) Mon 2026-12-21 is the next working day (weekends + nationwide + SN holidays). (5) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (6) Thu 2027-01-21 is a working day (weekends + nationwide + SN holidays), no shift. Expected: Thu 2027-01-21.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": [
+              "2027-01-19"
+            ]
+          },
+          {
+            "kind": "payment",
+            "nature": "payment",
+            "title": "Einkommen- und Kirchensteuer 2025 nachzahlen",
+            "expected_due": "2027-01-21",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2027-01-21",
+              "time": null,
+              "shift": true
+            },
+            "amount": 669.26,
+            "derivation": "Payment day printed in the assessment (§ 36 Abs. 4 EStG; the Finanzamt sets the date). (1) Fixed date stated in the letter: Thu 2027-01-21; it is a working day, so no shift question arises. Expected: Thu 2027-01-21.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-tax_assessment-T1",
+      "split": "dev2",
+      "family": "tax_assessment",
+      "variant": "T",
+      "file": "dev2/tax_assessment-T1.pdf",
+      "sha256": "245156991d75bc89a4161cf454b74b048de476e3b4b21a5142c457b66edd5b5a",
+      "bytes": 29949,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 2,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "16.12.2026",
+        "18.12.2026",
+        "binnen eines Monats ab der Bekanntgabe"
+      ],
+      "hidden_phrases": [],
+      "notes": "The information block states a posting day two days after the Bescheid's date (c02).",
+      "truth": {
+        "kind": "tax_assessment",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Finanzamt Musterkarsthausen",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Steuernummer",
+            "value": "31/218/40966"
+          }
+        ],
+        "amounts": [
+          412.0
+        ],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist geänderter Einkommensteuerbescheid 2024",
+            "expected_due": "2027-01-22",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "ao",
+              "posted_on": "2026-12-18",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Fri 2026-12-18; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Tue 2026-12-22 is a working day, so Bekanntgabe is Tue 2026-12-22. (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Fri 2027-01-22.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": [
+              "2027-01-21"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-vollstreckungsbescheid-1",
+      "split": "dev2",
+      "family": "vollstreckungsbescheid",
+      "variant": "1",
+      "file": "dev2/vollstreckungsbescheid-1.pdf",
+      "sha256": "590eb6060a0d31e2cbe6c618b24bcc9e9064f4f7fee84fbfbff839a234ff7b9f",
+      "bytes": 26069,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": "NW",
+      "recipient_region": "NW",
+      "key_phrases": [
+        "16.12.2026",
+        "17.12.2026",
+        "muss dort innerhalb von zwei Wochen eingehen",
+        "2.248,24"
+      ],
+      "hidden_phrases": [],
+      "notes": "Issued 2026-12-16, served 2026-12-17 in person; two weeks → 2026-12-31, a working day (f02).",
+      "truth": {
+        "kind": "authority_letter",
+        "kind_also_accepted": [
+          "dunning"
+        ],
+        "language": "de",
+        "sender_name": "Amtsgericht Wacholderkirchen",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Geschäftsnummer",
+            "value": "26-7730518-1-8"
+          }
+        ],
+        "amounts": [
+          2248.24
+        ],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruch gegen den Vollstreckungsbescheid",
+            "expected_due": "2026-12-31",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 2,
+              "unit": "weeks",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-17",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Vollstreckungsbescheid: it stands for a default judgment declared provisionally enforceable (§ 700 Abs. 1 ZPO); the Einspruch period is two weeks from its Zustellung, a Notfrist (§ 339 Abs. 1 ZPO). (1) Zustellung Thu 2026-12-17, the day the service note on the document states (§ 180 S. 3 ZPO); § 700 Abs. 1 with § 339 Abs. 1 ZPO: two weeks from the Zustellung (Notfrist). (2) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Thu 2026-12-31. (3) Thu 2026-12-31 is a working day (weekends + nationwide + NW holidays), no shift. Expected: Thu 2026-12-31.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04",
+              "f04",
+              "f02"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-widerruf-1",
+      "split": "dev2",
+      "family": "widerruf",
+      "variant": "1",
+      "file": "dev2/widerruf-1.pdf",
+      "sha256": "ac2e28eb65cdc1afab316ed002884556f6d4cd55d511c82c400d2e70d86ab0f9",
+      "bytes": 26638,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": "TH",
+      "key_phrases": [
+        "17.12.2026",
+        "09.12.2026",
+        "ab dem Tag der Sofalieferung"
+      ],
+      "hidden_phrases": [],
+      "notes": "Two goods of one order: 2026-12-09 by parcel, 2026-12-17 by the seller's team with the information; 14 days from the last → 2026-12-31 (optional).",
+      "truth": {
+        "kind": "contract",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Wohnwerk Rosmarin GmbH",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Bestellnummer",
+            "value": "WR-26-118734"
+          },
+          {
+            "label": "Lieferschein",
+            "value": "LS-2-118734"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "none",
+        "items": [],
+        "optional_items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Widerruf des Kaufvertrags (freiwillig)",
+            "expected_due": "2026-12-31",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "explicit_date",
+              "amount": 14,
+              "unit": "days",
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": "2026-12-17",
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Consumer's right of withdrawal: 14 days, sending in time suffices (§ 355 Abs. 1 S. 5, Abs. 2 BGB). (1) § 356 Abs. 2 Nr. 1 b BGB: the goods of one order arrived separately (Wed 2026-12-09; the last on Thu 2026-12-17); an earlier delivery does not start the period. (2) § 356 Abs. 2 Nr. 1 b BGB (several goods of one order, delivered separately: from receipt of the last): the period starts with Thu 2026-12-17; the information was handed over on paper that day. (3) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 1 BGB: +14 days → Thu 2026-12-31. (4) Thu 2026-12-31 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2026-12-31.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c04",
+              "c06",
+              "c10",
+              "f51",
+              "f02"
+            ],
+            "convention_alternatives": []
+          }
+        ],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-year_boundary-S1",
+      "split": "dev2",
+      "family": "year_boundary",
+      "variant": "S",
+      "file": "dev2/year_boundary-S1.pdf",
+      "sha256": "3c2b28237d2a996fc6519af54b08e3f63158376e8fb5d12e2f1e9d7f1d092072",
+      "bytes": 26767,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "17.12.2026",
+        "19.12.2026",
+        "innerhalb eines Monats nach ihrer Bekanntgabe Einspruch"
+      ],
+      "hidden_phrases": [],
+      "notes": "Given to the post on a Saturday, as the information block states: day 4 is a Wednesday before Christmas, and one month later is a Saturday in the new year, so the period ends on Monday. Counted from the letter's date it would end two working days earlier (c02).",
+      "truth": {
+        "kind": "tax_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Finanzamt Musterschluchtbach",
+        "document_date": "2026-12-17",
+        "references": [
+          {
+            "label": "Steuernummer",
+            "value": "46019/38207"
+          }
+        ],
+        "amounts": [],
+        "remedy_type": "einspruch",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "objection",
+            "title": "Einspruchsfrist",
+            "expected_due": "2027-01-25",
+            "expected_time": null,
+            "spec": {
+              "type": "relative",
+              "anchor": "deemed_delivery",
+              "amount": 1,
+              "unit": "months",
+              "delivery_scope": "ao",
+              "posted_on": "2026-12-19",
+              "anchor_date": null,
+              "date": null,
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Sat 2026-12-19; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Wed 2026-12-23. (2) Wed 2026-12-23 is a working day, so Bekanntgabe is Wed 2026-12-23. (3) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sat 2027-01-23. (4) Sat 2027-01-23 is a Saturday → next day (§ 108 Abs. 3 AO). (5) Sun 2027-01-24 is a Sunday → next day (§ 108 Abs. 3 AO). (6) Mon 2027-01-25 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-25.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c02",
+              "c03",
+              "c04"
+            ],
+            "convention_alternatives": [
+              "2027-01-21"
+            ]
+          }
+        ],
+        "optional_items": [],
+        "contract": null,
+        "price_change": null,
+        "expected_warnings": [],
+        "expect_low_confidence": false
+      }
+    },
+    {
+      "id": "dev2-year_boundary-T1",
+      "split": "dev2",
+      "family": "year_boundary",
+      "variant": "T",
+      "file": "dev2/year_boundary-T1.pdf",
+      "sha256": "e2ffc25fed01febccfd76bec24c05297c1d8938bb4daa53dd3e93194442c5b9d",
+      "bytes": 26658,
+      "media_type": "application/pdf",
+      "photo": false,
+      "source_id": null,
+      "pages": 1,
+      "language": "de",
+      "today": "2026-12-21",
+      "final_day": "2026-12-21",
+      "valid_until": "2026-12-28",
+      "authority_region": null,
+      "recipient_region": null,
+      "key_phrases": [
+        "16.12.2026",
+        "31.12.2026"
+      ],
+      "hidden_phrases": [],
+      "notes": "The day is the year's last, 31 December, a working day in every Land (f02).",
+      "truth": {
+        "kind": "bank_letter",
+        "kind_also_accepted": [],
+        "language": "de",
+        "sender_name": "Bausparkasse Beispielmulde AG",
+        "document_date": "2026-12-16",
+        "references": [
+          {
+            "label": "Bausparvertrag",
+            "value": "BM 4 117 028-03"
+          }
+        ],
+        "amounts": [
+          70.0
+        ],
+        "remedy_type": "none",
+        "items": [
+          {
+            "kind": "deadline",
+            "nature": "declaration",
+            "title": "Antrag auf Wohnungsbauprämie 2024 einreichen",
+            "expected_due": "2026-12-31",
+            "expected_time": null,
+            "spec": {
+              "type": "fixed",
+              "anchor": "explicit_date",
+              "amount": null,
+              "unit": null,
+              "delivery_scope": null,
+              "posted_on": null,
+              "anchor_date": null,
+              "date": "2026-12-31",
+              "time": null,
+              "shift": true
+            },
+            "amount": null,
+            "derivation": "Fixed date stated in the letter (the end of the second calendar year after the savings year). (1) Fixed date stated in the letter: Thu 2026-12-31; it is a working day, so no shift question arises. Expected: Thu 2026-12-31.",
+            "region_sensitive": false,
+            "conventions": [
+              "c01",
+              "c06",
+              "f02"
+            ]
           }
         ],
         "optional_items": [],

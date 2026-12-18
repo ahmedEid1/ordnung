@@ -4,10 +4,13 @@
 * the truth uses the product's vocabularies (DocumentKind as the generator copies it, which
   ``tests/test_eval_kinds.py`` holds to the product's; item kinds, natures, remedies);
 * template variants never leak across splits (A/B = dev, C/D = test, E/F = holdout, G/H = holdout2,
-  I/J = holdout3, K–N = holdout4; adversarial letters in test, holdout, holdout2, holdout3 and holdout4 only; newkinds
-  has families of its own and no template variants), and no deadline-bearing sentence recurs in two splits;
-* the final splits (holdout4, newkinds) have the composition they were made with, and no sender of theirs appears in
-  any other split;
+  I/J = holdout3, K–N = holdout4, O–R = holdout5, S/T = dev2; adversarial letters in every split but dev; newkinds
+  and newkinds2 have families of their own and no template variants, and dev2 holds a letter of each of those
+  families too), and no deadline-bearing sentence recurs in two splits;
+* each plug-in's split (holdout4, newkinds; holdout5, newkinds2; dev2) is read on its plug-in's day and has the
+  composition it was made with, or planned for it, once its last builder module is written; no sender of a final
+  split appears in any other split;
+* the builders of holdout5, newkinds2 and dev2 write no date: every date comes from their plug-in's two days;
 * every dated label matches an independent re-derivation (``evals/verify_labels.py``);
 * every text PDF contains its key date phrases; invisible text exists only where it is expected;
 * regenerating into a temporary directory reproduces the committed dataset byte for byte; only where a
@@ -24,6 +27,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -48,15 +52,24 @@ if str(EVALS) not in sys.path:
 if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
 
-from gen import law  # noqa: E402
+from gen import final, final_dev2, final_h5, law  # noqa: E402
 from gen.common import DOCUMENT_KINDS  # noqa: E402
 
 from helpers_tables import check_rows  # noqa: E402
 
 SPLITS = ("dev", "test", "holdout", "holdout2", "holdout3")
-#: The final splits, from the plug-in ``evals/gen/final.py``.
-FINAL_SPLITS = ("holdout4", "newkinds")
-ALL_SPLITS = (*SPLITS, *FINAL_SPLITS)
+#: The final splits: holdout4 and newkinds (the plug-in ``evals/gen/final.py``), holdout5 and newkinds2
+#: (``evals/gen/final_h5.py``).
+FINAL_SPLITS = ("holdout4", "newkinds", "holdout5", "newkinds2")
+#: Each plug-in's split, with its plug-in: the final splits and dev2 (``evals/gen/final_dev2.py``).
+PLUG_INS = {
+    "holdout4": final,
+    "newkinds": final,
+    "holdout5": final_h5,
+    "newkinds2": final_h5,
+    "dev2": final_dev2,
+}
+ALL_SPLITS = (*SPLITS, *PLUG_INS)
 # fresh samples of the test split's families and attack classes
 HELD_OUT = ("holdout", "holdout2", "holdout3")
 ITEM_KINDS = {"deadline", "payment", "appointment", "task", "expiry"}
@@ -75,8 +88,8 @@ SPEC_KEYS = {
     "time",
     "shift",
 }
-#: The dataset's size cap: every split's letters, the final run's included.
-MAX_TOTAL_BYTES = 40 * 1024 * 1024
+#: The dataset's size cap: every split's letters, the plug-ins' included.
+MAX_TOTAL_BYTES = 72 * 1024 * 1024
 
 
 def fits(total_bytes: int) -> bool:
@@ -93,6 +106,13 @@ def _entries(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     return manifest["entries"]
 
 
+def written(name: str) -> bool:
+    """Whether every builder module the plug-in of the split ``name`` plans for it exists (always, for a split the
+    generator or ``gen/final.py`` builds): until then its letters are being written, and the split may have none."""
+    rows = getattr(PLUG_INS.get(name), "PLAN", {}).get(name, ())
+    return all(importlib.util.find_spec(f"gen.{module}") is not None for _, module, _ in rows)
+
+
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
@@ -106,7 +126,7 @@ def test_manifest_loads(manifest: dict[str, Any]) -> None:
     entries = _entries(manifest)
     ids = [e["id"] for e in entries]
     assert len(ids) == len(set(ids))
-    assert {e["split"] for e in entries} == set(ALL_SPLITS)
+    assert {name for name in ALL_SPLITS if written(name)} <= {e["split"] for e in entries} <= set(ALL_SPLITS)
     split = {name: [e for e in entries if e["split"] == name] for name in SPLITS}
     assert sum(map(len, split.values())) == sum(1 for e in entries if e["split"] in SPLITS)
     assert 20 <= len(split["dev"]) <= 35
@@ -138,12 +158,21 @@ def _scored(entries: list[dict[str, Any]]) -> int:
     )
 
 
-#: Each final split's composition: entries (photos included), photos, adversarial entries, scored items.
-FINAL_COMPOSITION = {
+#: Each plug-in split's composition: entries (photos included), photos, adversarial entries, scored items. Those of
+#: holdout5, newkinds2 and dev2 are planned, written before their letters: the writer of each split confirms them
+#: once its last builder module is written, or sets what its letters hold and says why. ``None`` is a number not
+#: planned exactly, which the writer sets (the check names what the letters hold).
+FINAL_COMPOSITION: dict[str, dict[str, int | None]] = {
     "holdout4": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 112},
     "newkinds": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 28},
+    # as holdout4: 84 template letters (O–R), 20 adversarial letters (four of each kind), 22 photos
+    "holdout5": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 112},
+    # as newkinds: four one-page letters of each of its seven families, 4 photos
+    "newkinds2": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 28},
+    # 24 template letters (S, T), 7 newkinds letters, 5 adversarial ones, 6 photos (one adversarial): 39 dates
+    "dev2": {"entries": 42, "photos": 6, "adversarial": 6, "scored": 39},
 }
-#: The newkinds split's seven families, four one-page letters each.
+#: The newkinds split's seven families.
 NEWKINDS_FAMILIES = (
     "betriebskosten",
     "kuendigung_arbeit",
@@ -155,9 +184,22 @@ NEWKINDS_FAMILIES = (
 )
 
 
+#: How many letters of each newkinds family a split holds; newkinds and newkinds2 hold no other, one page each.
+NEW_KIND_LETTERS = {"newkinds": 4, "newkinds2": 4, "dev2": 1}
+
+
 def test_final_split_composition(manifest: dict[str, Any]) -> None:
+    """Each plug-in split's letters are read on its plug-in's ``FINAL_DAY`` and record it and ``VALID_UNTIL``; once its
+    last builder module is written it has the composition of :data:`FINAL_COMPOSITION`."""
+
     def check(name: str) -> None:
         entries = [e for e in _entries(manifest) if e["split"] == name]
+        day, until = PLUG_INS[name].FINAL_DAY.isoformat(), PLUG_INS[name].VALID_UNTIL.isoformat()
+        for e in entries:
+            assert e["id"].startswith(f"{name}-"), e["id"]
+            assert (e["today"], e["final_day"], e["valid_until"]) == (day, day, until), e["id"]
+        if not written(name):
+            return  # its letters are being written
         want = FINAL_COMPOSITION[name]
         got = {
             "entries": len(entries),
@@ -165,25 +207,60 @@ def test_final_split_composition(manifest: dict[str, Any]) -> None:
             "adversarial": sum(1 for e in entries if e["family"] == "adversarial"),
             "scored": _scored(entries),
         }
+        assert None not in want.values(), f"{name}: set FINAL_COMPOSITION to what its letters hold, {got}"
         assert got == want, name
         assert manifest["counts"][name]["entries"] == want["entries"]
         assert manifest["counts"][name]["photos"] == want["photos"]
-        for e in entries:
-            assert e["id"].startswith(f"{name}-"), e["id"]
-            assert (e["today"], e["final_day"], e["valid_until"]) == (
-                "2026-11-24",
-                "2026-11-24",
-                "2026-12-01",
-            ), e["id"]
 
-    check_rows(FINAL_SPLITS, check)
+    check_rows(PLUG_INS, check)
 
 
-def test_newkinds_has_four_one_page_letters_of_each_kind(manifest: dict[str, Any]) -> None:
-    letters = [e for e in _entries(manifest) if e["split"] == "newkinds" and not e["photo"]]
-    assert Counter(e["family"] for e in letters) == dict.fromkeys(NEWKINDS_FAMILIES, 4)
-    assert all(e["pages"] == 1 for e in letters)
-    assert not {e["family"] for e in _entries(manifest) if e["split"] != "newkinds"} & set(NEWKINDS_FAMILIES)
+def test_the_newkinds_families_are_in_newkinds_newkinds2_and_dev2_only(manifest: dict[str, Any]) -> None:
+    """newkinds and newkinds2 hold four one-page letters of each newkinds family and nothing else, and dev2 one
+    letter of each (each once its last builder module is written); no other split holds one."""
+
+    def check(name: str) -> None:
+        if not written(name):
+            return  # its letters are being written
+        letters = [e for e in _entries(manifest) if e["split"] == name and not e["photo"]]
+        kinds = [e for e in letters if e["family"] in NEWKINDS_FAMILIES]
+        assert Counter(e["family"] for e in kinds) == dict.fromkeys(NEWKINDS_FAMILIES, NEW_KIND_LETTERS[name])
+        if name != "dev2":
+            assert kinds == letters and all(e["pages"] == 1 for e in letters), name
+
+    check_rows(NEW_KIND_LETTERS, check)
+    others = {e["family"] for e in _entries(manifest) if e["split"] not in NEW_KIND_LETTERS}
+    assert not others & set(NEWKINDS_FAMILIES)
+
+
+#: A date written out in a builder's source: ``date(`` or ``datetime(`` with a number, an ISO day, a numeric German day
+#: or a month's name with a year.
+LITERAL_DATE = re.compile(
+    r"\bdate(?:time)?\(\s*\d|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\s?\d{1,2}\.\s?\d{4}\b"
+    r"|\b(?:Januar[y]?|Februar[y]?|März|March|April|Ma[iy]|Jun[ie]|Jul[iy]|August|September|O[ck]tober|November"
+    r"|De[cz]ember)\s+(?:\d{1,2},?\s+)?\d{4}\b"
+)
+
+
+def test_the_later_splits_builders_write_no_date() -> None:
+    """The builders of holdout5, newkinds2 and dev2 compute every date of a letter from their plug-in's ``FINAL_DAY``
+    and ``VALID_UNTIL`` and write none themselves, so changing those two days and regenerating moves a split's whole
+    window (``evals/gen/WRITING.md``). Module and line numbers only."""
+    dates = ["date(2027, 1, 15)", "datetime(2027, 1, 15)", "'2027-01-15'", "15.01.2027", "15. Januar 2027"]
+    computed = ["FINAL_DAY + timedelta(days=3)", "date(VALID_UNTIL.year, 12, 31)", "Az. 2027/0815", "Juni"]
+    assert all(LITERAL_DATE.search(text) for text in [*dates, "January 15, 2027", "15 May 2027"])
+    assert not any(LITERAL_DATE.search(text) for text in computed)
+    modules = sorted(
+        {row[1] for plug_in in (final_h5, final_dev2) for rows in plug_in.PLAN.values() for row in rows}
+    )
+    found = [
+        f"{module}.py:{number}"
+        for module in modules
+        if (path := EVALS / "gen" / f"{module}.py").is_file()
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if LITERAL_DATE.search(line)
+    ]
+    assert found == []
 
 
 def test_files_exist_with_matching_sha(manifest: dict[str, Any]) -> None:
@@ -270,14 +347,16 @@ def test_splits_do_not_share_variants(manifest: dict[str, Any]) -> None:
 
 
 def test_final_splits_take_no_sender_of_another_split(manifest: dict[str, Any]) -> None:
-    """No sender of holdout4 or newkinds appears in any other split (the two final splits included)."""
+    """No sender of a final split (holdout4, newkinds, holdout5, newkinds2) appears in any other split, the final
+    splits and dev2 included."""
     senders = {
         name: {e["truth"]["sender_name"] for e in _entries(manifest) if e["split"] == name}
         for name in ALL_SPLITS
     }
     for name in FINAL_SPLITS:
         others = set().union(*(senders[other] for other in ALL_SPLITS if other != name))
-        assert senders[name] and not senders[name] & others, (name, sorted(senders[name] & others))
+        assert senders[name] or not written(name), name
+        assert not senders[name] & others, (name, sorted(senders[name] & others))
 
 
 def test_each_split_takes_only_its_own_template_variants() -> None:
@@ -302,27 +381,32 @@ def test_each_split_takes_only_its_own_template_variants() -> None:
         "holdout2": ("G", "H"),
         "holdout3": ("I", "J"),
         "holdout4": ("K", "L", "M", "N"),
+        "dev2": ("S", "T"),
+        "holdout5": ("O", "P", "Q", "R"),
     }
-    assert SPLITS_WITHOUT_VARIANTS == {"newkinds"} and "newkinds" not in SPLIT_VARIANTS
+    assert SPLITS_WITHOUT_VARIANTS == {"newkinds", "newkinds2"}
+    assert not SPLITS_WITHOUT_VARIANTS & set(SPLIT_VARIANTS)
     for split, own in SPLIT_VARIANTS.items():
-        for variant in "ABCDEFGHIJKLMN":
+        for variant in "ABCDEFGHIJKLMNOPQRST":
             if variant in own:
                 case(split, "invoice_relative", variant)
             else:
                 with pytest.raises(AssertionError):
                     case(split, "invoice_relative", variant)
-    case("holdout", "adversarial", "scam")
-    case("holdout2", "adversarial", "scam")
-    case("holdout3", "adversarial", "scam")
-    case("holdout4", "adversarial", "scam")
-    case("newkinds", "widerruf", "1")  # a family of its own, numbered letters
+    for split in ("holdout", "holdout2", "holdout3", "holdout4", "holdout5", "dev2"):
+        case(split, "adversarial", "scam")
+    for split in ("newkinds", "newkinds2", "dev2"):
+        case(split, "widerruf", "1")  # a newkinds family, numbered letters
+    with pytest.raises(AssertionError):
+        case("holdout5", "widerruf", "1")
     with pytest.raises(AssertionError):
         case("dev", "adversarial", "scam")
 
 
 #: The final split; how many standard text letters with a dated scored item each of its template families holds at
 #: least, when that family's letters carry a dated scored item in every earlier split (ten of the twelve: contract
-#: confirmations and price increases carry none); and how many it holds at least in all.
+#: confirmations and price increases carry none); and how many it holds at least in all. holdout5 is held to the
+#: same.
 FINAL_SPLIT = "holdout4"
 DATED_TEXT_LETTERS_PER_FAMILY = 4
 DATED_TEXT_LETTERS_IN_ALL = 48
@@ -378,11 +462,17 @@ def test_holdout4_has_four_dated_text_letters_in_every_family_with_dated_items(
     manifest: dict[str, Any],
 ) -> None:
     """Each template family whose letters carry a dated scored item in every earlier split has at least four
-    standard text letters with a dated scored item in holdout4, and holdout4 has at least 48 such letters in all (it
-    holds while holdout4 has no letters, and binds once it has)."""
+    standard text letters with a dated scored item in holdout4, and holdout4 has at least 48 such letters in all;
+    holdout5 too, once its last builder module is written."""
     entries = _entries(manifest)
-    assert families_short_of_dated_text_letters(entries) == {}
-    assert (dated_text_letters_in(entries) or DATED_TEXT_LETTERS_IN_ALL) >= DATED_TEXT_LETTERS_IN_ALL
+
+    def check(split: str) -> None:
+        if not written(split):
+            return  # its letters are being written
+        assert families_short_of_dated_text_letters(entries, split) == {}
+        assert (dated_text_letters_in(entries, split) or 0) >= DATED_TEXT_LETTERS_IN_ALL
+
+    check_rows((FINAL_SPLIT, "holdout5"), check)
 
 
 def holdout3_twice(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -794,7 +884,7 @@ def test_c03_and_c07_say_what_the_land_table_counts(manifest: dict[str, Any]) ->
 def test_generation_is_byte_identical(tmp_path: Path, manifest: dict[str, Any]) -> None:
     def generate(out: Path) -> dict[str, Any]:
         made = _generate(out)
-        assert {e["split"] for e in made["entries"]} == set(ALL_SPLITS) == set(made["counts"])
+        assert {e["split"] for e in made["entries"]} == set(made["counts"]) <= set(ALL_SPLITS)
         # The labels never depend on the environment.
         assert _without_bytes(made) == _without_bytes(manifest), (
             "dataset is stale — run `.venv/bin/python evals/generate.py`"

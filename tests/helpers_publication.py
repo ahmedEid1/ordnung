@@ -20,8 +20,9 @@ from evals.present import model as present_model
 ROOT = Path(__file__).resolve().parents[1]
 
 RESULTS = ROOT / "evals" / "results"
-#: The final run's splits: the registry's role ``final``.
-FINAL_SPLITS = tuple(split.name for split in splits.REGISTRY if split.role == "final")
+#: The pre-registered final run's splits (the registry's later final splits, holdout5 and newkinds2, are another run's).
+FINAL_SPLITS = ("holdout4", "newkinds")
+assert all(splits.get(name).role == "final" for name in FINAL_SPLITS)
 
 
 def final_published(results: Path = RESULTS) -> bool:

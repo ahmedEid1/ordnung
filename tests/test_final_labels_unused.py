@@ -51,17 +51,17 @@ def _write(folder: Path, name: str, **meta: Any) -> None:
 def test_a_final_split_is_unrecorded_until_a_live_run_of_it_is_published(tmp_path: Path) -> None:
     results = tmp_path / "results"
     results.mkdir()
-    assert FINAL == ("holdout4", "newkinds")
-    assert unrecorded_final_splits(results) == {"holdout4", "newkinds"}
+    assert FINAL == ("holdout4", "newkinds", "holdout5", "newkinds2")
+    assert unrecorded_final_splits(results) == set(FINAL)
     # not published, a replay, a partial run, files of other kinds: none records it
     _write(results / "pending", "2026-12-08-claude-sonnet-5-holdout4.json", split="holdout4")
     _write(results, "2026-12-08-claude-sonnet-5-newkinds-rescored.json", split="newkinds", backend="replay")
     _write(results, "2026-12-08-claude-sonnet-5-holdout4-partial.json", split="holdout4", partial=True)
     (results / "INDEX.json").write_text(json.dumps({"cells": []}), encoding="utf-8")
     (results / "notes.json").write_text("[1, 2]", encoding="utf-8")
-    assert unrecorded_final_splits(results) == {"holdout4", "newkinds"}
+    assert unrecorded_final_splits(results) == set(FINAL)
     _write(results, "2026-12-09-claude-sonnet-5-holdout4-r2.json", split="holdout4", repeat=2)
-    assert unrecorded_final_splits(results) == {"newkinds"}
+    assert unrecorded_final_splits(results) == {"newkinds", "holdout5", "newkinds2"}
     # the checked-out results: the earlier splits are recorded
     assert live_splits() >= {"dev", "test", "holdout", "holdout2", "holdout3"}
 

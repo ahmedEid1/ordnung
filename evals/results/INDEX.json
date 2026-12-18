@@ -329,6 +329,39 @@
    "gate": "benchmark/newkinds"
   },
   {
+   "cell": "benchmark/dev2/r1",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "status": "not recorded yet",
+   "needs": "its letters and their recording"
+  },
+  {
+   "cell": "benchmark/holdout5/r1",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "status": "not recorded yet",
+   "needs": "its letters and their recording"
+  },
+  {
+   "cell": "benchmark/newkinds2/r1",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "status": "not recorded yet",
+   "needs": "its letters and their recording"
+  },
+  {
    "cell": "without-land",
    "status": "replayed",
    "checks": [

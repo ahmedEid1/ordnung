@@ -544,8 +544,14 @@ def test_every_cell_is_replayed_or_says_it_is_not_recorded_yet(index: dict[str, 
         ]
     waiting = sorted(name for name, cell in cells.items() if cell["status"] == "not recorded yet")
     if final_published():
-        # what the pre-registration does not require of the final run may still wait (Ask runs 2 and 3, the stress)
-        assert set(waiting) <= {"ask/heldout/r2", "ask/heldout/r3", "stress/D1", "stress/I1"}, waiting
+        # what the pre-registration does not require of the final run may still wait (Ask runs 2 and 3, the stress),
+        # and so may a split declared after it until it is recorded (dev2, holdout5, newkinds2)
+        later = {
+            f"benchmark/{name}/r1"
+            for name in splits.names()
+            if name not in (*splits.recorded(), *FINAL_SPLITS)
+        }
+        assert set(waiting) <= {"ask/heldout/r2", "ask/heldout/r3", "stress/D1", "stress/I1", *later}, waiting
     else:
         assert waiting == [
             "ablation/holdout4/r1",
