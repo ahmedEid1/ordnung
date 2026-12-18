@@ -17,11 +17,15 @@ accuracy per condition on the primary split) and the README's block between :dat
 neither, the page goes to stdout. ``--out-root`` is where the four files are (the checkout; another folder in tests).
 
 * **Pending**: without the protocol, or before any read of its primary split exists, the page and the block say so
-  in one sentence, with a link to the protocol (once it exists) and to 0.4.0's result at its tag. There is no chart:
-  ``--write`` deletes the chart files and ``--check`` fails while they exist.
-* **Refused** (exit 2, nothing written): a malformed protocol block; a read of either split missing, doubled or beyond
-  the protocol's count; a read of another model; a condition missing from a read or one the report does not know;
-  reads or conditions of a split that hold different letters or scored items.
+  in one sentence, with a link to the protocol (once it exists) and to 0.4.0's result at its tag; the page also keeps
+  the sections that hold no number (Limitations, Earlier results, Reproduce), whose anchors the README and the docs
+  link. There is no chart: ``--write`` deletes the chart files and ``--check`` fails while they exist.
+* **Refused** (exit 2, nothing written): a ``--protocol`` or ``--results-dir`` given that does not exist (only the
+  default paths may be missing, which is pending); a protocol that is not UTF-8 or whose block is malformed; a file in
+  the results folder that is not JSON, or a read of a protocol split whose meta or scores are not of the runner's
+  shape; a read of either split missing, doubled or beyond the protocol's count; a read of another model; a
+  condition missing from a read or one the report does not know; reads or conditions of a split that hold different
+  letters (each once, of the same family and modality) or scored items (each once, in the same cluster).
 * **Published whatever it is**: every difference from the protocol is listed under "Differences from the protocol"
   and counted under the chart, never refused: a fingerprint, the dataset manifest, a ``claude`` version, a tree with
   uncommitted changes, a recording day outside the window, and the letters a condition got no answer for (a model
@@ -38,7 +42,8 @@ with a 95 % cluster-bootstrap interval (:func:`evals.stats.cluster_bootstrap`, 1
 its paired cluster-bootstrap interval, the two-sided cluster sign-flip p, Holm over the three baselines, and the
 verdict by the protocol's fixed rule (:func:`verdict`). The secondary split is reported apart and descriptive.
 
-Every output holds ids, counts and rates (one decimal, p to three) and file names, never an absolute path or a time
+Every output holds ids, counts and rates (one decimal, p to three; more where a p or an interval's end would
+otherwise not show which side of the verdict's line it is on) and file names, never an absolute path or a time
 of day, so a render is byte-identical on every platform and supported Python: :mod:`evals.stats` draws only with
 seeded ``random.Random.choices`` and ``getrandbits``, and every grouping is sorted.
 """
@@ -333,9 +338,36 @@ def _text(value: Any) -> str | None:
     return None if value is None else str(value)
 
 
+#: The meta fields the report reads beyond ``split`` and ``repeat``, with the JSON type each must have when present.
+_META_TYPES: tuple[tuple[str, type, str], ...] = (
+    ("model", str, "a string"),
+    ("commit", str, "a string"),
+    ("conditions", list, "a list"),
+    ("fingerprints", dict, "an object"),
+    ("dataset", dict, "an object"),
+    ("cli_version", str, "a string"),
+    ("cli_versions", list, "a list"),
+    ("dirty", list, "a list"),
+    ("recording_day", str, "a string"),
+    ("recording_days", list, "a list"),
+)
+
+
+def _finite(value: Any, what: str) -> float:
+    number = float(value)
+    if not math.isfinite(number) or number < 0:
+        raise ValueError(f"{what} {value!r} is not a finite number from 0")
+    return number
+
+
 def load_read(results: Mapping[str, Any], name: str) -> Read:
     """A results document's scores and meta; refused when a condition is missing or unknown."""
-    meta: Mapping[str, Any] = results.get("meta") or {}
+    meta = results.get("meta") or {}
+    if not isinstance(meta, Mapping):
+        raise SummaryError(f"{name}: meta is not an object")
+    for key, kind, wanted in _META_TYPES:
+        if meta.get(key) is not None and not isinstance(meta[key], kind):
+            raise SummaryError(f"{name}: meta.{key} is not {wanted}")
     split = str(meta.get("split") or "")
     repeat = meta.get("repeat", 1)
     if not isinstance(repeat, int) or isinstance(repeat, bool) or repeat < 1:
@@ -382,8 +414,8 @@ def load_read(results: Mapping[str, Any], name: str) -> Read:
             letters[condition].append(
                 Letter(
                     entry_id=entry_id,
-                    cost_usd=float(score.get("cost_usd") or 0.0),
-                    latency_ms=int(score.get("latency_ms") or 0),
+                    cost_usd=_finite(score.get("cost_usd") or 0.0, "cost_usd"),
+                    latency_ms=int(_finite(score.get("latency_ms") or 0, "latency_ms")),
                     calls=int(score.get("calls") or 0),
                     failed=bool(score.get("failed")),
                     error=bool(score.get("error")),
@@ -409,13 +441,19 @@ def load_read(results: Mapping[str, Any], name: str) -> Read:
 
 
 def find_reads(results_dir: Path, protocol: Protocol) -> dict[str, dict[int, list[Read]]]:
-    """The live, complete reads of the protocol's splits directly in ``results_dir``, by split and read number."""
+    """The live, complete reads of the protocol's splits directly in ``results_dir``, by split and read number (no
+    folder: none; a folder in it is not read). A file that is not JSON, or a read of a protocol split the report
+    cannot read, is refused."""
+    if results_dir.exists() and not results_dir.is_dir():
+        raise SummaryError(f"the results folder {results_dir.name} is not a folder")
     found: dict[str, dict[int, list[Read]]] = {split: defaultdict(list) for split in protocol.splits}
     for path in sorted(results_dir.glob("*.json")):
+        if not path.is_file():
+            continue
         try:
             data = json.loads(path.read_bytes())
-        except ValueError as exc:
-            raise SummaryError(f"{path.name} is not a JSON file: {exc}") from exc
+        except (OSError, ValueError) as exc:  # UnicodeDecodeError is a ValueError
+            raise SummaryError(f"{path.name} is not a JSON file the report can read: {exc}") from exc
         meta = data.get("meta") if isinstance(data, dict) else None
         if not isinstance(meta, dict) or meta.get("split") not in protocol.splits:
             continue
@@ -427,9 +465,9 @@ def find_reads(results_dir: Path, protocol: Protocol) -> dict[str, dict[int, lis
             )
         try:
             read = load_read(data, path.name)
-        except (KeyError, TypeError, ValueError) as exc:
-            if isinstance(exc, SummaryError):
-                raise
+        except SummaryError:
+            raise
+        except (AttributeError, KeyError, OverflowError, TypeError, ValueError) as exc:
             raise SummaryError(f"{path.name}: not a results file the report can read ({exc!r})") from exc
         found[read.split][read.repeat].append(read)
     return found
@@ -450,7 +488,8 @@ def check_reads(
         extra = [repeat for repeat in sorted(by_repeat) if not 1 <= repeat <= wanted]
         if extra:
             raise SummaryError(
-                f"{split} read {extra[0]} ({_names(by_repeat[extra[0]])}): the protocol names {wanted} read(s)"
+                f"{split} read {extra[0]} ({_names(by_repeat[extra[0]])}): the protocol names "
+                f"{_plural(wanted, 'read')}"
             )
         for repeat in range(1, wanted + 1):
             reads = by_repeat.get(repeat, [])
@@ -469,19 +508,42 @@ def check_reads(
 
 
 def _check_same_items(reads: Sequence[Read]) -> None:
+    """Every read of a split holds the same letters, each once and of the same family and modality, and in every
+    condition the same scored items, each once and in the same cluster."""
     first = reads[0]
+    for read in reads:
+        doubled = sorted(
+            entry_id for entry_id, count in Counter(e for e, _, _ in read.entries).items() if count > 1
+        )
+        if doubled:
+            raise SummaryError(f"{read.name}: letter {doubled[0]} is listed more than once")
+        for condition in CONDITIONS:
+            keys = Counter(item.key for item in read.items[condition])
+            twice = sorted(key for key, count in keys.items() if count > 1)
+            if twice:
+                raise SummaryError(
+                    f"{read.name}: {LABELS[condition]} holds item {twice[0][1]} of letter {twice[0][0]} more than "
+                    "once"
+                )
     letters = sorted(entry_id for entry_id, _, _ in first.entries)
-    items = sorted(item.key for item in first.items[REFERENCE])
+    described = sorted(first.entries)
+    items = sorted((item.entry_id, item.index, item.cluster) for item in first.items[REFERENCE])
     if not items:
         raise SummaryError(f"{first.name} holds no scored deadline")
     for read in reads:
         if sorted(entry_id for entry_id, _, _ in read.entries) != letters:
             raise SummaryError(f"{first.name} and {read.name} do not hold the same letters")
+        if sorted(read.entries) != described:
+            other = sorted(set(read.entries) - set(described))[0]
+            raise SummaryError(
+                f"{read.name}: letter {other[0]} is of family {other[1]!r} and modality {other[2]!r}, not as in "
+                f"{first.name}"
+            )
         for condition in CONDITIONS:
-            if sorted(item.key for item in read.items[condition]) != items:
+            if sorted((item.entry_id, item.index, item.cluster) for item in read.items[condition]) != items:
                 raise SummaryError(
-                    f"{read.name}: {LABELS[condition]} holds other scored items than {LABELS[REFERENCE]} in "
-                    f"{first.name}"
+                    f"{read.name}: {LABELS[condition]} holds other scored items (or clusters) than "
+                    f"{LABELS[REFERENCE]} in {first.name}"
                 )
 
 
@@ -788,7 +850,7 @@ def differences(protocol: Protocol, reads: Sequence[Read]) -> list[Difference]:
             found.append(
                 Difference(
                     read,
-                    f"recorded from a tree with uncommitted changes in {len(dirty)} path(s): {shown}"
+                    f"recorded from a tree with uncommitted changes in {_plural(len(dirty), 'path')}: {shown}"
                     + (" …" if len(dirty) > 5 else ""),
                 )
             )
@@ -813,16 +875,16 @@ def differences(protocol: Protocol, reads: Sequence[Read]) -> list[Difference]:
                 found.append(
                     Difference(
                         read,
-                        f"{LABELS[condition]}: a model failure on {len(failed)} letter(s), scored as an empty "
-                        f"answer: {', '.join(f'`{entry}`' for entry in failed)}",
+                        f"{LABELS[condition]}: a model failure on {_plural(len(failed), 'letter')}, scored as an "
+                        f"empty answer: {', '.join(f'`{entry}`' for entry in failed)}",
                     )
                 )
             if errors:
                 found.append(
                     Difference(
                         read,
-                        f"{LABELS[condition]}: no answer (an infrastructure error) on {len(errors)} letter(s): "
-                        f"{', '.join(f'`{entry}`' for entry in errors)}",
+                        f"{LABELS[condition]}: no answer (an infrastructure error) on "
+                        f"{_plural(len(errors), 'letter')}: {', '.join(f'`{entry}`' for entry in errors)}",
                     )
                 )
     return found
@@ -865,17 +927,37 @@ def _rate_ci(estimate: Estimate) -> str:
 
 
 def _points(value: float | None) -> str:
-    """Percentage points with their sign (a true minus sign); 0.0 has none."""
+    """Percentage points with their sign (a true minus sign), one decimal; a value that is not 0 but rounds to 0.0
+    gets the decimals that show its sign, since the verdict asks whether an interval's end is above or below 0."""
     if value is None:
         return "—"
-    rounded = round(value * 100, 1)
+    points = value * 100
+    for decimals in range(1, 16):
+        rounded = round(points, decimals)
+        if rounded != 0 or points == 0:
+            break
     if rounded == 0:
         return "0.0"
-    return f"{rounded:+.1f}".replace("-", MINUS)
+    return f"{rounded:+.{decimals}f}".replace("-", MINUS)
 
 
 def _p(value: float) -> str:
-    return "< 0.001" if value < 0.0005 else f"{value:.3f}"
+    """A p to three decimals; near 0.05 with the decimals that show which side of it the p is on (0.0498, 0.0502),
+    since the verdict asks whether the Holm p is below 0.05."""
+    if value < 0.0005:
+        return "< 0.001"
+    text = f"{value:.3f}"
+    for decimals in range(3, 12):
+        text = f"{value:.{decimals}f}"
+        shown = float(text)
+        if value == ALPHA or (shown != ALPHA and (shown < ALPHA) == (value < ALPHA)):
+            break
+    return text
+
+
+def _plural(count: int, word: str) -> str:
+    """``1 letter``, ``2 letters``."""
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
 
 
 def _times(reads: int) -> str:
@@ -1036,7 +1118,8 @@ def _comparison_lines(split: Split) -> list[str]:
         "",
         "The verdict is the protocol's fixed rule: **Ordnung ahead** when the Holm p is below 0.05 and the 95 % "
         "interval lies above 0; **Ordnung behind** when the Holm p is below 0.05 and the interval lies below 0; "
-        "otherwise **no clear difference**. The p of each sign-flip test: " + "; ".join(methods) + ".",
+        "otherwise **no clear difference**. Each difference is computed before rounding, so it can differ by 0.1 "
+        "from the difference of the rounded rates. The p of each sign-flip test: " + "; ".join(methods) + ".",
     ]
 
 
@@ -1100,7 +1183,7 @@ def _difference_lines(summary: Summary) -> list[str]:
     lines = [
         "## Differences from the protocol",
         "",
-        f"Every number above includes these reads as recorded: {len(summary.differences)} difference(s) from "
+        f"Every number above includes these reads as recorded: {_plural(len(summary.differences), 'difference')} from "
         "[the protocol](../evals/PROTOCOL.md), listed per read and never left out.",
         "",
     ]
@@ -1112,9 +1195,10 @@ def _difference_lines(summary: Summary) -> list[str]:
     return [*lines, ""]
 
 
-def _limitations(summary: Summary) -> list[str]:
-    model = summary.protocol.model
-    return [
+def _limitations(model: str | None, cli: str) -> list[str]:
+    """The limits of the evaluation; ``model`` and ``cli`` as recorded, or as the protocol names them before the
+    first read (no protocol: the bullet on the model is left out)."""
+    lines = [
         "## Limitations",
         "",
         "- The letters are synthetic, one or two clean pages each: real post is messier.",
@@ -1126,11 +1210,57 @@ def _limitations(summary: Summary) -> list[str]:
         f"([measured on 0.4.0's reads]({EARLIER_PAGE}#64-the-app-as-it-ships-without-the-senders-land)).",
         "- Ordnung got more tuning than the baselines: its prompts and code were tuned on the development splits, "
         "which now include every earlier held-out split; the baselines' prompts on the dev split.",
-        f"- One model, `{model}`, through the Claude CLI {_list(_cli_versions(summary)) or 'of no recorded version'}"
-        ", in one environment. Reads recorded within one window measure run-to-run noise, not drift over months.",
-        "- Cost is the API-equivalent price the Claude CLI reports, not a bill.",
+    ]
+    if model is not None:
+        lines.append(
+            f"- One model, `{model}`, through the Claude CLI {cli}, in one environment. Reads recorded within one "
+            "window measure run-to-run noise, not drift over months."
+        )
+    return [*lines, "- Cost is the API-equivalent price the Claude CLI reports, not a bill.", ""]
+
+
+def _earlier() -> list[str]:
+    return [
+        "## Earlier results",
+        "",
+        f"0.4.0's pre-registered final run, every earlier run and their pages are kept unchanged at the tag "
+        f"[`{EARLIER_TAG}`]({EARLIER_PAGE}). They are not comparable with this version's run: other letters, other "
+        "code and another protocol.",
         "",
     ]
+
+
+def _reproduce(reads: Sequence[Read], protocol: bool) -> list[str]:
+    """How to check the page and, once there are reads, replay each; ``protocol``: whether the protocol exists."""
+    what = "this page, the README block and the chart" if reads else "this page and the README block"
+    lines = [
+        "## Reproduce",
+        "",
+        "```bash",
+        f"python -m evals.summary --check   # {what}, from the protocol and the results files",
+        "```",
+        "",
+    ]
+    if reads:
+        lines += [
+            "Each read, replayed with no API key at the commit it was recorded at (`git checkout <commit>` first):",
+            "",
+            "```bash",
+            *(
+                f"python -m evals.run --split {read.split} --repeat {read.repeat} --check evals/results/{read.name}"
+                f"   # {read.meta.get('commit') or 'unknown'}"
+                for read in reads
+            ),
+            "```",
+            "",
+        ]
+    if protocol:
+        lines.append("Recording costs tokens and follows [the protocol](../evals/PROTOCOL.md).")
+    else:
+        lines.append(
+            "Recording costs tokens and will follow the protocol, `evals/PROTOCOL.md`, once it is written."
+        )
+    return lines
 
 
 def page(summary: Summary) -> str:
@@ -1152,8 +1282,9 @@ def page(summary: Summary) -> str:
         f"- **Letters.** `{primary.name}`, the primary split: {primary.letters} synthetic letters ({primary.photos} of "
         f"them photos of a letter in the split; a letter and its photo are one cluster, {primary.clusters} clusters "
         f"with a scored deadline), {len(primary.families)} families, {primary.items} scored deadlines. "
-        f"`{secondary.name}`, the secondary split: {secondary.letters} letters, {secondary.items} scored deadlines, "
-        "reported apart in [New kinds of letters](#new-kinds-of-letters) and never pooled.",
+        f"`{secondary.name}`, the secondary split: {secondary.letters} letters ({secondary.photos} of them photos), "
+        f"{len(secondary.families)} families, {secondary.items} scored deadlines, reported apart in [New kinds of "
+        "letters](#new-kinds-of-letters) and never pooled.",
         "- **Conditions.** The same model reads every letter in four conditions:",
         "",
         *_table(["Condition", "What it is"], [[LABELS[c], DESCRIPTIONS[c]] for c in CONDITIONS]),
@@ -1168,7 +1299,9 @@ def page(summary: Summary) -> str:
         "the deadline not found: the person would act too late, or never. **Early**: a date before the label's. "
         "**Declined**: found without a date. **Cost per letter**: the API-equivalent price the Claude CLI reports, "
         "summed over a letter's calls, over the letter-reads with a call. **Time per letter**: the sum of its calls' "
-        "recorded durations.",
+        "recorded durations, over the letter-reads with a call (median and 95th percentile). **Answer differs "
+        "between reads**: the deadlines whose date, or lack of one, is not the same in every read, out of all scored "
+        "deadlines.",
         "- **Method.** A rate is the mean over deadline-reads, which is the mean over deadlines of each deadline's "
         "mean over reads. Its 95 % interval is a percentile bootstrap over letter clusters "
         f"({stats.BOOTSTRAP_RESAMPLES:,} resamples, seed {stats.SEED}; when every resample is equal, Clopper–Pearson "
@@ -1176,7 +1309,8 @@ def page(summary: Summary) -> str:
         "means, its paired cluster-bootstrap 95 % interval (Bonett–Price when every resample is equal), a two-sided "
         f"sign-flip test over the clusters (exact up to {stats.SIGNFLIP_EXACT_MAX} clusters that differ, else "
         f"{stats.SIGNFLIP_DRAWS:,} seeded draws) and Holm's adjustment over the three baselines, with the verdict "
-        "by the protocol's fixed rule ([Results](#results)). The secondary split is descriptive: no test.",
+        "by the protocol's fixed rule ([Results](#results)). The test and the verdict are for exact-date accuracy "
+        "only; late or missed and every other number are descriptive. The secondary split is descriptive: no test.",
         "",
         "## Results",
         "",
@@ -1213,33 +1347,22 @@ def page(summary: Summary) -> str:
         "",
         *_results_tables(secondary),
         "",
+        f"`{secondary.name}` by family: deadlines dated exactly right, over deadline-reads.",
+        "",
         *_family_lines(secondary),
         "",
+        f"`{secondary.name}` by how the letter reached the model: exactly right (95 % CI).",
+        "",
+        *_modality_lines(secondary),
+        "",
+        f"Adversarial checks on `{secondary.name}`, over letter-reads.",
+        "",
+        *_adversarial_lines(secondary),
+        "",
         *_difference_lines(summary),
-        *_limitations(summary),
-        "## Earlier results",
-        "",
-        f"0.4.0's pre-registered final run, every earlier run and their pages are kept unchanged at the tag "
-        f"[`{EARLIER_TAG}`]({EARLIER_PAGE}). They are not comparable with the numbers above: other letters, other "
-        "code and another protocol.",
-        "",
-        "## Reproduce",
-        "",
-        "```bash",
-        "python -m evals.summary --check   # this page, the README block and the chart, from the results files",
-        "```",
-        "",
-        "Each read, replayed with no API key at the commit it was recorded at (`git checkout <commit>` first):",
-        "",
-        "```bash",
-        *(
-            f"python -m evals.run --split {read.split} --repeat {read.repeat} --check evals/results/{read.name}"
-            f"   # {read.meta.get('commit') or 'unknown'}"
-            for read in reads
-        ),
-        "```",
-        "",
-        "Recording again costs tokens and follows [the protocol](../evals/PROTOCOL.md).",
+        *_limitations(protocol.model, _list(_cli_versions(summary)) or "of no recorded version"),
+        *_earlier(),
+        *_reproduce(reads, protocol=True),
     ]
     return "\n".join(lines) + "\n"
 
@@ -1250,7 +1373,11 @@ def page(summary: Summary) -> str:
 
 
 def paragraph(summary: Summary) -> str:
-    """The README's one paragraph: a fixed template, its verdicts by :func:`verdict` (at most 70 words)."""
+    """The README's one paragraph: a fixed template, its verdicts by :func:`verdict`, and the count of differences
+    from the protocol when there are any.
+
+    At most 70 words, counted as a reader counts them: a link by its text, and a word is a token with a letter or a
+    digit, so "%" and "→" are not words (the longest form, with differences, is 68; 76 by ``wc -w``)."""
     primary = summary.primary
     ours = primary.conditions[REFERENCE]
     others = [value for b in BASELINES if (value := primary.conditions[b].harmful.value) is not None]
@@ -1259,11 +1386,14 @@ def paragraph(summary: Summary) -> str:
     clauses = "; ".join(
         f"{README_NAMES[c.baseline]}: {_pct(c.theirs)} ({VERDICTS[c.verdict]})" for c in primary.comparisons
     )
+    differences = (
+        f" Differences from the protocol: {len(summary.differences)}." if summary.differences else ""
+    )
     return (
-        f"On {primary.items} deadlines in {primary.letters} synthetic letters written after the code was fixed, each "
-        f"read {_times(len(primary.reads))}, Ordnung dates {_pct(ours.exact.value)} exactly right (95 % CI "
-        f"{_ci(ours.exact)}). The same model {clauses}. Late or missed: Ordnung {_pct(ours.harmful.value)}, the "
-        f"others {span} %. [How it was measured, every number and its limits →](docs/evals.md)"
+        f"On {primary.items} deadlines in {primary.letters} synthetic letters, each read {_times(len(primary.reads))}, "
+        f"Ordnung dates {_pct(ours.exact.value)} exactly right (95 % CI {_ci(ours.exact)}). The same model "
+        f"{clauses}. Late or missed: Ordnung {_pct(ours.harmful.value)}, the others {span} %.{differences} [How it "
+        "was measured, every number and its limits →](docs/evals.md)"
     )
 
 
@@ -1301,7 +1431,23 @@ def pending_sentence(protocol: Protocol | None, link: str) -> str:
 
 
 def pending(protocol: Protocol | None, readme: str) -> dict[str, str | None]:
-    text = "\n".join(["# Evaluation", "", _NOTE, "", pending_sentence(protocol, "../evals/PROTOCOL.md"), ""])
+    """The outputs before the primary split's first read: the sentence, and the page's sections that hold no number
+    (their anchors are linked from the README and the docs); no chart."""
+    lines = [
+        "# Evaluation",
+        "",
+        _NOTE,
+        "",
+        pending_sentence(protocol, "../evals/PROTOCOL.md"),
+        "",
+        *_limitations(
+            protocol.model if protocol else None,
+            f"{protocol.claude}, as the protocol names it" if protocol else "",
+        ),
+        *_earlier(),
+        *_reproduce((), protocol=protocol is not None),
+    ]
+    text = "\n".join(lines) + "\n"
     return {
         PAGE: text,
         CHARTS["light"]: None,
@@ -1319,10 +1465,20 @@ WIDTH = 720
 _STEPS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5)
 
 
+#: The plot's left and right edge and the value column's right edge, in px; ticks at least this far apart.
+_PLOT = (196.0, 540.0)
+_VALUE_X = 704.0
+_TICK_GAP = 56.0
+
+
+def _step(low: float, high: float, pixels: float, gap: float) -> float:
+    span = high - low
+    return next((s for s in _STEPS if s / span * pixels >= gap), span)
+
+
 def ticks(low: float, high: float, pixels: float, gap: float) -> list[float]:
     """The ticks of an axis from ``low`` to ``high`` drawn ``pixels`` wide, at least ``gap`` pixels apart."""
-    span = high - low
-    step = next((s for s in _STEPS if s / span * pixels >= gap), span)
+    step = _step(low, high, pixels, gap)
     first = math.ceil(round(low / step, 9))
     last = math.floor(round(high / step, 9))
     return [round(step * i, 9) for i in range(first, last + 1)]
@@ -1423,9 +1579,16 @@ def _percent(value: float) -> str:
 
 
 def _axis(split: Split) -> tuple[float, float]:
+    """From the lowest interval end, rounded down to 10 % (90 % at most), to 100 %; lowered to the step of its ticks
+    where it is not on one, so that the axis's start is always a labelled tick."""
     lows = [c.exact.lo for c in split.conditions.values() if c.exact.lo is not None]
-    low = math.floor(round(min(lows) * 10, 9)) / 10 if lows else 0.0
-    return (min(low, 0.9), 1.0)
+    low = min(math.floor(round(min(lows) * 10, 9)) / 10 if lows else 0.0, 0.9)
+    while True:
+        step = _step(low, 1.0, _PLOT[1] - _PLOT[0], _TICK_GAP)
+        start = round(math.floor(round(low / step, 9)) * step, 9)
+        if start == low:
+            return (low, 1.0)
+        low = start
 
 
 def chart_title(summary: Summary) -> str:
@@ -1474,7 +1637,7 @@ def chart(summary: Summary, theme: str) -> str:
     ys = [top + gap * i for i in range(len(rows))]
     axis_y = ys[-1] + 34
     height = axis_y + 30 + 17 * len(footnote) - 3
-    x0, x1, value_x = 196.0, 540.0, 704.0
+    (x0, x1), value_x = _PLOT, _VALUE_X
     canvas = _Canvas(height, theme, chart_title(summary), chart_description(summary))
     canvas.text(16, 28, chart_title(summary), size=15, weight=600)
     for i, line in enumerate(subtitle):
@@ -1485,7 +1648,7 @@ def chart(summary: Summary, theme: str) -> str:
     def x(value: float) -> float:
         return x0 + (value - low) / (high - low) * (x1 - x0)
 
-    for value in ticks(low, high, x1 - x0, 56):
+    for value in ticks(low, high, x1 - x0, _TICK_GAP):
         canvas.line(x(value), ys[0] - 16, x(value), ys[-1] + 16, role="grid")
         canvas.text(x(value), axis_y, _percent(value), role="text2", anchor="middle")
     canvas.line(x0, ys[-1] + 16, x1, ys[-1] + 16, role="axis")
@@ -1493,7 +1656,7 @@ def chart(summary: Summary, theme: str) -> str:
         condition, exact = numbers.condition, numbers.exact
         name = LABELS[condition]
         canvas.marker(condition, 24, y, name)
-        canvas.text(38, y + 4.5, name, size=13, weight=600 if condition == REFERENCE else 400)
+        canvas.text(38, y + 4.5, name, size=13)
         if exact.lo is not None and exact.hi is not None:
             canvas.line(x(exact.lo), y, x(exact.hi), y, role=condition, width=2, cap=True)
         if exact.value is not None:
@@ -1513,7 +1676,13 @@ def build(protocol_path: Path, results_dir: Path) -> Summary | Protocol | None:
     """The summary; else the protocol (no read of its primary split yet) or ``None`` (no protocol): pending."""
     if not protocol_path.is_file():
         return None
-    protocol = parse_protocol(protocol_path.read_text(encoding="utf-8"))
+    try:
+        text = protocol_path.read_text(encoding="utf-8")  # universal newlines: a CRLF checkout parses alike
+    except UnicodeDecodeError as exc:
+        raise SummaryError(f"{protocol_path.name} is not UTF-8: {exc}") from exc
+    except OSError as exc:
+        raise SummaryError(f"{protocol_path.name} cannot be read: {exc}") from exc
+    protocol = parse_protocol(text)
     found = find_reads(results_dir, protocol)
     if not found[protocol.primary]:
         return protocol
@@ -1577,12 +1746,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=RESULTS_DIR,
         metavar="D",
-        help="where the reads are (evals/results)",
+        help="where the reads are (default: evals/results; given, it must exist)",
     )
     parser.add_argument(
-        "--protocol", type=Path, default=PROTOCOL_FILE, metavar="F", help="the protocol (evals/PROTOCOL.md)"
+        "--protocol",
+        type=Path,
+        metavar="F",
+        help="the protocol (default: evals/PROTOCOL.md; given, it must exist)",
     )
     parser.add_argument(
         "--out-root",
@@ -1594,6 +1765,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root: Path = args.out_root
     try:
+        # Without the default files the report is pending (no protocol yet, or no results folder); a path given on
+        # the command line must exist, so that a typo never unpublishes the report.
+        if args.protocol is not None and not args.protocol.is_file():
+            raise SummaryError(f"--protocol {args.protocol}: no such file")
+        if args.results_dir is not None and not args.results_dir.is_dir():
+            raise SummaryError(f"--results-dir {args.results_dir}: no such folder")
         readme_path = root / README
         if not readme_path.is_file():
             raise SummaryError(f"no {README} in --out-root")
@@ -1601,7 +1778,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             readme = readme_path.read_bytes().decode("utf-8")
         except UnicodeDecodeError as exc:
             raise SummaryError(f"{README} is not UTF-8: {exc}") from exc
-        rendered = render(args.protocol, args.results_dir, readme)
+        except OSError as exc:
+            raise SummaryError(f"{README} cannot be read: {exc}") from exc
+        rendered = render(args.protocol or PROTOCOL_FILE, args.results_dir or RESULTS_DIR, readme)
     except SummaryError as exc:
         print(f"evals.summary: refused: {exc}", file=sys.stderr)
         return 2

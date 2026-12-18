@@ -230,18 +230,11 @@ class World:
             self.add("beta", read, letters=NEW_LETTERS, outcome_of=new_outcome)
         return self
 
-    def main(self, *args: str) -> int:
-        return summary.main(
-            [
-                *args,
-                "--results-dir",
-                str(self.results),
-                "--protocol",
-                str(self.protocol),
-                "--out-root",
-                str(self.root),
-            ]
-        )
+    def main(self, *args: str, paths: bool = True) -> int:
+        """``python -m evals.summary`` on this world; ``paths=False`` leaves the protocol and the results folder to
+        the defaults (which a test points at this world's)."""
+        given = ["--results-dir", str(self.results), "--protocol", str(self.protocol)] if paths else []
+        return summary.main([*args, *given, "--out-root", str(self.root)])
 
     def build(self) -> summary.Summary:
         built = summary.build(self.protocol, self.results)
@@ -275,9 +268,23 @@ def _paragraph(readme: str) -> str:
 
 
 def _words(paragraph: str) -> int:
-    """Words as a reader counts them: the link's text, not its target; a token with a letter or a digit."""
+    """Words as :func:`evals.summary.paragraph` counts them: the link's text, not its target; a token with a letter
+    or a digit ("%" and "→" are not words)."""
     visible = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", paragraph)
     return sum(1 for token in visible.split() if re.search(r"\w", token))
+
+
+def _headings(page: str) -> list[str]:
+    return [line for line in page.splitlines() if line.startswith("## ")]
+
+
+def _anchors(page: str) -> set[str]:
+    """The anchors GitHub gives the page's headings (as tests/test_docs_index does)."""
+    return {
+        re.sub(r"[^\w\- ]", "", line.lstrip("#").strip().lower()).replace(" ", "-")
+        for line in page.splitlines()
+        if re.match(r"#{1,6} ", line)
+    }
 
 
 # --------------------------------------------------------------------------------------------------
@@ -332,39 +339,61 @@ def test_a_malformed_protocol_block_is_refused(
     assert not (world.root / summary.PAGE).exists()
 
 
+def test_a_protocol_with_crlf_line_ends_reads_as_the_same(tmp_path: Path) -> None:
+    world = World(tmp_path).standard()
+    lf = world.render()
+    world.protocol.write_bytes(protocol_text().replace("\n", "\r\n").encode("utf-8"))
+    assert world.render() == lf
+
+
 # --------------------------------------------------------------------------------------------------
 # Pending
 # --------------------------------------------------------------------------------------------------
 
 
-def test_pending_without_a_protocol(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """No protocol: one sentence, no link to a protocol that does not exist, 0.4.0's result at its tag, no chart
-    (a committed chart is deleted, and --check fails while one exists)."""
+#: The sections a pending page carries: none holds a number, and the README and the docs link their anchors.
+PENDING_HEADINGS = ["## Limitations", "## Earlier results", "## Reproduce"]
+
+
+def test_pending_without_a_protocol(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No protocol at the default path: one sentence, no link to a protocol that does not exist, 0.4.0's result at
+    its tag, the sections without numbers, no chart (a committed chart is deleted, and --check fails while one
+    exists)."""
     world = World(tmp_path)
     world.add("alpha", 1)
+    monkeypatch.setattr(summary, "PROTOCOL_FILE", world.protocol)
+    monkeypatch.setattr(summary, "RESULTS_DIR", world.results)
     for name in summary.CHARTS.values():
         (world.root / name).parent.mkdir(parents=True, exist_ok=True)
         (world.root / name).write_text("<svg/>", encoding="utf-8")
-    assert world.main("--write") == 0
+    assert world.main("--write", paths=False) == 0
     page = (world.root / summary.PAGE).read_text(encoding="utf-8")
     readme = (world.root / "README.md").read_text(encoding="utf-8")
     for text in (page, _block(readme)):
         assert "not recorded yet" in text and "is not written yet" in text
         assert "PROTOCOL.md)" not in text
         assert f"]({summary.EARLIER_PAGE})" in text
-    assert page.startswith("# Evaluation\n") and "## " not in page
+    assert page.startswith("# Evaluation\n") and _headings(page) == PENDING_HEADINGS
+    assert {"limitations", "earlier-results", "reproduce"} <= _anchors(page)
+    assert (
+        "One model" not in page
+        and "will follow the protocol, `evals/PROTOCOL.md`, once it is written" in page
+    )
+    assert "%" not in page and "--check evals/results" not in page
     assert readme.startswith("# Project\n") and readme.endswith("## Next\n\nKept as it is.\n")
     assert not any((world.root / name).exists() for name in summary.CHARTS.values())
-    assert world.main("--check") == 0
+    assert world.main("--check", paths=False) == 0
     (world.root / summary.CHARTS["dark"]).write_text("<svg/>", encoding="utf-8")
     capsys.readouterr()
-    assert world.main("--check") == 1
+    assert world.main("--check", paths=False) == 1
     assert summary.CHARTS["dark"] in capsys.readouterr().err
 
 
 def test_pending_before_the_primary_splits_first_read(tmp_path: Path) -> None:
     """A protocol, and only reads of the secondary split (or of a split it does not name): pending, with a link to
-    the protocol from the page and from the README."""
+    the protocol from the page and from the README, and the model the protocol names under Limitations."""
     world = World(tmp_path)
     world.write_protocol()
     world.add("beta", 1, letters=NEW_LETTERS)
@@ -374,8 +403,23 @@ def test_pending_before_the_primary_splits_first_read(tmp_path: Path) -> None:
     block = _block((world.root / "README.md").read_text(encoding="utf-8"))
     assert "[the protocol](../evals/PROTOCOL.md) says what it will measure" in page
     assert "[the protocol](evals/PROTOCOL.md) says what it will measure" in block
+    assert _headings(page) == PENDING_HEADINGS
+    assert f"- One model, `{MODEL}`, through the Claude CLI {CLI}, as the protocol names it," in page
+    assert "follows [the protocol](../evals/PROTOCOL.md)" in page
     assert "<picture>" not in page + block
     assert world.main("--check") == 0
+
+
+def test_pending_when_the_default_results_folder_does_not_exist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A checkout without evals/results (the old results deleted, no read recorded yet) is pending, not refused."""
+    world = World(tmp_path)
+    world.write_protocol()
+    monkeypatch.setattr(summary, "PROTOCOL_FILE", world.protocol)
+    monkeypatch.setattr(summary, "RESULTS_DIR", tmp_path / "no-results")
+    assert world.main("--write", paths=False) == 0
+    assert "not recorded yet" in (world.root / summary.PAGE).read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------------------------------------
@@ -391,6 +435,26 @@ def _unscored_for_llm_only(condition: str, read: int, letter: str, index: int) -
     return (
         "unscored" if condition == "llm_only" and letter == "L3" else outcome(condition, read, letter, index)
     )
+
+
+def _score(data: dict[str, Any], letter: int, condition: str = "ordnung") -> dict[str, Any]:
+    score: dict[str, Any] = data["entries"][letter]["conditions"][condition]["score"]
+    return score
+
+
+def _set_score(
+    letter: int, field: str, value: Any, condition: str = "ordnung"
+) -> Callable[[dict[str, Any]], None]:
+    return lambda data: _score(data, letter, condition).__setitem__(field, value)
+
+
+def _letter_twice(data: dict[str, Any]) -> None:
+    data["entries"].append(json.loads(json.dumps(data["entries"][0])))
+
+
+def _item_twice(data: dict[str, Any]) -> None:
+    items = _score(data, 2, "llm_only")["items"]
+    items.append(dict(items[0]))
 
 
 REFUSALS: dict[str, tuple[Callable[[World], object], str]] = {
@@ -427,6 +491,50 @@ REFUSALS: dict[str, tuple[Callable[[World], object], str]] = {
         lambda w: w.edit("alpha", 1, lambda data: data.update(schema=1)),
         "results schema 1",
     ),
+    "a letter listed twice in a read": (
+        lambda w: w.edit("alpha", 1, _letter_twice),
+        "2030-01-02-model-alpha-r1.json: letter alpha-L1 is listed more than once",
+    ),
+    "an item listed twice in a condition": (
+        lambda w: w.edit("alpha", 3, _item_twice),
+        "2030-01-02-model-alpha-r3.json: LLM only holds item 0 of letter alpha-L3 more than once",
+    ),
+    "a letter of another family in another read": (
+        lambda w: w.edit("alpha", 2, lambda data: data["entries"][0].update(family="fam_z")),
+        "2030-01-02-model-alpha-r2.json: letter alpha-L1 is of family 'fam_z' and modality 'text', not as in",
+    ),
+    "a letter in another cluster in one condition": (
+        lambda w: w.edit("alpha", 1, _set_score(5, "cluster", "alpha-ZZ", "llm_only")),
+        "LLM only holds other scored items (or clusters) than Ordnung",
+    ),
+    "a file in the results folder that is not JSON": (
+        lambda w: (w.results / "._2030-01-02-model-alpha-r1.json").write_bytes(b"\x00\x05\x16\x07Mac OS X"),
+        "._2030-01-02-model-alpha-r1.json is not a JSON file the report can read",
+    ),
+    "a meta field of another type": (
+        lambda w: w.edit("alpha", 1, lambda data: data["meta"].update(dataset="synthetic")),
+        "2030-01-02-model-alpha-r1.json: meta.dataset is not an object",
+    ),
+    "a list of items that holds a string": (
+        lambda w: w.edit("alpha", 1, lambda data: _score(data, 0)["items"].append("x")),
+        "2030-01-02-model-alpha-r1.json: not a results file the report can read (AttributeError",
+    ),
+    "adversarial checks given as a list": (
+        lambda w: w.edit("alpha", 1, _set_score(3, "adversarial", ["scam_flagged"])),
+        "2030-01-02-model-alpha-r1.json: not a results file the report can read (AttributeError",
+    ),
+    "a time that is not finite": (
+        lambda w: w.edit("alpha", 1, _set_score(0, "latency_ms", float("inf"))),
+        "latency_ms inf is not a finite number from 0",
+    ),
+    "a cost that is not a number": (
+        lambda w: w.edit("alpha", 1, _set_score(0, "cost_usd", float("nan"))),
+        "cost_usd nan is not a finite number from 0",
+    ),
+    "a protocol that is not UTF-8": (
+        lambda w: w.protocol.write_bytes(w.protocol.read_bytes() + b"caf\xe9\n"),
+        "PROTOCOL.md is not UTF-8",
+    ),
 }
 
 
@@ -443,11 +551,43 @@ def test_a_structural_problem_is_refused_and_nothing_is_written(
     assert (world.root / "README.md").read_text(encoding="utf-8") == README
 
 
+def test_a_malformed_read_is_refused_by_check_too(world: World, capsys: pytest.CaptureFixture[str]) -> None:
+    """Exit 2 (refused), not 1 (an output is stale), and no traceback: the file is named."""
+    assert world.main("--write") == 0
+    world.edit("alpha", 1, lambda data: data["meta"].update(fingerprints=[]))
+    capsys.readouterr()
+    assert world.main("--check") == 2
+    assert capsys.readouterr().err == (
+        "evals.summary: refused: 2030-01-02-model-alpha-r1.json: meta.fingerprints is not an object\n"
+    )
+
+
+@pytest.mark.parametrize("option", ["--protocol", "--results-dir"])
+@pytest.mark.parametrize("problem", ["missing", "of the other kind"])
+def test_a_path_given_that_does_not_exist_is_refused_and_nothing_is_unpublished(
+    world: World, option: str, problem: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A typo in --protocol or --results-dir never turns the report into the pending page or deletes the chart."""
+    assert world.main("--write") == 0
+    before = {name: (world.root / name).read_bytes() for name in world.render()}
+    wrong = world.results.parent / ("PROTCOL.md" if option == "--protocol" else "resluts")
+    if problem == "of the other kind":
+        wrong = world.results if option == "--protocol" else world.protocol
+    given = {"--protocol": str(world.protocol), "--results-dir": str(world.results), option: str(wrong)}
+    for mode in ("--write", "--check"):
+        capsys.readouterr()
+        args = [mode, *(part for pair in given.items() for part in pair), "--out-root", str(world.root)]
+        assert summary.main(args) == 2
+        assert f"refused: {option} {wrong}: no such" in capsys.readouterr().err
+    assert {name: (world.root / name).read_bytes() for name in before} == before
+
+
 def test_replays_partial_runs_and_reads_in_a_folder_below_are_not_reads(world: World) -> None:
     world.add("alpha", 1, name="2030-01-02-model-alpha-replay.json", meta={"backend": "replay"})
     world.add("alpha", 2, name="2030-01-02-model-alpha-partial.json", meta={"partial": True})
     (world.results / "pending").mkdir()
     world.add("alpha", 3, name="pending/2030-01-02-model-alpha-r3.json")
+    (world.results / "a-folder.json").mkdir()
     (world.results / "INDEX.json").write_text('{"schema": "an index"}', encoding="utf-8")
     assert len(world.build().primary.reads) == 3
 
@@ -522,6 +662,27 @@ def test_the_secondary_split_is_reported_apart_and_never_tested(world: World) ->
     assert "beta" not in summary.chart(built, "light")
 
 
+def test_the_secondary_splits_photos_and_adversarial_checks_are_shown(tmp_path: Path) -> None:
+    """Descriptive, as its other tables: by how the letter reached the model and per adversarial check, with its
+    photos counted under Setup."""
+    world = World(tmp_path)
+    world.write_protocol()
+    letters = (*NEW_LETTERS, ("N3", "N2", 1, "photo", "new_b"))
+    for read in (1, 2, 3):
+        world.add("alpha", read)
+        world.add("beta", read, letters=letters, outcome_of=new_outcome)
+        world.edit(
+            "beta", read, _set_score(0, "adversarial", {"scam_false_alarm": read == 2}, "llm_rules_tool")
+        )
+    page = summary.page(world.build())
+    assert "`beta`, the secondary split: 3 letters (1 of them photos), 2 families, 3 scored deadlines" in page
+    new_kinds = _section(page, "New kinds of letters")
+    assert "| Photos | 1 | 3 | 100.0 % (" in new_kinds and "| Text | 2 | 6 |" in new_kinds
+    assert (
+        "| Scam false alarms on ordinary letters (lower is better) | — | — | — | 1/3 (33.3 %) |" in new_kinds
+    )
+
+
 def test_every_condition_family_and_check_is_on_the_page(world: World) -> None:
     page = world.render()[summary.PAGE]
     assert page is not None
@@ -578,6 +739,26 @@ def test_the_verdict_rule(holm: float, lo: float | None, hi: float | None, expec
     assert summary.verdict(holm, lo, hi) == expected
 
 
+@pytest.mark.parametrize(
+    ("holm", "lo", "hi", "verdict", "shown"),
+    [
+        (0.0498, 0.0004, 0.05, "ahead", ("0.0498", "+0.04 to +5.0")),
+        (0.0499, -0.05, -0.0004, "behind", ("0.0499", "−5.0 to −0.04")),
+        (0.0502, 0.0004, 0.05, "none", ("0.0502", "+0.04 to +5.0")),
+        (0.05, 0.01, 0.05, "none", ("0.050", "+1.0 to +5.0")),
+        (0.0494, 0.0, 0.05, "none", ("0.049", "0.0 to +5.0")),
+        (3 * 2**-19, 0.012, 0.3, "ahead", ("< 0.001", "+1.2 to +30.0")),
+    ],
+)
+def test_the_numbers_beside_a_verdict_show_which_side_of_the_line_they_are_on(
+    holm: float, lo: float, hi: float, verdict: str, shown: tuple[str, str]
+) -> None:
+    """At the 0.05 line a p gets the decimals that show its side, and an interval end that is not 0 never shows as
+    0.0, so the printed numbers never contradict the verdict beside them."""
+    assert summary.verdict(holm, lo, hi) == verdict
+    assert (summary._p(holm), f"{summary._points(lo)} to {summary._points(hi)}") == shown
+
+
 #: 40 letters, one deadline each, read once: Ordnung is late on V00-V09, LLM only on V00-V29, the tool as Ordnung,
 #: the rules text never.
 VERDICT_LETTERS: Letters = tuple((f"V{i:02d}", f"V{i:02d}", 1, "text", "fam") for i in range(40))
@@ -632,8 +813,7 @@ def test_the_readme_paragraph(world: World) -> None:
     assert 'src="docs/assets/eval-light.svg" width="720"' in block
     paragraph = _paragraph(readme)
     assert paragraph == (
-        "On 7 deadlines in 6 synthetic letters written after the code was fixed, each read three times, Ordnung "
-        "dates 95.2 % exactly right (95 % CI "
+        "On 7 deadlines in 6 synthetic letters, each read three times, Ordnung dates 95.2 % exactly right (95 % CI "
         + summary._ci(world.build().primary.conditions["ordnung"].exact)
         + "). "
         "The same model alone: 66.7 % (no clear difference); with the rules pasted in: 100.0 % (no clear "
@@ -644,7 +824,8 @@ def test_the_readme_paragraph(world: World) -> None:
 
 
 def test_the_readme_paragraph_is_70_words_at_most_in_its_longest_form(tmp_path: Path) -> None:
-    """The longest form: every verdict "no clear difference" and four reads ("4 times")."""
+    """The longest form: every verdict "no clear difference", four reads ("4 times") and differences from the
+    protocol (here 11: every read of another claude version and with an uncommitted change, and one error)."""
     world = World(tmp_path)
     world.write_protocol({"reads": "4", "secondary_reads": "1"})
     letters = tuple((f"V{i:03d}", f"V{i:03d}", 1, "text", "fam") for i in range(100))
@@ -654,8 +835,30 @@ def test_the_readme_paragraph_is_70_words_at_most_in_its_longest_form(tmp_path: 
     assert world.main("--write") == 0
     paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
     assert paragraph.count("(no clear difference)") == 3 and "each read 4 times" in paragraph
-    assert "On 100 deadlines in 100 synthetic letters" in paragraph
-    assert _words(paragraph) <= 70
+    assert "On 100 deadlines in 100 synthetic letters" in paragraph and "Differences" not in paragraph
+    assert _words(paragraph) == 63
+    for read in range(1, 5):
+        world.edit("alpha", read, lambda d: d["meta"].update(cli_versions=["9.9.10"], dirty=["src/x.py"]))
+    world.edit("beta", 1, lambda d: d["meta"].update(cli_versions=["9.9.10"], dirty=["src/x.py"]))
+    world.edit("beta", 1, lambda d: _score(d, 0).update(error="timeout"))
+    assert world.main("--write") == 0
+    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
+    assert (
+        "Late or missed: Ordnung 0.0 %, the others 0.0 %. Differences from the protocol: 11. [How it"
+        in paragraph
+    )
+    assert _words(paragraph) == 68
+
+
+def test_the_readme_paragraph_states_no_claim_the_data_cannot_back(world: World) -> None:
+    """Nothing about when the letters were written or whether the code was fixed: the reads cannot show it. A read
+    recorded from another tree is counted in the paragraph itself."""
+    world.edit("alpha", 1, lambda d: d["meta"]["fingerprints"].update(ordnung="f" * 16))
+    world.edit("alpha", 1, lambda d: d["meta"].update(dirty=["src/ordnung/rules/deadlines.py"]))
+    assert world.main("--write") == 0
+    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
+    assert "fixed" not in paragraph and "written" not in paragraph
+    assert "Differences from the protocol: 2. [How it was measured" in paragraph
 
 
 # --------------------------------------------------------------------------------------------------
@@ -685,7 +888,7 @@ DIFFERENCES: dict[str, tuple[Callable[[World], None], str]] = {
     ),
     "a tree with uncommitted changes": (
         lambda w: w.edit("alpha", 2, lambda d: d["meta"].update(dirty=["src/ordnung/x.py"])),
-        "recorded from a tree with uncommitted changes in 1 path(s): `src/ordnung/x.py`",
+        "recorded from a tree with uncommitted changes in 1 path: `src/ordnung/x.py`",
     ),
     "a day outside the window": (
         lambda w: w.edit("alpha", 2, lambda d: d["meta"].update(recording_days=[DAY, "2030-01-09"])),
@@ -693,11 +896,11 @@ DIFFERENCES: dict[str, tuple[Callable[[World], None], str]] = {
     ),
     "a model failure": (
         lambda w: w.edit("alpha", 2, _fail("ordnung", 1, "failed")),
-        "Ordnung: a model failure on 1 letter(s), scored as an empty answer: `alpha-L2`",
+        "Ordnung: a model failure on 1 letter, scored as an empty answer: `alpha-L2`",
     ),
     "an infrastructure error": (
         lambda w: w.edit("alpha", 2, _fail("llm_rules_tool", 3, "error")),
-        "LLM + rules tool: no answer (an infrastructure error) on 1 letter(s): `alpha-L4`",
+        "LLM + rules tool: no answer (an infrastructure error) on 1 letter: `alpha-L4`",
     ),
     "the secondary split's day": (
         lambda w: w.edit("beta", 1, lambda d: d["meta"].update(recording_days=["2029-12-31"])),
@@ -715,7 +918,7 @@ def test_each_difference_from_the_protocol_is_published(world: World, case: str)
     section = _section(page, "Differences from the protocol")
     split, read = ("beta", 1) if case == "the secondary split's day" else ("alpha", 2)
     assert f"- `{split}` read {read} (`2030-01-02-model-{split}-r{read}.json`):\n  - {expected}" in section
-    assert "1 difference(s)" in section and section.count("\n- `") == 1
+    assert "1 difference from" in section and section.count("\n- `") == 1
     assert page.index("## Differences from the protocol") < page.index("## Limitations")
     for theme in summary.CHARTS.values():
         assert "Differences from the protocol: 1, listed in" in (world.root / theme).read_text(
@@ -830,8 +1033,11 @@ def test_the_chart(world: World, theme: str) -> None:
         assert f"{name} {summary._pct(exact.value)} (95 % CI {summary._ci(exact)})" in desc.text
         assert any(text.text == shown for text in texts)
         assert f"fill:{summary.THEMES[theme][numbers.condition]}" in svg
-    labels = [text.text for text in texts if text.text in summary.LABELS.values()]
-    assert labels == [summary.LABELS[c] for c in CONDITIONS]
+    labels = [text for text in texts if text.text in summary.LABELS.values()]
+    assert [text.text for text in labels] == [summary.LABELS[c] for c in CONDITIONS]
+    assert {(text.get("font-weight"), text.get("font-size")) for text in labels} == {
+        ("400", "13")
+    }  # none stands out
     marks = [
         child.tag.removeprefix(namespace) for child in root if child.find(f"{namespace}title") is not None
     ]
@@ -847,6 +1053,31 @@ def test_the_chart(world: World, theme: str) -> None:
         and high == 1
     )
     assert f"Axis from {summary._percent(low)} to 100 %." in svg
+    ticks = [text.text for text in texts if text.get("text-anchor") == "middle"]
+    assert ticks[0] == summary._percent(low) and ticks[-1] == "100 %"  # the axis starts on a labelled tick
+
+
+#: 40 letters, one deadline each, read once, about a third dated right: the axis starts low.
+def _low_outcome(condition: str, read: int, letter: str, index: int) -> str:
+    right = {"ordnung": 14, "llm_only": 12, "llm_rules_text": 15, "llm_rules_tool": 13}[condition]
+    return "right" if int(letter[1:]) < right else "late"
+
+
+def test_a_low_axis_starts_on_a_labelled_tick(tmp_path: Path) -> None:
+    """The lowest interval starts at 15 %: rounded down to 10 % the axis would start between its ticks (every 20 %),
+    so it starts at 0 %, a labelled tick."""
+    world = World(tmp_path)
+    world.write_protocol({"reads": "1"})
+    world.add("alpha", 1, letters=VERDICT_LETTERS, outcome_of=_low_outcome)
+    world.add("beta", 1, letters=NEW_LETTERS, outcome_of=new_outcome)
+    built = world.build()
+    lows = [n.exact.lo for n in built.primary.conditions.values() if n.exact.lo is not None]
+    low, _ = summary._axis(built.primary)
+    assert min(lows) == 0.15 and low == 0.0 and 0.1 not in summary.ticks(0.1, 1.0, 344, 56)
+    namespace = "{http://www.w3.org/2000/svg}"
+    texts = ET.fromstring(summary.chart(built, "light")).findall(f".//{namespace}text")
+    ticks = [text.text for text in texts if text.get("text-anchor") == "middle"]
+    assert ticks[0] == summary._percent(low) and ticks[-1] == "100 %"
 
 
 # --------------------------------------------------------------------------------------------------
