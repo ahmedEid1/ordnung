@@ -59,12 +59,25 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
-- **Reading a letter on Windows no longer fails with "The command line is too long".** Claude Code got its
-  instructions (about 12,700 characters) and the answer's form on the command line, and npm installs it on
-  Windows as `claude.cmd`, which runs through cmd.exe: cmd.exe starts no command line over 8,191 characters,
-  so every reading failed while `ordnung doctor --probe`, a short call, passed. The instructions now go in a
-  file in the call's own temporary folder (`--system-prompt-file`), and npm's launcher is bypassed for the
-  `claude.exe` it starts. A command line Windows still wouldn't start is refused with what to do.
+- **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
+  on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
+  characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the
+  answer's form (about 9,400), so every reading failed while `ordnung doctor --probe`, a short call, passed.
+  Ordnung now starts the `claude.exe` that npm's own `claude.cmd` names (or Node.js with an older version's
+  script), under Windows' own limit of 32,766 characters, and the instructions go in a file in the call's own temporary
+  folder (`--system-prompt-file`), so only the flags, the answer's form and Ask's tool list stay on the
+  command line. One Windows still wouldn't start is refused with what to do.
+
+### Security
+
+- **A letter can no longer make Claude Code send a file from your computer.** Claude Code reads the file an
+  "@" followed by a path names (`@~/.ssh/id_ed25519`, `@/etc/passwd`, `@notes.txt`) into the request, with
+  its tools off too, when the "@" starts the text or follows a space. A letter's text or a question that
+  quoted one would so have sent that file, if you can read it, to the model along with the letter. Every "@"
+  outside an e-mail address now goes as the full-width "＠", which reads the same and which the check of a
+  reading's quotes takes for "@". The weekly check against the newest Claude Code makes it send a message
+  naming a file each way it reads one, to a stand-in for the API on the same computer, and fails if the
+  file arrives.
 
 ## 0.5.0 — 2026-11-27
 

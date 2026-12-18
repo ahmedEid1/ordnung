@@ -6,13 +6,20 @@ Design notes
   written to the CLI's stdin as one ``stream-json`` user message. argv only carries flags, so private
   letter text never shows up in ``ps`` and long documents cannot hit the kernel's 128 KiB per-argument
   limit.
-* **A short command line.** The system prompt goes into a file in the call's own temporary folder, which
-  the CLI reads with ``--system-prompt-file``; only the answer's JSON schema (``--json-schema`` takes no
-  file) and short flags stay on it. Windows starts no command line longer than 32,767 characters, and
-  cmd.exe none longer than 8,191: with the prompt on it, a reading failed there with "The command line is
-  too long". npm installs Claude Code on Windows as ``claude.cmd``, a launcher cmd.exe runs, so the program
-  it starts is run instead (:func:`launch_command`); a command line still too long is refused with what
-  to do (:func:`command_line_problem`).
+* **A command line Windows starts.** Windows starts no command line longer than 32,766 characters (32,767
+  with the null that ends it), and cmd.exe none longer than 8,191. npm installs Claude Code on Windows as ``claude.cmd``, a launcher cmd.exe
+  runs, and every reading failed there with "The command line is too long": the answer's JSON schema alone
+  (``--json-schema`` takes no file) makes a reading's command line about 9,400 characters. So the program
+  npm's launcher starts is run instead (:func:`launch_command`), and the system prompt goes into a file in
+  the call's own temporary folder, which the CLI reads with ``--system-prompt-file``: what stays on the
+  line is the flags, the schema and Ask's ``--mcp-config``. A command line Windows still wouldn't start —
+  every reading, through a batch file that isn't npm's launcher — is refused with what to do
+  (:func:`command_line_problem`).
+* **No file mentions.** Claude Code reads a file into the request for an "@" followed by a path (``@~/…``,
+  ``@/…``, ``@name`` in its working folder) where the "@" starts the text or follows a space, ``--tools ""``
+  or not. A letter or a question could so send any file the person can read; every "@" outside an e-mail
+  address goes as the full-width "＠" (:func:`defuse_mentions`), which reads the same and which quote
+  checks fold back to "@" (NFKC).
 * **No tools unless asked.** Extraction and transcription run with ``--tools ""``: the model sees the
   document as content blocks and can do nothing but answer. Ask gets only Ordnung's read-only MCP tools.
   No call ever uses ``--dangerously-skip-permissions``.
@@ -103,15 +110,53 @@ def find_claude(binary: str | None = None) -> str | None:
 #: directory: ``--system-prompt-file`` names it relative to that folder, so the argv stays the same for every call.
 SYSTEM_PROMPT_FILE = "system-prompt.md"
 
-#: The longest command line Windows starts: through cmd.exe (a ``.cmd`` or ``.bat`` launcher), and for a program.
+#: The longest command line Windows starts: through cmd.exe (a ``.cmd`` or ``.bat`` launcher), and for a program
+#: (CreateProcess takes 32,767 characters with the null that ends them).
 CMD_LIMIT = 8191
-PROGRAM_LIMIT = 32767
+PROGRAM_LIMIT = 32766
 
-#: The program npm's Windows launcher (cmd-shim) starts, relative to the launcher's folder: ``"%dp0%\…"``, or
-#: ``"%~dp0\…"`` in older ones. An older one names ``node.exe`` first and the script after it: the last is the program.
-_SHIM_PROGRAM_RE = re.compile(r'"%~?dp0%?[\\/]*([^"%]+?\.(?:exe|cjs|mjs|js))"', re.IGNORECASE)
-#: Where npm puts Claude Code's own program, beside the launcher it writes.
-_NPM_PROGRAM = ("node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe")
+#: The line of npm's Windows launcher (cmd-shim) that starts the program, whole: what comes before it (group 1),
+#: and the program, relative to the launcher's folder (``"%dp0%\…"``, ``"%~dp0\…"`` in older ones), followed by
+#: the launcher's own arguments and nothing else: ``"…" %*``.
+_SHIM_PROGRAM_RE = re.compile(r'(.*?)"%~?dp0%?[\\/]*([^"%]+?\.(?:exe|cjs|mjs|js))"[ \t]*%\*', re.IGNORECASE)
+#: What npm's launcher writes before the program, as :func:`_shim_line` gives it: nothing, or what starts Node.js
+#: with an older package's script.
+_SHIM_STARTS = frozenset(
+    {
+        "",
+        '"%_prog%"',
+        'endlocal & goto #_undefined_# 2>nul || title %comspec% & "%_prog%"',
+        '"%~dp0\\node.exe"',
+        "node",
+    }
+)
+#: Every other line npm's launcher writes (cmd-shim 2.0 to 8), as :func:`_shim_line` gives it. A launcher with any
+#: line not here, one that sets a variable of the person's own say, is not npm's and runs as it is.
+_SHIM_LINES = frozenset(
+    {
+        "",
+        "echo off",
+        "goto start",
+        ":find_dp0",
+        "set dp0=%~dp0",
+        "exit /b",
+        "exit /b %errorlevel%",
+        ":start",
+        "setlocal",
+        "endlocal",
+        "call :find_dp0",
+        'if exist "%dp0%\\node.exe" (',
+        'if exist "%~dp0\\node.exe" (',
+        'set "_prog=%dp0%\\node.exe"',
+        'set "_prog=%~dp0\\node.exe"',
+        'set "_prog=node"',
+        "set pathext=%pathext:;.js;=;%",
+        ") else (",
+        ")",
+    }
+)
+#: The folders of the package npm installs Claude Code from, which the program a launcher starts must be in.
+_CLAUDE_PACKAGE = frozenset({"@anthropic-ai", "claude-code"})
 
 
 def _is_launcher(binary: str) -> bool:
@@ -119,33 +164,52 @@ def _is_launcher(binary: str) -> bool:
     return Path(binary).suffix.lower() in (".cmd", ".bat")
 
 
+def _shim_line(line: str) -> str:
+    """A batch file's line as :data:`_SHIM_LINES` holds it: lower case, spaces collapsed, no "@" before it."""
+    return " ".join(line.split()).removeprefix("@").lower()
+
+
 def shim_program(shim: Path) -> list[str] | None:
-    """The command that runs what npm's Windows launcher ``shim`` starts, without cmd.exe: the ``claude.exe`` it
-    names, or Node.js (the ``node.exe`` beside it, else the one on PATH) with the script an older one names.
-    ``None`` when it names neither, or what it names isn't there."""
+    """The command that runs Claude Code without npm's Windows launcher ``shim``, without cmd.exe: the
+    ``claude.exe`` it starts, or Node.js (the ``node.exe`` beside it, else the one on PATH) with an older
+    package's script. ``None`` for any other batch file, a person's own wrapper (whose settings would be lost)
+    included: only a ``claude.cmd`` whose every line is one npm writes (:data:`_SHIM_LINES`), and which starts one
+    program of the @anthropic-ai/claude-code package with the launcher's arguments and nothing else
+    (``"%dp0%\\…\\claude.exe" %*``), is looked through, and only when that program is there."""
+    if shim.name.lower() != "claude.cmd":
+        return None
     try:
         text = shim.read_bytes().decode("utf-8", "replace")
     except OSError:
         return None
-    named = _SHIM_PROGRAM_RE.findall(text)
-    candidates = [shim.parent.joinpath(*re.split(r"[\\/]+", named[-1].strip("\\/")))] if named else []
-    candidates.append(shim.parent.joinpath(*_NPM_PROGRAM))
-    for program in candidates:
-        if not program.is_file():
-            continue
-        if program.suffix.lower() == ".exe":
-            return [str(program)]
-        beside = shim.parent / "node.exe"
-        node = str(beside) if beside.is_file() else shutil.which("node")
-        return [node, str(program)] if node else None
-    return None
+    named: set[str] = set()
+    for line in text.splitlines():
+        found = _SHIM_PROGRAM_RE.fullmatch(line.strip())
+        if found and _shim_line(found[1]) in _SHIM_STARTS:
+            named.add(found[2])
+        elif _shim_line(line) not in _SHIM_LINES:
+            return None
+    if len(named) != 1:
+        return None
+    parts = [part for part in re.split(r"[\\/]+", named.pop()) if part]
+    program = shim.parent.joinpath(*parts)
+    inside = {part.lower() for part in parts} >= _CLAUDE_PACKAGE and not {".", ".."} & set(parts)
+    if not inside or not program.is_file():
+        return None
+    if program.suffix.lower() == ".exe":
+        return [str(program)]
+    # a program, never a script: the launcher took .JS out of PATHEXT for the same reason
+    beside = shim.parent / "node.exe"
+    node = str(beside) if beside.is_file() else shutil.which("node.exe")
+    return [node, str(program)] if node else None
 
 
 def launch_command(binary: str, *, platform: str = sys.platform) -> list[str]:
     """The command that starts ``binary``, the ``claude`` :func:`find_claude` found. On Windows npm installs Claude
-    Code as ``claude.cmd``, a launcher cmd.exe runs; cmd.exe takes no command line over 8,191 characters and reads
-    the quotes, ``%``, ``&`` and ``|`` in a JSON schema its own way, so the program the launcher starts is run
-    instead (:func:`shim_program`). Anything else, and a launcher whose program isn't found, runs as it is."""
+    Code as ``claude.cmd``, a launcher cmd.exe runs; cmd.exe takes no command line over 8,191 characters (a
+    reading's is about 9,400) and reads the quotes, ``%``, ``&`` and ``|`` in a JSON schema its own way, so the
+    program the launcher starts is run instead (:func:`shim_program`). Anything else, a batch file that isn't
+    npm's launcher and a launcher whose program isn't there included, runs as it is."""
     if platform == "win32" and _is_launcher(binary):
         return shim_program(Path(binary)) or [binary]
     return [binary]
@@ -167,6 +231,21 @@ def command_line_problem(args: Sequence[str], *, platform: str = sys.platform) -
         f"{where} takes at most {limit:,}. Install Claude Code with “irm https://claude.ai/install.ps1 | iex” in "
         "PowerShell, or point ORDNUNG_CLAUDE_BIN at claude.exe, then try again."
     )
+
+
+#: An "@" Claude Code may read as a file mention: any "@" but one inside an e-mail address, after a letter, a digit
+#: or another character an address's local part may hold. Claude Code reads one at the start of the text or after
+#: any space (U+00A0, U+3000 and U+FEFF included, checked against 2.1.352); every other "@" outside an address goes
+#: too, so a new kind of space or a change in Claude Code can't make one a mention.
+_MENTION_RE = re.compile(r"(?<![\w.!#$%&'*+/=?^`{|}~-])@")
+#: What a mention's "@" becomes: the full-width at sign, which Claude Code doesn't read as a mention and NFKC folds
+#: back to "@", so a quote the model copies with it still matches the page (:mod:`ordnung.ingest.normalize`).
+FULLWIDTH_AT = "\uff20"
+
+
+def defuse_mentions(text: str) -> str:
+    """``text`` with every "@" Claude Code could read as a file mention written as "＠" (:data:`_MENTION_RE`)."""
+    return _MENTION_RE.sub(FULLWIDTH_AT, text)
 
 
 def write_call_files(req: LLMRequest, folder: Path) -> None:
@@ -267,9 +346,11 @@ def classify_result(result: dict[str, Any], stderr: str = "") -> LLMError | None
 
 
 def build_user_message(req: LLMRequest) -> tuple[str, int]:
-    """Return the stream-json line for stdin and the number of bytes of content it carries."""
-    content: list[dict[str, Any]] = [{"type": "text", "text": req.prompt}]
-    nbytes = len(req.prompt.encode("utf-8"))
+    """Return the stream-json line for stdin and the number of bytes of content it carries. The prompt's file
+    mentions are defused (:func:`defuse_mentions`): it holds a letter's text, a question, a draft's notes."""
+    prompt = defuse_mentions(req.prompt)
+    content: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+    nbytes = len(prompt.encode("utf-8"))
     for att in req.attachments:
         data = Path(att.path).read_bytes()
         nbytes += len(data)

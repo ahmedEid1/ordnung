@@ -452,14 +452,25 @@ claude -p --input-format stream-json --output-format stream-json --verbose
   --strict-mcp-config  --system-prompt-file system-prompt.md  --tools ""  [--allowedTools …]
   [--json-schema J]  [--mcp-config C]  [--max-budget-usd B  (Ask, benchmark tool condition)]
 ```
-- The system prompt is written, as UTF-8 bytes, to `system-prompt.md` in the call's own temporary
-  folder, which is the CLI's working directory (`write_call_files`), so the command line carries only
-  the answer's JSON schema (`--json-schema` takes no file) and short flags. Windows starts no command
-  line over 32,767 characters, and cmd.exe none over 8,191: with the prompt on it, a reading failed
-  there with "The command line is too long". npm installs Claude Code on Windows as `claude.cmd`, a
-  launcher cmd.exe runs, so the program it names (`…\@anthropic-ai\claude-code\bin\claude.exe`, or
-  Node.js with an older one's script) is started instead (`launch_command`); a command line Windows
-  still wouldn't start is refused with what to do (`command_line_problem`).
+- npm installs Claude Code on Windows as `claude.cmd`, a launcher cmd.exe runs, and cmd.exe starts no
+  command line over 8,191 characters: the answer's JSON schema alone is about 9,400 once quoted
+  (`--json-schema` takes no file), so every reading failed there with "The command line is too long"
+  while a short call passed. The program npm's own launcher names (`…\@anthropic-ai\claude-code\bin\claude.exe`,
+  or Node.js with an older version's script) is started instead (`launch_command`), under Windows' own
+  limit (32,766 characters and the null that ends them). Only a `claude.cmd` whose every line is one npm's
+  cmd-shim writes (versions 2.0 to 8 checked), and which starts one program inside that package with its
+  own arguments and nothing else, is looked through; any other launcher, a wrapper of the person's own that
+  sets a variable included, runs as it is.
+- The system prompt (about 12,700 characters) is written, as UTF-8 bytes, to `system-prompt.md` in the
+  call's own temporary folder, which is the CLI's working directory (`write_call_files`), so what stays
+  on the command line is the flags, the schema and Ask's `--mcp-config`. A command line Windows still
+  wouldn't start is refused with what to do before anything starts (`command_line_problem`).
+- Claude Code reads the file an `@path` names into the request (`@~/…`, `@/…`, `@name` in its working
+  folder, `@"…"`) where the "@" starts the text or follows whitespace, `--tools ""` or not. Every "@" of
+  the text block outside an e-mail address therefore goes as the full-width "＠" (`defuse_mentions`),
+  which reads the same and which quote checks fold back to "@" (NFKC). The weekly check
+  (`scripts/check_claude_flags.py`) has the real Claude Code send a message naming a file every such way
+  to a local stand-in for the API, raw and defused, and fails when the defused one carries the file.
 - `complete()` returns the model's tool calls with the answer (`LLMResponse.tool_calls`: name,
   arguments, result text), paired by `tool_use_id` because parallel calls may answer out of order;
   the CLI's own `StructuredOutput` call is not one of them. `stream()` yields them as events

@@ -1064,6 +1064,7 @@ PER_SYSTEM_TESTS = (
     "tests/test_store_ledger_token.py",  # SQLite's data_version and TEMP triggers, in each system's own SQLite
     "tests/test_ocr.py",  # Tesseract's places, priority, private temp folder and kill per system; missing there
     "tests/test_doctor_pictures.py",  # "Not installed (optional)" with that system's install line
+    "tests/test_claude_cli_windows.py",  # npm's claude.cmd read and looked through in each system's paths
 )
 
 
