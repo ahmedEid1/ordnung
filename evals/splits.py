@@ -6,14 +6,19 @@ recorded once, its run never rewrites ``docs/evals.md``, and a replay of it need
 lands beside its recording). A new split is one row here plus its letters (``evals/gen``), nothing else in the
 runner.
 
-Roles, in the order the splits were written:
+Roles (the registry lists the splits in the order they were declared):
 
-* ``development`` — ``dev``: prompts and code were tuned on it;
+* ``development`` — ``dev``: prompts and code were tuned on it; ``dev2``: a second development split, its letters
+  read on one planned day as a final split's are (``evals/gen/final_dev2.py``);
 * ``iterated`` — ``test``: the published split, re-scored as the code changed;
 * ``held-out`` — ``holdout``, ``holdout2``, ``holdout3``: each written after a freeze and recorded once, nothing
   tuned on it;
-* ``final`` — ``holdout4`` and ``newkinds``: written blind after the 0.4.0 freeze for the pre-registered final run.
-  They are declared before their letters exist, so the run that adds them adds data only.
+* ``final`` — ``holdout4`` and ``newkinds``: written blind after the 0.4.0 freeze for the pre-registered final run;
+  ``holdout5`` and ``newkinds2``: the next pair of the same make, written blind for a later final run
+  (``evals/gen/final_h5.py``).
+
+A split may be declared before its letters exist (dev2, holdout5 and newkinds2 were), so the run that adds them adds
+data only.
 
 A split's state comes from the data, never from a constant here (each top-level ``evals/*.py`` file is in every
 condition's fingerprint, so adding letters or a recording edits none of them):
@@ -65,6 +70,9 @@ REGISTRY: tuple[Split, ...] = (
     Split("holdout3", "held-out", ("I", "J")),
     Split("holdout4", "final", ("K", "L", "M", "N")),
     Split("newkinds", "final", ()),
+    Split("dev2", "development", ("S", "T")),
+    Split("holdout5", "final", ("O", "P", "Q", "R")),
+    Split("newkinds2", "final", ()),
 )
 
 _BY_NAME = {split.name: split for split in REGISTRY}
@@ -75,7 +83,7 @@ _RUN_FILE = re.compile(
 
 
 def names() -> tuple[str, ...]:
-    """Every split's name, in the order they were written."""
+    """Every split's name, in the order they were declared."""
     return tuple(split.name for split in REGISTRY)
 
 

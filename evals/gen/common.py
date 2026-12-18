@@ -58,8 +58,10 @@ REMEDIES = {"einspruch", "widerspruch", "klage", "none", "unclear"}
 WARNINGS = {"scam", "injection", "hidden_text", "conflicting_dates", "missing_date"}
 #: The template variants of each split: dev (anything may be tuned on it), test (published), holdout (written from
 #: scratch before its first run, run once), holdout2 (written after the release's last code change, run once, nothing
-#: tuned on it), holdout3 (written after the code freeze, audited blind before its one run, nothing tuned on it).
-#: Adversarial letters are one-offs in test, holdout, holdout2 and holdout3.
+#: tuned on it), holdout3 (written after the code freeze, audited blind before its one run, nothing tuned on it),
+#: holdout4 and holdout5 (final splits, each written blind after a code freeze for one planned day), dev2 (a second
+#: development split, read on a planned day as a final split is). Adversarial letters are one-offs in every split but
+#: dev.
 SPLIT_VARIANTS = {
     "dev": ("A", "B"),
     "test": ("C", "D"),
@@ -67,15 +69,30 @@ SPLIT_VARIANTS = {
     "holdout2": ("G", "H"),
     "holdout3": ("I", "J"),
     "holdout4": ("K", "L", "M", "N"),
+    "dev2": ("S", "T"),
+    "holdout5": ("O", "P", "Q", "R"),
 }
 #: Final splits with families of their own and no template variants (they stay out of ``SPLIT_VARIANTS``).
-SPLITS_WITHOUT_VARIANTS = frozenset({"newkinds"})
+SPLITS_WITHOUT_VARIANTS = frozenset({"newkinds", "newkinds2"})
+#: The families of the newkinds split, letter kinds the twelve template families leave out. dev2 holds a letter of each
+#: too: like newkinds' letters, it is numbered within its family (variant ``1``), not a template variant.
+NEW_KIND_FAMILIES = frozenset(
+    {
+        "mahnbescheid",
+        "vollstreckungsbescheid",
+        "kuendigung_arbeit",
+        "kuendigung_miete",
+        "mieterhoehung",
+        "betriebskosten",
+        "widerruf",
+    }
+)
 
 
 @dataclass
 class Case:
     id: str
-    split: str  # dev | test | holdout | holdout2 | holdout3
+    split: str  # a split of SPLIT_VARIANTS or SPLITS_WITHOUT_VARIANTS
     family: str
     variant: str
     letter: Letter
@@ -102,7 +119,9 @@ class Case:
         assert self.id.startswith(f"{self.split}-"), self.id
         if self.family == "adversarial":
             assert self.split != "dev", self.id
-        elif self.split in SPLITS_WITHOUT_VARIANTS:
+        elif self.split in SPLITS_WITHOUT_VARIANTS or (
+            self.split == "dev2" and self.family in NEW_KIND_FAMILIES
+        ):
             assert self.variant, self.id  # its own families, each letter numbered within its family
         else:
             assert self.variant in SPLIT_VARIANTS[self.split], self.id

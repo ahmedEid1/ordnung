@@ -657,7 +657,10 @@ def test_the_ask_command_takes_a_recordings_folder(tmp_path: Path) -> None:
 
 
 def test_the_registry_declares_every_split_and_the_final_ones_before_their_letters() -> None:
-    assert splits.names() == ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert splits.names() == (
+        *("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds"),
+        *("dev2", "holdout5", "newkinds2"),
+    )
     # a run over every split replays the recorded ones (a script that replays every split iterates SPLITS); --split takes all
     assert eval_run.SPLITS == splits.recorded()
     split_option = next(a for a in eval_run.build_parser()._actions if a.dest == "split")
@@ -665,12 +668,13 @@ def test_the_registry_declares_every_split_and_the_final_ones_before_their_lette
     # the final splits once the final run is published (the publish PR adds their reads with its analysis)
     earlier = ("dev", "test", "holdout", "holdout2", "holdout3")
     assert splits.recorded() == earlier + (FINAL_SPLITS if final_published() else ())
-    assert [s.name for s in splits.REGISTRY if s.role == "final"] == ["holdout4", "newkinds"]
+    finals = ["holdout4", "newkinds", "holdout5", "newkinds2"]
+    assert [s.name for s in splits.REGISTRY if s.role == "final"] == finals
     assert splits.get("holdout4").variants == ("K", "L", "M", "N")
-    assert all(
-        splits.is_held_out(name) for name in ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
-    )
-    assert not splits.is_held_out("dev") and not splits.is_held_out("test") and not splits.is_held_out("nope")
+    assert splits.get("holdout5").variants == ("O", "P", "Q", "R")
+    assert splits.get("dev2").variants == ("S", "T") and splits.get("dev2").role == "development"
+    assert all(splits.is_held_out(name) for name in ("holdout", "holdout2", "holdout3", *finals))
+    assert not any(splits.is_held_out(name) for name in ("dev", "test", "dev2", "nope"))
 
 
 def variants_problems(
@@ -707,8 +711,8 @@ def test_the_registry_agrees_with_the_page_and_the_generator() -> None:
     assert variants_problems({**SPLIT_VARIANTS, "holdout4": ("K", "L")}, recorded) == [
         "holdout4: the generator writes variants K, L, the registry says K, L, M, N"
     ]
-    assert variants_problems({**SPLIT_VARIANTS, "holdout5": ("O", "P")}, recorded) == [
-        "holdout5: not in the registry"
+    assert variants_problems({**SPLIT_VARIANTS, "holdout6": ("U", "V")}, recorded) == [
+        "holdout6: not in the registry"
     ]
     without = {name: variants for name, variants in SPLIT_VARIANTS.items() if name != "holdout3"}
     assert variants_problems(without, recorded) == [
