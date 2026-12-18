@@ -99,9 +99,10 @@ SERVED = "Gegen diesen Bescheid kann innerhalb von zwei Wochen nach Zustellung E
 WHERE = "Der Widerspruch ist schriftlich oder zur Niederschrift bei der Stadt Beispielhausen einzulegen."
 PAY = "Bitte überweisen Sie die Gebühr von 85,00 EUR bis zum 30.11.2026."
 TODAY = date(2026, 11, 10)
-#: One month after notification of a letter dated Fri 6 Nov 2026, the Land unknown: delivered on the 3rd day
-#: (Mon 9 Nov), due Wed 9 Dec; counted from the letter's date itself: Sun 6 Dec → Mon 7 Dec.
-NOTIFIED_DUE, FROM_LETTER_DUE = "2026-12-09", "2026-12-07"
+#: One month after notification of a letter dated Fri 6 Nov 2026, the Land unknown: delivered on the 4th day of
+#: federal law and every Land but Hessen and the Saarland (Tue 10 Nov), due Thu 10 Dec (a note names Wed 9 Dec, from
+#: the 3rd day); counted from the letter's date itself: Sun 6 Dec → Mon 7 Dec.
+NOTIFIED_DUE, FROM_LETTER_DUE = "2026-12-10", "2026-12-07"
 
 
 def page(*lines: str, source: str = "text", number: int = 1) -> PageInput:
@@ -214,7 +215,7 @@ def test_an_empty_reading_gets_the_objection_deadline_its_notice_states() -> Non
     assert verified.needs_check and verification.needs_review
     assert verification.warnings == [gap_warning("empty", "dated")]
 
-    for region, expected in ((None, NOTIFIED_DUE), ("HH", "2026-12-10")):
+    for region, expected in ((None, NOTIFIED_DUE), ("HE", "2026-12-09")):
         computed = compute_item(verified, RuleContext(today=TODAY, region=region), postal_buffer_days=3)
         assert computed.due_date == expected
         assert computed.receipt is not None and computed.receipt.confidence == "low"
@@ -639,7 +640,7 @@ def test_delivery_days_only_when_the_period_ends_first_from_any_start_they_give(
 
 def test_a_planted_shorter_period_only_makes_the_date_earlier() -> None:
     shorter = "Der Widerspruch ist innerhalb von zwei Wochen nach Bekanntgabe einzulegen."
-    assert due([page(*HEAD, NOTIFIED, shorter)]) == "2026-11-23" < NOTIFIED_DUE
+    assert due([page(*HEAD, NOTIFIED, shorter)]) == "2026-11-24" < NOTIFIED_DUE
 
 
 TWO_PERIODS_IN_ONE_SENTENCE = [
@@ -1468,8 +1469,8 @@ THREE_MONTHS = {
 
 
 def test_an_objection_date_weeks_after_the_notice_gets_the_notice_s_date_and_please_check() -> None:
-    """The reading's "three months" (a planted extension, say) ends on Tue 9 Feb 2027; the letter's own notice
-    gives one month, Wed 9 Dec 2026: the earlier is kept, both are named, and the to-do is "Please check"."""
+    """The reading's "three months" (a planted extension, say) ends on Wed 10 Feb 2027; the letter's own notice
+    gives one month, Thu 10 Dec 2026: the earlier is kept, both are named, and the to-do is "Please check"."""
     verified, computed, _ = _read_objection(THREE_MONTHS)
     assert verified.notice is not None and verified.notice.statement in NOTIFIED
     assert computed.due_date == NOTIFIED_DUE and computed.conflict and computed.notice
@@ -1479,14 +1480,14 @@ def test_an_objection_date_weeks_after_the_notice_gets_the_notice_s_date_and_ple
     alone = compute_item(
         replace(verified, notice=None), ctx_for(blank(document_date="2026-11-06")), postal_buffer_days=3
     )
-    assert alone.due_date == "2027-02-09" and not alone.conflict
+    assert alone.due_date == "2027-02-10" and not alone.conflict
 
 
 OBJECTION_DATES_AND_THE_DATE_KEPT = [
     ("2026-12-01", "2026-12-01"),  # earlier than the notice: the reading's
-    ("2026-12-14", "2026-12-14"),  # 5 days later: within reach (a start or delivery days), the reading's
-    ("2026-12-16", "2026-12-16"),  # 7 days later: still the reading's
-    ("2026-12-17", NOTIFIED_DUE),  # 8 days later: the notice's
+    ("2026-12-15", "2026-12-15"),  # 5 days later: within reach (a start or delivery days), the reading's
+    ("2026-12-17", "2026-12-17"),  # 7 days later: still the reading's
+    ("2026-12-18", NOTIFIED_DUE),  # 8 days later: the notice's
     ("2026-12-24", NOTIFIED_DUE),
     ("2027-03-31", NOTIFIED_DUE),
 ]

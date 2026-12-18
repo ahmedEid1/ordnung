@@ -2516,7 +2516,14 @@ switch date, Hessen the 3rd), checked against the Länder gazettes, or for Breme
 could not be reached, against the Landtag record of the act as adopted, and for Rhineland-Palatinate against its
 government's statement of its reference to the federal law in a bill the Landtag adopted (its § 3 Abs. 1 LVwVfG,
 which modifies § 41 Abs. 2 Satz 1, unread; `docs/deadline-rules.md` § 5); for the
-Saarland or an unknown Land the conservative earlier count (3 days) with `medium` confidence. In Baden-Württemberg, Bavaria and
+Saarland the conservative earlier count (3 days) with `medium` confidence. For an unknown Land the 4th day, the rule of
+federal law and of every Land but Hessen and the Saarland, with `medium` confidence and a warning naming the deadline
+the 3rd day gives, which counts there; but the 3rd day itself when the letter (a postcode, the Land's name) or the
+person's own Land shows a sign of Hessen or the Saarland (`rules.postcodes.land_signs`; a sign never sets the Land,
+ADR 0019), for a period counted back from delivery, and before Hamburg's switch (14 May 2025). A federal authority,
+known by its name (`rules.delivery.is_federal_authority`), counts the federal 4th day wherever it sits. A tax
+authority by its name, a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 AO) and a notice naming the AO
+are tax law (`rules.delivery.scope_for_party_kind`). In Baden-Württemberg, Bavaria and
 Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
 (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 4th day is counted and a warning names the deadline from
 the 3rd, with its own send-by date, when it is earlier. A Brandenburg authority's e-mailed decision counts from

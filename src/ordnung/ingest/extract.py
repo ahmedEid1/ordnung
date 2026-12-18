@@ -63,6 +63,7 @@ from ordnung.recurrence import rule_day_of_month, rule_working_day
 from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import parse_date as _iso_day
+from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.routing import classify_letter, is_court, letter_kind
 from ordnung.trace import facts
 from ordnung.trace.spans import NO_SPAN, Span
@@ -694,8 +695,9 @@ def _period_end(start: date, amount: int, unit: str) -> date:
 
 def _context(extraction: DocumentExtraction, today: date, region: str | None) -> RuleContext:
     """The rules engine's context for a reading as the app plans it before it knows anything else (no sender
-    record, no arrival day the person confirmed): the scope, private sender, court and letter kind its sender
-    and remedy give (:func:`ordnung.ingest.plan.rule_context`), in Land ``region``."""
+    record, no arrival day the person confirmed): the scope, federal authority, private sender, court and letter
+    kind its sender and remedy give (:func:`ordnung.ingest.plan.rule_context`), in Land ``region``. Without the
+    letter's signs of a Land: the callers count in every Land, Hessen and the Saarland included."""
     sender, remedy = extraction.sender, extraction.remedy
     kind, name = (sender.kind, sender.name) if sender else (None, "")
     remedy_type = remedy.type if remedy else None
@@ -710,6 +712,7 @@ def _context(extraction: DocumentExtraction, today: date, region: str | None) ->
         sender_kind=kind,
         letter_kind=letter_kind(extraction),
         court=is_court(name, kind),
+        federal_authority=is_federal_authority(name, scope=scope),
     )
 
 

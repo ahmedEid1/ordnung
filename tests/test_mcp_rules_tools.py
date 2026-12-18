@@ -217,8 +217,24 @@ def test_hints_for_a_letter_counting_from_today_without_its_date(tools: RulesToo
 
 
 def test_hints_name_the_authoritys_land_where_the_4_day_rule_is_unconfirmed(tools: RulesTools) -> None:
+    """Without the Land the 4th day is counted, the rule of federal law and every Land but Hessen and the Saarland:
+    the hint says that the Land could make it a day earlier, not later. With a sign of Hessen in the spec's words
+    the 3rd day is counted, and the hint says the Land could make it later."""
     unknown = tools.compute_deadline(POSTED, document_date="2026-09-10", sender_kind="immigration_office")
-    assert unknown["due_date"] == "2026-10-13" and _hint(unknown, "Pass region — the Land of the authority")
+    assert unknown["due_date"] == "2026-10-14" and _hint(
+        unknown, "Pass region — the Land of the authority: in Hessen (and in the Saarland"
+    )
+    assert any("the deadline is Tue 13 Oct 2026" in w for w in unknown["warnings"])
+    hessian = {**POSTED, "text": "Widerspruch beim Regierungspräsidium, Luisenplatz 2, 64283 Darmstadt"}
+    sign = tools.compute_deadline(hessian, document_date="2026-09-10", sender_kind="immigration_office")
+    assert sign["due_date"] == "2026-10-13" and _hint(
+        sign, "Pass region — the Land of the authority: where its own law is confirmed to use the 4-day rule"
+    )
+    # a federal authority by its name: the federal 4th day, nothing to ask
+    federal = tools.compute_deadline(
+        POSTED, document_date="2026-09-10", sender_kind="authority", sender_name="Bundesamt für Justiz"
+    )
+    assert federal["due_date"] == "2026-10-14" and federal["hints"] == [FORMAL_SERVICE_HINT]
     confirmed = tools.compute_deadline(
         POSTED, document_date="2026-09-10", sender_kind="immigration_office", region="NW"
     )
@@ -402,9 +418,9 @@ def test_a_sender_without_deemed_delivery_counts_from_arrival(tools: RulesTools)
     # an unknown sender keeps the engine's deemed delivery and is asked for — "other" is the app's
     # "don't know", not "no authority"
     unknown = tools.compute_deadline(payment, document_date="2026-09-14")
-    assert unknown["due_date"] == "2026-10-01" and _hint(unknown, "Pass sender_kind")
+    assert unknown["due_date"] == "2026-10-02" and _hint(unknown, "Pass sender_kind")
     other = tools.compute_deadline(payment, document_date="2026-09-14", sender_kind="other")
-    assert other["due_date"] == "2026-10-01" and _hint(other, "Pass sender_kind")
+    assert other["due_date"] == "2026-10-02" and _hint(other, "Pass sender_kind")
     assert PRIVATE_SENDER_WARNING not in other["warnings"]
     assert tools.compute_deadline(payment, document_date="2026-09-14", sender_kind="tax_office")[
         "due_date"
@@ -424,14 +440,14 @@ def test_an_unknown_or_misfiled_sender_gets_the_apps_date_not_a_later_one() -> N
     }
     args = {"document_date": "2026-03-02", "remedy_type": "widerspruch", "received_date": "2026-03-12"}
     nothing = tools.compute_deadline(spec, **args)
-    assert nothing["due_date"] == "2026-04-07" and nothing["confidence"] == "low"
+    assert nothing["due_date"] == "2026-04-07" and nothing["confidence"] == "medium"
     for kind, name in (
         ("other", None),
         ("other", "Stadt Musterstadt"),
         ("insurer", "Muster Versicherung AG"),
     ):
         result = tools.compute_deadline(spec, sender_kind=kind, sender_name=name, **args)
-        assert (result["due_date"], result["confidence"]) == ("2026-04-07", "low"), kind
+        assert (result["due_date"], result["confidence"]) == ("2026-04-07", "medium"), kind
         assert PRIVATE_SENDER_WARNING not in result["warnings"]
         assert any("keep the envelope" in w for w in result["warnings"])  # the later arrival: only if shown
     # a statutory health insurer is known by its name: social law, the same date
@@ -607,7 +623,7 @@ def test_a_capped_late_arrival_day_is_still_checked() -> None:
     spec = {**POSTED, "nature": "payment", "text": "innerhalb eines Monats"}
     args = {"document_date": "2026-08-01", "received_date": "2026-09-20"}
     company = tools.compute_deadline(spec, sender_kind="company", **args)
-    assert (company["due_date"], company["confidence"]) == ("2026-09-04", "medium")
+    assert (company["due_date"], company["confidence"]) == ("2026-09-07", "medium")
     assert "may still be open" in company["warnings"][0]
     assert company["warnings"][-1] == (
         "The arrival day given (Sun 20 Sep 2026) is 50 days after the letter's date (Sat 1 Aug 2026), which "

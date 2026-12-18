@@ -422,13 +422,16 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 - **Not legal advice:** the rules were researched against statutes and case law and checked against worked examples,
   but not reviewed by a lawyer. Court deadlines always come with a "get advice" warning, and in doubt Ordnung picks
   the earliest plausible date. [Every rule and its source](deadline-rules.md).
-- **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, never late.** For a Land
-  authority's letters it then uses nationwide public holidays and the 3-day delivery rule at lower confidence (1–3 days
-  early on the benchmark's letters, up to 5 around Christmas), and it counts an e-mailed decision from the day it was
-  sent, so that date can be several days early, more around holidays. Set the state for the sender under *Which state is
-  this sender in?* in its drawer (also offered under a date's *Why this date?*), or answer *Is X in Bavaria?*, which
-  Ordnung asks from the postcode on their letter: in their details, and on the letter and among Today's Ideas when one
-  of their dates may depend on it.
+- **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a warning
+  that names the earlier date.** For a Land authority's letters it then uses nationwide public holidays (1–3 days early
+  on the benchmark's letters, none late) and, at lower confidence, the 4th-day delivery rule of federal law and 14 of
+  the 16 states. Hessen and the Saarland count the 3rd day: *Why this date?* names the earlier deadline that gives —
+  act by it if the authority is in one of them — and Ordnung counts the 3rd day itself when the letter or your own
+  state points to one of them. A federal authority (a *Bundesamt*, the Bundesnetzagentur …) counts the 4th day wherever
+  it sits. Ordnung counts an e-mailed decision from the day it was sent, so that date can be several days early, more
+  around holidays. Set the state for the sender under *Which state is this sender in?* in its drawer (also offered
+  under a date's *Why this date?*), or answer *Is X in Bavaria?*, which Ordnung asks from the postcode on their letter:
+  in their details, and on the letter and among Today's Ideas when one of their dates may depend on it.
 
   <details><summary>Each state's rule once you set it, and when Ordnung asks no question</summary>
 
@@ -444,7 +447,8 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   of its towns began before then, go by those: the reminders follow the later date. An e-mailed decision from a
   Brandenburg authority counts from the day it arrived when that can be shown; Ordnung counts from the day it was sent
   unless you enter when it arrived. The benchmark gives Ordnung the Land printed on the letterhead; the [evaluation
-  report](evals.md#6-results) gives its numbers without it, as the app runs.
+  report](evals.md#6-results) gives its numbers without it, measured while Ordnung still counted the 3rd day for every
+  authority whose state it didn't know.
 
   There is no question when the postcode is listed in two states or not at all (many P.O. box and large-customer
   postcodes), when the address names another country, or when it contradicts the state you set for your own town. A

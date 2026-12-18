@@ -125,7 +125,9 @@ from ordnung.rules.advice import (
     statement_late,
 )
 from ordnung.rules.deadlines import parse_date
+from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.explain import fmt_date
+from ordnung.rules.postcodes import land_signs
 from ordnung.rules.routing import (
     DerivedDeadline,
     alternative_notice,
@@ -628,6 +630,24 @@ def end_date_grounding(
     return "letter" if any(writes_end(_page_text(page)) for page in pages) else "none"
 
 
+def sender_land_signs(
+    extraction: DocumentExtraction, party: Party | None, pages: Sequence[PageInput] = ()
+) -> frozenset[str]:
+    """The Länder the letter gives a sign its sender may be in (:func:`ordnung.rules.postcodes.land_signs`): the
+    postcode in the reading's sender address (else the sender's stored one), the sender's name, e-mail and web
+    address, and the postcodes and words in the letter's visible ``pages``. Never the sender's Land, which only the
+    person sets (ADR 0019): only a reason to keep the earlier 3rd day for an authority whose Land isn't known
+    (``RuleContext.sender_land_signs``)."""
+    sender = extraction.sender
+    return land_signs(
+        (sender.address if sender else None) or (party.address if party else None),
+        name=party.name if party else (sender.name if sender else None),
+        email=(sender.email if sender else None) or (party.email if party else None),
+        website=(sender.website if sender else None) or (party.website if party else None),
+        visible_text="\n".join(_page_text(page) for page in pages),
+    )
+
+
 def rule_context(
     party: Party | None,
     document: Document,
@@ -644,9 +664,12 @@ def rule_context(
     The holiday region is the sender's (``Party.region``; unknown → nationwide holidays only, the
     earlier date); ``recipient_region`` is where the person lives (``Profile.known_region``: only a
     Land they chose) and ``country`` their ``Profile.country`` (non-German → ``low`` confidence, as
-    for contracts). The delivery scope follows the sender's kind, name and remedy notice (tax office →
-    AO, health insurer or social-benefits agency → SGB X, other authorities → VwVfG; see
-    :func:`ordnung.rules.scope_for_party_kind`); a sender of a private kind (a company, a landlord, a
+    for contracts). The delivery scope follows the sender's kind, name and remedy notice (tax office, or
+    a tax authority or a notice under the AO → AO, health insurer or social-benefits agency → SGB X,
+    other authorities → VwVfG; see :func:`ordnung.rules.scope_for_party_kind`); a federal authority by its
+    name counts the federal 4th day whatever its Land (:func:`ordnung.rules.delivery.is_federal_authority`),
+    and the Länder the letter gives a sign of (:func:`sender_land_signs`) keep the 3rd day for an authority
+    whose Land isn't known where one of them may count it; a sender of a private kind (a company, a landlord, a
     bank, an employer …) whose letter shows no administrative act has no deemed delivery at all
     (:func:`ordnung.rules.is_private_sender`: an Einspruch, Widerspruch or Klage counts only with a
     remedy notice naming an administrative route; for a kind a public body may be filed as, or a period
@@ -665,12 +688,7 @@ def rule_context(
     remedy = extraction.remedy
     remedy_type = remedy.type if remedy else None
     notice = remedy_text(remedy)
-    scope = scope_for_party_kind(
-        kind,
-        name=party.name if party else (sender.name if sender else None),
-        remedy_type=remedy_type,
-        remedy_text=notice,
-    )
+    scope = scope_for_party_kind(kind, name=name or None, remedy_type=remedy_type, remedy_text=notice)
     return RuleContext(
         today=today,
         country=country,
@@ -694,6 +712,8 @@ def rule_context(
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
         delivery_days=stated_delivery_days(pages),
+        federal_authority=is_federal_authority(name, scope=scope),
+        sender_land_signs=sender_land_signs(extraction, party, pages),
     )
 
 

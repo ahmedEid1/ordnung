@@ -3,9 +3,10 @@
 
 A sender's Land decides the holidays of the dates its letters set and, for a Land authority, its delivery
 rule (SPEC § 21 "Holidays"). Reading a letter never sets it; the postcode on their letter may suggest it, as a
-question (``region_suggestion``, ADR 0019). Until the person sets it, those dates use nationwide holidays and
-the 3-day rule at lower confidence — early, never late. Setting it (or "Don't know") recomputes that sender's
-letters' to-dos, as a new home region recomputes every letter's.
+question (``region_suggestion``, ADR 0019). Until the person sets it, those dates use nationwide holidays and the
+4th day at lower confidence, with a note naming the earlier deadline of Hessen's and the Saarland's 3rd day (or the
+3rd day itself when the letter points to them) — early, or later with that note. Setting it (or "Don't know")
+recomputes that sender's letters' to-dos, as a new home region recomputes every letter's.
 """
 
 from __future__ import annotations

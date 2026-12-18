@@ -371,14 +371,14 @@ describe("a sender's state, suggested from the postcode on their letter (ADR 001
     suggestion = { waiting: 1, may_be_late: true, reason: "earlier" };
     const second = await openDrawer();
     expect(within(second.drawer).getByRole("group", { name: FUNKNETZ })).toHaveTextContent(
-      "This may change 1 of your dates with them. Until you answer, act a working day before it: a holiday in their state could make it earlier.",
+      "This may change 1 of your dates with them. Until you answer, act a working day before it: a holiday or the delivery rules in their state could make it earlier.",
     );
     second.unmount();
     // the strongest reason among them: the others may wait for a weaker one, so not every one may be made earlier
     suggestion = { waiting: 3, may_be_late: true, reason: "earlier" };
     const several = await openDrawer();
     expect(within(several.drawer).getByRole("group", { name: FUNKNETZ })).toHaveTextContent(
-      "This may change 3 of your dates with them. Until you answer, act a working day before them: a holiday in their state could make some of them earlier.",
+      "This may change 3 of your dates with them. Until you answer, act a working day before them: a holiday or the delivery rules in their state could make some of them earlier.",
     );
     several.unmount();
     suggestion = { waiting: 1, may_be_late: false, reason: "email" };
@@ -581,7 +581,7 @@ describe("a sender's state, suggested from the postcode on their letter (ADR 001
     await user.click(within(within(drawer).getByRole("group", { name: FUNKNETZ })).getByRole("button", { name: "Don't know" }));
     expect(await screen.findByText("Okay — the state of FunkNetz Mobil GmbH stays unknown")).toBeInTheDocument();
     expect(
-      screen.getByText("A holiday in their state could make a date earlier: act a working day before it. You can choose their state any time in their details."),
+      screen.getByText("A holiday or the delivery rules in their state could make a date earlier: act a working day before it. You can choose their state any time in their details."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/stay the earlier ones/)).toBeNull();
   });

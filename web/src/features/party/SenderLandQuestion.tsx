@@ -113,7 +113,7 @@ export function SenderLandQuestion({
         toast({
           title: `Okay — the state of ${party.name} stays unknown`,
           description: `${
-            suggestion.may_be_late ? "A holiday in their state could make a date earlier: act a working day before it." : "Their dates stay the earlier ones."
+            suggestion.may_be_late ? "A holiday or the delivery rules in their state could make a date earlier: act a working day before it." : "Their dates stay the earlier ones."
           } You can choose their state any time in their details.`,
           undo: () => idea.mutateAsync({ id: ideaId, patch: { status: "new" } }).then(() => undefined),
           // still dismissed, its button gone: where "Don't know" left the keyboard

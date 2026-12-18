@@ -25,13 +25,14 @@ from ordnung.rules.deadlines import (
     RuleContext,
     waits_for_sender_land,
 )
-from ordnung.rules.delivery import LAND_DAYS_UNCONFIRMED, LAND_EMAIL_UNCONFIRMED
+from ordnung.rules.delivery import FOURTH_DAY_COUNTED, LAND_DAYS_UNCONFIRMED, LAND_EMAIL_UNCONFIRMED
 from ordnung.rules.due import compute_due
 from ordnung.rules.postcodes import (
     TABLE_PATH,
     Home,
     PostcodeLand,
     land_of_postcode,
+    land_signs,
     looks_foreign,
     postcodes_in,
     suggest_land,
@@ -342,26 +343,42 @@ def test_a_date_counted_backwards_waits_and_may_be_late() -> None:
     assert waits_for_sender_land(earlier, "NI") == LandWait(waits=True, may_be_late=True, reason="earlier")
 
 
+_OBJECTION = DateSpec(
+    type="relative",
+    anchor="deemed_delivery",
+    amount=1,
+    unit="months",
+    delivery_rule="de_admin_post",
+    nature="objection",
+    legal_basis="§ 70 VwGO",
+)
+
+
 def test_the_3_or_4_day_rule_waits_only_for_a_land_that_uses_the_4th_day() -> None:
     """Hessen keeps the 3rd day by its own law, and for SL the 4th day isn't confirmed: Ordnung counts 3 days with
-    their Land as without it. Thüringen and Bremen count the 4th since 2025 (§ 1 ThürVwVfG, § 1 BremVwVfG):
-    confirming either may move the date."""
-    spec = DateSpec(
-        type="relative",
-        anchor="deemed_delivery",
-        amount=1,
-        unit="months",
-        delivery_rule="de_admin_post",
-        nature="objection",
-        legal_basis="§ 70 VwGO",
+    their Land as without it — and without it, where the letter shows a sign of either. Thüringen and Bremen count
+    the 4th since 2025 (§ 1 ThürVwVfG, § 1 BremVwVfG): confirming either may move the date."""
+    days = warnings(
+        _OBJECTION, document_date=D("2026-09-29"), delivery_scope="vwvfg", sender_land_signs=frozenset({"HE"})
     )
-    days = warnings(spec, document_date=D("2026-09-29"), delivery_scope="vwvfg")
     assert days == [LAND_DAYS_UNCONFIRMED]
     assert waits_for_sender_land(days, "BY") == LandWait(waits=True, may_be_late=False, reason="days")
     for land in ("HE", "SL"):
         assert waits_for_sender_land(days, land) == (False, False, None)
     assert waits_for_sender_land([LAND_DAYS_UNCONFIRMED], "TH") == (True, False, "days")
     assert waits_for_sender_land(days, "HB") == (True, False, "days")
+
+
+def test_the_4th_day_without_the_land_waits_only_for_a_land_that_may_count_the_3rd() -> None:
+    """Without a sign of a Land the 4th day is counted, the rule of federal law and of every Land but Hessen and the
+    Saarland: confirming one of those makes the date a day earlier — until then it may be a day late — and
+    confirming any other changes no date."""
+    fourth = warnings(_OBJECTION, document_date=D("2026-09-29"), delivery_scope="vwvfg")
+    assert len(fourth) == 1 and fourth[0].startswith(FOURTH_DAY_COUNTED)
+    for land in ("HE", "SL"):
+        assert waits_for_sender_land(fourth, land) == LandWait(waits=True, may_be_late=True, reason="earlier")
+    for land in ("BY", "NW", "TH", "HB"):
+        assert waits_for_sender_land(fourth, land) == (False, False, None)
 
 
 def test_an_emailed_decision_waits_for_every_land_but_brandenburg() -> None:
@@ -393,3 +410,50 @@ def test_other_warnings_wait_for_nothing() -> None:
     assert quiet == []
     assert waits_for_sender_land(quiet, "BY") == LandWait(waits=False, may_be_late=False, reason=None)
     assert waits_for_sender_land([ASSUMED_RECEIPT_WARNING], "BY") == (False, False, None)
+
+
+# ------------------------------------------------------------------------------------ signs of a Land
+
+
+#: (address, name, e-mail, website, visible text, the Länder they give a sign of).
+LAND_SIGNS = [
+    ("Luisenplatz 2, 64283 Darmstadt", None, None, None, None, {"HE"}),
+    ("Rathausplatz 1, 66111 Saarbrücken", None, None, None, None, {"SL"}),
+    (MUNICH, None, None, None, None, {"BY"}),
+    # a postcode GeoNames lists in several Länder: every one of them
+    ("Postweg 1, 10898 Berlin", None, None, None, None, {"BE", "HE"}),
+    # an address abroad, a Postfach number: no postcode of a German sender
+    ("Rue de Rivoli 1, 75001 Paris, France", None, None, None, None, set()),
+    ("Postfach 64283", None, None, None, None, set()),
+    # the visible text: a postcode a town follows (the person's address, a court's), never a reference number
+    (None, None, None, None, "Herrn Max Muster\nHauptstr. 5\n60486 Frankfurt am Main", {"HE"}),
+    (None, None, None, None, "Verwaltungsgericht Köln, Appellhofplatz, 50667 Köln", {"NW"}),
+    (None, None, None, None, "Kassenzeichen: 64283\nBetrag: 30,00 EUR", set()),
+    # Hessen or the Saarland by name, adjective, domain or procedure act
+    (None, "Hessisches Landesamt für Gesundheit und Pflege", None, None, None, {"HE"}),
+    (None, "Landesamt für Soziales", "poststelle@las.saarland.de", None, None, {"SL"}),
+    (None, "Regierungspräsidium Darmstadt", None, "https://rp-darmstadt.hessen.de", None, {"HE"}),
+    (None, None, None, None, "Die Frist richtet sich nach § 41 Abs. 2 HVwVfG.", {"HE"}),
+    (None, "saarländische Landesregierung", None, None, None, {"SL"}),
+    # other Länder's names are not read: no date depends on them
+    (None, "Landkreis Leer, Niedersachsen", None, None, None, set()),
+    (None, None, None, None, None, set()),
+]
+
+
+def test_the_signs_of_a_land_on_a_letter() -> None:
+    """Every Land a postcode on the letter may be in, and Hessen or the Saarland by name: only ever a reason to keep
+    the earlier 3rd day for an authority whose Land isn't known, never a suggestion."""
+
+    def check(
+        address: str | None,
+        name: str | None,
+        email: str | None,
+        website: str | None,
+        visible: str | None,
+        expected: set[str],
+    ) -> None:
+        found = land_signs(address, name=name, email=email, website=website, visible_text=visible)
+        assert found == expected
+
+    check_rows(LAND_SIGNS, check)

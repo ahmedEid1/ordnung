@@ -323,8 +323,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Authority letters: delivered on the 4th day, no weekend shift",
         "§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99",
         "A decision of a general authority (e.g. the immigration office) sent by post or electronically "
-        "counts as delivered on the 4th day after sending (3rd before 2025). Under the prevailing case "
-        "law that day does not move off a weekend; only the end of the objection period does.",
+        "counts as delivered on the 4th day after sending (3rd before 2025). A federal authority (a Bundesamt, "
+        "a Bundesanstalt, a federal ministry …) applies the federal VwVfG wherever it sits (§ 1 Abs. 1 Nr. 1). "
+        "Under the prevailing case law that day does not move off a weekend; only the end of the objection "
+        "period does.",
         f"{_GII}/vwvfg/__41.html",
         "2025-01-01",
     ),
@@ -338,8 +340,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Rhineland-Palatinate and Saxony-Anhalt follow the federal law by reference; as their gazettes could not be "
         "reached, this was checked against the Landtag record of Bremen's and Saxony-Anhalt's acts and, for "
         "Rhineland-Palatinate, against its government's statement of its law in a bill the Landtag adopted. Hessen "
-        "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, or when the Land is unknown, Ordnung "
-        "uses the earlier 3rd day.",
+        "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, Ordnung uses the earlier 3rd day. "
+        "When the Land is unknown it counts the 4th day, the rule of federal law and of every other Land, and names "
+        "the deadline from the 3rd, which counts in Hessen and the Saarland; it keeps the 3rd day when the letter "
+        "shows a sign of either (a postcode, the Land's name) or the person lives there.",
         f"{_GII}/vwvfg/__41.html",
         "2025-01-01",
     ),
@@ -408,9 +412,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "delivery_scope_unknown",
         "Unknown kind of sender",
         "Ordnung safety policy (earliest plausible delivery day)",
-        "When Ordnung cannot tell which procedural law applies to the sender, it uses the 3rd day after "
-        "posting (the 4th only where the sender's Land is known to use the 4-day rule) without the weekend "
-        "shift, which gives the earliest plausible date.",
+        "When Ordnung cannot tell which procedural law applies to the sender, it counts the day of a general "
+        "authority without the weekend shift, the earliest plausible day: the 4th day after posting, the 3rd where "
+        "the sender's Land counts it or the letter shows a sign of Hessen or the Saarland (see "
+        "vwvfg_land_days).",
         None,
         None,
     ),

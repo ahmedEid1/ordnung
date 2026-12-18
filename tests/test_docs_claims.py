@@ -57,6 +57,7 @@ from ordnung.llm.fake import FakeBackend
 from ordnung.llm.runtime import LLMService
 from ordnung.models import (
     BackupCopy,
+    ComputationReceipt,
     DateSpec,
     Document,
     Evidence,
@@ -68,6 +69,7 @@ from ordnung.models import (
 )
 from ordnung.phone import scope as phone_scope
 from ordnung.rules.deadlines import RuleContext
+from ordnung.rules.delivery import FOURTH_DAY_COUNTED
 from ordnung.rules.due import compute_due
 from ordnung.rules.postcodes import Home, suggest_land_why
 from ordnung.secretary import moving, triggers
@@ -322,9 +324,10 @@ PUBLISHED_SPLITS = ("test", "holdout", "holdout2", "holdout3")
 
 def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> None:
     """The guide's Limitations, deadline-rules.md and the history page cite the replay without the sender's Land
-    (scripts/eval_without_land.py, as the app runs until the person sets a sender's Land): its accuracy per split, no
+    (scripts/eval_without_land.py, as the app ran until the person set a sender's Land): its accuracy per split, no
     late date, extra misses 1–3 days early — and the numbers with the Land it sets them against are the published
-    replays'. The evaluation report renders the same file (tests/test_present.py)."""
+    replays'. The evaluation report renders the same file (tests/test_present.py). The guide's lead says what the
+    engine does now: the 4th day without the Land, and a note naming the 3rd day's earlier date."""
     results = _results(WITHOUT_LAND)
     assert results["schema"] == "ordnung-eval-without-land/2"
     assert results["meta"]["backend"] == "replay" and results["meta"]["condition"] == "ordnung"
@@ -355,9 +358,10 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
             splits[name]["with_land"]["due_date_accuracy"] == run["metrics"]["ordnung"]["due_date_accuracy"]
         )
     limitation = _limitations()
-    # the benchmark's letters miss by 1–3 days; around Christmas the gap is wider: a Baden-Württemberg
-    # authority's one-month objection period, letter dated Fri 21 Nov 2025, ends 5 days early without the Land
-    objection = DateSpec(
+    # without the Land the 4th day counts, and a note names the deadline from the 3rd, which Hessen and the Saarland
+    # count: a one-month objection period, letter dated Fri 21 Nov 2025, ends Mon 29 Dec without the Land (25 and 26
+    # December are holidays), Wed 24 Dec in Hessen and with a sign of Hessen on the letter
+    objection_spec = DateSpec(
         type="relative",
         anchor="deemed_delivery",
         amount=1,
@@ -367,20 +371,32 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
     )
     posted = date(2025, 11, 21)
 
-    def objection_ends(land: str | None) -> date:
-        context = RuleContext(today=posted, region=land, document_date=posted, delivery_scope="vwvfg")
-        due = compute_due(objection, context).due_date
-        assert due is not None
-        return date.fromisoformat(due)
+    def objection(land: str | None, signs: frozenset[str] = frozenset()) -> ComputationReceipt:
+        context = RuleContext(
+            today=posted, region=land, document_date=posted, delivery_scope="vwvfg", sender_land_signs=signs
+        )
+        return compute_due(objection_spec, context)
 
-    christmas = (objection_ends("BW") - objection_ends(None)).days
-    assert christmas > days[-1]
-    # the bullet leads with what happens until the Land is set, then says by how much
-    lead = "Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, never late."
-    assert lead in limitation
+    unknown, hessen = objection(None), objection("HE")
     assert (
-        f"({days[0]}–{days[-1]} days early on the benchmark's letters, up to {christmas} around Christmas)"
-    ) in limitation
+        (unknown.due_date, hessen.due_date)
+        == ("2025-12-29", "2025-12-24")
+        == (
+            objection("BW").due_date,
+            objection(None, frozenset({"HE"})).due_date,
+        )
+    )
+    assert unknown.confidence == "medium" and any(
+        warning.startswith(FOURTH_DAY_COUNTED) and "Wed 24 Dec 2025" in warning
+        for warning in unknown.warnings
+    )
+    # the bullet leads with what happens until the Land is set, then says by how much
+    lead = (
+        "Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a "
+        "warning that names the earlier date."
+    )
+    assert lead in limitation
+    assert f"({days[0]}–{days[-1]} days early on the benchmark's letters, none late)" in limitation
     assert "[evaluation report](evals.md#6-results) gives its numbers without it" in limitation
     # deadline-rules.md section 5 cites the replay at the current code (the report's section 6.4), the history page
     # renders the file itself

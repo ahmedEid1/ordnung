@@ -21,14 +21,18 @@ from ordnung.models import DateSpec
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import RuleContext
 from ordnung.rules.delivery import (
+    ALL_SWITCHED,
+    FOURTH_DAY_COUNTED,
     LAND_DAYS_UNCONFIRMED,
     LAND_EMAIL_UNCONFIRMED,
     MAY_BE_PUBLIC_KINDS,
+    MAY_COUNT_THREE_DAYS,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     VWVFG_THREE_DAYS,
     deemed_delivery,
     fiction_days,
+    is_federal_authority,
     is_private_sender,
     resolve_delivery,
     scope_for_party_kind,
@@ -186,22 +190,202 @@ def test_ao_shift_step_cites_bfh() -> None:
 
 
 def test_unknown_scope_uses_earliest_plausible_day() -> None:
-    # Unknown Land and unknown procedural law: 3rd day, never moved (SPEC § 21).
+    # Unknown Land and unknown procedural law: the 4th day of federal law and most Länder, never moved (SPEC § 21);
+    # the 3rd, which Hessen and the Saarland count, for the caller's note
     result = resolve_delivery(D("2026-09-29"), scope=None, region=None)
-    assert result.day == D("2026-10-02")
-    assert result.uncertainty
+    assert (result.day, result.third_day, result.uncertainty) == (D("2026-10-03"), D("2026-10-02"), None)
+    assert result.steps[0].rule_id == "delivery_scope_unknown"
+    # ... the 3rd day itself where the letter shows a sign of Hessen or the Saarland
+    result = resolve_delivery(D("2026-09-29"), scope=None, region=None, may_be_in={"NW", "HE"})
+    assert (result.day, result.third_day, result.uncertainty) == (
+        D("2026-10-02"),
+        None,
+        LAND_DAYS_UNCONFIRMED,
+    )
     assert result.steps[0].rule_id == "vwvfg_land_days"
     # Known 4-day Land: 4th day, not moved.
     result = resolve_delivery(D("2026-09-29"), scope=None, region="NW")
-    assert result.day == D("2026-10-03")
+    assert (result.day, result.third_day) == (D("2026-10-03"), None)
     assert result.steps[0].rule_id == "delivery_scope_unknown"
     assert "letters from this kind of sender" in result.steps[-1].label
 
 
-def test_vwvfg_unknown_land_uses_3rd_day_but_not_before_2025_rule() -> None:
-    assert resolve_delivery(D("2026-09-29"), scope="vwvfg", region=None).day == D("2026-10-02")
+def test_vwvfg_unknown_land_uses_the_4th_day_but_not_before_2025_rule() -> None:
+    unknown = resolve_delivery(D("2026-09-29"), scope="vwvfg", region=None)
+    assert (unknown.day, unknown.third_day, unknown.uncertainty) == (D("2026-10-03"), D("2026-10-02"), None)
+    assert unknown.steps[0].label == "Counts as delivered on the 4th day after posting: Sat 3 Oct 2026"
     # Before 2025 every scope used 3 days anyway.
-    assert resolve_delivery(D("2024-12-30"), scope="vwvfg", region=None).uncertainty is None
+    before = resolve_delivery(D("2024-12-30"), scope="vwvfg", region=None)
+    assert (before.day, before.third_day, before.uncertainty) == (D("2025-01-02"), None, None)
+
+
+#: A general authority whose Land isn't known (posted, the Länder the letter gives a sign of, the day, the 3rd day for
+#: the note, the warning). Federal law and every Land but Hessen and the Saarland count the 4th day; before Hamburg's
+#: switch on 14 May 2025, the last Land's, the 3rd day may count in more Länder, and so the 3rd day is kept.
+UNKNOWN_LAND_DAYS = [
+    pytest.param("2026-09-29", (), "2026-10-03", "2026-10-02", None, id="no-sign"),
+    pytest.param("2026-09-29", ("NW", "BY"), "2026-10-03", "2026-10-02", None, id="signs-of-4-day-lands"),
+    pytest.param("2026-09-29", ("HE",), "2026-10-02", None, LAND_DAYS_UNCONFIRMED, id="sign-of-hessen"),
+    pytest.param(
+        "2026-09-29", ("SL", "RP"), "2026-10-02", None, LAND_DAYS_UNCONFIRMED, id="sign-of-saarland"
+    ),
+    pytest.param("2025-05-13", (), "2025-05-16", None, LAND_DAYS_UNCONFIRMED, id="before-hamburg-switched"),
+    pytest.param("2025-05-14", (), "2025-05-18", "2025-05-17", None, id="hamburg-switched"),
+]
+
+
+@pytest.mark.parametrize(("posted", "signs", "day", "third", "warning"), UNKNOWN_LAND_DAYS)
+def test_an_unknown_land_counts_the_4th_day_unless_a_sign_points_to_the_3rd(
+    posted: str, signs: tuple[str, ...], day: str, third: str | None, warning: str | None
+) -> None:
+    result = resolve_delivery(D(posted), scope="vwvfg", region=None, may_be_in=signs)
+    assert (result.day, result.third_day, result.uncertainty) == (
+        D(day),
+        None if third is None else D(third),
+        warning,
+    )
+    assert result.steps[0].rule_id == ("vwvfg_41_2" if third else "vwvfg_land_days")
+    # a known Land decides alone: its signs are only for an unknown one
+    assert resolve_delivery(D(posted), scope="vwvfg", region="NW", may_be_in=("HE",)).third_day is None
+
+
+def test_the_lands_that_may_count_the_3rd_day() -> None:
+    """Hessen by its own law and the Saarland, whose rule could not be read; the last Land switched on 14 May 2025."""
+    assert MAY_COUNT_THREE_DAYS == VWVFG_THREE_DAYS | {"SL"} == set(REGION_NAMES) - set(VWVFG_FOUR_DAY_FROM)
+    assert ALL_SWITCHED == D("2025-05-14") == VWVFG_FOUR_DAY_FROM["HH"]
+    assert FOURTH_DAY_COUNTED.startswith("We counted the 4th day after posting")
+
+
+#: Federal authorities (§ 1 Abs. 1 Nr. 1 VwVfG) by their name, filed as a plain authority, as one of no kind or as an
+#: immigration office (the BAMF): the federal VwVfG wherever they sit.
+FEDERAL_AUTHORITIES = [
+    ("authority", "Bundesamt für Migration und Flüchtlinge"),
+    ("immigration_office", "BAMF – Außenstelle Gießen"),
+    ("authority", "Bundesamt für Justiz"),
+    ("other", "Kraftfahrt-Bundesamt"),
+    (None, "Luftfahrt-Bundesamt"),
+    ("authority", "Eisenbahn-Bundesamt"),
+    ("authority", "Bundesnetzagentur für Elektrizität, Gas, Telekommunikation, Post und Eisenbahnen"),
+    ("authority", "Bundesverwaltungsamt"),
+    ("authority", "Bundeskartellamt"),
+    ("authority", "Bundesamt für Kartographie und Geodäsie"),
+    ("authority", "Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin)"),
+    ("authority", "Bundesministerium des Innern"),
+    ("authority", "Bundespolizeidirektion Sankt Augustin"),
+    ("authority", "Bundeszentrale für politische Bildung"),
+    ("authority", "Bundesinstitut für Arzneimittel und Medizinprodukte"),
+    ("university", "Universität der Bundeswehr München"),
+]
+
+
+def test_a_federal_authority_counts_the_federal_4th_day_wherever_it_sits() -> None:
+    def check(kind: str | None, name: str) -> None:
+        scope = scope_for_party_kind(kind, name=name)
+        assert scope == "vwvfg" and is_federal_authority(name, scope=scope)
+        for region, signs in ((None, ()), (None, ("HE",)), ("HE", ()), ("SL", ())):
+            result = resolve_delivery(
+                D("2026-09-29"), scope=scope, region=region, federal=True, may_be_in=signs
+            )
+            assert (result.day, result.third_day, result.uncertainty) == (D("2026-10-03"), None, None)
+            assert result.steps[0].rule_id == "vwvfg_41_2"
+            assert result.steps[0].label == (
+                "A federal authority's letter counts as delivered on the 4th day after posting: Sat 3 Oct 2026"
+            )
+        # an e-mailed decision too: Brandenburg's own rule is for its own authorities
+        mail = resolve_delivery(D("2026-10-30"), scope=scope, channel="electronic", federal=True)
+        assert (mail.day, mail.uncertainty) == (D("2026-11-03"), None)
+        # before 2025 the federal law counted the 3rd day
+        assert resolve_delivery(D("2024-12-20"), scope=scope, federal=True).day == D("2024-12-23")
+
+    check_rows(FEDERAL_AUTHORITIES, check)
+
+
+#: Not federal authorities: social law (the employment agency, the pension insurance), tax law (the Bundeszentralamt für
+#: Steuern), a federal court, a town ("Bundesstadt Bonn"), a Land's own office, or a firm that only names one.
+NOT_FEDERAL = [
+    ("authority", "Bundesagentur für Arbeit, Agentur für Arbeit Köln", "sgbx"),
+    ("authority", "Bundesanstalt für Arbeit", "sgbx"),
+    ("authority", "Deutsche Rentenversicherung Bund", "sgbx"),
+    ("authority", "Familienkasse der Bundesagentur für Arbeit", "sgbx"),
+    ("authority", "Bundeszentralamt für Steuern", "ao"),
+    ("authority", "Bundesverwaltungsgericht", "vwvfg"),
+    ("authority", "Bundesstadt Bonn – Bürgeramt", "vwvfg"),
+    ("authority", "Landesamt für Bürger- und Ordnungsangelegenheiten", "vwvfg"),
+    ("company", "Bundesanstalt für Immobilienaufgaben", None),
+    ("landlord", "Bundesanstalt für Immobilienaufgaben", None),
+]
+
+
+def test_social_tax_and_other_senders_are_no_federal_authority() -> None:
+    def check(kind: str, name: str, scope: str | None) -> None:
+        assert scope_for_party_kind(kind, name=name) == scope
+        assert not is_federal_authority(name, scope=scope_for_party_kind(kind, name=name))  # type: ignore[arg-type]
+
+    check_rows(NOT_FEDERAL, check)
+    assert not is_federal_authority(None, scope="vwvfg")
+    assert not is_federal_authority("Bundesamt für Justiz", scope="ao")
+
+
+#: Tax law (§ 122 AO) by the sender's name or the letter's remedy notice, whatever kind the reader filed the sender as
+#: — a plain authority, one of no kind, or (by its name only) a firm: (kind, name, remedy, notice, scope).
+TAX_SCOPE = [
+    # tax authorities by their name: customs (motor vehicle tax), the federal tax office, a town's tax office
+    ("authority", "Hauptzollamt Köln", "einspruch", None, "ao"),
+    ("other", "HZA Bielefeld – Kraftfahrzeugsteuer", None, None, "ao"),
+    ("authority", "Generalzolldirektion", None, None, "ao"),
+    (None, "Bundeszentralamt für Steuern", "einspruch", None, "ao"),
+    ("authority", "BZSt", None, None, "ao"),
+    ("authority", "Stadt Musterstadt – Steueramt", "widerspruch", None, "ao"),
+    ("company", "Hauptzollamt Hannover", None, None, "ao"),
+    # a municipality's Realsteuer notice (§ 1 Abs. 2 AO): the name or the notice says so, whatever its remedy
+    ("authority", "Stadt Musterstadt", "widerspruch", "Widerspruch gegen den Grundsteuerbescheid", "ao"),
+    ("authority", "Gemeinde Beispiel, Gewerbesteuerstelle", "widerspruch", None, "ao"),
+    ("other", "Stadtkasse Musterstadt", "widerspruch", "gegen die Festsetzung der Grundsteuer B", "ao"),
+    # a remedy notice under the AO
+    ("authority", "Kreis Beispiel", "einspruch", "Einspruch nach § 347 AO beim Kreis Beispiel", "ao"),
+    (
+        "authority",
+        "Stadt Musterstadt",
+        "einspruch",
+        "Die Einspruchsfrist beträgt einen Monat (§ 355 Abs. 1 AO).",
+        "ao",
+    ),
+    ("authority", "Kirchensteueramt", "einspruch", None, "ao"),
+    ("authority", "Zweckverband", "einspruch", "gemäß der Abgabenordnung", "ao"),
+    ("authority", "Muster-Amt", "klage", "Klage beim Finanzgericht Münster", "ao"),
+    ("authority", "Muster-Amt", "einspruch", "Einspruch beim Finanzamt Musterstadt", "ao"),
+    # not tax law: a fee under a Land KAG (its late-payment surcharge under the AO), the Grundsteuergesetz cited by
+    # another notice, a social agency, a tax adviser or a firm that files Grundsteuer returns, a firm quoting a notice
+    (
+        "authority",
+        "Stadt Musterstadt",
+        "widerspruch",
+        "Widerspruch gegen den Gebührenbescheid; Säumniszuschläge nach § 240 AO",
+        "vwvfg",
+    ),
+    ("authority", "IHK Musterstadt", "widerspruch", "Beitrag nach dem Gewerbesteuergesetz bemessen", "vwvfg"),
+    ("authority", "Stadt Musterstadt", "widerspruch", "Einspruch beim Finanzamt", "vwvfg"),
+    (
+        "authority",
+        "Jobcenter Musterstadt",
+        "widerspruch",
+        "Widerspruch; Grundsteuer ist in den Kosten der Unterkunft",
+        "sgbx",
+    ),
+    ("company", "Steuerberatung Müller", "einspruch", "Einspruch beim Finanzamt, § 347 AO", None),
+    ("company", "Grundsteuer-Service GmbH", None, None, None),
+    ("company", "Muster Steuerverwaltungs-GmbH", None, None, None),
+    ("landlord", "Muster Wohnen GmbH", None, "Grundsteuer anteilig umgelegt", None),
+]
+
+
+def test_tax_law_by_the_senders_name_or_its_remedy_notice() -> None:
+    def check(
+        kind: str | None, name: str, remedy_type: str | None, notice: str | None, expected: str | None
+    ) -> None:
+        assert scope_for_party_kind(kind, name=name, remedy_type=remedy_type, remedy_text=notice) == expected
+
+    check_rows(TAX_SCOPE, check)
 
 
 def test_fiction_days_and_scope_mapping() -> None:
@@ -253,9 +437,10 @@ _LAND_DAYS: list[tuple[str | None, str, str, str, str, str | tuple[str, ...] | N
     ("HB", "2025-01-01", "post", "2025-01-05", "vwvfg_41_2", None),
     ("HB", "2026-09-29", "post", "2026-10-03", "vwvfg_41_2", None),  # a Saturday, not moved
     ("HB", "2026-10-30", "electronic", "2026-11-03", "vwvfg_41_2", None),
-    # the Saarland (its 2025 act could not be read), or no Land: the earlier 3rd day, with the warning
+    # the Saarland (its 2025 act could not be read): the earlier 3rd day, with the warning; no Land: the 4th day of
+    # federal law and every other Land (the 3rd, for the caller's note: test_an_unknown_land_counts_the_4th_day...)
     ("SL", "2026-09-29", "post", "2026-10-02", "vwvfg_land_days", LAND_DAYS_UNCONFIRMED),
-    (None, "2026-09-29", "post", "2026-10-02", "vwvfg_land_days", LAND_DAYS_UNCONFIRMED),
+    (None, "2026-09-29", "post", "2026-10-03", "vwvfg_41_2", None),
     ("BE", "2026-10-30", "electronic", "2026-11-03", "vwvfg_41_2", None),
     # Brandenburg: an e-mailed decision counts from the day it arrived (§ 7 VwVfGBbg) — at the earliest the day sent
     # ... and names the fiction's day, how far after sending: not the deadline's gap, which weekends widen
@@ -410,7 +595,18 @@ def test_the_web_app_matches_the_engines_warnings() -> None:
     assert found is not None
     words = dict(re.findall(r'(\w+): "([^"]*)"', found.group(1)))
     assert words["threeDays"] in LAND_DAYS_UNCONFIRMED
+    assert words["fourthDay"] in FOURTH_DAY_COUNTED and words["fourthDay"] not in LAND_DAYS_UNCONFIRMED
+    assert words["threeDays"] not in FOURTH_DAY_COUNTED
     assert words["email"] in LAND_EMAIL_UNCONFIRMED
+
+
+def test_the_web_app_knows_the_lands_that_may_count_the_3rd_day() -> None:
+    """A date counted with the 4th day for an unknown Land may be a day late only in Hessen and the Saarland
+    (``THREE_DAY_LANDS`` in ``web/src/features/party/sender-land.ts``): the engine's :data:`MAY_COUNT_THREE_DAYS`."""
+    source = Path(__file__).resolve().parents[1] / "web" / "src" / "features" / "party" / "sender-land.ts"
+    found = re.search(r"THREE_DAY_LANDS\b[^=]*=\s*new Set\(\[([^\]]*)\]\)", source.read_text("utf-8"))
+    assert found is not None
+    assert set(re.findall(r'"([A-Z]{2})"', found.group(1))) == MAY_COUNT_THREE_DAYS
 
 
 _MONTHS = (

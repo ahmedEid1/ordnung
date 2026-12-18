@@ -31,7 +31,7 @@ const party = (p: Partial<Party> = {}): Party => ({
 
 const NATIONWIDE = "Germany (nationwide holidays only)";
 
-/** The engine without the sender's Land, for a Land authority's letter: the 3-day rule, at lower confidence. */
+/** The engine without the sender's Land, for a Land authority's letter with a sign of Hessen: the 3-day rule, at lower confidence. */
 const threeDays = makeReceipt({
   due_date: "2026-11-17",
   holiday_calendar: NATIONWIDE,
@@ -46,6 +46,16 @@ const emailed = makeReceipt({
   confidence: "medium",
   warnings: [
     "In Brandenburg an e-mailed decision counts from the day it arrived when that can be shown (§ 7 VwVfGBbg); elsewhere it counts as delivered on the 3rd or 4th day after sending. Without this sender's Land we counted from the day it was sent, or from the arrival day you entered.",
+  ],
+});
+
+/** … or, since every Land but Hessen and the Saarland counts the 4th day, that day and the 3rd's earlier deadline. */
+const fourthDay = makeReceipt({
+  due_date: "2026-12-10",
+  holiday_calendar: NATIONWIDE,
+  confidence: "medium",
+  warnings: [
+    "We counted the 4th day after posting, as federal law and most Länder do, but couldn't confirm this authority's Land. If it is in Hessen or the Saarland (or, for a matter begun before their switch to the 4th day, in Baden-Württemberg, Bayern or Mecklenburg-Vorpommern), the letter counts as delivered on Mon 9 Nov 2026 and the deadline is Wed 9 Dec 2026: it must arrive by then, so send it by Mon 7 Dec 2026.",
   ],
 });
 
@@ -64,6 +74,8 @@ describe("a date that waits for the sender's state", () => {
     expect(senderLandUnknown(threeDays, party())?.id).toBe("pty_city");
     expect(senderLandUnknown(holiday, party())?.id).toBe("pty_city");
     expect(senderLandUnknown(emailed, party())?.id).toBe("pty_city");
+    expect(senderLandUnknown(fourthDay, party())?.id).toBe("pty_city");
+    expect(senderLandUnknown(fourthDay, party({ region: "NW" }))).toBeNull();
     expect(senderLandUnknown(threeDays, party({ region: "SN" }))).toBeNull(); // the person said
     expect(senderLandUnknown(threeDays, party({ address: "1 Example Road, Examplia" }))).toBeNull(); // abroad
     expect(senderLandUnknown(threeDays, null)).toBeNull();
@@ -89,6 +101,13 @@ describe("a date that waits for the sender's state", () => {
     renderWithProviders(<ReceiptView receipt={earlier} item={makeItem({ computation: earlier })} />, { client });
     expect(screen.getByText(/Ordnung doesn't know which state Stadt Musterstadt is in, so this date may be a day late: act a working day before it\./)).toBeInTheDocument();
     expect(screen.queryByText(/a few days early/)).toBeNull();
+  });
+
+  it("says a date counted with the 4th day may be a day late, as in Hessen and the Saarland, and to act a working day before it", () => {
+    const client = makeTestQueryClient();
+    client.setQueryData(qk.documents.detail("doc_1"), makeDetail({ document: makeDoc({ party_id: "pty_city" }), party: party() }));
+    renderWithProviders(<ReceiptView receipt={fourthDay} item={makeItem({ computation: fourthDay })} />, { client });
+    expect(screen.getByText(/Ordnung doesn't know which state Stadt Musterstadt is in, so this date may be a day late: act a working day before it\./)).toBeInTheDocument();
   });
 
   it("closes “Why this date?” before the drawer opens: on a phone its sheet kept the keyboard from the State picker", async () => {
@@ -239,7 +258,7 @@ describe("the letter asks for the sender's state the postcode on it suggests", (
     };
     const HOLIDAYS = "Their state's public holidays may move this letter's dates. Until you answer, Ordnung counts only nationwide holidays, so a date may be a day or two early.";
     const DAYS = "Their state decides whether this letter counts as delivered after 3 or 4 days. Until you answer, Ordnung counts 3, so the date may be a day early, more around weekends and holidays.";
-    const BACKWARDS = "A holiday in their state could make a date earlier. Until you answer, act a working day before it.";
+    const BACKWARDS = "A holiday or the delivery rules in their state could make a date earlier. Until you answer, act a working day before it.";
     expect(reason(holiday)).toContain(HOLIDAYS);
     expect(reason(threeDays)).toContain(DAYS);
     const both = makeReceipt({ warnings: [...threeDays.warnings, ...holiday.warnings] });
@@ -255,6 +274,11 @@ describe("the letter asks for the sender's state the postcode on it suggests", (
     expect(reason(emailed, "BY")).toContain(EMAIL);
     expect(reason(emailed, "BB")).not.toContain(EMAIL);
     expect(reason(makeReceipt({ warnings: [...emailed.warnings, ...earlier.warnings] }), "BY")).toContain(BACKWARDS);
+    // counted with the 4th day without the Land: a day late only where the 3rd counts (Hessen, the Saarland); elsewhere
+    // confirming changes no date, and a regional holiday is all that may
+    expect(reason(fourthDay, "HE")).toContain(BACKWARDS);
+    expect(reason(fourthDay, "SL")).toContain(BACKWARDS);
+    expect(reason(makeReceipt({ warnings: [...fourthDay.warnings, ...holiday.warnings] }), "NW")).toContain(HOLIDAYS);
   });
 
   it("Yes saves their state, takes the keyboard to the verdict and says which of the letter's dates moved; Undo takes it back", async () => {

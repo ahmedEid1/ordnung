@@ -18,8 +18,11 @@ Policies:
   allowed, in plain words.
 * **Same answers as the app.** Which delivery law applies — and whether the sender is an
   authority at all — follows the sender's kind, name and remedy exactly as in the pipeline
-  (:func:`ordnung.rules.scope_for_party_kind`, :func:`ordnung.rules.is_private_sender`); the spec's
-  own words (``text``, ``legal_basis``) stand in for the letter's remedy notice. So a company's,
+  (:func:`ordnung.rules.scope_for_party_kind`, :func:`ordnung.rules.is_private_sender`, and a federal
+  authority by its name, :func:`ordnung.rules.delivery.is_federal_authority`); the spec's own words
+  (``text``, ``legal_basis``) stand in for the letter's remedy notice, and for its text where an address
+  or a Land they name keeps the 3rd day for an authority whose Land isn't given
+  (:func:`ordnung.rules.postcodes.land_signs`). So a company's,
   landlord's or employer's letter runs from its arrival even when a model asks for deemed delivery
   (the engine's rule, :func:`ordnung.rules.deadlines.from_arrival`; a period it counts from its own
   date or another it names keeps that date; for a kind a public body may be filed as, or a period
@@ -348,6 +351,8 @@ class RulesTools:
         """The date a ``DateSpec`` describes, computed by the rules engine, with its receipt."""
         from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
         from ordnung.rules.deadlines import from_arrival, period_problem
+        from ordnung.rules.delivery import is_federal_authority
+        from ordnung.rules.postcodes import land_signs
         from ordnung.rules.routing import is_court, is_labour_court, is_social_court
 
         parsed = parse_spec(spec)
@@ -395,6 +400,9 @@ class RulesTools:
             court=court,
             labour_court=is_labour_court(sender_name or "", sender_kind),
             social_court=is_social_court(sender_name or "", sender_kind),
+            federal_authority=is_federal_authority(sender_name, scope=scope),
+            # the spec's words stand in for the letter's text: an address or a Land they name
+            sender_land_signs=land_signs(name=sender_name, visible_text=notice),
         )
         # A period that can't be read is not computed at all: nothing runs from an arrival day.
         unreadable = parsed.type == "relative" and period_problem(parsed) is not None
@@ -1061,6 +1069,7 @@ def deadline_hints(
     and never for a sender kind: a court is recognised by its name.
     """
     from ordnung.rules.deadlines import HOME_HOLIDAY, REGION_EARLIER, REGION_UNKNOWN, TAX_OFFICE_HOLIDAY
+    from ordnung.rules.delivery import FOURTH_DAY_COUNTED
 
     if period_unreadable:
         return [
@@ -1112,7 +1121,13 @@ def deadline_hints(
             "company, landlord …) and sender_name so the right delivery law applies; without them the "
             "earliest plausible date is used."
         )
-    if region is None and (LAND_DAYS_RULE in receipt.rule_ids or BB_EMAIL_RULE in receipt.rule_ids):
+    if region is None and _warned(receipt, FOURTH_DAY_COUNTED, start=True):
+        hints.append(
+            "Pass region — the Land of the authority: in Hessen (and in the Saarland, whose rule is not "
+            "confirmed) its letter counts as delivered on the 3rd day, a day earlier, and so may the deadline; "
+            "federal law and the other Länder count the 4th day, as here."
+        )
+    elif region is None and (LAND_DAYS_RULE in receipt.rule_ids or BB_EMAIL_RULE in receipt.rule_ids):
         hints.append(
             "Pass region — the Land of the authority: where its own law is confirmed to use the 4-day "
             "rule (e.g. NW or BY), the letter counts as delivered a day later, and so may the deadline; only in "

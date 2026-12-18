@@ -437,7 +437,7 @@ def test_a_hearing_before_a_rejection_never_undates_its_hiergegen() -> None:
         "Mit Schreiben vom 15.08.2026 haben wir Sie zu der beabsichtigten Ablehnung angehört. Ihr Antrag wird abgelehnt.",
         "Ablehnung Ihres Antrags auf Wohngeld",
     )
-    assert check_due(heard, DECIDED) == "2026-11-04"
+    assert check_due(heard, DECIDED) == "2026-11-05"
     told = _rejection("Mit Schreiben vom 01.08.2026 haben wir Ihren Antrag abgelehnt.", "Information")
     assert check_due(told, DECIDED) is None
 

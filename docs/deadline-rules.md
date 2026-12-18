@@ -16,8 +16,9 @@ computed or change a rule.
 - **The model never computes a date:** Claude returns what the letter says, and the rules engine turns it into a
   date with a receipt, "Why this date?" (below).
 - **A letter an authority posts counts as delivered on the 4th day after posting for most senders** (the 3rd if
-  posted before 1 January 2025). Some states switched later or keep the 3rd, and for a state authority whose state it
-  doesn't know, Ordnung counts the 3rd ([§5](#5-deemed-delivery-bekanntgabefiktion)).
+  posted before 1 January 2025). Some states switched later, and Hessen and the Saarland count the 3rd: for a state
+  authority whose state it doesn't know, Ordnung counts the 4th and names the earlier deadline from the 3rd ("please
+  check"), or counts the 3rd when the letter points to Hessen or the Saarland ([§5](#5-deemed-delivery-bekanntgabefiktion)).
 - **A deadline that ends on a weekend or holiday usually moves to the next working day;** a notice period never
   does, and gets a safe date the working day before ([§4](#4-when-the-last-day-is-a-weekend-or-holiday)).
 - **High-stakes letters, such as a court payment order or a dismissal,** are filed under their own kind by code,
@@ -70,7 +71,10 @@ days never land on a holiday, deemed delivery ≥ posting + 4 days, send-by ≤ 
 ## 1. Safety policy and confidence
 
 **Missing a deadline is far worse than acting early.** Whenever something is uncertain, the engine
-computes the **earliest plausible date**, lowers the confidence and says why. Concretely:
+computes the **earliest plausible date**, lowers the confidence and says why. One exception is deliberate: an
+authority whose Land is unknown is counted with the 4th day of federal law and of 14 of the 16 Länder, and the
+earlier deadline from the 3rd day that Hessen and the Saarland count is named beside it, at lower confidence (row
+below). Concretely:
 
 | Uncertainty | What Ordnung does |
 |---|---|
@@ -86,7 +90,8 @@ computes the **earliest plausible date**, lowers the confidence and says why. Co
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
 | End of a job or tenancy (read by the model) not written in the notice's own sentence | The deadlines counted from it (objection to a landlord's notice, registering three months before the job ends) are `medium` when the date is written elsewhere in the letter, `low` with "Please check" when it isn't written in the letter at all (`termination_end`). |
-| Kind of sender (procedural law) unknown | 3rd/4th-day rule **without** the weekend shift; 3 days unless the Land is known to use 4 (portal: the day after it was made available); while the Land is unknown or Brandenburg, an e-mailed decision is counted from the day it was sent, the earliest it can count from (in Brandenburg it counts from the day it arrived when that can be shown, § 7 VwVfGBbg; elsewhere the 3rd or 4th day). |
+| Kind of sender (procedural law) unknown | A general authority's day **without** the weekend shift (the row below for an unknown Land; portal: the day after it was made available); while the Land is unknown or Brandenburg, an e-mailed decision is counted from the day it was sent, the earliest it can count from (in Brandenburg it counts from the day it arrived when that can be shown, § 7 VwVfGBbg; elsewhere the 3rd or 4th day). |
+| Land of a general authority (or of a sender of unknown kind) unknown | The **4th day**, the rule of federal law and of every Land but Hessen (§ 41 Abs. 2 HVwVfG: the 3rd) and the Saarland (not confirmed: the 3rd); when the 3rd day gives an earlier deadline, a warning names it with its own send-by date (`medium`, `vwvfg_land_days`). The **3rd day** itself (`medium`) when the letter shows a sign of Hessen or the Saarland — a postcode of theirs in the sender's address or after a town in the letter's text, their name, adjective, web domain or procedure act — or the person lives there; for a period counted backwards from the delivery day; and for a letter posted before 14 May 2025, when Hamburg, the last Land, switched. A sign never sets the sender's Land (ADR 0019). A federal authority by its name (*Bundesamt*, *Bundesanstalt*, a federal ministry …) counts the federal 4th day wherever it sits, with no doubt (§ 1 Abs. 1 Nr. 1 VwVfG). |
 | A Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern authority's letter after the switch (7 Feb / 1 Jan / 1 Jan 2025) | 4th day; under the Land's own procedure law (an authority of the Land or a municipality there) a matter begun before the switch keeps the 3rd (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V), which a letter rarely shows: when the 3rd day gives an earlier deadline, a warning names it and its own send-by date (`medium`, `vwvfg_land_old_procedures`). |
 | Letter from a company, landlord, bank, employer or other private sender | No deemed delivery — it is a rule for authorities' letters: a period from delivery runs from the day the letter arrived (§ 130 Abs. 1 BGB), the letter's date until the person says when (`low`); a period the letter counts from its own date or another date it names runs from that date, with no delivery days added and no question about the arrival day (`private_sender_no_delivery`). Whether the sender is an authority is read, not known (a municipal utility's Gebührenbescheid, a statutory health insurer filed as a company), so for a kind a public body may be filed as (company, insurer, utility, employer), and for any sender whose period names an administrative act in its own words (a *Bescheid*, its *Bekanntgabe* — in the spec's text or legal basis, or the item's quote), an arrival day after the day a letter usually counts as delivered never moves the date later: it runs from that earlier day (`medium`; from the arrival when both days give the same date), and a note says the date from arrival holds once the arrival is shown — for an authority's letter too (§ 41 Abs. 2 S. 3 VwVfG) — and that the deadline may still be open when only the earlier date has passed (`private_sender_late_arrival`). A gym's, landlord's or bank's letter whose words name no administrative act counts from the day it arrived. Words alone never bring deemed delivery back (a gym, too, writes "nach Bekanntgabe der Preiserhöhung"). A sender filed as private keeps the deemed delivery only when its letter names a remedy statute, or its *Einspruch*, *Widerspruch* or *Klage* notice names an administrative route (a *Bescheid* as the decision — "diesen Bescheid", a *Gebührenbescheid*, "Bescheid vom …", not "Bescheid geben" (let us know) —, its *Bekanntgabe*, an administrative, social or finance court); a Kündigungsschutzklage (§ 4 KSchG), a Widerspruch under the BGB or VVG, or a firm's own "Einspruch" window (a private parking operator's, say) does not. An unknown sender (kind `other`) keeps the deemed delivery. |
 | A date counted back over a holiday of only part of a Land (15 August in Bavaria, Augsburg's 8 August, Fronleichnam in parts of Saxony and Thuringia) | The calendar never counts it (the community is unknown), so where it holds a send-by or safe date is a working day late: the warning names the holiday and where it holds (confidence unchanged). |
@@ -269,12 +274,18 @@ BARMER, DAK, IKK, BKK, KKH, hkk, HEK, SBK, VIACTIV, BIG direkt gesund, mhplus, K
 complete list; an unlisted one filed as an insurer counts from its arrival, never later than deemed
 delivery), social welfare, a BAföG, Wohngeld or Elterngeld office, or a notice naming the Sozialgericht
 or the SGB means social law; the Familienkasse is tax law when the remedy is an *Einspruch*, social law
-otherwise):
+otherwise; a tax authority by its name — a Finanzamt, a Hauptzollamt (motor vehicle tax), the
+Generalzolldirektion, the Bundeszentralamt für Steuern, a town's or a church's *Steueramt*, a *Steuerverwaltung* —
+is tax law whatever it was filed as; and a sender that may be an authority (filed as one, or of no or an unknown
+kind — never a firm, an insurer or a landlord) is tax law when its name or remedy notice names the Grundsteuer or the
+Gewerbesteuer (§ 1 Abs. 2 Nr. 3 AO), or its notice names the AO's provisions on notification or the Einspruch (§ 122,
+§ 347, § 355 AO …), the *Abgabenordnung* or the finance court, or an *Einspruch* to a tax authority; a federal
+authority by its name keeps the general scope but the federal 4th day, below):
 
 | Scope | Senders | Rule | Weekend/holiday? |
 |---|---|---|---|
-| `ao` | tax office (`tax_office`), Familienkasse for Kindergeld (EStG), municipal Grundsteuer bills (delivery under the AO, but the remedy is *Widerspruch* or *Klage*) | § 122 Abs. 2 Nr. 1 AO; electronic § 122 Abs. 2a; ELSTER § 122a Abs. 4; abroad: one month (§ 122 Abs. 2 Nr. 2) | **moves** to the next working day (BFH IX R 68/98; AEAO zu § 108 Nr. 2) |
-| `vwvfg` | general authorities: immigration office, city, university, broadcasting fee | § 41 Abs. 2 VwVfG and the Länder VwVfGs; portal: day after download (§ 41 Abs. 2a) | **does not move** (OVG NRW 19 A 4216/99, Nds. OVG 4 LA 44/10) |
+| `ao` | tax office (`tax_office`), customs and other tax authorities by their name, Familienkasse for Kindergeld (EStG), a notice under the AO, municipal Grundsteuer and Gewerbesteuer notices (delivery under the AO, § 1 Abs. 2 Nr. 3 AO, but the remedy is *Widerspruch* or *Klage*) | § 122 Abs. 2 Nr. 1 AO; electronic § 122 Abs. 2a; ELSTER § 122a Abs. 4; abroad: one month (§ 122 Abs. 2 Nr. 2) | **moves** to the next working day (BFH IX R 68/98; AEAO zu § 108 Nr. 2) |
+| `vwvfg` | general authorities: immigration office, city, university, broadcasting fee; federal authorities (BAMF, Bundesamt für Justiz, Kraftfahrt-Bundesamt, Bundesnetzagentur …), which apply the federal VwVfG wherever they sit (§ 1 Abs. 1 Nr. 1 VwVfG) | § 41 Abs. 2 VwVfG and the Länder VwVfGs; portal: day after download (§ 41 Abs. 2a) | **does not move** (OVG NRW 19 A 4216/99, Nds. OVG 4 LA 44/10) |
 | `sgbx` | health insurer (`health_insurer`), job centre, pension fund | § 37 Abs. 2 SGB X; portal: 4th day after the notification (§ 37 Abs. 2a) | **does not move** (BSG B 14 AS 12/09 R) |
 | unknown | — | 3rd/4th day as below | does not move (earliest plausible) |
 
@@ -311,8 +322,23 @@ of its law in a bill the Landtag adopted (below).
 | Schleswig-Holstein | 4th from 1 Jan 2025 | § 110 Abs. 2 LVwG; Art. 1 Nr. 2, Art. 2 Abs. 2 of the act of 13 Dec 2024, GVOBl. 2024 Nr. 15 S. 934, 936 |
 | Thüringen | 4th from 1 Jan 2025 (federal VwVfG, dynamic); older periods under the old law (§ 8 Abs. 3) | §§ 1, 8 ThürVwVfG, Art. 90, GVBl. 2024 Nr. 9 S. 277, 278, 297 |
 
-Before a Land's switch its old law counts the 3rd day. For the Saarland, whose act of 2025 could not be read, and
-whenever the Land is unknown, Ordnung uses the **3rd day** with `medium` confidence (SPEC § 21). Bremen and
+Before a Land's switch its old law counts the 3rd day. For the Saarland, whose act of 2025 could not be read,
+Ordnung uses the **3rd day** with `medium` confidence (SPEC § 21). When the Land is unknown it counts the **4th
+day**, the rule of the federal VwVfG and of every Land but Hessen and the Saarland, and, when the 3rd day gives an
+earlier deadline, a warning names that deadline with its own send-by date ("If it is in Hessen or the Saarland …",
+`medium`, `vwvfg_land_days`): an unknown Land is far more often one of the fourteen, and counting the 3rd day made
+their letters' deadlines a day early, or more around weekends and holidays. It keeps the **3rd day** (`medium`) when
+the letter shows a sign of Hessen or the Saarland (`ordnung.rules.postcodes.land_signs`: a postcode GeoNames lists
+there in the sender's address or after a town anywhere in the letter's visible text — the person's own address, a
+court's —, or the Land's name, adjective, web domain or procedure act, HVwVfG or SVwVfG, in the sender's name, e-mail,
+web address or the letter), or the person lives there (an authority that writes to someone is most often of their own
+Land); for a period counted backwards from the delivery day, where the later day would make the date later; and for
+a letter posted before 14 May 2025, when Hamburg, the last Land, switched. A sign is only a reason to keep the earlier
+date: it never sets the sender's Land or its holidays (ADR 0019). A federal authority — a *Bundesamt*, *Bundesanstalt*,
+*Bundesinstitut*, federal ministry, the Bundesnetzagentur, Bundeskartellamt, Bundesverwaltungsamt, Bundespolizei … by
+its name, not the employment agency or the pension insurance (social law) nor the Bundeszentralamt für Steuern (tax
+law) — applies the federal VwVfG wherever it sits (§ 1 Abs. 1 Nr. 1 VwVfG): the 4th day for items posted from
+1 January 2025, with no doubt about a Land (`is_federal_authority`). Bremen and
 Sachsen-Anhalt apply the federal VwVfG "in der jeweils geltenden Fassung" (Bremen since 6 Apr 2024); their 4th day
 rests on the bill as the Landtag adopted it and the vote, as their gazettes could not be reached. Rheinland-Pfalz's
 rests on less. The act its Landtag adopted in 2003 (Drs. 14/2221, unanimously, PlPr 14/51) only changes the date of
@@ -340,11 +366,15 @@ the 4th day (`vwvfg_bb_7`); a later arrival keeps the 4th day and the late-arriv
 
 In the app a sender's Land is unknown until you set it for that sender (*Which state is this sender in?*
 in its drawer) or say Yes when Ordnung asks *Is X in Bavaria?* from the postcode on their letter: reading a
-letter never sets it. Until then a Land authority's letter gets the 3rd day (an e-mailed decision: the day it
-was sent) and nationwide holidays, at lower confidence — early, never late. The benchmark gives Ordnung the Land the letterhead prints; replayed
-without it, Ordnung scores 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2
+letter never sets it. Until then a Land authority's letter gets the 4th day with the note above, or the 3rd day where
+the letter points to Hessen or the Saarland (an e-mailed decision: the day it was sent), and nationwide holidays, at
+lower confidence; *Is X in Hesse?* is asked when the postcode suggests one of those two and a date was counted with
+the 4th day (`waits_for_sender_land`: until then it may be a day late). The benchmark gives Ordnung the Land the
+letterhead prints; in the replay without it published in the evaluation report (2026-12-06, while Ordnung still
+counted the 3rd day for every unknown Land), Ordnung scores 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2
 split instead of 100 %, with no late date; with the state the postcode on their letter suggests confirmed,
-it scores 100 % on each ([evals.md](evals.md#64-the-app-as-it-ships-without-the-senders-land)).
+it scores 100 % on each ([evals.md](evals.md#64-the-app-as-it-ships-without-the-senders-land)). Counting the 4th
+day removes the misses that came from the 3rd; those of regional holidays stay.
 
 **Posting day.** The day the letter was handed to the post counts, not the printed date (§ 122 Abs. 2 Nr. 1 AO,
 § 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post") — the printed date is the conservative
@@ -574,7 +604,8 @@ served with a *Postzustellungsurkunde* (below) — and ADR 0015 lists the plante
 
 | Letter dated | Notice | Sender's Land | Delivered | Deadline |
 |---|---|---|---|---|
-| Fri 6 Nov 2026 | one month after notification | unknown (3rd day, the app's case) | Mon 9 Nov | **Wed 9 Dec 2026** |
+| Fri 6 Nov 2026 | one month after notification | unknown (4th day, the app's case; the note names Hessen's 3rd) | Tue 10 Nov | **Thu 10 Dec 2026** (Wed 9 Dec in Hessen and the Saarland) |
+| Fri 6 Nov 2026 | one month after notification | Hessen, or a sign of Hessen or the Saarland on the letter (3rd day) | Mon 9 Nov | **Wed 9 Dec 2026** |
 | Fri 6 Nov 2026 | one month after notification | Hamburg (4th day) | Tue 10 Nov | **Thu 10 Dec 2026** |
 | Fri 6 Nov 2026 | one month after formal service or arrival, or no start named | any | counted from the letter's date | Sun 6 Dec → **Mon 7 Dec 2026** |
 | Fri 6 Nov 2026 | one month after notification, sender filed as a company | any | counted from the letter's date | Sun 6 Dec → **Mon 7 Dec 2026** |
@@ -1337,7 +1368,7 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Residence permit extension deadlines beyond "apply before the expiry date" (§ 81 Abs. 4 AufenthG) | The expiry date is used as written; how early to apply is office practice, shown as reminders. |
 | Several formal deliveries (e.g. to you and your lawyer, § 51 Abs. 4 OWiG, § 37 Abs. 2 StPO) | Ordnung uses the delivery you know about — the earlier, safe date. |
 | Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Not visible in a letter: the 4th day is counted and the earlier deadline named (§ 5). |
-| Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date. |
+| Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date. Only the Realsteuern (Grundsteuer, Gewerbesteuer), whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
 | Late-payment surcharges (§ 240 AO, 3-day grace period), default interest (§ 288 BGB) | Money consequences, not deadlines; the grace period is never used for planning. |
 | Energy move-out cancellation (§ 41b Abs. 5 EnWG), early telecom extensions (BGH III ZR 61/24), missing cancellation buttons (§ 312k Abs. 6) | Need facts a letter rarely contains; flagged for review instead. |
 | District heating and water supply (AVBFernwärmeV/AVBWasserV: up to 10-year terms, 9 months' notice, written form) | Not a contract category in Ordnung. Filed as an energy contract, the consumer caps would not hold — the receipt's notes say so; check the contract. |

@@ -68,10 +68,18 @@ QUIET = DateSpec(
 )
 
 
-def without_land(spec: DateSpec) -> RuleContext:
-    """The context the app counts ``spec`` in until the sender's Land is set."""
+def without_land(spec: DateSpec, signs: frozenset[str] = frozenset()) -> RuleContext:
+    """The context the app counts ``spec`` in until the sender's Land is set; an authority's letter with ``signs``,
+    the Länder the letter gives a sign of (``RuleContext.sender_land_signs``: a sign of Hessen or the Saarland keeps
+    the 3rd day, without one the 4th is counted)."""
     if spec is DELIVERY or spec is EMAILED:
-        return RuleContext(today=TODAY, region=None, document_date=date(2026, 9, 29), delivery_scope="vwvfg")
+        return RuleContext(
+            today=TODAY,
+            region=None,
+            document_date=date(2026, 9, 29),
+            delivery_scope="vwvfg",
+            sender_land_signs=signs,
+        )
     return RuleContext(today=TODAY, region=None)
 
 
@@ -109,9 +117,18 @@ def letter_from(
     return doc_id
 
 
-def to_do(store: Store, party: Party, doc_id: str, spec: DateSpec, **fields: Any) -> str:
-    """A to-do of the letter, dated by the engine from ``spec`` without the sender's Land."""
-    receipt = compute_due(spec, without_land(spec))
+def to_do(
+    store: Store,
+    party: Party,
+    doc_id: str,
+    spec: DateSpec,
+    *,
+    signs: frozenset[str] = frozenset(),
+    **fields: Any,
+) -> str:
+    """A to-do of the letter, dated by the engine from ``spec`` without the sender's Land (with the letter's
+    ``signs`` of one, :func:`without_land`)."""
+    receipt = compute_due(spec, without_land(spec, signs))
     fields.setdefault("origin", "extracted")
     fields.setdefault("due_date_source", "computed")
     fields.setdefault("filed_on", "2026-09-21")

@@ -175,9 +175,9 @@ def test_a_head_of_authority_s_own_decision_is_a_date_the_letter_gives_for_itsel
         sender_kind="authority",
     )
     result = computed(verified, ctx)
-    # dated Fri 5 Jun: notified Mon 8 Jun at the earliest (no Land known), one month → Wed 8 Jul; from Wed 10 Jun:
-    # Mon 13 Jul
-    assert result.due_date == "2026-07-08" and result.conflict
+    # dated Fri 5 Jun: notified Tue 9 Jun (no Land known: the 4th day, the 3rd's Wed 8 Jul in a note), one month →
+    # Thu 9 Jul; from Wed 10 Jun: Tue 14 Jul
+    assert result.due_date == "2026-07-09" and result.conflict
     assert result.receipt is not None
     assert any("gives two dates for itself" in w and "Fri 5 Jun 2026" in w for w in result.receipt.warnings)
 

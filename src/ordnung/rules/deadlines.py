@@ -30,9 +30,11 @@ from ordnung.models import (
 )
 from ordnung.rules import calendar_de, catalog, routing
 from ordnung.rules.delivery import (
+    FOURTH_DAY_COUNTED,
     LAND_DAYS_UNCONFIRMED,
     LAND_EMAIL_UNCONFIRMED,
     MAY_BE_PUBLIC_KINDS,
+    MAY_COUNT_THREE_DAYS,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     DeliveryChannel,
@@ -143,9 +145,10 @@ OLDER_MATTER: Final = "a matter begun before"
 
 #: Why confirming a sender's Land may change a date (:func:`waits_for_sender_land`).
 LandWaitReason = Literal["earlier", "email", "days", "holiday"]
-#: The reasons, the strongest first (as the web app's ``landWait`` reads them): counted backwards, a date may be a
-#: day late; an e-mailed decision counted from the day it was sent may be several days early; a Land authority's
-#: letter counted with 3 days, a day early; a regional holiday, a day or two early.
+#: The reasons, the strongest first (as the web app's ``landWait`` reads them): counted backwards, or counted with
+#: the 4th day where the Land may count the 3rd, a date may be a day late; an e-mailed decision counted from the day
+#: it was sent may be several days early; a Land authority's letter counted with 3 days, a day early; a regional
+#: holiday, a day or two early.
 LAND_WAIT_REASONS: Final[tuple[LandWaitReason, ...]] = ("earlier", "email", "days", "holiday")
 
 
@@ -155,7 +158,7 @@ class LandWait(NamedTuple):
     waits: bool
     """Confirming the Land may change the date."""
     may_be_late: bool
-    """It is counted backwards: until the Land is confirmed it may be a day late."""
+    """Until the Land is confirmed it may be a day late: counted backwards, or with the 4th day."""
     reason: LandWaitReason | None = None
     """Why it waits, the strongest of its warnings (:data:`LAND_WAIT_REASONS`); ``None`` when it doesn't."""
 
@@ -168,13 +171,18 @@ def waits_for_sender_land(warnings: Iterable[str], region: str) -> LandWait:
     (:data:`REGION_EARLIER`) the date shown may then be a day late. The 3-day delivery rule
     (:data:`~ordnung.rules.delivery.LAND_DAYS_UNCONFIRMED`) changes only for a Land whose authorities use the
     4th day (:data:`~ordnung.rules.delivery.VWVFG_FOUR_DAY_FROM`): for HE (the 3rd day by its own law) and SL,
-    confirming changes nothing. An e-mailed decision counted from the day it was sent
+    confirming changes nothing. The 4th day counted for an unknown Land
+    (:data:`~ordnung.rules.delivery.FOURTH_DAY_COUNTED`) changes only for HE and SL
+    (:data:`~ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`), and earlier: until then the date may be a day late
+    (``earlier``, as a date counted backwards). An e-mailed decision counted from the day it was sent
     (:data:`~ordnung.rules.delivery.LAND_EMAIL_UNCONFIRMED`) waits for every Land but Brandenburg. "May": the
     holiday in a warning need not be one in ``region``.
     """
     found: set[LandWaitReason] = set()
     for warning in warnings:
-        if REGION_EARLIER in warning:
+        if REGION_EARLIER in warning or (
+            warning.startswith(FOURTH_DAY_COUNTED) and region in MAY_COUNT_THREE_DAYS
+        ):
             found.add("earlier")
         if warning == LAND_EMAIL_UNCONFIRMED and region != "BB":
             found.add("email")
@@ -351,7 +359,13 @@ class RuleContext:
     (:func:`stated_posting_day`), not from the letter's date. ``delivery_days``: the days the letter itself
     states it was delivered ("Zugestellt am …", "am … in Ihren Briefkasten eingeworfen"), found the same way
     (:func:`ordnung.ingest.stated_days.stated_delivery_days`): a period from its arrival whose reading names no
-    day counts from such a day (:func:`stated_delivery_day`), not from the letter's date.
+    day counts from such a day (:func:`stated_delivery_day`), not from the letter's date. ``federal_authority``: the
+    sender is a federal authority (:func:`ordnung.rules.delivery.is_federal_authority`), whose letters count the
+    federal VwVfG's day whatever its Land. ``sender_land_signs``: the Länder the letter gives a sign its sender may be
+    in (:func:`ordnung.rules.postcodes.land_signs`) — never the sender's Land, which only the person sets (ADR 0019),
+    only a reason to keep an earlier date: an authority whose Land isn't known counts the 3rd day, not the 4th, when
+    one of them, or the person's own Land (``recipient_region``), may count it
+    (:data:`ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`).
     """
 
     today: date
@@ -379,6 +393,8 @@ class RuleContext:
     formal_service: bool = False
     posting_days: tuple[date, ...] = ()
     delivery_days: tuple[date, ...] = ()
+    federal_authority: bool = False
+    sender_land_signs: frozenset[str] = frozenset()
 
 
 @dataclass
@@ -398,6 +414,9 @@ class Trace:
     #: In BW, BY and MV after their switch: the Land and the day a letter of an older matter counts as delivered
     #: (:attr:`ordnung.rules.delivery.Delivery.older_matter`), for :func:`_older_matter_note`.
     older_matter: tuple[str, date] | None = None
+    #: An authority whose Land isn't known, counted with the 4th day: the 3rd, which counts in Hessen and the Saarland
+    #: (:attr:`ordnung.rules.delivery.Delivery.third_day`), for :func:`_third_day_note`.
+    third_day: date | None = None
     #: A step's citation by the procedure its deadline follows, where the catalog's names several (a court's
     #: period is counted under § 222 ZPO, not the AO or the VwVfG: :data:`_COURT_COUNTING`).
     cite: dict[str, str] = field(default_factory=dict)
@@ -1090,10 +1109,29 @@ def _today_anchor(ctx: RuleContext, trace: Trace) -> _Anchor:
     return _Anchor(written, "document_date")
 
 
+def _land_signs(ctx: RuleContext, *, backward: bool = False) -> frozenset[str]:
+    """The Länder the letter gives a sign its sender may be in (``RuleContext.sender_land_signs``) and the person's
+    own: an authority that writes to someone is most often of their own town or Land. A period counted ``backward``
+    from the delivery day ends later from a later day, so then the Länder that may count the 3rd day too
+    (:data:`~ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`): an authority whose Land isn't known keeps the 3rd day,
+    the earlier date (:func:`ordnung.rules.delivery.resolve_delivery`)."""
+    own = calendar_de.normalize_region(ctx.recipient_region)
+    signs = ctx.sender_land_signs | {own} if own else ctx.sender_land_signs
+    return signs | MAY_COUNT_THREE_DAYS if backward else signs
+
+
 def _apply_delivery(
-    spec: DateSpec, ctx: RuleContext, trace: Trace, anchor: _Anchor, region: str | None
+    spec: DateSpec,
+    ctx: RuleContext,
+    trace: Trace,
+    anchor: _Anchor,
+    region: str | None,
+    *,
+    backward: bool = False,
 ) -> tuple[date, str]:
-    """Deemed delivery counted from ``anchor``; returns the event day and the summary's first clause."""
+    """Deemed delivery counted from ``anchor``; returns the event day and the summary's first clause. A period
+    counted ``backward`` from it keeps the earlier 3rd day for an authority whose Land isn't known
+    (:func:`_land_signs`)."""
     if spec.delivery_rule == "none":
         trace.soft("The letter didn't say how it was sent; we assumed ordinary post.")
     channel = _CHANNEL_BY_RULE.get(spec.delivery_rule, "post")
@@ -1113,9 +1151,16 @@ def _apply_delivery(
         delivery_region = None  # regional holidays only count when they apply at both places
     arrived = ctx.received_date if ctx.received_confirmed else None
     delivery = resolve_delivery(
-        anchor.day, scope=scope, channel=channel, region=delivery_region, arrived=arrived
+        anchor.day,
+        scope=scope,
+        channel=channel,
+        region=delivery_region,
+        arrived=arrived,
+        federal=ctx.federal_authority,
+        may_be_in=_land_signs(ctx, backward=backward),
     )
     trace.older_matter = delivery.older_matter
+    trace.third_day = delivery.third_day
     trace.extend(delivery.steps)
     if delivery.uncertainty:
         trace.soft(delivery.uncertainty)
@@ -1221,6 +1266,37 @@ def _older_matter_note(
         + _act_by(ctx, earlier, nature, region, postal_buffer_days)
     )
     trace.use(OLDER_MATTER_RULE)
+
+
+def _third_day_note(
+    ctx: RuleContext,
+    trace: Trace,
+    due: date,
+    periods: list[tuple[int, PeriodUnit]],
+    region: str | None,
+    shift: bool,
+    nature: str,
+    postal_buffer_days: int,
+) -> None:
+    """An authority's letter whose Land isn't known counts the 4th day, the rule of the federal VwVfG and of every
+    Land but Hessen (§ 41 Abs. 2 HVwVfG: the 3rd) and the Saarland (whose rule could not be read: Ordnung counts the
+    3rd), when nothing on the letter points to them (:func:`ordnung.rules.delivery.resolve_delivery`). The date stays
+    the 4th day's; when the 3rd gives an earlier deadline, a note names it with its own send-by date, one level less
+    confident — please check — as for an older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern
+    (:func:`_older_matter_note`), which the note names too: it keeps the 3rd day."""
+    if trace.third_day is None:
+        return
+    earlier = min(_date_from(trace.third_day, period, region, shift) for period in periods)
+    if earlier >= due:
+        return
+    *first, last = (calendar_de.REGION_NAMES[land] for land in VWVFG_OLD_PROCEDURES)
+    older = f"{', '.join(first)} or {last}"
+    trace.soft(
+        f"{FOURTH_DAY_COUNTED} If it is in Hessen or the Saarland (or, for a matter begun before their switch to the "
+        f"4th day, in {older}), the letter counts as delivered on {fmt_date(trace.third_day)} and the deadline is "
+        f"{fmt_date(earlier)}" + _act_by(ctx, earlier, nature, region, postal_buffer_days)
+    )
+    trace.use("vwvfg_land_days")
 
 
 def _act_by(
@@ -1399,8 +1475,9 @@ def _private_late_arrival(
 
     For a sender that :func:`may_be_public`, an arrival day after the day the letter ``read`` would
     count as delivered from an unknown authority (:func:`ordnung.rules.delivery.resolve_delivery`
-    without a scope: its earliest plausible day) does not move the start later — the earliest plausible
-    date (SPEC § 21). Both readings count from the later arrival only once it is shown: a private
+    without a scope, with the letter's signs of a Land, :func:`_land_signs`: the day Ordnung counts such a
+    letter from) does not move the start later — the earliest plausible date (SPEC § 21). Both readings
+    count from the later arrival only once it is shown: a private
     sender's letter takes effect when it arrives (§ 130 Abs. 1 BGB), and an authority's counts from a
     later arrival too (§ 41 Abs. 2 S. 3 VwVfG, § 122 Abs. 2 AO, § 37 Abs. 2 S. 3 SGB X).
     :func:`_private_late_note` says so and gives the date from the arrival day. A kind no public body
@@ -1414,7 +1491,10 @@ def _private_late_arrival(
     if posted is None:
         return None
     channel = _CHANNEL_BY_RULE.get(read.delivery_rule, "post")
-    deemed = resolve_delivery(posted.day, scope=None, channel=channel, region=region, arrived=arrived).day
+    signs = _land_signs(ctx, backward=period[0] < 0)
+    deemed = resolve_delivery(
+        posted.day, scope=None, channel=channel, region=region, arrived=arrived, may_be_in=signs
+    ).day
     if arrived <= deemed:
         return None
     if period[0] < 0:
@@ -1594,7 +1674,7 @@ def _compute_relative(
         or (spec.delivery_rule != "none" and spec.anchor in ("document_date", "explicit_date"))
     )
     if uses_delivery:
-        event, lead = _apply_delivery(spec, ctx, trace, anchor, region)
+        event, lead = _apply_delivery(spec, ctx, trace, anchor, region, backward=amount < 0)
         relation = "later"
     else:
         event, lead = anchor.day, ""
@@ -1686,6 +1766,7 @@ def _compute_relative(
         _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
         _late_receipt_note(ctx, trace, event, due, (amount, unit), place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
+        _third_day_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if late is not None:
         _private_late_note(trace, ctx, late, due)
 

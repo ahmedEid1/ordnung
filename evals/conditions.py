@@ -86,6 +86,7 @@ from ordnung.ingest.plan import (
     law_deadlines,
     remedy_text,
     remedy_warnings,
+    sender_land_signs,
     verify_extraction,
 )
 from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
@@ -111,6 +112,7 @@ from ordnung.models import ContractTerms, DocumentExtraction, DocumentKind, Item
 from ordnung.rules import RuleContext, compute_contract, is_private_sender, scope_for_party_kind
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
+from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.routing import announced_end, is_court, is_labour_court, letter_kind
 from ordnung.secretary.scam import iban_valid, invalid_iban_message, normalize_iban
 
@@ -353,10 +355,12 @@ def ordnung_rule_context(
     (``ingest.plan.rule_context``), the delivery scope — and whether the sender has deemed delivery at
     all — follows the sender's kind, name and remedy notice; the letter's kind and the end a termination
     announces (graded against the letter's ``pages``) route the dates of high-stakes letters
-    (``rules.routing``); and a court's letter is marked as one, and a labour court's, from the sender's
-    name. Of what the app learns from the person, the benchmark has no confirmed arrival day; the Land the
-    letterhead names stands in for the sender's Land, which the app knows only once the person sets it
-    (``scripts.eval_without_land`` replays the benchmark without it).
+    (``rules.routing``); a court's letter is marked as one, and a labour court's, from the sender's
+    name; a federal authority is marked as one from its name; and the Länder the letter gives a sign of
+    (``ingest.plan.sender_land_signs``) keep the 3rd day for an authority whose Land isn't known where one
+    of them may count it. Of what the app learns from the person, the benchmark has no confirmed arrival day;
+    the Land the letterhead names stands in for the sender's Land, which the app knows only once the person
+    sets it (``scripts.eval_without_land`` replays the benchmark without it).
     """
     sender = extraction.sender
     remedy = extraction.remedy
@@ -364,9 +368,7 @@ def ordnung_rule_context(
     kind = sender.kind if sender else None
     remedy_type = remedy.type if remedy else None
     notice = remedy_text(remedy)
-    scope = scope_for_party_kind(
-        kind, name=sender.name if sender else None, remedy_type=remedy_type, remedy_text=notice
-    )
+    scope = scope_for_party_kind(kind, name=name or None, remedy_type=remedy_type, remedy_text=notice)
     return RuleContext(
         today=entry.today_date,
         region=entry.authority_region,
@@ -383,6 +385,8 @@ def ordnung_rule_context(
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
         delivery_days=stated_delivery_days(pages),
+        federal_authority=is_federal_authority(name, scope=scope),
+        sender_land_signs=sender_land_signs(extraction, None, pages),
     )
 
 

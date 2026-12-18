@@ -15,6 +15,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Changed
 
+- **Without an authority's Land, its letter counts as delivered on the 4th day.** That is the rule of federal law
+  and of every Land but Hessen and the Saarland, which count the 3rd: the date says "Please check", and *Why this
+  date?* names the deadline the 3rd day gives. A sign on the letter that the authority may be in one of them (a
+  postcode, their names), or your living there, keeps the 3rd day. A federal authority (a Bundesamt, the
+  Bundesnetzagentur …) counts the federal 4th day wherever it sits. A tax authority by its name, a town's
+  Grundsteuer or Gewerbesteuer notice and a notice naming the AO now count under the Abgabenordnung (§ 122 AO).
 - **A posting day the letter states is counted from.** A decision that says when it went to the post ("Zur Post
   gegeben am 20.11.2026", an info block's *Aufgabe zur Post*) counts as notified from that day, as the law says,
   not from the earlier date printed on it; a warning still names the earlier date, so acting by then is on time
