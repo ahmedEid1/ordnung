@@ -343,7 +343,10 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   envelope date for court orders, § 692/§ 339 ZPO; § 38 SGB III; the end-of-month consent period,
   § 558b BGB; two months before the end, § 574b BGB; the 14-day withdrawal that only has to be sent, § 355 BGB), and
   `routing.derived_deadlines` adds the deadlines the law sets that the letter doesn't state (the
-  three weeks of § 4 KSchG) as `origin="rule"` to-dos, unless one of the letter's own dates was
+  three weeks of § 4 KSchG; an Änderungskündigung's reservation, § 2 KSchG; and, recognised on read whatever the
+  kind, a fixed-term job's end, § 17 TzBfG, and a probate court's letter to an heir, § 1944 BGB) as
+  `origin="rule"` to-dos, counted from the delivery day the letter states or, when it writes it, one only the
+  reading names (`deadlines.grounded_delivery_day`), unless one of the letter's own dates was
   computed under that rule and is not later than the law's (a date that only mentions it, like a
   severance "if you don't sue", isn't; nor is a court order's payment date, which is only half of "pay or
   object"; a letter's own date later than the law's never hides the law's to-do). The three weeks of § 4
@@ -364,7 +367,7 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   date on a court order is ever `high`, fixed or relative, and a court order's envelope date, once
   entered, is its start whatever anchor it was read with — unless the reading names an earlier start
   of its own, then the earlier, with a warning naming both. Deadlines the law adds that count from the
-  end a termination announces (§ 574b, § 38 SGB III) are only as sure as that end: `medium` when it is
+  end a termination announces (§ 574b, § 38 SGB III; a fixed term's end, § 17 TzBfG) are only as sure as that end: `medium` when it is
   written elsewhere in the letter than the notice's sentence, `low` with "Please check" when it isn't
   written at all (`termination_end`). Every letter from a court
   (`RuleContext.court`), whatever kind it is filed as, runs from delivery — never from an authority's

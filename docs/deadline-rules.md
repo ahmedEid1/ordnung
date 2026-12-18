@@ -428,17 +428,35 @@ letter itself is no estimate, so the verdict now covers only days the letter doe
 noted a later day the reading named, and counted from an earlier one silently: the date stayed `high`.
 
 **Delivery day.** A formally served court order's periods run from its service (§ 692 Abs. 1 Nr. 3, § 339
-Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB). When the letter states that day — the
-server's note ("Zugestellt am 23.11.2026", "Zustellvermerk: am … in den Briefkasten eingelegt", "Zustelldatum:
-…"), or the line a messenger adds ("Durch Boten am 19.11.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen")
-— a period from its arrival whose reading gives no day counts from it (`stated_delivery_day`), and the deadlines
-the law adds, which never have a day of their own, count from it too: a Mahnbescheid that states its service
-day gets one objection to-do, not a second, earlier one from its printed date asking for the envelope's date.
-The day is found in code on the letter's own visible text: on the letter's date or at most 14 days later
+Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB) — a dismissal handed over in person arrives that
+day. When the letter states that day — the server's note ("Zugestellt am 23.11.2026", "Zustellvermerk: am … in den
+Briefkasten eingelegt", "Zustelldatum: …", "Zustellung am …"), the line a messenger adds ("Durch Boten am 19.11.2026
+um 10:20 Uhr in Ihren Briefkasten eingeworfen", "Eingeworfen am … durch Bote …", "Zustellung per Bote am …"), a
+handover's note ("Persönlich übergeben am …", "Am … persönlich ausgehändigt", "Übergabe am …", "Delivered by hand
+on …", "Handed over on …"), an arrival ("Zugegangen am …", "Zugang der Kündigung am …") or the recipient's
+acknowledgement ("Erhalten am … (Unterschrift)", "Empfangsbestätigung: …", "Ich habe die Kündigung vom 18.11.2026 am
+19.11.2026 erhalten") — a period from its arrival whose reading gives no day counts from it (`stated_delivery_day`),
+and the deadlines the law adds, which never have a day of their own, count from it too: a Mahnbescheid that states
+its service day gets one objection to-do, not a second, earlier one from its printed date asking for the envelope's
+date. The day is found in code on the letter's own visible text: on the letter's date or at most 14 days later
 (`DELIVERY_DAY_SPAN`), the only such day, never the rule a notice explains ("zwei Wochen nach dem Tag der
-Zustellung"), a delivery yet to come ("wird Ihnen am … zugestellt") or another document's ("der Ihnen am
-28.10.2026 zugestellte Mahnbescheid", "Mahnbescheid vom …, zugestellt am …"). A day the reading names wins; a
-day the person enters counts when it is earlier (the earlier of the two, as for any start the letter names).
+Zustellung", "drei Wochen nach Zugang der Kündigung"), a delivery yet to come or a condition ("wird Ihnen am …
+zugestellt", "Sollte Ihnen das Schreiben am … nicht zugegangen sein"), the sender's own receipt ("Ihr Schreiben ist
+uns am … zugegangen", "Wir haben … am … erhalten"), something still to come ("Sie erhalten am … eine Gutschrift"),
+the post ("der Post übergeben am …" is a posting day), a flat's handover ("Die Übergabe der Wohnung erfolgt am …") or
+another document's ("der Ihnen am 28.10.2026 zugestellte Mahnbescheid", "Mahnbescheid vom …, zugestellt am …"). An
+*Eingang* stamp is no delivery day: printed on a letter's page it is the sender's stamp on the person's earlier
+letter as often as the person's own on this one, and code can't tell the two apart — the letter's date stays the
+start, the earliest. A day the reading names for a period of its own wins; a day the person enters counts when it
+is earlier (the earlier of the two, as for any start the letter names).
+
+The deadlines the law adds also count from a delivery day **only the reading names** — a period's arrival date, or
+a key fact about the delivery ("Zugang der Kündigung: 20.11.2026") — when code found none and it is grounded
+(`grounded_delivery_day`): the letter writes that date on its visible text, it is on the letter's date or at most 14
+days later, and it is the only such day the reading names (when code found two days of its own, it must be one of
+them). The model may misread a date or name one the letter gives for something else; counted from such a day, the
+deadline would be later than the law's, so without that grounding the letter's date stays the start (`low`, asking
+for the day).
 
 **Early receipt changes nothing** (BFH X R 96/98; BSG B 14 AS 12/09 R) — except an e-mailed decision of a
 Brandenburg authority, which counts from the day it arrived when that can be shown (§ 7 VwVfGBbg). **Late receipt** only helps
@@ -733,10 +751,15 @@ is filed under the kind the model names. The kind the person chose on the letter
 |---|---|---|---|---|
 | `court_payment_order` (*Mahnbescheid*) | comes from a court (the sender's name is a kind of court — *Amtsgericht*, also *des Amtsgerichts*, *Zentrales Mahngericht*, *Verfassungsgerichtshof* — or abbreviates one before a place of a word or two, *AG Hagen*, *SG Berlin*, *VG Minden* — a federal court's needs no place, *BGH*, *BSG* —, from a sender read as an authority (or of no particular kind; a club "SG …" or "VG Wort" read so counts as a court, the safe side) — a recipient typed into a template letter, whose kind is unknown, only by the court's full name; never any word ending in "gericht", a company whose name starts like one — *LG Electronics Deutschland GmbH*, *OLG Immobilien* —, a bailiff — *Gerichtsvollzieher bei dem Amtsgericht …* — or a court cashier), asks the person to answer it as the respondent, and names the order (see below) | `zpo_692` (at a labour court `arbgg_46a`) | pay or object within two weeks (one week at a labour court) | get advice now |
 | `enforcement_order` (*Vollstreckungsbescheid*) | comes from a court, names a Vollstreckungsbescheid, asks the person to answer it, and is one (see below) | `zpo_339` (at a labour court `arbgg_59`) | object within two weeks (one week at a labour court) | get advice now |
-| `dismissal` | reports a termination by the other side about a job — what it ends is decided by the contract it names (an employment contract; any other category but "other", like a job ticket, is neither), then the letter's kind, and only then the sender's (an employer) | `kschg_4`, `sgb3_38` | court action within three weeks; register as job-seeking | get advice now |
+| `dismissal` | reports a termination by the other side about a job — what it ends is decided by the contract it names (an employment contract; any other category but "other", like a job ticket, is neither), then the letter's kind, and only then the sender's (an employer) — or a change of terms about a job that the reading names an *Änderungskündigung* (or § 2 KSchG, an *Änderungsschutzklage*), not negated | `kschg_4`, `sgb3_38`; an Änderungskündigung also `kschg_2` | court action within three weeks; register as job-seeking; an Änderungskündigung also the reservation within three weeks (see below) | get advice now |
 | `landlord_notice` | reports a termination by the other side about a tenancy, in the same order (a rent contract, a tenancy letter, a landlord): an employer ending the lease of a company flat gives a landlord's notice, not a dismissal | `bgb_574b` | the objection, when the notice has a notice period (or gives one in the alternative): two months before its stated end — or before the earliest end the law allows (`bgb_573c_landlord`) when the stated end is too early for it or a notice in the alternative names none | tenants' association |
 | `rent_increase` | reports a rent increase whose quoted German wording asks for consent (Zustimmung, Vergleichsmiete, Mietspiegel, § 558 BGB), unless the increase's own quote or the title names another kind of increase (graduated, index, prepayments, §§ 557a, 557b, 559, 560 BGB; a modernisation only when the increase's own quote doesn't ask for consent) or a quote says consent isn't needed — what happens *without* consent ("Sollten Sie Ihre Zustimmung nicht erteilen …"), the prepayment in the new total and a Mietspiegel feature ("Bad modernisiert", "nach der Modernisierung des Bades … zuzustimmen") never veto it | `bgb_558b` | decide on the consent | rent cap check |
 | `operating_costs` | names an operating-cost statement in its title, or with a tenancy or a billing period (or the model names it one), isn't a reminder (a reminder about an old statement's back-payment quotes the statement without being it) and isn't from a utility or a public body — recognised on read only, because its dates don't depend on it | ordinary 12-month period | — | late-statement check |
+
+Two more letters bring a deadline the law adds without a kind of their own — like an operating-cost statement, they
+are recognised on read from the reading (`routing.fixed_term_end`, `routing.probate_heir`), whatever kind the letter
+is filed as: **the end of a fixed-term job** (§ 17 TzBfG) and **a probate court's letter to an heir** (§ 1944 BGB),
+both below. As for the kinds, a date of the letter's own computed under the same rule stands in for the law's to-do.
 
 **Which court order a court's letter is.** A court writes many letters that name an order: to the
 claimant (the other side objected, the order was served, a cost invoice, a request to fix the
@@ -911,6 +934,38 @@ says so next to the job-seeking to-do ([Bundesagentur für Arbeit](https://www.a
 SGB III), and where their chamber has set up a conciliation board (*Schlichtungsausschuss*, § 111 Abs. 2
 ArbGG) it must hear a dispute before the labour court. Ordnung can't tell an apprenticeship from a job,
 so the to-do and the card say so instead of dropping the registration.
+
+**Änderungskündigung** (`kschg_2`, `kschg_4`; § 2, § 4 S. 2, § 7 KSchG). A dismissal that offers to keep the
+person on under changed terms ("Änderungskündigung", "Änderung der Arbeitsbedingungen", "neue Arbeitsbedingungen
+ab …", "Fortsetzung zu geänderten Bedingungen", "Annahme unter Vorbehalt", "change of terms" — in a sentence of the
+reading that isn't negated: a plain dismissal often says "Eine Weiterbeschäftigung zu geänderten Bedingungen ist
+nicht möglich") gives two things to do. The employee may accept the new terms **under reservation** that the change
+is socially justified, and keeps the job while the court checks it: the reservation must reach the employer within
+the notice period, at the latest within three weeks after the dismissal arrived (§ 2 S. 2 KSchG) — so the end of a
+notice period that comes first (the end the letter announces, checked like any end a date counts from), and for a
+dismissal without notice period, which has none to run, without undue delay (*unverzüglich*, as the courts read
+§ 2 KSchG): the day it arrived is shown, the earliest, as "please check". It is a declaration, counted by §§ 187,
+188 BGB and moved off a weekend or holiday at the employer's seat (§ 193 BGB). An employer can't shorten the three
+weeks: a date of its own that is earlier is noted, the law's shown; a later one is "please check", the law's kept.
+The **court action against the change** (*Änderungsschutzklage*, § 4 S. 2 KSchG) has the same three weeks as any
+dismissal's (`kschg_4`); without it the change counts as justified and a reservation lapses (§ 7 KSchG). A letter
+the reading records as a change of terms rather than a termination is filed as a dismissal when the reading names
+it an Änderungskündigung (or its statute or court action); its end is the change's effective date. Example:
+handed over Thu 19 Nov 2026, ends 31 Jan 2027 → reservation and court action by **Thu 10 Dec 2026**
+([§ 2 KSchG](https://www.gesetze-im-internet.de/kschg/__2.html)).
+
+**The end of a fixed-term job** (`tzbfg_17`, § 17 S. 1 TzBfG; § 7 KSchG). A court action claiming that a fixed term
+is invalid (*Entfristungsklage*) must reach the labour court within **three weeks after the agreed end** of the
+contract; it may be filed before. Code recognises the letter from the reading: it is about a job (its kind, its
+sender's or its contract's), a sentence names its fixed term ending ("Ihr befristeter Arbeitsvertrag endet am …",
+"Befristung", "Nichtverlängerung", "wird nicht verlängert", "läuft … aus", "fixed-term", "will not be renewed")
+together with the contract — never its probation —, and no sentence that isn't negated says the job goes on
+(extended, made permanent, taken on) or gives notice (a fixed-term job ended by notice is a dismissal: its court
+action runs from the notice's arrival, § 4 KSchG). The end is the change's effective date or the contract's end
+date — the earlier when both are read. Counted and moved as § 4 KSchG's three weeks (§§ 187, 188, 193 BGB; a holiday
+counts only where it holds both at the employer's seat and where the person lives, § 48 Abs. 1a ArbGG). A court
+action: never `high`; an end the letter doesn't write is `low` and "Please check" (`termination_end`). Example: ends
+Wed 31 Mar 2027 → **Wed 21 Apr 2027** ([§ 17 TzBfG](https://www.gesetze-im-internet.de/tzbfg/__17.html)).
 
 **Rent increase request** (`bgb_558b`, § 558b Abs. 1, 2 BGB). The tenant may decide until the end of
 the second calendar month after the month the request arrived (arrived 15 January → until 31 March); only
@@ -1113,6 +1168,23 @@ the objections stands in for it. The card's check is written so that it never wr
 | Sun 30 Jun 2024 ("Abrechnungsjahr 2023/2024 (01.07.2023 bis 30.06.2024)") | Mon 10 Mar 2025 (confirmed) | Mon 30 Jun 2025 | on time | § 556 Abs. 3 S. 2 BGB |
 | "Abrechnungszeitraum 2024" (previous year 01.01.–31.12.2023 also named) | Mon 10 Feb 2025 (confirmed) | Wed 31 Dec 2025 | probably on time | § 556 Abs. 3 S. 2 BGB |
 | Wed 31 Dec 2025 ("für den Zeitraum vom 1. Januar 2025 bis 31. Dezember 2025", previous year in figures next to it) | Thu 10 Sep 2026 (confirmed) | Thu 31 Dec 2026 | on time | § 556 Abs. 3 S. 2 BGB; § 6a HeizkostenV |
+
+**Renouncing an inheritance** (`bgb_1944`, § 1944 Abs. 1–3 BGB; §§ 1943, 1945 BGB). An heir can renounce (*Ausschlagung*) within **six
+weeks** of learning of the inheritance and the reason they are called — for a will not before the probate court has
+announced it (§ 1944 Abs. 2 S. 2 BGB), so in practice from the arrival of its letter —, **six months** when the
+deceased's last residence was only abroad or the heir was abroad when the period began (Abs. 3). After it the heir
+has accepted, debts included (§ 1943 BGB). The renunciation is declared at the probate court for the record or in
+a declaration a notary certifies (§ 1945 BGB) and must reach the court in time. A letter brings the to-do when its
+sender is a court that is a probate court by its name or the reading's words (*Nachlassgericht*, *Nachlasssache*)
+and the reading names an inheritance (an heir, a will opened — "Eröffnung einer Verfügung von Todes wegen",
+*Testamentseröffnung* —, the order of succession, the *Ausschlagung*); a probate court's letter that only asks
+about an inheritance gets it too — offering the deadline when it isn't needed is the safe side. It counts from the
+delivery day the letter states, else from the letter's date (`low`, asking for the arrival day), by §§ 187, 188 BGB,
+moved off a weekend or holiday at the court's seat (§ 193 BGB) — a court's letter, so never `high`. Six months for
+a person who lives abroad (their profile's country); otherwise six weeks with a note when six months apply, and a
+period the letter itself gives as six months is noted next to it as "please check" (the six weeks kept). Example:
+delivered Fri 20 Nov 2026 → Fri 1 Jan (New Year) → **Mon 4 Jan 2027**
+([§ 1944 BGB](https://www.gesetze-im-internet.de/bgb/__1944.html)).
 
 **Withdrawal** (`bgb_355`, `bgb_356_4`, `bgb_356a`; §§ 355, 356, 356a BGB). A contract concluded online,
 by phone or at the door can be withdrawn within 14 days; for goods the days start when they arrive.
@@ -1394,7 +1466,7 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Not computed | Why |
 |---|---|
 | A legal deadline for a hearing form (*Anhörungsbogen*) | There is none (§ 55 OWiG). The reply date is shown as a request with `medium` confidence; the binding two weeks start only with a formal fine notice. |
-| Drafting a court action against a dismissal (*Kündigungsschutzklage*) | Ordnung files its three-week deadline with a "get advice" card; the action itself belongs with a union, a lawyer or the labour court's *Rechtsantragstelle*. |
+| Drafting a court action against a dismissal (*Kündigungsschutzklage*, *Änderungsschutzklage*) or a fixed term (*Entfristungsklage*) | Ordnung files its three-week deadline with a "get advice" note; the action itself belongs with a union, a lawyer or the labour court's *Rechtsantragstelle*. |
 | Rent increases that need no consent (graduated or index rent, modernisation, §§ 557a, 557b, 559 BGB) | Not consent requests, so no consent period; they keep the model's kind. |
 | Whether a claim *is* time-barred, or a statement's lateness was the landlord's fault | Legal judgements: shown as "may be" / "probably", with advice. |
 | Court actions (*Klage*) as a remedy card | Court proceedings need advice; the app shows a "get advice" warning and never drafts them. If a letter states the court deadline as an item, the engine computes it so it is not missed, but always with the "get advice" warning and at most `medium` confidence (`klage_1_month`). |
@@ -1462,6 +1534,9 @@ action, contracts, sending and form, price increases).
 | `arbgg_46a` | A labour court's payment order: one week to object | § 46a Abs. 1, 3 ArbGG; § 692 Abs. 1 Nr. 3 ZPO | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/arbgg/__46a.html) |
 | `arbgg_59` | A labour court's enforcement order: one-week Notfrist, objection for the record | § 59 ArbGG; § 700 Abs. 1 ZPO | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/arbgg/__59.html) |
 | `kschg_4`, `sgb3_38` | Dismissal: court action; registering as job-seeking | § 4 S. 1, § 7 KSchG; § 38 Abs. 1, § 159 Abs. 1 S. 2 Nr. 9 SGB III | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/kschg/__4.html) |
+| `kschg_2` | Änderungskündigung: the reservation (and the court action against the change, `kschg_4`) | § 2, § 4 S. 2, § 7 KSchG | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/kschg/__2.html) |
+| `tzbfg_17` | Fixed-term job: three weeks after its end to challenge the fixed term | § 17 TzBfG; § 7 KSchG | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/tzbfg/__17.html) |
+| `bgb_1944` | Inheritance: six weeks (six months abroad) to renounce it | § 1944 Abs. 1–3 BGB; §§ 1943, 1945 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__1944.html) |
 | `sgb3_141` | Registering as unemployed, at the latest on the first day without work | §§ 137, 141 SGB III | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/sgb_3/__141.html) |
 | `bgb_558b`, `bgb_558_3` | Rent increase request; rent cap | § 558b Abs. 1, 2 BGB; § 558 Abs. 1, 3 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__558b.html) |
 | `bgb_574b` | Objecting to a landlord's notice | §§ 574, 574b BGB | 2025-01-01 (text form) | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__574b.html) |

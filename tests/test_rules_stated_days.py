@@ -11,6 +11,7 @@ import pytest
 
 from ordnung.models import DateSpec
 from ordnung.rules import RuleContext, compute_due
+from ordnung.rules.deadlines import stated_delivery_day
 
 BUFFER = 4
 
@@ -56,6 +57,12 @@ def test_a_period_from_arrival_counts_from_the_delivery_day_the_letter_states() 
 def test_a_delivery_day_it_cant_be_sure_of_is_never_counted_from(days: tuple[date, ...], why: str) -> None:
     receipt = compute_due(TWO_WEEKS, _private(days), postal_buffer_days=BUFFER)
     assert receipt.due_date == "2026-12-02", why
+
+
+def test_a_letter_dated_on_the_calendar_s_last_day_has_no_delivery_day_after_it() -> None:
+    """A misread "9999" as the letter's date: the span after it is no error, and no day is in it."""
+    assert stated_delivery_day(_private((date(2026, 11, 20),), document_date=date.max)) is None
+    assert stated_delivery_day(_private((date.max,), document_date=date.max)) == date.max
 
 
 def test_the_reading_s_own_day_and_the_person_s_come_first() -> None:

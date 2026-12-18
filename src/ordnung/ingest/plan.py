@@ -124,7 +124,7 @@ from ordnung.rules.advice import (
     statement_arrival,
     statement_late,
 )
-from ordnung.rules.deadlines import parse_date
+from ordnung.rules.deadlines import grounded_delivery_day, parse_date, stated_delivery_day
 from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
@@ -132,8 +132,10 @@ from ordnung.rules.routing import (
     DerivedDeadline,
     alternative_notice,
     announced_end,
+    change_of_terms,
     computed_under,
     derived_deadlines,
+    fixed_term_end,
     is_court,
     is_labour_court,
     is_social_court,
@@ -142,6 +144,7 @@ from ordnung.rules.routing import (
     notice_without_period,
     objection_dated,
     objection_excluded,
+    probate_heir,
 )
 from ordnung.secretary.scam import iban_from_page, iban_valid, invalid_iban_message, normalize_iban
 from ordnung.trace import facts
@@ -1702,22 +1705,67 @@ def law_deadlines(
     An operating-cost statement (:func:`is_statement`: filed as one, or recognised from its reading unless the
     person chose another kind, ``chosen``) gets its objection period, from the statement's own date when the
     letter's ``text`` dates it before the letter with its year — a later letter about it
-    (:func:`~ordnung.rules.advice.statement_arrival`, as its card counts)."""
+    (:func:`~ordnung.rules.advice.statement_arrival`, as its card counts).
+
+    Whatever the kind, the reading may show a dismissal that offers new terms
+    (:func:`~ordnung.rules.routing.change_of_terms`), a fixed-term job's end
+    (:func:`~ordnung.rules.routing.fixed_term_end`) or a probate court's letter to an heir
+    (:func:`~ordnung.rules.routing.probate_heir`), each with its deadline. A deadline that counts from the letter's
+    arrival counts from the delivery day the letter states (the engine finds it, ``RuleContext.delivery_days``), else
+    from one the reading names when the letter writes it (:func:`reading_delivery_days`,
+    :func:`~ordnung.rules.deadlines.grounded_delivery_day`): it is written into the deadline's own start."""
     if is_statement(kind, extraction, chosen=chosen):
-        return derived_deadlines(
+        derived = derived_deadlines(
             "operating_costs", end=None, statement_date=statement_date(extraction, text, ctx)
         )
-    return derived_deadlines(
-        kind,
-        end=ctx.end_date,
-        letter_date=ctx.document_date,
-        arrived=ctx.received_date if ctx.received_confirmed else None,
-        region=ctx.recipient_region,
-        labour_court=ctx.labour_court,
-        extraordinary=extraction is not None and objection_excluded(extraction, ctx.document_date),
-        alternative=extraction is not None and alternative_notice(extraction),
-        dated=extraction is not None and any(objection_dated(item.date) for item in extraction.items),
-    )
+    else:
+        derived = derived_deadlines(
+            kind,
+            end=ctx.end_date,
+            letter_date=ctx.document_date,
+            arrived=ctx.received_date if ctx.received_confirmed else None,
+            region=ctx.recipient_region,
+            labour_court=ctx.labour_court,
+            extraordinary=extraction is not None and objection_excluded(extraction, ctx.document_date),
+            alternative=extraction is not None and alternative_notice(extraction),
+            dated=extraction is not None and any(objection_dated(item.date) for item in extraction.items),
+            change_of_terms=extraction is not None and change_of_terms(extraction),
+            fixed_term=fixed_term_end(extraction) if extraction is not None else None,
+            probate=extraction is not None and probate_heir(extraction),
+        )
+    if extraction is None or stated_delivery_day(ctx) is not None:
+        return derived
+    day = grounded_delivery_day(reading_delivery_days(extraction), ctx)
+    if day is None:
+        return derived
+    return [
+        replace(entry, spec=entry.spec.model_copy(update={"anchor_date": day.isoformat()}))
+        if entry.spec.anchor == "receipt" and entry.spec.anchor_date is None
+        else entry
+        for entry in derived
+    ]
+
+
+#: A key fact about the letter's own delivery, by its label: "Zugestellt am", "Zustellung", "Zugang der
+#: Kündigung", "Persönlich übergeben", "Durch Boten", "Delivered by hand" — never access ("Zugang zum Portal"),
+#: an "Eingang" stamp or a flat's handover.
+_DELIVERY_FACT = re.compile(
+    r"\bzustell\w*|\bzugestellt\b|\bzugang\b(?!\s+zu)|\bzugegangen\b|persönlich\s+(?:übergeben|ausgehändigt)"
+    r"|\bboten?\b|\bdelivered\b|\bdelivery\b|\bserved\b|\bhanded\s+over\b",
+    re.IGNORECASE,
+)
+
+
+def reading_delivery_days(extraction: DocumentExtraction) -> tuple[date, ...]:
+    """The days the reading gives for the letter's arrival, each once: a period's ``receipt`` anchor date, and
+    the one date of a key fact about its delivery (:data:`_DELIVERY_FACT`). The model's reading: a deadline the law
+    adds counts from one only when it is grounded (:func:`~ordnung.rules.deadlines.grounded_delivery_day`)."""
+    days = [parse_date(item.date.anchor_date) for item in extraction.items if item.date.anchor == "receipt"]
+    for fact in extraction.key_facts:
+        written = {mention.as_date() for mention in parse_dates(fact.value)}
+        if _DELIVERY_FACT.search(fact.label) and len(written) == 1:
+            days.append(written.pop())
+    return tuple(dict.fromkeys(day for day in days if day is not None))
 
 
 def sync_rule_items(

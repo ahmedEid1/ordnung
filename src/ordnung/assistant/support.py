@@ -1885,17 +1885,24 @@ def _other_named_values(plain: str) -> Iterator[Value]:
 
 
 _BARE_YEAR = re.compile(r"(?<![\w.,/·'’-])(?:19|20)\d{2}(?![\w]|[.,/·-]\d)|(?<![\w'’])['’]\d{2}(?![\w'’])")
+_STATUTE_BEFORE = re.compile(
+    r"(?:§\s*|§§\s*(?:\d+\s?[a-z]?\s*(?:[-–—,/]|\bbis\b|\bund\b|\bto\b|\band\b)\s*)*)$", re.IGNORECASE
+)
+"""A number right after a section sign is a paragraph, not a year: "§ 1944 BGB", and each number of
+"§§ 1943–1945 BGB" or "§§ 1943, 1944 BGB" (the BGB's inheritance law runs from § 1922 to § 2385)."""
 
 
 def bare_years(plain: str, values: Sequence[Value]) -> list[Value]:
     """The years of ``plain`` (19xx, 20xx, and ``'27``) that stand in no value it states (``values``) and after no
-    label (``Az. 2026``): in a sentence that cites a record, a date value that any date the record holds in that
-    year supports (rule 3; "Ende des Jahres 2027", "late 2027", "31..12..2027" and
-    other forms the reader has no rule for passed unread, and so did "in '27")."""
+    label (``Az. 2026``) or section sign (``§ 1944 BGB``, :data:`_STATUTE_BEFORE`): in a sentence that cites a
+    record, a date value that any date the record holds in that year supports (rule 3; "Ende des Jahres 2027",
+    "late 2027", "31..12..2027" and other forms the reader has no rule for passed unread, and so did "in '27")."""
     found = []
     for match in _BARE_YEAR.finditer(plain):
         start, end = match.span()
-        if _after_label(match) or any(v.start < end and start < v.end for v in values if v.start >= 0):
+        if _after_label(match) or _STATUTE_BEFORE.search(plain, max(0, start - 40), start):
+            continue
+        if any(v.start < end and start < v.end for v in values if v.start >= 0):
             continue
         found.append(Value(match.group(), "date", start, end, year=_year(match.group().lstrip("'’"))))
     return found

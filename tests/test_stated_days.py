@@ -177,6 +177,40 @@ DELIVERED = [
     ("Zugestellt am\n24.11.2026", date(2026, 11, 24)),
     # beside the letter's own date in another column
     ("Musterstadt, 18.11.2026   Zugestellt am 20.11.2026", date(2026, 11, 20)),
+    # served, in other words
+    ("Zustellung am 23.11.2026", date(2026, 11, 23)),
+    ("Zustellung per Bote am 19.11.2026", date(2026, 11, 19)),
+    ("Date of service: 19 November 2026", date(2026, 11, 19)),
+    # handed over in person or by a messenger
+    ("Persönlich übergeben am 19.11.2026", date(2026, 11, 19)),
+    ("Am 19.11.2026 persönlich ausgehändigt.", date(2026, 11, 19)),
+    ("Dem Mitarbeiter persönlich ausgehändigt am 19.11.2026.", date(2026, 11, 19)),
+    ("Übergeben am 19.11.2026 durch Frau Schulz (Personalabteilung)", date(2026, 11, 19)),
+    ("Übergabe am 19.11.2026 im Beisein von Herrn Krause", date(2026, 11, 19)),
+    ("Ausgehändigt am: 19.11.2026", date(2026, 11, 19)),
+    ("Eingeworfen am 23.11.2026 durch Bote Müller", date(2026, 11, 23)),
+    ("In den Briefkasten eingeworfen am 19.11.2026", date(2026, 11, 19)),
+    ("Dieses Schreiben wurde Ihnen am 19.11.2026 durch Boten übergeben.", date(2026, 11, 19)),
+    ("Delivered by hand on 19 November 2026", date(2026, 11, 19)),
+    ("This letter was handed to you on 19 November 2026.", date(2026, 11, 19)),
+    # arrived
+    ("Zugegangen am 23.11.2026", date(2026, 11, 23)),
+    ("Zugang der Kündigung am 19.11.2026", date(2026, 11, 19)),
+    ("Das Schreiben ist Ihnen am 19.11.2026 zugegangen.", date(2026, 11, 19)),
+    # the recipient's acknowledgement of receipt
+    ("Empfangsbestätigung: 19.11.2026", date(2026, 11, 19)),
+    ("Erhalten am 19.11.2026 ____________ (Unterschrift)", date(2026, 11, 19)),
+    ("Kündigung erhalten am: 19.11.2026", date(2026, 11, 19)),
+    ("Personalabteilung   Erhalten am\nMusterstraße 1   19.11.2026", date(2026, 11, 19)),
+    ("Empfang bestätigt am 19.11.2026", date(2026, 11, 19)),
+    ("Ich habe die Kündigung am 19.11.2026 erhalten.", date(2026, 11, 19)),
+    # … which may name the letter by its own date
+    (
+        "Hiermit bestätige ich, die Kündigung vom 18.11.2026 am 19.11.2026 erhalten zu haben.",
+        date(2026, 11, 19),
+    ),
+    # a condition after the day is another sentence's
+    ("Zugestellt am 23.11.2026. Wenn Sie Fragen haben, rufen Sie uns an.", date(2026, 11, 23)),
 ]
 
 
@@ -197,12 +231,44 @@ NOT_DELIVERED = [
     "Auf den Mahnbescheid vom 21.10.2026, zugestellt am 26.10.2026, haben Sie nicht reagiert.",
     # a remedy lodged, not a letter delivered
     "Sie haben am 20.11.2026 Einspruch eingelegt.",
+    # the rule a dismissal's court action runs by
+    "Die Klage muss innerhalb von drei Wochen nach Zugang der Kündigung am 19.11.2026 erhoben werden.",
+    # a condition, or a handover yet to come
+    "Sollte Ihnen das Schreiben am 19.11.2026 nicht zugegangen sein, melden Sie sich.",
+    "Falls Sie die Kündigung am 19.11.2026 erhalten haben, bestätigen Sie dies.",
+    "The letter will be handed over on 19 November 2026.",
+    # the sender's own receipt
+    "Ihr Schreiben vom 10.11.2026 ist uns am 12.11.2026 zugegangen.",
+    "Wir haben Ihre Unterlagen am 12.11.2026 erhalten.",
+    "Ihr Widerspruch ist am 18.11.2026 bei uns eingegangen.",
+    "Wir haben die Forderung am 19.11.2026 an unser Inkassobüro übergeben.",
+    # something the person is still to get
+    "Sie erhalten am 01.12.2026 eine Gutschrift.",
+    "Am 01.12.2026 erhalten Sie Ihre Gutschrift.",
+    # an acknowledgement still to be sent, with its due day
+    "Bitte senden Sie die Empfangsbestätigung bis zum 30.11.2026 zurück.",
+    # handed to the post: a posting day
+    "Der Post übergeben am 21.11.2026",
+    # a flat's handover: an appointment, another word
+    "Die Übergabe der Wohnung erfolgt am 31.01.2027.",
+    "Wohnungsübergabe am 31.01.2027 um 10 Uhr",
+    # access, goods, an incoming-mail stamp (whose stamp it is can't be told)
+    "Zugang zum Portal ab 01.12.2026",
+    "Die Ware wurde am 19.11.2026 geliefert.",
+    "Eingang: 20.11.2026",
 ]
 
 
 @pytest.mark.parametrize("text", NOT_DELIVERED)
 def test_no_delivery_day_is_found_where_the_letter_states_none(text: str) -> None:
     assert stated_delivery_days([_page(text)]) == ()
+
+
+def test_a_letter_handed_to_the_post_is_posted_not_delivered() -> None:
+    """ "Der Post übergeben am …" is the day it was posted (the 4th day counts from it), never the day it was
+    delivered."""
+    page = _page("Der Post übergeben am 21.11.2026")
+    assert stated_posting_days([page]) == (date(2026, 11, 21),) and stated_delivery_days([page]) == ()
 
 
 def test_a_page_s_hidden_text_is_never_read() -> None:

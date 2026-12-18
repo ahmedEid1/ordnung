@@ -1069,10 +1069,30 @@ def stated_delivery_day(ctx: RuleContext) -> date | None:
     written = ctx.document_date
     if written is None:
         return None
-    found = {
-        day for day in ctx.delivery_days if written <= day <= written + timedelta(days=DELIVERY_DAY_SPAN)
-    }
+    found = {day for day in ctx.delivery_days if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
     return found.pop() if len(found) == 1 else None
+
+
+def grounded_delivery_day(read: Iterable[date], ctx: RuleContext) -> date | None:
+    """The delivery day a deadline the law adds counts from when the reading names one and the letter's stated
+    days settle none (:func:`stated_delivery_day`).
+
+    The law's deadlines (``ordnung.rules.routing.derived_deadlines``) have no day of their own; without a stated
+    delivery day they count from the letter's date, the earliest plausible start (``low``, asking for the day). A
+    day the reading gives for the letter's arrival (``read``: a period's ``receipt`` anchor, a key fact about its
+    delivery) counts instead when it is grounded: on the letter's date or at most :data:`DELIVERY_DAY_SPAN` days
+    later, the only such day the reading names, and written on the letter's visible text (``ctx.printed_days``) —
+    or, when code found days of its own in that span (two different ones: none settled), one of them. The model may
+    misread a date or name one the letter gives for something else: counted from such a day, the date would be
+    later than the law's. No letter's date: ``None``.
+    """
+    written = ctx.document_date
+    if written is None:
+        return None
+    named = {day for day in read if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
+    found = {day for day in ctx.delivery_days if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
+    grounded = named & found if found else named & ctx.printed_days
+    return grounded.pop() if len(named) == 1 and grounded else None
 
 
 def _resolve_anchor(

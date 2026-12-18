@@ -65,7 +65,9 @@ Code's own kind, from structured parts of the reading first:
                            (``termination_by_provider``) about a job; what it ends is decided by the
                            contract it names first (``employment``; any other category but ``other``, a
                            job ticket, is neither), then the letter's kind (``employment``), and only
-                           then the sender's (``employer``)
+                           then the sender's (``employer``) — or a change of terms about a job
+                           (``terms_change``, ``other``) that the reading names an *Änderungskündigung*,
+                           its statute or its court action, not negated (:func:`terms_change_notice`)
 ``landlord_notice``        a termination by the other side about a tenancy, in the same order (a
                            ``rent`` contract, kind ``rent_lease``, sender ``landlord``): an employer
                            ending the lease of a company flat gives a landlord's notice
@@ -115,7 +117,10 @@ request arrived (§ 558b Abs. 1 BGB) at the earliest. Wordings that decide on th
 "Kündigungsschutzklage", "arbeitsuchend melden" (a declaration, and not an authority's own fixed date), and a consumer "Widerrufsfrist/
 -recht/-belehrung" on a declaration (the withdrawal itself — not a cancellation or a payment that
 mentions it) from a sender that is not an authority or a court (their *Widerruf* is a revocation)
-and that cites no other law's withdrawal right (insurance: VVG).
+and that cites no other law's withdrawal right (insurance: VVG); § 2 KSchG on a declaration, or a
+"Vorbehalt" declared to a dismissal (the reservation to an Änderungskündigung — never "§ 4 S. 2 KSchG", the court
+action's sentence); § 17 TzBfG or an "Entfristungsklage" on an objection or a declaration; § 1944 BGB or an
+"Ausschlagung" on a declaration.
 
 **3. Dates the law adds** (:func:`derived_deadlines`): these letters rarely state their most
 important deadline (a dismissal never mentions the three weeks for a court action), so each kind
@@ -159,6 +164,13 @@ delay wasn't their fault (S. 6) — counted from the delivery day the letter sta
 (the earliest plausible start), and from the statement's own date when a later letter about it dates it
 with its year (``statement_date``, :func:`~ordnung.rules.advice.statement_arrival`). A letter's own
 objection date that names § 556 Abs. 3 BGB or objections to the statement is computed under it.
+A dismissal that offers to go on under changed terms (an *Änderungskündigung*, :func:`change_of_terms`) brings the
+reservation (§ 2 S. 2 KSchG) and the court action against the change (§ 4 S. 2 KSchG) in place of the plain court
+action. Whatever the kind, two more letters are recognised on read, like a statement: the end of a fixed-term job
+(:func:`fixed_term_end`) brings three weeks after it to challenge the fixed term (§ 17 S. 1 TzBfG), and a probate
+court's letter to an heir (:func:`probate_heir`) six weeks to renounce the inheritance (§ 1944 BGB). A deadline that
+counts from the letter's arrival counts from the delivery day it states, else from one the reading names when the
+letter writes it (:func:`ordnung.rules.deadlines.grounded_delivery_day`), else from the letter's date.
 """
 
 from __future__ import annotations
@@ -427,6 +439,69 @@ _WITHDRAWAL = re.compile(
 )
 #: Withdrawal rights of other laws, with their own periods (insurance: 14 or 30 days, § 8, § 152 VVG).
 _OTHER_WITHDRAWAL_LAW = re.compile(r"\b(?:VVG|FernUSG|KAGB|VermAnlG|WpPG)\b")
+#: § 2 KSchG itself — never "§ 4 S. 2 KSchG", the court action's sentence.
+_KSCHG_2 = re.compile(r"§§?\s*2\b[^§]{0,20}?\bKSchG\b", re.I)
+#: The reservation an employee declares to an Änderungskündigung ("Annahme unter Vorbehalt").
+_RESERVATION = re.compile(r"\bvorbehalts?\b|\breservation\b", re.I)
+#: The claim that a fixed term is invalid (§ 17 TzBfG): its statute or its name.
+_TZBFG_17 = re.compile(
+    r"\b17\b[^§]{0,20}\bTzBfG\b|entfristungsklage|befristungs(?:kontroll|schutz)klage", re.I
+)
+#: Renouncing an inheritance (§ 1944 BGB): its statute or the renunciation's words.
+_BGB_1944 = re.compile(
+    r"\b194[3-5]\b[^§]{0,20}\bBGB\b|\bausschlagung\w*|\berbschaft\s+aus(?:zu)?schlagen|"
+    r"\b(?:renounc|disclaim)\w*\s+(?:\w+\s+){0,2}inheritance",
+    re.I,
+)
+#: An Änderungskündigung by its name or its statute: the words that make a change of terms a dismissal
+#: (:func:`terms_change_notice`).
+_CHANGE_NOTICE = re.compile(r"änderungskündigung|änderungsschutzklage|§§?\s*2\b[^§]{0,20}?\bKSchG\b", re.I)
+#: … and the other words a dismissal that offers to go on under changed terms uses (:func:`change_of_terms`):
+#: "Änderung der Arbeitsbedingungen", "neue Arbeitsbedingungen ab …", "Fortsetzung zu geänderten Bedingungen",
+#: "Annahme unter Vorbehalt", "change of terms".
+_CHANGE_OF_TERMS = re.compile(
+    rf"{_CHANGE_NOTICE.pattern}|änderungsangebot"
+    r"|änderung\w*\s+(?:der|ihrer|ihres|des)\s+(?:arbeitsbedingungen|arbeitsvertrag\w*|vertragsbedingungen)"
+    r"|(?:neue|geänderte|veränderte)n?\s+(?:arbeits|vertrags)bedingungen"
+    r"|zu\s+(?:den\s+)?(?:geänderten|veränderten|neuen)\s+(?:arbeits|vertrags)?bedingungen"
+    r"|annahme\s+unter\s+(?:dem\s+)?vorbehalt|unter\s+(?:dem\s+)?vorbehalt\s+an(?:zu)?nehmen"
+    r"|change\s+of\s+(?:terms|contract)|(?:changed|amended|altered|new)\s+(?:working\s+)?(?:terms|conditions)",
+    re.I,
+)
+#: A job's fixed term ending ("Ihr befristeter Arbeitsvertrag endet am …", "Nichtverlängerung", "läuft … aus").
+_FIXED_TERM = re.compile(
+    r"\bbefristet\w*|\bbefristung\w*|\bzweckbefrist\w*|nichtverlängerung\w*|nicht\s+(?:mehr\s+)?verlängert"
+    r"|keine\s+verlängerung|nicht\s+(?:zu\s+)?verlängern|\bausläuft\b|\bauslaufen\w*|\bläuft\b[^.\n]{0,80}?\baus\b"
+    r"|fixed[- ]term|non-renewal|not\s+be\s+(?:renewed|extended)|will\s+not\s+(?:be\s+)?(?:renew|extend)\w*",
+    re.I,
+)
+#: … what the fixed term must be said of: the job, never its probation (*Probezeit*, which ends into a lasting job).
+_JOB_CONTRACT = re.compile(
+    r"arbeits(?:vertrag|verhältnis)\w*|\bvertrag\w*|beschäftigung\w*|contract|employment", re.I
+)
+_PROBATION = re.compile(r"probezeit|probation", re.I)
+#: A job going on: extended, converted into a lasting one, taken on ("Wir verlängern Ihren befristeten Vertrag",
+#: "unbefristet weiterbeschäftigen"). Negated ("wird nicht verlängert") it is the fixed term ending.
+_JOB_GOES_ON = re.compile(
+    r"\b(?:verlänger\w*|entfrist\w*|unbefristet\w*|übernommen|übernehmen|fortgesetzt|fortsetzen|fortzusetzen"
+    r"|renew\w*|extend\w*|permanent)",
+    re.I,
+)
+#: Notice given (*Kündigung*): a fixed-term job ended by notice is a dismissal ("Hiermit kündigen wir Ihr befristetes
+#: Arbeitsverhältnis …") — not "ohne dass es einer Kündigung bedarf", a negated sentence.
+_NOTICE_GIVEN = re.compile(r"\bkündig\w*|\bkündigung\w*|\bgekündigt\b", re.I)
+#: A probate court (*Nachlassgericht*, "Amtsgericht … – Nachlassgericht –", a *Nachlasssache*).
+_PROBATE = re.compile(r"nachlass|probate", re.I)
+#: The letter tells the reader they are an heir: a will opened, the reason they are called, the renunciation.
+_HEIR = re.compile(
+    r"\berb(?:e|en|in|innen|schaft|folge|fall|lasser\w*|vertrag\w*|teil\w*|quote)\b|testament\w*"
+    r"|verfügung\w*\s+von\s+todes\s+wegen|\bausschlag\w*|\bheirs?\b|\binherit\w*",
+    re.I,
+)
+#: A word that negates its sentence ("Eine Weiterbeschäftigung zu geänderten Bedingungen ist nicht möglich").
+_SENTENCE_NEGATED = re.compile(r"\b(?:nicht|kein\w*|ohne|not|no|never|without|weder)\b", re.I)
+#: Who ends a job, as :func:`_about` reads it.
+_JOB = ("employment", "employer")
 
 _TENANCY = ("rent_lease", "landlord", "rent")
 #: What a termination by the other side ends, by the contract's category, the letter's or the sender's kind.
@@ -602,6 +677,8 @@ def _classify_by_reading(extraction: DocumentExtraction) -> HighStakesKind | Non
     change = extraction.change.type if extraction.change else None
     if change == "termination_by_provider":
         return _terminated(extraction)
+    if terms_change_notice(extraction):
+        return "dismissal"
     if change == "price_increase" and _about(extraction, _TENANCY) and _consent_request(extraction):
         return "rent_increase"
     return None
@@ -707,6 +784,90 @@ def names_statement(extraction: DocumentExtraction) -> bool:
         or _about(extraction, _TENANCY)
         or bool(_BILLING_PERIOD.search(text))
     )
+
+
+def _sentence(text: str, match: re.Match[str]) -> str:
+    """The sentence of ``text`` a match stands in (a line, or up to a full stop before a capital)."""
+    start = max((end.end() for end in _SENTENCE_END.finditer(text, 0, match.start())), default=0)
+    stop = _SENTENCE_END.search(text, match.end())
+    return text[start : stop.start() if stop else len(text)]
+
+
+def _said(pattern: re.Pattern[str], text: str) -> bool:
+    """Whether ``pattern`` matches ``text`` in a sentence that isn't negated (:data:`_SENTENCE_NEGATED`)."""
+    return any(not _SENTENCE_NEGATED.search(_sentence(text, match)) for match in pattern.finditer(text))
+
+
+def change_of_terms(extraction: DocumentExtraction) -> bool:
+    """Whether a dismissal is an *Änderungskündigung* (§ 2 KSchG): notice given together with an offer to go on
+    under changed terms, as the reading says it (:data:`_CHANGE_OF_TERMS`: "Änderungskündigung", "Änderung der
+    Arbeitsbedingungen", "neue Arbeitsbedingungen ab …", "Fortsetzung zu geänderten Bedingungen", "Annahme unter
+    Vorbehalt", "change of terms") in a sentence that isn't negated — a plain dismissal often says "Eine
+    Weiterbeschäftigung zu geänderten Bedingungen ist nicht möglich". Its deadlines are the reservation's (§ 2 S. 2
+    KSchG) and the court action's against the change (§ 4 S. 2 KSchG), policy 3."""
+    return _said(_CHANGE_OF_TERMS, _reading_text(extraction))
+
+
+def terms_change_notice(extraction: DocumentExtraction) -> bool:
+    """Whether a change of terms the reading doesn't record as a termination is an *Änderungskündigung* all the
+    same (policy 1): a change about a job (``terms_change`` or ``other``, the contract deciding first as for a
+    termination) that the reading names one, or its statute or its court action ("Änderungskündigung", "§ 2
+    KSchG", "Änderungsschutzklage", not negated). It is a dismissal with an offer: filed as one, it gets the law's
+    deadlines, and its end is the change's effective date (:func:`announced_end`)."""
+    change = extraction.change.type if extraction.change else None
+    return (
+        change in ("terms_change", "other")
+        and _terminated(extraction) == "dismissal"
+        and _said(_CHANGE_NOTICE, _reading_text(extraction))
+    )
+
+
+def fixed_term_end(extraction: DocumentExtraction) -> date | None:
+    """The agreed end of a fixed-term job the letter says is ending, or ``None`` (policy 3: § 17 TzBfG).
+
+    The letter is about a job (its kind, its sender's or its contract's, :func:`_about`), a sentence of the reading
+    names its fixed term ending (:data:`_FIXED_TERM`: "befristet", "Befristung", "Nichtverlängerung", "nicht
+    verlängert", "läuft … aus", "fixed-term", "will not be renewed") together with the contract — never its probation
+    —, and no sentence that isn't negated says the job goes on (extended, converted into a lasting one, taken on) or
+    gives notice (*Kündigung*: a fixed-term job ended by notice is a dismissal, whose court action runs from the
+    notice's arrival, § 4 KSchG). The end is the change's effective date or the contract's end date, the earlier
+    when both are read (a later one would make the deadline later); without either, none."""
+    text = _reading_text(extraction)
+    if not _about(extraction, _JOB) or _said(_JOB_GOES_ON, text) or _said(_NOTICE_GIVEN, text):
+        return None
+    named = any(
+        _JOB_CONTRACT.search(sentence) and not _PROBATION.search(sentence)
+        for match in _FIXED_TERM.finditer(text)
+        for sentence in (_sentence(text, match),)
+    )
+    if not named:
+        return None
+    change, contract = extraction.change, extraction.contract
+    ends = [
+        _parse_day(change.effective_date)
+        if change is not None and change.type not in ("price_increase", "price_decrease")
+        else None,
+        _parse_day(contract.end_date)
+        if contract is not None and contract.category in ("employment", "other")
+        else None,
+    ]
+    known = [end for end in ends if end is not None]
+    return min(known) if known else None
+
+
+def probate_heir(extraction: DocumentExtraction) -> bool:
+    """Whether a probate court tells the reader they are an heir (policy 3: § 1944 BGB): the sender is a court
+    (:func:`is_court`) that is a probate court by its name or the reading's words (*Nachlassgericht*,
+    *Nachlasssache*), and the reading names an inheritance — an heir, a will opened (*Testamentseröffnung*,
+    "Eröffnung einer Verfügung von Todes wegen"), the order of succession or the renunciation (*Ausschlagung*).
+    A probate court's letter about an inheritance that only asks for information is filed so too: offering the
+    renunciation's deadline when it isn't needed is the safe side of missing it — after it the heir has accepted,
+    debts included (§ 1943 BGB)."""
+    sender = extraction.sender
+    if sender is None or not is_court(sender.name, sender.kind):
+        return False
+    text = _reading_text(extraction)
+    return bool(_PROBATE.search(f"{sender.name}\n{text}")) and bool(_HEIR.search(text))
 
 
 #: A negation that ends the clause after a wording: "Eine außerordentliche Kündigung sprechen wir nicht
@@ -876,9 +1037,11 @@ def _parse_day(value: str | None) -> date | None:
 
 
 def announced_end(extraction: DocumentExtraction) -> date | None:
-    """The end of the job or tenancy a termination announces (its effective date), if stated."""
+    """The end of the job or tenancy a termination announces (its effective date), if stated — an
+    *Änderungskündigung* read as a change of terms (:func:`terms_change_notice`) announces the end of its notice
+    period so."""
     change = extraction.change
-    if change is None or change.type != "termination_by_provider":
+    if change is None or (change.type != "termination_by_provider" and not terms_change_notice(extraction)):
         return None
     return _parse_day(change.effective_date)
 
@@ -920,6 +1083,14 @@ def special_rule(spec: DateSpec, letter: str | None, *, authority: bool) -> str 
         )
     if spec.nature == "objection" and (_BGB_574B.search(haystack) or letter == "landlord_notice"):
         return "bgb_574b"
+    if spec.nature == "declaration" and (
+        _KSCHG_2.search(haystack) or (letter == "dismissal" and _RESERVATION.search(haystack))
+    ):
+        return "kschg_2"
+    if spec.nature in ("objection", "declaration") and _TZBFG_17.search(haystack):
+        return "tzbfg_17"
+    if spec.nature == "declaration" and _BGB_1944.search(haystack):
+        return "bgb_1944"
     if (
         not authority
         and spec.nature == "declaration"
@@ -1041,6 +1212,101 @@ _COURT_ACTION = DerivedDeadline(
         3, "weeks", "objection", "§ 4 S. 1 KSchG", "innerhalb von drei Wochen nach Zugang der Kündigung"
     ),
 )
+#: An Änderungskündigung (§ 2 KSchG): the court action is against the change (§ 4 S. 2 KSchG) — the same three
+#: weeks from its arrival, under the same rule.
+_CHANGE_ACTION = DerivedDeadline(
+    rule_id="kschg_4",
+    title="Get advice now: court action against the change of terms (Änderungsschutzklage)",
+    action=(
+        "This dismissal offers to keep you on under new terms (Änderungskündigung). If you think the change isn't "
+        "justified, talk to your union, an employment lawyer or the labour court's Rechtsantragstelle today. "
+        "Whether you accept the new terms under reservation or reject them, only a court action filed in time "
+        "keeps your rights."
+    ),
+    consequence=(
+        "If no court action reaches the labour court in time, the dismissal counts as valid and a reservation you "
+        "declared lapses (§ 7 KSchG): you work on under the new terms — or, if you rejected them, the job ends."
+    ),
+    priority="critical",
+    spec=_relative(
+        3, "weeks", "objection", "§ 4 S. 2 KSchG", "innerhalb von drei Wochen nach Zugang der Kündigung"
+    ),
+)
+#: … and the reservation that keeps the job while a court checks the change (§ 2 S. 2 KSchG).
+_RESERVATION_DECLARED = DerivedDeadline(
+    rule_id="kschg_2",
+    title="Decide on the new terms: accept them under reservation (Vorbehalt)?",
+    action=(
+        "You can accept the new terms under the reservation that the change is socially justified (§ 2 KSchG): "
+        "you keep your job, on the new terms, while the labour court checks the change — and get the old terms "
+        "back if you win. Tell your employer in writing and keep proof of when it arrived; get advice first. "
+        "If you accept the new terms, also under reservation, the job doesn't end."
+    ),
+    consequence=(
+        "After this day a reservation no longer counts: if you then don't accept the new terms, a court action can "
+        "only save the job on the old terms, and losing it ends the job."
+    ),
+    priority="critical",
+    spec=_relative(
+        3,
+        "weeks",
+        "declaration",
+        "§ 2 S. 2 KSchG",
+        "Vorbehalt innerhalb der Kündigungsfrist, spätestens innerhalb von drei Wochen nach Zugang der Kündigung",
+    ),
+)
+#: The end of a fixed-term job (§ 17 TzBfG): three weeks after its agreed end to claim the fixed term is invalid
+#: (:func:`derived_deadlines` dates it from the end).
+_FIXED_TERM_CLAIM = DerivedDeadline(
+    rule_id="tzbfg_17",
+    title="Get advice now: court action if the fixed term isn't valid (Entfristungsklage)",
+    action=(
+        "If you think the fixed term isn't valid — it wasn't agreed in writing before you started, it has no "
+        "reason and runs longer than two years, or there was a chain of fixed terms — talk to your union, an "
+        "employment lawyer or the labour court's Rechtsantragstelle. The court action can be filed before the end "
+        "too, and must reach the labour court within three weeks after the agreed end."
+    ),
+    consequence=(
+        "If no court action reaches the labour court in time, the fixed term counts as valid and the job ends "
+        "(§ 17 S. 2 TzBfG, § 7 KSchG)."
+    ),
+    priority="high",
+    spec=DateSpec.model_validate(
+        {
+            "type": "relative",
+            "anchor": "explicit_date",
+            "amount": 3,
+            "unit": "weeks",
+            "nature": "objection",
+            "legal_basis": "§ 17 S. 1 TzBfG",
+            "text": "innerhalb von drei Wochen nach dem vereinbarten Ende des befristeten Arbeitsvertrages",
+        }
+    ),
+)
+#: An heir's renunciation (§ 1944 BGB): six weeks from learning of the inheritance and why they are called — for a
+#: will not before the probate court announced it, in practice from its letter's arrival.
+_RENUNCIATION = DerivedDeadline(
+    rule_id="bgb_1944",
+    title="Decide whether to accept or renounce the inheritance (Ausschlagung)",
+    action=(
+        "Find out whether the estate has debts (the deceased's papers and bank, the probate court) — get advice, "
+        "for example from a notary or a lawyer. To renounce, declare it at the probate court (Nachlassgericht) for "
+        "the record or in a declaration a notary certifies (§ 1945 BGB); a simple letter or e-mail doesn't count, "
+        "and it must reach the court in time. Doing nothing means accepting."
+    ),
+    consequence=(
+        "After this day you have accepted the inheritance — its debts too (§ 1943 BGB) — and can no longer "
+        "renounce it."
+    ),
+    priority="critical",
+    spec=_relative(
+        6,
+        "weeks",
+        "declaration",
+        "§ 1944 Abs. 1, 2 BGB",
+        "binnen sechs Wochen ab Kenntnis vom Anfall der Erbschaft und dem Grund der Berufung",
+    ),
+)
 _REGISTER = DerivedDeadline(
     rule_id="sgb3_38",
     title="Register as job-seeking (arbeitsuchend) at the Agentur für Arbeit",
@@ -1124,7 +1390,7 @@ _STATEMENT_OBJECTION = DerivedDeadline(
 )
 
 #: The letter rules (:mod:`ordnung.rules.letters`): a date routed to one was computed under it.
-LETTER_RULES = ("sgb3_38", "bgb_558b", "bgb_574b", "bgb_355")
+LETTER_RULES = ("sgb3_38", "bgb_558b", "bgb_574b", "bgb_355", "kschg_2", "tzbfg_17", "bgb_1944")
 
 
 def computed_under(spec: DateSpec, rule_ids: Sequence[str], rule_id: str) -> bool:
@@ -1193,6 +1459,9 @@ def derived_deadlines(
     alternative: bool = False,
     dated: bool = False,
     statement_date: date | None = None,
+    change_of_terms: bool = False,
+    fixed_term: date | None = None,
+    probate: bool = False,
 ) -> list[DerivedDeadline]:
     """The deadlines the law adds to a kind of letter; ``end`` is the end its termination announces.
     A court order from a labour court (``labour_court``) gives one week (§ 46a Abs. 3, § 59 ArbGG).
@@ -1213,13 +1482,62 @@ def derived_deadlines(
     An operating-cost statement (``letter`` ``operating_costs``) gives twelve months to object from its
     arrival (§ 556 Abs. 3 S. 5 BGB) — from ``statement_date`` when a later letter about it dates it (the
     statement's own date, the earliest it can have arrived).
+
+    A dismissal that offers to go on under changed terms (``change_of_terms``, :func:`change_of_terms`) is an
+    *Änderungskündigung*: the court action is against the change (§ 4 S. 2 KSchG), and the employee may accept the
+    new terms under reservation, at the latest within three weeks of its arrival (§ 2 S. 2 KSchG). Whatever the
+    kind, a fixed-term job's end (``fixed_term``, :func:`fixed_term_end`) brings three weeks after it to claim the
+    fixed term is invalid (§ 17 S. 1 TzBfG), and a probate court's letter to an heir (``probate``,
+    :func:`probate_heir`) six weeks from its arrival to renounce the inheritance (§ 1944 BGB).
     """
+    found = _kind_deadlines(
+        letter,
+        end=end,
+        letter_date=letter_date,
+        arrived=arrived,
+        region=region,
+        extraordinary=extraordinary,
+        labour_court=labour_court,
+        alternative=alternative,
+        dated=dated,
+        statement_date=statement_date,
+        change_of_terms=change_of_terms,
+    )
+    if fixed_term is not None:
+        update = {"anchor_date": fixed_term.isoformat()}
+        action = f"Your fixed-term contract ends on {fmt_date(fixed_term)}. {_FIXED_TERM_CLAIM.action}"
+        spec = _FIXED_TERM_CLAIM.spec.model_copy(update=update)
+        found.append(replace(_FIXED_TERM_CLAIM, spec=spec, action=action))
+    if probate:
+        found.append(_RENUNCIATION)
+    return found
+
+
+def _kind_deadlines(
+    letter: str | None,
+    *,
+    end: date | None,
+    letter_date: date | None,
+    arrived: date | None,
+    region: str | None,
+    extraordinary: bool,
+    labour_court: bool,
+    alternative: bool,
+    dated: bool,
+    statement_date: date | None,
+    change_of_terms: bool,
+) -> list[DerivedDeadline]:
+    """The deadlines the law adds to a kind of letter (:func:`derived_deadlines`)."""
     if letter == "court_payment_order":
         return [_LABOUR_COURT_ORDER if labour_court else _COURT_ORDER]
     if letter == "enforcement_order":
         return [_LABOUR_ENFORCEMENT if labour_court else _ENFORCEMENT]
     if letter == "dismissal":
-        return [_COURT_ACTION, _REGISTER]
+        return (
+            [_CHANGE_ACTION, _RESERVATION_DECLARED, _REGISTER]
+            if change_of_terms
+            else [_COURT_ACTION, _REGISTER]
+        )
     if letter == "rent_increase":
         return [_CONSENT_DECISION]
     if letter == "operating_costs":

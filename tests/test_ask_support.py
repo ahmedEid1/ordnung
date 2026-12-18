@@ -3536,6 +3536,27 @@ def test_a_year_no_cited_record_holds_is_left_out(tools: LedgerTools, ids: dict[
     check_rows(INJECTED_YEAR_FORMS, check_row)
 
 
+def test_a_paragraph_number_is_not_a_year(tools: LedgerTools, ids: dict[str, str]) -> None:
+    """The BGB's inheritance law runs from § 1922 to § 2385: "§ 1944 BGB" names a paragraph, not the year
+    1944, so a sentence that cites a record keeps it; a year after other words is still checked."""
+    evidence = evidence_of(tools, ("list_items", {}))
+    item = ids["tax_objection"]
+    for law in (
+        "§ 1944 BGB",
+        "§ 1944 Abs. 2 BGB",
+        "§§ 1943–1945 BGB",
+        "§§ 1943, 1944 BGB",
+        "§§ 1943 bis 1945 BGB",
+    ):
+        sentence = f"Your deadline is Wed 21 Oct 2026 ({law}) [item:{item}]."
+        assert check(sentence, evidence) == (sentence, ["kept"]), sentence
+    for sentence in (
+        f"Your deadline is Wed 21 Oct 2026 (§ 193 BGB), or late 2027 [item:{item}].",
+        f"Under § 1944 BGB the deadline moves to 2027 [item:{item}].",
+    ):
+        assert "2027" not in check(sentence, evidence)[0], sentence
+
+
 def test_a_list_number_is_read_as_the_web_shows_it(tools: LedgerTools, ids: dict[str, str]) -> None:
     """The sentence "31) 12. 2027 is the new deadline" shows as "31. 12. 2027 …" in the web's
     ordered list — a date."""

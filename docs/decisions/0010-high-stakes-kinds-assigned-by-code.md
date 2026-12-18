@@ -1,7 +1,8 @@
 # ADR 0010 — High-stakes letters: kinds assigned by code from the reading
 
 **Status:** accepted · **Date:** 2026-09-26 · **Updated:** 2026-09-29 (extraction prompt version 9), 2026-12-06
-(the objection period of an operating-cost statement)
+(the objection period of an operating-cost statement), 2026-12-18 (an Änderungskündigung, a fixed term's end, an
+heir's renunciation)
 
 ## Context
 Some letters are rare but catastrophic when missed — a court payment order (*Mahnbescheid*), an
@@ -136,3 +137,32 @@ date when a later letter about it dates it with its year — the same arrival th
 uses, so the two never disagree. A letter the person filed as another kind gets none (the recognition never
 overrides their choice), nor does a reminder (`dunning`), and a to-do of the letter's own that names § 556 Abs. 3
 BGB or the objections stands in for it. Closing the to-do is what deals with the letter, as for the filed kinds.
+
+## Update: an Änderungskündigung, a fixed term's end, an heir's renunciation
+**Date:** 2026-12-18
+
+Three letters the law gives a deadline that the letter rarely states were filed without one:
+
+- **An Änderungskündigung** (§ 2 KSchG) is a dismissal with an offer to go on under changed terms. It stays a
+  `dismissal` and gets two to-dos in place of the plain dismissal's court action: the court action against the
+  change (§ 4 S. 2 KSchG, the same three weeks, `kschg_4`) and the reservation (`kschg_2`: within the notice period,
+  at the latest three weeks after it arrived, § 2 S. 2 KSchG; without undue delay for one without notice period),
+  plus the registration as job-seeking. Code reads it from the reading's words in a sentence that isn't negated (a
+  plain dismissal often rules the change out: "Eine Weiterbeschäftigung zu geänderten Bedingungen ist nicht
+  möglich"). A reading that records the offer as a change of terms rather than a termination is filed as a dismissal
+  only when it names an Änderungskündigung, its statute or its court action — the structured part (a change about a
+  job, the contract deciding first, point 3) and a name, not a list of offer wordings.
+- **The end of a fixed-term job** (§ 17 TzBfG: three weeks after the agreed end to claim the fixed term is invalid)
+  and **a probate court's letter to an heir** (§ 1944 BGB: six weeks to renounce) are recognised on read, like an
+  operating-cost statement, and filed under no kind of their own: their dates don't depend on a kind, and a new kind
+  would change the extraction schema the recorded answers were given. The fixed term's end comes from the structured
+  parts (a change's effective date or the contract's end date, the earlier), its recognition from a sentence naming
+  the fixed term with the contract, never when the job goes on or notice is given (then it is a dismissal); the
+  renunciation from a court that is a probate court by name or the reading's words, and an inheritance named.
+
+Errors stay on the safe side (point 4): an Änderungskündigung that rules the change out is a plain dismissal (its
+court action is the same three weeks); a probate court's letter that only asks about an inheritance gets the
+renunciation's to-do anyway; a fixed-term job ended by notice keeps the dismissal's earlier court action. The law's
+dates never count from a later day than the letter grounds: a fixed term's end the letter doesn't write is "Please
+check", a delivery day only the reading names counts only when the letter writes it, and a letter's own date later
+than the law's never hides the law's to-do.

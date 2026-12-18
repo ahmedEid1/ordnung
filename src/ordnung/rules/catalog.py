@@ -672,6 +672,40 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         f"{_GII}/sgb_3/__141.html",
         None,
     ),
+    (
+        "kschg_2",
+        "Änderungskündigung: accept the new terms under reservation",
+        "§ 2 KSchG; § 4 S. 2, § 7 KSchG",
+        "A dismissal that offers to keep you on under new terms (Änderungskündigung) can be accepted under the "
+        "reservation that the change is socially justified: you keep the job while the labour court checks it. "
+        "The reservation must reach your employer within the notice period, at the latest within three weeks of "
+        "receiving the dismissal (without undue delay for one without notice period); the court action against the "
+        "change has the same three weeks.",
+        f"{_GII}/kschg/__2.html",
+        None,
+    ),
+    (
+        "tzbfg_17",
+        "Fixed-term job: three weeks after its end to challenge the fixed term",
+        "§ 17 TzBfG; § 7 KSchG",
+        "A court action claiming that a fixed term is invalid (Entfristungsklage) must reach the labour court within "
+        "three weeks after the agreed end of the contract; it may be filed before the end. Otherwise the fixed term "
+        "counts as valid. Ordnung shows the date with a 'get advice' note and never drafts court actions.",
+        f"{_GII}/tzbfg/__17.html",
+        None,
+    ),
+    (
+        "bgb_1944",
+        "Inheritance: six weeks to renounce it",
+        "§ 1944 Abs. 1–3 BGB; §§ 1943, 1945 BGB",
+        "An heir can renounce an inheritance within six weeks of learning of it and why they are called — for a "
+        "will not before the probate court announced it; six months if the deceased's last residence was only "
+        "abroad or the heir was abroad when the period began. The renunciation is declared at the probate court "
+        "for the record or certified by a notary. After the period the inheritance counts as accepted, its debts "
+        "too.",
+        f"{_GII}/bgb/__1944.html",
+        None,
+    ),
     # ------------------------------------------------------------------ tenancy letters
     (
         "bgb_558b",

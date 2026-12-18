@@ -265,7 +265,8 @@ COURT_DELIVERY_LAW = "a court's letter: formal service (§ 180 ZPO), no deemed d
 FORMAL_SERVICE_RULE = "zpo_180"
 #: The rules whose holidays are not the sender's Land's (:func:`_holidays_from`).
 WITHDRAWAL_RULE = "bgb_355"
-COURT_ACTION_RULE = "kschg_4"
+#: The labour-court actions whose holidays are both Länder's: a dismissal's and a fixed term's (§ 4 KSchG, § 17 TzBfG).
+COURT_ACTION_RULES = ("kschg_4", "tzbfg_17")
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -1031,7 +1032,7 @@ def _holidays_from(payer_pays: bool, rule_ids: Sequence[str] = ()) -> str:
             "recipient_region: a withdrawal is declared where the consumer lives (§ 193 BGB), so that Land's "
             "holidays apply"
         )
-    if COURT_ACTION_RULE in rule_ids:
+    if any(rule in rule_ids for rule in COURT_ACTION_RULES):
         return (
             "region and recipient_region: the action may be filed at the labour court of the employer's seat "
             "or of the place of work (§ 48 Abs. 1a ArbGG), so only a holiday both Länder have counts (with "
@@ -1147,7 +1148,9 @@ def deadline_hints(
         )
     if _warned(receipt, REGION_UNKNOWN, start=True):
         way = "earlier" if _warned(receipt, REGION_EARLIER) else "later"
-        if COURT_ACTION_RULE in receipt.rule_ids:  # the engine's place_region: both Länder
+        if any(
+            rule in receipt.rule_ids for rule in COURT_ACTION_RULES
+        ):  # the engine's place_region: both Länder
             missing = [
                 f"{name} — {what}"
                 for name, value, what in (

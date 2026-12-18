@@ -807,6 +807,26 @@ def test_holidays_from_follows_the_rule_applied() -> None:
     )
     assert "kschg_4" in {rule["id"] for rule in dismissal["rules"]}
     assert dismissal["assumed"]["holidays_from"].startswith("region and recipient_region: the action may be")
+    # a fixed term's court action (§ 17 TzBfG) goes to the same labour courts
+    fixed_term = tools.compute_deadline(
+        {
+            "type": "relative",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-31",
+            "amount": 3,
+            "unit": "weeks",
+            "nature": "objection",
+            "legal_basis": "§ 17 TzBfG",
+            "text": "Entfristungsklage binnen drei Wochen nach dem vereinbarten Ende",
+        },
+        sender_kind="employer",
+        region="NW",
+        recipient_region="BY",
+    )
+    assert fixed_term["due_date"] == "2027-01-21" and "tzbfg_17" in {
+        rule["id"] for rule in fixed_term["rules"]
+    }
+    assert fixed_term["assumed"]["holidays_from"].startswith("region and recipient_region: the action may be")
 
 
 def test_a_court_action_counts_the_holidays_both_lander_have() -> None:

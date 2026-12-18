@@ -9,9 +9,11 @@ authority that prints the day it handed the letter to the post states that later
 from its own statement is the legal one (``docs/deadline-rules.md``, *Posting day*).
 
 **Delivery** — "Zugestellt am 23.11.2026", "Zustellvermerk: am 23.11.2026 in den Briefkasten eingelegt",
-"Durch Boten am 19.11.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen". A formally served court order's
-periods run from its service (§ 692 Abs. 1 Nr. 3, § 339 Abs. 1 ZPO), a private declaration's from its arrival
-(§ 130 BGB): the day the server wrote on the envelope, or the messenger on the letter, is that day. Without
+"Durch Boten am 19.11.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen", "Persönlich übergeben am 19.11.2026",
+"Erhalten am 19.11.2026 (Unterschrift)". A formally served court order's periods run from its service (§ 692 Abs. 1
+Nr. 3, § 339 Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB) — a dismissal handed over in person
+arrives that day: the day the server wrote on the envelope, the messenger on the letter, or the recipient signed
+for it, is that day. Without
 one the letter's date is the stand-in (the earliest plausible start) and the to-do asks for the day on the
 yellow envelope; a letter that states it needs no such question (``docs/deadline-rules.md``, *Delivery day*).
 
@@ -45,17 +47,35 @@ attributive word, not a participle), words between the date and the verb that ti
 iPhone gesendet"): a forwarded e-mail's is the day it was forwarded. A company's shipment ("Ihre Bestellung wurde
 am … versandt") has no deemed delivery, so its date is never counted from (:func:`ordnung.rules.deadlines.from_arrival`).
 
-A delivery day is a delivery word — "zugestellt", "Zustellvermerk", "Zustell(ungs)datum", "Tag/Datum der
-Zustellung", "Zustellung durch", "Einwurf in", or a letter box it was put in ("in Ihren Briefkasten
-eingeworfen", "in den Hausbriefkasten eingelegt", "bei Ihnen eingeworfen") — in one cell of the page (a line, or
-one column of a laid-out line) with exactly one date, written as the day it happened: after "am" (or "on"), a
-colon, the delivery word itself, or alone ("22.02.2027 zugestellt"); or, for a label that ends its cell
-("Zugestellt am"), the one date-only cell of the next line. Never the rule a remedy notice explains ("zwei Wochen
-nach dem Tag der Zustellung", "seit Zustellung", "ab dem Tag, an dem Ihnen dieser Bescheid zugestellt wurde":
-a delivery word after "nach", "seit", "ab", "binnen" or "innerhalb", or in a relative clause), a delivery
-that is yet to come ("wird Ihnen am … zugestellt", "zugestellt werden"), nor another document's ("den Ihnen am
-28.10.2026 zugestellten Mahnbescheid", "Der Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden": the date
-follows "vom", or the cell has a second date).
+A delivery day is a delivery word in one cell of the page (a line, or one column of a laid-out line) with exactly
+one date, written as the day it happened: after "am" (or "on"), a colon, the delivery word itself, or alone
+("22.02.2027 zugestellt"); or, for a label that ends its cell ("Zugestellt am"), the one date-only cell of the
+next line. The words:
+
+* served: "zugestellt", "Zustellvermerk", "Zustell(ungs)datum", "Tag/Datum der Zustellung", "Zustellung durch",
+  "Zustellung am / per / erfolgte am", "Zustellung:", "date of service", "served on";
+* put in the letter box: "Einwurf in", "in Ihren Briefkasten eingeworfen", "in den Hausbriefkasten eingelegt",
+  "bei Ihnen eingeworfen", "eingeworfen am";
+* handed over: "persönlich übergeben / ausgehändigt / überreicht", "durch Boten", "per Bote", "Botenzustellung",
+  "übergeben am", "ausgehändigt am", "Übergabe am" (the day right after "am": "Die Übergabe der Wohnung erfolgt
+  am …" is an appointment, "Wohnungsübergabe am …" another word), "delivered by hand", "hand-delivered", "handed
+  over", "handed to you";
+* arrived: "zugegangen", "Zugang am …", "Zugang der Kündigung am …", "Zugang: …";
+* the recipient's acknowledgement of receipt: "Erhalten am …", "Kündigung erhalten am …", "Empfang bestätigt am
+  …", "Empfangsbestätigung: …", "Ich habe die Kündigung am … erhalten", "… am … erhalten zu haben" — a first-person
+  acknowledgement may name the letter by its date too ("die Kündigung vom 18.11.2026 am 19.11.2026 erhalten").
+
+Never the rule a remedy notice explains ("zwei Wochen nach dem Tag der Zustellung", "seit Zustellung", "ab dem
+Tag, an dem Ihnen dieser Bescheid zugestellt wurde", "drei Wochen nach Zugang der Kündigung": a delivery word after
+"nach", "seit", "ab", "binnen" or "innerhalb", or in a relative clause), a delivery that is yet to come or a
+condition ("wird Ihnen am … zugestellt", "zugestellt werden", "Sollte Ihnen das Schreiben am … nicht zugegangen
+sein", "will be handed over on …"), the sender's own receipt ("Ihr Schreiben ist uns am … zugegangen", "Wir haben
+Ihre Unterlagen am … erhalten"), something the person is still to get ("Sie erhalten am … eine Gutschrift"), the
+post ("der Post übergeben am …" is a posting day), nor another document's ("den Ihnen am 28.10.2026 zugestellten
+Mahnbescheid", "Der Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden": the date follows "vom", or the cell
+has a second date). An "Eingang" stamp is no delivery day: printed on a letter's page it is the sender's stamp on
+the person's earlier letter as often as the person's own on this one, and code can't tell the two apart, so the
+letter's date stays the start — the earliest.
 
 The engine counts from a found day only within a span after the letter's date — a posting day after it and at
 most :data:`~ordnung.rules.deadlines.POSTING_DAY_SPAN` days later, a delivery day on it or at most
@@ -64,7 +84,8 @@ only when the reading names that day or none (:func:`ordnung.rules.deadlines.sta
 :func:`~ordnung.rules.deadlines.stated_delivery_day`): finding is code's, the date the period runs from is the
 letter's own. :func:`printed_days` gives every day the letter's visible text writes in full, but one it writes as
 the day it was received ("Eingang: …", "eingegangen am …"): a later posting day the reading names counts only when it
-is one of them (``RuleContext.printed_days``).
+is one of them (``RuleContext.printed_days``), and so does a delivery day the reading names for a deadline the law
+adds when code found none (:func:`ordnung.rules.deadlines.grounded_delivery_day`).
 """
 
 from __future__ import annotations
@@ -160,13 +181,24 @@ _LABEL_TAIL = re.compile(r"^[ \t]*(?::|-|am|vom|on)?[ \t]*:?[ \t]*$", re.IGNOREC
 #: What may stand before the one date of a value cell: "am", a weekday, "den".
 _VALUE_HEAD = re.compile(rf"^(?:am|on)?\s*{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
 
-#: Words that name the day a letter was delivered: served ("zugestellt", a server's note, the day of service)
-#: or put in the letter box.
+#: Words that name the day a letter was delivered: served ("zugestellt", a server's note, the day of service,
+#: "Zustellung am …"), put in the letter box, handed over in person or by a messenger ("persönlich übergeben",
+#: "durch Boten", "übergeben am …"), arrived ("zugegangen", "Zugang am …"), the recipient's acknowledgement
+#: ("Erhalten am …", "Ich habe … erhalten") — and in English "delivered by hand", "handed over", "served on".
+#: The named groups need a second look (:func:`_delivery_cues`).
 _DELIVERY = re.compile(
     r"\bzugestellt\b"
     r"|\bzustell(?:ungs)?(?:vermerk|datum|tag)\b|\b(?:tag|datum)\s+der\s+zustellung\b|\bzustellung\s+durch\b"
+    r"|\bzustellung(?=\s*(?:[:\-]|am\b|erfolgte\b|per\b))"
     r"|\beinwurf\s+in\b"
-    r"|\b(?:\w*briefkasten|bei\s+ihnen)\b[^.\n]{0,40}?\b(?:eingeworfen|eingelegt|gesteckt|abgelegt)\b",
+    r"|\b(?:\w*briefkasten|bei\s+ihnen)\b[^.\n]{0,40}?\b(?:eingeworfen|eingelegt|gesteckt|abgelegt)\b"
+    r"|\b(?:persönlich|eigenhändig)\s+(?:übergeben|ausgehändigt|überreicht|zugestellt|eingeworfen)\b"
+    r"|\b(?:durch|per|vom|mit)\s+(?:einen\s+|den\s+)?boten?\b|\bboten(?:zustellung|einwurf)\b"
+    r"|(?P<handed>\b(?:übergeben|ausgehändigt|überreicht|eingeworfen)(?=\s+am\b)|\bübergabe(?=\s+am\b))"
+    r"|(?P<arrived>\bzugegangen\b|\bzugang(?:\s+(?:der|des|dieses|dieser)\s+\w+)?(?=\s*(?:[:\-]|am\b)))"
+    r"|(?P<ack>\berhalten\b|\bempfangen\b|\bempfang\b|\bempfangs(?:bestätigung|bekenntnis)\b)"
+    r"|\b(?:hand-delivered|delivered\s+(?:by\s+hand|personally|in\s+person|by\s+(?:a\s+)?messenger))\b"
+    r"|\bhanded\s+(?:over|to\s+you)\b|\bserved\s+on\b|\bdate\s+of\s+service\b",
     re.IGNORECASE,
 )
 #: A delivery word in the rule a remedy notice explains ("zwei Wochen nach dem Tag der Zustellung", "seit
@@ -177,6 +209,28 @@ _DELIVERY_RULE = re.compile(
 )
 #: A delivery yet to come, or one that may happen: "wird Ihnen am … zugestellt", "zugestellt werden".
 _DELIVERY_PENDING = re.compile(r"\b(?:wird|werden|würde|würden|soll|sollen|kann|können)\b", re.IGNORECASE)
+#: A condition or a delivery yet to come, written before the day: "Sollte Ihnen das Schreiben am … nicht
+#: zugegangen sein", "Falls Sie es am … erhalten haben", "will be handed over on …".
+_DELIVERY_CONDITION = re.compile(
+    r"\b(?:sollte|sollten|falls|wenn|sofern|will|would|shall|to\s+be)\b", re.IGNORECASE
+)
+#: "übergeben am" after the post is a posting day ("der Post übergeben am …"), not a delivery day.
+_TO_THE_POST = re.compile(r"\bpost\s*$", re.IGNORECASE)
+#: The sender's own receipt of something, in the clause of an arrival or acknowledgement word: "Ihr Schreiben ist
+#: uns am … zugegangen", "Wir haben Ihre Unterlagen am … erhalten" — never this letter's arrival.
+_OURS = re.compile(r"\b(?:wir|uns|unser\w*)\b", re.IGNORECASE)
+#: Where a cue's clause starts and ends within its cell (a comma never ends it: "Ich bestätige, die Kündigung am …
+#: erhalten zu haben").
+_CELL_CLAUSE_START = re.compile(r"[!?;]|\.(?=\s+[A-ZÄÖÜ][a-zäöüß])")
+#: An acknowledgement by the recipient in the first person: "Ich habe die Kündigung am … erhalten", "… erhalten
+#: zu haben", "Den Empfang bestätige ich".
+_FIRST_PERSON = re.compile(r"\b(?:ich|mir|mich)\b", re.IGNORECASE)
+_HAVING = re.compile(r"^\s*zu\s+haben\b", re.IGNORECASE)
+#: "Sie erhalten am …", "erhalten Sie am …": something the person will get, never an acknowledgement.
+_YOU_GET = re.compile(r"\bsie\s*$", re.IGNORECASE)
+_GET_YOU = re.compile(r"^\s*sie\b", re.IGNORECASE)
+#: A date that names a document ("die Kündigung vom 18.11.2026"), not the day it was received.
+_DOCUMENT_DATE_BEFORE = re.compile(r"\b(?:vom|from|dated)\s+$", re.IGNORECASE)
 #: Right before a delivery day: "am" or "on" (a weekday, "den"), a colon or a dash — or nothing.
 _DELIVERY_DAY_HEAD = re.compile(rf"(?:\b(?:am|on)\s+|[:\-]\s*|^\s*){_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
 
@@ -263,12 +317,50 @@ def _posting_label(cell: str) -> bool:
     )
 
 
+def _clause(cell: str, cue: re.Match[str]) -> tuple[str, str]:
+    """The words of ``cue``'s clause in its cell before it and after it (a sentence's end or a semicolon ends
+    it; a comma doesn't)."""
+    head = cell[: cue.start()]
+    head = head[max((match.end() for match in _CELL_CLAUSE_START.finditer(head)), default=0) :]
+    tail = cell[cue.end() :]
+    stop = _CELL_CLAUSE_START.search(tail)
+    return head, tail[: stop.start() if stop else None]
+
+
+def _acknowledges(cell: str, cue: re.Match[str]) -> bool:
+    """Whether a receipt word ("erhalten", "Empfang") is the recipient's acknowledgement of this letter: in the
+    first person ("Ich habe die Kündigung am … erhalten", "… erhalten zu haben"), or a label that starts its cell
+    or follows one word there ("Erhalten am …", "Kündigung erhalten am …", "Empfang bestätigt am …",
+    "Empfangsbestätigung: …") — never "Sie erhalten am …" or "erhalten Sie am …", something still to come."""
+    head, tail = _clause(cell, cue)
+    if _YOU_GET.search(head) or _GET_YOU.match(tail):
+        return False
+    return bool(_FIRST_PERSON.search(head) or _HAVING.match(tail) or len(head.split()) <= 1)
+
+
+def _delivery_cues(cell: str) -> list[re.Match[str]]:
+    """The delivery words in one cell that state this letter's own delivery: never the rule a remedy notice
+    explains (:data:`_DELIVERY_RULE`); "übergeben am" never after the post ("der Post übergeben am …" is a posting
+    day); an arrival or a receipt word never in a clause about the sender's own receipt ("ist uns am … zugegangen",
+    "haben wir am … erhalten"); and a receipt word only as the recipient's acknowledgement (:func:`_acknowledges`).
+    An "Eingang" stamp is never one: on a letter's page it is the sender's stamp on the person's earlier letter as
+    often as the person's own, and the two can't be told apart — the letter's date stays the start (the earliest)."""
+    cues = []
+    for cue in _DELIVERY.finditer(cell):
+        before = cell[max(0, cue.start() - _REACH) : cue.start()]
+        if _DELIVERY_RULE.search(before) or (cue["handed"] and _TO_THE_POST.search(before)):
+            continue
+        if cue["arrived"] or cue["ack"]:
+            head, tail = _clause(cell, cue)
+            if _OURS.search(f"{head} {tail}") or (cue["ack"] and not _acknowledges(cell, cue)):
+                continue
+        cues.append(cue)
+    return cues
+
+
 def _delivery_label(cell: str) -> bool:
     """Whether a cell ends in a delivery word that labels its value ("Zugestellt am", "Zustelldatum:")."""
-    return any(
-        _LABEL_TAIL.match(cell[cue.end() :]) and not _DELIVERY_RULE.search(cell[: cue.start()])
-        for cue in _DELIVERY.finditer(cell)
-    )
+    return any(_LABEL_TAIL.match(cell[cue.end() :]) for cue in _delivery_cues(cell))
 
 
 def _in_info_block(text: str, label: Callable[[str], bool]) -> list[date]:
@@ -295,18 +387,19 @@ def _in_info_block(text: str, label: Callable[[str], bool]) -> list[date]:
 
 def _delivered_in(cell: str) -> date | None:
     """The delivery day one cell states (see the module), else ``None``."""
-    cues = [
-        cue
-        for cue in _DELIVERY.finditer(cell)
-        if not _DELIVERY_RULE.search(cell[max(0, cue.start() - _REACH) : cue.start()])
-    ]
+    cues = _delivery_cues(cell)
     if not cues or _DELIVERY_PENDING.search(cell):
         return None
     spans = date_spans(cell)
+    if any(cue["ack"] and _FIRST_PERSON.search(_clause(cell, cue)[0]) for cue in cues):
+        # "Ich habe die Kündigung vom 18.11.2026 am 19.11.2026 erhalten": the first date names the letter itself
+        spans = [span for span in spans if not _DOCUMENT_DATE_BEFORE.search(cell[: span[0]])]
     days = {day for _, _, mention in spans if (day := mention.as_date())}
     if len(days) != 1 or len({(start, end) for start, end, _ in spans}) != 1:
         return None
-    start, _, _ = spans[0]
+    start, end, _ = spans[0]
+    if _DELIVERY_CONDITION.search(cell[:end]):
+        return None
     beside = any(cue.end() <= start and not cell[cue.end() : start].strip() for cue in cues)
     if not (beside or _DELIVERY_DAY_HEAD.search(cell[:start])):
         return None

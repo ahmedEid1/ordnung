@@ -45,6 +45,7 @@ from ordnung.ingest.verify import (
 )
 from ordnung.models import (
     ComputationReceipt,
+    DateSpec,
     Document,
     DocumentExtraction,
     Evidence,
@@ -1019,6 +1020,127 @@ def test_a_notice_too_short_for_its_period_counts_its_objection_from_the_earlies
     early = RuleContext(today=date(2026, 8, 5), document_date=date(2026, 8, 3), end_date=date(2026, 10, 31))
     [stated] = law_deadlines("landlord_notice", reading, early)
     assert stated.spec.anchor_date == "2026-10-31"
+
+
+#: A dismissal dated Wed 18 Nov 2026 whose page writes, beside the letter's date, the day it was handed over in a
+#: way the delivery-day finder doesn't read as one.
+_HANDED_OVER = "Musterstadt, 18.11.2026\nHiermit kündigen wir das Arbeitsverhältnis zum 31.03.2027.\nPersonalbüro, 20.11.2026"
+
+
+def _dismissal_reading(**fields: Any) -> DocumentExtraction:
+    base: dict[str, Any] = {
+        "document_date": "2026-11-18",
+        "sender": {"name": "Muster GmbH", "kind": "employer"},
+        "change": {
+            "type": "termination_by_provider",
+            "effective_date": "2027-03-31",
+            "quote": "Hiermit kündigen wir das Arbeitsverhältnis zum 31.03.2027.",
+        },
+    }
+    title = fields.pop("title", "Kündigung")
+    return extraction([], **(base | fields)).model_copy(update={"kind": "employment", "title": title})
+
+
+def _dismissal_context(reading: DocumentExtraction, text: str = _HANDED_OVER) -> RuleContext:
+    document = Document(
+        id="doc_x", sha256="a" * 64, filename="x.pdf", mime="application/pdf", file_path="x",
+        doc_date="2026-11-18", created_at="2026-11-20T00:00:00", updated_at="2026-11-20T00:00:00",
+    )  # fmt: skip
+    return rule_context(None, document, reading, date(2026, 11, 25), pages=[(1, text, [], "text")])
+
+
+def test_the_law_s_deadlines_count_from_a_delivery_day_the_reading_names_when_the_letter_writes_it() -> None:
+    """The dismissal's three weeks count from its arrival: code finds no delivery day on the page, but the reading
+    names one (a key fact) that the letter writes, in the span after its date — the law's deadlines count from it,
+    as if the letter stated it. One the letter doesn't write is the model's alone: the letter's date stays."""
+    from ordnung.ingest.plan import law_deadlines
+    from ordnung.rules import compute_due
+
+    fact = {"label": "Zugang der Kündigung", "value": "20.11.2026", "quote": "Personalbüro, 20.11.2026"}
+    reading = _dismissal_reading(key_facts=[fact])
+    ctx = _dismissal_context(reading)
+    assert ctx.delivery_days == ()
+    derived = law_deadlines("dismissal", reading, ctx)
+    assert {entry.rule_id: entry.spec.anchor_date for entry in derived} == {
+        "kschg_4": "2026-11-20",
+        "sgb3_38": "2026-11-20",
+    }
+    [action, _] = derived
+    receipt = compute_due(action.spec, ctx)
+    assert receipt.due_date == "2026-12-11" and receipt.confidence == "medium"  # a court action: never high
+    unwritten = _dismissal_context(reading, _HANDED_OVER.replace("20.11.2026", ""))
+    [action, _] = law_deadlines("dismissal", reading, unwritten)
+    assert action.spec.anchor_date is None
+    assert (
+        compute_due(action.spec, unwritten).confidence == "low"
+    )  # from the letter's date, asking for the day
+
+
+def test_a_delivery_day_the_letter_states_wins_over_the_reading_s() -> None:
+    from ordnung.ingest.plan import law_deadlines
+
+    fact = {"label": "Zugestellt", "value": "20.11.2026", "quote": "x"}
+    reading = _dismissal_reading(key_facts=[fact])
+    stated = _dismissal_context(reading, f"{_HANDED_OVER}\nPersönlich übergeben am 19.11.2026")
+    assert stated.delivery_days == (date(2026, 11, 19),)
+    # the engine counts from the stated day itself: nothing is written into the deadline
+    assert all(entry.spec.anchor_date is None for entry in law_deadlines("dismissal", reading, stated))
+
+
+def test_the_days_a_reading_gives_for_the_letter_s_arrival() -> None:
+    from ordnung.ingest.plan import reading_delivery_days
+
+    receipt = item("binnen drei Wochen nach Zugang", kind="deadline", type="relative", anchor="receipt",
+                   anchor_date="2026-11-20", amount=3, unit="weeks", nature="objection")  # fmt: skip
+    posted = item("Zur Post gegeben am 19.11.2026", kind="deadline", type="relative", anchor="deemed_delivery",
+                  anchor_date="2026-11-19", amount=1, unit="months", nature="objection")  # fmt: skip
+    facts = [
+        {"label": "Zustellung", "value": "am 21.11.2026", "quote": "x"},
+        {"label": "Persönlich übergeben", "value": "20.11.2026", "quote": "x"},
+        {"label": "Zugang zum Portal", "value": "01.12.2026", "quote": "x"},  # access, no delivery
+        {"label": "Eingang", "value": "22.11.2026", "quote": "x"},  # a stamp, whose can't be told
+        {"label": "Zugestellt", "value": "20.11.2026 oder 23.11.2026", "quote": "x"},  # two days: none
+    ]
+    reading = extraction([receipt, posted, item("x")], key_facts=facts)
+    assert reading_delivery_days(reading) == (date(2026, 11, 20), date(2026, 11, 21))
+
+
+def test_the_law_adds_the_deadlines_of_letters_the_reading_shows() -> None:
+    """An Änderungskündigung brings the reservation (§ 2 KSchG); a fixed-term job's end the claim against the fixed
+    term (§ 17 TzBfG); a probate court's letter to an heir the renunciation (§ 1944 BGB) — a deadline the letter
+    already gives itself (computed under the same rule) is not filed twice."""
+    from ordnung.ingest.plan import law_dates, law_deadlines
+    from ordnung.rules import compute_due
+
+    change = _dismissal_reading(title="Änderungskündigung")
+    ctx = _dismissal_context(change)
+    derived = law_deadlines("dismissal", change, ctx)
+    assert [entry.rule_id for entry in derived] == ["kschg_4", "kschg_2", "sgb3_38"]
+    own = DateSpec(type="relative", anchor="receipt", amount=3, unit="weeks", nature="declaration",
+                   legal_basis="§ 2 KSchG", text="Annahme unter Vorbehalt")  # fmt: skip
+    mine = compute_due(own, ctx)
+    laws = law_dates(derived, [(own, mine.rule_ids, mine.due_date)], ctx, [], postal_buffer_days=3)
+    assert {law.entry.rule_id: law.wanted for law in laws} == {
+        "kschg_4": True,
+        "kschg_2": False,
+        "sgb3_38": True,
+    }
+
+    sentence = "Ihr befristeter Arbeitsvertrag endet am 31.03.2027 und wird nicht verlängert."
+    fixed = _dismissal_reading(
+        title="Ende Ihres befristeten Arbeitsvertrags",
+        change={"type": "other", "effective_date": "2027-03-31", "quote": sentence},
+    )
+    [claim] = law_deadlines("employment", fixed, _dismissal_context(fixed, f"18.11.2026\n{sentence}"))
+    assert (claim.rule_id, claim.spec.anchor_date) == ("tzbfg_17", "2027-03-31")
+
+    probate = extraction(
+        [],
+        document_date="2026-11-18",
+        sender={"name": "Amtsgericht Musterstadt – Nachlassgericht –", "kind": "authority"},
+    ).model_copy(update={"summary": "Testamentseröffnung: Sie sind als Erbin berufen."})
+    [renounce] = law_deadlines("authority_letter", probate, _dismissal_context(probate, "18.11.2026"))
+    assert renounce.rule_id == "bgb_1944"
 
 
 def test_the_end_a_termination_announces_is_grounded_like_an_items_date() -> None:

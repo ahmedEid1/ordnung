@@ -12,9 +12,19 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   sentence on the letter's card. Every letter Ordnung recognises as a statement now gets *Check the
   operating-cost statement (objections)*, dated twelve months after it arrived — from the delivery day the
   letter states, else from its date until you enter the day it arrived (ADR 0010, updated).
+- **Deadlines the law adds for three more letters.** An *Änderungskündigung* gets the reservation to accept the
+  new terms (within the notice period, at the latest three weeks after it arrived, § 2 KSchG) and the court action
+  against the change (§ 4 S. 2 KSchG); the end of a fixed-term job gets three weeks after it to challenge the fixed
+  term (§ 17 TzBfG); a probate court's letter to an heir gets six weeks to renounce the inheritance (§ 1944 BGB).
+  Each is filed only when the letter doesn't already give that deadline itself (ADR 0010, updated).
 
 ### Changed
 
+- **More ways of saying when a letter was delivered are understood.** "Persönlich übergeben am …", "Übergabe am
+  …", "Zugang der Kündigung am …", "Zustellung per Bote", an acknowledgement ("Erhalten am …", "Ich habe die
+  Kündigung am … erhalten") and English "delivered by hand", "handed over" now count — never the sender's own
+  receipt, a condition, a flat's handover or an *Eingang* stamp. The deadlines the law adds also count from a
+  delivery day only the reading names, when the letter writes that date within two weeks of its own.
 - **Without an authority's Land, its letter counts as delivered on the 4th day.** That is the rule of federal law
   and of every Land but Hessen and the Saarland, which count the 3rd: the date says "Please check", and *Why this
   date?* names the deadline the 3rd day gives. A sign on the letter that the authority may be in one of them (a
