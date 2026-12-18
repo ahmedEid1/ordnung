@@ -32,10 +32,11 @@ Arrival days follow the engine's policy (SPEC § 21): a day stated in the letter
 person counts (both: the earlier); otherwise the letter's date, the earliest plausible day, with ``low``
 confidence and the question "when did it arrive?". An end date the model read counts like a stated
 anchor only when the termination's own sentence writes it (``RuleContext.end_date_grounding``). When the letter also names its own date for one of these
-deadlines and it differs from the law's, the receipt says so; for the rent increase the law's date
-is shown (a landlord can't shorten it), for the others the earlier of the two — and a letter's date
-later than the law's is a soft failure there (worth a second look: the end it counts from may be
-misread). A withdrawal period
+deadlines and it differs from the law's, the receipt says so. For the rent increase, the reservation to an
+Änderungskündigung, the court action against a fixed term and the renunciation of an inheritance the law's date is
+shown (a letter can't shorten the period); for the registration and the objection to a landlord's notice the
+earlier of the two. A letter's date later than the law's is a soft failure for all but the rent increase (worth a
+second look: the end it counts from may be misread). A withdrawal period
 the letter states that isn't 14 days (a shop may grant 30) is shown next to the law's: the earlier
 date while it lasts, then the later one — never "passed" while either still runs. A passed objection
 date for a landlord's notice says when the tenant may still object (§ 574b Abs. 2 S. 2 BGB).

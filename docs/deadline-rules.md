@@ -66,6 +66,12 @@ Every worked example on this page is an executable test (`tests/test_rules_*.py`
 covered 100 % by line and branch, plus Hypothesis property tests (month-end invariants, business
 days never land on a holiday, deemed delivery ≥ posting + 4 days, send-by ≤ cancel-by …).
 
+The benchmark's *LLM + rules text* baseline is given these rules condensed into one prompt,
+[`evals/prompts/rules_text.md`](../evals/prompts/rules_text.md), so it is told every rule the engine applies.
+A rule changed here is changed there too, with the prompt's `version` bumped
+(`tests/test_eval_rules_text.py` checks that it names every statute, law-added deadline, Land and regional
+holiday the engine knows, and recomputes its examples with the engine).
+
 ---
 
 ## 1. Safety policy and confidence

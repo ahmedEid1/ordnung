@@ -1,76 +1,223 @@
-<!-- version: 1 -->
-VERIFIED GERMAN DEADLINE RULES (law as in force on 25 September 2026). Apply them exactly.
+<!-- version: 2 -->
+VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
-1. When a posted letter from a German authority counts as delivered (Bekanntgabefiktion)
-- Posted on or after 1 January 2025: on the 4th day after posting. Posted on or before
-  31 December 2024: on the 3rd day (PostModG). Count calendar days.
-- The posting day is the date printed on the letter, unless the letter states a separate posting
-  date ("zur Post gegeben am …", "Tag der Aufgabe zur Post"); then that stated day counts.
-- Tax offices (Finanzamt; § 122 Abs. 2 Nr. 1 AO; also Kindergeld decisions of the Familienkasse):
-  if the 4th day is a Saturday, Sunday or public holiday, the delivery day moves to the next working
-  day (§ 108 Abs. 3 AO, BFH IX R 68/98). Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered
-  Mon 21 Sep 2026 → one-month objection period ends Wed 21 Oct 2026.
-- All other authorities: the delivery day does NOT move, even if it is a Saturday, Sunday or
-  holiday. This covers general authorities such as cities, district offices, immigration offices
-  and universities (§ 41 Abs. 2 VwVfG and the Länder laws; the 4-day rule is confirmed for BY, NW,
-  HH and MV from 1 Jan 2025, BW from 7 Feb 2025, SH at least from 10 Jun 2025, and BE, BB, NI, RP,
-  SN and ST apply the federal law) and social-law bodies such as statutory health insurers
-  (Krankenkassen), job centres, pension funds and the Familienkasse for Kinderzuschlag
-  (§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R). Example: posted Tue 15 Sep 2026 by a city →
-  delivered Sat 19 Sep 2026 (not moved).
-- Formal delivery (yellow envelope, Postzustellungsurkunde): the date written on the envelope is
-  the delivery day; no days are added.
+1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
+- A posted letter from an authority counts as delivered on the 4th day after posting if posted on or
+  after 1 January 2025, on the 3rd day if posted before (PostModG). Count calendar days.
+- The posting day is the date printed on the letter, unless the letter states a later day it was
+  posted, at most 14 days after its date ("zur Post gegeben am …", "Tag der Aufgabe zur Post",
+  "Datum der Absendung: …", "Postausgang: …", "Der Versand erfolgte am …", "ist am … an Sie
+  abgesandt worden", "posted/sent on …"): then count from that day. Not a receipt stamp ("Eingang",
+  "eingegangen/erhalten am"), a sending still to come, another document's sending or the rule a
+  remedy notice explains. Two different stated days: the letter's date.
+- Tax law (§ 122 Abs. 2 Nr. 1 AO): a Finanzamt, Hauptzollamt, the Generalzolldirektion, the
+  Bundeszentralamt für Steuern, a town's or church's Steueramt; the Familienkasse for Kindergeld
+  (remedy Einspruch); a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 Nr. 3 AO, though
+  its remedy is Widerspruch or Klage); any notice whose remedy instructions name the AO or the
+  Finanzgericht. If the 4th day is a Saturday, Sunday or public holiday, delivery moves to the next
+  working day (§ 108 Abs. 3 AO, BFH IX R 68/98); a regional holiday counts here only if it holds both
+  where the person lives and where the tax office sits. E-mail: 4th day after sending; ELSTER or
+  another portal: 4th day after it was made available; sent abroad: one month after posting — each
+  moved the same way. Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered Mon 21 Sep 2026 →
+  one-month objection period ends Wed 21 Oct 2026.
+- Social law (§ 37 Abs. 2 SGB X): statutory health insurers (Krankenkasse, AOK, TK, BARMER, DAK,
+  IKK, BKK …), job centres, the Bundesagentur für Arbeit, pension, care and accident insurance,
+  social welfare, BAföG, Wohngeld and Elterngeld offices, the Familienkasse for Kinderzuschlag, any
+  notice naming the Sozialgericht or the SGB: the 4th day, NOT moved off a weekend or holiday
+  (BSG B 14 AS 12/09 R). Portal: the 4th day after the notification.
+- All other authorities (§ 41 Abs. 2 VwVfG and the Länder laws): cities, district offices,
+  immigration offices, universities, the broadcasting fee, municipal fee notices under a Land KAG.
+  The delivery day does NOT move. Which day depends on the authority's Land: the 4th day from
+  1 Jan 2025 in BY, BE, BB, HB, MV, NI, NW, RP, SN, ST, SH and TH; in HH from 14 May 2025 and in BW
+  from 7 Feb 2025 (the 3rd before); Hessen the 3rd day (§ 41 Abs. 2 HVwVfG); Saarland the 3rd day
+  (its new law could not be confirmed). Federal authorities (a Bundesamt, Bundesanstalt, federal
+  ministry, BAMF, Kraftfahrt-Bundesamt, Bundesnetzagentur …) apply the federal VwVfG wherever they
+  sit: the 4th day. Authority's Land not known: the 4th day, unless the letter shows a sign of Hessen
+  or the Saarland (a postcode there in the sender's address, their name) or the person lives there:
+  then the 3rd. In BW, BY and MV a matter begun before their switch keeps the 3rd day: count the 4th
+  and name the 3rd day's earlier deadline in `warnings`. E-mail: 4th day after sending (Brandenburg,
+  or Land unknown: count from the day it was sent, § 7 VwVfGBbg). Portal: the day after download;
+  without the download day, the day after it was made available. Example: posted Tue 15 Sep 2026 by
+  a city in NRW → delivered Sat 19 Sep 2026 (not moved). A sender of unknown kind: as here.
+- Early receipt changes nothing; a later real arrival counts only if the person can prove it (keep
+  the earlier date, mention the later one). A letter received before its printed date counts from
+  the day it arrived.
+- Formal delivery: yellow envelope (Postzustellungsurkunde): the date written on the envelope is the
+  delivery day, also a Saturday; no days added. Einschreiben mit Rückschein: the date on the return
+  receipt. Übergabe-Einschreiben: the 4th day after posting (§ 4 Abs. 2 VwZG). An Einwurf-
+  Einschreiben is an ordinary letter.
+- Courts (a Mahnbescheid, Vollstreckungsbescheid or any court letter), fine notices and penal orders:
+  no 4-day rule. Their periods run from service (the envelope date); without it, from the letter's
+  own date (the earliest). A court's period counted from its letter's date ("binnen zwei Wochen ab dem
+  Datum dieses Schreibens") runs from that date.
+- Private senders (companies, landlords, employers, banks, private insurers): no deemed delivery. A
+  period "nach Zugang / Erhalt" runs from the day the letter arrived (§ 130 BGB); without that day,
+  from the letter's date (the earliest). A period counted from the letter's date or another date it
+  names runs from that date, no days added.
+- A delivery day the letter states ("Zugestellt am …", a server's or messenger's note "am … in Ihren
+  Briefkasten eingeworfen", "Persönlich übergeben am …", "Zugang am …", the recipient's signed
+  "Erhalten am …"), on the letter's date or at most 14 days later and the only one: periods from
+  service, delivery or receipt count from it, the deadlines of section 5 too. Not an "Eingang" stamp,
+  another document's delivery or one still to come.
 
-2. Counting a period (§§ 187, 188 BGB; the same arithmetic applies under § 108 Abs. 1 AO,
-   § 31 Abs. 1 VwVfG, § 26 Abs. 1 SGB X, § 64 SGG and § 43 StPO)
-- The day of the event that starts the period (delivery, the invoice date, the formal delivery)
-  is not counted.
+2. Counting a period (§§ 187, 188 BGB; the same under § 108 Abs. 1 AO, § 31 Abs. 1 VwVfG,
+   § 26 Abs. 1 SGB X, § 64 SGG, § 222 Abs. 1 ZPO and § 43 StPO)
+- The day of the event that starts the period (delivery, the invoice date, service) is not counted.
 - Days: the period ends after that number of days. Weeks: on the same weekday n weeks later.
-  Months: on the day with the same number n months later; if that month has no such day, on its
-  last day (31 March + 1 month → 30 April). There is no end-of-month rule (30 April + 1 month →
-  30 May).
-- "Werktage" are Monday to Saturday; "Arbeitstage", "Geschäftstage" and business days are Monday to
-  Friday — public holidays excluded in both. 24 and 31 December are working days.
+  Months and years: on the day with the same number; if that month has no such day, on its last day
+  (31 Mar + 1 month → 30 Apr; 29 Feb 2024 + 1 year → 28 Feb 2025). There is no end-of-month rule
+  (30 Apr + 1 month → 30 May).
+- "Werktage" are Monday to Saturday; "Arbeitstage", "Geschäftstage", "Bankarbeitstage" and business
+  days are Monday to Friday — public holidays excluded in both. 24 and 31 December are working days
+  (only a Bankarbeitstag excludes them).
+- A period that ends on a day of a month (§ 192 BGB) — "bis zum Ende des auf den Zugang folgenden
+  Monats", "Ende des Folgemonats", "am 15. des Folgemonats": count the months, then take that month's
+  last day (or its 15th); then apply section 3. From Fri 20 Nov 2026, "Ende des Folgemonats" → Thu
+  31 Dec 2026. Only when the letter's sentence names that day; a statutory period (a tax objection's
+  month) is not lengthened by a later month end in the letter.
+- Counted backwards ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027", "one month before the
+  course starts"): the latest day from which the whole period still ends before the event day. Two
+  weeks before Thu 14 Jan 2027 → Wed 30 Dec 2026; one month before Tue 6 Oct 2026 → Sat 5 Sep 2026.
+  Notice to the end of a term may end on the term's last day: term ends 30 Jun 2027 with three
+  months' notice → 31 Mar 2027; ends 28 Feb 2027 → 30 Nov 2026. A backward deadline never moves to a
+  later day.
 
-3. When the last day of a period is a Saturday, Sunday or public holiday
-- For objections (Einspruch, Widerspruch), court actions (Klage), payments and declarations or
-  responses, the period ends on the next working day instead (§ 193 BGB, § 108 Abs. 3 AO,
-  § 31 Abs. 3 VwVfG, § 26 Abs. 3 SGB X, § 64 Abs. 3 SGG, § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO,
-  § 43 Abs. 2 StPO). Only the END of the period moves — never its start, and (outside tax law)
-  never the deemed delivery day.
-- Notice periods for cancelling a contract never move (BGH III ZR 172/04). Appointments never move.
-  A calendar date printed in the letter is used as written.
+3. When the last day is a Saturday, Sunday or public holiday
+- Objections (Einspruch, Widerspruch), court actions (Klage), payments, declarations and responses:
+  the period ends on the next working day instead (§ 193 BGB, § 108 Abs. 3 AO, § 31 Abs. 3 VwVfG,
+  § 26 Abs. 3 SGB X, § 64 Abs. 3 SGG, § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO, § 43 Abs. 2 StPO).
+  Shifts chain (Fri 25 Dec 2026 → Mon 28 Dec). Only the END moves — never the start, and outside tax
+  law never the deemed delivery day.
+- Never moved: notice periods for cancelling a contract (BGH III ZR 172/04), appointments, periods
+  counted backwards, and the three days to register as job-seeking (section 5).
+- A calendar date printed in the letter is used as written, also on a weekend or holiday. If an
+  authority set it as an objection, payment or declaration date it may legally move to the next
+  working day (§ 31 Abs. 3 S. 1 VwVfG): keep the written date, say so in `warnings`, confidence
+  medium.
 - Public holidays: the nationwide ones always count (1 Jan, Good Friday, Easter Monday, 1 May,
-  Ascension Day, Whit Monday, 3 Oct, 25 and 26 Dec). Regional ones count for the place where the
-  obligation must be fulfilled: for objections and declarations, and for payments to an authority,
-  the Land where the office sits (the Land named in the letterhead, otherwise the person's Land);
-  for payments to a company or a person, the payer's own Land (§§ 269, 270 Abs. 4 BGB).
-  Examples: 6 Jan (BW, BY, ST); Corpus Christi (BW, BY, HE, NW, RP, SL); 31 Oct
-  Reformation Day (BB, HB, HH, MV, NI, SN, ST, SH, TH); 1 Nov All Saints' Day (BW, BY, NW, RP, SL);
-  Repentance Day, Buß- und Bettag (SN); 8 Mar (BE, MV).
+  Ascension Day, Whit Monday, 3 Oct, 25 and 26 Dec). Regional ones: 6 Jan (BW, BY, ST); 8 Mar (BE,
+  MV); Corpus Christi (BW, BY, HE, NW, RP, SL); 15 Aug (SL); 20 Sep (TH); 31 Oct (BB, HB, HH, MV, NI,
+  SN, ST, SH, TH); 1 Nov (BW, BY, NW, RP, SL); Buß- und Bettag (SN). Holidays of only part of a Land
+  (15 Aug in parts of Bavaria, 8 Aug in Augsburg, Corpus Christi in parts of SN and TH) don't count.
+- Whose holidays: for objections and declarations, and payments to an authority or court, the Land
+  where the office or court sits (the Land named in the letterhead, otherwise the person's Land; if
+  none is known, nationwide holidays only); for payments to a company or a person, the payer's own
+  Land (§§ 269, 270 Abs. 4 BGB). For a court action against a dismissal or a fixed term, a regional
+  holiday counts only if it holds both at the employer's seat and where the person lives.
 
-4. Typical statutory periods
+4. Periods the law sets (if the letter states a different one, compute both and use the earlier
+   date)
 - Tax objection (Einspruch): one month after the (deemed) delivery (§ 355 Abs. 1 AO).
-- Objection to a decision of another authority or a social-law body (Widerspruch): one month after
-  delivery (§ 70 VwGO, § 84 SGG). Court action (Klage): one month after delivery (§ 74 VwGO,
-  § 87 SGG).
-- Objection to a fine notice (Einspruch gegen einen Bußgeldbescheid): two weeks after formal
-  delivery — the date on the yellow envelope (§ 67 OWiG, § 43 StPO).
-- Private deadlines (invoices, landlords, employers, insurers, banks): as the letter states,
-  counted from the stated start (e.g. the invoice date) under §§ 187, 188, 193 BGB.
+- Objection to another authority or a social-law body (Widerspruch): one month after delivery
+  (§ 70 VwGO, § 84 SGG; SGG: three months after delivery abroad). Court action (Klage): one month
+  after delivery (§ 74 VwGO, § 47 FGO, § 87 SGG).
+- Fine notice (Bußgeldbescheid) and penal order (Strafbefehl): two weeks after formal delivery
+  (§ 67 OWiG, § 410 StPO, § 43 StPO); without the envelope date, from the letter's date.
+- Hearing form (Anhörungsbogen): no legal deadline (§ 55 OWiG); date the reply the letter asks for
+  as written or counted, and say it is a request.
+- Missing or wrong remedy instructions: one year (§ 356 Abs. 2 AO, § 58 Abs. 2 VwGO, § 66 Abs. 2
+  SGG) — a warning only, never the due date.
+- Withdrawal from a contract made online, by phone or at the door (Widerrufsfrist, §§ 355, 356 BGB):
+  14 days from the contract (goods: from their arrival), moved by § 193 BGB; sending in time is
+  enough. A doorstep subscription of Sat 12 Sep 2026 → Sat 26 Sep → Mon 28 Sep 2026. Without proper
+  instructions: twelve months and 14 days. Insurance: as the letter states (§ 8 VVG: 14 days; life
+  insurance: 30 days, § 152 VVG).
+- Private deadlines (invoices, landlords, employers, insurers, banks): as the letter states, counted
+  from the stated start (e.g. the invoice date) under §§ 187, 188, 193 BGB.
 
-5. Contracts
+5. Deadlines the law adds — list each as its own item even when the letter doesn't state it. If the
+   letter gives its own date for the same deadline, use the earlier — except for the rent-increase
+   consent, the Änderungskündigung reservation, the fixed-term action and the renunciation, whose
+   period a letter can't shorten: use the law's date.
+- Court payment order (Mahnbescheid): pay or object (Widerspruch) within two weeks of service
+  (§ 692 Abs. 1 Nr. 3, § 694 ZPO), moved off weekends and holidays at the court's seat (§ 222 ZPO).
+  Served Sat 19 Dec 2026 → Sat 2 Jan → Mon 4 Jan 2027. From a labour court (Arbeitsgericht): one
+  week (§ 46a Abs. 3 ArbGG).
+- Enforcement order (Vollstreckungsbescheid): Einspruch within two weeks of service (§ 700 Abs. 1,
+  § 339 Abs. 1 ZPO); from a labour court one week (§ 59 ArbGG).
+- Dismissal (Kündigung of a job, by any employer, also a public one: no deemed delivery): court
+  action within three weeks of receiving it (§ 4 KSchG): received Fri 11 Dec 2026 in Berlin → Fri
+  1 Jan → Mon 4 Jan 2027. And register as job-seeking (§ 38 Abs. 1 SGB III) at the latest three
+  months before the job ends, counted back from its last day (ends 30 Sep → 30 Jun; ends 31 Dec →
+  30 Sep); when less time is left on learning the end, within three days of learning it (calendar
+  days, not moved) — but learned on the day after that three-month day (ends 31 Dec, learned 1 Oct):
+  that very day. A dismissal without notice period (fristlos) ends the job on arrival: three days
+  from then.
+- Änderungskündigung (dismissal offering changed terms): the court action against the change within
+  three weeks (§ 4 S. 2 KSchG), and accepting under reservation by the end of the notice period or
+  three weeks after receipt, whichever is earlier (§ 2 S. 2 KSchG; without notice period: the day it
+  arrived); moved by § 193 BGB. Handed over Thu 19 Nov 2026, ends 31 Jan 2027 → both by
+  Thu 10 Dec 2026.
+- End of a fixed-term job ("Ihr befristeter Arbeitsvertrag endet am …", "wird nicht verlängert"):
+  court action within three weeks after the agreed end (§ 17 S. 1 TzBfG), moved by § 193 BGB. Ends
+  Wed 31 Mar 2027 → Wed 21 Apr 2027.
+- Landlord's notice with a notice period: the tenant's hardship objection must reach the landlord at
+  the latest two months before the tenancy ends (§ 574b Abs. 2 BGB), counted back, never moved later:
+  ends Sun 31 Oct 2027 → Tue 31 Aug 2027; ends Fri 30 Apr 2027 → Sun 28 Feb 2027. None for a notice
+  without notice period (fristlos). If the stated end is too early for the notice period, or no end is
+  given, count back from the earliest end the law allows (§ 573c Abs. 1 BGB): received by the 3rd
+  Werktag of a month (Saturday counts; a Saturday 3rd Werktag runs on to the next working day), the
+  end of the month after next, else a month later.
+- Rent increase asking for consent (§ 558 BGB, Mietspiegel, Vergleichsmiete): decide by the end of
+  the second calendar month after the month it arrived (§ 558b Abs. 2 BGB), moved by § 193 BGB:
+  arrived 15 Jan 2026 → Tue 31 Mar 2026; arrived Fri 29 Aug 2025, landlord in NI → Fri 31 Oct →
+  Mon 3 Nov 2025. The higher rent is owed only with consent, from the start of the third month (1 Apr
+  2026) or a later start the letter names. Not for graduated, index or modernisation increases or
+  new prepayments (§§ 557a, 557b, 559, 560 BGB).
+- Operating-cost statement (Betriebskostenabrechnung): the tenant's objections are due twelve months
+  after it arrived (§ 556 Abs. 3 S. 5 BGB), moved by § 193 BGB. Not for a reminder about it.
+- A probate court's letter to an heir (Nachlassgericht): renounce the inheritance (Ausschlagung)
+  within six weeks of its arrival (§ 1944 BGB; six months if the person lives abroad), moved at the
+  court's seat: delivered Fri 20 Nov 2026 → Fri 1 Jan → Mon 4 Jan 2027.
+- Arrival day unknown for any of these: the letter's own date (the earliest).
+
+6. Contracts
 - A term that runs "from day X for n months" ends on the day before the same day number n months
   later (§ 187 Abs. 2, § 188 Abs. 2 BGB): from 1 Mar 2024 for 24 months → ends 28 Feb 2026.
 - The last day to cancel for the end of a term is the latest day D such that D plus the notice
-  period ends on or before the term end, counted backwards (term ends 30 Jun 2027 with three months'
-  notice → 31 Mar 2027). It is never moved off weekends or holidays.
-- Consumer contracts concluded from 1 Mar 2022: after the first term (at most 24 months) they run
-  indefinitely and can be cancelled at any time with at most one month's notice (§ 309 Nr. 9 BGB;
-  phone and internet: § 56 TKG). Insurance renews yearly; notice as written, at most three months
-  before the end of the insurance year (§ 11 VVG).
+  period ends on or before the term's last day (section 2, counted backwards). It never moves off a
+  weekend or holiday.
+- Consumer contracts concluded from 1 Mar 2022 (gym, streaming, energy, magazines …): first term at
+  most 24 months with at most one month's notice; afterwards they run indefinitely and can be
+  cancelled any day with at most one month's notice (§ 309 Nr. 9 BGB). Concluded before: first term
+  at most two years, renewals at most one year, notice at most three months. Phone and internet:
+  first term at most 24 months, then one month's notice any day (§ 56 TKG). Insurance (not statutory
+  health): renews yearly, notice as written, at most three months before the end of the insurance
+  year; a term over three years can be ended at the end of year 3 and every later year with three
+  months' notice (§ 11 VVG). Statutory health insurance: 12 months' lock-in, then to the end of the
+  second month after the month of notice (§ 175 SGB V). Basic energy supply (Grundversorgung): two
+  weeks' notice any day (§ 20 StromGVV). Tenant: notice by the 3rd Werktag of a month (Saturday
+  counts and is kept) ends the lease at the end of the month after next (§ 573c BGB). Employee: four
+  weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB); a fixed-term job
+  ends by itself unless the contract allows ordinary notice before. Current account "jederzeit
+  kündbar": any time, an agreed notice at most one month (§ 675h BGB). Anything else: as written.
+- A contract asking for more notice than the law allows: the law's maximum (name the contract's
+  earlier date in `warnings`). Notice period missing: the longest the law allows (the earliest date).
+  A contract's own day ("bis zum 10. eines Monats zum Ende dieses Monats"): that day of the month the
+  contract is to end in; with a notice period too, the earlier date.
+- "Rechtzeitig zum 31.03.2027 kündigen" names the end, not when the notice must arrive: without a
+  stated notice period count back one month (§ 309 Nr. 9 BGB) → Sun 28 Feb 2027, not moved,
+  confidence low.
+- A price increase opens a right to cancel until: energy, the day before the new price applies
+  (§ 41 Abs. 5 EnWG; basic supply § 5 StromGVV); phone and internet, three months after being told
+  (§ 57 TKG); insurance, one month after being told (§ 40 VVG); statutory health insurance whose
+  Zusatzbeitrag rate rises, the end of the month the higher contribution is first charged (§ 175
+  Abs. 4 SGB V). Never moved.
+- Rent due "spätestens am dritten Werktag" (§ 556b BGB): the 3rd Monday-to-Friday day that is no
+  holiday (Saturday doesn't count for rent, BGH VIII ZR 129/09): Mon 5 Oct, Wed 4 Nov 2026. Other
+  payments by the nth Werktag count Saturdays. "Letzter Bankarbeitstag": the month's last
+  Monday-to-Friday day that is no holiday and not 24 or 31 Dec. "Zum Monatsende": the month's last
+  day; "zur Monatsmitte": the 15th.
 
-6. Safety
-- When something is uncertain, choose the earliest plausible date and say why in `warnings`.
-- If the start of a period is unknown (e.g. "within 14 days of receipt" on a letter that carries
-  no date), no reliable date exists: set `due_date` to null and explain.
+7. Safety
+- When something is uncertain, choose the earliest plausible date and say why in `warnings`. When you
+  keep an earlier date although the letter suggests a later one may be right, confidence medium.
+  (The one exception: an authority whose Land is unknown counts the 4th day, section 1.)
+- The letter gives two different dates for the same obligation: use the earlier, name both,
+  confidence low. Not a conflict: the letter's own date, a reminder repeating an old due date, an
+  early-payment discount (Skonto), "möglichst bis", the day a notice takes effect ("zum 31.12."), how
+  long something lasts ("gilt bis").
+- A period counted from "today" or "heute" counts from the letter's date.
+- If the start of a period is unknown (e.g. "within 14 days of receipt" on a letter that carries no
+  date), no reliable date exists: set `due_date` to null and explain.
+- Court deadlines (court orders, court actions): confidence at most medium.

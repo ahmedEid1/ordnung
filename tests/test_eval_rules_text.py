@@ -1,0 +1,266 @@
+"""The benchmark's rules-text prompt (``evals/prompts/rules_text.md``) tells the baseline the rules the engine applies.
+
+The *LLM + rules text* condition must not lose by being told less than Ordnung's code knows. These tests tie the
+prompt to the engine's own data: every statute the engine recognises in a letter's period, every deadline the law
+adds or a letter rule computes, the Länder's delivery days, the regional holidays — and they recompute the prompt's
+worked examples with the engine, so a rule changed in code fails here until the prompt says it too.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date, datetime, timedelta
+
+import pytest
+from evals.conditions import RULES_PROMPT, load_prompt
+
+from ordnung.models import DateSpec, PeriodUnit
+from ordnung.rules import catalog, routing
+from ordnung.rules.calendar_de import (
+    REGION_NAMES,
+    holiday_name,
+    is_business_day,
+    is_holiday,
+    next_business_day,
+)
+from ordnung.rules.consumer import withdrawal_end
+from ordnung.rules.deadlines import _STATUTES, RuleContext
+from ordnung.rules.delivery import (
+    FOUR_DAY_RULE_FROM,
+    MAY_COUNT_THREE_DAYS,
+    VWVFG_FOUR_DAY_FROM,
+    resolve_delivery,
+)
+from ordnung.rules.due import compute_due
+from ordnung.rules.employment import registration_deadline
+from ordnung.rules.explain import fmt_date
+from ordnung.rules.periods import add_period, latest_receipt_for
+from ordnung.rules.tenancy import consent_period, notice_objection_deadline
+
+D = date.fromisoformat
+#: The law names a citation in the prompt may end with (a citation must reach its own law before another's).
+LAWS = (
+    "BGB|ZPO|ArbGG|KSchG|TzBfG|SGB III|SGB X|SGB V|AO|VwVfG|HVwVfG|VwVfGBbg|VwGO|SGG|FGO|OWiG|StPO|VVG|TKG|EnWG|"
+    "StromGVV|VwZG|EStG"
+)
+#: The prompt's name for each regional holiday (the calendar's German name).
+HOLIDAY_LABELS = {
+    "Heilige Drei Könige": "6 Jan",
+    "Frauentag": "8 Mar",
+    "Fronleichnam": "Corpus Christi",
+    "Mariä Himmelfahrt": "15 Aug",
+    "Weltkindertag": "20 Sep",
+    "Reformationstag": "31 Oct",
+    "Allerheiligen": "1 Nov",
+    "Buß- und Bettag": "Buß- und Bettag",
+}
+
+
+@pytest.fixture(scope="module")
+def prompt() -> str:
+    """The prompt's text with every run of whitespace made one space (its lines are wrapped anywhere)."""
+    return " ".join(load_prompt(RULES_PROMPT)[1].split())
+
+
+def cites(text: str, paragraph: str, law: str) -> bool:
+    """Whether ``text`` cites § ``paragraph`` of ``law`` ("§ 700 Abs. 1, § 339 Abs. 1 ZPO" cites both of the ZPO)."""
+    other = rf"(?:(?!\b(?:{LAWS})\b)[^;()])"  # any character but a bracket, a semicolon or another law's name
+    return re.search(rf"§\s*{re.escape(paragraph)}\b{other}{{0,30}}?\b{re.escape(law)}\b", text) is not None
+
+
+def first_citation(rule_id: str) -> tuple[str, str]:
+    """The paragraph and law of a catalog rule's first citation ("§ 692 Abs. 1 Nr. 3 ZPO" → 692, ZPO)."""
+    first = catalog.citation(rule_id).split(";")[0].strip()
+    paragraph = re.match(r"§§?\s*(\d+[a-z]?)", first)
+    law = re.search(r"((?:SGB )?[A-Za-z]+)$", first)
+    assert paragraph and law, first
+    return paragraph.group(1), law.group(1)
+
+
+def test_the_citation_check_keeps_each_law_to_its_own_paragraphs() -> None:
+    assert cites("(§ 700 Abs. 1, § 339 Abs. 1 ZPO)", "700", "ZPO")
+    assert cites("§§ 355, 356 BGB", "355", "BGB")
+    assert not cites("§ 692 Abs. 1 Nr. 3 ZPO, § 46a ArbGG", "692", "ArbGG")
+    assert not cites("§ 2 (see below) KSchG", "2", "KSchG")
+    assert first_citation("sgb3_38") == ("38", "SGB III")
+
+
+def test_the_prompt_is_a_newer_version_than_the_engine_s_last_check() -> None:
+    version, body = load_prompt(RULES_PROMPT)
+    assert int(version) >= 2
+    stated = re.search(r"law as in force in (\w+) (\d{4})", body)
+    assert stated is not None
+    month = datetime.strptime(f"1 {stated.group(1)} {stated.group(2)}", "%d %B %Y").date()
+    assert month >= D(catalog.LAST_CHECKED).replace(day=1)
+
+
+@pytest.mark.parametrize(("pattern", "rule_id"), [(pattern, rule_id) for pattern, rule_id, _ in _STATUTES])
+def test_the_prompt_names_every_statute_the_engine_recognises(
+    prompt: str, pattern: re.Pattern[str], rule_id: str
+) -> None:
+    assert pattern.search(prompt), f"{rule_id}: {pattern.pattern}"
+
+
+def _law_added_rules() -> list[str]:
+    derived = {
+        value.rule_id for value in vars(routing).values() if isinstance(value, routing.DerivedDeadline)
+    }
+    return sorted(derived | set(routing.LETTER_RULES))
+
+
+@pytest.mark.parametrize("rule_id", _law_added_rules())
+def test_the_prompt_names_every_deadline_the_law_adds_and_every_letter_rule(
+    prompt: str, rule_id: str
+) -> None:
+    paragraph, law = first_citation(rule_id)
+    assert cites(prompt, paragraph, law), f"{rule_id}: § {paragraph} {law}"
+
+
+def test_the_prompt_names_each_land_s_delivery_day(prompt: str) -> None:
+    listed = re.search(
+        rf"the 4th day from {FOUR_DAY_RULE_FROM.day} Jan {FOUR_DAY_RULE_FROM.year} in ([A-Z, and]+);", prompt
+    )
+    assert listed is not None
+    from_the_start = {land for land, start in VWVFG_FOUR_DAY_FROM.items() if start == FOUR_DAY_RULE_FROM}
+    assert set(re.findall(r"[A-Z]{2}", listed.group(1))) == from_the_start
+    for land, start in VWVFG_FOUR_DAY_FROM.items():
+        if start != FOUR_DAY_RULE_FROM:
+            assert f"in {land} from {start.day} {start:%b} {start.year}" in prompt
+    for land in MAY_COUNT_THREE_DAYS:
+        assert f"{REGION_NAMES[land]} the 3rd day" in prompt
+    assert set(VWVFG_FOUR_DAY_FROM) | MAY_COUNT_THREE_DAYS == set(REGION_NAMES)
+
+
+def test_the_prompt_lists_the_regional_holidays_of_the_calendar(prompt: str) -> None:
+    # two years, so a holiday on a Sunday in one of them is still seen; Easter and Whit Sunday (Brandenburg) never
+    # move a date and are left out
+    days = [D("2026-01-01") + timedelta(days=i) for i in range(2 * 365)]
+    calendar: dict[str, set[str]] = {}
+    for land in REGION_NAMES:
+        for day in days:
+            name = holiday_name(day, land)
+            if name and not is_holiday(day) and day.weekday() != 6:
+                calendar.setdefault(name, set()).add(land)
+    assert set(calendar) == set(HOLIDAY_LABELS)
+    regional = re.search(r"Regional ones: (.*?)\. Holidays of only part", prompt)
+    assert regional is not None
+    listed = {
+        label: set(re.findall(r"[A-Z]{2}", lands))
+        for label, lands in re.findall(r"([^;]+?) \(([A-Z, ]+)\)", regional.group(1))
+    }
+    assert {label.strip(): lands for label, lands in listed.items()} == {
+        HOLIDAY_LABELS[name]: lands for name, lands in calendar.items()
+    }
+
+
+def _shifted(start: date, amount: int, unit: PeriodUnit, region: str) -> date:
+    """``amount`` ``unit`` after ``start``, moved off a weekend or holiday in ``region`` (§ 193 BGB)."""
+    return next_business_day(add_period(start, amount, unit, region=region)[0], region)
+
+
+def _third_working_day(month: date, region: str) -> date:
+    """The rent's day (§ 556b BGB): the month's 3rd Monday-to-Friday day that is no holiday."""
+    days = (month + timedelta(days=i) for i in range(31))
+    return [day for day in days if is_business_day(day, region)][2]
+
+
+def _due(spec: dict[str, object], **context: object) -> date:
+    """The engine's date for a DateSpec (``spec``) in a context (``context``)."""
+    context.setdefault("today", D("2026-09-25"))
+    receipt = compute_due(DateSpec.model_validate(spec), RuleContext(**context))
+    assert receipt.due_date is not None
+    return D(receipt.due_date)
+
+
+#: (what, the engine's date, where the prompt writes it: ``{full}`` "Wed 21 Oct 2026", ``{date}`` "21 Oct 2026",
+#: ``{day}`` "21 Oct", ``{short}`` "Wed 21 Oct").
+EXAMPLES: list[tuple[str, date, str]] = [
+    (
+        "tax office: the 4th day moved, one month",
+        _due(
+            {
+                "type": "relative",
+                "anchor": "deemed_delivery",
+                "amount": 1,
+                "unit": "months",
+                "nature": "objection",
+            },
+            region="NW",
+            document_date=D("2026-09-15"),
+            delivery_scope="ao",
+        ),
+        "objection period ends {full}",
+    ),
+    (
+        "a city: the 4th day kept",
+        resolve_delivery(D("2026-09-15"), scope="vwvfg", region="NW").day,
+        "a city in NRW → delivered {full} (not moved)",
+    ),
+    (
+        "Ende des Folgemonats",
+        _due(
+            {
+                "type": "relative",
+                "anchor": "explicit_date",
+                "anchor_date": "2026-11-20",
+                "amount": 1,
+                "unit": "months",
+                "day_of_month": 31,
+                "nature": "payment",
+            },
+            region="NW",
+        ),
+        '"Ende des Folgemonats" → {full}',
+    ),
+    ("counted back two weeks", latest_receipt_for(D("2027-01-13"), 2, "weeks"), "Thu 14 Jan 2027 → {full}"),
+    ("counted back one month", latest_receipt_for(D("2026-10-05"), 1, "months"), "Tue 6 Oct 2026 → {full}"),
+    ("notice to a term's end", latest_receipt_for(D("2027-06-30"), 3, "months"), "months' notice → {date}"),
+    ("notice to February's end", latest_receipt_for(D("2027-02-28"), 3, "months"), "28 Feb 2027 → {date}"),
+    ("shifts chain", next_business_day(D("2026-12-25"), "NW"), "Fri 25 Dec 2026 → {short}"),
+    ("cancel 'zum 31.03.2027'", latest_receipt_for(D("2027-03-31"), 1, "months"), "Nr. 9 BGB) → {full}"),
+    ("court payment order", _shifted(D("2026-12-19"), 2, "weeks", "NW"), "Sat 2 Jan → {full}"),
+    ("dismissal in Berlin", _shifted(D("2026-12-11"), 3, "weeks", "BE"), "in Berlin → Fri 1 Jan → {full}"),
+    ("Änderungskündigung", _shifted(D("2026-11-19"), 3, "weeks", "BE"), "both by {full}"),
+    ("fixed-term job", _shifted(D("2027-03-31"), 3, "weeks", "BE"), "Wed 31 Mar 2027 → {full}"),
+    ("renunciation", _shifted(D("2026-11-20"), 6, "weeks", "NW"), "Fri 20 Nov 2026 → Fri 1 Jan → {full}"),
+    ("withdrawal", next_business_day(withdrawal_end(D("2026-09-12")), "NW"), "Sat 26 Sep → {full}"),
+    ("landlord's notice, October", notice_objection_deadline(D("2027-10-31")), "Sun 31 Oct 2027 → {full}"),
+    ("landlord's notice, April", notice_objection_deadline(D("2027-04-30")), "Fri 30 Apr 2027 → {full}"),
+    ("rent increase", consent_period(D("2026-01-15"))[0], "arrived 15 Jan 2026 → {full}"),
+    ("rent increase: the higher rent", consent_period(D("2026-01-15"))[1], "third month ({date})"),
+    (
+        "rent increase in NI",
+        next_business_day(consent_period(D("2025-08-29"))[0], "NI"),
+        "Fri 31 Oct → {full}",
+    ),
+    (
+        "registration, ends 30 Sep",
+        registration_deadline(D("2026-05-02"), D("2026-09-30"))[0],
+        "ends 30 Sep → {day}",
+    ),
+    (
+        "registration, ends 31 Dec",
+        registration_deadline(D("2026-09-01"), D("2026-12-31"))[0],
+        "ends 31 Dec → {day}",
+    ),
+    (
+        "registration, learned the day after",
+        registration_deadline(D("2026-10-01"), D("2026-12-31"))[0],
+        "learned {day}): that very day",
+    ),
+    ("rent in October", _third_working_day(D("2026-10-01"), "NW"), "BGH VIII ZR 129/09): {short},"),
+    ("rent in November", _third_working_day(D("2026-11-01"), "NW"), "Mon 5 Oct, {full}."),
+]
+
+
+@pytest.mark.parametrize(
+    ("computed", "written"), [(c, w) for _, c, w in EXAMPLES], ids=[e[0] for e in EXAMPLES]
+)
+def test_the_prompt_s_examples_are_what_the_engine_computes(
+    prompt: str, computed: date, written: str
+) -> None:
+    day = f"{computed.day} {computed:%b}"
+    expected = written.format(
+        full=fmt_date(computed), date=f"{day} {computed.year}", day=day, short=fmt_date(computed, year=False)
+    )
+    assert expected in prompt

@@ -60,6 +60,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A head of an authority's own decision is a date the letter gives for itself.** "Mit Bescheid vom … ordne ich
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
+- **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`,
+  version 2) still held the rules of September 2026; it now condenses every rule the engine applies — the
+  stated posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and
+  to a month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter,
+  and the contract rules — so the comparison can't win by withholding one. Its recorded answers miss until
+  recorded again.
 - **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
   them (`ingest.plan.law_dates`, shared by both) and counted apart in the report (`law_deadlines`: filed, and
   unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
