@@ -160,6 +160,12 @@ async def test_the_letter_goes_on_stdin_never_on_argv(fake: FakeClaude, letter: 
     assert argv[argv.index("--input-format") + 1] == argv[argv.index("--output-format") + 1] == "stream-json"
     assert json.loads(argv[argv.index("--json-schema") + 1]) == SCHEMA
     assert "--include-partial-messages" not in argv
+    # the system prompt is a file in the call's own folder, which is gone once the call is over
+    assert letter.system not in argv and "--system-prompt" not in argv
+    assert argv[argv.index("--system-prompt-file") + 1] == "system-prompt.md"
+    assert call["system"] == letter.system
+    assert Path(call["cwd"]).name.startswith("ordnung-llm-")
+    assert not await asyncio.to_thread(os.path.exists, call["cwd"])
 
     (line,) = call["stdin"].splitlines()
     message = json.loads(line)
@@ -179,6 +185,34 @@ async def test_the_letter_goes_on_stdin_never_on_argv(fake: FakeClaude, letter: 
     usage = response.usage
     assert (usage.input_tokens, usage.output_tokens, usage.cache_read_tokens) == (6, 70, 2311)
     assert (usage.cost_usd, usage.duration_ms, usage.turns) == (0.01234, 5123, 2)
+
+
+async def test_a_long_system_prompt_arrives_whole(fake: FakeClaude, letter: LLMRequest) -> None:
+    """A system prompt far longer than any command line Windows starts, with quotes, percent signs and newlines,
+    reaches Claude Code byte for byte, and the command line stays short."""
+    system = "\n".join(f'Regel {n}: „Frist“ = 100 % & "mehr" | <Ende>' for n in range(2000))
+    fake.play({"transcript": "extract_structured.jsonl"})
+    response = await ClaudeCLIBackend(max_retries=0).complete(letter.model_copy(update={"system": system}))
+    (call,) = fake.calls
+    assert len(system) > 80_000 and call["system"] == system
+    assert sum(len(arg) for arg in call["argv"]) < 1_000 and response.data == ANSWER
+
+
+async def test_a_command_line_windows_would_refuse_starts_nothing(
+    fake: FakeClaude, letter: LLMRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A command line too long for Windows is refused before Claude Code is started, with what to do."""
+    seen: list[list[str]] = []
+
+    def too_long(args: list[str]) -> str:
+        seen.append(list(args))
+        return "Claude Code can't be started for this request: install claude.exe."
+
+    monkeypatch.setattr(claude_cli, "command_line_problem", too_long)
+    fake.play({"transcript": "extract_structured.jsonl"})
+    with pytest.raises(LLMError, match=r"install claude\.exe"):
+        await ClaudeCLIBackend(max_retries=0).complete(letter)
+    assert fake.calls == [] and seen and seen[0][0] == str(fake.path)
 
 
 async def test_an_explicit_binary_path_is_used(fake: FakeClaude, letter: LLMRequest) -> None:

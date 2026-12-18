@@ -57,6 +57,15 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   when the scorer pairs a label with another one) and why it changed, as INDEX.json declares it
   (`evals.present.rescored`).
 
+### Fixed
+
+- **Reading a letter on Windows no longer fails with "The command line is too long".** Claude Code got its
+  instructions (about 12,700 characters) and the answer's form on the command line, and npm installs it on
+  Windows as `claude.cmd`, which runs through cmd.exe: cmd.exe starts no command line over 8,191 characters,
+  so every reading failed while `ordnung doctor --probe`, a short call, passed. The instructions now go in a
+  file in the call's own temporary folder (`--system-prompt-file`), and npm's launcher is bypassed for the
+  `claude.exe` it starts. A command line Windows still wouldn't start is refused with what to do.
+
 ## 0.5.0 — 2026-11-27
 
 The fourth numbered release. [Updating](docs/guide.md#updating) says how to install it; *Upgrading* below says

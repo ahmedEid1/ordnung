@@ -6,6 +6,13 @@ Design notes
   written to the CLI's stdin as one ``stream-json`` user message. argv only carries flags, so private
   letter text never shows up in ``ps`` and long documents cannot hit the kernel's 128 KiB per-argument
   limit.
+* **A short command line.** The system prompt goes into a file in the call's own temporary folder, which
+  the CLI reads with ``--system-prompt-file``; only the answer's JSON schema (``--json-schema`` takes no
+  file) and short flags stay on it. Windows starts no command line longer than 32,767 characters, and
+  cmd.exe none longer than 8,191: with the prompt on it, a reading failed there with "The command line is
+  too long". npm installs Claude Code on Windows as ``claude.cmd``, a launcher cmd.exe runs, so the program
+  it starts is run instead (:func:`launch_command`); a command line still too long is refused with what
+  to do (:func:`command_line_problem`).
 * **No tools unless asked.** Extraction and transcription run with ``--tools ""``: the model sees the
   document as content blocks and can do nothing but answer. Ask gets only Ordnung's read-only MCP tools.
   No call ever uses ``--dangerously-skip-permissions``.
@@ -17,7 +24,7 @@ Design notes
   request's own (the doctor probe's; the benchmarks build their backend without a setting and send
   the run's model on each request).
 * **Isolation.** ``--setting-sources ""`` ignores the user's hooks/settings, ``--strict-mcp-config``
-  keeps the user's own MCP servers out, ``--system-prompt`` replaces the coding-assistant prompt, and
+  keeps the user's own MCP servers out, ``--system-prompt-file`` replaces the coding-assistant prompt, and
   ``--no-session-persistence`` keeps calls out of the user's history. Never ``--bare`` (it disables
   subscription login).
 * **Structured output.** ``--json-schema`` makes the CLI validate the final answer; we read
@@ -40,9 +47,11 @@ import os
 import re
 import shutil
 import signal
+import subprocess
+import sys
 import tempfile
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple, TypeVar
 
@@ -88,6 +97,82 @@ def find_claude(binary: str | None = None) -> str | None:
     if os.path.sep in candidate:
         return candidate if Path(candidate).exists() else None
     return shutil.which(candidate)
+
+
+#: The file a call's system prompt is written to, in the call's own temporary folder, which is the CLI's working
+#: directory: ``--system-prompt-file`` names it relative to that folder, so the argv stays the same for every call.
+SYSTEM_PROMPT_FILE = "system-prompt.md"
+
+#: The longest command line Windows starts: through cmd.exe (a ``.cmd`` or ``.bat`` launcher), and for a program.
+CMD_LIMIT = 8191
+PROGRAM_LIMIT = 32767
+
+#: The program npm's Windows launcher (cmd-shim) starts, relative to the launcher's folder: ``"%dp0%\…"``, or
+#: ``"%~dp0\…"`` in older ones. An older one names ``node.exe`` first and the script after it: the last is the program.
+_SHIM_PROGRAM_RE = re.compile(r'"%~?dp0%?[\\/]*([^"%]+?\.(?:exe|cjs|mjs|js))"', re.IGNORECASE)
+#: Where npm puts Claude Code's own program, beside the launcher it writes.
+_NPM_PROGRAM = ("node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe")
+
+
+def _is_launcher(binary: str) -> bool:
+    """Whether ``binary`` is a batch file, which Windows runs through cmd.exe."""
+    return Path(binary).suffix.lower() in (".cmd", ".bat")
+
+
+def shim_program(shim: Path) -> list[str] | None:
+    """The command that runs what npm's Windows launcher ``shim`` starts, without cmd.exe: the ``claude.exe`` it
+    names, or Node.js (the ``node.exe`` beside it, else the one on PATH) with the script an older one names.
+    ``None`` when it names neither, or what it names isn't there."""
+    try:
+        text = shim.read_bytes().decode("utf-8", "replace")
+    except OSError:
+        return None
+    named = _SHIM_PROGRAM_RE.findall(text)
+    candidates = [shim.parent.joinpath(*re.split(r"[\\/]+", named[-1].strip("\\/")))] if named else []
+    candidates.append(shim.parent.joinpath(*_NPM_PROGRAM))
+    for program in candidates:
+        if not program.is_file():
+            continue
+        if program.suffix.lower() == ".exe":
+            return [str(program)]
+        beside = shim.parent / "node.exe"
+        node = str(beside) if beside.is_file() else shutil.which("node")
+        return [node, str(program)] if node else None
+    return None
+
+
+def launch_command(binary: str, *, platform: str = sys.platform) -> list[str]:
+    """The command that starts ``binary``, the ``claude`` :func:`find_claude` found. On Windows npm installs Claude
+    Code as ``claude.cmd``, a launcher cmd.exe runs; cmd.exe takes no command line over 8,191 characters and reads
+    the quotes, ``%``, ``&`` and ``|`` in a JSON schema its own way, so the program the launcher starts is run
+    instead (:func:`shim_program`). Anything else, and a launcher whose program isn't found, runs as it is."""
+    if platform == "win32" and _is_launcher(binary):
+        return shim_program(Path(binary)) or [binary]
+    return [binary]
+
+
+def command_line_problem(args: Sequence[str], *, platform: str = sys.platform) -> str | None:
+    """Why Windows won't start ``args`` — its command line is longer than cmd.exe takes for a launcher, or than
+    Windows takes for a program — with what to do; ``None`` when it will (and on every other system)."""
+    if platform != "win32":
+        return None
+    length = len(subprocess.list2cmdline(list(args)))
+    launcher = _is_launcher(args[0])
+    limit = CMD_LIMIT if launcher else PROGRAM_LIMIT
+    if length <= limit:
+        return None
+    where = f"the launcher {Path(args[0]).name}, which cmd.exe runs," if launcher else "Windows"
+    return (
+        f"Claude Code can't be started for this request: its command line is {length:,} characters long, and "
+        f"{where} takes at most {limit:,}. Install Claude Code with “irm https://claude.ai/install.ps1 | iex” in "
+        "PowerShell, or point ORDNUNG_CLAUDE_BIN at claude.exe, then try again."
+    )
+
+
+def write_call_files(req: LLMRequest, folder: Path) -> None:
+    """Write the files :meth:`ClaudeCLIBackend.build_args` names into ``folder``, the folder the CLI runs in: the
+    system prompt, byte for byte (no newline is translated)."""
+    (folder / SYSTEM_PROMPT_FILE).write_bytes(req.system.encode("utf-8"))
 
 
 def parse_version(text: str | None) -> tuple[int, int, int] | None:
@@ -335,9 +420,10 @@ class ClaudeCLIBackend:
         self._recent = binary
 
     def build_args(self, req: LLMRequest, *, partial: bool = False, model: str | None = None) -> list[str]:
-        """argv for ``req``; ``model`` is the one :meth:`model_for` decided (a run decides it once)."""
+        """argv for ``req``; ``model`` is the one :meth:`model_for` decided (a run decides it once). It runs in a
+        folder :func:`write_call_files` has written the system prompt into."""
         args = [
-            self._require_binary(),
+            *launch_command(self._require_binary()),
             "-p",
             "--input-format",
             "stream-json",
@@ -350,8 +436,8 @@ class ClaudeCLIBackend:
             "--setting-sources",
             "",
             "--strict-mcp-config",
-            "--system-prompt",
-            req.system,
+            "--system-prompt-file",
+            SYSTEM_PROMPT_FILE,  # written into the call's folder by write_call_files
             "--tools",
             ",".join(req.tools),
         ]
@@ -410,9 +496,13 @@ class ClaudeCLIBackend:
         await self._require_recent()
         model = self.model_for(req)  # decided once: the argv and the answer name the same model
         args = self.build_args(req, partial=partial, model=model)
+        problem = command_line_problem(args)
+        if problem is not None:
+            raise LLMError(problem)
         line, _nbytes = build_user_message(req)
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="ordnung-llm-") as cwd:
+            write_call_files(req, Path(cwd))
             try:
                 proc = await asyncio.create_subprocess_exec(
                     *args,
@@ -599,7 +689,7 @@ async def version(binary: str | None = None, timeout_s: float = 15) -> str | Non
     path = find_claude(binary)
     if not path:
         return None
-    out = await _short_run([path, "--version"], timeout_s)
+    out = await _short_run([*launch_command(path), "--version"], timeout_s)
     return (out.decode().strip() or None) if out is not None else None
 
 
@@ -608,7 +698,7 @@ async def auth_status(binary: str | None = None) -> dict[str, Any] | None:
     path = find_claude(binary)
     if not path:
         return None
-    return await run_cli_json([path, "auth", "status"])
+    return await run_cli_json([*launch_command(path), "auth", "status"])
 
 
 class ProbeResult(NamedTuple):

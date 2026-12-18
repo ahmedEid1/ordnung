@@ -13,7 +13,9 @@ Code older than ``MIN_CLAUDE_VERSION``. This script fails when
    proves nothing (checked only when the real list drew no refusal: Claude Code stops at the first option
    it can't read, so it never reaches the made-up one).
 
-A flag that ``claude --help`` no longer lists is only a warning (a flag can be hidden and still work).
+A flag that ``claude --help`` no longer lists is only a warning (a flag can be hidden and still work);
+``--system-prompt-file``, which it names only inside another flag's text, isn't looked for. The files the
+argument list names (the system prompt) are written where it runs, as for a call.
 
 Run it from the repository root::
 
@@ -40,9 +42,12 @@ from ordnung.llm.claude_cli import (
     find_claude,
     parse_version,
     version_text,
+    write_call_files,
 )
 
 CANARY = "--ordnung-made-up-flag"
+#: Flags Claude Code takes but its ``--help`` lists only inside another flag's text ("--system-prompt[-file]").
+UNLISTED = frozenset({"--system-prompt-file"})
 TIMEOUT_S = 120
 #: How Claude Code (commander) says it can't read its arguments.
 _REFUSED_RE = re.compile(
@@ -53,9 +58,9 @@ _TROUBLE_RE = re.compile(r"unknown|invalid|unrecognized|not supported", re.I)
 _KEPT = ("PATH", "LANG", "LC_ALL", "TMPDIR")
 
 
-def ordnung_argv(binary: str, data_dir: Path) -> list[str]:
-    """The argument list Ordnung writes for a call that uses every option it passes."""
-    request = LLMRequest.model_validate(
+def ordnung_request(data_dir: Path) -> LLMRequest:
+    """A request that uses every option Ordnung passes."""
+    return LLMRequest.model_validate(
         {
             "purpose": "test",
             "prompt": "",
@@ -67,7 +72,11 @@ def ordnung_argv(binary: str, data_dir: Path) -> list[str]:
             "max_budget_usd": MAX_BUDGET_USD,
         }
     )
-    return ClaudeCLIBackend(binary=binary).build_args(request, partial=True)
+
+
+def ordnung_argv(binary: str, data_dir: Path) -> list[str]:
+    """The argument list Ordnung writes for a call that uses every option it passes."""
+    return ClaudeCLIBackend(binary=binary).build_args(ordnung_request(data_dir), partial=True)
 
 
 def _flags(argv: Sequence[str]) -> list[str]:
@@ -125,6 +134,7 @@ def check(binary: str) -> tuple[list[str], list[str], str]:
                 f"claude --version printed {printed!r}: Ordnung needs {version_text(MIN_CLAUDE_VERSION)} or newer"
             )
         argv = ordnung_argv(binary, Path(work) / "data")
+        write_call_files(ordnung_request(Path(work) / "data"), home)  # the files argv names, where it runs
         flags = _flags(argv)
         refused = refusals(_run(argv, home), flags)
         problems += [f"Claude Code refused Ordnung's arguments: {line}" for line in refused]
@@ -136,6 +146,8 @@ def check(binary: str) -> tuple[list[str], list[str], str]:
             )
         listed = _run([binary, "--help"], home)
         for flag in flags:
+            if flag in UNLISTED:
+                continue
             if not re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", listed):
                 warnings.append(f"claude --help no longer lists {flag}")
     return problems, warnings, version_text(found) if found else printed

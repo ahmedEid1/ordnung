@@ -449,14 +449,22 @@ one stream-json user message containing a text block plus optional base64 `image
 ```
 claude -p --input-format stream-json --output-format stream-json --verbose
   [--include-partial-messages]  --model M  --no-session-persistence  --setting-sources ""
-  --strict-mcp-config  --system-prompt S  --tools ""  [--allowedTools …]
+  --strict-mcp-config  --system-prompt-file system-prompt.md  --tools ""  [--allowedTools …]
   [--json-schema J]  [--mcp-config C]  [--max-budget-usd B  (Ask, benchmark tool condition)]
 ```
+- The system prompt is written, as UTF-8 bytes, to `system-prompt.md` in the call's own temporary
+  folder, which is the CLI's working directory (`write_call_files`), so the command line carries only
+  the answer's JSON schema (`--json-schema` takes no file) and short flags. Windows starts no command
+  line over 32,767 characters, and cmd.exe none over 8,191: with the prompt on it, a reading failed
+  there with "The command line is too long". npm installs Claude Code on Windows as `claude.cmd`, a
+  launcher cmd.exe runs, so the program it names (`…\@anthropic-ai\claude-code\bin\claude.exe`, or
+  Node.js with an older one's script) is started instead (`launch_command`); a command line Windows
+  still wouldn't start is refused with what to do (`command_line_problem`).
 - `complete()` returns the model's tool calls with the answer (`LLMResponse.tool_calls`: name,
   arguments, result text), paired by `tool_use_id` because parallel calls may answer out of order;
   the CLI's own `StructuredOutput` call is not one of them. `stream()` yields them as events
   (carrying the same id).
-- Process: `create_subprocess_exec(shutil.which("claude"), …, limit=32 MiB, start_new_session=True)`;
+- Process: `create_subprocess_exec(*launch_command(shutil.which("claude")), …, limit=32 MiB, start_new_session=True)`;
   timeout/cancel → `os.killpg`. Never `--bare` (breaks subscription login) and never
   `--dangerously-skip-permissions`.
 - Errors are classified from the parsed `result` object (not the exit code): `api_error_status`
