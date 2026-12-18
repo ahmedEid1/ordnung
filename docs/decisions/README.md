@@ -16,7 +16,7 @@ status.
 | [0007](0007-short-written-policies-over-growing-heuristics.md) | Short written policies instead of growing heuristics | accepted · 2026-09-26, updated 2026-10-07 |
 | [0008](0008-two-channels-and-claim-level-citations.md) | Two channels for Ask and claim-level citations | accepted · 2026-09-26 |
 | [0009](0009-rules-engine-as-mcp-tools.md) | The rules engine as MCP tools, rules-only by default | accepted · 2026-09-26 |
-| [0010](0010-high-stakes-kinds-assigned-by-code.md) | High-stakes letters: kinds assigned by code from the reading | accepted · 2026-09-26, updated 2026-09-29 |
+| [0010](0010-high-stakes-kinds-assigned-by-code.md) | High-stakes letters: kinds assigned by code from the reading | accepted · 2026-09-26, updated 2026-09-29 and 2026-12-06 |
 | [0011](0011-ask-keeps-to-the-ledger.md) | Ask keeps to the ledger; the rules tools are for other clients | accepted · 2026-09-27 |
 | [0012](0012-girocode-only-for-grounded-transfers.md) | A GiroCode only for grounded transfers, decided by a written policy | accepted · 2026-09-27, updated 2026-11-25 |
 | [0013](0013-backups-and-reminders-outside-the-browser.md) | Backups and reminders that work while Ordnung is closed | accepted · 2026-09-27, updated 2026-10-08, 2026-10-09 and 2026-10-10 |

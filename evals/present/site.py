@@ -39,8 +39,8 @@ DESCRIPTION = (
 )
 LEDE = (
     "The model reads the letter; tested code computes the deadline. Does that beat the same model doing the date "
-    "arithmetic itself? Measured on synthetic letters nothing was tuned on, against three baselines that use the same "
-    "model."
+    "arithmetic itself? Measured on synthetic letters nothing was tuned on before the run, against three baselines "
+    "that use the same model."
 )
 #: Fields of the dataset manifest that never hold a letter's words (ids, files, hashes, codes).
 _NOT_TEXT = frozenset(

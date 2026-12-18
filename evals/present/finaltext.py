@@ -7,7 +7,7 @@ number; nothing here is worded in code. With a final run:
 
 * the report's header names the final analysis, and the evaluation card says how the final run was pre-registered, read
   and analysed;
-* section 1 is the README's registered paragraph with the final run's chart, a table of each condition over the reads,
+* section 1 is the pre-registration's README paragraph with the final run's chart, a table of each condition over the reads,
   and the verdict table: each pre-registered comparison with its numbers, its role and the code of the registered
   sentence that says it (a decision is said by its registered sentence alone, never by the analysis's own code);
 * section 6.1 is every registered page sentence, in its order, between :data:`evals.present.final.PAGE_BEGIN` and
@@ -165,7 +165,7 @@ def deviation_count(doc: Mapping[str, Any]) -> int:
 
 
 def summary(doc: Mapping[str, Any]) -> list[Block]:
-    """Section 1 with a final run: the README's registered paragraph (its sentences, laid out as the registered
+    """Section 1 with a final run: the pre-registration's README paragraph (its sentences, laid out as the registered
     ``readme_layout`` lays out the paragraph) and the final run's chart."""
     shown = _final(doc)
     paragraph = shown["layout"]["readme_layout"]["paragraph"]

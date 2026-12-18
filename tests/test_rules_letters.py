@@ -1566,9 +1566,15 @@ def test_derived_deadlines_per_kind() -> None:
     assert "first court hearing" in kept.consequence
     [notice] = routing.derived_deadlines("landlord_notice", end=D("2027-10-31"))
     assert notice.spec.anchor == "explicit_date" and notice.spec.anchor_date == "2027-10-31"
-    assert routing.derived_deadlines("operating_costs", end=None) == []
+    # an operating-cost statement: twelve months to object from its arrival (§ 556 Abs. 3 S. 5 BGB), or from the
+    # statement's own date when a later letter about it dates it
+    [statement] = routing.derived_deadlines("operating_costs", end=None)
+    assert statement.rule_id == "bgb_556_3" and statement.spec.anchor == "receipt"
+    assert (statement.spec.amount, statement.spec.unit, statement.spec.nature) == (12, "months", "objection")
+    [dated] = routing.derived_deadlines("operating_costs", end=None, statement_date=D("2024-11-15"))
+    assert (dated.spec.anchor, dated.spec.anchor_date) == ("explicit_date", "2024-11-15")
     assert routing.derived_deadlines("invoice", end=None) == []
-    for kind in ("court_payment_order", "enforcement_order", "dismissal", "rent_increase"):
+    for kind in ("court_payment_order", "enforcement_order", "dismissal", "rent_increase", "operating_costs"):
         for derived in routing.derived_deadlines(kind, end=D("2026-12-31")):
             catalog.get_rule(derived.rule_id)
             assert derived.title and derived.action and derived.consequence

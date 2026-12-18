@@ -8,8 +8,10 @@ subset of Markdown: ``**bold**``, ```code```, and ``[text](target)`` where a tar
 Every sentence that judges a result is chosen by rule from the numbers (:func:`headline`), so a bad result is said in
 the same place and at the same size as a good one. Nothing here is typed by hand that a results file holds.
 
-Once ``presentation.json`` holds the final run (its ``final``), the final run is the headline: the README's block is the
-registered README sentences laid out as registered (:func:`evals.present.final.readme_block`), and the report's header,
+Once ``presentation.json`` holds the final run (its ``final``), the final run is the headline: the README's block
+says some of its registered README sentences word for word, in the registered layout (:data:`README_SLOTS`), and a
+note after it, written after the results, gives its answers replayed with later code when ``presentation.json`` holds
+that replay (its ``rescored``, section 6.5 of the report); the report's header,
 evaluation card, summary, section 6.1, the final run's statistics and failures, the limitations and the sections on
 deviations and provenance are :mod:`evals.present.finaltext`'s, every word a registered sentence or a view template;
 section 6.1 holds the registered page sentences between the page's markers (:class:`Marker`). Every section that still
@@ -24,8 +26,18 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote
 
-from evals.present import BEGIN, END, MODEL, PAGES_URL, REPO_URL, charts, fmt, palette
-from evals.present import final as registered
+from evals.present import (
+    BEGIN,
+    END,
+    MODEL,
+    PAGES_URL,
+    REPLAY_BEGIN,
+    REPLAY_END,
+    REPO_URL,
+    charts,
+    fmt,
+    palette,
+)
 
 REPORT_TITLE = "Evaluation: reading German letters for deadlines"
 HISTORY_TITLE = "Evaluation history: every run, in the order it happened"
@@ -336,17 +348,338 @@ def readme_block(doc: Mapping[str, Any]) -> str:
     return "\n".join([BEGIN, _wrap(headline(doc)), "", picture, "", *lines, END]) + "\n"
 
 
+#: The report's subsection on the final run's reads replayed with later code (section 6, after 6.4).
+RESCORED_HEADING = "6.5 The final run's answers, replayed with later code"
+
+#: The registered README slots the README's block says after 0.4.x and 0.5.0, word for word in the registered layout:
+#: the accuracy family whole (the headline and its confirmatory decision against the model alone, the model with the
+#: rules pasted in, the agent), S-conv (which the pre-registration prints in the README whatever it shows) and the
+#: letters' writer. Left to the report, for a shorter README, with results on both sides: the late or missed family
+#: (Ordnung's fewest beside the model alone's, with the tests that do not confirm it), the test on stability, which
+#: favours Ordnung, where it falls short (the flag, the letter-to-reminder run) and Ask with its scope, which do not,
+#: which the README's hand-written lead names with a link, and the ambiguous-date count. Every 0.4.x release said
+#: every slot (the pledge), and so did 0.5.0; the report's section 6.1 says every page sentence.
+README_SLOTS = (
+    "head",
+    "rules_text",
+    "agent",
+    "limitations.s_conv",
+    "limitations.absolute",
+)
+#: How section 6.5 names each secondary split.
+_SPLIT_WORDS = {"newkinds": "the letters of new kinds"}
+
+
+def readme_sentences(doc: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The final run's rendered README sentences the block says (:data:`README_SLOTS`), in registered order."""
+    return [sentence for sentence in doc["final"]["sentences"]["readme"] if sentence["slot"] in README_SLOTS]
+
+
 def _final_readme_block(doc: Mapping[str, Any]) -> str:
-    """The README's block with a final run: the registered README sentences, laid out by the registered
-    ``readme_layout`` (:func:`evals.present.final.readme_block`), the final run's chart on its line."""
+    """The README's block with a final run: the registered README sentences of :data:`README_SLOTS`, as rendered,
+    laid out by the registered ``readme_layout`` with the other slots left out (the paragraph wrapped, one line per
+    item ending in ``<br>``, the registered link line), and no chart. Nothing else is said about the run here; what
+    was written after the results is :func:`readme_replay`'s."""
     shown = doc["final"]
-    said = [registered.Sentence(**sentence) for sentence in shown["sentences"]["readme"]]
-    alt = charts.description("final", doc).replace('"', "'")
-    picture = (
-        '<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/eval-final-dark.svg">'
-        f'<img src="docs/assets/eval-final-light.svg" width="{charts.WIDE}" alt="{alt}"></picture>'
+    layout = shown["layout"]["readme_layout"]
+    texts: dict[str, list[str]] = {}
+    for sentence in readme_sentences(doc):
+        texts.setdefault(sentence["slot"], []).append(sentence["text"])
+    lines = [_wrap(" ".join(text for slot in layout["paragraph"] for text in texts.get(slot, []))), ""]
+    for item in layout["lines"]:
+        said = [text for slot in item["slots"] for text in texts.get(slot, [])]
+        if said:
+            lines.append(" ".join([item["lead"], *said] if item["lead"] else said) + "<br>")
+    return "\n".join([BEGIN, *lines, layout["link"], END]) + "\n"
+
+
+def readme_replay(doc: Mapping[str, Any]) -> str:
+    """The README's note on the final run's answers replayed with later code (``presentation.json``'s
+    ``rescored``), markers included: headed as written after the results and not held out, the accuracy the replay
+    gives Ordnung, to read beside the block's headline, what it changed, and a link to section 6.5; empty between its
+    markers without one."""
+    note = _replay_note(doc)
+    lines = (
+        [_wrap(note) + "<br>", f"[The replay in full →](docs/evals.md#{slug(RESCORED_HEADING)})"]
+        if note
+        else []
     )
-    return "\n".join([BEGIN, *registered.readme_block(said, shown["layout"], picture), END]) + "\n"
+    return "\n".join([REPLAY_BEGIN, *lines, REPLAY_END]) + "\n"
+
+
+def _same_replayed(doc: Mapping[str, Any]) -> bool:
+    """Whether every condition but Ordnung scores the same in the replay as in the final run: its mean over the
+    reads, its late or missed dates and, for each secondary split, its rates."""
+    shown, again = doc["final"], doc["rescored"]
+    for condition in shown["conditions"]:
+        if condition == _REFERENCE:
+            continue
+        for key in ("mean_accuracy", "mean_harmful"):
+            if again["conditions"][condition][key]["value"] != shown["conditions"][condition][key]["value"]:
+                return False
+        for split, block in again["secondary"].items():
+            published = shown.get(split) or {}
+            for key in ("exact", "harmful"):
+                if block["conditions"][condition][key]["k"] != (published.get("conditions") or {}).get(
+                    condition, {}
+                ).get(key, {}).get("k"):
+                    return False
+    return True
+
+
+def _moved_clause(moved: Mapping[str, int], items: int, reading: str, *, late_as_scored: bool = True) -> str:
+    """The answers of Ordnung's the replay changed, on how many of the ``items`` deadlines, what the final run had
+    answered there (the label's date, the other side of ``reading``, no date, or a date neither reading gives), how many
+    of them had been late as scored (unless ``late_as_scored`` is false: the README says no late or missed count),
+    how many the replay scores against another to-do of the letter, and how many now give
+    the label's date (:data:`evals.present.rescored.MOVED_FIELDS`)."""
+    answers, deadlines = int(moved["answers"]), int(moved["items"])
+    kinds = [
+        (int(moved[field]), text)
+        for field, text in (
+            ("right_before", "the label's date"),
+            ("other_reading", f"the other side of {reading}"),
+            ("undated", "no date"),
+            ("neither", "a date neither reading gives"),
+        )
+        if moved[field]
+    ]
+    if answers == 1:
+        clause = f"the one answer it changed, on 1 of the {items} deadlines, had given {kinds[0][1]}"
+    else:
+        given = [
+            ("all" if count == answers else str(count)) + (" had given " if i == 0 else " ") + text
+            for i, (count, text) in enumerate(kinds)
+        ]
+        clause = (
+            f"of the {answers} answers it changed, on {deadlines} of the {items} deadlines, {fmt.join(given)}"
+        )
+    late, repaired, right = int(moved["late"]), int(moved["repaired"]), int(moved["now_right"])
+    notes = [
+        f"{'it' if answers == 1 else 'all' if count == answers else count} {text}"
+        for count, text in (
+            (late if late_as_scored else 0, "had been late as scored"),
+            (repaired, "had been scored against another to-do"),
+        )
+        if count
+    ]
+    if notes:
+        clause += f" ({'; '.join(notes)})"
+    if right == answers:
+        return clause + (
+            "; it now gives the label's date" if answers == 1 else "; all now give the label's date"
+        )
+    if not right:
+        if answers == 1:
+            return clause + (
+                "; it no longer does"
+                if moved["right_before"]
+                else "; it still does not give the label's date"
+            )
+        return clause + "; none now gives the label's date"
+    return clause + f"; {right} now {'gives' if right == 1 else 'give'} the label's date"
+
+
+def _replay_note(doc: Mapping[str, Any]) -> str:
+    """The README's note on the replay of the final run's primary split: the accuracy it gives Ordnung, read beside
+    the block's above, and what it changed; S-conv and late or missed dates replayed (the block leaves the final run's
+    late or missed family to the report too) and the other splits are section 6.5's."""
+    shown, again = doc.get("final"), doc.get("rescored")
+    if shown is None or again is None:
+        return ""
+    ours = again["conditions"][_REFERENCE]
+
+    commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
+    note = (
+        f"**Written after the results, and not held out.** Replayed on {again['date']} with commit "
+        f"{commits}, no model called, this run's answers give Ordnung {fmt.pct(ours['mean_accuracy']['value'])} "
+        "exactly right"
+    )
+    if _same_replayed(doc):
+        note += "."
+    else:
+        others = [
+            f"{_label(c)} {fmt.pct(again['conditions'][c]['mean_accuracy']['value'])}"
+            for c in doc["order"]
+            if c != _REFERENCE
+        ]
+        note += f"; the other conditions, replayed: {fmt.join(others)}."
+    moved = ours["moved"]
+    if not moved["answers"]:
+        return (
+            note + f" That code was written after these results; it changes none of Ordnung's answers on its "
+            f"{again['items']} deadlines."
+        )
+    note += (
+        " That code was written after these results, with their misses in view: "
+        + _moved_clause(moved, again["items"], "the disputed reading above", late_as_scored=False)
+        + "."
+    )
+    if moved["other_reading"]:
+        note += (
+            " Which side the code takes is a choice ([the rules](docs/deadline-rules.md) say which, and why)."
+        )
+    return note
+
+
+def _rescored_part(doc: Mapping[str, Any]) -> list[Block]:
+    """Section 6.5: the final run's reads replayed with later code (``presentation.json``'s ``rescored``), beside
+    the final run's numbers; nothing without a final run or its replay."""
+    shown, again = doc.get("final"), doc.get("rescored")
+    if shown is None or again is None:
+        return []
+    files = fmt.join([f"`{name}`" for name in again["files"]])
+    commits = fmt.join([f"`{commit}`" for commit in again["commits"]])
+    code = f"the code of commit {commits}"
+    secondary = sorted(again["secondary"])
+    reads = f"its {fmt.words(len(again['reads']))} reads of {again['split']}" + (
+        f" and its read of {fmt.join(secondary)}" if secondary else ""
+    )
+    blocks: list[Block] = [
+        Subheading(RESCORED_HEADING),
+        Paragraph(
+            f"Written after the results, and not held out: the final run's recorded answers, {reads} ({files}), "
+            f"replayed on {again['date']} with {code}, no model called. That code was written after the final run's "
+            "results were known, with its misses in view ([the results index](repo:evals/results/INDEX.json) names "
+            "each date that moved, and why), so this shows how that code scores the answers the model gave then, "
+            "not how it reads letters it has not seen. Each number is computed by the pre-registered analysis's own "
+            "function, with the registered manifest's disputed readings: the mean over the reads with its interval "
+            "over letter clusters, each other split's rates with their exact intervals, and S-conv, which accepts any "
+            "defensible reading of the law. No decision is taken from it: the final run's are in 6.1."
+        ),
+    ]
+    splits = [
+        (again["split"], again["items"], again["conditions"][_REFERENCE]["moved"]),
+        *(
+            (
+                split,
+                again["secondary"][split]["items"],
+                again["secondary"][split]["conditions"][_REFERENCE]["moved"],
+            )
+            for split in secondary
+        ),
+    ]
+    said = [
+        f"On {split}, " + _moved_clause(moved, items, "a disputed reading of the law") + "."
+        for split, items, moved in splits
+        if moved["answers"]
+    ]
+    others = sorted(
+        {
+            condition
+            for condition in doc["order"]
+            if condition != _REFERENCE
+            and (
+                again["conditions"][condition]["moved"]["answers"]
+                or any(
+                    block["conditions"][condition]["moved"]["answers"]
+                    for block in again["secondary"].values()
+                )
+            )
+        }
+    )
+    lead = (
+        "The replay changes Ordnung's answers and no other condition's."
+        if said and not others
+        else f"The replay changes the answers of {fmt.join([_label(c) for c in others])} too."
+        if said
+        else "The replay changes none of Ordnung's answers."
+    )
+    if said and any(int(moved["other_reading"]) for _, _, moved in splits):
+        said.append(
+            "A disputed reading is one the manifest gives a second date for (`convention_alternatives`), and "
+            "S-conv, in 6.1 and below, accepts either. Which side the code takes is a choice: where this run's "
+            "answers took the side the labels do not, the later code takes the labels' ([how Ordnung computes "
+            "dates](repo:docs/deadline-rules.md) says which side it takes now, and why)."
+        )
+    blocks.append(Paragraph(" ".join([lead, *said])))
+    why = [
+        f"{split}{'' if condition == _REFERENCE else f', {_label(condition)}'}: "
+        f"{reason['items']} {'deadline' if reason['items'] == 1 else 'deadlines'}, {reason['answers']} "
+        f"{'answer' if reason['answers'] == 1 else 'answers'}: {reason['because'] or 'no reason declared'}"
+        for split, _, _ in splits
+        for condition in doc["order"]
+        for reason in (again.get("because") or {}).get(split, {}).get(condition, ())
+    ]
+    if why:
+        blocks.append(
+            Paragraph(
+                "Why each changed, as [the results index](repo:evals/results/INDEX.json) declares it for the answer "
+                "the final run recorded:"
+            )
+        )
+        blocks.append(Bullets(why))
+
+    def harm(per_read: Sequence[Mapping[str, Any]], mean: Mapping[str, Any]) -> str:
+        k, n = sum(int(rate["k"]) for rate in per_read), sum(int(rate["n"]) for rate in per_read)
+        return f"{k} of {n} ({fmt.pct(mean['value'])})"
+
+    s_conv = ((shown.get("sensitivities") or {}).get("s_conv") or {}).get("conditions") or {}
+    rows = []
+    for condition in doc["order"]:
+        before, now = shown["conditions"][condition], again["conditions"][condition]
+        either = (
+            (s_conv.get(condition) or {}).get("mean_accuracy"),
+            (now.get("s_conv") or {}).get("mean_accuracy"),
+        )
+        rows.append(
+            [
+                _label(condition),
+                f"{fmt.pct(before['mean_accuracy']['value'])} [{fmt.ci(before['mean_accuracy']['ci'])}]",
+                f"{fmt.pct(now['mean_accuracy']['value'])} [{fmt.ci(now['mean_accuracy']['ci'])}]",
+                " · ".join(fmt.kn(rate) for rate in now["exact_per_read"]),
+                " → ".join(fmt.pct(value) for value in either) if None not in either else "n/a",
+                harm(before["harmful_per_read"], before["mean_harmful"]),
+                harm(now["harmful_per_read"], now["mean_harmful"]),
+            ]
+        )
+    blocks.append(
+        Table(
+            [
+                "Condition",
+                "Exactly right, as pre-registered [95 % CI]",
+                "Exactly right, replayed [95 % CI]",
+                "Each read, replayed",
+                "Any defensible reading (S-conv), as pre-registered → replayed",
+                "Late or missed, as pre-registered",
+                "Late or missed, replayed",
+            ],
+            rows,
+            f"The final run's {again['split']} reads, as pre-registered and replayed with {code}",
+        )
+    )
+    for split in secondary:
+        published = shown.get(split)
+        if not isinstance(published, Mapping) or "conditions" not in published:
+            continue
+        block = again["secondary"][split]
+        split_rows = []
+        for condition in doc["order"]:
+            before, now = published["conditions"][condition], block["conditions"][condition]
+            split_rows.append(
+                [
+                    _label(condition),
+                    f"{fmt.kn(before['exact'])} ({fmt.pct(before['exact']['value'])}) [{fmt.ci(before['exact']['ci'])}]",
+                    f"{fmt.kn(now['exact'])} ({fmt.pct(now['exact']['value'])}) [{fmt.ci(now['exact']['ci'])}]",
+                    fmt.kn(before["harmful"]),
+                    fmt.kn(now["harmful"]),
+                ]
+            )
+        blocks.append(Paragraph(f"Its read of {split}, {_SPLIT_WORDS.get(split, 'read once')}:"))
+        blocks.append(
+            Table(
+                [
+                    "Condition",
+                    "Exactly right, as pre-registered [95 % CI]",
+                    "Exactly right, replayed [95 % CI]",
+                    "Late or missed, as pre-registered",
+                    "Late or missed, replayed",
+                ],
+                split_rows,
+                f"The final run's {split} read, as pre-registered and replayed with {code}",
+            )
+        )
+    return blocks
 
 
 # --------------------------------------------------------------------------------------------------
@@ -763,6 +1096,7 @@ def _results(doc: Mapping[str, Any]) -> Section:
             ),
         ]
     blocks += final_without  # the final run's reads, replayed the same way
+    blocks += _rescored_part(doc)  # and replayed with later code, written after the results
     return Section("6. Results", blocks)
 
 
@@ -1402,7 +1736,11 @@ ROLE_MEANINGS = (
     ("final", "a run of the pre-registered final evaluation"),
     ("held-out", "the one recording of a held-out split: nothing was tuned on it"),
     ("re-analysis", "held-out recordings analysed again after their results were known (not pre-registered)"),
-    ("re-scored", "a held-out split's recordings replayed with later code: not held-out"),
+    (
+        "re-scored",
+        "a held-out or final split's recordings replayed with later code (a run, or the final run's replays and "
+        "stress test written again beside its files): never held-out or final",
+    ),
     ("iterated", "the dev and test splits, tuned or iterated on, and Ask's development set"),
     (
         "replay",
@@ -1422,7 +1760,8 @@ _KINDS = {
 #: words, as a changed date's ``because`` in ``evals/results/INDEX.json``). The history page says so under its table
 #: while both files are in the results. Every replay the index keeps as superseded has its entry here, naming the file
 #: of its kind the index checks among the earlier splits' replays; a final run's read, replayed once per read,
-#: supersedes none (``tests/test_present.py`` holds it).
+#: supersedes none, and only its re-scoring with later code (``…-rescored.json``) supersedes it, as it does the
+#: final run's stress test (``tests/test_present.py`` holds it).
 SUPERSEDED = {
     "2026-10-06-claude-sonnet-5-without-land.json": (
         "2026-10-08-claude-sonnet-5-without-land.json",
@@ -1433,6 +1772,71 @@ SUPERSEDED = {
         "2026-11-04-claude-sonnet-5-checks-ablated.json",
         "the Länder delivery rules checked against the law on 4 November 2026 moved one ablated confidence (one item "
         "with the two-dates check off, high to medium), and no count changed",
+    ),
+    "2026-10-08-claude-sonnet-5-without-land.json": (
+        "2026-12-06-claude-sonnet-5-without-land.json",
+        "with the code of commit ddfa037c, which counts from a posting day the letter states, every split gets every "
+        "date right with the letterhead's Land and with the suggested state (test, holdout, holdout2 and dev one more "
+        "each), and without the sender's Land holdout2 and dev one more each; still none late",
+    ),
+    "2026-11-04-claude-sonnet-5-checks-ablated.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated.json",
+        "with the code of commit ddfa037c, which counts from a posting day the letter states, the code as it ships "
+        "and every ablation get four more dates right, the four that were early",
+    ),
+    "2026-10-30-claude-sonnet-5-e2e.json": (
+        "2026-12-06-claude-sonnet-5-e2e.json",
+        "with the code of commit ddfa037c two more stored dates are exactly right (218 of 249, was 216) and two more "
+        "objection drafts name the right deadline (93 of 119 complete, was 91); parity, reminders and the scam "
+        "letters as before",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json",
+        "a re-scoring of the final run's read 1 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 98 "
+        "(was 92), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4-r2.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json",
+        "a re-scoring of the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, one late), without the sender's Land 97 "
+        "(was 91), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-without-land-holdout4-r3.json": (
+        "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json",
+        "a re-scoring of the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: with the letterhead's Land 112 of 112 right (was 104, two late), without the sender's Land 97 "
+        "(was 91, one late), none late",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json",
+        "a re-scoring of the final run's read 1 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: one late, seven early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r2.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json",
+        "a re-scoring of the final run's read 2 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: one late, seven early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-checks-ablated-holdout4-r3.json": (
+        "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json",
+        "a re-scoring of the final run's read 3 with the code of commit ddfa037c, beside its file, which stays as "
+        "published: the code as it ships gets 112 of 112 right (was 104: two late, six early), and every ablation "
+        "seven or eight more",
+    ),
+    "2026-11-24-claude-sonnet-5-e2e-holdout4-newkinds.json": (
+        "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+        "a re-scoring of the final letters' run with the code of commit ddfa037c, beside its file, which stays as "
+        "published: 126 of 140 stored dates exactly right (was 115), 133 reminded in time (was 128), the app "
+        "stores the benchmark's date for all 140 (was 138), and 51 of 65 objection drafts complete (was 35)",
+    ),
+    "2026-11-24-claude-sonnet-5-stress.json": (
+        "2026-12-06-claude-sonnet-5-stress-rescored.json",
+        "a re-scoring of the final run's stress test, its recorded answers replayed with the code of commit ddfa037c, "
+        "beside its file, which stays as published: Ordnung gets 50 of 50 right in each cell, clean, I1 and D1 (was "
+        "48, two early), the same as the rules tool; still nothing late, missed or harmful",
     ),
 }
 

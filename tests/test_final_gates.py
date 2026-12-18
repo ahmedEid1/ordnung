@@ -10,7 +10,7 @@ with thresholds at that read's replay, and ``evals/results/INDEX.json`` holds th
 
 A read's numbers are its live results file's. ``make eval-reproduce`` holds the replay at HEAD to that file, and the
 file's row in INDEX.json says so: the file's sha256, and for a benchmark read Ordnung's dates replayed the same with
-the same dates right. A gate at any other threshold (set by hand), a second gate for one read, or a gate for a read not
+the same dates right, or changed by later fixes that INDEX.json declares one by one, each for the better. A gate at any other threshold (set by hand), a second gate for one read, or a gate for a read not
 published fails. While no final read is published and no gate names one, this skips.
 """
 
@@ -213,6 +213,27 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _held(ordnung: Mapping[str, Any], recorded: list[int], replayed: list[int]) -> bool:
+    """Whether INDEX.json holds Ordnung's replay at HEAD to the read's file: the same dates (``exact``,
+    ``same-dates``) and the same dates right; or dates a later fix changed (``changed``), each declared with the fix
+    that changed it (a ``because`` a person wrote) and each for the better, so that no fewer dates are right of the
+    same obligations. The gate stays the file's: a fix never raises the read's own number, and never lowers it."""
+    if ordnung.get("verdict") in ("exact", "same-dates"):
+        return replayed == recorded
+    changes = ordnung.get("changes") or []
+    return (
+        ordnung.get("verdict") == "changed"
+        and bool(changes)
+        and all(
+            str(change.get("because", "")).strip() and change.get("direction") == "better"
+            for change in changes
+        )
+        and len(replayed) == 2
+        and replayed[1] == recorded[1]
+        and replayed[0] >= recorded[0]
+    )
+
+
 def gate_problems(
     reads: Sequence[Read], gates: Sequence[Gate], index: Mapping[str, Any], results_dir: Path
 ) -> list[str]:
@@ -257,10 +278,7 @@ def gate_problems(
             ordnung = (row.get("conditions") or {}).get("ordnung") or {}
             right = read.data["metrics"]["ordnung"]["due_date_accuracy"]
             replayed = [int(x) for x in ordnung.get("right_at_head") or []]
-            if ordnung.get("verdict") not in ("exact", "same-dates") or replayed != [
-                int(right["k"]),
-                int(right["n"]),
-            ]:
+            if not _held(ordnung, [int(right["k"]), int(right["n"])], replayed):
                 problems.append(f"{label}: INDEX.json does not hold Ordnung's replay at HEAD to the file")
     published = {(read.kind, read.split, read.repeat) for read in reads}
     for gate in gates:
@@ -510,6 +528,30 @@ def test_the_index_holds_the_same_gate_for_the_file_as_it_is(tmp_path: Path) -> 
         "holdout4 r2 (2026-12-09-claude-sonnet-5-holdout4-r2.json): INDEX.json does not hold Ordnung's replay at "
         "HEAD to the file"
     ]
+
+
+def test_a_later_fix_may_move_a_read_s_dates_only_declared_and_for_the_better(tmp_path: Path) -> None:
+    """A fix after the final run can change dates its replay gives (``changed``): each moved date is declared in
+    INDEX.json with the fix that moved it, and each for the better, so no fewer dates are right. The read's file and
+    its gate stay as published; an undeclared, a worse or a lost date fails."""
+    results, index = _published(tmp_path)
+    label = "holdout4 r2 (2026-12-09-claude-sonnet-5-holdout4-r2.json)"
+    failed = [f"{label}: INDEX.json does not hold Ordnung's replay at HEAD to the file"]
+    better = {"entry_id": "holdout4-x", "item": 0, "direction": "better", "because": "the fix (0123abcd)"}
+
+    def moved(changes: list[dict[str, Any]], right_at_head: list[int]) -> dict[str, Any]:
+        moved = json.loads(json.dumps(index))
+        moved["results"][1]["conditions"]["ordnung"].update(
+            verdict="changed", right_at_head=right_at_head, changes=changes
+        )
+        return moved
+
+    assert _problems(results, moved([better], [110, 112])) == []
+    assert _problems(results, moved([{**better, "because": ""}], [110, 112])) == failed  # undeclared
+    assert _problems(results, moved([better, {**better, "direction": "worse"}], [110, 112])) == failed
+    assert _problems(results, moved([better], [107, 112])) == failed  # fewer right
+    assert _problems(results, moved([better], [110, 113])) == failed  # other obligations
+    assert _problems(results, moved([], [110, 112])) == failed  # a change with no date moved
 
 
 def test_the_index_reproduce_writes_from_ci_yml_holds_a_gate_per_read(tmp_path: Path) -> None:

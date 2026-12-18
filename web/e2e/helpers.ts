@@ -2,8 +2,10 @@
  * Shared steps for the e2e suite: talking to the demo API with the page's session, finding demo letters
  * by their sample's file name and demo contracts by their category, the New-mail tray, waiting for a page to
  * settle, the raw-enum guard, the axe scan, light and dark on one page load, the real app put back as the specs
- * share it, and a phone's browser for the real app's phone access.
+ * share it, a made-up letter dated from today for the real app's fake Claude, and a phone's browser for the real
+ * app's phone access.
  */
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, devices, expect, request, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, type TestInfo } from "@playwright/test";
 import type { Contract, ContractCategory, Household } from "@/api/types";
@@ -37,6 +39,26 @@ const CLIENT = { "X-Ordnung-Client": "web" };
  * `maxRetries` retries). Changes are never retried: one that reached the server must not run twice.
  */
 export const READ = { maxRetries: 2 } as const;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const germanDay = (d: Date) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+const daysFrom = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/**
+ * A made-up letter of `e2e/fixtures/` and the reading the real app's fake Claude gives for it, its dates filled in
+ * from today: {{LETTER}}/{{LETTER_DE}} two days ago, {{DUE}}/{{DUE_DE}} a weekday about two weeks ahead. A fixed
+ * date would age: one more than two weeks before the day its letter comes in is history, kept off Today and the
+ * calendar file.
+ */
+export function datedLetter<T>(path: string): T {
+  const today = new Date();
+  let due = daysFrom(today, 14);
+  while (due.getDay() === 0 || due.getDay() === 6) due = daysFrom(due, 1);
+  const letter = daysFrom(today, -2);
+  const values: Record<string, string> = { LETTER: isoDay(letter), LETTER_DE: germanDay(letter), DUE: isoDay(due), DUE_DE: germanDay(due) };
+  return JSON.parse(readFileSync(path, "utf8").replace(/\{\{(\w+)\}\}/g, (all: string, key: string) => values[key] ?? all)) as T;
+}
 
 export async function apiGet<T>(page: Page, path: string): Promise<T> {
   const res = await page.request.get(path, READ);

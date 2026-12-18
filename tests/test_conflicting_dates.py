@@ -149,6 +149,39 @@ def test_two_dates_the_letter_gives_for_itself_count_the_period_from_the_earlier
     assert result.receipt.steps[0].rule_id == CONFLICTING_DATES  # where the earlier start comes from
 
 
+def test_a_head_of_authority_s_own_decision_is_a_date_the_letter_gives_for_itself() -> None:
+    """ "Mit Bescheid vom 05.06.2026 ordne ich … an": a Landrat or a mayor decides in the first person singular —
+    the letter's own decision, as an office's "setzen wir … fest", so the period counts from the earlier date."""
+    text = (
+        "Landratsamt Musterkreis\nDatum\n10.06.2026\n"
+        "Mit Bescheid vom 05.06.2026 ordne ich die Beseitigung des Holzlagers an.\n"
+        "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.\n"
+    )
+    objection = item(
+        "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.",
+        kind="deadline",
+        type="relative",
+        amount=1,
+        unit="months",
+        anchor="deemed_delivery",
+        delivery_rule="de_admin_post",
+        nature="objection",
+    )
+    [verified] = read(text, objection, kind="authority_letter")
+    ctx = RuleContext(
+        today=date(2026, 6, 12),
+        document_date=date(2026, 6, 10),
+        delivery_scope="vwvfg",
+        sender_kind="authority",
+    )
+    result = computed(verified, ctx)
+    # dated Fri 5 Jun: notified Mon 8 Jun at the earliest (no Land known), one month → Wed 8 Jul; from Wed 10 Jun:
+    # Mon 13 Jul
+    assert result.due_date == "2026-07-08" and result.conflict
+    assert result.receipt is not None
+    assert any("gives two dates for itself" in w and "Fri 5 Jun 2026" in w for w in result.receipt.warnings)
+
+
 # --------------------------------------------------------------------------------------------------
 # No conflict
 # --------------------------------------------------------------------------------------------------

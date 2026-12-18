@@ -60,6 +60,7 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
+from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
 from ordnung.ingest.verify import (
     AMOUNT_NOT_IN_QUOTE,
     DATE_NOT_IN_QUOTE,
@@ -691,6 +692,8 @@ def rule_context(
         social_court=is_social_court(name, kind),
         rent=(filed_as or letter_kind(extraction)) == "rent_lease",
         formal_service=formally_served(pages),
+        posting_days=stated_posting_days(pages),
+        delivery_days=stated_delivery_days(pages),
     )
 
 
@@ -1021,6 +1024,16 @@ def kind_chosen(store: Store, document: Document) -> bool:
     """Whether the person chose the letter's kind as it is filed (its newest :data:`KIND_CHOSEN` entry)."""
     entry = store.last_activity("document", document.id, [KIND_CHOSEN])
     return entry is not None and entry.data.get("kind") == document.kind
+
+
+def statement_date(extraction: DocumentExtraction | None, text: str, ctx: RuleContext) -> date | None:
+    """The date of the operating-cost statement a later letter is about, when its text dates it before the
+    letter with the statement's billing year (:func:`~ordnung.rules.advice.statement_arrival`: the earliest it
+    can have arrived), else ``None`` — the letter is the statement, and it counts from its own arrival."""
+    body = f"{extraction.title if extraction else ''}\n{text}"
+    received = ctx.received_date if ctx.received_confirmed and ctx.received_date else ctx.document_date
+    arrived = statement_arrival(body, received, ctx.received_confirmed, ctx.document_date).arrived
+    return arrived if arrived is not None and arrived != received else None
 
 
 def late_statement_warning(statement: bool, title: str | None, text: str, ctx: RuleContext) -> str | None:
@@ -1649,14 +1662,28 @@ def _rule_item_fields(
 
 
 def law_deadlines(
-    kind: str | None, extraction: DocumentExtraction | None, ctx: RuleContext
+    kind: str | None,
+    extraction: DocumentExtraction | None,
+    ctx: RuleContext,
+    *,
+    text: str = "",
+    chosen: bool = False,
 ) -> list[DerivedDeadline]:
     """The deadlines the law adds to a letter of ``kind`` (:func:`ordnung.rules.routing.derived_deadlines`)
     with the facts its reading gives: the end a termination announces, the letter's date and arrival (a
     notice too short for its period, :func:`~ordnung.rules.routing.short_notice`), whether the
     hardship objection is out of the question (:func:`~ordnung.rules.routing.objection_excluded`), whether
     the notice is given in the alternative and whether the letter gives an objection date of its own that
-    can be computed without the end (:func:`~ordnung.rules.routing.objection_dated`)."""
+    can be computed without the end (:func:`~ordnung.rules.routing.objection_dated`).
+
+    An operating-cost statement (:func:`is_statement`: filed as one, or recognised from its reading unless the
+    person chose another kind, ``chosen``) gets its objection period, from the statement's own date when the
+    letter's ``text`` dates it before the letter with its year — a later letter about it
+    (:func:`~ordnung.rules.advice.statement_arrival`, as its card counts)."""
+    if is_statement(kind, extraction, chosen=chosen):
+        return derived_deadlines(
+            "operating_costs", end=None, statement_date=statement_date(extraction, text, ctx)
+        )
     return derived_deadlines(
         kind,
         end=ctx.end_date,
@@ -1710,32 +1737,18 @@ def sync_rule_items(
         if item.origin == "extracted" and item.date_spec is not None and item.computation is not None
     ]
     pages = store.list_pages(document.id) if derived else []
-    receipts: dict[str, ComputationReceipt] = {}
+    laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
+    receipts = {law.entry.rule_id: law.receipt for law in laws}
     # per rule that counts from the letter's date: the other dates the letter gives for itself
-    two_dates: dict[str, list[Evidence]] = {}
-    for entry in derived:
-        receipt = compute_due(entry.spec, ctx, postal_buffer_days=postal_buffer_days)
-        rivals = law_rivals(entry.spec, pages)
-        settled = settle_law(receipt, entry.spec, rivals, ctx, postal_buffer_days=postal_buffer_days)
-        if settled is not None:
-            receipt = settled.receipt
-            two_dates[entry.rule_id] = [
-                ground_evidence(document.id, rival.evidence, pages).model_copy(
-                    update={"value_consistent": False}
-                )
-                for rival in rivals
-                if rival.letter_date != ctx.document_date
-            ]
-        receipts[entry.rule_id] = receipt
-    wanted = [
-        entry
-        for entry in derived
-        if not any(
-            computed_under(spec, rule_ids, entry.rule_id)
-            and not _later_than_the_law(due, receipts[entry.rule_id].due_date)
-            for spec, rule_ids, due in own
-        )
-    ]
+    two_dates = {
+        law.entry.rule_id: [
+            ground_evidence(document.id, rival.evidence, pages).model_copy(update={"value_consistent": False})
+            for rival in law.rivals
+        ]
+        for law in laws
+        if law.rivals
+    }
+    wanted = [law.entry for law in laws if law.wanted]
     slots = {RULE_SLOT_PREFIX + entry.rule_id for entry in wanted}
     existing: set[str | None] = set()
     removed = 0
@@ -1769,6 +1782,54 @@ def sync_rule_items(
     if removed:
         trace.set(rule_removed=removed)
     return filed
+
+
+@dataclass(frozen=True)
+class LawDate:
+    """A deadline the law adds to a letter, computed (:func:`law_dates`): its ``receipt``; ``rivals``, the other
+    dates the letter gives for itself when it was counted from each and the earlier kept
+    (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed, as no
+    to-do of the letter's own already gives it at that date or earlier."""
+
+    entry: DerivedDeadline
+    receipt: ComputationReceipt
+    rivals: tuple[Rival, ...]
+    wanted: bool
+
+    @property
+    def needs_check(self) -> bool:
+        """Its to-do is "Please check": it counts from an end the letter doesn't write, or from the earlier of the
+        letter's two dates (:func:`sync_rule_items` gives either evidence that doesn't state its value)."""
+        return END_NOT_WRITTEN in self.receipt.rule_ids or bool(self.rivals)
+
+
+def law_dates(
+    derived: Sequence[DerivedDeadline],
+    own: Sequence[tuple[DateSpec, Sequence[str], str | None]],
+    ctx: RuleContext,
+    pages: Sequence[PageInput],
+    *,
+    postal_buffer_days: int,
+) -> list[LawDate]:
+    """The deadlines the law adds to a letter (``derived``: :func:`law_deadlines`), computed as
+    :func:`sync_rule_items` files them, without a store — the benchmark's Ordnung condition scores the same: each
+    counted by the rules engine, and from each date the letter gives for itself when it gives two
+    (:func:`~ordnung.ingest.conflicts.settle_law`); wanted unless one of the letter's own to-dos (``own``: its
+    DateSpec, its receipt's rule ids, its due date) was computed under its rule and is not later than it."""
+    laws = []
+    for entry in derived:
+        receipt = compute_due(entry.spec, ctx, postal_buffer_days=postal_buffer_days)
+        rivals = law_rivals(entry.spec, pages)
+        settled = settle_law(receipt, entry.spec, rivals, ctx, postal_buffer_days=postal_buffer_days)
+        if settled is not None:
+            receipt = settled.receipt
+        others = tuple(rival for rival in rivals if rival.letter_date != ctx.document_date) if settled else ()
+        wanted = not any(
+            computed_under(spec, rule_ids, entry.rule_id) and not _later_than_the_law(due, receipt.due_date)
+            for spec, rule_ids, due in own
+        )
+        laws.append(LawDate(entry, receipt, others, wanted))
+    return laws
 
 
 def _later_than_the_law(own: str | None, law: str | None) -> bool:

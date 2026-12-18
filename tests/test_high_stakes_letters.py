@@ -903,6 +903,40 @@ async def test_a_court_payment_order_is_filed_routed_and_carries_the_advice_card
         assert [doc["id"] for doc in filtered] == [doc_id]
 
 
+#: The same order with the server's note on it ("Zugestellt am …"): the day it was served.
+SERVED_MAHNBESCHEID = replace(
+    MAHNBESCHEID,
+    marker="Zugestellt am 24.09.2026",
+    pages=(
+        (
+            *MAHNBESCHEID.pages[0][:4],
+            "Zugestellt am 24.09.2026 (Vermerk der Zustellerin auf dem Umschlag).",
+            *MAHNBESCHEID.pages[0][4:],
+        ),
+    ),
+)
+
+
+@pytest.mark.parametrize("read_its_deadline", [True, False], ids=["its-own-to-do", "the-law-s-to-do"])
+async def test_a_court_order_that_states_its_service_day_counts_from_it(
+    data_dir: Path, read_its_deadline: bool
+) -> None:
+    """The server's note on the letter is the day the two weeks run from (§ 692 Abs. 1 Nr. 3 ZPO) — for the
+    reading's own to-do and the law's alike: neither asks for the envelope's date, and no earlier to-do counted
+    from the letter's date is filed beside the letter's own."""
+    letter = SERVED_MAHNBESCHEID
+    if not read_its_deadline:
+        letter = replace(letter, payload={**letter.payload, "items": []})
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        [objection] = api.ctx.store.list_items(doc_id=doc_id)
+        assert objection.origin == ("extracted" if read_its_deadline else "rule")
+        assert objection.computation is not None
+        assert (objection.due_date, objection.computation.confidence) == ("2026-10-08", "medium")
+        assert "Thu 24 Sep 2026 (as stated on the letter)" in objection.computation.summary
+        assert not any("yellow envelope" in warning for warning in objection.computation.warnings)
+
+
 async def test_a_labour_courts_payment_order_gives_one_week(data_dir: Path) -> None:
     """§ 46a Abs. 3 ArbGG: one week, not the two weeks of § 692 ZPO — in the dates, the card and the
     sending advice."""
@@ -1311,14 +1345,26 @@ async def test_the_objection_to_a_notice_is_only_as_sure_as_the_end_date_it_coun
 
 
 async def test_an_operating_cost_statement_keeps_its_kind_and_gets_its_card_on_read(data_dir: Path) -> None:
+    """Recognised on read, not filed: its card, and the objection period the law gives (§ 556 Abs. 3 S. 5 BGB),
+    twelve months from its arrival — from the letter's date until the person enters it, ``low``."""
     async with api_for(data_dir, router=_router()) as api:
         doc_id = await _read(api, STATEMENT)
         detail = (await api.client.get(f"/api/documents/{doc_id}")).json()
         assert detail["document"]["kind"] == "utility_bill"
-        assert detail["items"] == []
+        [objection] = _by_origin(api, doc_id)["rule"]
+        assert [item["id"] for item in detail["items"]] == [objection.id]
+        assert objection.computation is not None and objection.date_spec is not None
+        assert (objection.due_date, objection.computation.confidence) == ("2027-09-10", "low")
+        assert objection.date_spec.nature == "objection" and objection.slot_key == "rule:bgb_556_3"
+        assert "can no longer object" in (objection.consequence or "")
         advice = detail["advice"]
         assert advice["kind"] == "operating_costs" and not advice["urgent"]
         assert advice["facts"][0]["title"] == "Probably on time"
+        # the arrival the person enters moves it
+        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-14"})
+        [objection] = _by_origin(api, doc_id)["rule"]
+        assert objection.computation is not None
+        assert (objection.due_date, objection.computation.confidence) == ("2027-09-14", "high")
 
 
 async def test_a_late_statements_back_payment_says_it_may_not_be_owed(data_dir: Path) -> None:
@@ -1333,7 +1379,7 @@ async def test_a_late_statements_back_payment_says_it_may_not_be_owed(data_dir: 
         assert advice["kind"] == "operating_costs" and advice["urgent"]
         assert advice["facts"][0]["title"] == "This statement came too late"
         assert advice["steps"][0].startswith("Don't pay a back-payment before")
-        [payment] = detail["items"]
+        [payment] = [item for item in detail["items"] if item["kind"] == "payment"]
         assert payment["status"] == "open" and payment["due_date"] == "2026-09-30"
         assert LATE_STATEMENT_WARNING in payment["computation"]["warnings"]
         assert "bgb_556_3" in payment["computation"]["rule_ids"]
@@ -1564,8 +1610,12 @@ async def test_a_reminder_about_an_old_statement_is_no_late_statement(data_dir: 
         advice = detail["advice"]
         assert advice["kind"] == "operating_costs" and not advice["urgent"]
         assert advice["facts"][0]["title"] == "Probably on time"
-        [payment] = detail["items"]
+        [payment] = [item for item in detail["items"] if item["kind"] == "payment"]
         assert LATE_STATEMENT_WARNING not in payment["computation"]["warnings"]
+        # its objection period counts from the statement's own date, not the reminder's arrival: long passed
+        [objection] = _by_origin(api, doc_id)["rule"]
+        assert objection.date_spec is not None and objection.date_spec.anchor_date == "2024-11-15"
+        assert objection.due_date == "2025-11-17"  # Sat 15 Nov 2025 → Monday (§ 193 BGB)
 
 
 async def test_only_the_back_payment_of_a_late_statement_may_not_be_owed(data_dir: Path) -> None:

@@ -1,0 +1,66 @@
+"""The deadlines the law adds to a letter in the benchmark's Ordnung condition (``origin="rule"``): filed as the app
+files them (``ingest.plan.law_dates``), scored with the other to-dos, counted apart in the report, and never part
+of the reading's extraction metrics. Replay only: no model call, nothing written to ``evals/results``."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from evals import run as eval_run
+from evals.conditions import CallLog, MeteredBackend, prepare_document, run_ordnung
+from evals.metrics import score_document, summarise_condition
+from evals.records import PredictedItem, Prediction, load_manifest
+
+from ordnung.llm.replay import ReplayBackend
+from ordnung.llm.runtime import LLMService
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
+RECORDED = ROOT / "evals" / "recorded" / "claude-sonnet-5"
+#: A rent increase whose recorded reading dates no to-do at all: the consent deadline is the law's alone.
+RENT_INCREASE = "newkinds-mieterhoehung-3"
+
+
+def _entry(entry_id: str) -> Any:
+    return {e.id: e for e in load_manifest(MANIFEST)}[entry_id]
+
+
+async def test_the_deadline_the_law_adds_is_filed_as_the_app_files_it(tmp_path: Path) -> None:
+    """The recorded reading names no date; the law's consent deadline (§ 558b Abs. 2 BGB) is filed, counted from
+    the day the messenger put the request in the letter box (as the letter states), and scores right."""
+    entry = _entry(RENT_INCREASE)
+    document = prepare_document(entry, MANIFEST.parent, tmp_path)
+    backend = eval_run.RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False)
+    llm = LLMService(MeteredBackend(backend, CallLog(), timeout_s=60))
+    prediction = await run_ordnung(entry, document, llm, model="claude-sonnet-5")
+    [law] = [item for item in prediction.items if item.origin == "rule"]
+    assert (law.kind, law.due_date, law.confidence) == ("deadline", "2027-02-01", "high")
+    assert "bgb_558b" in law.rule_ids and not law.needs_check
+    score = score_document(entry, prediction)
+    [required] = [item for item in score.items if item.required]
+    assert required.outcome == "correct"
+    assert (score.rule_filed, score.rule_false_alarms) == (1, 0)
+
+
+def test_a_law_added_to_do_counts_apart_from_the_reading() -> None:
+    """Unmatched, it is no false positive of the reading's, but a law-added to-do the labels don't ask for; a
+    wrong one is the rules engine's error ("computing"), never the reading's."""
+    entry = _entry("dev-contract_confirmation-A1")
+    stray = PredictedItem(kind="deadline", title="Decide on it", due_date="2031-01-01", origin="rule")
+    score = score_document(
+        entry, Prediction(entry_id=entry.id, condition="ordnung", model="m", items=[stray])
+    )
+    assert score.false_positives == 0
+    assert (score.rule_filed, score.rule_false_alarms) == (1, 1)
+    assert summarise_condition([score], resamples=50)["law_deadlines"] == {"filed": 1, "unmatched": 1}
+
+    entry = _entry("dev-municipal_decision-A1")
+    [truth] = entry.truth.items[:1]
+    wrong = PredictedItem(kind=truth.kind, title=truth.title, due_date="2001-01-01", origin="rule")
+    score = score_document(
+        entry, Prediction(entry_id=entry.id, condition="ordnung", model="m", items=[wrong])
+    )
+    [scored] = [item for item in score.items if item.predicted == "2001-01-01"]
+    assert scored.outcome != "correct" and scored.cause == "computing"
+    assert (score.rule_filed, score.rule_false_alarms) == (1, 0)

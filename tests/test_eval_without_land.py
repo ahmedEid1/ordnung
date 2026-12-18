@@ -1,6 +1,7 @@
 """scripts/eval_without_land.py: the benchmark's Ordnung condition replayed as the app runs it, without the
 sender's Land (which only the person can set), and with the state the postcode on their letter suggests
-confirmed; its published numbers are checked in test_docs_claims.py."""
+confirmed. Its published replay is the one INDEX.json names; test_docs_claims.py checks deadline-rules.md against
+that file, and the history page and ADR 0019 against the 2026-10-08 replay they cite."""
 
 from __future__ import annotations
 
@@ -31,8 +32,11 @@ from ordnung.rules.postcodes import Reason, suggest_land_why
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: The published replay (``python -m scripts.eval_without_land --date 2026-10-08``).
-PUBLISHED = "2026-10-08-claude-sonnet-5-without-land.json"
+#: The published replay, the one the results index names (``python -m scripts.eval_without_land``, written again at
+#: each change that moves it; 2026-10-08's until ddfa037c, which counts from the posting day a letter states).
+PUBLISHED = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))["gates"][
+    "without-land"
+]["published"]
 
 #: Every reason a letter gets no suggestion, each counted (zero included).
 NO_SUGGESTION = dict.fromkeys((reason for reason in get_args(Reason) if reason != "suggested"), 0)

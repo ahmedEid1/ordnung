@@ -14,7 +14,7 @@
 | Data | 126 synthetic letters in the final split, holdout4: 112 dated deadlines in 88 letter clusters |
 | Primary metric | Exact date right: the deadline's date exactly, no tolerance |
 | Safety metric | Harmful: late or missed (the person would act too late, or never) |
-| Held-out protocol | Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it; deviations from the pre-registration recorded at the time: 14 ([Deviations](#16-deviations); [Data and labels](#3-data-and-labels)) |
+| Held-out protocol | Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it before the final run (code fixed after it, on its misses, is scored apart and not held out); deviations from the pre-registration recorded at the time: 14 ([Deviations](#16-deviations); [Data and labels](#3-data-and-labels)) |
 | Pre-registration | Pre-registered: `evals/preregistration/final-0.4.0.json` (hash `369591c9eafc`), the file the final analysis names by its hash; the code frozen at commit `f2cacf64771a` (pull request 51) |
 | Reads | 3 of the 3 pre-registered reads of each letter |
 | Intervals | Clopper–Pearson for a rate in one read; a bootstrap over letter clusters for a mean over the reads and for a difference; sign-flip tests over letter clusters with Holm within each family, non-inferiority by inverting the sign-flip test, and McNemar for stability ([Statistics](#7-statistics)) |
@@ -146,8 +146,8 @@ page](evals-history.md) lists them), the baselines' prompts were tuned on the de
 ### 6.1 The final run
 
 Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's
-block says the ones its role list names, word for word. Each is filled from the final analysis and the files it
-names by rules fixed before any result.
+block says some of them word for word. Each is filled from the final analysis and the files it names by rules fixed
+before any result.
 
 <!-- evals:final:begin: the pre-registered sentences, in page_block order; do not edit -->
 
@@ -291,14 +291,14 @@ The benchmark gives Ordnung the Land printed on the letterhead. The app knows a 
 sets it or says Yes to the state Ordnung suggests from the postcode on their letter ([ADR
 0019](decisions/0019-a-sender-s-land-is-suggested-never-set.md)); until then it counts with nationwide holidays and,
 for a Land authority, the 3-day rule. The same recorded readings, replayed that way (`scripts/eval_without_land.py`,
-2026-10-08, the code of that day): every extra miss is 1–3 days early; none is late.
+2026-12-06, the code of that day): every extra miss is 1–3 days early; none is late.
 
 | Split | With the letterhead's Land | Without the sender's Land | With the suggested state confirmed | Late without the Land |
 |---|---|---|---|---|
-| dev | 24/25 | 20/25 (80.0 %) | 24/25 | 0 |
-| test | 55/56 | 48/56 (85.7 %) | 55/56 | 0 |
-| holdout | 55/56 | 50/56 (89.3 %) | 55/56 | 0 |
-| holdout2 | 55/56 | 47/56 (83.9 %) | 55/56 | 0 |
+| dev | 25/25 | 21/25 (84.0 %) | 25/25 | 0 |
+| test | 56/56 | 48/56 (85.7 %) | 56/56 | 0 |
+| holdout | 56/56 | 50/56 (89.3 %) | 56/56 | 0 |
+| holdout2 | 56/56 | 48/56 (85.7 %) | 56/56 | 0 |
 | holdout3 | 56/56 | 51/56 (91.1 %) | 56/56 | 0 |
 
 The final run's reads of holdout4, replayed the same way, one file per read
@@ -312,6 +312,59 @@ without it.
 | 1 | 104/112 | 92/112 (82.1 %) | 104/112 | 0 | 14 |
 | 2 | 104/112 | 91/112 (81.2 %) | 104/112 | 0 | 15 |
 | 3 | 104/112 | 91/112 (81.2 %) | 104/112 | 1 | 15 |
+
+### 6.5 The final run's answers, replayed with later code
+
+Written after the results, and not held out: the final run's recorded answers, its three reads of holdout4 and its
+read of newkinds (`2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json`,
+`2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json`, `2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json` and
+`2026-12-06-claude-sonnet-5-newkinds-rescored.json`), replayed on 2026-12-06 with the code of commit `028d2048`, no
+model called. That code was written after the final run's results were known, with its misses in view ([the results
+index](../evals/results/INDEX.json) names each date that moved, and why), so this shows how that code scores the
+answers the model gave then, not how it reads letters it has not seen. Each number is computed by the pre-registered
+analysis's own function, with the registered manifest's disputed readings: the mean over the reads with its interval
+over letter clusters, each other split's rates with their exact intervals, and S-conv, which accepts any defensible
+reading of the law. No decision is taken from it: the final run's are in 6.1.
+
+The replay changes Ordnung's answers and no other condition's. On holdout4, of the 24 answers it changed, on 8 of
+the 112 deadlines, all had given the other side of a disputed reading of the law (4 had been late as scored; 1 had
+been scored against another to-do); all now give the label's date. On newkinds, of the 7 answers it changed, on 7 of
+the 28 deadlines, all had given no date; all now give the label's date. A disputed reading is one the manifest gives
+a second date for (`convention_alternatives`), and S-conv, in 6.1 and below, accepts either. Which side the code
+takes is a choice: where this run's answers took the side the labels do not, the later code takes the labels' ([how
+Ordnung computes dates](deadline-rules.md) says which side it takes now, and why).
+
+Why each changed, as [the results index](../evals/results/INDEX.json) declares it for the answer the final run
+recorded:
+
+- holdout4: 7 deadlines, 21 answers: ddfa037c: a posting day the letter states (an info block's "Aufgabe zur Post",
+  "Zur Post gegeben am …") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days,
+  docs/deadline-rules.md), written after this run
+- holdout4: 1 deadline, 3 answers: ddfa037c: "Mit Bescheid vom … ordne ich an", a head of an authority's own
+  decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates
+  (ingest/conflicts.py), written after this run
+- newkinds: 5 deadlines, 5 answers: ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the
+  law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and
+  scored as the app files it, written after this run
+- newkinds: 2 deadlines, 2 answers: ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as
+  the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2
+  BGB), counted from the delivery day the letter states; written after this run
+
+| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Each read, replayed | Any defensible reading (S-conv), as pre-registered → replayed | Late or missed, as pre-registered | Late or missed, replayed |
+|---|---|---|---|---|---|---|
+| LLM + rules tool | 98.8 % [96.6–100.0] | 98.8 % [96.6–100.0] | 111/112 · 110/112 · 111/112 | 100.0 % → 100.0 % | 4 of 336 (1.2 %) | 4 of 336 (1.2 %) |
+| LLM + rules text | 97.9 % [95.4–99.7] | 97.9 % [95.4–99.7] | 110/112 · 110/112 · 109/112 | 99.4 % → 99.4 % | 6 of 336 (1.8 %) | 6 of 336 (1.8 %) |
+| Ordnung | 92.9 % [87.0–97.4] | 100.0 % [95.9–100.0] | 112/112 · 112/112 · 112/112 | 99.7 % → 100.0 % | 4 of 336 (1.2 %) | 0 of 336 (0.0 %) |
+| LLM only | 87.8 % [82.2–92.9] | 87.8 % [82.2–92.9] | 101/112 · 97/112 · 97/112 | 96.1 % → 96.1 % | 22 of 336 (6.5 %) | 22 of 336 (6.5 %) |
+
+Its read of newkinds, the letters of new kinds:
+
+| Condition | Exactly right, as pre-registered [95 % CI] | Exactly right, replayed [95 % CI] | Late or missed, as pre-registered | Late or missed, replayed |
+|---|---|---|---|---|
+| LLM + rules tool | 23/28 (82.1 %) [63.1–93.9] | 23/28 (82.1 %) [63.1–93.9] | 4/28 | 4/28 |
+| LLM + rules text | 22/28 (78.6 %) [59.0–91.7] | 22/28 (78.6 %) [59.0–91.7] | 5/28 | 5/28 |
+| Ordnung | 21/28 (75.0 %) [55.1–89.3] | 28/28 (100.0 %) [87.7–100.0] | 6/28 | 0/28 |
+| LLM only | 21/28 (75.0 %) [55.1–89.3] | 21/28 (75.0 %) [55.1–89.3] | 6/28 | 6/28 |
 
 ## 7. Statistics
 
@@ -431,17 +484,17 @@ As recorded, not pre-registered: these are the earlier held-out splits, re-analy
 The final run's own numbers for this section are above.
 
 The recorded readings of holdout, holdout2 and holdout3 replayed with each check switched off
-(`scripts/eval_ablate_checks.py`, `2026-11-04-claude-sonnet-5-checks-ablated.json`): what each layer prevents.
+(`scripts/eval_ablate_checks.py`, `2026-12-06-claude-sonnet-5-checks-ablated.json`): what each layer prevents.
 
 | Configuration | Exactly right | Late | Missed | Early |
 |---|---|---|---|---|
-| As it ships | 166/168 | 0 | 0 | 2 |
-| Two-dates check off | 162/168 | 4 | 0 | 2 |
-| Notice guard off | 166/168 | 0 | 0 | 2 |
-| Re-ask off | 166/168 | 0 | 0 | 2 |
-| Reading check off | 166/168 | 0 | 0 | 2 |
-| Re-ask and reading check off | 165/168 | 0 | 1 | 2 |
-| All code checks off | 161/168 | 4 | 1 | 2 |
+| As it ships | 168/168 | 0 | 0 | 0 |
+| Two-dates check off | 164/168 | 4 | 0 | 0 |
+| Notice guard off | 168/168 | 0 | 0 | 0 |
+| Re-ask off | 168/168 | 0 | 0 | 0 |
+| Reading check off | 168/168 | 0 | 0 | 0 |
+| Re-ask and reading check off | 167/168 | 0 | 1 | 0 |
+| All code checks off | 163/168 | 4 | 1 | 0 |
 
 ### Ask's answer check, on and off
 
@@ -667,7 +720,7 @@ The final run's own numbers for this section are above.
 
 Every letter of test, holdout, holdout2 and holdout3 read by the real app in a fresh data folder, from the recorded
 readings, through to the calendar and the morning note (`python -m evals.e2e`,
-`2026-10-30-claude-sonnet-5-e2e.json`): 209 of 224 genuine dated obligations got a reminder in time (93.3 %); 0 got
+`2026-12-06-claude-sonnet-5-e2e.json`): 209 of 224 genuine dated obligations got a reminder in time (93.3 %); 0 got
 one only after the deadline. The stored dates equal the replay without the sender's Land for 224 of 224.
 
 Not reminded, by cause: set aside as a scam: 15.
@@ -908,4 +961,4 @@ analysis or the files they name, and the hash of this report's presentation.json
 | A file its sentences read, `evals/preregistration/deviations-0.4.0.json` | `2d48e12c2717cd3e42cb7d6c8d7d6ba55252fadf34a4ca4ee4e0f55eeb71bb98` |
 | The presenter's posted head | `896af5ae2497490b39ae1b3c45bb3b3cb1321773` |
 | The hash of the presenter's posted tree | `62a54ea38f018cd861d770b511c503170f2f414145a66876038fc442bbe3c7d4` |
-| `evals/present/presentation.json` as rendered for this report | `e7fc1760176a11b8fd419624bc0da3aa5c3f2b0b1fccf051a4c9c679127035f7` |
+| `evals/present/presentation.json` as rendered for this report | `42fa638f654333b59ca9e002b29c8c805d86c208f14997a1ea8ba6d690603832` |

@@ -521,18 +521,17 @@ def test_replay_miss_is_an_error(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert results["metrics"]["llm_only"]["taxonomy"]["missed"] == 1
 
 
-#: Letters whose stated posting day, later than their date, changes the label: the label counts from
-#: the stated posting day (§ 122 Abs. 2 AO), Ordnung deliberately keeps the letter's date (earliest
-#: plausible date, docs/deadline-rules.md § 5) — VERIFICATION.md predicts exactly these early deviations.
+#: Letters that state a posting day later than their date: the label counts from that day (§ 122 Abs. 2 AO), and
+#: so does Ordnung since it reads the day off the letter in code (``ordnung.ingest.stated_days``,
+#: docs/deadline-rules.md, *Posting day*). Up to version 0.5.0 it kept the letter's date and got exactly these
+#: early, as VERIFICATION.md (written then) predicts; holdout2's H1 is never run here (see below), and holdout3's
+#: J1 states a posting day two days after its date too, but counted from its date the AO shift reaches the same
+#: Tuesday.
 POSTING_DAY_POLICY = {
     "dev-tax_assessment-B1",
     "test-tax_assessment-D1",
     "holdout-tax_assessment-F1",
-    "holdout2-tax_assessment-H1",  # never run here (see below): listed so the set names every letter with such a deviation
 }
-# holdout3-tax_assessment-J1 states a posting day two days after its date too, but counted from its date the AO
-# shift reaches the same Tuesday (Saturday, Easter Sunday, Ostermontag): no deviation, so it is not listed. It is
-# never run here either: the holdout3 letters stay unseen until their one recording.
 
 
 # The holdout2 split has had its one recording, so replay tests may run on its recorded outputs (below); this
@@ -543,10 +542,9 @@ POSTING_DAY_POLICY = {
     ["dev", *(pytest.param(split, marks=pytest.mark.slow) for split in ("test", "holdout"))],
 )
 async def test_rules_engine_reproduces_the_labels_from_a_perfect_reading(tmp_path: Path, split: str) -> None:
-    """If the model read every DateSpec exactly like the truth, which dates would still be wrong?
-
-    Only the documented earliest-plausible-date policy may differ, and only early; everything else
-    is a computing error in ``ordnung.rules`` (or a wrong label) and must be investigated.
+    """If the model read every DateSpec exactly like the truth, which dates would still be wrong? None: a wrong
+    one is a computing error in ``ordnung.rules`` (or a wrong label) and must be investigated — the letters
+    that state a later posting day (:data:`POSTING_DAY_POLICY`) included.
     """
     config = make_config(
         tmp_path, split=split, ids=None, conditions=["ordnung"], resamples=20, write_docs=False
@@ -561,8 +559,8 @@ async def test_rules_engine_reproduces_the_labels_from_a_perfect_reading(tmp_pat
         for item in entry["conditions"]["ordnung"]["score"]["items"]
         if item["outcome"] not in ("correct", "unscored")
     }
-    assert set(wrong) == POSTING_DAY_POLICY & {e["id"] for e in results["entries"]}
-    assert all(item["cause"] == "computing" and item["direction"] == "early" for item in wrong.values())
+    assert not wrong
+    assert POSTING_DAY_POLICY & {e["id"] for e in results["entries"]}
     assert results["metrics"]["ordnung"]["taxonomy"]["reading"] == 0
 
 
@@ -1525,9 +1523,8 @@ async def test_the_holdout_run_is_shown_beside_the_published_run(
     assert f"| Published run, {published['meta']['split']} split |" in section
     assert f"{holdout['meta']['entries']} letters ({holdout['meta']['photos']} phone photos" in section
     assert "Ordnung − LLM only: accuracy" in section  # paired differences on the holdout letters
-    # tax F1 states a posting day later than its date: Ordnung counts from the letter date (early, by design)
-    assert "Ordnung got 1 dated item(s) of the holdout split wrong" in section
-    assert "`holdout-tax_assessment-F1`" in section
+    # tax F1 states a posting day later than its date: Ordnung counts from it, as the label does
+    assert "Ordnung got every dated item of the holdout split right." in section
     assert "Every condition was also recorded once on the fresh holdout split" in page.split("\n\n")[1]
     assert "--split holdout" in page.split("## Reproduce", 1)[1]
     # a holdout run recorded with another model is replayed with its own model, not the published run's
@@ -1553,7 +1550,8 @@ async def test_the_holdout_run_is_shown_beside_the_published_run(
     assert "Ordnung was also recorded once on the fresh holdout split" in alone_page.split("\n\n")[1]
     assert "Every condition" not in alone_page.split("\n\n")[1]
     assert "| **Ordnung** |" in alone_section and "| **LLM only** |" not in alone_section
-    assert "Paired differences" not in alone_section and "`holdout-tax_assessment-F1`" in alone_section
+    assert "Paired differences" not in alone_section
+    assert "Ordnung got every dated item of the holdout split right." in alone_section
     assert "> Run on 2026-09-25 from " in alone_section
     assert f", model `{eval_run.DEFAULT_MODEL}`, commit `" in alone_section
     # only one complete run on the holdout split with Ordnung in it qualifies
@@ -1748,7 +1746,7 @@ async def test_the_holdout2_run_is_shown_in_a_section_of_its_own(
         )
     assert f"| Published run, {published['meta']['split']} split |" in section
     assert "Paired differences on the holdout2 letters" in section
-    assert "dated item(s) of the holdout2 split wrong" in section
+    assert "Ordnung got every dated item of the holdout2 split right." in section
     intro = page.split("\n\n")[1]
     assert (
         "recorded once on the fresh holdout split" in intro
@@ -1916,7 +1914,7 @@ async def test_the_holdout3_run_is_shown_in_a_section_of_its_own(
         )
     assert f"| Published run, {published['meta']['split']} split |" in section
     assert "Paired differences on the holdout3 letters" in section
-    assert "dated item(s) of the holdout3 split wrong" in section
+    assert "Ordnung got every dated item of the holdout3 split right." in section
     intro = page.split("\n\n")[1]
     assert "recorded once on the fresh holdout3 split" in intro and "written after the code freeze" in intro
     reproduce = page.split("## Reproduce", 1)[1]

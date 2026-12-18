@@ -57,7 +57,9 @@ def _final_json() -> tuple[str, dict[str, Any]]:
 
 
 def _named(pattern: str) -> list[Path]:
-    return sorted(RESULTS.glob(pattern))
+    """The final run's files ``pattern`` matches, as published: a re-scoring of one with later code
+    (``…-rescored.json``, beside it) is not the report's."""
+    return sorted(path for path in RESULTS.glob(pattern) if not path.name.endswith("-rescored.json"))
 
 
 def _table(section: str, header: str) -> list[list[str]]:
@@ -333,22 +335,17 @@ def test_the_earlier_splits_note_points_above_where_the_section_shows_the_final_
 
 
 @published
-def test_the_readme_says_the_block_counts_the_new_kinds_end_to_end() -> None:
-    """The block's end-to-end count includes the letters of new kinds and names the scam cause; outside it, the
-    README says so and points to what the block does not give: their benchmark result and the other causes."""
-    (path,) = _named("*-e2e-holdout4-newkinds.json")
-    metrics = _json(path)["metrics"]
-    assert "newkinds" in metrics["by_split"] and set(metrics["all"]["not_reminded"]) - {
-        "set_aside:scam_signs"
-    }
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    outside = _flat(readme[readme.index("<!-- evals:end -->") :])
-    assert "leaves out the letters of new kinds" not in outside
-    assert (
-        "The block counts the letters of new kinds end to end but does not give their benchmark result "
-        "([§ 6.1](docs/evals.md#61-the-final-run)), nor why the deadlines it does not put down to a scam got no "
-        "reminder ([§ 13](docs/evals.md#13-from-a-letter-to-a-reminder))."
-    ) in outside
+def test_the_readme_never_gives_the_new_kinds_result_which_the_report_gives_replayed_beside_it() -> None:
+    """The letters of new kinds' benchmark result is no README slot (pre-registration § 19), so the README never
+    gives it: not its block, not the note on the replay after it, not its own text. The report's section 6.1 gives the
+    final analysis's, and section 6.5 the replay's beside it, never alone."""
+    _, analysis = _final_json()
+    recorded = analysis["secondary"]["newkinds"]["conditions"]["ordnung"]["exact"]
+    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    assert "new kinds" not in readme and "newkinds" not in readme
+    section = _section("6. Results").split("### 6.5 ", 1)[1]
+    ordnung = next(line for line in section.splitlines() if line.startswith("| Ordnung | ") and "/28" in line)
+    assert ordnung.split(" | ")[1].startswith(f"{recorded['k']}/{recorded['n']} ")
 
 
 @published

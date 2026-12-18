@@ -34,10 +34,15 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The splits whose numbers the README and docs/evals.md publish as replayed on the current code (holdout3 is
 #: replayed letter by letter in tests/test_holdout3_replay.py).
 GATED_SPLITS = ("test", "holdout", "holdout2", "dev")
-#: The published without-Land results file: the report's input, which tests/test_docs_claims.py holds to be the
-#: file the docs cite.
-WITHOUT_LAND = HISTORY_INPUTS["without_land"]
-assert isinstance(WITHOUT_LAND, str)
+#: The published without-Land replay of the earlier splits that the code is held to: the newest
+#: (``<date>-claude-sonnet-5-without-land.json``; a final split's reads have files of their own), the one
+#: ``evals.reproduce`` checks and the report renders. A fix that moves its numbers writes a newer one; the docs keep
+#: citing the file they cite by name (the history page's 0.3.0 report, ``evals.present.build.HISTORY_INPUTS``, and
+#: tests/test_docs_claims.py).
+WITHOUT_LAND = max(
+    path.name for path in (ROOT / "evals" / "results").glob("*-claude-sonnet-5-without-land.json")
+)
+assert isinstance(HISTORY_INPUTS["without_land"], str) and HISTORY_INPUTS["without_land"] <= WITHOUT_LAND
 
 
 @functools.cache
@@ -1059,6 +1064,7 @@ PER_SYSTEM_TESTS = (
     "tests/test_store_ledger_token.py",  # SQLite's data_version and TEMP triggers, in each system's own SQLite
     "tests/test_ocr.py",  # Tesseract's places, priority, private temp folder and kill per system; missing there
     "tests/test_doctor_pictures.py",  # "Not installed (optional)" with that system's install line
+    "tests/test_claude_cli_windows.py",  # npm's claude.cmd read and looked through in each system's paths
 )
 
 

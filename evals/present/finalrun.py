@@ -34,7 +34,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from evals.present import PresentError, final, palette, views
+from evals.present import PresentError, final, is_rescoring, palette, views
 
 Found = Mapping[str, tuple[str, str, dict[str, Any]]]
 #: The posted record of the presenter's tree (``scripts/prereg_hashes.py --phase2``), when it is committed.
@@ -127,6 +127,7 @@ def _named(found: Found, pattern: str, kind: str, split: str | None = None) -> s
         name
         for name, (k, _, data) in found.items()
         if k == kind
+        and not is_rescoring(name, k)
         and fnmatch.fnmatch(name, Path(pattern).name)
         and (split is None or split in ((data.get("meta") or {}).get("splits") or ()))
     ]
@@ -735,7 +736,7 @@ def _replays(found: Found, split: str) -> dict[str, list[dict[str, Any]]]:
     shown: dict[str, list[dict[str, Any]]] = {"without_land": [], "ablation": []}
     for name in sorted(found):
         kind, _, data = found[name]
-        if kind not in REPLAY_KINDS or split not in (data.get("splits") or {}):
+        if kind not in REPLAY_KINDS or is_rescoring(name, kind) or split not in (data.get("splits") or {}):
             continue
         meta = data.get("meta") or {}
         read = int(meta.get("repeat") or 1)

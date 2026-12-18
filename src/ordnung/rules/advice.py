@@ -886,9 +886,9 @@ def settles(card: LetterAdvice, items: Sequence[Item]) -> bool:
     letter: paying the arrears a notice without notice period demands, a handover appointment, returning a
     laptop after a dismissal; never a recurring to-do (it stays open after "done", moved to its next
     occurrence) nor a rent increase's new rent (it cites § 558b BGB only for its payment note — closing
-    the consent decision is what deals with the letter). A letter without such a to-do is never handled:
-    an operating-cost statement that came in time has none (its twelve-month objection period, § 556 Abs. 3
-    S. 5 BGB, counts from its arrival, which the page keeps asking for). :func:`letter_advice` adds that a
+    the consent decision is what deals with the letter). A letter without such a to-do is never handled (an
+    operating-cost statement has one: the twelve-month objection period the law adds, § 556 Abs. 3 S. 5 BGB,
+    and a late statement's back-payment too). :func:`letter_advice` adds that a
     landlord's notice without an objection to-do, or without notice period, is handled only once the
     person says they dealt with it (its card is ``closable``)."""
     carrying = [item for item in items if _carries_deadline(card, item)]

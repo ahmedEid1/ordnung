@@ -3,6 +3,82 @@
 What changed in each version of Ordnung, newest first. `ordnung --version` shows the one you have, and
 [Updating](docs/guide.md#updating) says how to get the newest.
 
+## Unreleased
+
+### Added
+
+- **An operating-cost statement gets a to-do for its objection period.** The twelve months a tenant has to
+  object to a Betriebskostenabrechnung (§ 556 Abs. 3 S. 5 BGB: later objections are excluded) were only a
+  sentence on the letter's card. Every letter Ordnung recognises as a statement now gets *Check the
+  operating-cost statement (objections)*, dated twelve months after it arrived — from the delivery day the
+  letter states, else from its date until you enter the day it arrived (ADR 0010, updated).
+
+### Changed
+
+- **A posting day the letter states is counted from.** A decision that says when it went to the post ("Zur Post
+  gegeben am 20.11.2026", an info block's *Aufgabe zur Post*) counts as notified from that day, as the law says,
+  not from the earlier date printed on it; a warning still names the earlier date, so acting by then is on time
+  either way. Ordnung finds the day itself in the letter's visible text and uses it only when it is the one such
+  day, at most two weeks after the letter's date, and the reading doesn't name another.
+- **A delivery day the letter states is counted from.** A court order with the server's note ("Zugestellt am
+  23.11.2026") or a letter a messenger put in your letter box ("am 19.11.2026 … in Ihren Briefkasten
+  eingeworfen") counts its periods from that day when the reading gives none. A Mahnbescheid or
+  Vollstreckungsbescheid that states its service day no longer gets a second, earlier to-do counted from its
+  printed date, nor a question about the yellow envelope's date.
+- **A head of an authority's own decision is a date the letter gives for itself.** "Mit Bescheid vom … ordne ich
+  an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
+  letter gives two dates for itself, its periods count from the earlier.
+- **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
+  them (`ingest.plan.law_dates`, shared by both) and counted apart in the report (`law_deadlines`: filed, and
+  unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
+  scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
+  declares each date the replay moved and why).
+- **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
+  final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
+  checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
+  by their hash, and the final run's own sections of the report show them alone. The earlier splits' replays are
+  written again for this version, and CI's gates on the earlier splits rise to what it gets right. A final read's
+  replay may differ from its file only by dates INDEX.json declares, each for the better
+  (`tests/test_final_gates.py`).
+- **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
+  keeps, word for word in the registered layout, the final run's accuracy family whole (the headline and its decision
+  against the model alone, the model with the rules pasted in, the agent), S-conv (which the pre-registration prints
+  in the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about
+  the run (`evals.present.build.readme_problems`). Left to the report, with results on both sides, and named in the
+  README's lead with a link to section 6.1: the late or missed family with its tests, the test on stability, where it
+  falls short (the "please check" flag, the run from letter to reminder) and Ask with its scope; the ambiguous-date
+  count is left to it too. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
+  6.1. A generated note after the block, headed as written after the results and not held out, gives the accuracy of
+  the holdout4 answers replayed with this version's code, written after the results with the final run's misses in
+  view: every answer it changes had given the other side of a disputed reading the labels take (where a letter
+  states a later posting day, or gives two dates for itself), and it says so, as it says that which side the code
+  takes is a choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers,
+  scored by the final analysis's own function, with what each changed answer had been (compared with the same to-do
+  when the scorer pairs a label with another one) and why it changed, as INDEX.json declares it
+  (`evals.present.rescored`).
+
+### Fixed
+
+- **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
+  on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
+  characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the
+  answer's form (about 9,400), so every reading failed while `ordnung doctor --probe`, a short call, passed.
+  Ordnung now starts the `claude.exe` that npm's own `claude.cmd` names (or Node.js with an older version's
+  script), under Windows' own limit of 32,766 characters, and the instructions go in a file in the call's own temporary
+  folder (`--system-prompt-file`), so only the flags, the answer's form and Ask's tool list stay on the
+  command line. One Windows still wouldn't start is refused with what to do.
+
+### Security
+
+- **A letter can no longer make Claude Code send a file from your computer.** Claude Code reads the file an
+  "@" followed by a path names (`@~/.ssh/id_ed25519`, `@/etc/passwd`, `@notes.txt`) into the request, with
+  its tools off too, when the "@" starts the text or follows a space. A letter's text or a question that
+  quoted one would so have sent that file, if you can read it, to the model along with the letter. Every "@"
+  outside an e-mail address now goes as the full-width "＠", which reads the same and which the check of a
+  reading's quotes takes for "@". The weekly check against the newest Claude Code makes it send a message
+  naming a file each way it reads one, to a stand-in for the API on the same computer, and fails if the
+  file arrives.
+
 ## 0.5.0 — 2026-11-27
 
 The fourth numbered release. [Updating](docs/guide.md#updating) says how to install it; *Upgrading* below says

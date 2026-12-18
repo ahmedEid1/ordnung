@@ -3168,36 +3168,36 @@
   "two_todays": true
  },
  "without_land": {
-  "file": "2026-10-08-claude-sonnet-5-without-land.json",
-  "date": "2026-10-08",
+  "file": "2026-12-06-claude-sonnet-5-without-land.json",
+  "date": "2026-12-06",
   "splits": {
    "dev": {
     "entries": 28,
     "with_land": {
-     "k": 24,
+     "k": 25,
      "n": 25,
-     "value": 0.96,
+     "value": 1.0,
      "ci": [
-      0.875,
+      0.8318207759473838,
       1.0
      ]
     },
     "without_land": {
-     "k": 20,
+     "k": 21,
      "n": 25,
-     "value": 0.8,
+     "value": 0.84,
      "ci": [
-      0.6427857142857144,
-      0.9523809523809523
+      0.6818181818181818,
+      0.9629629629629629
      ]
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 24,
+     "k": 25,
      "n": 25,
-     "value": 0.96,
+     "value": 1.0,
      "ci": [
-      0.875,
+      0.8318207759473838,
       1.0
      ]
     },
@@ -3210,11 +3210,11 @@
    "test": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3229,11 +3229,11 @@
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3246,11 +3246,11 @@
    "holdout": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3265,11 +3265,11 @@
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3282,30 +3282,30 @@
    "holdout2": {
     "entries": 63,
     "with_land": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
     "without_land": {
-     "k": 47,
+     "k": 48,
      "n": 56,
-     "value": 0.8392857142857143,
+     "value": 0.8571428571428571,
      "ci": [
-      0.7287750385208013,
-      0.9310344827586207
+      0.75,
+      0.946452067669173
      ]
     },
     "without_land_late": 0,
     "with_suggestion": {
-     "k": 55,
+     "k": 56,
      "n": 56,
-     "value": 0.9821428571428571,
+     "value": 1.0,
      "ci": [
-      0.9454545454545454,
+      0.9179901967742088,
       1.0
      ]
     },
@@ -3354,7 +3354,7 @@
   }
  },
  "ablation": {
-  "file": "2026-11-04-claude-sonnet-5-checks-ablated.json",
+  "file": "2026-12-06-claude-sonnet-5-checks-ablated.json",
   "splits": [
    "holdout",
    "holdout2",
@@ -3365,69 +3365,69 @@
     "name": "all_on",
     "label": "As it ships",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_two_dates_check",
     "label": "Two-dates check off",
     "scored": 168,
-    "right": 162,
+    "right": 164,
     "late": 4,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_notice_guard",
     "label": "Notice guard off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reask",
     "label": "Re-ask off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reading_check",
     "label": "Reading check off",
     "scored": 168,
-    "right": 166,
+    "right": 168,
     "late": 0,
     "missed": 0,
-    "early": 2
+    "early": 0
    },
    {
     "name": "no_reask_no_reading_check",
     "label": "Re-ask and reading check off",
     "scored": 168,
-    "right": 165,
+    "right": 167,
     "late": 0,
     "missed": 1,
-    "early": 2
+    "early": 0
    },
    {
     "name": "all_off",
     "label": "All code checks off",
     "scored": 168,
-    "right": 161,
+    "right": 163,
     "late": 4,
     "missed": 1,
-    "early": 2
+    "early": 0
    }
   ]
  },
  "e2e": {
-  "file": "2026-10-30-claude-sonnet-5-e2e.json",
+  "file": "2026-12-06-claude-sonnet-5-e2e.json",
   "splits": [
    "test",
    "holdout",
@@ -4326,6 +4326,208 @@
   {
    "file": "2026-11-24-claude-sonnet-5-without-land-holdout4.json",
    "date": "2026-11-24",
+   "kind": "without-land",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated-holdout4-rescored.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-checks-ablated.json",
+   "date": "2026-12-06",
+   "kind": "checks-ablated",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-e2e.json",
+   "date": "2026-12-06",
+   "kind": "e2e",
+   "role": "replay",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-newkinds-e2e-rescored.json",
+   "date": "2026-12-06",
+   "kind": "e2e",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "holdout4",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 112,
+    "n": 112,
+    "value": 1.0,
+    "ci": [
+     0.9581729333351078,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-newkinds-rescored.json",
+   "date": "2026-12-06",
+   "kind": "run",
+   "role": "re-scored",
+   "split": "newkinds",
+   "backend": "replay",
+   "conditions": [
+    "ordnung",
+    "llm_only",
+    "llm_rules_text",
+    "llm_rules_tool"
+   ],
+   "ordnung": {
+    "k": 28,
+    "n": 28,
+    "value": 1.0,
+    "ci": [
+     0.8620237953250198,
+     1.0
+    ]
+   }
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-stress-rescored.json",
+   "date": "2026-12-06",
+   "kind": "stress",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r2-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-r3-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land-holdout4-rescored.json",
+   "date": "2026-12-06",
+   "kind": "without-land",
+   "role": "re-scored",
+   "split": null,
+   "backend": null,
+   "conditions": [],
+   "ordnung": null
+  },
+  {
+   "file": "2026-12-06-claude-sonnet-5-without-land.json",
+   "date": "2026-12-06",
    "kind": "without-land",
    "role": "replay",
    "split": null,
@@ -7900,7 +8102,7 @@
      "fields": []
     },
     "card.protocol": {
-     "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it; deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
+     "text": "Written and audited after the code freeze by agents isolated from the reading code, the prompts and every result; nothing tuned on it before the final run (code fixed after it, on its misses, is scored apart and not held out); deviations from the pre-registration recorded at the time: {count} ([Deviations]({deviations}); [Data and labels]({anchor}))",
      "fields": [
       "count",
       "deviations",
@@ -7983,7 +8185,7 @@
      ]
     },
     "results.final.lead": {
-     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says the ones its role list names, word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
+     "text": "Every sentence the pre-registration holds about the final run, decided or not, in its registered order; the README's block says some of them word for word. Each is filled from the final analysis and the files it names by rules fixed before any result.",
      "fields": []
     },
     "history.kind.ask-final": {
@@ -9407,6 +9609,571 @@
      "text": "stored without a date",
      "fields": []
     }
+   }
+  }
+ },
+ "rescored": {
+  "date": "2026-12-06",
+  "commits": [
+   "028d2048"
+  ],
+  "files": [
+   "2026-12-06-claude-sonnet-5-holdout4-r1-rescored.json",
+   "2026-12-06-claude-sonnet-5-holdout4-r2-rescored.json",
+   "2026-12-06-claude-sonnet-5-holdout4-r3-rescored.json",
+   "2026-12-06-claude-sonnet-5-newkinds-rescored.json"
+  ],
+  "split": "holdout4",
+  "reads": [
+   1,
+   2,
+   3
+  ],
+  "items": 112,
+  "letters": 126,
+  "clusters": 88,
+  "conditions": {
+   "ordnung": {
+    "mean_accuracy": {
+     "value": 1.0,
+     "ci": [
+      0.9589473709,
+      1.0
+     ],
+     "method": "clopper-pearson over clusters"
+    },
+    "mean_harmful": {
+     "value": 0.0,
+     "ci": [
+      0.0,
+      0.04105262906
+     ],
+     "method": "clopper-pearson over clusters"
+    },
+    "exact_per_read": [
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     },
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     },
+     {
+      "k": 112,
+      "n": 112,
+      "value": 1.0,
+      "ci": [
+       0.9676000741,
+       1.0
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     },
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     },
+     {
+      "k": 0,
+      "n": 112,
+      "value": 0.0,
+      "ci": [
+       0.0,
+       0.03239992593
+      ]
+     }
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      112,
+      112,
+      112
+     ],
+     "mean_accuracy": 1.0
+    },
+    "moved": {
+     "items": 8,
+     "answers": 24,
+     "right_before": 0,
+     "other_reading": 24,
+     "undated": 0,
+     "neither": 0,
+     "late": 4,
+     "repaired": 1,
+     "now_right": 24
+    }
+   },
+   "llm_only": {
+    "mean_accuracy": {
+     "value": 0.8779761905,
+     "ci": [
+      0.8216374269,
+      0.9287749288
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.06547619048,
+     "ci": [
+      0.0244648318,
+      0.1142997199
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 101,
+      "n": 112,
+      "value": 0.9017857143,
+      "ci": [
+       0.8310606742,
+       0.9499442655
+      ]
+     },
+     {
+      "k": 97,
+      "n": 112,
+      "value": 0.8660714286,
+      "ci": [
+       0.7887417306,
+       0.923061405
+      ]
+     },
+     {
+      "k": 97,
+      "n": 112,
+      "value": 0.8660714286,
+      "ci": [
+       0.7887417306,
+       0.923061405
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 6,
+      "n": 112,
+      "value": 0.05357142857,
+      "ci": [
+       0.01991094539,
+       0.1129596592
+      ]
+     },
+     {
+      "k": 8,
+      "n": 112,
+      "value": 0.07142857143,
+      "ci": [
+       0.0313407524,
+       0.1358967752
+      ]
+     },
+     {
+      "k": 8,
+      "n": 112,
+      "value": 0.07142857143,
+      "ci": [
+       0.0313407524,
+       0.1358967752
+      ]
+     }
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      108,
+      108,
+      107
+     ],
+     "mean_accuracy": 0.9613095238
+    },
+    "moved": {
+     "items": 0,
+     "answers": 0,
+     "right_before": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "repaired": 0,
+     "now_right": 0
+    }
+   },
+   "llm_rules_text": {
+    "mean_accuracy": {
+     "value": 0.9791666667,
+     "ci": [
+      0.9537037037,
+      0.9971264368
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.01785714286,
+     "ci": [
+      0.0,
+      0.04281572653
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 109,
+      "n": 112,
+      "value": 0.9732142857,
+      "ci": [
+       0.9237137753,
+       0.9944417079
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     },
+     {
+      "k": 2,
+      "n": 112,
+      "value": 0.01785714286,
+      "ci": [
+       0.002169946385,
+       0.06301894719
+      ]
+     },
+     {
+      "k": 3,
+      "n": 112,
+      "value": 0.02678571429,
+      "ci": [
+       0.005558292065,
+       0.07628622473
+      ]
+     }
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      111,
+      112,
+      111
+     ],
+     "mean_accuracy": 0.994047619
+    },
+    "moved": {
+     "items": 0,
+     "answers": 0,
+     "right_before": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "repaired": 0,
+     "now_right": 0
+    }
+   },
+   "llm_rules_tool": {
+    "mean_accuracy": {
+     "value": 0.9880952381,
+     "ci": [
+      0.9658119658,
+      1.0
+     ],
+     "method": "percentile"
+    },
+    "mean_harmful": {
+     "value": 0.0119047619,
+     "ci": [
+      0.0,
+      0.03418803419
+     ],
+     "method": "percentile"
+    },
+    "exact_per_read": [
+     {
+      "k": 111,
+      "n": 112,
+      "value": 0.9910714286,
+      "ci": [
+       0.9512566953,
+       0.9997739737
+      ]
+     },
+     {
+      "k": 110,
+      "n": 112,
+      "value": 0.9821428571,
+      "ci": [
+       0.9369810528,
+       0.9978300536
+      ]
+     },
+     {
+      "k": 111,
+      "n": 112,
+      "value": 0.9910714286,
+      "ci": [
+       0.9512566953,
+       0.9997739737
+      ]
+     }
+    ],
+    "harmful_per_read": [
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     },
+     {
+      "k": 2,
+      "n": 112,
+      "value": 0.01785714286,
+      "ci": [
+       0.002169946385,
+       0.06301894719
+      ]
+     },
+     {
+      "k": 1,
+      "n": 112,
+      "value": 0.008928571429,
+      "ci": [
+       0.0002260263092,
+       0.04874330473
+      ]
+     }
+    ],
+    "s_conv": {
+     "exact_per_read": [
+      112,
+      112,
+      112
+     ],
+     "mean_accuracy": 1.0
+    },
+    "moved": {
+     "items": 0,
+     "answers": 0,
+     "right_before": 0,
+     "other_reading": 0,
+     "undated": 0,
+     "neither": 0,
+     "late": 0,
+     "repaired": 0,
+     "now_right": 0
+    }
+   }
+  },
+  "secondary": {
+   "newkinds": {
+    "items": 28,
+    "letters": 32,
+    "conditions": {
+     "ordnung": {
+      "exact": {
+       "k": 28,
+       "n": 28,
+       "value": 1.0,
+       "ci": [
+        0.8765638815,
+        1.0
+       ]
+      },
+      "harmful": {
+       "k": 0,
+       "n": 28,
+       "value": 0.0,
+       "ci": [
+        0.0,
+        0.1234361185
+       ]
+      },
+      "moved": {
+       "items": 7,
+       "answers": 7,
+       "right_before": 0,
+       "other_reading": 0,
+       "undated": 7,
+       "neither": 0,
+       "late": 0,
+       "repaired": 0,
+       "now_right": 7
+      }
+     },
+     "llm_only": {
+      "exact": {
+       "k": 21,
+       "n": 28,
+       "value": 0.75,
+       "ci": [
+        0.5512845485,
+        0.8930920082
+       ]
+      },
+      "harmful": {
+       "k": 6,
+       "n": 28,
+       "value": 0.2142857143,
+       "ci": [
+        0.08296061239,
+        0.4095310265
+       ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "right_before": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "repaired": 0,
+       "now_right": 0
+      }
+     },
+     "llm_rules_text": {
+      "exact": {
+       "k": 22,
+       "n": 28,
+       "value": 0.7857142857,
+       "ci": [
+        0.5904689735,
+        0.9170393876
+       ]
+      },
+      "harmful": {
+       "k": 5,
+       "n": 28,
+       "value": 0.1785714286,
+       "ci": [
+        0.06064290882,
+        0.3689333494
+       ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "right_before": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "repaired": 0,
+       "now_right": 0
+      }
+     },
+     "llm_rules_tool": {
+      "exact": {
+       "k": 23,
+       "n": 28,
+       "value": 0.8214285714,
+       "ci": [
+        0.6310666506,
+        0.9393570912
+       ]
+      },
+      "harmful": {
+       "k": 4,
+       "n": 28,
+       "value": 0.1428571429,
+       "ci": [
+        0.0403356308,
+        0.3266526693
+       ]
+      },
+      "moved": {
+       "items": 0,
+       "answers": 0,
+       "right_before": 0,
+       "other_reading": 0,
+       "undated": 0,
+       "neither": 0,
+       "late": 0,
+       "repaired": 0,
+       "now_right": 0
+      }
+     }
+    }
+   }
+  },
+  "because": {
+   "holdout4": {
+    "ordnung": [
+     {
+      "because": "ddfa037c: a posting day the letter states (an info block's \"Aufgabe zur Post\", \"Zur Post gegeben am …\") is counted from, not the earlier date printed on it (ordnung.ingest.stated_days, docs/deadline-rules.md), written after this run",
+      "items": 7,
+      "answers": 21
+     },
+     {
+      "because": "ddfa037c: \"Mit Bescheid vom … ordne ich an\", a head of an authority's own decision, is a date the letter gives for itself, so the period counts from the earlier of its two dates (ingest/conflicts.py), written after this run",
+      "items": 1,
+      "answers": 3
+     }
+    ]
+   },
+   "newkinds": {
+    "ordnung": [
+     {
+      "because": "ddfa037c, ADR 0010 (updated 2026-12-06): an operating-cost statement gets the law's objection to-do, twelve months from the delivery day the letter states (§ 556 Abs. 3 S. 5 BGB), filed and scored as the app files it, written after this run",
+      "items": 5,
+      "answers": 5
+     },
+     {
+      "because": "ddfa037c: the benchmark's Ordnung condition scores the deadlines the law adds as the app files them (ingest.plan.law_dates, ADR 0010), here the rent increase's consent deadline (§ 558b Abs. 2 BGB), counted from the delivery day the letter states; written after this run",
+      "items": 2,
+      "answers": 2
+     }
+    ]
    }
   }
  }

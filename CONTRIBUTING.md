@@ -190,7 +190,7 @@ household r1-r3, each against its own gate) and the numbers without the sender's
 
 ```bash
 .venv/bin/ordnung eval \
-  --min-accuracy 0.98 \
+  --min-accuracy 1.0 \
   --max-dangerous-late 0
 .venv/bin/python \
   -m evals.ask \

@@ -71,7 +71,7 @@ from pathlib import Path
 from typing import Any
 
 from evals import export, harness, splits
-from evals.present import PresentError
+from evals.present import PresentError, is_rescoring
 from evals.present import model as present_model
 from evals.records import CONDITIONS
 from evals.run import DATASET_DIR, DEFAULT_MODEL, RECORDED_DIR, RESULTS_DIR, ROOT
@@ -286,7 +286,7 @@ def _kind(name: str, data: Mapping[str, Any]) -> tuple[str, str]:
     """``(kind, role)`` of one results file: the presenter's, plus the stress run it doesn't render yet."""
     schema = data.get("schema")
     if isinstance(schema, str) and schema.startswith("ordnung-eval-stress/"):
-        return "stress", "final"
+        return "stress", "re-scored" if is_rescoring(name, "stress") else "final"
     if isinstance(schema, str) and schema.startswith(ASK_FINAL_SCHEMA):
         return "ask-final", "final"
     try:

@@ -20,8 +20,9 @@ Call *n* uses ``calls[n]`` (the last one repeats). Each call may have:
 * ``child`` — start a child process first (like the MCP server Ask starts) that sleeps;
 * ``hang`` — after printing, sleep until killed (a CLI that never finishes).
 
-Every call appends ``{"argv", "stdin", "pid", "child_pid"}`` as one JSON line to ``log``, before it
-prints anything, so a test can check what was sent and which processes must be gone afterwards.
+Every call appends ``{"argv", "stdin", "system", "cwd", "pid", "child_pid"}`` as one JSON line to ``log``, before
+it prints anything, so a test can check what was sent and which processes must be gone afterwards (``system``: the
+file ``--system-prompt-file`` names, read from the working directory ``cwd``, as the CLI reads it).
 
 ``--version`` and ``auth status`` read no scenario. With ``FAKE_CLAUDE_STATUS_LOG`` (a file) they first
 append ``{"argv", "pid", "stdin_null"}`` to it (``stdin_null``: their input is the null device); with
@@ -50,6 +51,18 @@ def status(argv: list[str]) -> None:
             out.write(json.dumps(record) + "\n")
     if os.environ.get("FAKE_CLAUDE_STATUS_HANG"):
         time.sleep(120)
+
+
+def system_prompt(argv: list[str]) -> str | None:
+    """The system prompt as the real CLI reads it: the file ``--system-prompt-file`` names, relative to the working
+    directory (``None`` without the flag; a missing file fails, as there)."""
+    if "--system-prompt-file" not in argv:
+        return None
+    path = Path(argv[argv.index("--system-prompt-file") + 1])
+    if not path.is_file():
+        sys.stderr.write(f"Error: System prompt file not found: {path.resolve()}\n")
+        sys.exit(1)
+    return path.read_bytes().decode("utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -86,7 +99,14 @@ def main(argv: list[str]) -> int:
             stderr=subprocess.DEVNULL,
         )
     stdin = sys.stdin.read() if call.get("read_stdin", True) else ""
-    record = {"argv": argv, "stdin": stdin, "pid": os.getpid(), "child_pid": child.pid if child else None}
+    record = {
+        "argv": argv,
+        "stdin": stdin,
+        "system": system_prompt(argv),
+        "cwd": os.getcwd(),
+        "pid": os.getpid(),
+        "child_pid": child.pid if child else None,
+    }
     with log.open("a", encoding="utf-8") as out:
         out.write(json.dumps(record) + "\n")
 

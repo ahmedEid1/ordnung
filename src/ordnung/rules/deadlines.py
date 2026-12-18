@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Final, Literal, NamedTuple
 
@@ -54,6 +54,12 @@ from ordnung.rules.periods import add_period, latest_receipt_for, shift_to_busin
 
 #: Default business days allowed for a letter to arrive (SPEC § 21).
 POSTAL_BUFFER_DAYS: Final = 4
+#: How many days after the letter's date a posting day the letter states may be and still be counted from
+#: (:func:`stated_posting_day`): a later one is no posting day of this letter's, or a misread date.
+POSTING_DAY_SPAN: Final = 14
+#: How many days after the letter's date a delivery day the letter states may be and still be counted from
+#: (:func:`stated_delivery_day`): an earlier one is another document's, a much later one a misread date.
+DELIVERY_DAY_SPAN: Final = 14
 
 
 def postal_buffer(profile: Profile) -> int:
@@ -339,7 +345,13 @@ class RuleContext:
     says it is served on the person with a Postzustellungsurkunde (the yellow envelope, § 3 VwZG with §§ 177–182
     ZPO; :func:`ordnung.ingest.gaps.formally_served`): a period from its arrival runs from the date the postman
     wrote on the envelope, so the receipt cites ``pzu`` and the app asks for that date ("When was it delivered?"),
-    never for the day the person opened it or picked it up.
+    never for the day the person opened it or picked it up. ``posting_days``: the days the letter itself states
+    it was posted ("Zur Post gegeben am …", "Tag der Aufgabe zur Post …"), found in code on its own text
+    (:func:`ordnung.ingest.stated_days.stated_posting_days`): deemed delivery counts from such a day
+    (:func:`stated_posting_day`), not from the letter's date. ``delivery_days``: the days the letter itself
+    states it was delivered ("Zugestellt am …", "am … in Ihren Briefkasten eingeworfen"), found the same way
+    (:func:`ordnung.ingest.stated_days.stated_delivery_days`): a period from its arrival whose reading names no
+    day counts from such a day (:func:`stated_delivery_day`), not from the letter's date.
     """
 
     today: date
@@ -365,6 +377,8 @@ class RuleContext:
     rent: bool = False
     rent_due: RentDue | None = None
     formal_service: bool = False
+    posting_days: tuple[date, ...] = ()
+    delivery_days: tuple[date, ...] = ()
 
 
 @dataclass
@@ -433,7 +447,16 @@ class Trace:
 @dataclass(frozen=True)
 class _Anchor:
     day: date
-    source: Literal["document_date", "posted", "explicit", "receipt", "stated_receipt", "today", "deemed"]
+    source: Literal[
+        "document_date",
+        "posted",
+        "stated_posting",
+        "explicit",
+        "receipt",
+        "stated_receipt",
+        "today",
+        "deemed",
+    ]
     #: the letter was served formally: its arrival is "the day it was delivered" (the envelope's date)
     served: bool = False
 
@@ -443,6 +466,7 @@ class _Anchor:
         return {
             "document_date": f"the letter's date ({fmt_date(self.day)})",
             "posted": f"posting on {fmt_date(self.day)}",
+            "stated_posting": f"posting on {fmt_date(self.day)} (as stated on the letter)",
             "explicit": fmt_date(self.day),
             "receipt": f"the day it was delivered ({fmt_date(self.day)})"
             if self.served
@@ -888,6 +912,46 @@ def _compute_notice_for_end(
     )
 
 
+def stated_posting_day(read: date | None, ctx: RuleContext) -> date | None:
+    """The posting day a deemed delivery counts from when the letter states one later than its date.
+
+    The law counts from the day the letter was handed to the post (§ 122 Abs. 2 Nr. 1 AO, § 41 Abs. 2 VwVfG,
+    § 37 Abs. 2 SGB X), and the letter's date stands in for it only while that day is unknown: it can only be
+    the same or later. A day the letter states for itself (``ctx.posting_days``, found in code on its own text)
+    is that day — when it is after the letter's date and at most :data:`POSTING_DAY_SPAN` days later, and the
+    reading (``read``: the spec's ``anchor_date``) names it, the letter's date or none. A reading naming another
+    later day, a day found that the reading contradicts, two different days found, or no letter's date: ``None``,
+    and the engine keeps the letter's date (:func:`_resolve_anchor`).
+    """
+    written = ctx.document_date
+    if written is None:
+        return None
+    found = {day for day in ctx.posting_days if written < day <= written + timedelta(days=POSTING_DAY_SPAN)}
+    if read is not None and read != written:
+        return read if read in found else None
+    return found.pop() if len(found) == 1 else None
+
+
+def stated_delivery_day(ctx: RuleContext) -> date | None:
+    """The delivery day a period from arrival counts from when its reading names none but the letter states one.
+
+    A served court order's periods run from its service (§ 692 Abs. 1 Nr. 3, § 339 Abs. 1 ZPO), a private
+    declaration's from its arrival (§ 130 BGB), and the letter's date stands in only while that day is unknown.
+    A day the letter states for itself (``ctx.delivery_days``, found in code on its own text: the server's note,
+    a messenger's line) is that day — when it is on the letter's date or at most :data:`DELIVERY_DAY_SPAN` days
+    later, and the only such day. Two different days, or no letter's date: ``None``, and the engine keeps the
+    letter's date (:func:`_resolve_anchor`). The deadlines the law adds (``ordnung.rules.routing``) never have a
+    day of their own, so this is the day they count from too.
+    """
+    written = ctx.document_date
+    if written is None:
+        return None
+    found = {
+        day for day in ctx.delivery_days if written <= day <= written + timedelta(days=DELIVERY_DAY_SPAN)
+    }
+    return found.pop() if len(found) == 1 else None
+
+
 def _resolve_anchor(
     spec: DateSpec, ctx: RuleContext, trace: Trace, *, served: bool = False
 ) -> _Anchor | None:
@@ -910,7 +974,7 @@ def _resolve_anchor(
             return None
         return _Anchor(explicit, "explicit")
     if anchor == "receipt":
-        stated = parse_date(spec.anchor_date)
+        stated = parse_date(spec.anchor_date) or stated_delivery_day(ctx)
         if stated is not None and (ctx.document_date is None or stated >= ctx.document_date):
             # The letter itself states the delivery day (e.g. "zugestellt am …" / the date written on a
             # Postzustellungsurkunde envelope): that is the legal start, not an assumption — unless the
@@ -925,6 +989,9 @@ def _resolve_anchor(
         return _Anchor(ctx.document_date, "document_date")
     if anchor == "deemed_delivery":
         posted = parse_date(spec.anchor_date)
+        stated = stated_posting_day(posted, ctx)
+        if stated is not None:
+            return _Anchor(stated, "stated_posting")
         if posted is not None and (ctx.document_date is None or posted < ctx.document_date):
             return _Anchor(posted, "posted")
         if posted is not None and ctx.document_date is not None and posted > ctx.document_date:
@@ -1036,11 +1103,10 @@ def _apply_delivery(
             "We couldn't tell which law governs this sender, so the delivery day was not moved off "
             "weekends (the earliest plausible date)."
         )
-    stand_in = (
-        " (the letter's date; the real posting day can only be later)"
-        if anchor.source == "document_date"
-        else ""
-    )
+    stand_in = {
+        "document_date": " (the letter's date; the real posting day can only be later)",
+        "stated_posting": " (as stated on the letter)",
+    }.get(anchor.source, "")
     trace.step(f"Posting day: {fmt_date(anchor.day)}{stand_in}", anchor.day, "posting_day")
     delivery_region = region
     if scope == "ao" and calendar_de.normalize_region(ctx.recipient_region) != region:
@@ -1074,6 +1140,26 @@ def _apply_delivery(
             "early_receipt",
         )
     return delivery.day, clause
+
+
+def _stated_posting_note(
+    read: DateSpec, ctx: RuleContext, trace: Trace, anchor: _Anchor, due: date, postal_buffer_days: int
+) -> None:
+    """Counted from the posting day the letter states (:func:`stated_posting_day`): the date counted from the
+    letter's own date, the stand-in had it stated none, when that is earlier — acting by it is on time either way."""
+    if anchor.source != "stated_posting" or ctx.document_date is None:
+        return
+    alone = replace(ctx, posting_days=())
+    earlier = _compute_relative(
+        read.model_copy(update={"anchor_date": None}), alone, Trace(), postal_buffer_days
+    ).due_date
+    if earlier is None or earlier >= due.isoformat():
+        return
+    trace.warnings.append(
+        f"The letter states it was posted on {fmt_date(anchor.day)}, later than its date "
+        f"({fmt_date(ctx.document_date)}), and the period counts from posting. Counted from the letter's date it "
+        f"would end on {fmt_date(date.fromisoformat(earlier))}: acting by then is on time either way."
+    )
 
 
 def _check_fiction_day(trace: Trace, day: date, region: str | None, recipient: str | None) -> None:
@@ -1597,6 +1683,7 @@ def _compute_relative(
         if place is None:
             check_regional_holidays(trace, [raw_end], later=False)
     if uses_delivery and not backward:
+        _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
         _late_receipt_note(ctx, trace, event, due, (amount, unit), place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if late is not None:
