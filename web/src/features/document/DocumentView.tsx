@@ -15,6 +15,7 @@
  * rest), so "The letter" controls two panels: its verdict and warnings, and the rest of the letter.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocation, useSearchParams } from "react-router";
 import { useMediaQuery } from "@/lib/hooks";
 import { useReducedMotion } from "motion/react";
@@ -26,7 +27,7 @@ import { cn } from "@/lib/utils";
 import { focusMayMoveLater } from "@/lib/focus";
 import { EvidenceProvider } from "./EvidenceContext";
 import { collectAnchors } from "./evidence";
-import { decisionSuggestion, leadsWithDecision, selectPrimaryItem, scamSuggestion } from "./verdict";
+import { decisionSuggestion, leadsWithDecision, namesStatedDelivery, selectPrimaryItem, scamSuggestion } from "./verdict";
 import { PageViewer } from "./PageViewer";
 import { VerdictCard } from "./VerdictCard";
 import { DocumentWarnings } from "./Warnings";
@@ -157,7 +158,11 @@ export function DocumentView({ detail }: { detail: DocumentDetail }) {
   const [view, setView] = useDocView();
   const trace = view === "trace";
 
+  // a delivery day the letter states isn't asked for; "Not right? Enter the day" opens the question all the same
+  const [enterDay, setEnterDay] = useState(false);
+  const askStated = enterDay || !namesStatedDelivery(detail, primary);
   const askArrival = useCallback(() => {
+    flushSync(() => setEnterDay(true));
     const el = document.getElementById("arrival-question");
     el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     el?.querySelector<HTMLInputElement>("input[type=date]")?.focus({ preventScroll: true });
@@ -180,7 +185,7 @@ export function DocumentView({ detail }: { detail: DocumentDetail }) {
             ) : !neverRead ? (
               <VerdictCard detail={detail} primary={primary} onAskArrival={askArrival} onAnswered={onAnswered} />
             ) : null}
-            {!neverRead && !held ? <DocumentWarnings detail={detail} /> : null}
+            {!neverRead && !held ? <DocumentWarnings detail={detail} askStated={askStated} /> : null}
           </TabPanel>
         </div>
 

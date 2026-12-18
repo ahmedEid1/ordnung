@@ -26,7 +26,7 @@ import { quoteLanguage } from "@/components/ui/Receipt";
 import { toast } from "@/components/ui/Toast";
 import { focusAfterLeaving, focusMayMoveOnceAnswered } from "@/lib/focus";
 import { useLetterLanguage } from "./WhyThisDate";
-import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion } from "./verdict";
+import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion, statedDay, statedDelivery } from "./verdict";
 import { HIGH_STAKES_KINDS } from "@/api/types";
 import { useItemActions } from "./actions";
 import { useEvidence } from "./EvidenceContext";
@@ -159,11 +159,16 @@ function focusAfterChecked(itemId: string) {
   focusAfterLeaving(() => Array.from(document.querySelectorAll<HTMLElement>(`#${WARNINGS_ID} h2`)), checkHeadingId(itemId), "todos-title");
 }
 
-export function DocumentWarnings({ detail }: { detail: DocumentDetail }) {
+/**
+ * `askStated`: ask for the arrival day also when every date counts from a delivery day the letter states — the verdict
+ * card doesn't name that day, or the person says it isn't right.
+ */
+export function DocumentWarnings({ detail, askStated = false }: { detail: DocumentDetail; askStated?: boolean }) {
   const doc = detail.document;
   const scam = scamSuggestion(detail);
   const checks = detail.items.filter(needsCheck);
-  const arrival = detail.items.filter((i) => needsArrivalDate(i, doc));
+  const fromArrival = detail.items.filter((i) => needsArrivalDate(i, doc) || statedDelivery(i, doc) !== null);
+  const arrival = askStated || fromArrival.some((i) => needsArrivalDate(i, doc)) ? fromArrival : [];
   const remedy = doc.remedy?.type;
   const warnings = otherWarnings(doc, detail.items);
   // the arrival question already explains the "we don't know when it arrived / was delivered" warning — and
@@ -363,6 +368,16 @@ function AdviceCard({ type, addressee }: { type: "klage" | "unclear"; addressee:
 /** How many days after the letter's own date an envelope date still counts (`LETTER_DATE_SPAN` in src/ordnung/ingest/gaps/). */
 const ENVELOPE_SPAN_DAYS = 14;
 
+/** What counts until the person enters a day, for a letter that states its delivery day: for `all` dates, or some. */
+function StatedDay({ day, all }: { day: string; all: boolean }) {
+  return all ? (
+    <>The letter says {day}, so we count from that day. If that isn't right, enter the day here.</>
+  ) : (
+    <>The letter says {day}. Until you tell us, we count from that day or from the letter's own date — see “Why this date?”.</>
+  );
+}
+
+/** Asks for the day the letter arrived — or, for a letter that states its delivery day, whether that day is right. */
 function ArrivalQuestion({ doc, items, mayBePublic }: { doc: Document; items: Item[]; mayBePublic: boolean }) {
   const todayISO = useTodayISO();
   const qc = useQueryClient();
@@ -376,7 +391,9 @@ function ArrivalQuestion({ doc, items, mayBePublic }: { doc: Document; items: It
   // even if the person was away: nothing is filled in for these, so one Save can never move a deadline the law
   // sets later by mistake (a dismissal uploaded after a holiday once saved "today").
   const highStakes = HIGH_STAKES.has(doc.kind ?? "");
-  const [date, setDate] = useState(doc.received_date ?? (served || highStakes ? "" : todayISO));
+  const stated = items.map((i) => statedDelivery(i, doc)).find((day) => day !== null) ?? null;
+  const allStated = items.every((i) => statedDelivery(i, doc) !== null);
+  const [date, setDate] = useState(doc.received_date ?? (served || highStakes || stated ? "" : todayISO));
   const min = doc.doc_date ?? undefined;
   const valid = Boolean(date) && date <= todayISO && (!min || date >= min);
   // an invalid day is said, not only shown in red (WCAG 3.3.1) — in the words of the question: a court's letter
@@ -449,7 +466,7 @@ function ArrivalQuestion({ doc, items, mayBePublic }: { doc: Document; items: It
     const asked = new Set(items.map((i) => i.id));
     const recomputed = (fresh?.items ?? []).filter((i) => asked.has(i.id));
     // a delivery day the letter states counts when it is earlier than the one entered
-    const named = recomputed.some((i) => i.date_spec?.anchor === "receipt" && Boolean(i.date_spec.anchor_date));
+    const named = recomputed.some((i) => statedDay(i) !== null || (i.date_spec?.anchor === "receipt" && Boolean(i.date_spec.anchor_date)));
     const note = recomputed.length ? arrivalSavedNote(date, recomputed) : "See “Why this date?” for what each date counts from.";
     toast.success("Thanks — dates updated", {
       description: named ? `${note} Where the letter names an earlier delivery day, that day counts.` : note,
@@ -471,14 +488,22 @@ function ArrivalQuestion({ doc, items, mayBePublic }: { doc: Document; items: It
             {served ? (
               <>
                 {subject} from the day {sender} was delivered — the postman wrote that date on the yellow envelope it came
-                in, also when it was left at the post office for you to pick up (not the day you picked it up or opened it). Until you tell us, we count from the letter date{doc.doc_date ? ` (${formatDate(doc.doc_date, { style: "day" })})` : ""}, the
-                earliest possible.
+                in, also when it was left at the post office for you to pick up (not the day you picked it up or opened it).{" "}
+                {stated ? (
+                  <StatedDay day={stated} all={allStated} />
+                ) : (
+                  <>Until you tell us, we count from the letter date{doc.doc_date ? ` (${formatDate(doc.doc_date, { style: "day" })})` : ""}, the earliest possible.</>
+                )}
               </>
             ) : (
               <>
                 {subject} from the day the letter reached you — the day it was put in your letterbox or handed to you, even if you
-                were away or opened it later{unlessLate}. Until you tell us, we count from the letter date
-                {doc.doc_date ? ` (${formatDate(doc.doc_date, { style: "day" })})` : ""} — the earliest possible, so you're never late.
+                were away or opened it later{unlessLate}.{" "}
+                {stated ? (
+                  <StatedDay day={stated} all={allStated} />
+                ) : (
+                  <>Until you tell us, we count from the letter date{doc.doc_date ? ` (${formatDate(doc.doc_date, { style: "day" })})` : ""} — the earliest possible, so you're never late.</>
+                )}
               </>
             )}
           </p>

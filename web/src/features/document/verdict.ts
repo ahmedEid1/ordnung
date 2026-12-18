@@ -202,19 +202,63 @@ function citesService(i: Item): boolean {
 }
 
 /**
+ * The engine's words for a period counted from a delivery day the letter itself states ("zugestellt am …" on the yellow
+ * envelope), with that day (`ordnung.rules.deadlines.STATED_DELIVERY`; a Python test keeps the two equal).
+ */
+const STATED_DELIVERY = /\b[Dd]elivery on ([^()]+) \(as stated on the letter\)/;
+
+/**
+ * The delivery day the letter states that this to-do counts from, in the engine's words ("Fri 18 Dec 2026"), from its
+ * receipt's summary or steps. Only those words prove it: a later month of a repeating payment, a date set by hand and
+ * the date of the letter's own notice, kept over the reading's, name no assumed arrival either.
+ */
+export function statedDay(i: Item): string | null {
+  const receipt = i.computation;
+  if (!receipt?.due_date) return null;
+  for (const text of [receipt.summary, ...receipt.steps.map((s) => s.label)]) {
+    const day = STATED_DELIVERY.exec(text)?.[1];
+    if (day) return day;
+  }
+  return null;
+}
+
+/** A period that runs from the letter's arrival, by its reading or by the rule that counted it. */
+function runsFromArrival(i: Item): boolean {
+  return i.date_spec?.anchor === "receipt" || Boolean(i.computation?.rule_ids.includes("private_sender_arrival")) || citesService(i);
+}
+
+/**
+ * {@link statedDay} of an open to-do that runs from the letter's arrival, while the person has entered no day; otherwise
+ * null: the raised rent of every later month is no such to-do, though its receipt names the day the increase arrived.
+ */
+export function statedDelivery(i: Item, doc: Pick<Document, "received_date">): string | null {
+  return isOpenItem(i) && !doc.received_date && runsFromArrival(i) ? statedDay(i) : null;
+}
+
+/**
+ * Whether the arrival question can stay away for to-dos counted from a day the letter states: the verdict card's date
+ * box names that day, with a way to correct it. When another to-do leads, or the card of an operating-cost statement
+ * wants the day (a statement that came too late may not be owed), the question stays.
+ */
+export function namesStatedDelivery(detail: DocumentDetail, primary: Item | null): boolean {
+  if (!primary?.due_date || detail.advice?.kind === "operating_costs") return false;
+  if (scamSuggestion(detail) || leadsWithDecision(decisionSuggestion(detail), primary)) return false;
+  return statedDelivery(primary, detail.document) !== null;
+}
+
+/**
  * The period starts when the letter arrived (`receipt` anchor) — or the engine counted it from the
  * arrival because the sender is no authority (`private_sender_arrival`, § 130 BGB), whatever anchor
  * it was read with, or, for a court order or a letter served with a Postzustellungsurkunde, from when it
  * was delivered (the yellow envelope's date) — and we don't know that date yet: the rules engine fell back
  * to the letter date (earliest possible) until the person tells us. The computation decides, not the stored
- * reading: a private sender's period from a date the letter gives (`private_sender_no_delivery`) never asks.
+ * reading: a private sender's period from a date the letter gives (`private_sender_no_delivery`) never asks, nor
+ * does one counted from the delivery day the letter states ({@link statedDelivery}).
  */
 export function needsArrivalDate(i: Item, doc: Pick<Document, "received_date">): boolean {
   if (!isOpenItem(i)) return false;
-  const fromArrival = Boolean(i.computation?.rule_ids.includes("private_sender_arrival"));
-  const served = citesService(i);
-  if (i.date_spec?.anchor !== "receipt" && !fromArrival && !served) return false;
-  if (!doc.received_date) return true;
+  if (!runsFromArrival(i)) return false;
+  if (!doc.received_date) return statedDelivery(i, doc) === null;
   return Boolean(i.computation?.rule_ids.some((r) => r.includes("fallback")));
 }
 

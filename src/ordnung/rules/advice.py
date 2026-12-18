@@ -923,6 +923,7 @@ def letter_advice(
     today: date,
     arrived: date | None = None,
     arrival_confirmed: bool = False,
+    delivery_stated: bool = False,
     letter_date: date | None = None,
     region: str | None = None,
     old_amount: float | None = None,
@@ -942,7 +943,9 @@ def letter_advice(
     """The card for a letter of ``kind`` (``None`` for kinds without one).
 
     ``arrived`` is the confirmed arrival day, or else the letter's date; ``arrival_confirmed`` whether
-    the person entered it (then the card doesn't ask for it again); ``letter_date`` the letter's own date
+    the person entered it (then the card doesn't ask for it again); ``delivery_stated``: the letter states the
+    day it was delivered and its dates count from it (:func:`~ordnung.rules.deadlines.from_stated_delivery`: then
+    the card doesn't ask either, as the page doesn't); ``letter_date`` the letter's own date
     (a statement's text may date the statement earlier, :func:`statement_arrival`); ``region`` the
     person's Land;
     ``old_amount``/``new_amount`` the rent before and after an increase as read; ``text`` the letter's
@@ -970,6 +973,9 @@ def letter_advice(
         "The period counts from the delivery date you entered, or from an earlier start the letter names "
         "(see “Why this date?”) — check it matches the yellow envelope."
         if arrival_confirmed
+        else "The period counts from the delivery date the letter states (see “Why this date?”) — check it matches "
+        "the yellow envelope."
+        if delivery_stated
         else None
     )
     if kind in ("court_payment_order", "enforcement_order") and labour_court:
@@ -1043,6 +1049,9 @@ def letter_advice(
                     handled,
                     "The three weeks count from the day you received it, which you entered — check it's right."
                     if arrival_confirmed
+                    else "The three weeks count from the delivery day the letter states (see “Why this date?”) — "
+                    "check it's the day it reached you."
+                    if delivery_stated
                     else "Enter the day the dismissal reached you — the day it was put in your letterbox or handed "
                     "to you, even if you were away or opened it later: the three weeks count from then (§ 4 KSchG).",
                 ),
