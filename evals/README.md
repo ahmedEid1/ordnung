@@ -40,6 +40,7 @@ What is measured:
 | `recorded/` | the recorded answers: `recorded/claude-sonnet-5/` by what each call is for, `recorded/ask/claude-sonnet-5/` for Ask; beside each, `prompts.lock.json` and `requests.lock.json` |
 | `results/` | the results files, `INDEX.json` (each file's role, and how its numbers replay) and `items.csv` (each item's ids, dates and outcome) |
 | `present/` | the presenter: the README's evaluation block, the pages in `docs/`, their charts and the report page, from `results/` alone |
+| `summary.py` | the report of the next protocol run (`python -m evals.summary`), beside the presenter until it replaces it: `docs/evals.md`, its chart and the README block from `PROTOCOL.md`'s block and `results/` alone; nothing runs it yet |
 | `reproduce.py`, `export.py` | `make eval-reproduce`, and `items.csv` |
 
 ## Replay (no model call, no tokens)
