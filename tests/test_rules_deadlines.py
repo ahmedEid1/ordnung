@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 
 from helpers_tables import check_rows
-from ordnung.models import DateSpec, Profile
+from ordnung.models import DateNature, DateSpec, Profile
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import (
     ASSUMED_RECEIPT_WARNING,
@@ -678,16 +678,30 @@ def test_unconfirmed_received_date_is_ignored() -> None:
     assert "late_receipt" not in receipt.rule_ids
 
 
-def test_later_posting_date_is_only_a_note() -> None:
-    """anchor: the letter says it was posted Mon 19 Oct (dated Fri 16 Oct). Research: Fri 23 Oct → Mon 23 Nov;
-    the verdict keeps the letter's date as the primary (earlier) posting day and notes the later one."""
+def test_a_later_posting_date_the_letter_doesnt_write_is_please_check() -> None:
+    """anchor: the reading says the letter was posted Mon 19 Oct (dated Fri 16 Oct). Research: Fri 23 Oct → Mon 23
+    Nov; the verdict keeps the letter's date as the posting day while the later one is not grounded — here no page
+    text writes it — and the later day may be the real one: one level less confident, please check."""
     receipt = compute_due(
         notice_spec(anchor_date="2026-10-19", legal_basis="§ 355 AO"),
         ctx(region="NW", document_date="2026-10-16", delivery_scope="ao"),
     )
     assert receipt.due_date == "2026-11-20"
     assert any("Mon 19 Oct 2026 as the posting day" in w for w in receipt.warnings)
-    assert receipt.confidence == "high"
+    assert any("wasn't found in the letter's text" in w for w in receipt.warnings)
+    assert receipt.confidence == "medium"
+    # written on the letter's visible text: counted from it, the research's date
+    printed = compute_due(
+        notice_spec(anchor_date="2026-10-19", legal_basis="§ 355 AO"),
+        ctx(
+            region="NW",
+            document_date="2026-10-16",
+            delivery_scope="ao",
+            printed_days=frozenset({D("2026-10-19")}),
+        ),
+    )
+    assert printed.due_date == "2026-11-23"
+    assert printed.confidence == "high"
 
 
 def test_earlier_posting_date_is_used() -> None:
@@ -697,8 +711,13 @@ def test_earlier_posting_date_is_used() -> None:
     )
     assert receipt.due_date == "2026-11-23"
     assert receipt.summary.startswith("Letter sent Mon 19 Oct 2026 counts as delivered on Fri 23 Oct")
+    # a letter is posted on its date or later: the earlier day may be misread, so please check
+    assert receipt.confidence == "medium"
+    assert any("before its date (Tue 20 Oct 2026)" in w for w in receipt.warnings)
+    # without the letter's date nothing contradicts it
     posted_only = compute_due(notice_spec(anchor_date="2026-10-19"), ctx(region="NW", delivery_scope="ao"))
     assert posted_only.due_date == "2026-11-23"
+    assert not any("as the posting day" in w for w in posted_only.warnings)
 
 
 def test_tax_fiction_day_needs_holiday_at_both_places() -> None:
@@ -1145,13 +1164,15 @@ def test_fixed_authority_deadline_shift_only_when_asked() -> None:
         receipt.summary
         == "The date given is Sat 10 Oct 2026, a Saturday, so the deadline moves to Mon 12 Oct 2026."
     )
-    # With the default shift rule the date stays as written and a warning explains the possible shift.
+    # With the default shift rule the date stays as written and a warning explains the possible shift: the safe,
+    # earlier date, but the legal one may be later, so please check (medium).
     receipt = compute_due(
         spec.model_copy(update={"shift_rule": "auto"}), ctx(region="NW", delivery_scope="ao")
     )
     assert receipt.due_date == "2026-10-10"
     assert any("may legally move to Mon 12 Oct 2026" in w for w in receipt.warnings)
     assert "authority_deadline" in receipt.rule_ids
+    assert receipt.confidence == "medium"
 
 
 def test_a_private_senders_weekend_date_is_kept_without_citing_an_authoritys_law() -> None:
@@ -1162,6 +1183,58 @@ def test_a_private_senders_weekend_date_is_kept_without_citing_an_authoritys_law
     assert receipt.due_date == "2026-10-10"
     assert any("may legally move to Mon 12 Oct 2026" in w for w in receipt.warnings)
     assert "authority_deadline" not in receipt.rule_ids
+    assert receipt.confidence == "medium"  # § 193 BGB may move it: please check
+
+
+@pytest.mark.parametrize("nature", ["objection", "payment", "declaration"])
+def test_a_fixed_deadline_on_a_day_off_is_kept_but_please_check(nature: DateNature) -> None:
+    """A fixed objection, payment or declaration date on a Saturday, Sunday or holiday stays as written — the
+    earlier, safe date, and an authority may have set that very day (§ 31 Abs. 3 S. 2 VwVfG) — but the law may move
+    it to the next working day (§ 108 Abs. 3 AO, § 31 Abs. 3 VwVfG, § 193 BGB): one soft failure, medium."""
+    saturday, christmas = ("2026-12-12", "Mon 14 Dec 2026"), ("2026-12-25", "Mon 28 Dec 2026")
+    for day, later in (saturday, christmas):
+        spec = DateSpec(type="fixed", date=day, nature=nature)
+        receipt = compute_due(spec, ctx(region="NW", delivery_scope="vwvfg"))
+        assert receipt.due_date == day
+        assert receipt.confidence == "medium"
+        assert any(f"may legally move to {later}" in w for w in receipt.warnings)
+    # on a working day nothing is in doubt
+    weekday = compute_due(DateSpec(type="fixed", date="2026-12-11", nature=nature), ctx(region="NW"))
+    assert weekday.confidence == "high"
+
+
+def test_a_day_off_nobody_leaves_open_stays_high() -> None:
+    """A payment the sender collects by direct debit, one paid in, or one paid on site is no deadline the person
+    meets by sending; a day someone said never moves (``shift_rule: none``: the reading, a day the person set) is
+    not left open. Its weekend day keeps the note but not the soft failure."""
+    spec = DateSpec(type="fixed", date="2026-12-12", nature="payment")
+    for flags in ({"collected": True}, {"in_person": True}):
+        receipt = compute_due(spec, ctx(region="NW", **flags))
+        assert receipt.due_date == "2026-12-12"
+        assert any("may legally move to Mon 14 Dec 2026" in w for w in receipt.warnings)
+        assert receipt.confidence == "high"
+    kept = compute_due(
+        spec.model_copy(update={"shift_rule": "none"}), ctx(region="NW", delivery_scope="vwvfg")
+    )
+    assert kept.due_date == "2026-12-12" and kept.confidence == "high"
+    assert any("may legally move to Mon 14 Dec 2026" in w for w in kept.warnings)
+
+
+def test_appointments_and_notices_on_a_day_off_are_unchanged() -> None:
+    """An appointment keeps its day (§ 31 Abs. 5 VwVfG) and a notice never moves (BGH III ZR 172/04): neither is in
+    doubt on a weekend, so neither is a soft failure."""
+    appointment = compute_due(
+        DateSpec(type="fixed", date="2026-12-12", nature="appointment"),
+        ctx(region="NW", delivery_scope="vwvfg"),
+    )
+    assert appointment.due_date == "2026-12-12" and appointment.confidence == "high"
+    notice = compute_due(
+        DateSpec(type="fixed", date="2026-12-12", nature="notice", text="bis zum 12.12.2026"),
+        ctx(region="NW"),
+    )
+    assert (
+        notice.due_date == "2026-12-12" and notice.safe_date == "2026-12-11" and notice.confidence == "high"
+    )
 
 
 def test_fixed_shift_without_scope_and_region() -> None:

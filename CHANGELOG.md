@@ -26,6 +26,13 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   not from the earlier date printed on it; a warning still names the earlier date, so acting by then is on time
   either way. Ordnung finds the day itself in the letter's visible text and uses it only when it is the one such
   day, at most two weeks after the letter's date, and the reading doesn't name another.
+- **More ways of naming the posting day are understood, and a doubtful one says "Please check".** "Datum der
+  Absendung: …", "Postausgang: …", "Der Versand erfolgte am …" and the like now count, never a day the letter was
+  received or an e-mail's header. A later day the reading names counts when the letter writes it (not as the day it
+  was received or delivered) and states no other; a later day Ordnung can't count from, or a day before the letter's
+  date, makes the date "Please check" instead of a quiet note.
+- **A deadline on a weekend or holiday says "Please check".** A fixed objection, payment or declaration date stays
+  as written, the safe day, but may legally be the next working day.
 - **A delivery day the letter states is counted from.** A court order with the server's note ("Zugestellt am
   23.11.2026") or a letter a messenger put in your letter box ("am 19.11.2026 … in Ihren Briefkasten
   eingeworfen") counts its periods from that day when the reading gives none. A Mahnbescheid or

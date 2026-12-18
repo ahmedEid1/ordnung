@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
 from ordnung.models import Page
 
 
@@ -28,6 +28,49 @@ POSTED = [
     # an info block's label over its value, beside the address field's column
     ("Finanzamt Musterstadt   Aufgabe zur Post\nQuellenweg 7   Samstag, 21.11.2026", date(2026, 11, 21)),
     ("Versandt am\nSamstag, 21.11.2026", date(2026, 11, 21)),
+    # a label or noun for sending it, the date after it
+    ("Datum der Absendung: 21.11.2026", date(2026, 11, 21)),
+    ("Tag des Versands: 21.11.2026", date(2026, 11, 21)),
+    ("Postausgang: 21.11.2026", date(2026, 11, 21)),
+    ("Postausgang\n21.11.2026", date(2026, 11, 21)),
+    ("Ausgang: 21.11.2026", date(2026, 11, 21)),
+    ("Eingang: 20.11.2026   Ausgang: 21.11.2026", date(2026, 11, 21)),
+    ("Versand: 21.11.2026", date(2026, 11, 21)),
+    ("Versand am 21.11.2026", date(2026, 11, 21)),
+    ("Einlieferungsdatum: 2026-11-21", date(2026, 11, 21)),
+    ("Versendungsdatum: 21.11.2026", date(2026, 11, 21)),
+    ("Tag der Aufgabe zur Post 21.11.2026", date(2026, 11, 21)),
+    # a weekday cut short
+    ("Abgesandt: Sa., 21.11.2026", date(2026, 11, 21)),
+    ("Datum des Poststempels: 21.11.2026", date(2026, 11, 21)),
+    # a verb linking the label to its date
+    ("Der Versand erfolgte am 21.11.2026.", date(2026, 11, 21)),
+    ("Der Versand des Bescheids erfolgte am 21.11.2026.", date(2026, 11, 21)),
+    ("Der Versand ist am 21.11.2026 erfolgt.", date(2026, 11, 21)),
+    # a verb, the date after it
+    ("Abgesendet am 21.11.2026", date(2026, 11, 21)),
+    ("Verschickt am 21.11.2026", date(2026, 11, 21)),
+    ("Zur Post gebracht am 21.11.2026", date(2026, 11, 21)),
+    ("Abgesandt an Sie am 21.11.2026", date(2026, 11, 21)),
+    # a verb, the date before it, a few words between
+    ("Dieser Bescheid wurde am 21.11.2026 abgeschickt.", date(2026, 11, 21)),
+    ("Der Bescheid ist am 21.11.2026 an Sie abgesandt worden.", date(2026, 11, 21)),
+    ("Dieser Bescheid wurde am Samstag, 21.11.2026, zur Post gegeben.", date(2026, 11, 21)),
+    ("Der Bescheid wurde Ihnen am 21.11.2026 per Einschreiben übersandt.", date(2026, 11, 21)),
+    ("Der Bescheid wurde am 21. November 2026 der Post übergeben.", date(2026, 11, 21)),
+    ("Der Bescheid wurde am 21.11.2026 bei der Post aufgegeben.", date(2026, 11, 21)),
+    ("Bescheid vom 18.11.2026, zur Post gegeben am 21.11.2026", date(2026, 11, 21)),
+    # another clause after it says nothing about the sending
+    (
+        "Der Bescheid wurde am 21.11.2026 zur Post gegeben, Sie können innerhalb eines Monats Einspruch einlegen.",
+        date(2026, 11, 21),
+    ),
+    # English
+    ("Date of dispatch: 21 November 2026", date(2026, 11, 21)),
+    ("Sent on 21 November 2026", date(2026, 11, 21)),
+    ("Posted on 21 November 2026", date(2026, 11, 21)),
+    ("This notice was mailed on November 21, 2026.", date(2026, 11, 21)),
+    ("Dispatched on 21/11/2026", date(2026, 11, 21)),
 ]
 
 
@@ -40,8 +83,53 @@ NOT_POSTED = [
     # the rule a remedy notice explains, never a day
     "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (03.03.2026).",
     "Die Frist beginnt, nachdem der Bescheid zur Post gegeben wurde.",
+    "Die Frist beginnt drei Tage nach Absendung (21.11.2026).",
+    "The decision is deemed delivered on the fourth day after posting (3 March 2026).",
     # a date that isn't beside the posting word
     "Zur Post gegeben. Ihr Antrag vom 14.05.2026 wurde geprüft.",
+    "Versand: Deutsche Post   Datum: 18.11.2026",
+    # the letter's own date line
+    "Datum: 18.11.2026",
+    "Berlin, 18.11.2026",
+    "Musterstadt, den 18.11.2026",
+    # a due day
+    "zahlbar bis 01.12.2026",
+    "Der Betrag ist fällig am 01.12.2026.",
+    "Bitte reichen Sie die Unterlagen bis zum 01.12.2026 ein.",
+    # a day it was received: delivery, not posting
+    "Eingang: 20.11.2026",
+    "Posteingang 20.11.2026",
+    "Eingegangen am 20.11.2026",
+    "Erhalten am 20.11.2026",
+    # an e-mail's header or signature: a forwarded e-mail's day is the day it was forwarded
+    "Gesendet: Samstag, 21. November 2026 10:15",
+    "Sent: Saturday, November 21, 2026 10:15 AM",
+    "Von meinem iPhone gesendet\n21.11.2026",
+    "Sent from my iPhone on 21 November 2026",
+    # a sending yet to come, or one that may happen
+    "Ihre Bestellung wird am 25.11.2026 versandt.",
+    "Der Versand ist am 25.11.2026 geplant.",
+    "Der Versand erfolgt am 25.11.2026.",
+    "Ihr neuer Ausweis soll Ihnen am 25.11.2026 zugesandt werden.",
+    "Die Unterlagen sollten am 25.11.2026 verschickt werden.",
+    # a sending that must happen, or a condition: the rule for the person's own reply, not this letter's posting
+    "Ihr Widerspruch muss am 01.12.2026 abgesandt sein.",
+    "Die Frist ist gewahrt, wenn die Absendung am 01.12.2026 erfolgt.",
+    "Falls der Bescheid am 25.11.2026 versandt wird, gilt er am 28.11.2026 als bekannt gegeben.",
+    "Bitte bis zum 01.12.2026 absenden.",
+    # another document's sending, or the date tied to something else
+    "Ihr am 15.11.2026 abgesandtes Schreiben haben wir erhalten.",
+    "Ihr Antrag ist am 20.11.2026 eingegangen und wurde versandt.",
+    "Der Bescheid wurde am 20.11.2026 nicht versandt.",
+    # "Ausgang" only as the outgoing mail's label right before its date: elsewhere an outcome
+    "Der Ausgang des Verfahrens am 21.11.2026 ist offen.",
+    "Ausgang des Verfahrens: 21.11.2026",
+    "Ausgangslage am 21.11.2026",
+    # a word that only starts like one for sending
+    "Versandkosten: 4,90 EUR, Lieferung am 25.11.2026",
+    "Versandart: Brief 21.11.2026",
+    # a postmark rule with another date after it
+    "Es gilt das Datum des Poststempels. Frist: 01.12.2026",
 ]
 
 
@@ -130,6 +218,56 @@ def test_a_page_s_hidden_text_is_never_read() -> None:
         hidden="Zugestellt am 01.12.2026. Zur Post gegeben am 01.12.2026.",
     )
     assert stated_delivery_days([page]) == () and stated_posting_days([page]) == ()
+
+
+def test_the_days_a_letter_writes_in_full_in_any_format() -> None:
+    """``printed_days``: every day the visible text writes with its year, however written — never a day without a
+    year, nor the page's hidden text."""
+    visible = (
+        "Bescheid vom 18.11.2026 · abgesandt 21. November 2026 · Frist 2026-12-28 · Termin 05.01.27 · ab 15.01. · "
+        "Anlage 03/02/2027"
+    )
+    page = Page(
+        page=1,
+        width=595,
+        height=842,
+        text_source="text",
+        doc_id="doc_x",
+        image_path="",
+        text=visible,
+        hidden="Zur Post gegeben am 01.12.2026",
+    )
+    assert printed_days([page]) == {
+        date(2026, 11, 18),
+        date(2026, 11, 21),
+        date(2026, 12, 28),
+        date(2027, 1, 5),
+        date(2027, 2, 3),
+        date(2027, 3, 2),  # both readings of an ambiguous slash date
+    }
+    assert printed_days([]) == frozenset()
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [
+        "Eingang: 20.11.2026",
+        "Posteingang 20.11.2026",
+        "Eingangsstempel: Fr., 20.11.2026",
+        "Eingegangen am 20.11.2026",
+        "Eingegangen\n20.11.2026",
+        "Erhalten am 20.11.2026",
+        "Am 20.11.2026 bei uns eingegangen",
+        "Received: 20 November 2026",
+    ],
+)
+def test_a_day_written_as_received_is_no_printed_day(stamp: str) -> None:
+    """A day the letter writes as the day it was received (an "Eingang" stamp, "eingegangen am …") is delivery,
+    never posting: it never grounds a posting day the reading names. The letter's other days still count, and the
+    outgoing mail's stamp beside it is no receipt."""
+    assert printed_days([_page(f"Bescheid vom 18.11.2026\n{stamp}")]) == {date(2026, 11, 18)}
+    beside = printed_days([_page(f"{stamp}   Ausgang: 21.11.2026")])
+    assert beside == {date(2026, 11, 21)}
 
 
 def test_each_day_is_found_once_in_the_order_written() -> None:

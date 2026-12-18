@@ -82,7 +82,9 @@ below). Concretely:
 | Payment to a company or person, payer's Land unknown | Uses only nationwide holidays (money is owed at the payer's home, §§ 269, 270 Abs. 4 BGB). |
 | Posting day unknown | Uses the date printed on the letter (the real posting day can only be the same or later). |
 | Letter arrived later than the deemed delivery day | Keeps the earlier deadline; shows the later one as "only if you can show it" (keep the envelope). |
-| Letter says a later posting day than its date ("Zur Post gegeben am …", "Tag der Aufgabe zur Post …") | Counts from that day, which the letter states for itself — found in code on its own visible text, at most 14 days after its date, the only such day, and never one the reading contradicts; a warning names the date counted from the letter's date ("acting by then is on time either way"). Otherwise keeps the letter's date and mentions the later deadline. |
+| Letter says a later posting day than its date ("Zur Post gegeben am …", "Postausgang: …", "Der Bescheid ist am … an Sie abgesandt worden") | Counts from that day, which the letter states for itself — found in code on its own visible text beside a word for sending it, at most 14 days after its date, the only such day, and never one the reading contradicts; or named by the reading, written on the letter's visible text (not as the day it was received or delivered), at most 14 days after its date, where code found no posting day. A warning names the date counted from the letter's date ("acting by then is on time either way"). Otherwise keeps the letter's date, says why, and lowers the confidence (`medium`, "please check"): the later day may be the real one. |
+| Reading names a posting day before the letter's date | Counts from it (the earlier day) but lowers the confidence (`medium`, "please check") unless the letter states that day itself: a letter is posted on its date or later. |
+| Fixed objection, payment or declaration date on a Saturday, Sunday or holiday | Keeps the date as written (the earlier one; an authority may have set that very day) and says it may legally move to the next working day (`medium`, "please check"). Not for a day someone said never moves (`shift_rule: none`) nor a payment collected, paid in or paid on site: a note only. |
 | Letter counts from "today" | Reads it as the letter's date, never the (later) day it is processed (`medium`). |
 | Fine or penal order without the envelope date | Counts from the letter's date — no 4-day fiction, which could be later than a yellow-envelope delivery. |
 | Period counted backwards ("one month before …") on a weekend/holiday | Never moves to a later day + a `safe_date` on the working day before. |
@@ -242,8 +244,15 @@ Which DateSpecs shift (`DateSpec.nature` and `shift_rule`):
 
 **Fixed dates** ("bis zum 10.10.2026") are used **as written**, and moved only when the DateSpec says
 `shift_rule == "next_business_day"`. Deadlines *set by an authority* do move by law (§ 108 Abs. 3
-AO; example: "Belege bis zum 10.10.2026" → Mon 12 Oct 2026); when the DateSpec doesn't say so, the
-receipt keeps the written (earlier) date and warns that it may legally be later. The receipt cites
+AO, § 31 Abs. 3 S. 1 VwVfG, § 26 Abs. 3 S. 1 SGB X; example: "Belege bis zum 10.10.2026" → Mon 12 Oct 2026), and
+so does a day a payment or a declaration is due on under private law (§ 193 BGB) — unless the authority named that
+very day as the end, pointing to the rule (§ 31 Abs. 3 S. 2 VwVfG), or set a Termin, which holds on a weekend too
+(§ 31 Abs. 5 VwVfG). When the DateSpec doesn't say which (`shift_rule == "auto"`), the receipt keeps the written
+(earlier) date, warns that it may legally be later, and is one level less confident (`medium`, "please check":
+`deadlines._fixed_on_a_day_off`). A day someone said never moves (`shift_rule == "none"`: the reading, a day the
+person set, the letter's own day as code files it) and a payment nobody transfers by a deadline (collected by
+direct debit, paid in, paid on site) keep the warning without the lower confidence. Earlier versions kept every
+such date `high`, with only the warning. The receipt cites
 `authority_deadline` (for that weekend date, or an appointment kept on its day) only when an authority
 set the date (a sender with a delivery scope, not a court): never for a court's date (ZPO) or a private
 sender's.
@@ -377,19 +386,46 @@ it scores 100 % on each ([evals.md](evals.md#64-the-app-as-it-ships-without-the-
 day removes the misses that came from the 3rd; those of regional holidays stay.
 
 **Posting day.** The day the letter was handed to the post counts, not the printed date (§ 122 Abs. 2 Nr. 1 AO,
-§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post") — the printed date is the conservative
-stand-in while that day is unknown, because posting can only be the same day or later. A letter that states
-its posting day itself ("Zur Post gegeben am 20.11.2026", an info block's "Aufgabe zur Post" over its date)
-gives the legal start, and Ordnung counts from it (`ordnung.ingest.stated_days`, `stated_posting_day`): the day
-is found in code on the letter's own visible text, never its hidden text nor the rule a remedy notice explains
-("am vierten Tag nach der Aufgabe zur Post"); it must be after the letter's date and at most 14 days later
-(`POSTING_DAY_SPAN`), the only such day, and the reading must name that day or none. The receipt says "Letter
-sent … counts as delivered on …", and a warning names the date counted from the letter's own date: acting by
-then is on time either way. A later posting day the reading names but the letter doesn't state (or two
-different days) still leaves the letter's date as the start, with the later deadline mentioned. Up to
-version 0.5.0 Ordnung kept the letter's date even then (an earlier legal-research verdict: never replace the anchor
-with a later date); a day the authority prints on the letter itself is no estimate, so the verdict now covers
-only days the letter doesn't state.
+§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post"; an electronic decision: "nach der Absendung")
+— the printed date is the conservative stand-in while that day is unknown, because posting can only be the same day
+or later. A letter that states its posting day itself gives the legal start, and Ordnung counts from it
+(`ordnung.ingest.stated_days`, `stated_posting_day`):
+
+- **Found in code.** A word for sending the letter off and one date beside it, in the same sentence or as a label
+  and its value, on the letter's own visible text, never its hidden text. The words: handing it to the post ("zur
+  Post gegeben / gebracht / aufgegeben", "der Post übergeben", "Aufgabe zur Post", "Einlieferung"), sending it
+  ("abgesandt", "abgesendet", "Absendung", "Absendedatum", "versandt", "Versand", "verschickt", "abgeschickt",
+  "übersandt"), the outgoing mail ("Postausgang", "Ausgang", "Poststempel"), and "posted", "mailed", "dispatched",
+  "sent on", "date of dispatch". The date after the word ("Datum der Absendung: 21.11.2026", "Der Versand erfolgte
+  am 21.11.2026", an info block's "Aufgabe zur Post" over its date) or before a verb ("Der Bescheid ist am
+  21.11.2026 an Sie abgesandt worden"). Never the rule a remedy notice explains ("am vierten Tag nach der Aufgabe
+  zur Post"), a sending yet to come, one that must happen or a condition ("wird am … versandt", "Der Versand
+  erfolgt am …", "muss am … abgesandt sein", "wenn die Absendung am … erfolgt"), another document's ("Ihr am
+  … abgesandtes Schreiben"), a day the letter was received ("Eingang", "eingegangen am", "erhalten am"), its own
+  date line, a due day or an e-mail's header ("Gesendet: …", "Sent: …": a forwarded e-mail's is the day it was
+  forwarded). The day must be after the letter's date and at most 14 days later (`POSTING_DAY_SPAN`), the only
+  such day, and the reading must name that day, the letter's date or none.
+- **Named by the reading.** A later posting day the reading names (`anchor_date`) counts when it is grounded:
+  written on the letter's visible text in any format it uses (`stated_days.printed_days`,
+  `RuleContext.printed_days`), but not as the day it was received (an "Eingang" stamp, "eingegangen am …") nor as
+  the day the letter says it was delivered (`RuleContext.delivery_days`), at most 14 days after the letter's date,
+  and code found no posting day at all, so nothing on the letter contradicts it. The words the letter uses may be
+  ones code doesn't know; the day itself is the letter's, not the model's. When code found a posting day, code's
+  day wins: a reading naming another one leaves the letter's date as the start.
+
+The receipt says "Letter sent … counts as delivered on …", and a warning names the date counted from the letter's
+own date: acting by then is on time either way. A later posting day Ordnung can't count from — one the reading
+names that isn't grounded, one more than 14 days after its date, two different days the letter states, or the
+letter and its reading naming different days — leaves the letter's date as the start, never late, but the warning
+saying so, and why, is a soft failure (`deadlines._later_posting_kept`): if the later day is the real one, the
+legal deadline is later too, so the date is `medium`, "please check". A posting day the reading names *before*
+the letter's date is counted from, the earlier, never-late day, but a letter is posted on its date or later: unless
+the letter states that day itself, the day may be misread or another document's, and counted from the letter's
+date the deadline would be later — `medium`, "please check", too (`deadlines._earlier_posting_counted`). Up to
+version 0.5.0 Ordnung kept the letter's date even for a day the letter states
+(an earlier legal-research verdict: never replace the anchor with a later date); a day the authority prints on the
+letter itself is no estimate, so the verdict now covers only days the letter doesn't state. Earlier versions only
+noted a later day the reading named, and counted from an earlier one silently: the date stayed `high`.
 
 **Delivery day.** A formally served court order's periods run from its service (§ 692 Abs. 1 Nr. 3, § 339
 Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB). When the letter states that day — the

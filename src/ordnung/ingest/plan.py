@@ -60,7 +60,7 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
-from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
 from ordnung.ingest.verify import (
     AMOUNT_NOT_IN_QUOTE,
     DATE_NOT_IN_QUOTE,
@@ -680,7 +680,9 @@ def rule_context(
     date comes with it, graded against the letter's ``pages`` (:func:`end_date_grounding`; without pages
     it counts as not written). A court's letter is marked as one (and a labour court's), whatever kind it
     was filed as: its dates never use a delivery fiction and are never ``high``. A lease's payments are
-    rent (``RuleContext.rent``, :mod:`ordnung.recurrence` point 8).
+    rent (``RuleContext.rent``, :mod:`ordnung.recurrence` point 8). The posting and delivery days the letter's
+    ``pages`` state are found in code (:mod:`ordnung.ingest.stated_days`), and the days they write ground a later
+    posting day the reading names (``RuleContext.printed_days``).
     """
     sender = extraction.sender
     kind = party.kind if party else (sender.kind if sender else None)
@@ -711,6 +713,7 @@ def rule_context(
         rent=(filed_as or letter_kind(extraction)) == "rent_lease",
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
+        printed_days=printed_days(pages),
         delivery_days=stated_delivery_days(pages),
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, party, pages),

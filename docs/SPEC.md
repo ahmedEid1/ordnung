@@ -304,7 +304,9 @@ the working-day functions and `send_guidance` (channels and form requirements) a
 catalog (`get_rule`, `list_rules`). The types are in `src/ordnung/models.py`.
 
 Semantics (final text follows the verified research in `docs/deadline-rules.md`):
-- **fixed** dates are returned as written (appointments never shift).
+- **fixed** dates are returned as written (appointments never shift); an objection, payment or declaration date on
+  a weekend or holiday that may legally move to the next working day stays as written at `medium`
+  (`docs/deadline-rules.md` § 4).
 - **relative**: anchor → optional deemed delivery → period arithmetic → § 193 BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
   `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift.

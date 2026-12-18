@@ -356,7 +356,9 @@ class RuleContext:
     never for the day the person opened it or picked it up. ``posting_days``: the days the letter itself states
     it was posted ("Zur Post gegeben am …", "Tag der Aufgabe zur Post …"), found in code on its own text
     (:func:`ordnung.ingest.stated_days.stated_posting_days`): deemed delivery counts from such a day
-    (:func:`stated_posting_day`), not from the letter's date. ``delivery_days``: the days the letter itself
+    (:func:`stated_posting_day`), not from the letter's date. ``printed_days``: every day the letter's visible text
+    writes in full (:func:`ordnung.ingest.stated_days.printed_days`): a later posting day the reading names counts only
+    when it is one of them (:func:`stated_posting_day`). ``delivery_days``: the days the letter itself
     states it was delivered ("Zugestellt am …", "am … in Ihren Briefkasten eingeworfen"), found the same way
     (:func:`ordnung.ingest.stated_days.stated_delivery_days`): a period from its arrival whose reading names no
     day counts from such a day (:func:`stated_delivery_day`), not from the letter's date. ``federal_authority``: the
@@ -392,6 +394,7 @@ class RuleContext:
     rent_due: RentDue | None = None
     formal_service: bool = False
     posting_days: tuple[date, ...] = ()
+    printed_days: frozenset[date] = frozenset()
     delivery_days: tuple[date, ...] = ()
     federal_authority: bool = False
     sender_land_signs: frozenset[str] = frozenset()
@@ -865,13 +868,7 @@ def _compute_fixed(
         if region is None:
             check_regional_holidays(trace, [due])
     elif spec.nature in _SHIFTING_NATURES and not calendar_de.is_business_day(written, region):
-        later = calendar_de.next_business_day(written, region)
-        trace.warnings.append(
-            f"{fmt_date(written)} is not a working day. If this deadline was set by an authority or is a "
-            f"payment or declaration deadline, it may legally move to {fmt_date(later)}; we keep the "
-            "date as written to be safe."
-        )
-        _cite_authority(trace, ctx)
+        _fixed_on_a_day_off(spec, ctx, trace, written, region)
     send_by = (
         _send_by(trace, ctx, due, spec.nature, region, postal_buffer_days)
         if spec.nature in _SEND_BY_NATURES
@@ -883,6 +880,36 @@ def _compute_fixed(
     else:
         summary = f"The date given is {_end_clause(written, due, region)}."
     return _receipt(trace, ctx, due=due, summary=summary, send_by=send_by, safe_date=safe, region=region)
+
+
+def _fixed_on_a_day_off(
+    spec: DateSpec, ctx: RuleContext, trace: Trace, written: date, region: str | None
+) -> None:
+    """A fixed objection, payment or declaration date on a Saturday, Sunday or holiday that isn't moved: kept as
+    written, with a note that it may legally be a working day later.
+
+    A day an authority set as a deadline's end moves to the next working day by law (§ 108 Abs. 3 AO, § 31 Abs. 3
+    S. 1 VwVfG, § 26 Abs. 3 S. 1 SGB X), and so does a day a payment or a declaration is due on under private law
+    (§ 193 BGB) — unless the authority named that very day as the end, pointing to the rule (§ 31 Abs. 3 S. 2
+    VwVfG, § 26 Abs. 3 S. 2 SGB X), or set a Termin, which holds on a weekend too (§ 31 Abs. 5 VwVfG, § 108 Abs. 5
+    AO). The letter's words decide which, so the written day stays: the earlier, safe date. While the reading left
+    it open (``shift_rule: auto``) the legal date may be later, so it is a soft failure — please check, not
+    ``high``. Only a note, as before:
+
+    * a day someone said never moves (``shift_rule: none``): the reading, the person who set it, or code filing the
+      letter's own day (:mod:`ordnung.ingest.gaps.dropped_dates`);
+    * a payment nobody transfers by a deadline — collected by direct debit, paid in, or paid on site
+      (``ctx.collected``, ``ctx.in_person``).
+    """
+    later = calendar_de.next_business_day(written, region)
+    open_to_check = spec.shift_rule == "auto" and not (ctx.collected or ctx.in_person)
+    note = trace.soft if open_to_check else trace.warnings.append
+    note(
+        f"{fmt_date(written)} is not a working day. If this deadline was set by an authority or is a "
+        f"payment or declaration deadline, it may legally move to {fmt_date(later)}; we keep the "
+        "date as written to be safe."
+    )
+    _cite_authority(trace, ctx)
 
 
 def names_end(*texts: str | None) -> bool:
@@ -936,19 +963,96 @@ def stated_posting_day(read: date | None, ctx: RuleContext) -> date | None:
 
     The law counts from the day the letter was handed to the post (§ 122 Abs. 2 Nr. 1 AO, § 41 Abs. 2 VwVfG,
     § 37 Abs. 2 SGB X), and the letter's date stands in for it only while that day is unknown: it can only be
-    the same or later. A day the letter states for itself (``ctx.posting_days``, found in code on its own text)
-    is that day — when it is after the letter's date and at most :data:`POSTING_DAY_SPAN` days later, and the
-    reading (``read``: the spec's ``anchor_date``) names it, the letter's date or none. A reading naming another
-    later day, a day found that the reading contradicts, two different days found, or no letter's date: ``None``,
-    and the engine keeps the letter's date (:func:`_resolve_anchor`).
+    the same or later. A day the letter states for itself is that day, when it is after the letter's date and at
+    most :data:`POSTING_DAY_SPAN` days later (:func:`_in_posting_span`):
+
+    * a day code found beside a sending word (``ctx.posting_days``, ``ordnung.ingest.stated_days``), when the reading
+      (``read``: the spec's ``anchor_date``) names that day, the letter's date or none — code's day wins;
+    * else the later day the reading names, when it is grounded (:func:`_why_not_grounded`): the letter writes it,
+      and code found no posting day at all, so nothing on the letter contradicts it.
+
+    A reading naming another later day than the one found, a later day that isn't grounded, two different days
+    found, or no letter's date: ``None``, and the engine keeps the letter's date, one level less confident
+    (:func:`_resolve_anchor`, :func:`_later_posting_kept`).
     """
     written = ctx.document_date
     if written is None:
         return None
-    found = {day for day in ctx.posting_days if written < day <= written + timedelta(days=POSTING_DAY_SPAN)}
+    found = {day for day in ctx.posting_days if _in_posting_span(day, written)}
     if read is not None and read != written:
-        return read if read in found else None
+        grounded = not ctx.posting_days and not _why_not_grounded(read, written, ctx)
+        return read if read in found or grounded else None
     return found.pop() if len(found) == 1 else None
+
+
+def _in_posting_span(day: date, written: date) -> bool:
+    """Whether ``day`` may be the posting day of a letter dated ``written``: after it, at most
+    :data:`POSTING_DAY_SPAN` days later — a later one is no posting day of this letter's, or a misread date."""
+    return written < day <= written + timedelta(days=POSTING_DAY_SPAN)
+
+
+def _why_not_grounded(read: date, written: date, ctx: RuleContext) -> str:
+    """Why the later posting day a reading names can't be counted from, or ``""`` when it can. It must be in the
+    span (:func:`_in_posting_span`), written on the letter's visible text in any format it uses
+    (``ctx.printed_days``, which leaves out a day stamped as received: delivery, not posting), and not the day the
+    letter says it was delivered (``ctx.delivery_days``). The reading may misread a date or name one the letter gives
+    for something else; a day the letter writes is the letter's, not the model's."""
+    if not _in_posting_span(read, written):
+        return f"that is more than {POSTING_DAY_SPAN} days after it"
+    if read in ctx.delivery_days:
+        return "the letter gives that as the day it was delivered"
+    if read not in ctx.printed_days:
+        return "that date wasn't found in the letter's text, or only as the day it was received"
+    return ""
+
+
+def _later_posting_kept(read: date | None, ctx: RuleContext, trace: Trace) -> None:
+    """A soft failure when deemed delivery counts from the letter's date though the reading or the letter names a
+    later posting day that :func:`stated_posting_day` could not count from: the reading's day isn't grounded
+    (:func:`_why_not_grounded`) or the letter states another one, or the letter states two days or one more than
+    :data:`POSTING_DAY_SPAN` days after its date. The letter's date is the earliest plausible start, so the date is
+    never late — but if the later day is the real one, the legal deadline is later too: the date is "please check",
+    not ``high``."""
+    written = ctx.document_date
+    if written is None:
+        return
+    if read is not None and read > written:
+        states = " and ".join(fmt_date(day) for day in sorted(set(ctx.posting_days) - {read}))
+        why = f"the letter states {states}" if states else _why_not_grounded(read, written, ctx)
+        what = (
+            f"The letter as read names {fmt_date(read)} as the posting day, later than its date "
+            f"({fmt_date(written)})"
+        )
+    else:
+        later = sorted({day for day in ctx.posting_days if day > written})
+        if not later:
+            return
+        days = " and ".join(fmt_date(day) for day in later)
+        what = f"The letter states {days} as the posting day, later than its date ({fmt_date(written)})"
+        why = (
+            "it states more than one"
+            if len(later) > 1
+            else f"that is more than {POSTING_DAY_SPAN} days after it"
+        )
+    trace.soft(
+        f"{what}, but {why}. If a later day is when it was really posted, the deadline may be a few days later — we "
+        "count from the letter's date to be safe. Please check the posting day on the letter."
+    )
+
+
+def _earlier_posting_counted(read: date, ctx: RuleContext, trace: Trace) -> None:
+    """A soft failure when deemed delivery counts from a posting day the reading names before the letter's date and
+    the letter doesn't state (``ctx.posting_days``): a letter is posted on its date or later, so the day may be
+    misread or another document's. The earlier day never gives a late date, but counted from the letter's own date
+    the legal deadline may be later: "please check", not ``high``."""
+    written = ctx.document_date
+    if written is None or read in ctx.posting_days:
+        return
+    trace.soft(
+        f"The letter as read names {fmt_date(read)} as the posting day, before its date ({fmt_date(written)}); a "
+        "letter is posted on its date or later. We count from the earlier day to be safe — counted from the letter's "
+        "date, the deadline may be a few days later. Please check the posting day on the letter."
+    )
 
 
 def stated_delivery_day(ctx: RuleContext) -> date | None:
@@ -1012,13 +1116,9 @@ def _resolve_anchor(
         if stated is not None:
             return _Anchor(stated, "stated_posting")
         if posted is not None and (ctx.document_date is None or posted < ctx.document_date):
+            _earlier_posting_counted(posted, ctx, trace)
             return _Anchor(posted, "posted")
-        if posted is not None and ctx.document_date is not None and posted > ctx.document_date:
-            trace.warnings.append(
-                f"The letter mentions {fmt_date(posted)} as the posting day, later than its date "
-                f"({fmt_date(ctx.document_date)}). If that is when it was really posted, the deadline may be "
-                "a few days later — we count from the letter's date to be safe."
-            )
+        _later_posting_kept(posted, ctx, trace)
     if ctx.document_date is None:
         trace.hard("The letter's date is missing, so this date can't be computed.")
         return None

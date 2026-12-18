@@ -89,7 +89,7 @@ from ordnung.ingest.plan import (
     sender_land_signs,
     verify_extraction,
 )
-from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
 from ordnung.ingest.verify import parse_amounts
@@ -358,7 +358,9 @@ def ordnung_rule_context(
     (``rules.routing``); a court's letter is marked as one, and a labour court's, from the sender's
     name; a federal authority is marked as one from its name; and the Länder the letter gives a sign of
     (``ingest.plan.sender_land_signs``) keep the 3rd day for an authority whose Land isn't known where one
-    of them may count it. Of what the app learns from the person, the benchmark has no confirmed arrival day;
+    of them may count it; the posting and delivery days the letter's ``pages`` state, and the days they write
+    (a later posting day the reading names counts only when the letter writes it), are found in code
+    (``ingest.stated_days``). Of what the app learns from the person, the benchmark has no confirmed arrival day;
     the Land the letterhead names stands in for the sender's Land, which the app knows only once the person
     sets it (``scripts.eval_without_land`` replays the benchmark without it).
     """
@@ -384,6 +386,7 @@ def ordnung_rule_context(
         labour_court=is_labour_court(name),
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
+        printed_days=printed_days(pages),
         delivery_days=stated_delivery_days(pages),
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, None, pages),

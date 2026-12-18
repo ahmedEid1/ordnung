@@ -1,11 +1,12 @@
 """The days a letter states for its own posting and delivery, found by code in its text.
 
-**Posting** — "Zur Post gegeben am 14.05.2025", "Tag der Aufgabe zur Post 24.06.2025". A posted decision
-counts as notified on the 4th day after it was *posted* (§ 122 Abs. 2 Nr. 1 AO, § 41 Abs. 2 VwVfG, § 37 Abs. 2
-SGB X: "nach der Aufgabe zur Post"), not after the date printed on it. Without a stated posting day the
-letter's date is the stand-in: the real posting day can only be the same or later. An authority that prints
-the day it handed the letter to the post states that later day itself, and a deadline counted from its own
-statement is the legal one (``docs/deadline-rules.md``, *Posting day*).
+**Posting** — "Zur Post gegeben am 14.05.2025", "Tag der Aufgabe zur Post 24.06.2025", "Postausgang:
+21.11.2026", "Der Bescheid ist am 21.11.2026 an Sie abgesandt worden". A posted decision counts as notified on the
+4th day after it was *posted* (§ 122 Abs. 2 Nr. 1 AO, § 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur
+Post"), not after the date printed on it; an electronic one after it was *sent* ("nach der Absendung"). Without a
+stated posting day the letter's date is the stand-in: the real posting day can only be the same or later. An
+authority that prints the day it handed the letter to the post states that later day itself, and a deadline counted
+from its own statement is the legal one (``docs/deadline-rules.md``, *Posting day*).
 
 **Delivery** — "Zugestellt am 23.11.2026", "Zustellvermerk: am 23.11.2026 in den Briefkasten eingelegt",
 "Durch Boten am 19.11.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen". A formally served court order's
@@ -15,19 +16,34 @@ one the letter's date is the stand-in (the earliest plausible start) and the to-
 yellow envelope; a letter that states it needs no such question (``docs/deadline-rules.md``, *Delivery day*).
 
 :func:`stated_posting_days` and :func:`stated_delivery_days` find such statements in code, on the letter's own
-visible text (a photo's transcript), never in its hidden text. A posting day is a posting word as a label or in
-a sentence, and one date right beside it —
+visible text (a photo's transcript), never in its hidden text. A posting day is a word for sending the letter off
+and one date right beside it, in the same sentence or as a label and its value. The words: handing it to the post
+("zur Post gegeben / gebracht / aufgegeben", "der Post übergeben", "Aufgabe zur Post", "Postaufgabe",
+"Einlieferung"), sending it ("absenden", "abgesandt", "Absendung", "Absendedatum", "versandt", "versendet",
+"Versand", "verschickt", "abgeschickt", "übersandt", "zugesandt"), the outgoing mail ("Postausgang", "Ausgang",
+"Postauslieferung", "Poststempel"), and in English "posted", "mailed", "dispatched", "sent on", "date of
+dispatch". The date stands —
 
-* after it, with only "am", a colon or a weekday between, on its line or the next one (an info block's label
-  over its value): "Zur Post gegeben am 14.05.2025", "Aufgabe zur Post" / "Samstag, 21.11.2026",
-  "Tag der Aufgabe zur Post: 24.06.2025", "Versandt am" / "Samstag, 21.11.2026", "Absendetag 20.11.2026",
-  "Date of posting: 3 March 2026";
-* or before it, after "am": "Dieser Bescheid wurde am 02.01.2026 zur Post gegeben", "am 20.11.2026 abgesandt".
+* after the word, with only "am", "vom", a colon, a dash, a weekday or "den" between, a verb that links them
+  ("Der Versand erfolgte am …") or how it went ("an Sie", "per Post"), on its line or the next one (an info block's
+  label over its value): "Zur Post gegeben am 14.05.2025", "Datum der Absendung: 21.11.2026", "Postausgang:
+  21.11.2026", "Versandt am" / "Samstag, 21.11.2026", "Date of dispatch: 21 November 2026", "Sent on 21 November
+  2026";
+* or before a verb ("abgesandt", "zur Post gegeben", not a label such as "Versand"), after "am" or "on", with at
+  most four words between: "Dieser Bescheid wurde am 21.11.2026 abgeschickt", "ist am 21.11.2026 an Sie abgesandt
+  worden".
 
 Never the rule a remedy notice explains ("am vierten Tag nach (der) Aufgabe zur Post", "nachdem der Bescheid zur
-Post gegeben wurde", "nach dem Versand": no date beside it, and a posting word after "nach" is the rule's). A
-company's shipment ("Ihre Bestellung wurde am … versandt") has no deemed delivery, so its date is never counted
-from (:func:`ordnung.rules.deadlines.from_arrival`).
+Post gegeben wurde", "nach dem Versand", "after posting": no date beside it, and a word after "nach", "seit", "ab",
+"binnen", "innerhalb", "vor" or "after" is the rule's), a sending yet to come, that may or must happen, or a
+condition ("wird am … versandt", "Der Versand ist am … geplant", "muss am … abgesandt sein", "wenn die Absendung am …
+erfolgt"), another document's ("Ihr am 15.11.2026 abgesandtes Schreiben": an
+attributive word, not a participle), words between the date and the verb that tie the date to something else
+("am 20.11.2026 eingegangen und versandt"), nor a day the letter was received ("Eingang", "Posteingang",
+"eingegangen am", "erhalten am": delivery, not posting), its own date line ("Datum: 18.11.2026", "Berlin,
+18.11.2026"), a due day ("zahlbar bis", "fällig am") or an e-mail's header ("Gesendet: …", "Sent: …", "Von meinem
+iPhone gesendet"): a forwarded e-mail's is the day it was forwarded. A company's shipment ("Ihre Bestellung wurde
+am … versandt") has no deemed delivery, so its date is never counted from (:func:`ordnung.rules.deadlines.from_arrival`).
 
 A delivery day is a delivery word — "zugestellt", "Zustellvermerk", "Zustell(ungs)datum", "Tag/Datum der
 Zustellung", "Zustellung durch", "Einwurf in", or a letter box it was put in ("in Ihren Briefkasten
@@ -46,7 +62,9 @@ most :data:`~ordnung.rules.deadlines.POSTING_DAY_SPAN` days later, a delivery da
 :data:`~ordnung.rules.deadlines.DELIVERY_DAY_SPAN` days later, which an earlier document's date never is — and
 only when the reading names that day or none (:func:`ordnung.rules.deadlines.stated_posting_day`,
 :func:`~ordnung.rules.deadlines.stated_delivery_day`): finding is code's, the date the period runs from is the
-letter's own.
+letter's own. :func:`printed_days` gives every day the letter's visible text writes in full, but one it writes as
+the day it was received ("Eingang: …", "eingegangen am …"): a later posting day the reading names counts only when it
+is one of them (``RuleContext.printed_days``).
 """
 
 from __future__ import annotations
@@ -59,28 +77,79 @@ from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
 from ordnung.ingest.verify import PageInput
 from ordnung.ingest.written_dates import date_spans
 
+#: A weekday before a date, written out or cut short with a full stop ("Samstag, 21.11.2026", "Sa., 21.11.2026").
 _WEEKDAY = (
     r"(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday"
-    r"|friday|saturday|sunday),?\s*)?"
+    r"|friday|saturday|sunday|(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun)\.),?\s*)?"
 )
-#: Words that name the day a letter was handed to the post.
-_CUE = re.compile(
-    r"\b(?:(?:tag|datum)\s+der\s+)?(?:aufgabe\s+zur\s+post|postaufgabe)\b"
-    r"|\bzur\s+post\s+(?:gegeben|aufgegeben)\b"
-    r"|\b(?:absende|postausgangs?|versand)(?:tag|datum)\b|\btag\s+der\s+(?:absendung|versendung)\b"
-    r"|\b(?:abgesandt|versandt|versendet)\b"
-    r"|\bdate\s+of\s+posting\b|\b(?:date\s+)?posted(?:\s+on)?\b",
-    re.IGNORECASE,
+#: Verbs that say the letter was sent off — handed to the post, sent, mailed: the date may stand before them
+#: ("wurde am 21.11.2026 abgeschickt") or after them ("Abgesendet am 21.11.2026"). Participles only: an attributive
+#: form ("Ihr am 15.11.2026 abgesandtes Schreiben") is another document's. "sent" only before "on": "Sent:" heads an
+#: e-mail, whose day may be the one it was forwarded on.
+_SENT = (
+    r"zur\s+post\s+(?:gegeben|gebracht|aufgegeben)|(?:der|an\s+die)\s+post\s+übergeben"
+    r"|bei\s+der\s+post\s+(?:aufgegeben|eingeliefert)"
+    r"|abgesandt|abgesendet|versandt|versendet|verschickt|abgeschickt|übersandt|übersendet|zugesandt|zugeschickt"
+    r"|posted|mailed|dispatched|sent(?=\s+on\b)"
 )
-#: Between a posting word and its date: "am", "vom", a colon or a dash, a weekday, "den" — and at most one line
+#: Labels and nouns for the same: the date stands after them ("Datum der Absendung: 21.11.2026", "Postausgang:
+#: 21.11.2026", "Der Versand erfolgte am 21.11.2026").
+_SENDING = (
+    r"(?:tag|datum)\s+(?:der|des)\s+(?:absendung|versendung|versands?|einlieferung|postaufgabe|aufgabe\s+zur\s+post"
+    r"|(?:post)?ausgangs?|poststempels?)"
+    r"|aufgabe\s+zur\s+post|postaufgabe"
+    r"|(?:absende|absendungs|versand|versendungs|(?:post)?ausgangs?|aufgabe|einlieferungs|abgangs)(?:tag|datum)"
+    r"|absendung|versendung|versand|postausgang|postauslieferung|einlieferung|poststempel"
+    r"|date\s+of\s+(?:posting|dispatch|mailing|sending)|(?:posting|dispatch|mailing)\s+date"
+    r"|date\s+(?:posted|sent|mailed|dispatched)"
+)
+#: Words that name the day a letter was sent off: a verb (``sent``), a label or noun (``label``), or the outgoing
+#: mail's stamp, "Ausgang" (``stamp``), which counts only as a label right before its date ("Ausgang: 21.11.2026"):
+#: elsewhere it is an outcome or an exit ("der Ausgang des Verfahrens"). "Eingang" is the incoming mail's stamp, a
+#: day the letter was received, never posted.
+_CUE = re.compile(rf"\b(?:(?P<sent>{_SENT})|(?P<label>{_SENDING})|(?P<stamp>ausgang))\b", re.IGNORECASE)
+#: A verb that links a sending word to the date after it: "Der Versand erfolgte am …", "ist am … erfolgt". Never
+#: "erfolgt" alone, which may be a sending yet to come ("Der Versand erfolgt am …").
+_VERB = r"(?:ist|wurde|war)(?:\s+erfolgt)?|erfolgte"
+#: How or to whom it went: "Abgesandt an Sie am …", "per Post".
+_HOW = r"an\s+sie|an\s+ihre\s+anschrift|per\s+post|per\s+einschreiben|(?:mit|durch)\s+der?\s+post|to\s+you|by\s+post"
+#: Between a sending word and its date: a colon or a dash; what was sent, before a verb ("Der Versand des Bescheids
+#: erfolgte am …"); up to two verbs or ways it went; "am", "vom" or "on", a weekday, "den" — and at most one line
 #: break (an info block's label over its value).
 _BETWEEN_AFTER = re.compile(
-    rf"^[ \t]*(?::|-|am|vom|on)?[ \t]*\n?[ \t]*(?:am|on)?[ \t]*{_WEEKDAY}(?:den[ \t]+)?$", re.IGNORECASE
+    rf"^[ \t]*(?:[:\-][ \t]*)?(?:(?:des|der|dieses|dieser)[ \t]+[^\W\d_]+[ \t]+(?=(?:{_VERB})[ \t]))?"
+    rf"(?:(?:{_VERB}|{_HOW})[ \t]+){{0,2}}(?:(?:am|vom|on)[ \t]*)?\n?[ \t]*(?:(?:am|on)[ \t]+)?{_WEEKDAY}(?:den[ \t]+)?$",
+    re.IGNORECASE,
 )
-#: Before a posting word, its date after "am": "wurde am 02.01.2026 zur Post gegeben".
+#: Between the outgoing mail's stamp and its date: a colon, a dash, "am" or "vom" only ("Ausgang: 21.11.2026").
+_STAMP_BETWEEN = re.compile(rf"^[ \t]*(?::|-|am|vom)?[ \t]*\n?[ \t]*{_WEEKDAY}$", re.IGNORECASE)
+#: Before a sending verb, its date after "am" or "on": "wurde am 02.01.2026 zur Post gegeben".
 _BETWEEN_BEFORE = re.compile(rf"\b(?:am|on)\s+{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
-#: A posting word after "nach" is the rule the notice explains ("am vierten Tag nach (der) Aufgabe zur Post").
-_RULE_BEFORE = re.compile(r"\bnach(?:dem)?\s+(?:\w+\s+){0,4}$", re.IGNORECASE)
+#: Between such a date and the verb: a comma, then at most four words ("an Sie", "per Einschreiben") — none that
+#: ties the date to something else ("am 20.11.2026 eingegangen und versandt", "am 20.11.2026 nicht versandt").
+_WORDS_BETWEEN = re.compile(
+    r"[ \t]*,?(?:\s+(?!(?:und|oder|sowie|bzw|aber|jedoch|nicht|kein|keine|eingegangen|eingang|erhalten|zugegangen"
+    r"|zugestellt|bezahlt|gezahlt|überwiesen|fällig|zahlbar|and|or|not|received|paid|due)\b)[^\W\d_]+){0,4}\s+",
+    re.IGNORECASE,
+)
+#: A sending word after "nach", "seit", "ab", "binnen", "innerhalb", "vor" or "after" is the rule the notice explains
+#: ("am vierten Tag nach (der) Aufgabe zur Post", "drei Tage nach Absendung", "the fourth day after posting").
+_RULE_BEFORE = re.compile(
+    r"\b(?:nach(?:dem)?|seit|ab|binnen|innerhalb|vor|after|since|within|before)\s+(?:\w+\s+){0,4}$",
+    re.IGNORECASE,
+)
+#: A sending yet to come, one that may happen or must happen, or a condition: "wird am … versandt", "soll … zur Post
+#: gegeben werden", "Der Versand ist am … geplant", "Ihr Widerspruch muss am … abgesandt sein", "Die Frist ist
+#: gewahrt, wenn die Absendung am … erfolgt".
+_PENDING = re.compile(
+    r"\b(?:wird|werden|würde|würden|soll|sollen|sollte|sollten|kann|können|muss|müssen|geplant|vorgesehen"
+    r"|voraussichtlich|wenn|falls|sofern|will|would|shall|should|must|if|unless|planned|scheduled|expected)\b",
+    re.IGNORECASE,
+)
+#: Where the clause before a sending word starts (a sentence's end, a semicolon, a blank line) and where the one
+#: after it ends (a comma too: "…, Sie können Einspruch einlegen" is another clause).
+_CLAUSE_START = re.compile(r"[.!?;](?=\s)|\n[ \t]*\n")
+_CLAUSE_END = re.compile(r"[,;!?\n]|\.(?=\s|$)")
 #: How far (characters) a date may stand from its posting word.
 _REACH = 48
 #: Where one column of a laid-out line ends and the next begins (three spaces or more, as in
@@ -111,6 +180,20 @@ _DELIVERY_PENDING = re.compile(r"\b(?:wird|werden|würde|würden|soll|sollen|kan
 #: Right before a delivery day: "am" or "on" (a weekday, "den"), a colon or a dash — or nothing.
 _DELIVERY_DAY_HEAD = re.compile(rf"(?:\b(?:am|on)\s+|[:\-]\s*|^\s*){_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
 
+#: A day the letter was received, written before its date: the incoming mail's stamp or a word for receiving it
+#: ("Eingang: 20.11.2026", "Posteingang 20.11.2026", "Eingegangen am 20.11.2026", "Received: 20 November 2026"),
+#: on its line or as a label over it.
+_RECEIVED_BEFORE = re.compile(
+    r"\b(?:(?:post)?eingang(?:s(?:datum|stempel|vermerk|tag))?|eingegangen|erhalten|zugegangen|received"
+    rf"|date\s+received)[ \t]*(?::|-|am|vom|on)?[ \t]*\n?[ \t]*{_WEEKDAY}(?:den[ \t]+)?$",
+    re.IGNORECASE,
+)
+#: … or after it: "am 20.11.2026 bei uns eingegangen", "on 20 November 2026 received".
+_RECEIVED_AFTER = re.compile(
+    r"^[ \t]*,?[ \t]*(?:(?:bei|von)[ \t]+[^\W\d_]+[ \t]+)?(?:eingegangen|erhalten|zugegangen|received)\b",
+    re.IGNORECASE,
+)
+
 
 def _visible(page: PageInput) -> str:
     """The page's visible text (a photo's transcript), never its hidden text."""
@@ -133,25 +216,39 @@ def _value(cell: str) -> date | None:
     return days.pop() if end == len(cell) and _VALUE_HEAD.match(cell[:start]) else None
 
 
+def _pending(text: str, start: int, end: int) -> bool:
+    """Whether the sending word at ``text[start:end]`` names a sending yet to come or one that may happen: a word
+    for that (:data:`_PENDING`) in its clause, before it or after it (:data:`_CLAUSE_START`, :data:`_CLAUSE_END`)."""
+    head = text[max(0, start - _REACH) : start]
+    head = head[max((match.end() for match in _CLAUSE_START.finditer(head)), default=0) :]
+    tail = text[end : end + _REACH]
+    stop = _CLAUSE_END.search(tail)
+    return bool(_PENDING.search(f"{head} {text[start:end]} {tail[: stop.start() if stop else None]}"))
+
+
 def _in_sentences(text: str) -> list[date]:
-    """Posting days written beside their posting word in the running text: after it ("Zur Post gegeben am
-    14.05.2025", the label's value on the next line when nothing else stands there) or before it ("wurde am
-    02.01.2026 zur Post gegeben")."""
+    """Posting days written beside their sending word in the running text: after it ("Zur Post gegeben am
+    14.05.2025", "Der Versand erfolgte am 21.11.2026", the label's value on the next line when nothing else stands
+    there) or before a verb ("wurde am 02.01.2026 zur Post gegeben", "ist am 21.11.2026 an Sie abgesandt worden")."""
     spans = [(start, end, day) for start, end, mention in date_spans(text) if (day := mention.as_date())]
     found: list[date] = []
     for cue in _CUE.finditer(text):
-        if _RULE_BEFORE.search(text[max(0, cue.start() - _REACH) : cue.start()]):
+        if _RULE_BEFORE.search(text[max(0, cue.start() - _REACH) : cue.start()]) or _pending(
+            text, cue.start(), cue.end()
+        ):
             continue
         after = [
             day
             for start, _, day in spans
-            if cue.end() <= start <= cue.end() + _REACH and _BETWEEN_AFTER.match(text[cue.end() : start])
+            if cue.end() <= start <= cue.end() + _REACH
+            and (_STAMP_BETWEEN if cue["stamp"] else _BETWEEN_AFTER).match(text[cue.end() : start])
         ]
         before = [
             day
             for start, end, day in spans
-            if cue.start() - _REACH <= end <= cue.start()
-            and not text[end : cue.start()].strip()
+            if cue["sent"]
+            and cue.start() - _REACH <= end <= cue.start()
+            and _WORDS_BETWEEN.fullmatch(text[end : cue.start()])
             and _BETWEEN_BEFORE.search(text[max(0, start - _REACH) : start])
         ]
         found.extend(after[:1] or before[-1:])
@@ -247,3 +344,27 @@ def stated_delivery_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
         text = _text(page)
         found += [*_delivered(text), *_in_info_block(text, _delivery_label)]
     return _unique(found)
+
+
+def _received(text: str, start: int, end: int) -> bool:
+    """Whether the date at ``text[start:end]`` is written as the day the letter was received (an "Eingang" stamp,
+    "eingegangen am …", "am … bei uns eingegangen"): delivery, never posting."""
+    return bool(
+        _RECEIVED_BEFORE.search(text[max(0, start - _REACH) : start])
+        or _RECEIVED_AFTER.match(text[end : end + _REACH])
+    )
+
+
+def printed_days(pages: Sequence[PageInput]) -> frozenset[date]:
+    """Every day the letter's visible text writes in full, in any format it uses ("21.11.2026", "21.11.26",
+    "21. November 2026", "2026-11-21" …; both readings of an ambiguous "03/05/2026"), never its hidden text nor a day
+    it writes as the day it was received (:func:`_received`: an "Eingang" stamp is delivery, never posting): a later
+    posting day the reading names counts only when it is one of them (``RuleContext.printed_days``,
+    :func:`ordnung.rules.deadlines.stated_posting_day`)."""
+    return frozenset(
+        day
+        for page in pages
+        for text in (_text(page),)
+        for start, end, mention in date_spans(text)
+        if (day := mention.as_date()) and not _received(text, start, end)
+    )
