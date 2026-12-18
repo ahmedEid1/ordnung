@@ -1,23 +1,35 @@
 /**
- * The real app (`ordnung serve`) with a fake Claude: a letter you add is read, its date reaches the
+ * The real app (`ordnung serve`) with a fake Claude: a letter you add is read, a letter's date reaches the
  * calendar file, and a letter deleted for good is gone — what the demo can't show (it reads only its
  * recorded letters). The fake answers with the demo's recorded reading of the bank's fee increase
  * (e2e/global-setup.ts); the tests share one letter, so they run in order.
+ *
+ * The calendar file's letter is one of its own (`e2e/fixtures/calendar-letter.json`, made up), its deadline about
+ * two weeks ahead of the day the test runs (helpers.ts, `datedLetter`): the bank's dates are fixed, and once they lie
+ * more than two weeks before the day the letter is added, they are history, which the calendar file leaves out.
  *
  * An e-mail saved from Outlook (`e2e/fixtures/outlook-bill.msg`, fictional, made by
  * `scripts/make_msg_fixture.py`) comes in as an e-mail with its attached bill as a letter of its own, though its
  * first kilobyte holds the bill's PDF, which intake alone took for a PDF. It is added privately (nothing goes to
  * the fake Claude) and deleted at the end.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
-import { REAL_DATA_DIR, REAL_LETTER } from "./env";
-import { apiGet, expect, letterDetail, open, READ, resetRealApp, shownAs, test, type Letter } from "./helpers";
+import { FAKE_CLAUDE_SCENARIO, REAL_DATA_DIR, REAL_LETTER } from "./env";
+import { apiGet, apiSend, datedLetter, expect, letterDetail, open, READ, resetRealApp, shownAs, test, type Letter } from "./helpers";
 
 const FILE = "19_bank_preisaenderung.pdf";
-const OUTLOOK_FILE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "outlook-bill.msg");
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
+const OUTLOOK_FILE = join(FIXTURES, "outlook-bill.msg");
+
+/** A made-up letter and the fake Claude's reading of it, its dates filled in from today. */
+interface DatedFixture {
+  filename: string;
+  letter: string[];
+  reading: { items: { title: string }[] };
+}
 
 test.describe.configure({ mode: "serial" });
 // first, the real app as the specs share it, whatever an earlier spec left behind (a test that timed out never
@@ -25,15 +37,15 @@ test.describe.configure({ mode: "serial" });
 test.beforeAll(() => resetRealApp());
 
 /** The uploaded letter, once the API lists it as read (it is read in the background). */
-async function readLetter(page: Page): Promise<Letter & { status: string }> {
+async function readLetter(page: Page, file = FILE): Promise<Letter & { status: string }> {
   let found: (Letter & { status: string }) | undefined;
   await expect
     .poll(
       async () => {
-        found = (await apiGet<(Letter & { status: string })[]>(page, "/api/documents")).find((d) => d.filename === FILE);
+        found = (await apiGet<(Letter & { status: string })[]>(page, "/api/documents")).find((d) => d.filename === file);
         return found?.status;
       },
-      { message: `${FILE} is read`, timeout: 30_000 },
+      { message: `${file} is read`, timeout: 30_000 },
     )
     .toBe("processed");
   return found!;
@@ -57,18 +69,45 @@ test("a letter you add is read by Claude", async ({ page }) => {
   await expect(page.getByRole("main").getByText(shownAs(consent!.title)).first()).toBeVisible();
 });
 
-test("its date is in the calendar file", async ({ page }) => {
-  await open(page, "/timeline", "Timeline");
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Add your dates to your calendar" }).click(),
-  ]);
-  expect(download.suggestedFilename()).toBe("ordnung.ics");
-  const ics = readFileSync(await download.path(), "utf8");
-  expect(ics).toMatch(/^BEGIN:VCALENDAR/);
-  const event = ics.split("BEGIN:VEVENT").find((part) => /DTSTART[^:\r\n]*:20261130/.test(part));
-  expect(event, "an event on 30 Nov 2026").toBeTruthy();
-  await expect(page.getByRole("dialog", { name: "Add your dates to your calendar" })).toBeVisible();
+test("a letter's date is in the calendar file", async ({ page }) => {
+  const letter = datedLetter<DatedFixture>(join(FIXTURES, "calendar-letter.json"));
+  const title = letter.reading.items[0]!.title;
+  const scenario = readFileSync(FAKE_CLAUDE_SCENARIO, "utf8");
+  const { log } = JSON.parse(scenario) as { log: string };
+  // the fake Claude's answer for this letter, as the `result` event of Claude Code's stream-json
+  const result = { type: "result", subtype: "success", is_error: false, result: "", num_turns: 1, structured_output: letter.reading };
+  writeFileSync(FAKE_CLAUDE_SCENARIO, JSON.stringify({ log, calls: [{ lines: [JSON.stringify(result)] }] }));
+  try {
+    const upload = await page.request.post("/api/documents", {
+      headers: { "X-Ordnung-Client": "web" },
+      multipart: { files: { name: letter.filename, mimeType: "text/plain", buffer: Buffer.from(letter.letter.join("\n"), "utf8") }, combine: "false" },
+    });
+    expect(upload.status(), await upload.text()).toBe(201);
+    const { items } = await letterDetail(page, (await readLetter(page, letter.filename)).id);
+    const due = items.find((item) => item.title === title)?.due_date;
+    expect(due, `the deadline was read (the letter has ${items.map((i) => `“${i.title}” ${i.due_date}`).join(", ")})`).toBeTruthy();
+
+    await open(page, "/timeline", "Timeline");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Add your dates to your calendar" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("ordnung.ics");
+    // its long lines unfolded (RFC 5545 folds them at 75 octets)
+    const ics = readFileSync(await download.path(), "utf8").replace(/\r?\n[ \t]/g, "");
+    expect(ics).toMatch(/^BEGIN:VCALENDAR/);
+    const day = due!.replaceAll("-", "");
+    const event = ics.split("BEGIN:VEVENT").find((part) => new RegExp(`DTSTART[^:\\r\\n]*:${day}\\b`).test(part));
+    expect(event, `an event on ${due}`).toBeTruthy();
+    expect(event).toContain(title);
+    await expect(page.getByRole("dialog", { name: "Add your dates to your calendar" })).toBeVisible();
+  } finally {
+    // as the other tests expect it: the recorded reading of the bank's letter, and no such letter
+    writeFileSync(FAKE_CLAUDE_SCENARIO, scenario);
+    for (const added of (await apiGet<Letter[]>(page, "/api/documents")).filter((d) => d.filename === letter.filename)) {
+      await apiSend(page, "DELETE", `/api/documents/${added.id}?purge=true`);
+    }
+  }
 });
 
 test("a letter deleted for good is gone", async ({ page }) => {

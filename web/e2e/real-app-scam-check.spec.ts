@@ -12,7 +12,7 @@ import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import { layoutFindings, type Finding } from "../scripts/ui-audit/probes.mjs";
 import { FAKE_CLAUDE_SCENARIO, WEB_DIR } from "./env";
-import { apiGet, apiSend, expect, expectAccessible, open, READ, settle, test, type Letter, type LetterItem } from "./helpers";
+import { apiGet, apiSend, datedLetter, expect, expectAccessible, open, READ, settle, test, type Letter, type LetterItem } from "./helpers";
 
 const FIXTURE = join(WEB_DIR, "e2e", "fixtures", "scam-check-letter.json");
 const WIDTHS = [320, 1280] as const;
@@ -33,20 +33,8 @@ interface Detail {
   suggestions: { id: string; kind: string; status: string }[];
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const german = (d: Date) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
-const daysFrom = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
 /** The fixture with its dates: the letter of two days ago, its deadline a weekday about two weeks ahead. */
-function fixture(): Fixture {
-  const today = new Date();
-  let due = daysFrom(today, 14);
-  while (due.getDay() === 0 || due.getDay() === 6) due = daysFrom(due, 1);
-  const letter = daysFrom(today, -2);
-  const values: Record<string, string> = { LETTER: iso(letter), LETTER_DE: german(letter), DUE: iso(due), DUE_DE: german(due) };
-  return JSON.parse(readFileSync(FIXTURE, "utf8").replace(/\{\{(\w+)\}\}/g, (all: string, key: string) => values[key] ?? all)) as Fixture;
-}
+const fixture = (): Fixture => datedLetter<Fixture>(FIXTURE);
 
 /** The letter once the API lists it as read (it is read in the background). */
 async function readLetter(page: Page, file: string): Promise<Letter> {
