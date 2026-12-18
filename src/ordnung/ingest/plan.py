@@ -66,13 +66,16 @@ from ordnung.ingest.verify import (
     DATE_NOT_IN_QUOTE,
     DATE_WITHOUT_YEAR,
     DAY_OF_MONTH_NOT_IN_QUOTE,
+    END_DAY_NOT_IN_QUOTE,
     WORKING_DAY_NOT_IN_QUOTE,
     DateMention,
     DueDay,
     PageInput,
     _iso_date,
     check_quote,
+    counted_back,
     day_of_month_consistency,
+    direction_reasons,
     grade_reading,
     ground_evidence,
     on_month_end,
@@ -376,10 +379,18 @@ def consistency_reasons(item: ExtractedItem, pages: Sequence[PageInput]) -> tupl
     every three months whose fixed date is that middle and written in the letter ("in der Mitte eines
     Dreimonatszeitraums", the 15th: :func:`~ordnung.ingest.verify.mid_quarter_named`,
     :func:`first_date_written`). Either day counts as stated, too, when the letter's one sentence about when
-    the payment is due states it (:func:`day_evidence`, which the to-do gets as its evidence)."""
+    the payment is due states it (:func:`day_evidence`, which the to-do gets as its evidence).
+
+    A relative period runs the way its words say (:func:`~ordnung.ingest.verify.direction_reasons`): one read
+    forward that they count back from the date it names ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027") is
+    counted back (:func:`compute_item`) and ``PERIOD_COUNTED_BACK``, one level lower; one whose words leave the
+    direction open is ``PERIOD_DIRECTION_UNCLEAR``, ``low``. The day of the month a period ends on
+    (``DateSpec.day_of_month``, "bis zum Ende des Folgemonats") must be named by the quote, else
+    ``END_DAY_NOT_IN_QUOTE`` (and the date is never later than without it: :func:`compute_item`)."""
     found: list[str] = []
     if item.date.type != "none" or item.amount is not None:
         found = spec_consistency(item.quote, item.date, item.amount)[1]
+    found += direction_reasons(item.quote, item.date)
     working_day = item.recurrence.working_day if item.recurrence is not None else None
     found += working_day_consistency(item.quote, working_day)
     found += day_of_month_consistency(
@@ -820,8 +831,13 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     date of its own start and every earlier one the letter's dates as stored allow
     (:func:`~ordnung.ingest.gaps.start_variants`), so neither a corrected letter date nor an arrival day can
     move it later, and a note when the letter's own date is earlier than the one stored.
+
+    A period its words count back that the reading counts forward is counted back
+    (:func:`~ordnung.ingest.verify.counted_back`: the stored reading stays as read, so a recompute does the same);
+    a day of the month the period ends on that its quote doesn't name (``END_DAY_NOT_IN_QUOTE``) never makes the
+    date later than the period's own end (:func:`_without_unnamed_day`).
     """
-    spec = verified.item.date
+    spec = counted_back(verified.item.date, verified.item.quote)
     if spec.type == "none":
         return ComputedDate(receipt=None, due_date=None, send_by=None, source="none")
     ctx = replace(ctx, quote=verified.item.quote)
@@ -829,6 +845,10 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
         receipt = _check_receipt(verified, ctx, postal_buffer_days=postal_buffer_days)
     else:
         receipt = grade_receipt(compute_due(spec, ctx, postal_buffer_days=postal_buffer_days), verified)
+        if END_DAY_NOT_IN_QUOTE in verified.reasons:
+            receipt = _without_unnamed_day(
+                receipt, spec, verified, ctx, postal_buffer_days=postal_buffer_days
+            )
     fixed = spec.type == "fixed"
     notice = _notice_beside(verified, receipt, ctx, postal_buffer_days=postal_buffer_days)
     settled = settle(
@@ -853,6 +873,32 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
         conflict=settled is not None,
         notice=bool(notice) and settled is not None,
     )
+
+
+def _without_unnamed_day(
+    receipt: ComputationReceipt,
+    spec: DateSpec,
+    verified: VerifiedItem,
+    ctx: RuleContext,
+    *,
+    postal_buffer_days: int,
+) -> ComputationReceipt:
+    """The receipt of a period that ends on a day of its month the item's quote doesn't name: the reading's day
+    ("Ende des Folgemonats" read from "innerhalb eines Monats") is no grounded later date, so when the period's own
+    end is earlier, that end counts — graded the same (``END_DAY_NOT_IN_QUOTE``), with a note naming the later day."""
+    plain = grade_receipt(
+        compute_due(
+            spec.model_copy(update={"day_of_month": None}), ctx, postal_buffer_days=postal_buffer_days
+        ),
+        verified,
+    )
+    if plain.due_date is None or receipt.due_date is None or plain.due_date >= receipt.due_date:
+        return receipt
+    note = (
+        f"Read as ending on {fmt_date(date.fromisoformat(receipt.due_date))}, a day of the month the letter's "
+        "sentence doesn't name: we show the earlier date the period itself ends on."
+    )
+    return plain.model_copy(update={"warnings": [*plain.warnings, note]})
 
 
 def _notice_beside(

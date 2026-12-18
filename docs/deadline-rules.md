@@ -88,6 +88,8 @@ below). Concretely:
 | Letter counts from "today" | Reads it as the letter's date, never the (later) day it is processed (`medium`). |
 | Fine or penal order without the envelope date | Counts from the letter's date — no 4-day fiction, which could be later than a yellow-envelope delivery. |
 | Period counted backwards ("one month before …") on a weekend/holiday | Never moves to a later day + a `safe_date` on the working day before. |
+| Reading counts a period forward that the letter counts back ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as two weeks *after* 14.01.2027) | Counts it back from that date, the earlier day, when a word that counts back follows the period itself ("vor", "vorher", "zuvor", "before", "prior to", "in advance"); `medium`, "please check" (`period_counted_back`). Words that leave the direction open, or a period counted back with no date to count back from, keep the reading's date at `low` (`period_direction_unclear`). Section 3. |
+| Reading ends a period on a day of its month ("bis zum Ende des Folgemonats") that the item's sentence doesn't name | Keeps the earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Section 3. |
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
@@ -209,6 +211,51 @@ The same backward count is used for any deadline a letter states backwards ("pay
 the course starts on Tue 6 Oct 2026" → Sat 5 Sep 2026). § 193 BGB only extends periods that run
 forward, so a backward deadline **never moves to a later day** (`backward_no_shift`): it stays on
 Sat 5 Sep and gets a `safe_date` of Fri 4 Sep.
+
+**Which way a period counts.** A reading gives a period counted back with a negative `amount` (the extraction
+prompt asks for it: "spätestens zwei Wochen vor Kursbeginn am 14.01.2027" is −2 weeks from 14.01.2027). Before the
+engine counts, the reading is checked against its own words — the spec's `text` and the item's quote
+(`verify.period_directions`, `verify.direction_reasons`): a period of the same length followed right away by a
+word that counts back ("vor", "vorher", "zuvor", "vorab", "früher", "im Voraus", "before", "prior to", "in
+advance", "ahead of"; a bound such as "spätestens" or the period repeated in brackets may stand between) counts
+back; one followed by "nach", "ab", "seit", "after", "from", "of" counts on. "vor" that governs no period changes
+nothing: before the period ("vor Ablauf von zwei Wochen nach Zugang"), in another sentence ("innerhalb von 14
+Tagen. Vor Ablauf der Frist …"), a comparison ("wie vorher vereinbart"), "vor allem", "vor Ort", the court or
+authority something is lodged with ("Klage vor dem Sozialgericht"), or a separable verb's particle ("legen Sie
+uns 14 Tage vor."). Then:
+
+- read forward from a date it names (`explicit_date`) while its words count back → counted back from that date
+  (`plan.compute_item`, `verify.counted_back`; the stored reading stays as read, so a recompute does the same):
+  the earlier day, `medium`, "please check" (`period_counted_back`). Example: +2 weeks from Thu 14 Jan 2027 would
+  be Thu 28 Jan; counted back it is Wed 30 Dec 2026.
+- words that leave it open — counted back a few words on but not right after the period ("zwei Wochen und damit
+  rechtzeitig vor Kursbeginn"), counted both ways, counted back with no date to count back from (a reading from
+  the letter's date or its delivery), or a reading counted back that its words don't count back → the reading's
+  date, `low`, "please check" (`period_direction_unclear`).
+
+**The end of a month.** A period that ends on a day of a month — "bis zum Ende des auf den Zugang folgenden
+Monats", "Ende des Folgemonats", "am 15. des Folgemonats" — is read as its months and `DateSpec.day_of_month`
+(31 is a month's last day, as for a recurrence). The engine counts the months as any period, then moves the
+end to that day of the month it fell in: "the end of a month" is its last day, "the middle" its 15th (§ 192 BGB,
+`bgb_192`), and a day the month lacks is its last day. Only then does a payment's, a declaration's or an
+objection's end move off a weekend or holiday (§ 193 BGB and its siblings); a notice's never does. Counted
+back the same: "bis zum Ende des Monats vor Kursbeginn" (−1 month, day 31) from Thu 14 Jan 2027 is Thu 31 Dec
+2026.
+
+| Start | Period | Day of the month | Last day |
+|---|---|---|---|
+| Fri 20 Nov 2026 (letter's date) | 1 month | 31 ("Ende des Folgemonats") | Thu 31 Dec 2026 |
+| Fri 20 Nov 2026 | 1 month | 15 ("am 15. des Folgemonats") | Tue 15 Dec 2026 |
+| Sat 31 Jan 2026 | 1 month | 31 | Sat 28 Feb 2026 → Mon 2 Mar 2026 for a payment |
+
+The item's quote must name that day with its months (`verify.month_ends_named`: "Ende des auf den Zugang folgenden
+Monats" and "Ende des Folgemonats" are one month and the 31st, "Ende des dritten auf die Bekanntgabe folgenden
+Kalendermonats" three, "bis zum Ende des Monats" and "zum Monatsende" none, "by the end of the month following
+receipt" one; "Ende des Monats nach Zugang" doesn't say which month), or name the period and the day apart
+("innerhalb eines Monats zum Monatsende"). Otherwise the day is the reading's, not the letter's: the date is the
+earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Where a statute
+sets the period (a tax objection's month), a later day of the month in the letter doesn't lengthen it: the law's
+end counts, with a warning (`medium`), as for any letter whose period differs from the statute's.
 
 ---
 
@@ -1497,6 +1544,7 @@ action, contracts, sending and form, price increases).
 | `bgb_187_1` | The day of the event is not counted | § 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__187.html) |
 | `bgb_187_2` | Periods that start at the beginning of a day | § 187 Abs. 2 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__187.html) |
 | `bgb_188` / `bgb_188_3` | When a period ends / shorter months | § 188 BGB; § 43 StPO; § 64 Abs. 2 SGG | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__188.html) |
+| `bgb_192` | Start, middle and end of a month | § 192 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__192.html) |
 | `bgb_193` | Weekend and holiday shift | § 193 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__193.html) |
 | `ao_108_3` | Shift (tax) | § 108 Abs. 3 AO | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/ao_1977/__108.html) |
 | `vwvfg_31_3` | Shift (authorities) | § 31 Abs. 3 VwVfG | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/vwvfg/__31.html) |

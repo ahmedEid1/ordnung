@@ -1277,6 +1277,11 @@ def _spec_schema(schema: dict[str, Any]) -> None:
     full = DateSpecArg.model_json_schema()
     for key in ("title", "description"):
         full.pop(key, None)
+    # The extraction prompt's additions (a field's description, the end's day of the month) stay out of what
+    # this condition's model reads (see the module's docstring); a spec that gives the day still computes.
+    full["properties"].pop("day_of_month", None)
+    for field in full["properties"].values():
+        field.pop("description", None)
     schema.update(full)
 
 

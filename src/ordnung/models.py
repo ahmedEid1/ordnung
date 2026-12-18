@@ -224,13 +224,31 @@ class Evidence(_Model):
 class DateSpec(_Model):
     """What a document *says* about a date. The rules engine turns this into a concrete date."""
 
+    # Part of the extraction prompt's schema, which the benchmark's recordings pin by version
+    # (evals/recorded/*/prompts.lock.json): a changed field description is a changed prompt. The rules
+    # tools list this schema without these descriptions and without ``day_of_month``
+    # (ordnung.assistant.rules_tools._spec_schema), so their condition reads what it was recorded with.
+    # ``day_of_month`` is left out of a dump while empty: a spec without one serialises as before it existed,
+    # so stored to-dos, Ask's ledger fingerprint and its recorded tool results stay the same.
     type: Literal["fixed", "relative", "none"]
     date: str | None = None
     time: str | None = None
     anchor: Literal["document_date", "deemed_delivery", "receipt", "explicit_date", "today"] | None = None
     anchor_date: str | None = None
-    amount: int | None = None
+    amount: int | None = Field(
+        default=None, description="the period's length; negative when counted back ('2 Wochen vor …' is -2)"
+    )
     unit: PeriodUnit | None = None
+    day_of_month: int | None = Field(
+        default=None,
+        ge=1,
+        le=31,
+        exclude_if=lambda day: day is None,
+        description=(
+            "the day of the month the period ends on, once counted: 31 for a month's end ('Ende des "
+            "Folgemonats': amount 1, unit months), 15 for 'am 15. des Folgemonats'; else empty"
+        ),
+    )
     delivery_rule: Literal["none", "de_admin_post", "de_admin_electronic", "de_admin_portal"] = "none"
     shift_rule: Literal["auto", "none", "next_business_day"] = "auto"
     nature: DateNature = "other"

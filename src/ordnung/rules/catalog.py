@@ -112,6 +112,15 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         None,
     ),
     (
+        "bgb_192",
+        "Start, middle and end of a month",
+        "§ 192 BGB",
+        "When a date is set as the start, the middle or the end of a month, it is the 1st, the 15th or the "
+        "last day of that month. A period 'to the end of the following month' ends on that month's last day.",
+        f"{_GII}/bgb/__192.html",
+        None,
+    ),
+    (
         "bgb_193",
         "Weekend and holiday shift (private law)",
         "§ 193 BGB",

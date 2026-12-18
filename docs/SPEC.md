@@ -307,9 +307,12 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
 - **fixed** dates are returned as written (appointments never shift); an objection, payment or declaration date on
   a weekend or holiday that may legally move to the next working day stays as written at `medium`
   (`docs/deadline-rules.md` § 4).
-- **relative**: anchor → optional deemed delivery → period arithmetic → § 193 BGB-type shift to the
+- **relative**: anchor → optional deemed delivery → period arithmetic (a negative `amount` counts back) → the
+  day of the month the letter names (`day_of_month`: 31 for "bis zum Ende des Folgemonats", a month's last day,
+  § 192 BGB) → § 193 BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
-  `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift.
+  `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift. A period read forward that its words
+  count back from the date it names is counted back (`docs/deadline-rules.md` § 3).
 - **deemed delivery** (`de_admin_post`): letters posted from 2025-01-01 count as delivered on the
   4th day after posting (3rd day before 2025) — § 122 Abs. 2 Nr. 1 AO / § 41 Abs. 2 VwVfG /
   § 37 Abs. 2 SGB X (PostModG; Land authorities: § 21). For tax letters (AO) that day moves to the next working day when it is a
@@ -2644,7 +2647,10 @@ handwritten signature → "print, sign, send by Einwurf-Einschreiben"). No brand
 
 **Verification.** `spec_consistency`: numbers (digits and German/English number words), units
 (Tag/Woche/Monat/Werktag/day/week/month) and explicit dates parsed from the quote must match the
-DateSpec; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
+DateSpec (a period counted back by its length; one that ends on a day of its month by its months and that day,
+"Ende des auf den Zugang folgenden Monats", else `end_day_not_in_quote`); a relative period must run the way its
+words say (`direction_reasons`: read forward but counted back by the words → counted back, `period_counted_back`;
+the direction left open → `period_direction_unclear`, `low`); fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
 item's date may be an occurrence of the schedule from a date its quote writes — "fällig am 15.11.2026"
 every 3 months covers 15.02.2027, never 15.12.2026 — or any date when its quote writes none:
 `plan._stated_in_document`); ambiguous numeric dates (e.g. 03/05/2026 in English) → `low` confidence. A

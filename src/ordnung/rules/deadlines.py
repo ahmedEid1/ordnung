@@ -50,9 +50,10 @@ from ordnung.rules.explain import (
     fmt_date,
     fmt_period,
     notice_phrase,
+    ordinal,
     reason_phrase,
 )
-from ordnung.rules.periods import add_period, latest_receipt_for, shift_to_business_day
+from ordnung.rules.periods import add_period, days_in_month, latest_receipt_for, shift_to_business_day
 
 #: Default business days allowed for a letter to arrive (SPEC § 21).
 POSTAL_BUFFER_DAYS: Final = 4
@@ -1350,9 +1351,47 @@ def _check_fiction_day(trace: Trace, day: date, region: str | None, recipient: s
         )
 
 
-def _date_from(start: date, period: tuple[int, PeriodUnit], region: str | None, shift: bool) -> date:
-    """The end of a period counted forward from ``start``, moved off a weekend or holiday if ``shift``."""
-    end, _ = add_period(start, *period, region=region)
+class _Count(NamedTuple):
+    """A period as a deadline is counted with it: its length, and the day of the month it then ends on when the
+    letter names one (``DateSpec.day_of_month``: :func:`_on_day_of_month`)."""
+
+    amount: int
+    unit: PeriodUnit
+    day: int | None = None
+
+
+def _month_day(end: date, day: int | None) -> date:
+    """``end`` moved to ``day`` of its month, a day the month lacks to its last (:func:`_on_day_of_month`)."""
+    if day is None:
+        return end
+    return end.replace(day=min(day, days_in_month(end.year, end.month)))
+
+
+def _month_day_phrase(day: int) -> str:
+    """How the day of the month a period ends on reads: "to the end of that month", "to the 15th of that month"."""
+    return "to the end of that month" if day == 31 else f"to the {ordinal(day)} of that month"
+
+
+def _on_day_of_month(trace: Trace, end: date, day: int | None) -> date:
+    """A period's end moved to the day of its month the letter names ("bis zum Ende des auf den Zugang folgenden
+    Monats": one month, then that month's end; "am 15. des Folgemonats": one month, then that month's 15th).
+
+    The end of a month is its last day, its middle the 15th (§ 192 BGB); ``DateSpec.day_of_month`` gives the end as
+    31, and a day the month lacks is its last day, as when a period ends there (§ 188 Abs. 3 BGB). Only then does
+    the end move off a weekend or holiday, where the engine moves it (§ 193 BGB and its siblings).
+    """
+    if day is None:
+        return end
+    moved = _month_day(end, day)
+    trace.step(capitalize_first(f"{_month_day_phrase(day)}: {fmt_date(moved)}"), moved, "bgb_192")
+    return moved
+
+
+def _date_from(start: date, period: _Count, region: str | None, shift: bool) -> date:
+    """The end of a period counted forward from ``start`` (on its day of the month, if any), moved off a weekend or
+    holiday if ``shift``."""
+    end, _ = add_period(start, period.amount, period.unit, region=region)
+    end = _month_day(end, period.day)
     return calendar_de.next_business_day(end, region) if shift else end
 
 
@@ -1360,7 +1399,7 @@ def _older_matter_note(
     ctx: RuleContext,
     trace: Trace,
     due: date,
-    periods: list[tuple[int, PeriodUnit]],
+    periods: list[_Count],
     region: str | None,
     shift: bool,
     nature: str,
@@ -1392,7 +1431,7 @@ def _third_day_note(
     ctx: RuleContext,
     trace: Trace,
     due: date,
-    periods: list[tuple[int, PeriodUnit]],
+    periods: list[_Count],
     region: str | None,
     shift: bool,
     nature: str,
@@ -1444,7 +1483,7 @@ def _late_receipt_note(
     trace: Trace,
     event: date,
     due: date,
-    period: tuple[int, PeriodUnit],
+    period: _Count,
     region: str | None,
     shift: bool,
 ) -> None:
@@ -1587,7 +1626,7 @@ def _private_late_arrival(
     arrived: date,
     region: str | None,
     *,
-    period: tuple[int, PeriodUnit],
+    period: _Count,
     place: str | None,
     shift: bool,
 ) -> _LateArrival | None:
@@ -1611,13 +1650,13 @@ def _private_late_arrival(
     if posted is None:
         return None
     channel = _CHANNEL_BY_RULE.get(read.delivery_rule, "post")
-    signs = _land_signs(ctx, backward=period[0] < 0)
+    signs = _land_signs(ctx, backward=period.amount < 0)
     deemed = resolve_delivery(
         posted.day, scope=None, channel=channel, region=region, arrived=arrived, may_be_in=signs
     ).day
     if arrived <= deemed:
         return None
-    if period[0] < 0:
+    if period.amount < 0:
         return _LateArrival(arrived, posted, channel, deemed, None)
     later = _date_from(arrived, period, place, shift)
     if later == _date_from(deemed, period, place, shift):
@@ -1712,6 +1751,7 @@ def _compute_relative(
         return _no_date(trace, ctx, found)
     amount, unit = found
     period = fmt_period(amount, unit)
+    counted_with = _Count(amount, unit, spec.day_of_month)
     read = spec
     counted = from_arrival(spec, ctx)
     no_delivery, spec = counted is not spec, counted
@@ -1721,7 +1761,7 @@ def _compute_relative(
     arrived = ctx.received_date if from_receipt and ctx.received_confirmed else None
     late = (
         _private_late_arrival(
-            read, ctx, arrived, region, period=(amount, unit), place=place, shift=_shift_applies(spec)
+            read, ctx, arrived, region, period=counted_with, place=place, shift=_shift_applies(spec)
         )
         if arrived is not None
         else None
@@ -1803,25 +1843,28 @@ def _compute_relative(
     backward = amount < 0
     counted_back_from: date | None = None
     # the periods the deadline is counted with: the letter's, and the law's when they differ (the earlier end counts)
-    periods: list[tuple[int, PeriodUnit]] = [(amount, unit)]
+    periods: list[_Count] = [counted_with]
+    # the day of its month the deadline ends on, as the letter names it (none once the law's period is used)
+    day = spec.day_of_month
     if not backward:
         raw_end, steps = add_period(event, amount, unit, region=place)
         trace.step(f"Counting starts the day after {fmt_date(event)}", event, "bgb_187_1")
         trace.extend(steps[1:])
-        if (
-            statute
-            and statutory_periods
-            and not any(_same_period((amount, unit), p) for p in statutory_periods)
-        ):
-            legal = statutory_periods[0]
-            periods.append(legal)
+        counted_end = raw_end
+        raw_end = _on_day_of_month(trace, raw_end, day)
+        same = any(_same_period((amount, unit), p) for p in statutory_periods)
+        # the law's period, when the letter's differs or ends on another day of its month
+        if statute and statutory_periods and not (same and raw_end == counted_end):
+            legal = (amount, unit) if same else statutory_periods[0]
+            periods.append(_Count(*legal))
             legal_end, _ = add_period(event, *legal, region=place)
+            says = period if day is None else f"{period}, {_month_day_phrase(day)}"
             trace.soft(
-                f"The letter says {period}, but the law ({catalog.citation(statute)}) gives "
+                f"The letter says {says}, but the law ({catalog.citation(statute)}) gives "
                 f"{fmt_period(*legal)} — please check. We use the earlier of the two dates."
             )
             if legal_end < raw_end:
-                raw_end, period = legal_end, fmt_period(*legal)
+                raw_end, period, day = legal_end, fmt_period(*legal), None
                 trace.step(
                     capitalize_first(f"{period} later (statutory period): {fmt_date(raw_end)}"),
                     raw_end,
@@ -1847,6 +1890,9 @@ def _compute_relative(
             counts = calendar_de.is_werktag if unit == "werktage" else calendar_de.is_business_day
             span = (raw_end + timedelta(days=i) for i in range(1, (inclusive_end - raw_end).days + 1))
             check_regional_holidays(trace, (d for d in span if counts(d)), later=False)
+        raw_end = _on_day_of_month(trace, raw_end, day)
+    if day is not None:
+        relation = f"{relation}, {_month_day_phrase(day)},"
 
     if statute is not None:
         trace.use(statute)
@@ -1884,7 +1930,7 @@ def _compute_relative(
             check_regional_holidays(trace, [raw_end], later=False)
     if uses_delivery and not backward:
         _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
-        _late_receipt_note(ctx, trace, event, due, (amount, unit), place, shift)
+        _late_receipt_note(ctx, trace, event, due, counted_with, place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
         _third_day_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if late is not None:

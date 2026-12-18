@@ -8491,7 +8491,8 @@
                 "type": "null"
               }
             ],
-            "title": "Amount"
+            "title": "Amount",
+            "description": "the period's length; negative when counted back ('2 Wochen vor …' is -2)"
           },
           "unit": {
             "anyOf": [
@@ -8511,6 +8512,20 @@
               }
             ],
             "title": "Unit"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 31.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Of Month",
+            "description": "the day of the month the period ends on, once counted: 31 for a month's end ('Ende des Folgemonats': amount 1, unit months), 15 for 'am 15. des Folgemonats'; else empty"
           },
           "delivery_rule": {
             "type": "string",

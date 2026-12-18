@@ -2084,3 +2084,122 @@ def test_a_letter_served_with_a_pzu_gets_no_delivery_days() -> None:
         assert compute_due(spec, replace(served, formal_service=False)).due_date > "2026-12-07"
 
     check_rows([pytest.param(row, id=name) for row, name in zip(PZU_SPECS, PZU_SPEC_IDS, strict=True)], check)
+
+
+# ------------------------------------------------------------------- a period to a day of the month
+
+
+def month_end_spec(**kw: Any) -> DateSpec:
+    """A payment due "bis zum Ende des Folgemonats" from the letter's date (a company's letter)."""
+    base: dict[str, Any] = {"type": "relative", "anchor": "document_date", "amount": 1, "unit": "months"}
+    base.update({"day_of_month": 31, "nature": "payment", "text": "bis zum Ende des Folgemonats"})
+    base.update(kw)
+    return DateSpec(**base)
+
+
+def private(**kw: Any) -> RuleContext:
+    kw.setdefault("today", "2026-11-24")
+    kw.setdefault("sender_kind", "company")
+    return ctx(private_sender=True, recipient_region="NW", **kw)
+
+
+MONTH_DAY_ENDS = [
+    # the letter's date, period, day of the month → the last day (§ 192 BGB), then the shift (§ 193 BGB)
+    pytest.param("2026-11-20", 1, 31, "2026-12-31", id="end of the following month"),
+    pytest.param("2026-11-20", 1, 15, "2026-12-15", id="15th of the following month, before the month's day"),
+    pytest.param("2026-01-31", 1, 31, "2026-03-02", id="Sat 28 Feb is the month's end, moved to Monday"),
+    pytest.param("2026-11-20", 0, 31, "2026-11-30", id="end of this month"),
+    pytest.param("2026-12-03", 2, 30, "2027-03-01", id="a day February lacks: Sun 28 Feb, moved to Monday"),
+]
+
+
+def test_a_period_to_a_day_of_the_month_ends_there() -> None:
+    """ "bis zum Ende des Folgemonats", "am 15. des Folgemonats": the period is counted, then its end moves to that
+    day of its month — the end of a month is its last day (§ 192 BGB) — and only then off a weekend or holiday."""
+
+    def check(letter: str, months: int, day: int, expected: str) -> None:
+        receipt = compute_due(month_end_spec(amount=months, day_of_month=day), private(document_date=letter))
+        assert (receipt.due_date, receipt.confidence) == (expected, "high"), receipt.warnings
+        assert "bgb_192" in receipt.rule_ids
+
+    check_rows(MONTH_DAY_ENDS, check)
+
+
+def test_a_period_to_a_day_of_the_month_says_so_in_its_steps_and_summary() -> None:
+    receipt = compute_due(month_end_spec(), private(document_date="2026-11-20", region="NW"))
+    assert [step.label for step in receipt.steps[:3]] == [
+        "Counting starts the day after Fri 20 Nov 2026",
+        "One month later: Sun 20 Dec 2026",
+        "To the end of that month: Thu 31 Dec 2026",
+    ]
+    assert receipt.steps[2].citation == "§ 192 BGB"
+    assert receipt.summary == (
+        "One month after the letter's date (Fri 20 Nov 2026), to the end of that month, is Thu 31 Dec 2026."
+    )
+    fifteenth = compute_due(month_end_spec(day_of_month=15), private(document_date="2026-11-20", region="NW"))
+    assert fifteenth.steps[2].label == "To the 15th of that month: Tue 15 Dec 2026"
+
+
+def test_a_period_counted_back_to_a_day_of_the_month() -> None:
+    """ "bis zum Ende des Monats vor Kursbeginn am 14.01.2027": one month back, then that month's end — the day
+    never moves (a period counted back never ends later), so a safe date stands before a weekend."""
+    spec = DateSpec(
+        type="relative",
+        anchor="explicit_date",
+        anchor_date="2027-01-14",
+        amount=-1,
+        unit="months",
+        day_of_month=31,
+        nature="payment",
+    )
+    receipt = compute_due(spec, private(region="NW"))
+    assert (receipt.due_date, receipt.confidence) == ("2026-12-31", "high")
+    assert receipt.summary.startswith(
+        "One month before Thu 14 Jan 2027, to the end of that month, is Thu 31 Dec"
+    )
+    weekend = compute_due(spec.model_copy(update={"anchor_date": "2026-11-10"}), private(region="NW"))
+    assert (weekend.due_date, weekend.safe_date) == ("2026-10-31", "2026-10-30")  # Sat 31 Oct, kept
+
+
+def test_a_statute_s_period_never_ends_later_for_a_day_of_the_month() -> None:
+    """A tax objection's month (§ 355 AO) read "bis zum Ende des Folgemonats": the law's end counts — the letter
+    can't lengthen the statutory period — with a warning (``medium``). A day of the month before the law's end
+    is the letter's earlier date, with the same warning."""
+    tax = ctx(region="NW", document_date="2026-11-18", delivery_scope="ao", today="2026-11-24")
+    spec = notice_spec(legal_basis="§ 355 Abs. 1 AO", day_of_month=31)
+    receipt = compute_due(spec, tax)
+    assert (receipt.due_date, receipt.confidence) == ("2026-12-23", "medium")
+    assert receipt.summary.endswith("one month later is Wed 23 Dec 2026.")
+    assert receipt.warnings[0] == (
+        "The letter says one month, to the end of that month, but the law (§ 355 Abs. 1 AO; § 357 AO) gives one "
+        "month — please check. We use the earlier of the two dates."
+    )
+    assert [step.rule_id for step in receipt.steps[5:7]] == ["bgb_192", "ao_355"]
+    earlier = compute_due(spec.model_copy(update={"day_of_month": 15}), tax)
+    assert (earlier.due_date, earlier.confidence) == ("2026-12-15", "medium")
+    assert "to the 15th of that month" in earlier.summary
+    # the letter's period differs too: both are named, the earlier end counts
+    weeks = compute_due(spec.model_copy(update={"amount": 6, "unit": "weeks", "day_of_month": 31}), tax)
+    assert weeks.due_date == "2026-12-23"
+    assert weeks.warnings[0].startswith("The letter says six weeks, to the end of that month, but the law")
+
+
+def test_notes_on_another_delivery_day_count_to_the_same_day_of_the_month() -> None:
+    """The notes that name the date from another delivery day count to the letter's day of the month too: an
+    authority of unknown Land counted with the 4th day, whose 3rd day ends the period in the same month, has no
+    earlier deadline to name; nor has an arrival a day later."""
+    spec = notice_spec(legal_basis=None, nature="payment", day_of_month=31)  # "bis Ende des Folgemonats"
+    receipt = compute_due(spec, ctx(today="2025-12-02", document_date="2025-12-01", delivery_scope="vwvfg"))
+    # the 4th day (Fri 5 Dec) and the 3rd (Thu 4 Dec) both end on Sat 31 Jan, moved to Mon 2 Feb
+    assert (receipt.due_date, receipt.confidence) == ("2026-02-02", "high")
+    assert not any(warning.startswith(FOURTH_DAY_COUNTED) for warning in receipt.warnings)
+    other = notice_spec(nature="other", legal_basis=None, day_of_month=31)
+    arrived = ctx(
+        region="NW",
+        document_date="2026-09-14",
+        received_date="2026-09-21",
+        received_confirmed=True,
+        delivery_scope="ao",
+    )
+    later = compute_due(other, arrived)
+    assert later.due_date == "2026-10-31" and "late_receipt" not in later.rule_ids

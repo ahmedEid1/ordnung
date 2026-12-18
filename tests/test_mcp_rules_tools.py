@@ -1970,3 +1970,24 @@ def test_a_court_order_never_gets_an_administrative_delivery_fiction(tools: Rule
     )
     assert "zpo_692" in {rule["id"] for rule in named["rules"]} and named["confidence"] != "high"
     assert any("§ 694 ZPO" in warning for warning in named["warnings"])
+
+
+def test_the_spec_schema_lists_what_the_tools_condition_was_recorded_with() -> None:
+    """The extraction prompt's additions to ``DateSpec`` (a field's description, the end's ``day_of_month``) stay out
+    of the tool listing — the benchmark's rules-tool condition reads it as its prompt — while a spec that gives
+    the day is still computed ("bis zum Ende des Folgemonats" from Fri 20 Nov 2026: Thu 31 Dec)."""
+    compute = next(d for d in tool_definitions() if d["name"] == "compute_deadline")
+    spec = compute["input_schema"]["properties"]["spec"]
+    assert "day_of_month" not in spec["properties"] and "day_of_month" in DateSpec.model_fields
+    assert not any("description" in field for field in spec["properties"].values())
+    month_end = {
+        "type": "relative",
+        "anchor": "document_date",
+        "amount": 1,
+        "unit": "months",
+        "day_of_month": 31,
+    }
+    result = at("2026-11-24").compute_deadline(
+        {**month_end, "nature": "payment"}, document_date="2026-11-20", sender_kind="company", region="NW"
+    )
+    assert result["due_date"] == "2026-12-31"

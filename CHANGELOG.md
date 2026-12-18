@@ -17,8 +17,17 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   against the change (§ 4 S. 2 KSchG); the end of a fixed-term job gets three weeks after it to challenge the fixed
   term (§ 17 TzBfG); a probate court's letter to an heir gets six weeks to renounce the inheritance (§ 1944 BGB).
   Each is filed only when the letter doesn't already give that deadline itself (ADR 0010, updated).
+- **"Bis zum Ende des Folgemonats" and "am 15. des Folgemonats" are computed.** A period that ends on a day of a
+  month is counted to that day (§ 192 BGB) before any weekend shift; a day the letter's sentence doesn't name
+  never makes the date later.
 
 ### Changed
+
+- **A period the letter counts back is counted back.** "Spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read
+  as two weeks *after* that day is now counted back to Wed 30 Dec 2026 and says "Please check"; words that leave
+  the direction open make the date `low`. The letter reading is also asked for a posting day the letter states
+  and for periods counted back, and told truly what happens to a written date on a weekend (extraction prompt
+  version 13).
 
 - **More ways of saying when a letter was delivered are understood.** "Persönlich übergeben am …", "Übergabe am
   …", "Zugang der Kündigung am …", "Zustellung per Bote", an acknowledgement ("Erhalten am …", "Ich habe die
