@@ -169,8 +169,8 @@ FINAL_COMPOSITION: dict[str, dict[str, int | None]] = {
     "holdout5": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 112},
     # as newkinds: four one-page letters of each of its seven families, 4 photos
     "newkinds2": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 28},
-    # 24 template letters (S, T), a letter of each newkinds family, an adversarial letter of each kind, 6 photos
-    "dev2": {"entries": 42, "photos": 6, "adversarial": None, "scored": None},
+    # 24 template letters (S, T), 7 newkinds letters, 5 adversarial ones, 6 photos (one adversarial): 39 dates
+    "dev2": {"entries": 42, "photos": 6, "adversarial": 6, "scored": 39},
 }
 #: The newkinds split's seven families.
 NEWKINDS_FAMILIES = (

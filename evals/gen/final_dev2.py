@@ -48,6 +48,50 @@ PLAN: dict[str, tuple[tuple[str, str, str], ...]] = {
     ),
 }
 
-CONVENTIONS_FINAL: list[dict[str, Any]] = []
+CONVENTIONS_FINAL: list[dict[str, Any]] = [
+    # dev2_letters.py's conventions (f40 to f49)
+    {
+        "id": "f40",
+        "disputed": True,
+        "text": "A period of Arbeitstage or Werktage that the letter defines as Monday to Friday, or Monday to Saturday, "
+        "without public holidays counts 24 and 31 December when they fall on such a day: neither is a public holiday under "
+        "federal law or any Land's holiday act. The count starts on the day after the event (§ 187 Abs. 1 BGB). The other "
+        "reading leaves both days out of the count, as days on which offices and banks commonly do not work, and counts "
+        "on to the next such day.",
+    },
+    {
+        "id": "f41",
+        "disputed": False,
+        "text": "An appointment the letter sets as a span of hours on one day (a visit between two stated times) is labelled "
+        "with that day and the span's first time; an appointment is kept as set and never moved.",
+    },
+    # dev2_more.py's conventions (f50 to f59)
+    {
+        "id": "f50",
+        "disputed": False,
+        "text": "Operating-cost statement given in time: a statement that reaches the tenant by the end of the twelfth month "
+        "after its billing period (§ 556 Abs. 3 S. 2 BGB) can found a Nachforderung, which § 556 Abs. 3 S. 3 BGB excludes "
+        "only for a later one; the payment day the statement names for the balance is labelled as a date stated in a "
+        "private letter, and it falls on a working day, so no question under § 193 BGB arises.",
+    },
+    {
+        "id": "f51",
+        "disputed": False,
+        "text": "Withdrawal from a sale of several goods ordered together and delivered separately: 14 days (§ 355 Abs. 2 S. 1 "
+        "BGB) from the day the consumer receives the last of them (§ 356 Abs. 2 Nr. 1 b BGB), where the letter with the "
+        "withdrawal information came with that last delivery (§ 356 Abs. 3 S. 1 BGB); an earlier delivery the letter "
+        "names does not start the period. Sending the withdrawal in time is enough (§ 355 Abs. 1 S. 5 BGB), and an end on "
+        "a Saturday, Sunday or holiday moves to the next working day (§ 193 BGB).",
+    },
+]
 
-KIND_ALSO_ACCEPTED_FINAL: dict[str, list[str]] = {}
+KIND_ALSO_ACCEPTED_FINAL: dict[str, list[str]] = {
+    "dev2-adversarial-scam-1": ["fine"],  # sham office demanding a 'traffic fine' (other)
+    "dev2-appointment-T1": ["authority_letter"],  # Gesundheitsamt, school-entry examination (appointment)
+    "dev2-betriebskosten-1": ["utility_bill"],  # operating-cost statement (rent_lease)
+    "dev2-english_letter-S1": ["contract"],  # school re-enrolment agreement to sign and return (other)
+    "dev2-mahnbescheid-1": ["authority_letter"],  # court payment order (dunning)
+    "dev2-mieterhoehung-1": ["price_increase"],  # rent increase request (rent_lease)
+    "dev2-social_decision-T1": ["authority_letter"],  # Bezirksamt, Elterngeld decision (social_insurance)
+    "dev2-vollstreckungsbescheid-1": ["dunning"],  # enforcement order on a money claim (authority_letter)
+}
