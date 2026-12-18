@@ -7,7 +7,7 @@ module docstring says what a plug-in defines and which rules it checks):
 | --- | --- | --- | --- |
 | `holdout5` | `evals/gen/final_h5.py` | holdout4: the twelve template families in variants O, P, Q and R, and adversarial letters | `holdout5_admin.py`, `holdout5_private.py`, `holdout5_adversarial.py` |
 | `newkinds2` | `evals/gen/final_h5.py` | newkinds: its seven families, four one-page letters each | `newkinds2.py` |
-| `dev2` | `evals/gen/final_dev2.py` | the twelve template families in variants S and T, one letter of each in each variant; one letter of each newkinds family; one adversarial letter of each of the five kinds | `dev2_letters.py` |
+| `dev2` | `evals/gen/final_dev2.py` | the twelve template families in variants S and T, one letter of each in each variant; one letter of each newkinds family; one adversarial letter of each of the five kinds | `dev2_letters.py` (template families), `dev2_more.py` (newkinds families and adversarial letters) |
 
 All modules go in `evals/gen/`. Change no other file but the ones named here.
 

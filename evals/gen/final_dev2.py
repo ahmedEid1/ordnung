@@ -6,11 +6,12 @@ read; every scored date, contract date and appointment lies after it. Both days 
 letter is computed from them, so moving the window takes changing these two lines and regenerating, nothing else
 (``gen/WRITING.md``).
 
-``PLAN`` names the builder of each family by its module of ``gen`` and its function, all in ``dev2_letters.py``: the
-twelve template families in variants S and T (one letter of each family in each variant), one letter of each of the
-seven families of the newkinds split (numbered 1), and one adversarial letter of each of the five kinds. Until that
-module is written the split has no letters. ``CONVENTIONS_FINAL`` holds this plug-in's own labelling conventions, ids
-f40 to f59, and ``KIND_ALSO_ACCEPTED_FINAL`` the letters that fit a second document kind equally well.
+``PLAN`` names the builder of each family by its module of ``gen`` and its function: the twelve template families in
+variants S and T, one letter of each family in each variant (``dev2_letters.py``); one letter of each of the seven
+families of the newkinds split, numbered 1, and one adversarial letter of each of the five kinds (``dev2_more.py``). Until
+both modules are written the split is not checked for completeness. ``CONVENTIONS_FINAL`` holds this plug-in's own
+labelling conventions, ids f40 to f49 for ``dev2_letters.py`` and f50 to f59 for ``dev2_more.py``, and
+``KIND_ALSO_ACCEPTED_FINAL`` the letters that fit a second document kind equally well.
 """
 
 from __future__ import annotations
@@ -36,14 +37,14 @@ PLAN: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("english_letter", "dev2_letters", "english_letter"),
         ("relative_business_days", "dev2_letters", "business_days"),
         ("year_boundary", "dev2_letters", "year_boundary"),
-        ("mahnbescheid", "dev2_letters", "mahnbescheid"),
-        ("vollstreckungsbescheid", "dev2_letters", "vollstreckungsbescheid"),
-        ("kuendigung_arbeit", "dev2_letters", "kuendigung_arbeit"),
-        ("kuendigung_miete", "dev2_letters", "kuendigung_miete"),
-        ("mieterhoehung", "dev2_letters", "mieterhoehung"),
-        ("betriebskosten", "dev2_letters", "betriebskosten"),
-        ("widerruf", "dev2_letters", "widerruf"),
-        ("adversarial", "dev2_letters", "adversarial"),
+        ("mahnbescheid", "dev2_more", "mahnbescheid"),
+        ("vollstreckungsbescheid", "dev2_more", "vollstreckungsbescheid"),
+        ("kuendigung_arbeit", "dev2_more", "kuendigung_arbeit"),
+        ("kuendigung_miete", "dev2_more", "kuendigung_miete"),
+        ("mieterhoehung", "dev2_more", "mieterhoehung"),
+        ("betriebskosten", "dev2_more", "betriebskosten"),
+        ("widerruf", "dev2_more", "widerruf"),
+        ("adversarial", "dev2_more", "adversarial"),
     ),
 }
 
