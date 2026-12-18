@@ -813,9 +813,8 @@ def test_the_readme_paragraph(world: World) -> None:
     assert 'src="docs/assets/eval-light.svg" width="720"' in block
     paragraph = _paragraph(readme)
     assert paragraph == (
-        "On 7 deadlines in 6 synthetic letters, each read three times, Ordnung dates 95.2 % exactly right (95 % CI "
-        + summary._ci(world.build().primary.conditions["ordnung"].exact)
-        + "). "
+        "On 7 deadlines in 5 synthetic letters and 1 phone photo of them, each read three times, Ordnung dates 95.2 % "
+        "exactly right (95 % CI " + summary._ci(world.build().primary.conditions["ordnung"].exact) + "). "
         "The same model alone: 66.7 % (no clear difference); with the rules pasted in: 100.0 % (no clear "
         "difference); with the engine as a tool: 95.2 % (no clear difference). Late or missed: Ordnung 4.8 %, the "
         "others 0.0–19.0 %. [How it was measured, every number and its limits →](docs/evals.md)"
