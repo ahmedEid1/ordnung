@@ -5,16 +5,17 @@ the delivery day such a deadline counts from when only the reading names it (``d
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from typing import Any
 
 import pytest
 
-from ordnung.models import DateSpec, DocumentExtraction
+from ordnung.models import DateSpec, DocumentExtraction, ExtractedChange
 from ordnung.rules import catalog, routing
 from ordnung.rules.deadlines import RuleContext, grounded_delivery_day
 from ordnung.rules.due import compute_due
-from ordnung.rules.letters import ABROAD_NOTE, FIXED_TERM_NOTE
+from ordnung.rules.letters import ABROAD_NOTE, FIXED_TERM_NOTE, LEARNED_EARLIER_NOTE
 
 D = date.fromisoformat
 BUFFER = 3
@@ -78,10 +79,18 @@ def test_a_plain_dismissal_is_none(quote: str) -> None:
 
 def test_an_aenderungskuendigung_read_as_a_change_of_terms_is_filed_as_a_dismissal() -> None:
     """The model may read the offer as a change of terms: named an Änderungskündigung (or its statute or court
-    action), about a job, it is a dismissal all the same — and its end is the change's effective date."""
-    named = _dismissal("Änderungskündigung gemäß § 2 KSchG", change="terms_change")
+    action), about a job, it is a dismissal all the same — and its end is the day before the new terms apply (the
+    change's effective date), or that date when the letter writes it as the end."""
+    named = _dismissal("Änderungskündigung gemäß § 2 KSchG zum 31.01.2027", change="terms_change")
     assert routing.classify_letter(named) == "dismissal"
     assert routing.announced_end(named) == D("2027-01-31")
+    starts = _dismissal(
+        "Änderungskündigung: ab dem 01.02.2027 gelten neue Arbeitsbedingungen.", change="terms_change"
+    )
+    starts = starts.model_copy(
+        update={"change": starts.change.model_copy(update={"effective_date": "2027-02-01"})}
+    )
+    assert routing.announced_end(starts) == D("2027-01-31")
     # a change of terms that only offers new terms, or one about a flat, stays what the model read
     plain = _dismissal("Ab dem 01.02.2027 gelten neue Arbeitsbedingungen.", change="terms_change")
     assert routing.classify_letter(plain) is None and routing.announced_end(plain) is None
@@ -151,6 +160,15 @@ def test_the_reservation_is_due_by_the_end_of_a_shorter_notice_period() -> None:
     assert compute_due(_reservation_spec(), unwritten, postal_buffer_days=BUFFER).confidence == "low"
 
 
+def test_a_reservation_whose_notice_period_end_isn_t_read_is_please_check() -> None:
+    """Without the end of the notice period ("fristgerecht zum nächstmöglichen Zeitpunkt"), three weeks after the
+    arrival are shown — but a shorter notice period (a collective agreement's) would end the reservation's time
+    first: the date may be late, so please check, never high."""
+    receipt = compute_due(_reservation_spec(), _reservation_ctx(end_date=None), postal_buffer_days=BUFFER)
+    assert receipt.due_date == "2026-12-10" and receipt.confidence == "medium"
+    assert any("couldn't read when it ends" in warning for warning in receipt.warnings)
+
+
 def test_a_reservation_to_a_dismissal_without_notice_period_is_due_at_once() -> None:
     receipt = compute_due(
         _reservation_spec(), _reservation_ctx(ends_on_arrival=True), postal_buffer_days=BUFFER
@@ -194,18 +212,65 @@ ROUTED = [
     (DateSpec(type="relative", nature="payment", legal_basis="§ 17 TzBfG"), "employment", None),
     # the renunciation
     (DateSpec(type="relative", nature="declaration", legal_basis="§ 1944 BGB"), "other", "bgb_1944"),
-    (
-        DateSpec(type="relative", nature="declaration", text="Ausschlagungsfrist sechs Wochen"),
-        "other",
-        "bgb_1944",
-    ),
     (DateSpec(type="relative", nature="appointment", text="Ausschlagung"), "other", None),
+    # the renunciation's words, but no court and no statute: a bank's or a creditor's request date
+    (
+        DateSpec(type="fixed", date="2026-12-15", nature="declaration", text="Ihre Ausschlagungserklärung"),
+        "other",
+        None,
+    ),
+    # "Vorbehalt" in a dismissal that isn't the reservation to new terms
+    (
+        DateSpec(
+            type="fixed",
+            date="2026-12-07",
+            nature="declaration",
+            text="Die Auszahlung der Abfindung steht unter dem Vorbehalt, dass Sie uns den Erhalt bestätigen.",
+        ),
+        "dismissal",
+        None,
+    ),
+    (
+        DateSpec(
+            type="relative",
+            nature="declaration",
+            text="Vorbehalt, dass die Änderung sozial gerechtfertigt ist",
+        ),
+        "dismissal",
+        "kschg_2",
+    ),
 ]
 
 
 @pytest.mark.parametrize(("spec", "letter", "rule"), ROUTED)
 def test_a_letter_s_own_date_follows_the_rule_it_names(spec: DateSpec, letter: str, rule: str | None) -> None:
     assert routing.special_rule(spec, letter, authority=False) == rule
+
+
+def test_a_renunciation_is_routed_by_its_words_only_in_a_court_s_letter() -> None:
+    """A probate court's "Ausschlagungsfrist sechs Wochen" is § 1944 BGB's; a bank asking for the renunciation by its
+    own date sets no such period — counted under the law, its earlier date would be replaced by one weeks later."""
+    words = DateSpec(type="relative", nature="declaration", text="Ausschlagungsfrist sechs Wochen")
+    assert routing.special_rule(words, "other", authority=True, court=True) == "bgb_1944"
+    assert routing.special_rule(words, "other", authority=False) is None
+    cited = DateSpec(type="fixed", date="2026-12-15", nature="declaration", legal_basis="§ 1944 BGB")
+    assert routing.special_rule(cited, "other", authority=False) == "bgb_1944"
+    assert routing.cites_statute("bgb_1944", cited) and not routing.cites_statute("bgb_1944", words)
+    assert routing.cites_statute("sgb3_38", words)  # a rule without a statute to cite
+
+
+def test_a_law_s_date_routed_by_words_alone_over_an_earlier_letter_date_is_please_check() -> None:
+    """A court's fixed date routed to § 1944 BGB by its words alone: the law's later date is shown, but the letter's
+    earlier one may be for another step — please check, never high."""
+    words = DateSpec(type="fixed", date="2026-12-15", nature="declaration", text="Erklärung zur Ausschlagung")
+    by_will = _heir(delivery_days=(D("2026-11-20"),), heir_by_will=True)
+    receipt = compute_due(words, by_will, postal_buffer_days=BUFFER)
+    assert receipt.due_date == "2027-01-04" and receipt.confidence == "low"  # the court's note and this one
+    assert any("by its words" in warning for warning in receipt.warnings)
+    cited = words.model_copy(update={"legal_basis": "§ 1944 BGB"})
+    assert not any(
+        "by its words" in w for w in compute_due(cited, by_will, postal_buffer_days=BUFFER).warnings
+    )
 
 
 def test_a_letter_s_own_reservation_date_stands_in_for_the_law_s() -> None:
@@ -244,6 +309,30 @@ FIXED_TERM_ENDS = [
 @pytest.mark.parametrize("sentence", FIXED_TERM_ENDS)
 def test_a_fixed_term_job_s_end_is_found(sentence: str) -> None:
     assert routing.fixed_term_end(_fixed_term(sentence)) == D("2027-03-31")
+
+
+def test_the_end_of_a_job_is_the_day_before_the_first_day_without_it() -> None:
+    """A change's effective date is the first day the new situation applies ("Ab dem 01.04.2027 besteht kein
+    Arbeitsverhältnis mehr"): the job ends the day before, and the three weeks run from that end (§ 17 TzBfG) — a
+    day late from the effective date. An end the quote writes as one ("endet mit Ablauf des 31.03.2027") is kept."""
+    after = "Ab dem 01.04.2027 besteht kein befristetes Arbeitsverhältnis mehr; es wird nicht verlängert."
+    change = {"type": "other", "effective_date": "2027-04-01", "quote": after}
+    assert routing.fixed_term_end(_fixed_term(after, change=change)) == D("2027-03-31")
+    both = "Ihr befristeter Arbeitsvertrag endet mit Ablauf des 01.04.2027 und wird nicht verlängert."
+    change = {"type": "other", "effective_date": "2027-04-01", "quote": both}
+    assert routing.fixed_term_end(_fixed_term(both, change=change)) == D("2027-04-01")
+    # a termination's effective date is its end
+    ended = routing.change_end(ExtractedChange(type="termination_by_provider", effective_date="2027-04-01"))
+    assert ended == D("2027-04-01")
+    assert routing.change_end(ExtractedChange(type="other")) is None
+
+
+def test_the_claim_s_end_is_written_where_the_first_day_without_the_job_is() -> None:
+    """The end the reading gives may be the day before the effective date the letter writes: that is written too."""
+    receipt = compute_due(
+        _claim(), _job(printed_days=frozenset({D("2027-04-01")})), postal_buffer_days=BUFFER
+    )
+    assert receipt.due_date == "2027-04-21" and receipt.confidence == "medium"
 
 
 def test_the_earlier_of_two_ends_read_counts() -> None:
@@ -429,17 +518,53 @@ def _renounce() -> DateSpec:
 
 
 def test_the_renunciation_is_due_six_weeks_after_the_letter_arrived() -> None:
+    """An heir under a will the probate court announces: the six weeks don't start before its letter (§ 1944 Abs. 2
+    S. 2 BGB), so they run from its arrival."""
     # from the letter's date until the day it arrived is known (Wed 18 Nov + 6 weeks = Wed 30 Dec)
-    assumed = compute_due(_renounce(), _heir(), postal_buffer_days=BUFFER)
+    assumed = compute_due(_renounce(), _heir(heir_by_will=True), postal_buffer_days=BUFFER)
     assert assumed.due_date == "2026-12-30" and assumed.confidence == "low"
     assert ABROAD_NOTE in assumed.warnings and "bgb_1944" in assumed.rule_ids
     # from the day the letter states: Fri 20 Nov + 6 weeks = Fri 1 Jan (New Year) → Mon 4 Jan 2027 (§ 193 BGB)
-    stated = compute_due(_renounce(), _heir(delivery_days=(D("2026-11-20"),)), postal_buffer_days=BUFFER)
+    by_will = _heir(delivery_days=(D("2026-11-20"),), heir_by_will=True)
+    stated = compute_due(_renounce(), by_will, postal_buffer_days=BUFFER)
     assert stated.due_date == "2027-01-04" and stated.confidence == "medium"  # a court's letter: never high
+    assert stated.steps[0].label.startswith("The probate court announced the will in its letter")
+    assert LEARNED_EARLIER_NOTE not in stated.warnings
     # counted by the BGB, not the ZPO
     assert any(step.citation == "§ 187 Abs. 1 BGB" for step in stated.steps)
-    regional = _heir(delivery_days=(D("2026-11-20"),), region="BY")
+    regional = replace(by_will, region="BY")
     assert compute_due(_renounce(), regional, postal_buffer_days=BUFFER).due_date == "2027-01-04"
+
+
+def test_a_statutory_heir_may_have_learned_of_the_inheritance_before_the_court_s_letter() -> None:
+    """A statutory heir's six weeks run from when they learned of the death and that they are heir (§ 1944 Abs. 2
+    S. 1 BGB) — a child often knows that weeks before the probate court writes. The date from the court's letter
+    may then be later than the law's: shown, but low, with a note that says so; the receipt never says they learned
+    of it from the letter."""
+    receipt = compute_due(_renounce(), _heir(delivery_days=(D("2026-11-20"),)), postal_buffer_days=BUFFER)
+    assert receipt.due_date == "2027-01-04" and receipt.confidence == "low"
+    assert LEARNED_EARLIER_NOTE in receipt.warnings
+    assert (
+        receipt.steps[0].label == "Counted from the probate court's letter, which arrived on Fri 20 Nov 2026"
+    )
+    assert not any("You learned of the inheritance" in step.label for step in receipt.steps)
+
+
+@pytest.mark.parametrize(
+    ("summary", "by_will"),
+    [
+        ("Testamentseröffnung: Das Testament der Erblasserin wurde am 10.11.2026 eröffnet.", True),
+        ("Eröffnung der Verfügung von Todes wegen vom 01.03.2020; Sie sind als Erbin eingesetzt.", True),
+        ("Sie sind aufgrund eines Erbvertrags Erbe.", True),
+        ("Ein Testament liegt nicht vor; Sie kommen als gesetzliche Erbin (Tochter) in Betracht.", False),
+        ("Sie kommen als gesetzlicher Erbe in Betracht.", False),
+        ("You will receive the court's letter; you are a statutory heir.", False),
+    ],
+)
+def test_an_heir_under_a_will_is_told_so_by_the_reading(summary: str, by_will: bool) -> None:
+    extraction = reading(sender={"name": "Amtsgericht Musterstadt – Nachlassgericht –", "kind": "authority"},
+                         summary=summary)  # fmt: skip
+    assert routing.heir_by_will(extraction) is by_will
 
 
 def test_an_heir_who_lives_abroad_has_six_months() -> None:
@@ -467,25 +592,27 @@ def test_a_renunciation_without_any_start_has_no_date() -> None:
 
 
 def _letter(**fields: Any) -> RuleContext:
-    """A letter dated Wed 18 Nov 2026 that prints Fri 20 Nov."""
+    """A letter dated Wed 18 Nov 2026 that writes Wed 18 and Fri 20 Nov beside a word for delivering it."""
     base: dict[str, Any] = {
         "today": D("2026-11-25"),
         "document_date": D("2026-11-18"),
-        "printed_days": frozenset({D("2026-11-18"), D("2026-11-20")}),
+        "delivery_word_days": frozenset({D("2026-11-18"), D("2026-11-20")}),
     }
     return RuleContext(**(base | fields))
 
 
 GROUNDED = [
-    # written on the letter, in the span, the only one named
+    # written on the letter beside a delivery word, in the span, the only one named
     ((D("2026-11-20"),), {}, D("2026-11-20")),
     # on the letter's date
     ((D("2026-11-18"),), {}, D("2026-11-18")),
     # not written on the letter: the model's alone
     ((D("2026-11-21"),), {}, None),
+    # written, but not beside a word for delivering it (an appointment, a due day, papers sent later)
+    ((D("2026-11-21"),), {"printed_days": frozenset({D("2026-11-21")})}, None),
     # before the letter's date, or too long after it
-    ((D("2026-11-17"),), {"printed_days": frozenset({D("2026-11-17")})}, None),
-    ((D("2026-12-03"),), {"printed_days": frozenset({D("2026-12-03")})}, None),
+    ((D("2026-11-17"),), {"delivery_word_days": frozenset({D("2026-11-17")})}, None),
+    ((D("2026-12-03"),), {"delivery_word_days": frozenset({D("2026-12-03")})}, None),
     # two days named: none settled
     ((D("2026-11-18"), D("2026-11-20")), {}, None),
     # code found two days of its own: the one the reading names among them
@@ -495,7 +622,7 @@ GROUNDED = [
     # no letter's date to measure it by
     ((D("2026-11-20"),), {"document_date": None}, None),
     # a letter dated on the calendar's last day (a misread "9999"): no day past it, and no error
-    ((date.max,), {"document_date": date.max, "printed_days": frozenset({date.max})}, date.max),
+    ((date.max,), {"document_date": date.max, "delivery_word_days": frozenset({date.max})}, date.max),
     ((D("2026-11-20"),), {"document_date": date.max}, None),
 ]
 

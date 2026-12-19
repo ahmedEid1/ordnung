@@ -89,7 +89,13 @@ from ordnung.ingest.plan import (
     sender_land_signs,
     verify_extraction,
 )
-from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import (
+    delivery_word_days,
+    posting_word_days,
+    printed_days,
+    stated_delivery_days,
+    stated_posting_days,
+)
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
 from ordnung.ingest.verify import parse_amounts
@@ -113,7 +119,7 @@ from ordnung.rules import RuleContext, compute_contract, is_private_sender, scop
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
 from ordnung.rules.delivery import is_federal_authority
-from ordnung.rules.routing import announced_end, is_court, is_labour_court, letter_kind
+from ordnung.rules.routing import announced_end, heir_by_will, is_court, is_labour_court, letter_kind
 from ordnung.secretary.scam import iban_valid, invalid_iban_message, normalize_iban
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -387,9 +393,12 @@ def ordnung_rule_context(
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
         printed_days=printed_days(pages),
+        posting_word_days=posting_word_days(pages),
         delivery_days=stated_delivery_days(pages),
+        delivery_word_days=delivery_word_days(pages),
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, None, pages),
+        heir_by_will=heir_by_will(extraction),
     )
 
 

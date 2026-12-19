@@ -916,6 +916,14 @@ _COUNTS_ON = re.compile(
     r"|following\b|later\b|since\b)",
     re.IGNORECASE,
 )
+# A notice period "to" an end: "mit einer Frist von drei Monaten zum 31.03.2027", "3 Monate zum Monatsende",
+# "three months' notice to the end of the term" — counted back from that end by definition (§§ 573c, 622 BGB).
+_COUNTS_TO_END = re.compile(
+    _BETWEEN
+    + r"(?:zum\s+(?:\d|ende\b|ablauf\b|schluss\b|ultimo\b|letzten\b|(?:monats|quartals|jahres|halbjahres"
+    r"|kalendermonats|kalenderjahres|vertrags|laufzeit)\w*)|['’]?s?\s*notice\s+(?:to|at|for)\s+the\s+end\b)",
+    re.IGNORECASE,
+)
 # A word that counts back a few words after the period, before a comma ends its clause, but not right after it
 # ("zwei Wochen und damit rechtzeitig vor Kursbeginn") — never a comparison ("wie vorher vereinbart", "as before").
 _BACK_NEARBY = re.compile(
@@ -924,7 +932,7 @@ _BACK_NEARBY = re.compile(
 )
 _NEARBY_WORDS = 5  # the words looked at after a period: a "vor" among its first four, and the word after it
 
-Direction = Literal["back", "on", "nearby"]
+Direction = Literal["back", "on", "nearby", "to_end"]
 
 
 def period_directions(text: str, amount: int, unit: PeriodUnit) -> set[Direction]:
@@ -932,7 +940,9 @@ def period_directions(text: str, amount: int, unit: PeriodUnit) -> set[Direction
     ``back`` when a word that counts back follows it right away ("zwei Wochen vor Kursbeginn", "spätestens 14 Tage
     vorher", "zwei Wochen (14 Tage) vor", "two weeks before", "7 days prior to", "in advance"), ``on`` when one that
     counts on does ("14 Tage nach Zugang", "ab Rechnungsdatum", "within 14 days of"), ``nearby`` when a word that
-    counts back stands a few words after it in its clause ("zwei Wochen und damit rechtzeitig vor Kursbeginn").
+    counts back stands a few words after it in its clause ("zwei Wochen und damit rechtzeitig vor Kursbeginn"),
+    ``to_end`` for a notice period to an end ("mit einer Frist von drei Monaten zum 31.03.2027", "3 Monate zum
+    Monatsende", "three months' notice to the end of the term"), which counts back from that end.
 
     "vor" that governs no period is none of these: before the period ("vor Ablauf von zwei Wochen nach Zugang"),
     in another clause or sentence ("innerhalb von 14 Tagen ein, damit wir vor Ablauf …", "innerhalb von 14 Tagen.
@@ -950,6 +960,8 @@ def period_directions(text: str, amount: int, unit: PeriodUnit) -> set[Direction
         rest = plain[match.end() :]
         if _COUNTS_BACK.match(rest):
             found.add("back")
+        elif _COUNTS_TO_END.match(rest):
+            found.add("to_end")
         elif _COUNTS_ON.match(rest):
             found.add("on")
         elif _BACK_NEARBY.match(" ".join(rest.split()[:_NEARBY_WORDS])):
@@ -961,10 +973,17 @@ def _direction(spec: DateSpec, quote: str) -> Literal["flip", "unclear"] | None:
     """What the words of a relative spec (its ``text`` and its item's quote) say of its direction against its
     amount: ``flip`` for a period they count back that the reading counts forward from a date it names
     (``explicit_date``); ``unclear`` when they count it both ways or leave it open, count it back with no date to
-    count back from, or the reading counts back what they don't; ``None`` when they agree or say nothing."""
+    count back from, or the reading counts back what they don't; ``None`` when they agree or say nothing. A notice
+    period to an end (``to_end``: "Frist von drei Monaten zum 31.03.2027") counts back too: it agrees with a backward
+    reading, and turns a notice read forward from the date it names; other dates "zum" an end are left as read."""
     if spec.type != "relative" or spec.amount is None or spec.unit is None or spec.amount == 0:
         return None
     found = period_directions(f"{spec.text}\n{quote}", spec.amount, spec.unit)
+    if "to_end" in found and "on" not in found and not found & {"back", "nearby"}:
+        if spec.amount < 0:
+            return None
+        return "flip" if spec.nature == "notice" and spec.anchor == "explicit_date" else None
+    found.discard("to_end")
     back = "back" in found and "on" not in found
     if spec.amount < 0:
         return None if back else "unclear"

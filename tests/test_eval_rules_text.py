@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 import pytest
 from evals.conditions import RULES_PROMPT, load_prompt
 
-from ordnung.models import DateSpec, PeriodUnit
+from ordnung.models import DateSpec
 from ordnung.rules import catalog, routing
 from ordnung.rules.calendar_de import (
     REGION_NAMES,
@@ -34,7 +34,7 @@ from ordnung.rules.delivery import (
 from ordnung.rules.due import compute_due
 from ordnung.rules.employment import registration_deadline
 from ordnung.rules.explain import fmt_date
-from ordnung.rules.periods import add_period, latest_receipt_for
+from ordnung.rules.periods import latest_receipt_for
 from ordnung.rules.tenancy import consent_period, notice_objection_deadline
 
 D = date.fromisoformat
@@ -153,23 +153,32 @@ def test_the_prompt_lists_the_regional_holidays_of_the_calendar(prompt: str) -> 
     }
 
 
-def _shifted(start: date, amount: int, unit: PeriodUnit, region: str) -> date:
-    """``amount`` ``unit`` after ``start``, moved off a weekend or holiday in ``region`` (§ 193 BGB)."""
-    return next_business_day(add_period(start, amount, unit, region=region)[0], region)
-
-
 def _third_working_day(month: date, region: str) -> date:
     """The rent's day (§ 556b BGB): the month's 3rd Monday-to-Friday day that is no holiday."""
     days = (month + timedelta(days=i) for i in range(31))
     return [day for day in days if is_business_day(day, region)][2]
 
 
-def _due(spec: dict[str, object], **context: object) -> date:
+def _due(spec: dict[str, object] | DateSpec, **context: object) -> date:
     """The engine's date for a DateSpec (``spec``) in a context (``context``)."""
     context.setdefault("today", D("2026-09-25"))
     receipt = compute_due(DateSpec.model_validate(spec), RuleContext(**context))
     assert receipt.due_date is not None
     return D(receipt.due_date)
+
+
+def _law(rule_id: str, letter: str, context: dict[str, object], **derived: object) -> date:
+    """The engine's date for the deadline ``rule_id`` the law adds to a ``letter`` (as the pipeline files it:
+    :func:`ordnung.rules.routing.derived_deadlines` with ``derived``), in a context (``context``)."""
+    entries = routing.derived_deadlines(letter, **derived)
+    return _due(next(entry.spec for entry in entries if entry.rule_id == rule_id), **context)
+
+
+#: The contexts of the prompt's examples of deadlines the law adds: the day the letter states it was delivered.
+_COURT_ORDER = {"court": True, "region": "NW", "letter_kind": "court_payment_order"}
+_EMPLOYER = {"private_sender": True, "sender_kind": "employer", "region": "BE", "recipient_region": "BE"}
+_DISMISSED = _EMPLOYER | {"letter_kind": "dismissal"}
+_CHANGE = _DISMISSED | {"document_date": D("2026-11-18"), "delivery_days": (D("2026-11-19"),)}
 
 
 #: (what, the engine's date, where the prompt writes it: ``{full}`` "Wed 21 Oct 2026", ``{date}`` "21 Oct 2026",
@@ -218,11 +227,67 @@ EXAMPLES: list[tuple[str, date, str]] = [
     ("notice to February's end", latest_receipt_for(D("2027-02-28"), 3, "months"), "28 Feb 2027 → {date}"),
     ("shifts chain", next_business_day(D("2026-12-25"), "NW"), "Fri 25 Dec 2026 → {short}"),
     ("cancel 'zum 31.03.2027'", latest_receipt_for(D("2027-03-31"), 1, "months"), "Nr. 9 BGB) → {full}"),
-    ("court payment order", _shifted(D("2026-12-19"), 2, "weeks", "NW"), "Sat 2 Jan → {full}"),
-    ("dismissal in Berlin", _shifted(D("2026-12-11"), 3, "weeks", "BE"), "in Berlin → Fri 1 Jan → {full}"),
-    ("Änderungskündigung", _shifted(D("2026-11-19"), 3, "weeks", "BE"), "both by {full}"),
-    ("fixed-term job", _shifted(D("2027-03-31"), 3, "weeks", "BE"), "Wed 31 Mar 2027 → {full}"),
-    ("renunciation", _shifted(D("2026-11-20"), 6, "weeks", "NW"), "Fri 20 Nov 2026 → Fri 1 Jan → {full}"),
+    (
+        "court payment order",
+        _law(
+            "zpo_692",
+            "court_payment_order",
+            _COURT_ORDER | {"document_date": D("2026-12-18"), "delivery_days": (D("2026-12-19"),)},
+            end=None,
+        ),
+        "Sat 2 Jan → {full}",
+    ),
+    (
+        "dismissal in Berlin",
+        _law(
+            "kschg_4",
+            "dismissal",
+            _DISMISSED | {"document_date": D("2026-12-11"), "delivery_days": (D("2026-12-11"),)},
+            end=None,
+        ),
+        "in Berlin → Fri 1 Jan → {full}",
+    ),
+    *(
+        (
+            f"Änderungskündigung: {rule_id}",
+            _law(
+                rule_id,
+                "dismissal",
+                _CHANGE | {"end_date": D("2027-01-31")},
+                end=D("2027-01-31"),
+                change_of_terms=True,
+            ),
+            "both by {full}",
+        )
+        for rule_id in ("kschg_4", "kschg_2")
+    ),
+    (
+        "fixed-term job",
+        _law(
+            "tzbfg_17",
+            "employment",
+            _EMPLOYER | {"document_date": D("2026-11-18"), "printed_days": frozenset({D("2027-03-31")})},
+            end=None,
+            fixed_term=D("2027-03-31"),
+        ),
+        "Wed 31 Mar 2027 → {full}",
+    ),
+    (
+        "renunciation",
+        _law(
+            "bgb_1944",
+            "authority_letter",
+            {
+                "court": True,
+                "region": "NW",
+                "document_date": D("2026-11-18"),
+                "delivery_days": (D("2026-11-20"),),
+            },
+            end=None,
+            probate=True,
+        ),
+        "Fri 20 Nov 2026 → Fri 1 Jan → {full}",
+    ),
     ("withdrawal", next_business_day(withdrawal_end(D("2026-09-12")), "NW"), "Sat 26 Sep → {full}"),
     ("landlord's notice, October", notice_objection_deadline(D("2027-10-31")), "Sun 31 Oct 2027 → {full}"),
     ("landlord's notice, April", notice_objection_deadline(D("2027-04-30")), "Fri 30 Apr 2027 → {full}"),

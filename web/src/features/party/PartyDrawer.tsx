@@ -478,9 +478,11 @@ const STATE_HEADING = "pty-region";
  * "Which state is this sender in?" — the Land decides which public holidays the dates of its letters skip
  * and, for a Land authority, how many days its post takes to count as delivered. Nothing Ordnung reads tells
  * it for sure: the postcode on their letter may suggest it, asked above the picker (ADR 0019), but it is
- * never set by itself and the picker is never preselected. Until the person sets it, nationwide holidays and
- * the 3-day rule count, and an e-mailed decision counts from the day it was sent, at lower confidence: usually an
- * earlier date, but one counted backwards may be a day late. Saved on change (or with Yes): the server recomputes its letters' dates. Yes hands the keyboard to the
+ * never set by itself and the picker is never preselected. Until the person sets it, nationwide holidays count, an
+ * authority's letter counts as delivered on the 4th day (federal law and 14 of the 16 Länder) — the 3rd when the letter
+ * points to Hessen or the Saarland, which count it, else with a note naming the 3rd day's earlier deadline: that date
+ * may be a day late there — and an e-mailed decision counts from the day it was sent. Saved on change (or with Yes):
+ * the server recomputes its letters' dates. Yes hands the keyboard to the
  * heading, never to the picker, where a stray arrow key would save a state nobody chose.
  *
  * Opened at their state (`?state=`): `ask` focuses the heading — the question comes next, and a stray Enter
@@ -542,7 +544,7 @@ function SenderLand({ party, suggestion }: { party: Party; suggestion: RegionSug
       ) : null}
       <Field
         label="Which state is this sender in?"
-        hint="Their deadlines skip that state's public holidays, and an authority's letters follow its delivery rules. Until you choose, Ordnung uses nationwide holidays and the 3-day delivery rule, and counts an e-mailed decision from the day it was sent: usually an earlier date, but one counted backwards may be a day late."
+        hint="Their deadlines skip that state's public holidays, and an authority's letters follow its delivery rules. Until you choose, Ordnung uses nationwide holidays and the 4-day delivery rule of most states, and counts an e-mailed decision from the day it was sent. Hessen and the Saarland count 3 days: unless the letter points there, the date may be a day late there, and a note names the earlier one."
       >
         {/* German names, as letterheads print them */}
         <Select ref={picker} value={shown} onChange={(e) => choose(e.target.value)} className="sm:max-w-xs">

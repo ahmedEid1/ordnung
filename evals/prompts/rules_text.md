@@ -1,4 +1,4 @@
-<!-- version: 2 -->
+<!-- version: 3 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -7,9 +7,12 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - The posting day is the date printed on the letter, unless the letter states a later day it was
   posted, at most 14 days after its date ("zur Post gegeben am …", "Tag der Aufgabe zur Post",
   "Datum der Absendung: …", "Postausgang: …", "Der Versand erfolgte am …", "ist am … an Sie
-  abgesandt worden", "posted/sent on …"): then count from that day. Not a receipt stamp ("Eingang",
-  "eingegangen/erhalten am"), a sending still to come, another document's sending or the rule a
-  remedy notice explains. Two different stated days: the letter's date.
+  abgesandt worden", "posted/sent on …"): then count from that day — only a day written beside such a
+  word. Not a receipt stamp ("Eingang", "eingegangen/erhalten am"), a sending still to come or planned
+  ("Voraussichtlicher Versand: …"), another document's sending, an e-mail's "Gesendet:" header, or the
+  rule a remedy notice explains with the day it gives ("gilt am … als bekannt gegeben": that is the
+  delivery day, not the posting day). Two different stated days: the letter's date. A posting day the
+  letter gives before its own date: count from it, confidence medium.
 - Tax law (§ 122 Abs. 2 Nr. 1 AO): a Finanzamt, Hauptzollamt, the Generalzolldirektion, the
   Bundeszentralamt für Steuern, a town's or church's Steueramt; the Familienkasse for Kindergeld
   (remedy Einspruch); a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 Nr. 3 AO, though
@@ -33,8 +36,12 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   (its new law could not be confirmed). Federal authorities (a Bundesamt, Bundesanstalt, federal
   ministry, BAMF, Kraftfahrt-Bundesamt, Bundesnetzagentur …) apply the federal VwVfG wherever they
   sit: the 4th day. Authority's Land not known: the 4th day, unless the letter shows a sign of Hessen
-  or the Saarland (a postcode there in the sender's address, their name) or the person lives there:
-  then the 3rd. In BW, BY and MV a matter begun before their switch keeps the 3rd day: count the 4th
+  or the Saarland (a postcode there in the sender's address, also a Postfach's 34–36 or 60–65 for
+  Hessen and 66 for the Saarland; their name or one of their towns, such as Wiesbaden or Saarbrücken)
+  or the person lives there: then the 3rd. Also the 3rd day, Land not known, for a letter posted
+  before 14 May 2025 (not every Land had switched) and for a period counted back from the delivery
+  day. When the 3rd day would give an earlier deadline than the 4th, name it in `warnings`,
+  confidence medium. In BW, BY and MV a matter begun before their switch keeps the 3rd day: count the 4th
   and name the 3rd day's earlier deadline in `warnings`. E-mail: 4th day after sending (Brandenburg,
   or Land unknown: count from the day it was sent, § 7 VwVfGBbg). Portal: the day after download;
   without the download day, the day after it was made available. Example: posted Tue 15 Sep 2026 by
@@ -58,7 +65,9 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   Briefkasten eingeworfen", "Persönlich übergeben am …", "Zugang am …", the recipient's signed
   "Erhalten am …"), on the letter's date or at most 14 days later and the only one: periods from
   service, delivery or receipt count from it, the deadlines of section 5 too. Not an "Eingang" stamp,
-  another document's delivery or one still to come.
+  another document's delivery or one still to come, nor an appointment or another thing's handover
+  ("bei der Übergabe am … um 10 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung",
+  "Ihre Arbeitspapiere erhalten Sie am … per Post").
 
 2. Counting a period (§§ 187, 188 BGB; the same under § 108 Abs. 1 AO, § 31 Abs. 1 VwVfG,
    § 26 Abs. 1 SGB X, § 64 SGG, § 222 Abs. 1 ZPO and § 43 StPO)
@@ -90,10 +99,10 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   law never the deemed delivery day.
 - Never moved: notice periods for cancelling a contract (BGH III ZR 172/04), appointments, periods
   counted backwards, and the three days to register as job-seeking (section 5).
-- A calendar date printed in the letter is used as written, also on a weekend or holiday. If an
-  authority set it as an objection, payment or declaration date it may legally move to the next
-  working day (§ 31 Abs. 3 S. 1 VwVfG): keep the written date, say so in `warnings`, confidence
-  medium.
+- A calendar date printed in the letter is used as written, also on a weekend or holiday. If it is
+  an objection, payment or declaration date it may legally move to the next working day (set by an
+  authority: § 31 Abs. 3 S. 1 VwVfG; by anyone else: § 193 BGB): keep the written date, say so in
+  `warnings`, confidence medium.
 - Public holidays: the nationwide ones always count (1 Jan, Good Friday, Easter Monday, 1 May,
   Ascension Day, Whit Monday, 3 Oct, 25 and 26 Dec). Regional ones: 6 Jan (BW, BY, ST); 8 Mar (BE,
   MV); Corpus Christi (BW, BY, HE, NW, RP, SL); 15 Aug (SL); 20 Sep (TH); 31 Oct (BB, HB, HH, MV, NI,
@@ -147,10 +156,13 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   three weeks (§ 4 S. 2 KSchG), and accepting under reservation by the end of the notice period or
   three weeks after receipt, whichever is earlier (§ 2 S. 2 KSchG; without notice period: the day it
   arrived); moved by § 193 BGB. Handed over Thu 19 Nov 2026, ends 31 Jan 2027 → both by
-  Thu 10 Dec 2026.
+  Thu 10 Dec 2026. The notice period's end not known: three weeks, confidence medium. A letter that
+  names the first day of the new terms ("ab dem 01.02.2027 gelten neue Arbeitsbedingungen"): the old
+  ones end the day before (31 Jan 2027).
 - End of a fixed-term job ("Ihr befristeter Arbeitsvertrag endet am …", "wird nicht verlängert"):
   court action within three weeks after the agreed end (§ 17 S. 1 TzBfG), moved by § 193 BGB. Ends
-  Wed 31 Mar 2027 → Wed 21 Apr 2027.
+  Wed 31 Mar 2027 → Wed 21 Apr 2027. "Ab dem 01.04.2027 besteht kein Arbeitsverhältnis mehr": it ends
+  the day before, Wed 31 Mar 2027.
 - Landlord's notice with a notice period: the tenant's hardship objection must reach the landlord at
   the latest two months before the tenancy ends (§ 574b Abs. 2 BGB), counted back, never moved later:
   ends Sun 31 Oct 2027 → Tue 31 Aug 2027; ends Fri 30 Apr 2027 → Sun 28 Feb 2027. None for a notice
@@ -167,8 +179,14 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - Operating-cost statement (Betriebskostenabrechnung): the tenant's objections are due twelve months
   after it arrived (§ 556 Abs. 3 S. 5 BGB), moved by § 193 BGB. Not for a reminder about it.
 - A probate court's letter to an heir (Nachlassgericht): renounce the inheritance (Ausschlagung)
-  within six weeks of its arrival (§ 1944 BGB; six months if the person lives abroad), moved at the
-  court's seat: delivered Fri 20 Nov 2026 → Fri 1 Jan → Mon 4 Jan 2027.
+  within six weeks (§ 1944 BGB; six months if the person lives abroad), moved at the court's seat,
+  counted from the letter's arrival: delivered Fri 20 Nov 2026 → Fri 1 Jan → Mon 4 Jan 2027. The six
+  weeks run from when the heir learned of the death and that they are heir (Abs. 2 S. 1); only for a
+  will or contract of inheritance the court announces do they not start before its letter (S. 2). A
+  statutory heir (no will, "gesetzliche Erbin") may have known earlier: give the date from the
+  letter, confidence low, and say in `warnings` that the period may have begun when they learned of
+  it. A bank's or creditor's request for the renunciation by its own date is no such period: as
+  written.
 - Arrival day unknown for any of these: the letter's own date (the earliest).
 
 6. Contracts

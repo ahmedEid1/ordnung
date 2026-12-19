@@ -3,7 +3,8 @@ answer (ADR 0019).
 
 A sender's Land decides which public holidays move the dates of their letters and, for an authority, whether its
 letter counts as delivered after 3 or 4 days. Only the person sets it (``PATCH /api/parties/{id}``); until then
-Ordnung counts nationwide holidays and 3 days. :func:`region_suggestion` reads the postcode in the sender's
+Ordnung counts nationwide holidays and the 4th day, the rule of federal law and 14 Länder — the 3rd when the letter
+points to Hessen or the Saarland, which count it, else with a note naming the 3rd day's earlier deadline. :func:`region_suggestion` reads the postcode in the sender's
 address as their own letters give it (:func:`ordnung.rules.postcodes.suggest_land`): the newest
 :data:`LETTERS_LOOKED_AT` live incoming letters, without those with scam signs the person hasn't checked, each
 checked against the letter's visible text and the person's own Land. Letters that name different Länder suggest nothing, and the

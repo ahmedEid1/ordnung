@@ -7,7 +7,13 @@ from datetime import date
 
 import pytest
 
-from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import (
+    delivery_word_days,
+    posting_word_days,
+    printed_days,
+    stated_delivery_days,
+    stated_posting_days,
+)
 from ordnung.models import Page
 
 
@@ -130,6 +136,14 @@ NOT_POSTED = [
     "Versandart: Brief 21.11.2026",
     # a postmark rule with another date after it
     "Es gilt das Datum des Poststempels. Frist: 01.12.2026",
+    # a sending planned or to come, by a word before the label
+    "Voraussichtlicher Versand: 25.11.2026",
+    "Geplanter Versand: 25.11.2026",
+    "Nächster Versand: 25.11.2026",
+    "Versand frühestens am 25.11.2026",
+    # a sending label after a sentence about something else: no info block's label
+    "Ihr neuer Parkausweis wird Ihnen gesondert zugesandt. Versand: 25.11.2026",
+    "Ihre Karte geht separat an Sie, Versand: 25.11.2026",
 ]
 
 
@@ -196,6 +210,10 @@ DELIVERED = [
     # arrived
     ("Zugegangen am 23.11.2026", date(2026, 11, 23)),
     ("Zugang der Kündigung am 19.11.2026", date(2026, 11, 19)),
+    ("Zugang am 19.11.2026", date(2026, 11, 19)),
+    ("Zugang: 19.11.2026", date(2026, 11, 19)),
+    ("Diese Kündigung: Übergabe am 19.11.2026", date(2026, 11, 19)),
+    ("Übergeben am 19.11.2026 ____________ (Unterschrift)", date(2026, 11, 19)),
     ("Das Schreiben ist Ihnen am 19.11.2026 zugegangen.", date(2026, 11, 19)),
     # the recipient's acknowledgement of receipt
     ("Empfangsbestätigung: 19.11.2026", date(2026, 11, 19)),
@@ -252,6 +270,24 @@ NOT_DELIVERED = [
     # a flat's handover: an appointment, another word
     "Die Übergabe der Wohnung erfolgt am 31.01.2027.",
     "Wohnungsübergabe am 31.01.2027 um 10 Uhr",
+    # an appointment or another thing's handover: a weak delivery word with a time of day, a request, a place, or
+    # another object
+    "Bitte geben Sie Laptop, Schlüssel und Dienstausweis bei der Übergabe am 25.11.2026 um 10:00 Uhr ab.",
+    "Räumung und Übergabe am 30.11.2026 um 10:00 Uhr.",
+    "Bitte erscheinen Sie zur Übergabe am 30.11.2026.",
+    "Termin zur Übergabe am 30.11.2026",
+    "Übergabe am 30.11.2026, 10 Uhr, vor Ort.",
+    "Übergabe am 08.12.2026 um 10 Uhr im Personalbüro.",
+    "Rückgabe der Arbeitsmittel: Übergabe am 08.12.2026",
+    "Wohnung: Übergabe am 08.12.2026",
+    "Dienstwagen: Übergabe am 30.11.2026 in der Zentrale.",
+    "Die Schlüssel sind bei der Übergabe am 30.11.2026 abzugeben.",
+    "Schlüssel bitte übergeben am 08.12.2026",
+    "Ihre Arbeitspapiere: ausgehändigt am 08.12.2026",
+    "Zugang am 30.11.2026 nur nach Voranmeldung.",
+    "Zugang am 08.12.2026 um 9 Uhr für den Handwerker",
+    "Zugang der Wohnung am 08.12.2026",
+    "Zustellung am 30.11.2026 per Post (Arbeitszeugnis).",
     # access, goods, an incoming-mail stamp (whose stamp it is can't be told)
     "Zugang zum Portal ab 01.12.2026",
     "Die Ware wurde am 19.11.2026 geliefert.",
@@ -339,3 +375,62 @@ def test_a_day_written_as_received_is_no_printed_day(stamp: str) -> None:
 def test_each_day_is_found_once_in_the_order_written() -> None:
     pages = [_page("Zugestellt am 20.11.2026"), _page("zugestellt am 20.11.2026\nZugestellt: 23.11.2026")]
     assert stated_delivery_days(pages) == (date(2026, 11, 20), date(2026, 11, 23))
+
+
+# --------------------------------------------------------------------------------------------------
+# The days written beside a word for sending or delivering the letter: what grounds a day the reading names
+# --------------------------------------------------------------------------------------------------
+
+BESIDE_SENDING = [
+    # a wording the finder doesn't know: "dem", more than four words to the verb
+    (
+        "Der Bescheid wurde am Montag, dem 23.11.2026, von der Poststelle des Landratsamts an Sie abgesandt.",
+        {23},
+    ),
+    # what the finder finds counts too
+    ("Zur Post gegeben am 21.11.2026", {21}),
+    # a due day, a delivery day, the deemed-delivery day beside it: not the posting day
+    ("Versandt am 21.11.2026, fällig am 01.12.2026", {21}),
+    ("Versandt am 21.11.2026, zugestellt am 24.11.2026", {21}),
+    ("Der Bescheid wurde am 18.11.2026 abgesandt und gilt am 22.11.2026 als bekannt gegeben.", {18}),
+    # the deemed-delivery rule, with the day it gives: no sending word of the letter's own
+    (
+        "Dieser Bescheid gilt am vierten Tag nach der Aufgabe zur Post, also am 22.11.2026, als bekannt gegeben.",
+        set(),
+    ),
+    # an e-mail's header: the day it was forwarded
+    ("Von: Anna Muster\nGesendet: Donnerstag, 10. Dezember 2026 09:12\nBetreff: Scan Brief", set()),
+    # a sending to come, a stamp as received, another sentence's date
+    ("Ihr neuer Parkausweis wird Ihnen gesondert zugesandt. Voraussichtlicher Versand: 25.11.2026", set()),
+    ("Abgesandt. Ihr Antrag vom 14.11.2026 wurde geprüft.", set()),
+]
+
+
+@pytest.mark.parametrize(("text", "days"), BESIDE_SENDING)
+def test_the_days_written_beside_a_word_for_sending_the_letter(text: str, days: set[int]) -> None:
+    """``posting_word_days``: the days the finder finds, and any day in the sentence of a sending word that isn't the
+    rule's or one to come, that no word ties to another event — a looser reading that grounds a later posting day the
+    reading names, never a day the letter writes only for something else."""
+    assert {day.day for day in posting_word_days([_page(text)])} == days
+
+
+BESIDE_DELIVERY = [
+    # two dates on the line: the finder settles none, the letter's own is named by "vom"
+    ("Die Kündigung vom 18.11.2026 wurde Ihnen am 19.11.2026 durch Boten überbracht.", {19}),
+    ("Zugestellt am 20.11.2026, fällig am 01.12.2026", {20}),
+    # what the finder finds counts too
+    ("Persönlich übergeben am 19.11.2026", {19}),
+    # something the person is still to get, an appointment, a weak word alone, a condition
+    ("Ihr Arbeitszeugnis und Ihre Arbeitspapiere erhalten Sie am 10.12.2026 per Post.", set()),
+    ("Bitte geben Sie den Laptop bei der Übergabe am 25.11.2026 um 10:00 Uhr ab.", set()),
+    ("Rückgabe der Arbeitsmittel: Übergabe am 08.12.2026, 18.11.2026", set()),
+    ("Falls Ihnen die Kündigung am 19.11.2026 nicht durch Boten übergeben wurde, melden Sie sich.", set()),
+]
+
+
+@pytest.mark.parametrize(("text", "days"), BESIDE_DELIVERY)
+def test_the_days_written_beside_a_word_for_delivering_the_letter(text: str, days: set[int]) -> None:
+    """``delivery_word_days``: the days the finder finds, and any day in a cell with a delivery word that isn't weak
+    and states this letter's delivery — never another document's day ("vom"), nor one something else is handed over
+    or sent."""
+    assert {day.day for day in delivery_word_days([_page(text)])} == days

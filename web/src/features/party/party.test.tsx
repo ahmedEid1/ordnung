@@ -270,7 +270,7 @@ describe("People & organisations drawer", () => {
     const drawer = await screen.findByRole("dialog", { name: "Wohnbau Musterstadt eG" });
     const picker = within(drawer).getByRole("combobox", { name: "Which state is this sender in?" });
     expect(picker).toHaveValue("");
-    expect(picker).toHaveAccessibleDescription(/Until you choose, Ordnung uses nationwide holidays and the 3-day delivery rule/);
+    expect(picker).toHaveAccessibleDescription(/Until you choose, Ordnung uses nationwide holidays and the 4-day delivery rule of most states/);
     // an authority's delivery rules follow the state too, and an e-mailed decision waits for it as well
     expect(picker).toHaveAccessibleDescription(/an authority's letters follow its delivery rules/);
     expect(picker).toHaveAccessibleDescription(/counts an e-mailed decision from the day it was sent/);

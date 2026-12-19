@@ -435,6 +435,19 @@ LAND_SIGNS = [
     (None, "Regierungspräsidium Darmstadt", None, "https://rp-darmstadt.hessen.de", None, {"HE"}),
     (None, None, None, None, "Die Frist richtet sich nach § 41 Abs. 2 HVwVfG.", {"HE"}),
     (None, "saarländische Landesregierung", None, None, None, {"SL"}),
+    # a postcode GeoNames doesn't list (a Postfach's, a large customer's): Hessen or the Saarland by its first two
+    # digits, never another Land
+    ("Postfach 3920, 65029 Wiesbaden", None, None, None, None, {"HE"}),
+    ("Postfach 11 22 33, 60021 Frankfurt", None, None, None, None, {"HE"}),
+    (None, None, None, None, "Postfach 10 30 63 · 66030 Saarbrücken", {"SL"}),
+    ("Postfach 1234, 80001 München", None, None, None, None, set()),
+    # one of their larger towns by name (a "Frankfurt" only with its Main; never the verb "gießen")
+    (None, "Landeshauptstadt Wiesbaden – Straßenverkehrsbehörde", None, None, None, {"HE"}),
+    (None, "Landesverwaltungsamt Saarbrücken", None, None, None, {"SL"}),
+    (None, "Stadt Frankfurt am Main – Ordnungsamt", None, None, None, {"HE"}),
+    (None, None, None, "https://www.wiesbaden.de", None, {"HE"}),
+    (None, "Stadtverwaltung Frankfurt (Oder)", None, None, None, set()),
+    (None, None, None, None, "Bitte die Blumen gießen.", set()),
     # other Länder's names are not read: no date depends on them
     (None, "Landkreis Leer, Niedersachsen", None, None, None, set()),
     (None, None, None, None, None, set()),
@@ -442,8 +455,9 @@ LAND_SIGNS = [
 
 
 def test_the_signs_of_a_land_on_a_letter() -> None:
-    """Every Land a postcode on the letter may be in, and Hessen or the Saarland by name: only ever a reason to keep
-    the earlier 3rd day for an authority whose Land isn't known, never a suggestion."""
+    """Every Land a postcode on the letter may be in (an unlisted one by its first two digits, for Hessen and the
+    Saarland), and Hessen or the Saarland by name or by one of their larger towns: only ever a reason to keep the
+    earlier 3rd day for an authority whose Land isn't known, never a suggestion."""
 
     def check(
         address: str | None,

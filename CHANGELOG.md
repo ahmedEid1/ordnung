@@ -23,6 +23,14 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Changed
 
+- **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
+  weeks to renounce run from when they learned of the death and that they are heir (§ 1944 Abs. 2 BGB), often before
+  the probate court writes: the date from the court's letter is now `low` with a note saying so. The renunciation and
+  the reservation to an *Änderungskündigung* are no longer applied to another letter's date by a word alone (a
+  bank's request for "Ihre Ausschlagungserklärung", a payment "unter dem Vorbehalt"); an *Änderungskündigung* or a
+  job's end read as the first day of new terms ends the day before; a reservation whose notice period's end isn't
+  read says "Please check"; "mit einer Frist von drei Monaten zum 31.03.2027" is understood as counted back; and
+  "§ 240 der Abgabenordnung" or a Hausverwaltung's Grundsteuer no longer makes a notice one under the AO.
 - **A period the letter counts back is counted back.** "Spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read
   as two weeks *after* that day is now counted back to Wed 30 Dec 2026 and says "Please check"; words that leave
   the direction open make the date `low`. The letter reading is also asked for a posting day the letter states
@@ -32,12 +40,15 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **More ways of saying when a letter was delivered are understood.** "Persönlich übergeben am …", "Übergabe am
   …", "Zugang der Kündigung am …", "Zustellung per Bote", an acknowledgement ("Erhalten am …", "Ich habe die
   Kündigung am … erhalten") and English "delivered by hand", "handed over" now count — never the sender's own
-  receipt, a condition, a flat's handover or an *Eingang* stamp. The deadlines the law adds also count from a
-  delivery day only the reading names, when the letter writes that date within two weeks of its own.
+  receipt, a condition, a flat's handover or an *Eingang* stamp, nor an appointment or another thing's handover
+  ("bei der Übergabe am … um 10:00 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung"). The
+  deadlines the law adds also count from a delivery day only the reading names, when the letter writes that date
+  beside a word for delivering it, within two weeks of its own date.
 - **Without an authority's Land, its letter counts as delivered on the 4th day.** That is the rule of federal law
-  and of every Land but Hessen and the Saarland, which count the 3rd: the date says "Please check", and *Why this
-  date?* names the deadline the 3rd day gives. A sign on the letter that the authority may be in one of them (a
-  postcode, their names), or your living there, keeps the 3rd day. A federal authority (a Bundesamt, the
+  and of every Land but Hessen and the Saarland, which count the 3rd: when the 3rd day would give an earlier
+  deadline, the date says "Please check" and *Why this date?* names that deadline. A sign on the letter that the
+  authority may be in one of them (a postcode, also a Postfach's, their names or larger towns), or your living
+  there, keeps the 3rd day. A federal authority (a Bundesamt, the
   Bundesnetzagentur …) counts the federal 4th day wherever it sits. A tax authority by its name, a town's
   Grundsteuer or Gewerbesteuer notice and a notice naming the AO now count under the Abgabenordnung (§ 122 AO).
 - **A posting day the letter states is counted from.** A decision that says when it went to the post ("Zur Post
@@ -47,9 +58,10 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   day, at most two weeks after the letter's date, and the reading doesn't name another.
 - **More ways of naming the posting day are understood, and a doubtful one says "Please check".** "Datum der
   Absendung: …", "Postausgang: …", "Der Versand erfolgte am …" and the like now count, never a day the letter was
-  received or an e-mail's header. A later day the reading names counts when the letter writes it (not as the day it
-  was received or delivered) and states no other; a later day Ordnung can't count from, or a day before the letter's
-  date, makes the date "Please check" instead of a quiet note.
+  received, an e-mail's header or a planned sending ("Voraussichtlicher Versand: …"). A later day the reading names
+  counts, as "Please check", when the letter writes it beside a word for sending it (never only as its
+  deemed-delivery day, a due day or an e-mail's header) and states no other; a later day Ordnung can't count from,
+  or a day before the letter's date, makes the date "Please check" instead of a quiet note.
 - **A deadline on a weekend or holiday says "Please check".** A fixed objection, payment or declaration date stays
   as written, the safe day, but may legally be the next working day.
 - **A delivery day the letter states is counted from.** A court order with the server's note ("Zugestellt am
@@ -61,7 +73,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`,
-  version 2) still held the rules of September 2026; it now condenses every rule the engine applies — the
+  version 3) still held the rules of September 2026; it now condenses every rule the engine applies — the
   stated posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and
   to a month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter,
   and the contract rules — so the comparison can't win by withholding one. Its recorded answers miss until

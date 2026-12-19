@@ -352,6 +352,7 @@ TAX_SCOPE = [
     ),
     ("authority", "Kirchensteueramt", "einspruch", None, "ao"),
     ("authority", "Zweckverband", "einspruch", "gemäß der Abgabenordnung", "ao"),
+    ("authority", "Stadt Musterstadt", "einspruch", "Einspruch nach § 347 der Abgabenordnung", "ao"),
     ("authority", "Muster-Amt", "klage", "Klage beim Finanzgericht Münster", "ao"),
     ("authority", "Muster-Amt", "einspruch", "Einspruch beim Finanzamt Musterstadt", "ao"),
     # not tax law: a fee under a Land KAG (its late-payment surcharge under the AO), the Grundsteuergesetz cited by
@@ -376,6 +377,17 @@ TAX_SCOPE = [
     ("company", "Grundsteuer-Service GmbH", None, None, None),
     ("company", "Muster Steuerverwaltungs-GmbH", None, None, None),
     ("landlord", "Muster Wohnen GmbH", None, "Grundsteuer anteilig umgelegt", None),
+    # the AO named only as another provision's law; a sender of unknown kind passing the Grundsteuer on; the tax
+    # office's Gewerbesteuermessbescheid an IHK's dues are measured by
+    (
+        "authority",
+        "Stadt Köln – Abfallwirtschaft",
+        "widerspruch",
+        "Widerspruch gegen den Gebührenbescheid; Säumniszuschläge nach § 240 der Abgabenordnung",
+        "vwvfg",
+    ),
+    ("other", "Hausverwaltung Schmidt", "widerspruch", "Die Grundsteuer wird anteilig umgelegt.", None),
+    ("authority", "IHK Köln", "widerspruch", "Beitrag nach dem Gewerbesteuermessbescheid bemessen", "vwvfg"),
 ]
 
 

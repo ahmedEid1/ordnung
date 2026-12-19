@@ -53,7 +53,7 @@ def compute_due(
     try:
         _court_notes(trace, spec, ctx)
         special = routing.special_rule(
-            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court
+            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court, court=ctx.court
         )
         if special is not None:
             return compute_letter_date(special, spec, ctx, trace, postal_buffer_days)

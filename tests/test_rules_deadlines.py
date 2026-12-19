@@ -690,7 +690,8 @@ def test_a_later_posting_date_the_letter_doesnt_write_is_please_check() -> None:
     assert any("Mon 19 Oct 2026 as the posting day" in w for w in receipt.warnings)
     assert any("wasn't found in the letter's text" in w for w in receipt.warnings)
     assert receipt.confidence == "medium"
-    # written on the letter's visible text: counted from it, the research's date
+    # written on the letter's visible text, but not as its posting day (a due day, its deemed-delivery day, an
+    # e-mail's header): still the letter's date
     printed = compute_due(
         notice_spec(anchor_date="2026-10-19", legal_basis="§ 355 AO"),
         ctx(
@@ -700,8 +701,22 @@ def test_a_later_posting_date_the_letter_doesnt_write_is_please_check() -> None:
             printed_days=frozenset({D("2026-10-19")}),
         ),
     )
-    assert printed.due_date == "2026-11-23"
-    assert printed.confidence == "high"
+    assert printed.due_date == "2026-11-20" and printed.confidence == "medium"
+    assert any("beside a word for sending it" in w for w in printed.warnings)
+    # written beside a word for sending it: counted from it, the research's date — but code didn't find it as a
+    # posting day in a wording it knows, so "please check"
+    beside = compute_due(
+        notice_spec(anchor_date="2026-10-19", legal_basis="§ 355 AO"),
+        ctx(
+            region="NW",
+            document_date="2026-10-16",
+            delivery_scope="ao",
+            posting_word_days=frozenset({D("2026-10-19")}),
+        ),
+    )
+    assert beside.due_date == "2026-11-23"
+    assert beside.confidence == "medium"
+    assert any("the posting day as read from the letter" in w for w in beside.warnings)
 
 
 def test_earlier_posting_date_is_used() -> None:

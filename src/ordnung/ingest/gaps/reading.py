@@ -2020,7 +2020,12 @@ def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, Rul
     routes it through a letter rule meant for the model's readings (§ 574b BGB would read the start as the
     tenancy's end). The earliest of their dates is the to-do's: recomputing never moves it later."""
     plain = ctx
-    if special_rule(spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court) is not None:
+    if (
+        special_rule(
+            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court, court=ctx.court
+        )
+        is not None
+    ):
         spec = spec.model_copy(update={"text": "", "legal_basis": None})
         plain = replace(ctx, letter_kind=None)
     variants = [(spec, plain)]

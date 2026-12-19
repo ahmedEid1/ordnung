@@ -60,7 +60,13 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
-from ordnung.ingest.stated_days import printed_days, stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import (
+    delivery_word_days,
+    posting_word_days,
+    printed_days,
+    stated_delivery_days,
+    stated_posting_days,
+)
 from ordnung.ingest.verify import (
     AMOUNT_NOT_IN_QUOTE,
     DATE_NOT_IN_QUOTE,
@@ -139,6 +145,7 @@ from ordnung.rules.routing import (
     computed_under,
     derived_deadlines,
     fixed_term_end,
+    heir_by_will,
     is_court,
     is_labour_court,
     is_social_court,
@@ -629,14 +636,16 @@ def end_date_grounding(
     """Where the end a termination announces (:func:`~ordnung.rules.routing.announced_end`, read by the
     model) is written, as items' dates are checked (SPEC § 21): in the termination's own sentence, found
     on the page (``quote``); only elsewhere in the letter (``letter``); or nowhere in it (``none``: the
-    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). A reading without
-    an end has nothing to ground (``quote``)."""
+    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). An end that is the day before a
+    change's effective date (:func:`~ordnung.rules.routing.change_end`) is written where that date is. A reading
+    without an end has nothing to ground (``quote``)."""
     end = announced_end(extraction)
     if end is None or extraction.change is None:
         return "quote"
+    shown = {end, parse_date(extraction.change.effective_date)}
 
     def writes_end(text: str) -> bool:
-        return any(mention.as_date() == end for mention in parse_dates(text))
+        return any(mention.as_date() in shown for mention in parse_dates(text))
 
     quote = extraction.change.quote
     if writes_end(quote) and ground_evidence("", quote, pages).grounding != "unverified":
@@ -728,9 +737,12 @@ def rule_context(
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
         printed_days=printed_days(pages),
+        posting_word_days=posting_word_days(pages),
         delivery_days=stated_delivery_days(pages),
+        delivery_word_days=delivery_word_days(pages),
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, party, pages),
+        heir_by_will=heir_by_will(extraction),
     )
 
 
@@ -1792,12 +1804,21 @@ def law_deadlines(
     ]
 
 
+#: This letter, as a key fact's label may name it ("Zugang der Kündigung", "Delivery of the dismissal").
+_THIS_LETTER = (
+    r"(?:kündigung|kündigungsschreibens?|schreibens?|briefe?s?|bescheide?s?|beschlusses|erklärung|letter|dismissal"
+    r"|notice|termination)"
+)
 #: A key fact about the letter's own delivery, by its label: "Zugestellt am", "Zustellung", "Zugang der
-#: Kündigung", "Persönlich übergeben", "Durch Boten", "Delivered by hand" — never access ("Zugang zum Portal"),
-#: an "Eingang" stamp or a flat's handover.
+#: Kündigung", "Persönlich übergeben", "Durch Boten", "Date of service", "Delivered by hand", "Delivery of the
+#: dismissal" — never another thing's ("Zustellung des Arbeitszeugnisses", "Delivery of employment reference"),
+#: access ("Zugang zum Portal"), an "Eingang" stamp or a flat's handover.
 _DELIVERY_FACT = re.compile(
-    r"\bzustell\w*|\bzugestellt\b|\bzugang\b(?!\s+zu)|\bzugegangen\b|persönlich\s+(?:übergeben|ausgehändigt)"
-    r"|\bboten?\b|\bdelivered\b|\bdelivery\b|\bserved\b|\bhanded\s+over\b",
+    rf"\bzugestellt\b|\bzustell(?:ung|datum|tag|vermerk)\w*\b(?!\s+(?:der|des|von|vom|ihre[rs]?)\s+(?!{_THIS_LETTER}))"
+    rf"|\bzugang\s+(?:der|des|dieser|dieses)\s+{_THIS_LETTER}|\bzugegangen\b"
+    r"|persönlich\s+(?:übergeben|ausgehändigt|überreicht)|\b(?:durch|per)\s+boten?\b"
+    r"|\bdate\s+of\s+service\b|\bserved\s+on\b|\bhand-delivered\b|\bdelivered\s+(?:by\s+hand|personally|in\s+person)"
+    rf"|\bdelivery\s+of\s+(?:the|this)\s+{_THIS_LETTER}\b|\b{_THIS_LETTER}\s+(?:delivered|served|handed\s+over)\b",
     re.IGNORECASE,
 )
 
@@ -1805,7 +1826,8 @@ _DELIVERY_FACT = re.compile(
 def reading_delivery_days(extraction: DocumentExtraction) -> tuple[date, ...]:
     """The days the reading gives for the letter's arrival, each once: a period's ``receipt`` anchor date, and
     the one date of a key fact about its delivery (:data:`_DELIVERY_FACT`). The model's reading: a deadline the law
-    adds counts from one only when it is grounded (:func:`~ordnung.rules.deadlines.grounded_delivery_day`)."""
+    adds counts from one only when it is grounded (:func:`~ordnung.rules.deadlines.grounded_delivery_day`: the letter
+    writes it beside a word for delivering it)."""
     days = [parse_date(item.date.anchor_date) for item in extraction.items if item.date.anchor == "receipt"]
     for fact in extraction.key_facts:
         written = {mention.as_date() for mention in parse_dates(fact.value)}

@@ -90,6 +90,23 @@ DIRECTIONS: list[Any] = [
     pytest.param("zwei Wochen vor Kursbeginn", 1, "months", set(), id="another period"),
     # a word that counts back a few words on: open
     pytest.param("zwei Wochen und damit rechtzeitig vor Kursbeginn", 2, "weeks", {"nearby"}, id="nearby"),
+    # a notice period to an end: counted back from it
+    pytest.param(
+        "Der Vertrag kann mit einer Frist von drei Monaten zum 31.03.2027 gekündigt werden.",
+        3,
+        "months",
+        {"to_end"},
+        id="Frist von … zum date",
+    ),
+    pytest.param(
+        "Kündigungsfrist: 3 Monate zum Ende der Vertragslaufzeit", 3, "months", {"to_end"}, id="zum Ende"
+    ),
+    pytest.param("vier Wochen zum Monatsende", 4, "weeks", {"to_end"}, id="zum Monatsende"),
+    pytest.param(
+        "three months' notice to the end of the term", 3, "months", {"to_end"}, id="notice to the end"
+    ),
+    # "zum" before no date or end
+    pytest.param("14 Tage zum Probepreis", 14, "days", set(), id="zum, no end"),
 ]
 
 
@@ -174,6 +191,36 @@ DIRECTION_REASONS: list[Any] = [
         id="no period",
     ),
     pytest.param(DateSpec(type="fixed", date="2027-01-14"), BACK, [], None, id="a fixed date"),
+    # a notice period to an end (§§ 573c, 622 BGB): read back, it agrees; a notice read forward from the end it
+    # names is counted back; another date "zum" an end is left as read
+    pytest.param(
+        relative(-3, "months", nature="notice", anchor_date="2027-03-31"),
+        "Der Vertrag kann mit einer Frist von drei Monaten zum 31.03.2027 gekündigt werden.",
+        [],
+        -3,
+        id="notice to an end, read back",
+    ),
+    pytest.param(
+        relative(3, "months", nature="notice", anchor_date="2027-03-31"),
+        "Kündigungsfrist: 3 Monate zum Ende der Vertragslaufzeit (31.03.2027)",
+        [PERIOD_COUNTED_BACK],
+        -3,
+        id="notice to an end, read forward",
+    ),
+    pytest.param(
+        relative(3, "months", anchor_date="2027-03-31"),
+        "Zahlung 3 Monate zum Quartalsende",
+        [],
+        3,
+        id="not a notice: as read",
+    ),
+    pytest.param(
+        relative(3, "months", nature="notice", anchor="document_date", anchor_date=None),
+        "Frist von drei Monaten zum Monatsende",
+        [],
+        3,
+        id="no date to count back from: as read",
+    ),
 ]
 
 

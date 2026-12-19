@@ -2525,8 +2525,10 @@ could not be reached, against the Landtag record of the act as adopted, and for 
 government's statement of its reference to the federal law in a bill the Landtag adopted (its § 3 Abs. 1 LVwVfG,
 which modifies § 41 Abs. 2 Satz 1, unread; `docs/deadline-rules.md` § 5); for the
 Saarland the conservative earlier count (3 days) with `medium` confidence. For an unknown Land the 4th day, the rule of
-federal law and of every Land but Hessen and the Saarland, with `medium` confidence and a warning naming the deadline
-the 3rd day gives, which counts there; but the 3rd day itself when the letter (a postcode, the Land's name) or the
+federal law and of every Land but Hessen and the Saarland — `medium` with a warning naming the deadline the 3rd day
+gives, which counts there, when that deadline is earlier (when both days lead to the same deadline, nothing is
+noted and the confidence stays); but the 3rd day itself when the letter (a postcode, a Postfach's by its first two
+digits, the Land's name or a larger town of it) or the
 person's own Land shows a sign of Hessen or the Saarland (`rules.postcodes.land_signs`; a sign never sets the Land,
 ADR 0019), for a period counted back from delivery, and before Hamburg's switch (14 May 2025). A federal authority,
 known by its name (`rules.delivery.is_federal_authority`), counts the federal 4th day wherever it sits. A tax

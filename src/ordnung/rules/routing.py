@@ -178,14 +178,15 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
-from ordnung.ingest.written_dates import parse_dates
+from ordnung.ingest.written_dates import date_spans, parse_dates
 from ordnung.models import (
     DateNature,
     DateSpec,
     DocumentExtraction,
+    ExtractedChange,
     ExtractedParty,
     HighStakesKind,
     LetterKind,
@@ -441,17 +442,35 @@ _WITHDRAWAL = re.compile(
 _OTHER_WITHDRAWAL_LAW = re.compile(r"\b(?:VVG|FernUSG|KAGB|VermAnlG|WpPG)\b")
 #: § 2 KSchG itself — never "§ 4 S. 2 KSchG", the court action's sentence.
 _KSCHG_2 = re.compile(r"§§?\s*2\b[^§]{0,20}?\bKSchG\b", re.I)
-#: The reservation an employee declares to an Änderungskündigung ("Annahme unter Vorbehalt").
-_RESERVATION = re.compile(r"\bvorbehalts?\b|\breservation\b", re.I)
-#: The claim that a fixed term is invalid (§ 17 TzBfG): its statute or its name.
-_TZBFG_17 = re.compile(
-    r"\b17\b[^§]{0,20}\bTzBfG\b|entfristungsklage|befristungs(?:kontroll|schutz)klage", re.I
-)
-#: Renouncing an inheritance (§ 1944 BGB): its statute or the renunciation's words.
-_BGB_1944 = re.compile(
-    r"\b194[3-5]\b[^§]{0,20}\bBGB\b|\bausschlagung\w*|\berbschaft\s+aus(?:zu)?schlagen|"
-    r"\b(?:renounc|disclaim)\w*\s+(?:\w+\s+){0,2}inheritance",
+#: The reservation an employee declares to an Änderungskündigung itself: accepting under reservation ("Annahme unter
+#: Vorbehalt", "unter dem Vorbehalt annehmen"), or a "Vorbehalt" said with the change it is about ("Vorbehalt, dass
+#: die Änderung der Arbeitsbedingungen sozial gerechtfertigt ist") — never another reservation a dismissal names ("Die
+#: Auszahlung der Abfindung steht unter dem Vorbehalt, dass …").
+_RESERVATION = re.compile(
+    r"(?:annahme|annehmen|angenommen|akzeptier\w*|einverstanden)\W+(?:\w+\W+){0,4}?unter\s+(?:dem\s+)?vorbehalt"
+    r"|unter\s+(?:dem\s+)?vorbehalt\W+(?:\w+\W+){0,4}?(?:an(?:zu)?nehmen|angenommen|akzeptier\w*)"
+    r"|vorbehalt\w*[^.]{0,80}?(?:sozial\s+(?:un)?gerechtfertigt|änderung\w*|arbeitsbedingungen)"
+    r"|(?:sozial\s+(?:un)?gerechtfertigt|änderung\w*|arbeitsbedingungen)[^.]{0,80}?vorbehalt"
+    r"|accept\w*\s+(?:\w+\s+){0,4}?under\s+(?:a\s+|the\s+)?reservation|reservation\b[^.]{0,60}?(?:change|terms|socially)",
     re.I,
+)
+#: The claim that a fixed term is invalid (§ 17 TzBfG): its statute or its name.
+_TZBFG_17_STATUTE = re.compile(r"\b17\b[^§]{0,20}\bTzBfG\b", re.I)
+_TZBFG_17 = re.compile(
+    rf"{_TZBFG_17_STATUTE.pattern}|entfristungsklage|befristungs(?:kontroll|schutz)klage", re.I
+)
+#: Renouncing an inheritance (§ 1944 BGB): its statute, as a date's legal basis …
+_BGB_1944 = re.compile(r"\b1944\b[^§]{0,20}\bBGB\b", re.I)
+#: … or the renunciation's words, in a court's letter (a probate court's): a bank's or a creditor's letter asking for
+#: "Ihre Ausschlagungserklärung" by its own date sets no renunciation period.
+_RENOUNCING = re.compile(
+    r"\bausschlagung\w*|\berbschaft\s+aus(?:zu)?schlagen|\b(?:renounc|disclaim)\w*\s+(?:\w+\s+){0,2}inheritance",
+    re.I,
+)
+#: A will or a contract of inheritance the probate court announces (§ 1944 Abs. 2 S. 2 BGB): "Testamentseröffnung",
+#: "Eröffnung der Verfügung von Todes wegen", "Erbvertrag", "testamentarisch", "letztwillige Verfügung".
+_WILL = re.compile(
+    r"testament\w*|verfügung\w*\s+von\s+todes\s+wegen|erbvertrag\w*|letztwillig\w*|\blast\s+will\b", re.I
 )
 #: An Änderungskündigung by its name or its statute: the words that make a change of terms a dismissal
 #: (:func:`terms_change_notice`).
@@ -830,8 +849,9 @@ def fixed_term_end(extraction: DocumentExtraction) -> date | None:
     verlängert", "läuft … aus", "fixed-term", "will not be renewed") together with the contract — never its probation
     —, and no sentence that isn't negated says the job goes on (extended, converted into a lasting one, taken on) or
     gives notice (*Kündigung*: a fixed-term job ended by notice is a dismissal, whose court action runs from the
-    notice's arrival, § 4 KSchG). The end is the change's effective date or the contract's end date, the earlier
-    when both are read (a later one would make the deadline later); without either, none."""
+    notice's arrival, § 4 KSchG). The end is the change's (its effective date, or the day before when that is the
+    first day without the job: :func:`change_end`) or the contract's end date, the earlier when both are read (a later
+    one would make the deadline later); without either, none."""
     text = _reading_text(extraction)
     if not _about(extraction, _JOB) or _said(_JOB_GOES_ON, text) or _said(_NOTICE_GIVEN, text):
         return None
@@ -844,7 +864,7 @@ def fixed_term_end(extraction: DocumentExtraction) -> date | None:
         return None
     change, contract = extraction.change, extraction.contract
     ends = [
-        _parse_day(change.effective_date)
+        change_end(change)
         if change is not None and change.type not in ("price_increase", "price_decrease")
         else None,
         _parse_day(contract.end_date)
@@ -853,6 +873,16 @@ def fixed_term_end(extraction: DocumentExtraction) -> date | None:
     ]
     known = [end for end in ends if end is not None]
     return min(known) if known else None
+
+
+def heir_by_will(extraction: DocumentExtraction) -> bool:
+    """Whether a probate court's letter calls the reader heir under a will or a contract of inheritance it announces
+    (:data:`_WILL`: "Testamentseröffnung", "Verfügung von Todes wegen", "Erbvertrag"), said in a sentence that isn't
+    negated ("Ein Testament liegt nicht vor" is a statutory heir's). For such an heir the six weeks to renounce don't
+    start before the court announced it (§ 1944 Abs. 2 S. 2 BGB) — in practice its letter's arrival; a statutory
+    heir's start when they learned of the death and that they are heir (S. 1), which may be earlier
+    (``RuleContext.heir_by_will``, :func:`ordnung.rules.letters._renunciation`)."""
+    return _said(_WILL, _reading_text(extraction))
 
 
 def probate_heir(extraction: DocumentExtraction) -> bool:
@@ -1029,6 +1059,14 @@ def letter_kind(extraction: DocumentExtraction) -> LetterKind:
     return classify_letter(extraction) or extraction.kind
 
 
+def cites_statute(rule_id: str, spec: DateSpec) -> bool:
+    """Whether ``spec`` names the statute of the letter rule ``rule_id`` (§ 2 KSchG, § 17 TzBfG, § 1944 BGB), not only
+    its words: a date routed by words alone may be one the letter sets for another step
+    (:func:`ordnung.rules.letters._statutory_date`)."""
+    statute = {"kschg_2": _KSCHG_2, "tzbfg_17": _TZBFG_17_STATUTE, "bgb_1944": _BGB_1944}.get(rule_id)
+    return statute is None or bool(statute.search(f"{spec.legal_basis or ''} {spec.text}"))
+
+
 def _parse_day(value: str | None) -> date | None:
     try:
         return date.fromisoformat(value.strip()[:10]) if value else None
@@ -1036,14 +1074,45 @@ def _parse_day(value: str | None) -> date | None:
         return None
 
 
+#: A day written as the last one of a job or a contract: "zum 31.01.2027", "mit Ablauf des 31.01.2027", "endet am
+#: 31.03.2027", "bis zum 31.03.2027 befristet".
+_END_WORDS = re.compile(
+    r"(?:\bzum|\bmit\s+ablauf\s+(?:des|vom)|\bende[nt]?\s+(?:am|zum|mit\s+dem)|\bbis\s+(?:zum|einschließlich)"
+    r"|\bläuft\s+(?:am|zum)|\buntil|\bends?\s+on|\bexpires?\s+on)\s+(?:dem\s+|den\s+|the\s+)?$",
+    re.I,
+)
+#: … or after it: "läuft am 31.03.2027 aus", "endet der Vertrag am 31.03.2027" read the other way.
+_END_AFTER = re.compile(r"^\s*,?\s*(?:aus|ab|endet|enden|ausläuft|abläuft)\b", re.I)
+
+
+def change_end(change: ExtractedChange) -> date | None:
+    """The last day of the job or the old terms a change ends: a termination's effective date is its end ("zum
+    31.01.2027"); any other change's is the first day the new situation applies ("Ab dem 01.02.2027 gelten neue
+    Arbeitsbedingungen", "Ab dem 01.04.2027 besteht kein Arbeitsverhältnis mehr"), so its end is the day before —
+    unless its quote writes that day as an end (:data:`_END_WORDS`, :data:`_END_AFTER`: "zum 31.03.2027", "mit Ablauf
+    des 31.03.2027", "läuft am 31.03.2027 aus").
+    Deadlines counted from the end (§ 38 SGB III, § 2 S. 2 KSchG, § 17 TzBfG) are a day late from the first day of
+    the new situation; the day before is never later than the real end."""
+    day = _parse_day(change.effective_date)
+    if day is None or change.type == "termination_by_provider":
+        return day
+    written_as_end = any(
+        mention.as_date() == day
+        and (_END_WORDS.search(change.quote[:start]) or _END_AFTER.match(change.quote[end:]))
+        for start, end, mention in date_spans(change.quote)
+    )
+    return day if written_as_end else day - timedelta(days=1)
+
+
 def announced_end(extraction: DocumentExtraction) -> date | None:
     """The end of the job or tenancy a termination announces (its effective date), if stated — an
     *Änderungskündigung* read as a change of terms (:func:`terms_change_notice`) announces the end of its notice
-    period so."""
+    period so: the day before the new terms apply, unless the letter writes its effective date as the end
+    (:func:`change_end`)."""
     change = extraction.change
     if change is None or (change.type != "termination_by_provider" and not terms_change_notice(extraction)):
         return None
-    return _parse_day(change.effective_date)
+    return change_end(change)
 
 
 def kind_statute(letter: str | None, spec: DateSpec) -> str | None:
@@ -1057,12 +1126,14 @@ def kind_statute(letter: str | None, spec: DateSpec) -> str | None:
     return None
 
 
-def special_rule(spec: DateSpec, letter: str | None, *, authority: bool) -> str | None:
+def special_rule(spec: DateSpec, letter: str | None, *, authority: bool, court: bool = False) -> str | None:
     """The letter rule computed by :mod:`ordnung.rules.letters` for ``spec``, or ``None`` (policy 2).
 
     ``authority``: the sender is a public authority (its *Widerruf* is a revocation, not a consumer's
-    withdrawal, and its own fixed dates are never re-dated). Dates with no date type are never routed,
-    and a date is only routed to a rule its nature fits.
+    withdrawal, and its own fixed dates are never re-dated). ``court``: the sender is a court, so the words of a
+    renunciation route a declaration to § 1944 BGB (a bank's request for "Ihre Ausschlagungserklärung" by its own
+    date sets no renunciation period). Dates with no date type are never routed, and a date is only routed to a rule
+    its nature fits.
     """
     if spec.type == "none":
         return None
@@ -1089,7 +1160,9 @@ def special_rule(spec: DateSpec, letter: str | None, *, authority: bool) -> str 
         return "kschg_2"
     if spec.nature in ("objection", "declaration") and _TZBFG_17.search(haystack):
         return "tzbfg_17"
-    if spec.nature == "declaration" and _BGB_1944.search(haystack):
+    if spec.nature == "declaration" and (
+        _BGB_1944.search(spec.legal_basis or "") or (court and _RENOUNCING.search(haystack))
+    ):
         return "bgb_1944"
     if (
         not authority

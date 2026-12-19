@@ -177,17 +177,40 @@ _TAX_AUTHORITY = re.compile(
 )
 #: The Realsteuern, Grundsteuer and Gewerbesteuer (§ 3 Abs. 2 AO): a municipality's notice of them follows §§ 108,
 #: 122 AO (§ 1 Abs. 2 Nr. 3 AO), though its remedy is mostly a *Widerspruch* or a *Klage*. Not the
-#: Grundsteuergesetz or the Gewerbesteuergesetz, which other notices cite (the IHK's dues are measured by the
-#: Gewerbesteuer's base). Fees and other local taxes under a Land KAG stay with the general authorities
-#: (docs/deadline-rules.md § 5, the earlier date).
-_REALSTEUER = re.compile(r"(?:grund|gewerbe|real)steuer(?!gesetz)", re.IGNORECASE)
+#: Grundsteuergesetz or the Gewerbesteuergesetz, which other notices cite, nor the tax office's
+#: Gewerbesteuermessbescheid (the IHK's dues are measured by the Gewerbesteuer's base). Fees and other local taxes
+#: under a Land KAG stay with the general authorities (docs/deadline-rules.md § 5, the earlier date).
+_REALSTEUER = re.compile(r"(?:grund|gewerbe|real)steuer(?!gesetz|mess)", re.IGNORECASE)
 #: A remedy notice under the AO: one naming the AO's provision on notification, the Einspruch or its period (§ 122,
-#: § 122a, §§ 347, 348, § 355 to § 357 AO), the Abgabenordnung or the finance court (FGO). Not another provision of
-#: the AO a notice under a Land KAG may name (the late-payment surcharge of § 240 AO).
+#: § 122a, §§ 347, 348, § 355 to § 357 AO, or of the Abgabenordnung) or the finance court (FGO) — or the
+#: Abgabenordnung itself, not as another provision's law (:func:`_under_ao`). Not another provision of the AO a notice
+#: under a Land KAG may name (the late-payment surcharge of § 240 AO, "§ 240 der Abgabenordnung").
 _TAX_REMEDY = re.compile(
-    r"\b(?:122a?|34[78]|35[5-7])\b[^§\n]{0,20}(?-i:\bAO\b)|abgabenordnung|finanzgericht|(?-i:\bFGO\b)",
+    r"\b(?:122a?|34[78]|35[5-7])\b[^§\n]{0,20}(?:(?-i:\bAO\b)|abgabenordnung)|finanzgericht|(?-i:\bFGO\b)",
     re.IGNORECASE,
 )
+_ABGABENORDNUNG = re.compile(r"abgabenordnung", re.IGNORECASE)
+#: A provision right before "Abgabenordnung" ("§ 240 der Abgabenordnung", "§ 233a Abs. 1 der Abgabenordnung"): only
+#: the provisions :data:`_TAX_REMEDY` names make a notice one under the AO.
+_PROVISION_BEFORE = re.compile(
+    r"§+\s*\d+\w*(?:\s+(?:abs\.?|absatz|satz|s\.|nr\.?)\s*\d+\w*)*\s+(?:der\s+|des\s+)?$", re.IGNORECASE
+)
+#: A Realsteuer decided in the notice of a sender of the unknown kind ``other``: "Grundsteuerbescheid", "Festsetzung
+#: der Grundsteuer B" — never a mention ("Die Grundsteuer wird anteilig umgelegt", a Hausverwaltung's).
+_REALSTEUER_DECIDED = re.compile(
+    r"(?:grund|gewerbe)steuer\w*bescheid|festsetzung\s+(?:der|von)\s+(?:grund|gewerbe)steuer"
+    r"|(?:grund|gewerbe)steuer\w*\s+(?:wird|werden|wurde|wurden)\s+(?:\w+\s+){0,3}festgesetzt",
+    re.IGNORECASE,
+)
+
+
+def _under_ao(notice: str) -> bool:
+    """Whether a remedy notice is one under the AO (:data:`_TAX_REMEDY`), or names the Abgabenordnung other than as
+    the law of a provision it cites ("Einspruch gemäß der Abgabenordnung", not "§ 240 der Abgabenordnung")."""
+    return bool(_TAX_REMEDY.search(notice)) or any(
+        not _PROVISION_BEFORE.search(notice[: match.start()]) for match in _ABGABENORDNUNG.finditer(notice)
+    )
+
 
 #: Federal authorities (*Bundesbehörden*): a Bundesamt (the Bundesamt für Migration und Flüchtlinge, für Justiz, für
 #: Kartographie …, the Kraftfahrt-, Luftfahrt-, Eisenbahn- and Umweltbundesamt), a Bundesanstalt, a Bundesinstitut, a
@@ -284,8 +307,10 @@ def scope_for_party_kind(
     naming the Sozialgericht or the SGB → ``sgbx``; a tax authority by its name (a Finanzamt, a Hauptzollamt,
     the Bundeszentralamt für Steuern, a town's Steueramt: :data:`_TAX_AUTHORITY`) → ``ao``. A sender that may
     be an authority (an ``authority``, ``university`` or ``other`` one, or one of no kind) is refined
-    further: a Grundsteuer or Gewerbesteuer in its name or notice (:data:`_REALSTEUER`, § 1 Abs. 2 AO), a
-    notice under the AO (§ 347 or § 355 AO, the Abgabenordnung, the finance court: :data:`_TAX_REMEDY`) or an
+    further: a Grundsteuer or Gewerbesteuer in its name or notice (:data:`_REALSTEUER`, § 1 Abs. 2 AO; for an
+    ``other`` sender only one the notice decides, :data:`_REALSTEUER_DECIDED` — a Hausverwaltung passes the
+    Grundsteuer on), a notice under the AO (§ 347 or § 355 AO or of the Abgabenordnung, the Abgabenordnung as the
+    remedy's law, the finance court: :func:`_under_ao`) or an
     *Einspruch* to a tax authority → ``ao``; a federal authority (:data:`_FEDERAL_AUTHORITY`) → ``vwvfg``.
     A sender filed as an ``insurer`` or a ``company`` is not made an authority by a notice it quotes (a tax
     adviser's letter naming the Einspruch to the Finanzamt), a Grundsteuer in its name (a firm that files
@@ -303,8 +328,9 @@ def scope_for_party_kind(
             return "ao"
         if kind not in PRIVATE_KINDS:
             if (
-                _REALSTEUER.search(f"{sender} {notice}")
-                or _TAX_REMEDY.search(notice)
+                _REALSTEUER.search(sender)
+                or (_REALSTEUER if kind in ("authority", None) else _REALSTEUER_DECIDED).search(notice)
+                or _under_ao(notice)
                 or (remedy_type == "einspruch" and _TAX_AUTHORITY.search(notice))
             ):
                 return "ao"

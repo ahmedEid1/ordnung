@@ -358,17 +358,25 @@ class RuleContext:
     it was posted ("Zur Post gegeben am …", "Tag der Aufgabe zur Post …"), found in code on its own text
     (:func:`ordnung.ingest.stated_days.stated_posting_days`): deemed delivery counts from such a day
     (:func:`stated_posting_day`), not from the letter's date. ``printed_days``: every day the letter's visible text
-    writes in full (:func:`ordnung.ingest.stated_days.printed_days`): a later posting day the reading names counts only
-    when it is one of them (:func:`stated_posting_day`). ``delivery_days``: the days the letter itself
+    writes in full (:func:`ordnung.ingest.stated_days.printed_days`): an end the reading names for a fixed-term job
+    is checked against them. ``posting_word_days``: every day the visible text writes beside a word for sending the
+    letter off (:func:`ordnung.ingest.stated_days.posting_word_days`): a later posting day the reading names counts
+    only when it is one of them (:func:`stated_posting_day`). ``delivery_days``: the days the letter itself
     states it was delivered ("Zugestellt am …", "am … in Ihren Briefkasten eingeworfen"), found the same way
     (:func:`ordnung.ingest.stated_days.stated_delivery_days`): a period from its arrival whose reading names no
-    day counts from such a day (:func:`stated_delivery_day`), not from the letter's date. ``federal_authority``: the
+    day counts from such a day (:func:`stated_delivery_day`), not from the letter's date. ``delivery_word_days``: every
+    day the visible text writes beside a word for delivering it (:func:`ordnung.ingest.stated_days.delivery_word_days`):
+    a delivery day the reading names for a deadline the law adds counts only when it is one of them
+    (:func:`grounded_delivery_day`). ``federal_authority``: the
     sender is a federal authority (:func:`ordnung.rules.delivery.is_federal_authority`), whose letters count the
     federal VwVfG's day whatever its Land. ``sender_land_signs``: the Länder the letter gives a sign its sender may be
     in (:func:`ordnung.rules.postcodes.land_signs`) — never the sender's Land, which only the person sets (ADR 0019),
     only a reason to keep an earlier date: an authority whose Land isn't known counts the 3rd day, not the 4th, when
     one of them, or the person's own Land (``recipient_region``), may count it
-    (:data:`ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`).
+    (:data:`ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`). ``heir_by_will``: a probate court's letter calls the
+    person heir under a will or a contract of inheritance it announces (:func:`ordnung.rules.routing.heir_by_will`):
+    the six weeks to renounce start from its letter (§ 1944 Abs. 2 S. 2 BGB); without it they may have started
+    earlier, when the person learned of the death (:func:`ordnung.rules.letters._renunciation`).
     """
 
     today: date
@@ -396,9 +404,12 @@ class RuleContext:
     formal_service: bool = False
     posting_days: tuple[date, ...] = ()
     printed_days: frozenset[date] = frozenset()
+    posting_word_days: frozenset[date] = frozenset()
     delivery_days: tuple[date, ...] = ()
+    delivery_word_days: frozenset[date] = frozenset()
     federal_authority: bool = False
     sender_land_signs: frozenset[str] = frozenset()
+    heir_by_will: bool = False
 
 
 @dataclass
@@ -969,8 +980,9 @@ def stated_posting_day(read: date | None, ctx: RuleContext) -> date | None:
 
     * a day code found beside a sending word (``ctx.posting_days``, ``ordnung.ingest.stated_days``), when the reading
       (``read``: the spec's ``anchor_date``) names that day, the letter's date or none — code's day wins;
-    * else the later day the reading names, when it is grounded (:func:`_why_not_grounded`): the letter writes it,
-      and code found no posting day at all, so nothing on the letter contradicts it.
+    * else the later day the reading names, when it is grounded (:func:`_why_not_grounded`): the letter writes it
+      beside a word for sending it, and code found no posting day at all, so nothing on the letter contradicts it —
+      counted from, but "please check" (:func:`_read_posting_counted`): code didn't find it in a wording it knows.
 
     A reading naming another later day than the one found, a later day that isn't grounded, two different days
     found, or no letter's date: ``None``, and the engine keeps the letter's date, one level less confident
@@ -994,17 +1006,31 @@ def _in_posting_span(day: date, written: date) -> bool:
 
 def _why_not_grounded(read: date, written: date, ctx: RuleContext) -> str:
     """Why the later posting day a reading names can't be counted from, or ``""`` when it can. It must be in the
-    span (:func:`_in_posting_span`), written on the letter's visible text in any format it uses
-    (``ctx.printed_days``, which leaves out a day stamped as received: delivery, not posting), and not the day the
-    letter says it was delivered (``ctx.delivery_days``). The reading may misread a date or name one the letter gives
-    for something else; a day the letter writes is the letter's, not the model's."""
+    span (:func:`_in_posting_span`), written on the letter's visible text beside a word for sending it
+    (``ctx.posting_word_days``: never only as the day it counts as delivered, a due day, an appointment, an e-mail's
+    header or a day stamped as received), and not the day the letter says it was delivered (``ctx.delivery_days``).
+    The reading may misread a date or name one the letter gives for something else; a day the letter writes as its
+    posting day is the letter's, not the model's."""
     if not _in_posting_span(read, written):
         return f"that is more than {POSTING_DAY_SPAN} days after it"
     if read in ctx.delivery_days:
         return "the letter gives that as the day it was delivered"
-    if read not in ctx.printed_days:
-        return "that date wasn't found in the letter's text, or only as the day it was received"
+    if read not in ctx.posting_word_days:
+        return "that date wasn't found in the letter's text beside a word for sending it"
     return ""
+
+
+def _read_posting_counted(day: date, ctx: RuleContext, trace: Trace) -> None:
+    """A soft failure when deemed delivery counts from a later posting day only the reading names
+    (:func:`stated_posting_day`): the letter writes it beside a word for sending it, but in a wording code doesn't
+    know as a posting day (``ctx.posting_days``). Counted from it, the date may be later than counted from the
+    letter's date: "please check", never ``high``."""
+    if day in ctx.posting_days or ctx.document_date is None:
+        return
+    trace.soft(
+        f"We count from {fmt_date(day)}, the posting day as read from the letter, later than its date "
+        f"({fmt_date(ctx.document_date)}). Please check that the letter gives this as the day it was posted."
+    )
 
 
 def _later_posting_kept(read: date | None, ctx: RuleContext, trace: Trace) -> None:
@@ -1082,7 +1108,8 @@ def grounded_delivery_day(read: Iterable[date], ctx: RuleContext) -> date | None
     delivery day they count from the letter's date, the earliest plausible start (``low``, asking for the day). A
     day the reading gives for the letter's arrival (``read``: a period's ``receipt`` anchor, a key fact about its
     delivery) counts instead when it is grounded: on the letter's date or at most :data:`DELIVERY_DAY_SPAN` days
-    later, the only such day the reading names, and written on the letter's visible text (``ctx.printed_days``) —
+    later, the only such day the reading names, and written on the letter's visible text beside a word for
+    delivering it (``ctx.delivery_word_days``: never a day something else is handed over, sent or due) —
     or, when code found days of its own in that span (two different ones: none settled), one of them. The model may
     misread a date or name one the letter gives for something else: counted from such a day, the date would be
     later than the law's. No letter's date: ``None``.
@@ -1092,7 +1119,7 @@ def grounded_delivery_day(read: Iterable[date], ctx: RuleContext) -> date | None
         return None
     named = {day for day in read if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
     found = {day for day in ctx.delivery_days if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
-    grounded = named & found if found else named & ctx.printed_days
+    grounded = named & found if found else named & ctx.delivery_word_days
     return grounded.pop() if len(named) == 1 and grounded else None
 
 
@@ -1135,6 +1162,7 @@ def _resolve_anchor(
         posted = parse_date(spec.anchor_date)
         stated = stated_posting_day(posted, ctx)
         if stated is not None:
+            _read_posting_counted(stated, ctx, trace)
             return _Anchor(stated, "stated_posting")
         if posted is not None and (ctx.document_date is None or posted < ctx.document_date):
             _earlier_posting_counted(posted, ctx, trace)

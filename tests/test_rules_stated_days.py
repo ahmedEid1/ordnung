@@ -145,20 +145,35 @@ def _read(day: str) -> DateSpec:
 
 
 def _printed(days: tuple[date, ...], *printed: date) -> RuleContext:
-    """A tax office's letter dated Wed 18 Nov 2026 whose visible text writes ``printed`` (and its own date)."""
-    return replace(_tax_office(days), printed_days=frozenset({date(2026, 11, 18), *printed}))
+    """A tax office's letter dated Wed 18 Nov 2026 whose visible text writes ``printed`` (and its own date) beside a
+    word for sending it."""
+    written = frozenset({date(2026, 11, 18), *printed})
+    return replace(_tax_office(days), printed_days=written, posting_word_days=written)
 
 
 def test_a_posting_day_the_reading_names_counts_when_the_letter_writes_it() -> None:
-    """The reading names Fri 20 Nov as the posting day, code found none beside a sending word (a phrasing it doesn't
-    know), and the letter's visible text writes that day: it is grounded, so counted from — as a day code found."""
+    """The reading names Fri 20 Nov as the posting day, code found none in a wording it knows, and the letter's
+    visible text writes that day beside a word for sending it: it is grounded, so counted from — but please check
+    (medium), as code didn't find it itself."""
     receipt = compute_due(_read("2026-11-20"), _printed((), date(2026, 11, 20)), postal_buffer_days=BUFFER)
     assert receipt.due_date == "2026-12-24"
-    assert receipt.confidence == "high"
+    assert receipt.confidence == "medium"
     assert receipt.summary.startswith("Letter sent Fri 20 Nov 2026 counts as delivered on Tue 24 Nov")
     assert any(
         "Wed 23 Dec 2026" in warning for warning in receipt.warnings
     )  # the date from the letter's date
+    assert any("the posting day as read from the letter" in warning for warning in receipt.warnings)
+
+
+def test_a_reading_s_posting_day_the_letter_writes_only_for_something_else_is_please_check() -> None:
+    """The letter writes Sun 22 Nov, but not beside a word for sending it — as the day it counts as delivered ("gilt …
+    am 22.11.2026 als bekannt gegeben"), a due day, an appointment, an e-mail's header: no posting day. Counted from
+    it as one, the 4th day would be added again and the date days late; the letter's date stays, please check."""
+    printed_only = replace(_tax_office(()), printed_days=frozenset({date(2026, 11, 18), date(2026, 11, 22)}))
+    receipt = compute_due(_read("2026-11-22"), printed_only, postal_buffer_days=BUFFER)
+    assert receipt.due_date == "2026-12-23"
+    assert receipt.confidence == "medium"
+    assert any("beside a word for sending it" in warning for warning in receipt.warnings)
 
 
 @pytest.mark.parametrize(

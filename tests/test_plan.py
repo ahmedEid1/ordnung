@@ -1050,15 +1050,21 @@ def _dismissal_context(reading: DocumentExtraction, text: str = _HANDED_OVER) ->
 
 
 def test_the_law_s_deadlines_count_from_a_delivery_day_the_reading_names_when_the_letter_writes_it() -> None:
-    """The dismissal's three weeks count from its arrival: code finds no delivery day on the page, but the reading
-    names one (a key fact) that the letter writes, in the span after its date — the law's deadlines count from it,
-    as if the letter stated it. One the letter doesn't write is the model's alone: the letter's date stays."""
+    """The dismissal's three weeks count from its arrival: code finds no delivery day on the page (the line has two
+    dates), but the reading names one (a key fact) that the letter writes beside a word for delivering it, in the
+    span after its date — the law's deadlines count from it, as if the letter stated it. One the letter doesn't
+    write is the model's alone, and one it writes only for something else too: the letter's date stays."""
     from ordnung.ingest.plan import law_deadlines
     from ordnung.rules import compute_due
 
-    fact = {"label": "Zugang der Kündigung", "value": "20.11.2026", "quote": "Personalbüro, 20.11.2026"}
+    handed = f"{_HANDED_OVER}\nDie Kündigung vom 18.11.2026 wurde Ihnen am 20.11.2026 durch Boten überbracht."
+    fact = {
+        "label": "Zugang der Kündigung",
+        "value": "20.11.2026",
+        "quote": "am 20.11.2026 durch Boten überbracht",
+    }
     reading = _dismissal_reading(key_facts=[fact])
-    ctx = _dismissal_context(reading)
+    ctx = _dismissal_context(reading, handed)
     assert ctx.delivery_days == ()
     derived = law_deadlines("dismissal", reading, ctx)
     assert {entry.rule_id: entry.spec.anchor_date for entry in derived} == {
@@ -1074,6 +1080,10 @@ def test_the_law_s_deadlines_count_from_a_delivery_day_the_reading_names_when_th
     assert (
         compute_due(action.spec, unwritten).confidence == "low"
     )  # from the letter's date, asking for the day
+    # written only beside the office's name, or as the day the papers come: no delivery day of the letter's
+    for page in (_HANDED_OVER, f"{_HANDED_OVER}\nIhre Arbeitspapiere erhalten Sie am 20.11.2026 per Post."):
+        [action, _] = law_deadlines("dismissal", reading, _dismissal_context(reading, page))
+        assert action.spec.anchor_date is None
 
 
 def test_a_delivery_day_the_letter_states_wins_over_the_reading_s() -> None:
@@ -1098,6 +1108,10 @@ def test_the_days_a_reading_gives_for_the_letter_s_arrival() -> None:
         {"label": "Zustellung", "value": "am 21.11.2026", "quote": "x"},
         {"label": "Persönlich übergeben", "value": "20.11.2026", "quote": "x"},
         {"label": "Zugang zum Portal", "value": "01.12.2026", "quote": "x"},  # access, no delivery
+        # another thing's delivery, or a bare word that may be anything's
+        {"label": "Delivery of employment reference and papers", "value": "10.12.2026", "quote": "x"},
+        {"label": "Zustellung des Arbeitszeugnisses", "value": "10.12.2026", "quote": "x"},
+        {"label": "Zugang", "value": "11.12.2026", "quote": "x"},
         {"label": "Eingang", "value": "22.11.2026", "quote": "x"},  # a stamp, whose can't be told
         {"label": "Zugestellt", "value": "20.11.2026 oder 23.11.2026", "quote": "x"},  # two days: none
     ]
@@ -1158,6 +1172,18 @@ def test_the_end_a_termination_announces_is_grounded_like_an_items_date() -> Non
     )
     assert end_date_grounding(_notice(quote, "2027-03-31"), []) == "none"  # no letter text to check
     assert end_date_grounding(extraction([]), []) == "quote"  # no end: nothing to ground
+
+
+def test_an_aenderungskuendigung_ends_the_day_before_its_new_terms_apply() -> None:
+    """Read as a change of terms, an Änderungskündigung's effective date is the first day of the new terms: the old
+    ones end the day before (§ 38 SGB III counts three months back from that end), and that end is written where the
+    effective date is."""
+    quote = "Änderungskündigung: Ab dem 01.02.2027 gelten neue Arbeitsbedingungen."
+    change = _dismissal_reading(title="Änderungskündigung").model_copy(
+        update={"change": ExtractedChange(type="terms_change", effective_date="2027-02-01", quote=quote)}
+    )
+    ctx = _dismissal_context(change, f"Musterstadt, 18.11.2026\n{quote}")
+    assert ctx.end_date == date(2027, 1, 31) and ctx.end_date_grounding == "quote"
 
 
 def test_a_rule_to_do_needs_checking_only_when_its_end_date_isnt_written(store: Store) -> None:
