@@ -81,6 +81,25 @@ WRITTEN_ENDS = [
         "Wir kündigen das Arbeitsverhältnis zum 31.05.2027. Ihr Resturlaub ist bis zum 30.04.2027 zu nehmen.",
         "2027-05-31",
     ),
+    # the notice's own end, with the next permissible one only in the alternative after it (the standard form)
+    (
+        "Hiermit kündigen wir das seit dem 01.04.2013 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum "
+        "31.05.2027, hilfsweise zum nächstzulässigen Termin.",
+        "2027-05-31",
+    ),
+    (
+        "Wir kündigen das Mietverhältnis über die Wohnung fristgerecht zum 30.09.2027, hilfsweise zum "
+        "nächstmöglichen Zeitpunkt.",
+        "2027-09-30",
+    ),
+    (
+        "Hiermit kündigen wir das Arbeitsverhältnis zum 30.04.2027; sollte die Kündigung diesen Termin nicht "
+        "wahren, gilt sie zum nächstzulässigen Termin.",
+        "2027-04-30",
+    ),
+    # a fixed-term job ended by notice: the notice's own day
+    ("Hiermit kündigen wir Ihr befristetes Arbeitsverhältnis ordentlich zum 31.03.2027.", "2027-03-31"),
+    ("Das Mietverhältnis über den Stellplatz endet damit am 31.03.2027.", "2027-03-31"),
 ]
 
 
@@ -114,6 +133,28 @@ NOT_WRITTEN_ENDS = [
         "Ihr bis zum 31.12.2027 befristetes Arbeitsverhältnis kündigen wir ordentlich zum 31.03.2027.",
         "2027-12-31",
     ),
+    # a fixed term's agreed end, not the notice's: an ordinary notice ends the job earlier (§ 15 Abs. 4 TzBfG)
+    (
+        "Ihr bis zum 31.12.2027 befristetes Arbeitsverhältnis kündigen wir hiermit ordentlich und fristgerecht.",
+        "2027-12-31",
+    ),
+    ("Ihr befristetes Arbeitsverhältnis endet regulär am 31.12.2027.", "2027-12-31"),
+    ("Das Arbeitsverhältnis ist bis zum 31.12.2027 befristet, wir kündigen es fristgerecht.", "2027-12-31"),
+    ("Das Arbeitsverhältnis ist befristet bis zum 31.12.2027; wir kündigen es ordentlich.", "2027-12-31"),
+    ("Your fixed-term contract ends on 31.12.2027.", "2027-12-31"),
+    # the later of two ends one sentence gives: the earlier counts
+    (
+        "Wir kündigen den Mietvertrag über die Wohnung zum 31.01.2027 und den über den Stellplatz zum 28.02.2027.",
+        "2027-02-28",
+    ),
+    # a day only expected, bounded or planned
+    ("Das Mietverhältnis endet damit voraussichtlich am 30.09.2027.", "2027-09-30"),
+    ("Wir kündigen das Mietverhältnis wegen Eigenbedarfs; es endet spätestens am 30.09.2027.", "2027-09-30"),
+    ("Wir kündigen das Mietverhältnis, da der Abriss des Gebäudes zum 30.06.2027 geplant ist.", "2027-06-30"),
+    ("Your tenancy is expected to end on 30.09.2027.", "2027-09-30"),
+    # another thing's end
+    ("Wir kündigen das Mietverhältnis. Die Sozialbindung der Wohnung endet am 31.12.2028.", "2028-12-31"),
+    ("Der Untermietvertrag Ihres Mitbewohners endet am 30.06.2027.", "2027-06-30"),
 ]
 
 
@@ -122,6 +163,93 @@ def test_an_end_the_sentence_doesn_t_write_as_the_notice_s_never_counts(quote: s
     """Without a stated end the deadlines count as before: the registration from the letter's arrival, the
     objection from the earliest end the law allows — the earlier dates."""
     assert routing.termination_end(reading(contract=contract(end, quote))) is None
+
+
+#: Readings that give the notice "zum nächstmöglichen Termin" somewhere and a day elsewhere: (the contract's end and
+#: quotes, the key facts) — no end is stated, whatever day the reading has.
+TO_THE_NEXT_END = [
+    pytest.param(
+        contract("2027-12-31", "Ihr befristetes Arbeitsverhältnis endet am 31.12.2027.",
+                 "Hiermit kündigen wir das Arbeitsverhältnis ordentlich zum nächstmöglichen Termin."),
+        [],
+        id="a fixed term's end beside a notice to the next end",
+    ),
+    pytest.param(
+        contract("2027-09-30", "Hiermit kündigen wir das Mietverhältnis fristgerecht zum nächstmöglichen Termin. "
+                 "Das Mietverhältnis endet damit nach unserer Berechnung am 30.09.2027.", category="rent"),
+        [],
+        id="the landlord's own count in the next sentence",
+    ),
+    pytest.param(
+        contract("2027-06-30", "Das Arbeitsverhältnis endet am 30.06.2027."),
+        [fact("Kündigungstermin", "nächstmöglicher Termin", "Wir kündigen zum nächstmöglichen Zeitpunkt.")],
+        id="a key fact says it",
+    ),
+    pytest.param(
+        None,
+        [fact("End of employment", "31.03.2027", "We terminate your employment to the next possible date; it "
+              "ends on 31.03.2027.")],
+        id="in English",
+    ),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("terms", "facts"), TO_THE_NEXT_END)
+def test_a_notice_to_the_next_permissible_end_states_none(
+    terms: dict[str, Any] | None, facts: list[dict[str, str]]
+) -> None:
+    """A notice "zum nächstmöglichen Termin" ends the job or tenancy at the law's date: a day the letter adds or
+    names elsewhere (a fixed term's end, the landlord's own count) is no end it states — the registration counts
+    from the arrival, the objection from the earliest end the law allows (the earlier dates)."""
+    dismissal = reading(contract=terms, key_facts=facts)
+    assert routing.to_next_end(dismissal)
+    assert routing.termination_end(dismissal) is None
+
+
+def test_a_next_end_only_in_the_alternative_or_another_sentence_s_is_no_notice_to_it() -> None:
+    quote = "Wir kündigen das Arbeitsverhältnis zum 31.05.2027, hilfsweise zum nächstzulässigen Termin."
+    assert not routing.to_next_end(reading(contract=contract("2027-05-31", quote)))
+    handover = fact(
+        "Übergabe",
+        "nächstmöglicher Zeitpunkt",
+        "Bitte vereinbaren Sie zum nächstmöglichen Zeitpunkt einen Termin.",
+    )
+    tenancy = notice(
+        contract=contract("2027-08-31", "Wir kündigen das Mietverhältnis zum 31.08.2027.", category="rent"),
+        key_facts=[handover],
+    )
+    assert not routing.to_next_end(tenancy) and routing.announced_end(tenancy) == D("2027-08-31")
+
+
+#: A termination the reading records with a day its quote gives only as the next permissible end's, or only hedged:
+#: (the change's quote, its effective date, the end that counts — ``None``: none stated).
+CHANGES = [
+    pytest.param(
+        "Hiermit kündigen wir das Mietverhältnis zum nächstmöglichen Termin, das ist nach unserer Berechnung der "
+        "30.09.2027.", "2027-09-30", None, id="the next permissible end, counted by the landlord",
+    ),
+    pytest.param(
+        "Wir kündigen das Mietverhältnis wegen Eigenbedarfs. Es endet voraussichtlich am 30.09.2027.", "2027-09-30",
+        None, id="only expected",
+    ),
+    pytest.param(
+        "Hiermit kündigen wir das Arbeitsverhältnis ordentlich und fristgerecht zum 31.05.2027, hilfsweise zum "
+        "nächstzulässigen Termin.", "2027-05-31", "2027-05-31", id="the notice's own, the next end in the alternative",
+    ),
+    pytest.param(
+        "Wir kündigen das Mietverhältnis fristgerecht.", "2027-03-31", "2027-03-31",
+        id="not written: graded as before",
+    ),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("quote", "effective", "end"), CHANGES)
+def test_the_change_s_day_counts_only_as_the_notice_states_it(
+    quote: str, effective: str, end: str | None
+) -> None:
+    change = {"type": "termination_by_provider", "effective_date": effective, "quote": quote}
+    found = routing.termination_end(notice(change=change))
+    assert (found.day if found else None) == (D(end) if end else None)
 
 
 def test_the_fixed_term_s_end_gives_way_to_the_notice_s_own() -> None:
@@ -237,6 +365,55 @@ def test_an_end_written_with_a_few_words_between_is_an_end() -> None:
     assert routing.change_end(far) == D("2027-03-31")
 
 
+@pytest.mark.parametrize(
+    ("terms", "due", "confidence"),
+    [
+        pytest.param(
+            contract(
+                "2027-05-31",
+                "kündigen wir das seit dem 01.04.2013 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum "
+                "31.05.2027, hilfsweise zum nächstzulässigen Termin.",
+            ),
+            "2027-02-28",
+            "high",
+            id="the stated end with the next end in the alternative: three months before it",
+        ),
+        pytest.param(
+            contract(
+                "2027-12-31",
+                "Ihr bis zum 31.12.2027 befristetes Arbeitsverhältnis kündigen wir hiermit ordentlich und fristgerecht.",
+            ),
+            "2026-12-21",
+            "medium",
+            id="a fixed term's end is none: three days from the arrival",
+        ),
+    ],
+)
+def test_the_registration_counts_from_the_end_the_notice_states_and_only_that(
+    terms: dict[str, Any], due: str, confidence: str
+) -> None:
+    """§ 38 Abs. 1 SGB III: three months before the end the notice states (dev2's dismissal, 2027-02-28 — the
+    three-day date had already passed); a fixed term's agreed end the notice doesn't end on is no such end: an
+    ordinary notice ends the job within the § 622 BGB periods, so less than three months may be left and the three
+    days count (medium, "We don't know when the job ends")."""
+    dismissal = reading(contract=terms, document_date="2026-12-14")
+    ctx = RuleContext(
+        today=D("2026-12-18"),
+        document_date=D("2026-12-14"),
+        received_date=D("2026-12-18"),
+        received_confirmed=True,
+        letter_kind="dismissal",
+        end_date=routing.announced_end(dismissal),
+    )
+    [register] = [
+        entry
+        for entry in routing.derived_deadlines("dismissal", end=ctx.end_date)
+        if entry.rule_id == "sgb3_38"
+    ]
+    receipt = compute_due(register.spec, ctx, postal_buffer_days=3)
+    assert (receipt.due_date, receipt.confidence) == (due, confidence)
+
+
 def test_the_registration_counts_three_months_back_from_the_stated_end() -> None:
     """The dismissal that wrote its end only into the contract: three months before the end, not three days after
     it arrived (§ 38 Abs. 1 S. 1 SGB III)."""
@@ -292,6 +469,16 @@ DUTIES = [
     ("zpo_692", spec(nature="objection"), [], "Widerspruch einlegen", True),
     ("zpo_339", spec(nature="objection"), [], "Einspruch einlegen", True),
     ("bgb_355", spec(), [], "Withdraw from the contract", False),  # no duty the law adds to a letter
+    # another duty its words name: the works council's objection (§ 3 KSchG), registering as unemployed (§ 141 SGB III)
+    ("kschg_4", spec(**(THREE_WEEKS | {"amount": 1}), legal_basis="§ 3 KSchG", text="binnen einer Woche nach Zugang"), [], "Einspruch beim Betriebsrat einlegen", False),
+    ("kschg_4", spec(nature="objection", text="binnen einer Woche Einspruch beim Betriebsrat; die Frist für die Kündigungsschutzklage bleibt unberührt"), ["kschg_4"], "Object to the works council", False),
+    ("kschg_4", spec(nature="objection"), [], "Object to the dismissal at the works council (Betriebsrat)", False),
+    ("sgb3_38", spec(type="fixed", date="2027-06-01", text="spätestens am ersten Tag der Arbeitslosigkeit"), [], "Register as unemployed (arbeitslos melden)", False),
+    ("sgb3_38", spec(text="arbeitslos und arbeitsuchend melden"), [], "Register with the Agentur für Arbeit", True),
+    # the fixed-term action is the court action, never a reply the employer asks for about the fixed term
+    ("tzbfg_17", spec(type="fixed", date="2027-01-15", nature="objection", text="Sollten Sie die Befristung für unwirksam halten, teilen Sie uns dies bitte bis zum 15.01.2027 mit."), [], "Tell the employer if you think the fixed term is invalid", False),
+    ("tzbfg_17", spec(nature="objection"), [], "File an Entfristungsklage at the labour court", True),
+    ("tzbfg_17", spec(nature="objection", legal_basis="§ 17 TzBfG"), [], "Get advice", True),
 ]  # fmt: skip
 
 
@@ -307,6 +494,24 @@ def test_a_to_do_computed_under_the_rule_does_its_duty_whatever_its_words() -> N
     assert routing.does_duty(routed, ["sgb3_38"], "", "sgb3_38")
 
 
+def test_how_a_to_do_does_the_duty_decides_whether_its_earlier_date_stands() -> None:
+    """``"rule"``: counted under the rule (or an operating-cost statement's twelve months) — its date is the law's
+    own count; ``"words"``: its receipt cites the rule or its title, date wording or legal basis names the duty."""
+    routed = spec(type="relative", anchor="receipt", amount=3, unit="weeks", legal_basis="§ 38 SGB III")
+    assert routing.duty_match(routed, ["sgb3_38"], "", "sgb3_38") == "rule"
+    twelve = spec(type="relative", anchor="receipt", amount=12, unit="months", nature="objection")
+    assert routing.duty_match(twelve, [], "Check the statement", "bgb_556_3") == "rule"
+    cited = spec(type="fixed", date="2026-12-10", nature="objection")
+    assert routing.duty_match(cited, ["kschg_4"], "Decide", "kschg_4") == "words"
+    assert routing.duty_match(spec(nature="objection"), [], "Klage erheben", "kschg_4") == "words"
+    assert routing.duty_match(spec(), [], "Pay the rent", "kschg_4") is None
+    assert routing.duty_match(spec(nature="objection"), [], "Decide", "kschg_4") is None
+    # a deadline the engine doesn't name a duty for: only by its rule
+    assert routing.duty_match(spec(nature="objection"), ["other"], "Widerspruch", "other") == "words"
+    assert routing.duty_match(spec(nature="objection"), [], "Widerspruch", "other") is None
+    assert set(routing.UNSHORTENED) == {"bgb_558b", "kschg_2", "tzbfg_17", "bgb_1944"}
+
+
 #: A dismissal's objection is the court action when its words or its three weeks say so.
 COURT_ACTIONS = [
     (THREE_WEEKS | {"text": "binnen drei Wochen nach Zugang dieses Schreibens"}, "kschg_4"),
@@ -317,6 +522,12 @@ COURT_ACTIONS = [
     ),
     # the works council's objection within a week (§ 3 KSchG), a declaration, an undated one
     (THREE_WEEKS | {"amount": 1, "text": "Einspruch beim Betriebsrat binnen einer Woche"}, None),
+    (
+        THREE_WEEKS
+        | {"amount": 1, "legal_basis": "§ 3 KSchG", "text": "binnen einer Woche; die Klagefrist bleibt"},
+        None,
+    ),
+    (THREE_WEEKS | {"text": "binnen drei Wochen Einspruch beim Betriebsrat"}, None),
     (THREE_WEEKS | {"nature": "declaration", "text": "binnen drei Wochen"}, None),
     ({"type": "none", "nature": "objection", "text": "Klage"}, None),
 ]

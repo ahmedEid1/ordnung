@@ -95,7 +95,10 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   granted) is no longer found. Replayed on each letter's latest recorded reading: newkinds' kind 29 → 31 of 32 and
   amounts precision 25/82 → 25/25 (recall 25/25); holdout4's amounts recall 91 → 80 of 91, precision 91/210 → 80/85,
   and three windows matched to their letters' special cancellation labels. The baselines are scored as before; no
-  date of a required label moves.
+  date of a required label moves. Since the kind is scored for every condition, the baselines' system prompt
+  (`evals/prompts/llm_only_system.md`, version 4, sent by all three) now defines every kind in the words of
+  Ordnung's extraction prompt, where it named the allowed list only; their recorded answers no longer replay and
+  must be recorded again.
 - **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
   final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
   checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
@@ -126,17 +129,28 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   job or tenancy elsewhere than the termination (its contract's end, a key fact), the registration was dated three
   days after the letter arrived — already past when you read it — and a landlord's notice's objection counted from
   the earliest end the law allows (`low`).
-  The end the notice's own sentence writes ("kündigen wir … zum 31.05.2027", "endet er erst am …") now counts,
-  checked like the termination's quote (`medium` when it is written elsewhere in the letter); never for a notice
-  without notice period. The letter reading is also told that a dismissal or a landlord's notice is the termination,
-  with its stated end (extraction prompt version 14).
+  The end the notice's own sentence writes ("kündigen wir … zum 31.05.2027", also followed by "hilfsweise zum
+  nächstzulässigen Termin"; "endet er erst am …") now counts, checked like the termination's quote (`medium` when
+  it is written elsewhere in the letter). Never for a notice without notice period or one "zum nächstmöglichen
+  Termin" — not even a day the letter expects for it ("voraussichtlich am …") or the end of the fixed term it
+  ends ("Ihr bis zum 31.12.2027 befristetes Arbeitsverhältnis kündigen wir …"), which would put the registration
+  months late — nor a day only bounded ("spätestens am …") or another thing's end ("Die Sozialbindung der Wohnung
+  endet am …"): those count from the arrival or the earliest end the law allows, as before. The letter reading is
+  also told that a dismissal or a landlord's notice is the termination, with its stated end (extraction prompt
+  version 14).
 - **One duty, one to-do.** A deadline the law adds was filed next to the letter's own to-do for the same thing
   ("melden Sie sich umgehend arbeitsuchend", a court action in three weeks) unless that one cited the law. The
-  letter's own to-do now stands for it, matched by what it asks: with the same or an earlier date it stays as it is
-  (*Why this date?* names the law's date when it is later); with no date or a later one it takes the law's date,
-  keeps its own wording and says its own date. A to-do you changed or closed keeps its date, and the law's is filed
-  next to it. A dismissal's own court action in three weeks follows § 4 KSchG, as a court deadline (never `high`).
-  The reading's trace says when the letter's to-do took the law's date.
+  letter's own to-do now stands for it, matched by what its title and date say it asks — never by the rest of its
+  sentence, so the objection to the works council within a week (§ 3 KSchG: "die Klagefrist bleibt unberührt"),
+  registering as unemployed or a reply the employer asks for about a fixed term never takes the place of the court
+  action or the registration. With the same date it stays as it is; with an earlier one too when it was counted
+  under the rule or is a date of its own for that duty (*Why this date?* names the law's date) — but next to an
+  earlier period of its own, or an earlier date for the consent to a rent increase, the reservation, the fixed-term
+  action or the renunciation (whose period a letter can't shorten), the law's to-do is filed. With no date or a
+  later one it takes the law's date, keeps its own wording and says its own date. A to-do you changed or closed
+  keeps its date, and the law's is filed next to it. A dismissal's own court action in three weeks follows § 4
+  KSchG, as a court deadline (never `high`). The reading's trace says when the letter's to-do took the law's date.
+  The benchmark's rules-text baseline is told which duties are another (`rules_text.md` version 7).
 - **A correct date counted from a day the letter writes elsewhere no longer says "Please check".** A period
   "14 Tage nach Rechnungsdatum", "innerhalb von sieben Werktagen nach dem Briefdatum" or "zehn Tage ab heute" read
   from the date printed on the letter, a right to withdraw counted from the delivery day two paragraphs up ("ab dem
@@ -144,16 +158,23 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   the sentence before: each was flagged because its own sentence doesn't write the day. The day now counts when the
   letter writes it for that event — beside the event's words, its label or as the letter's date — and it is the only
   such day or the one the words pick (the last delivery). A day the letter doesn't write, writes for something else
-  ("Der Mahnbescheid vom …"), plans, or writes beside another of the same event still says "Please check".
+  ("Der Mahnbescheid vom …"), plans, or writes beside another of the same event still says "Please check" — as does
+  a delivery, contract or order the letter dates after its own date, only promises ("Die Lieferung erfolgt am …")
+  or bounds ("Lieferung bis spätestens 20.12.2026"): the goods may come earlier, and the withdrawal period with
+  them.
 - **"Bis zum Ablauf des zweiten Kalendermonats", "Ende des übernächsten Monats" and "bis zum Ende des Vormonats"
   are understood.** A month's end named by its number or counted back before an event ("zum Monatsende vor
   Kursbeginn") no longer says "Please check" when read right, and one read the wrong way still does. "Bis zum Ablauf
   des zwölften Monats nach Zugang" counts twelve months to the day (§ 188 Abs. 2 BGB): a reading that takes the
   later month's end says "Please check" and keeps the earlier date.
 - **The end of the month before an event on the 1st is that month's last day.** "Bis zum Ende des Vormonats"
-  before a course starting Mon 1 Mar 2027 was dated Sun 31 Jan 2027, a month early; it is now Sun 28 Feb 2027. The
+  before a course starting Mon 1 Mar 2027 was dated Sun 31 Jan 2027, a month early; it is now Sun 28 Feb 2027 — when
+  the words name that month. A length counted back to a month's end ("spätestens zwei Monate vor Kursbeginn zum
+  Monatsende") is counted back, then takes the month's end on or before it: Sun 31 Jan 2027 before Thu 1 Apr 2027,
+  never Sun 28 Feb, which leaves less than two months, and never a day later than the count (the day of the month
+  could move a mid-month count later before). Words that don't say which give the earlier, "Please check". The
   letter reading is told how to read these month ends and a period from the letter's own date (extraction prompt
-  version 14), and the benchmark's rules-text baseline the backward month end (`rules_text.md` version 5).
+  version 14), and the benchmark's rules-text baseline the backward month end (`rules_text.md` version 7).
 - **A period counted back in working days is never a day late without the sender's Land.** "Fünf Arbeitstage vor
   dem Termin" over a holiday of some Länder (Reformationstag, All Saints') was counted with nationwide holidays only,
   a working day later than where the holiday holds, with a warning only. Such a period is now counted in every Land's
@@ -190,8 +211,11 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   on a bill still within its terms. It is now filed as a reminder of low priority with the discounted amount and its
   date — never overdue, never counted in the month's payments, its date passing quietly — beside the full price,
   which stays the payment owed with its own date. Ordnung files it so whichever way the reading put it, when the
-  letter's own sentence offers the discount for paying early and the full price is beside it ("ohne Skonto" and a
-  discount already taken off are none); a discount read as the letter's only payment stays as read.
+  letter's own sentence offers the discount for paying early and its own bill's full price is beside it, due later
+  and larger by a percentage the letter states — never another invoice of the same letter, the next instalment or a
+  Skonto taken back ("ohne Skonto", "die Skontofrist ist abgelaufen", "den abgezogenen Skonto können wir nicht
+  anerkennen" and a discount already taken off are none); a discount read as the letter's only payment stays as
+  read.
 - **An offer you haven't accepted is no contract.** A parking space or another contract a letter only offers ("senden
   Sie uns ein unterschriebenes Exemplar zurück") was stored as an active contract, its price among your costs and a
   cancellation date in the calendar. The letter reading now leaves the contract empty for an offer: accepting it by

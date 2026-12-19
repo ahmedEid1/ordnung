@@ -68,6 +68,21 @@ NO_OFFERS = [
     pytest.param(
         "Payment is due within 30 days; no early payment discount is granted.", id="english-no-discount"
     ),
+    # a Skonto that has lapsed or is taken back
+    pytest.param(
+        "Rechnung Nr. 4711 über 480,00 € – die Skontofrist ist abgelaufen, bitte zahlen Sie den vollen Betrag.",
+        id="skontofrist-abgelaufen",
+    ),
+    pytest.param(
+        "Der Skontozeitraum ist bereits verstrichen; zahlbar bis 08.01.2027.", id="skonto-verstrichen"
+    ),
+    pytest.param(
+        "Den von Ihnen abgezogenen Skonto in Höhe von 24,00 € können wir nicht anerkennen, da Ihre Zahlung nach "
+        "Ablauf der Skontofrist einging.",
+        id="skonto-taken-back",
+    ),
+    pytest.param("Ihre Zahlung ging außerhalb der Skontofrist ein.", id="ausserhalb-der-skontofrist"),
+    pytest.param("The early payment discount has expired; please pay the full amount.", id="english-expired"),
 ]
 
 
@@ -90,6 +105,12 @@ def test_a_sentence_that_refuses_or_already_took_a_discount_offers_none() -> Non
 # --------------------------------------------------------------------------------------------------
 
 NET = "Der Rechnungsbetrag von 1.000,00 € ist zahlbar bis zum 31.01.2027 ohne Abzug."
+HEAT_PUMP_NET_RELATIVE = "Der Betrag von 2.380,00 € ist ohne Abzug fällig 30 Tage nach Rechnungsdatum."
+HEAT_PUMP_SKONTO_RELATIVE = (
+    "Wer innerhalb von 10 Tagen nach Rechnungsdatum überweist, darf 3 % Skonto abziehen."
+)
+ONE_SENTENCE = "Zahlbar bis 31.01.2027: 1.000,00 €, mit Skonto bis 15.01.2027: 980,00 €."
+INVOICE_2 = "Rechnung 2026-121 über 1.200,00 EUR ist zahlbar bis zum 14.01.2027, bei Zahlung bis zum 25.12.2026 mit 2 % Skonto."
 SKONTO = "Bei Zahlung bis zum 15.01.2027 gewähren wir 2 % Skonto, Sie zahlen dann nur 980,00 €."
 SHARED = "Zahlbar innerhalb von 14 Tagen abzüglich 2 % Skonto oder innerhalb von 30 Tagen netto."
 
@@ -101,9 +122,21 @@ def item(
     kind: ItemKind = "payment",
     on: str = "2027-01-31",
     nature: str = "payment",
+    relative: int | None = None,
     **fields: Any,
 ) -> ExtractedItem:
-    spec = DateSpec(type="fixed", date=on, nature=nature, text=quote)  # type: ignore[arg-type]
+    spec = (
+        DateSpec(type="fixed", date=on, nature=nature, text=quote)  # type: ignore[arg-type]
+        if relative is None
+        else DateSpec(
+            type="relative",
+            anchor="document_date",
+            amount=relative,
+            unit="days",
+            nature="payment",
+            text=quote,
+        )
+    )
     given: dict[str, Any] = {"currency": "EUR", "direction": "out", **fields}
     return ExtractedItem(kind=kind, title="Pay the invoice", date=spec, amount=amount, quote=quote, **given)
 
@@ -161,7 +194,35 @@ CHANCES = [
         [("payment", "normal"), ("reminder", "low"), ("reminder", "low")],
         id="two-discount-steps",
     ),
+    pytest.param(
+        (
+            item(
+                "Rechnung 2026-118 über 4.800,00 EUR ist zahlbar bis zum 14.01.2027 ohne Abzug.",
+                4800.0,
+                on="2027-01-14",
+            ),
+            item(INVOICE_2, 1200.0, on="2027-01-14"),
+            item(INVOICE_2, 1176.0, on="2026-12-25"),
+        ),
+        [("payment", "normal"), ("payment", "normal"), ("reminder", "low")],
+        id="two-invoices-the-discount-of-its-own",
+    ),
+    pytest.param(
+        (
+            item(HEAT_PUMP_NET_RELATIVE, 2380.0, relative=30),
+            item(HEAT_PUMP_SKONTO_RELATIVE, 2308.6, relative=10),
+        ),
+        [("payment", "normal"), ("reminder", "low")],
+        id="periods-from-the-invoice-date",
+    ),
+    pytest.param(
+        (item(ONE_SENTENCE, None), item(ONE_SENTENCE, None, on="2027-01-15")),
+        [("payment", "normal"), ("reminder", "low")],
+        id="one-sentence-no-percentage",
+    ),
 ]
+
+
 STAYS = [
     pytest.param((item(SKONTO, 980.0, on="2027-01-15"),), id="the-only-payment"),
     pytest.param((item(SHARED, None), item(SHARED, None, on="2027-01-15")), id="no-amounts-one-sentence"),
@@ -202,6 +263,70 @@ STAYS = [
             item(SKONTO, 980.0, on="2027-01-15"),
         ),
         id="beside-a-recurring-payment",
+    ),
+    # another bill of the same letter: its own net date and full price, though it offers a Skonto
+    pytest.param(
+        (
+            item(
+                "Rechnung 2026-118 über 4.800,00 EUR ist zahlbar bis zum 14.01.2027 ohne Abzug.",
+                4800.0,
+                on="2027-01-14",
+            ),
+            item(INVOICE_2, 1200.0, on="2027-01-14"),
+            item(INVOICE_2, 1176.0, kind="reminder", on="2026-12-25", priority="low"),
+        ),
+        id="two-invoices",
+    ),
+    pytest.param(
+        (
+            item(
+                "Rechnung 2026-118 über 4.800,00 EUR ist zahlbar bis zum 14.01.2027 ohne Abzug.",
+                4800.0,
+                on="2027-01-14",
+            ),
+            item(INVOICE_2, 1200.0, on="2027-01-14"),
+        ),
+        id="two-invoices-skonto-unread",
+    ),
+    pytest.param(
+        (
+            item(
+                "Der 1. Abschlag in Höhe von 3.000,00 € ist bis zum 15.01.2027 zu zahlen; bei Zahlung innerhalb von 8 Tagen gewähren wir 2 % Skonto.",
+                3000.0,
+                on="2027-01-15",
+            ),
+            item(
+                "Der 2. Abschlag in Höhe von 5.000,00 € ist bis zum 15.02.2027 zu zahlen.",
+                5000.0,
+                on="2027-02-15",
+            ),
+        ),
+        id="instalments",
+    ),
+    pytest.param(
+        (
+            item(
+                "Den von Ihnen abgezogenen Skonto in Höhe von 24,00 € können wir nicht anerkennen. Bitte überweisen Sie den Differenzbetrag von 24,00 € bis zum 08.01.2027.",
+                24.0,
+                on="2027-01-08",
+            ),
+            item("Rechnung 2026-130 über 1.190,00 € zahlbar bis 31.01.2027.", 1190.0),
+        ),
+        id="skonto-taken-back",
+    ),
+    pytest.param(
+        (
+            item("Bei Zahlung bis zum 31.01.2027 gewähren wir 2 % Skonto.", 980.0),
+            item(NET, 1000.0),
+        ),
+        id="discount-not-earlier",
+    ),
+    pytest.param(
+        (
+            item(NET, 1000.0),
+            item("Bei Zahlung bis zum 15.01.2027 gewähren wir Skonto.", 500.0, on="2027-01-15"),
+        ),
+        id="no-percentage-other-sentence",
     ),
 ]
 

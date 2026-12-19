@@ -232,10 +232,34 @@ EXAMPLES: list[tuple[str, date, str]] = [
                 "unit": "months",
                 "day_of_month": 31,
                 "nature": "declaration",
+                "text": "bis zum Ende des Vormonats",
             },
             region="NW",
         ),
         '"Ende des Vormonats" → {full} (not moved)',
+    ),
+    *(
+        (
+            f"{words}: the month's end on or before the count",
+            _due(
+                {
+                    "type": "relative",
+                    "anchor": "explicit_date",
+                    "anchor_date": "2027-04-01",
+                    "amount": months,
+                    "unit": "months",
+                    "day_of_month": 31,
+                    "nature": "declaration",
+                    "text": f"spätestens {words} vor Kursbeginn zum Monatsende",
+                },
+                region="NW",
+            ),
+            written,
+        )
+        for words, months, written in (
+            ("zwei Monate", -2, "Before Thu 1 Apr 2027: by {full}"),
+            ("einen Monat", -1, "(one month before: {full})"),
+        )
     ),
     (
         "counted back in Arbeitstage, the Land unknown: the earliest Land",

@@ -1501,6 +1501,65 @@ def _month_day_phrase(day: int) -> str:
     return "to the end of that month" if day == 31 else f"to the {ordinal(day)} of that month"
 
 
+#: Words that name the month before the event (or so many months before its month), not a count of months back from
+#: it: "bis zum Ende des Vormonats", "am 15. des vorangehenden Monats", "zum Ende des Monats vor Kursbeginn",
+#: "zum Monatsende vor dem Umzug", "by the end of the previous month", "the month before the course" — never "zwei
+#: Monate vor Kursbeginn zum Monatsende" or "one month before the course", a period counted back.
+_MONTH_BEFORE_NAMED = re.compile(
+    r"vormonat\w*|vorjahr\w*|(?:vorangegangen|vorangehend|vorhergehend|vorherig|vorig)\w*\s+(?:kalender)?(?:monat|jahr)\w*"
+    r"|\b(?:monat|jahr)(?:s|es)\s+vor\b|\bmonats(?:ende|letzten|ersten)\s+vor\b"
+    r"|\b(?:previous|preceding|prior)\s+(?:calendar\s+)?(?:month|year)\b"
+    r"|\bthe\s+(?:calendar\s+)?(?:month|year)\s+(?:before|preceding|prior\s+to)\b",
+    re.IGNORECASE,
+)
+#: Words that count months or years back from the event: "zwei Monate vor Kursbeginn", "einen Monat vor dem Termin",
+#: "two months before the course".
+_MONTHS_COUNTED_BACK = re.compile(
+    r"\b(?:\d{1,2}|ein(?:en|em|er)?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\s+"
+    r"(?:kalender)?(?:monat|jahr)(?:e|en)?\s+vor\b"
+    r"|\b(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:calendar\s+)?"
+    r"(?:month|year)s?\s+(?:before|prior\s+to|ahead\s+of)\b",
+    re.IGNORECASE,
+)
+
+
+def _words(spec: DateSpec, ctx: RuleContext) -> str:
+    """A period's own words: its DateSpec's wording and its item's quote (``RuleContext.quote``)."""
+    return f"{spec.text}\n{ctx.quote or ''}"
+
+
+def month_before_named(text: str) -> bool:
+    """Whether a backward period's words name the month before the event (:data:`_MONTH_BEFORE_NAMED`: "Ende des
+    Vormonats") rather than count months back from it: then its end is that day of the month so many months before the
+    event's own month, wherever in its month the event falls."""
+    return bool(_MONTH_BEFORE_NAMED.search(text)) and not _MONTHS_COUNTED_BACK.search(text)
+
+
+def months_counted_back(text: str) -> bool:
+    """Whether a backward period's words count months or years back from the event (:data:`_MONTHS_COUNTED_BACK`:
+    "zwei Monate vor Kursbeginn zum Monatsende")."""
+    return bool(_MONTHS_COUNTED_BACK.search(text))
+
+
+def _on_day_of_month_before(trace: Trace, latest: date, day: int) -> date:
+    """A period counted back that ends on a day of a month ("zwei Monate vor Kursbeginn zum Monatsende"): that day of
+    the month at or before the latest day it may arrive (``latest``) — never later than the period counted, which
+    would leave less than its length (§§ 187, 188 BGB by analogy). Two months before Thu 1 Apr 2027 must arrive by
+    Sun 31 Jan 2027, so at a month's end by Sun 31 Jan 2027; before Thu 15 Apr 2027 by Sun 14 Feb, so Sun 31 Jan."""
+    moved = _month_day(latest, day)
+    if moved > latest:
+        moved = _month_day(latest.replace(day=1) - timedelta(days=1), day)
+    trace.step(
+        capitalize_first(f"{_month_day_noun(day)} on or before it: {fmt_date(moved)}"), moved, "bgb_192"
+    )
+    return moved
+
+
+def _month_day_noun(day: int) -> str:
+    """The day of a month a period ends on, as a noun: "the end of a month", "the 15th of a month"."""
+    return "the end of a month" if day == 31 else f"the {ordinal(day)} of a month"
+
+
 def _on_day_of_month(trace: Trace, end: date, day: int | None) -> date:
     """A period's end moved to the day of its month the letter names ("bis zum Ende des auf den Zugang folgenden
     Monats": one month, then that month's end; "am 15. des Folgemonats": one month, then that month's 15th).
@@ -2122,7 +2181,7 @@ def _compute_relative(
             check_regional_holidays(
                 trace, (event + timedelta(days=i) for i in range(1, (raw_end - event).days + 1))
             )
-    elif day is not None and unit in ("months", "years"):
+    elif day is not None and unit in ("months", "years") and month_before_named(_words(spec, ctx)):
         # "bis zum Ende des Vormonats", "am 15. des Monats vor Kursbeginn": the month so many months before the
         # event's own month, then that day of it — whatever day of its month the event falls on (on the 1st too)
         month = add_months(event.replace(day=1), amount * (12 if unit == "years" else 1))
@@ -2147,7 +2206,20 @@ def _compute_relative(
             raw_end,
             "bgb_188",
         )
-        raw_end = _on_day_of_month(trace, raw_end, day)
+        if day is not None:
+            raw_end = _on_day_of_month_before(trace, raw_end, day)
+            named = (
+                _month_day(add_months(event.replace(day=1), amount * (12 if unit == "years" else 1)), day)
+                if unit in ("months", "years")
+                else raw_end
+            )
+            if named != raw_end and not months_counted_back(_words(spec, ctx)):
+                which = "the end" if day == 31 else f"the {ordinal(day)}"
+                trace.soft(
+                    f"The letter doesn't say whether it means {period} before {fmt_date(event)}, at "
+                    f"{_month_day_noun(day)} ({fmt_date(raw_end)}), or {which} of {month_name(named)} {named.year} "
+                    f"({fmt_date(named)}) — please check. We use the earlier date."
+                )
     if day is not None:
         relation = f"{relation}, {_month_day_phrase(day)},"
 

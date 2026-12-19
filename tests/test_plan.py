@@ -57,7 +57,7 @@ from ordnung.models import (
     Recurrence,
     Remedy,
 )
-from ordnung.rules import RuleContext
+from ordnung.rules import RuleContext, routing
 from ordnung.rules.advice import RENT_INCREASE_PAYMENT_WARNING
 from ordnung.secretary.scam import invalid_iban_message
 
@@ -1162,9 +1162,16 @@ def test_the_end_a_termination_announces_is_grounded_like_an_items_date() -> Non
     page = (1, f"Hausverwaltung\nMietende: 31.03.2027\n{quote}", [], "text")
     assert end_date_grounding(_notice(quote, "2027-03-31"), [page]) == "quote"
     assert end_date_grounding(_notice(quote, "2027-05-31"), [page]) == "none"  # misread
+    plain = "hiermit kündigen wir das Mietverhältnis fristgerecht."
+    heading = (1, f"Mietende: 31.03.2027\n{plain}", [], "text")
+    assert end_date_grounding(_notice(plain, "2027-03-31"), [heading]) == "letter"
+    # a notice "zum nächstmöglichen Zeitpunkt" states no end, whatever the reading's day: nothing to ground
     vague = "hiermit kündigen wir das Mietverhältnis fristgerecht zum nächstmöglichen Zeitpunkt."
-    heading = (1, f"Mietende: 31.03.2027\n{vague}", [], "text")
-    assert end_date_grounding(_notice(vague, "2027-03-31"), [heading]) == "letter"
+    assert routing.termination_end(_notice(vague, "2027-03-31")) is None
+    assert (
+        end_date_grounding(_notice(vague, "2027-03-31"), [(1, f"Mietende: 31.03.2027\n{vague}", [], "text")])
+        == "quote"
+    )
     # a quote that states the end but isn't on the page: only the page counts
     assert (
         end_date_grounding(_notice(quote, "2027-03-31"), [(1, "Mietende: 31.03.2027", [], "text")])
@@ -1652,6 +1659,112 @@ def test_a_letter_s_own_to_do_for_the_same_duty_is_the_only_one() -> None:
         taken.warnings[-1]
         == "The letter gives no date for this; Sun 28 Feb 2027 is the law's date (§ 38 Abs. 1 SGB III)."
     )
+
+
+def test_another_duty_whose_sentence_names_the_law_s_never_stands_in_for_it() -> None:
+    """The works council's objection within a week (§ 3 KSchG) whose sentence says the court action's period is
+    unaffected is no court action: the law's three weeks are filed beside it. Registering as unemployed (arbeitslos,
+    § 141 SGB III) is no registration as job-seeking: of the two undated or later to-dos, the job-seeking one takes
+    the law's date and the other keeps its own."""
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
+    from ordnung.rules import compute_due
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    derived = law_deadlines("dismissal", reading, ctx)
+    council = DateSpec(type="relative", anchor="receipt", anchor_date="2026-11-20", amount=1, unit="weeks",
+                       nature="objection", legal_basis="§ 3 KSchG",
+                       text="binnen einer Woche Einspruch beim Betriebsrat; die Frist für die Kündigungsschutzklage bleibt unberührt")  # fmt: skip
+    computed = compute_due(council, ctx)
+    jobless = DateSpec(
+        type="fixed", date="2027-06-01", nature="declaration", text="am ersten Tag der Arbeitslosigkeit"
+    )
+    seeking = _register(text="spätestens drei Monate vor Beendigung")
+    own = [
+        OwnDate(council, computed.rule_ids, computed.due_date, "Einspruch beim Betriebsrat einlegen"),
+        OwnDate(jobless, [], "2027-06-01", "Register as unemployed (arbeitslos melden)"),
+        OwnDate(seeking, [], None, "Register as job-seeking (arbeitsuchend melden)"),
+    ]
+    laws = {law.entry.rule_id: law for law in law_dates(derived, own, ctx, [], postal_buffer_days=3)}
+    court, register = laws["kschg_4"], laws["sgb3_38"]
+    assert (court.wanted, court.own) == (True, None)
+    assert (register.wanted, register.own, register.redated) == (False, 2, True)
+
+
+def test_an_earlier_date_stands_in_only_when_counted_under_the_rule_or_a_date_of_its_own() -> None:
+    """A to-do that names the duty with an earlier date of its own ("bis zum 20.12.2026 arbeitsuchend melden") keeps
+    it and stands in; an earlier period of its own (the rule didn't count it) is another duty's, and an earlier date
+    for a deadline a letter can't shorten (the fixed-term action) leaves the law's to-do filed beside it."""
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
+    from ordnung.rules.routing import derived_deadlines
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    derived = [entry for entry in law_deadlines("dismissal", reading, ctx) if entry.rule_id == "sgb3_38"]
+    asked = DateSpec(type="fixed", date="2026-12-20", nature="declaration", text="bis zum 20.12.2026")
+    [law] = law_dates(
+        derived, [OwnDate(asked, [], "2026-12-20", "Register as job-seeking")], ctx, [], postal_buffer_days=3
+    )
+    assert (law.wanted, law.own, law.redated) == (False, 0, False)
+    period = DateSpec(
+        type="relative",
+        anchor="receipt",
+        amount=3,
+        unit="days",
+        nature="declaration",
+        text="binnen drei Tagen",
+    )
+    [law] = law_dates(
+        derived, [OwnDate(period, [], "2026-11-23", "Register as job-seeking")], ctx, [], postal_buffer_days=3
+    )
+    assert (law.wanted, law.own) == (True, None)
+    fixed_term = derived_deadlines("employment", end=None, fixed_term=date(2027, 1, 31))
+    action = DateSpec(type="fixed", date="2027-02-10", nature="objection", text="bis zum 10.02.2027")
+    [law] = law_dates(
+        fixed_term,
+        [OwnDate(action, [], "2027-02-10", "File an Entfristungsklage")],
+        ctx,
+        [],
+        postal_buffer_days=3,
+    )
+    assert (law.wanted, law.own) == (True, None)
+    # the same date stands in for any duty
+    same = action.model_copy(update={"date": law.receipt.due_date})
+    [law] = law_dates(
+        fixed_term,
+        [OwnDate(same, [], law.receipt.due_date, "File an Entfristungsklage")],
+        ctx,
+        [],
+        postal_buffer_days=3,
+    )
+    assert (law.wanted, law.own, law.redated) == (False, 0, False)
+    # the employer's request to hear about the fixed term is no court action
+    request = DateSpec(type="fixed", date="2027-01-15", nature="objection",
+                       text="Sollten Sie die Befristung für unwirksam halten, teilen Sie uns dies bitte bis zum 15.01.2027 mit.")  # fmt: skip
+    [law] = law_dates(
+        fixed_term, [OwnDate(request, [], "2027-01-15", "Tell the employer if you think the fixed term is invalid")],
+        ctx, [], postal_buffer_days=3,
+    )  # fmt: skip
+    assert (law.wanted, law.own) == (True, None)
+
+
+def test_the_to_do_counted_under_the_rule_takes_the_law_s_date_first() -> None:
+    """Of two to-dos for the duty without a date or with a later one, the one counted under the rule takes the law's
+    date, whatever their order."""
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    derived = [entry for entry in law_deadlines("dismissal", reading, ctx) if entry.rule_id == "kschg_4"]
+    words = DateSpec(type="fixed", date="2027-01-29", nature="objection", text="bis zum 29.01.2027")
+    routed = DateSpec(type="relative", anchor="receipt", amount=4, unit="weeks", nature="objection",
+                      legal_basis="§ 4 KSchG", text="binnen vier Wochen")  # fmt: skip
+    own = [
+        OwnDate(words, [], "2027-01-29", "Klage beim Arbeitsgericht"),
+        OwnDate(routed, ["kschg_4"], "2027-01-29", "Get advice"),
+    ]
+    [law] = law_dates(derived, own, ctx, [], postal_buffer_days=3)
+    assert (law.wanted, law.own, law.redated) == (False, 1, True)
 
 
 def test_the_earlier_of_two_dates_for_one_duty_is_kept_and_the_other_said() -> None:

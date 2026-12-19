@@ -2440,6 +2440,7 @@ def test_a_period_counted_back_to_a_day_of_the_month() -> None:
         unit="months",
         day_of_month=31,
         nature="payment",
+        text="bis zum Ende des Monats vor Kursbeginn",
     )
     receipt = compute_due(spec, private(region="NW"))
     assert (receipt.due_date, receipt.confidence) == ("2026-12-31", "high")
@@ -2451,19 +2452,34 @@ def test_a_period_counted_back_to_a_day_of_the_month() -> None:
 
 
 BACK_TO_A_MONTH_DAY = [
-    # the event, the months counted back, the day of the month, nature → the day: the month that many months before
-    # the event's own month, then that day of it — wherever in its month the event falls
+    # the event, the months counted back, the day of the month, nature, the words → the day: the month that many
+    # months before the event's own month, then that day of it — wherever in its month the event falls
     pytest.param(
-        "2027-03-01", -1, 31, "declaration", "2027-02-28", id="Ende des Vormonats, an event on the 1st"
+        "2027-03-01", -1, 31, "declaration", "bis zum Ende des Vormonats", "2027-02-28",
+        id="Ende des Vormonats, an event on the 1st",
     ),
-    pytest.param("2027-03-01", -1, 15, "payment", "2027-02-15", id="the 15th of the month before"),
-    pytest.param("2027-02-01", -1, 31, "other", "2027-01-31", id="a course from the 1st: January's end"),
-    pytest.param("2027-03-01", -2, 31, "objection", "2027-01-31", id="two months back"),
-    pytest.param("2027-03-31", -1, 31, "declaration", "2027-02-28", id="an event on its month's last day"),
-    pytest.param("2027-03-15", -1, 31, "payment", "2027-02-28", id="an event in mid-month"),
-    pytest.param("2027-03-01", -1, 31, "notice", "2027-02-28", id="a notice, as before"),
-    pytest.param("2027-01-01", -1, 31, "declaration", "2026-12-31", id="into the year before"),
-]
+    pytest.param("2027-03-01", -1, 15, "payment", "am 15. des Vormonats", "2027-02-15", id="the 15th of the month before"),
+    pytest.param(
+        "2027-02-01", -1, 31, "other", "zum Monatsende vor Kursbeginn", "2027-01-31",
+        id="a course from the 1st: January's end",
+    ),
+    pytest.param(
+        "2027-03-01", -2, 31, "objection", "zum Ende des vorvorigen Monats", "2027-01-31", id="two months back"
+    ),
+    pytest.param(
+        "2027-03-31", -1, 31, "declaration", "bis zum Ende des vorangehenden Monats", "2027-02-28",
+        id="an event on its month's last day",
+    ),
+    pytest.param(
+        "2027-03-15", -1, 31, "payment", "spätestens zum Ende des Monats vor dem Umzug", "2027-02-28",
+        id="an event in mid-month",
+    ),
+    pytest.param("2027-03-01", -1, 31, "notice", "zum Ende des Vormonats", "2027-02-28", id="a notice, as before"),
+    pytest.param(
+        "2027-01-01", -1, 31, "declaration", "by the end of the previous month", "2026-12-31",
+        id="into the year before",
+    ),
+]  # fmt: skip
 
 
 def test_a_period_counted_back_to_a_day_of_the_month_lies_in_the_month_before_the_event_s() -> None:
@@ -2471,7 +2487,7 @@ def test_a_period_counted_back_to_a_day_of_the_month_lies_in_the_month_before_th
     own month, then that day of it. Never counted from the day before an event on the 1st, which would land a month
     early (Sun 31 Jan for a course that starts Mon 1 Mar); the day never moves later (counted back)."""
 
-    def check(event: str, months: int, day: int, nature: str, expected: str) -> None:
+    def check(event: str, months: int, day: int, nature: str, words: str, expected: str) -> None:
         spec = DateSpec(
             type="relative",
             anchor="explicit_date",
@@ -2480,12 +2496,72 @@ def test_a_period_counted_back_to_a_day_of_the_month_lies_in_the_month_before_th
             unit="months",
             day_of_month=day,
             nature=nature,  # type: ignore[arg-type]
+            text=words,
         )
         receipt = compute_due(spec, private(region="NW"))
         assert (receipt.due_date, receipt.confidence) == (expected, "high"), receipt.warnings
         assert "bgb_192" in receipt.rule_ids
 
     check_rows(BACK_TO_A_MONTH_DAY, check)
+
+
+#: Periods counted back by their length, to a day of a month ("zwei Monate vor Kursbeginn zum Monatsende"): that day of
+#: the month on or before the last day the period allows — never later (§§ 187, 188 BGB by analogy): the event, the
+#: months counted back, the day of the month, the words → the day.
+COUNTED_BACK_TO_A_MONTH_DAY = [
+    pytest.param("2027-04-01", -2, 31, "spätestens zwei Monate vor Kursbeginn zum Monatsende", "2027-01-31", id="two months before the 1st"),
+    pytest.param("2027-04-01", -1, 31, "spätestens einen Monat vor Kursbeginn zum Monatsende", "2027-02-28", id="one month before the 1st"),
+    pytest.param("2027-04-15", -2, 31, "zwei Monate vor Beginn der Maßnahme zum Monatsende", "2027-01-31", id="mid-month: the end before the count"),
+    pytest.param("2027-05-01", -1, 31, "einen Monat vor dem Umzug zum Monatsende", "2027-03-31", id="the count ends on a month's end"),
+    pytest.param("2027-04-30", -1, 31, "einen Monat vor dem Umzug zum Monatsende", "2027-02-28", id="a month back from the 30th: by 29 Mar"),
+    pytest.param("2027-06-10", -3, 15, "drei Monate vor Vertragsbeginn zum 15. eines Monats", "2027-02-15", id="the 15th on or before"),
+    pytest.param("2027-07-01", -1, 1, "1 Monat vor Kursbeginn zum Monatsersten", "2027-05-01", id="the 1st: by 31 May, so 1 May"),
+    pytest.param("2028-04-01", -1, 31, "one year before the start, at the end of a month", "2027-03-31", id="years"),
+]  # fmt: skip
+
+
+def test_a_period_counted_back_by_its_length_ends_on_the_month_day_on_or_before_it() -> None:
+    """ "spätestens zwei Monate vor Kursbeginn zum Monatsende" before a course on Thu 1 Apr 2027: two months back from
+    the day before it is Sun 31 Jan 2027, at a month's end Sun 31 Jan — never Sun 28 Feb, which leaves less than two
+    months. The words count the months; nothing is unclear."""
+
+    def check(event: str, months: int, day: int, words: str, expected: str) -> None:
+        unit = "years" if "year" in words else "months"
+        spec = DateSpec(
+            type="relative",
+            anchor="explicit_date",
+            anchor_date=event,
+            amount=months,
+            unit=unit,  # type: ignore[arg-type]
+            day_of_month=day,
+            nature="declaration",
+            text=words,
+        )
+        receipt = compute_due(spec, private(region="NW"))
+        assert (receipt.due_date, receipt.confidence) == (expected, "high"), receipt.warnings
+        assert "bgb_192" in receipt.rule_ids
+
+    check_rows(COUNTED_BACK_TO_A_MONTH_DAY, check)
+
+
+def test_a_month_day_counted_back_without_words_takes_the_earlier_reading_and_says_so() -> None:
+    """A spec without words can't say whether it is "the end of the month before" or "a month before, at a month's
+    end": the earlier date (counted by its length) with a soft note naming the other — medium, "Please check"."""
+    spec = DateSpec(
+        type="relative",
+        anchor="explicit_date",
+        anchor_date="2027-03-01",
+        amount=-1,
+        unit="months",
+        day_of_month=31,
+        nature="declaration",
+    )
+    receipt = compute_due(spec, private(region="NW"))
+    assert (receipt.due_date, receipt.confidence) == ("2027-01-31", "medium")
+    assert any("the end of February 2027 (Sun 28 Feb 2027)" in warning for warning in receipt.warnings)
+    # where both readings give the same day, nothing is unclear
+    same = compute_due(spec.model_copy(update={"anchor_date": "2027-03-31"}), private(region="NW"))
+    assert (same.due_date, same.confidence) == ("2027-02-28", "high")
 
 
 def test_a_period_counted_back_to_a_day_of_the_month_says_which_month() -> None:
@@ -2497,6 +2573,7 @@ def test_a_period_counted_back_to_a_day_of_the_month_says_which_month() -> None:
         unit="months",
         day_of_month=31,
         nature="declaration",
+        text="bis zum Ende des Vormonats",
     )
     receipt = compute_due(spec, private(region="NW"))
     assert [step.label for step in receipt.steps[:2]] == [
@@ -2509,7 +2586,10 @@ def test_a_period_counted_back_to_a_day_of_the_month_says_which_month() -> None:
     )
     assert (receipt.due_date, receipt.safe_date) == ("2027-02-28", "2027-02-26")  # kept; aim for Fri 26 Feb
     # a year back: the event's month a year earlier, to its end
-    year = compute_due(spec.model_copy(update={"unit": "years"}), private(region="NW"))
+    year = compute_due(
+        spec.model_copy(update={"unit": "years", "text": "bis zum Ende des Vorjahresmonats"}),
+        private(region="NW"),
+    )
     assert year.due_date == "2026-03-31"
 
 

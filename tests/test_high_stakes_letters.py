@@ -428,6 +428,26 @@ END_IN_HEADING = Letter(
         },
     },
 )
+#: … and a notice that names no day of its own, its end only in the heading.
+PLAIN_END_IN_HEADING = Letter(
+    marker="Kuendigung Mietende im Betreff",
+    pages=(
+        (
+            "Hausverwaltung Muster GmbH",
+            "SPECIMEN",
+            "Kuendigung Mietende im Betreff - Mietende 31.03.2027",
+            "hiermit kündigen wir das Mietverhältnis fristgerecht.",
+        ),
+    ),
+    payload={
+        **MISREAD_END.payload,
+        "change": {
+            "type": "termination_by_provider",
+            "effective_date": "2027-03-31",
+            "quote": "hiermit kündigen wir das Mietverhältnis fristgerecht.",
+        },
+    },
+)
 ON_TIME_NOTICE = _notice(
     "Ordentliche Kuendigung Eigenbedarf",
     "hiermit kündigen wir das Mietverhältnis wegen Eigenbedarfs fristgerecht zum 31.03.2027.",
@@ -894,6 +914,7 @@ LETTERS = (
     MB_PAYMENT_ONLY,
     MISREAD_END,
     END_IN_HEADING,
+    PLAIN_END_IN_HEADING,
     ON_TIME_NOTICE,
     BAILIFF,
     CLAIMANT,
@@ -1426,7 +1447,11 @@ OBJECTION_END_DATES = [
     # the end is written in the notice's sentence
     pytest.param(ON_TIME_NOTICE, "2027-01-31", "high", False, id="stated"),
     # only in the heading: worth a second look
-    pytest.param(END_IN_HEADING, "2027-01-31", "medium", False, id="elsewhere"),
+    pytest.param(PLAIN_END_IN_HEADING, "2027-01-31", "medium", False, id="elsewhere"),
+    # a notice "zum nächstmöglichen Zeitpunkt" states no end, whatever day the heading or the reading gives: the
+    # objection counts back from the earliest end the law allows (§ 573c Abs. 1 BGB), the earlier date — it has
+    # passed, and the card says the objection may still be raised at the first hearing
+    pytest.param(END_IN_HEADING, "2026-10-31", "low", False, id="the next permissible end"),
     # the letter says 31.03.2027: "Please check"
     pytest.param(MISREAD_END, "2027-03-31", "low", True, id="misread"),
 ]

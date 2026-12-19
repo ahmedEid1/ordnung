@@ -2026,8 +2026,8 @@ def test_tool_condition_extends_the_llm_only_request(tmp_path: Path, monkeypatch
     only = conditions.baseline_request(entry, document, "llm_only", model="sonnet")
     tool = conditions.baseline_request(entry, document, "llm_rules_tool", model="sonnet")
     assert only.mcp_config is None and not only.allowed_tools and only.max_budget_usd is None
-    assert only.prompt_version.startswith("llm_only.s3.u2.d1.h")  # the recorded baselines keep their keys
-    assert tool.prompt_version.startswith("llm_rules_tool.s3.t1.u2.d1.h")
+    assert only.prompt_version.startswith("llm_only.s4.u2.d1.h")  # the system prompt says what each kind is
+    assert tool.prompt_version.startswith("llm_rules_tool.s4.t1.u2.d1.h")
     assert tool.prompt == only.prompt  # the same letter and question
     note = conditions.load_prompt("rules_tool")[1]
     assert tool.system == f"{only.system}\n\n{note}"  # the llm_only prompt plus one note on the tools

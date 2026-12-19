@@ -1253,6 +1253,14 @@ _PENDING_EVENT = re.compile(
     r"|planned|scheduled)\b",
     re.IGNORECASE,
 )
+# … nor a day only a bound or a promise of it ("Lieferung bis spätestens 20.12.2026", "frühestens ab dem …", "delivered
+# by 20 December 2026", "Die Lieferung erfolgt am 20.12.2026", "kommt am …"): the event may come on another day.
+_BOUND_OR_PROMISE = re.compile(
+    r"\b(?:bis|spätestens|frühestens|innerhalb|binnen|ab|nach|vor|until|by|before|after|from|no\s+later\s+than)"
+    r"\s+(?:(?:zum|zur|dem|den|spätestens|frühestens|einschließlich|the)\s+)*$"
+    r"|\b(?:erfolgt|erfolgen|kommt|kommen)\s+(?:\S+\s+){0,2}?$",
+    re.IGNORECASE,
+)
 # The day of another document, not the day an end comes ("Ihre Kündigung vom 15.11.2026"): never the end's day.
 _DOCUMENT_DAY = re.compile(r"\b(?:vom|from|dated|seit|ab)\s*$", re.IGNORECASE)
 # A day that belongs to the word right before it ("Ihre Bestellung vom 26.11.2026", "Der Mahnbescheid vom
@@ -1376,15 +1384,21 @@ def _short_line(text: str, newline: int) -> bool:
     return newline - (text.rfind("\n", 0, newline) + 1) < _SHORT_LINE
 
 
-def _for_event(event: str, written: _Written) -> bool:
+def _for_event(event: str, written: _Written, letter_date: date | None = None) -> bool:
     """Whether the letter writes ``written`` as the day of ``event``: an event's word right beside it, or anywhere in
     its sentence when it is the only day there ("Sie haben heute, am 20.11.2026, … den Wartungsvertrag
     unterschrieben"); a day that belongs to the word before it only for that word's event (:data:`_OWNED`: "Der
     Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden" is no delivery day); never a day yet to come of an
-    event that must have happened (:data:`_HAPPENED`), nor an end's day written as another document's ("Ihre
+    event that must have happened (:data:`_HAPPENED`: written as to come, :data:`_PENDING_EVENT`; after the letter's
+    own date, ``letter_date``, as read; or only as a bound or a promise, :data:`_BOUND_OR_PROMISE`: "Lieferung bis
+    spätestens 20.12.2026", "Die Lieferung erfolgt am …"), nor an end's day written as another document's ("Ihre
     Kündigung vom 15.11.2026")."""
     pattern = _EVENTS[event]
-    if event in _HAPPENED and _PENDING_EVENT.search(written.sentence):
+    if event in _HAPPENED and (
+        _PENDING_EVENT.search(written.sentence)
+        or (letter_date is not None and written.day > letter_date)
+        or _BOUND_OR_PROMISE.search(written.before)
+    ):
         return False
     if event == "end" and _DOCUMENT_DAY.search(written.before):
         return False
@@ -1396,11 +1410,12 @@ def _for_event(event: str, written: _Written) -> bool:
 
 
 def _event_days(event: str, texts: Sequence[str], letter_date: date | None) -> set[date]:
-    """The days the letter writes for ``event`` (:func:`_for_event`), or — for the letter's own date or its
-    invoice's — beside its label, else the letter's date (``letter_date``, as read) when the letter writes it."""
+    """The days the letter writes for ``event`` (:func:`_for_event`: one that must have happened never after the
+    letter's date, ``letter_date``, as read), or — for the letter's own date or its invoice's — beside its label, else
+    the letter's date when the letter writes it."""
     written = _written(texts)
     if event not in ("letter", "invoice"):
-        return {found.day for found in written if _for_event(event, found)}
+        return {found.day for found in written if _for_event(event, found, letter_date)}
     own = (
         {letter_date}
         if letter_date is not None and letter_date in {found.day for found in written}

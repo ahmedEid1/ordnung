@@ -76,6 +76,18 @@ dem Tag, an dem Sie die letzte Ware erhalten haben.
 WITHDRAW = "Sie können Ihre Bestellung binnen vierzehn Tagen ohne Angabe von Gründen widerrufen."
 LAST_GOODS = "Die Frist beginnt an dem Tag, an dem Sie die letzte Ware erhalten haben."
 
+SOFA_WITHDRAW = "Sie können Ihre Vertragserklärung innerhalb von 14 Tagen ab Erhalt der Ware widerrufen."
+
+
+def sofa(line: str) -> str:
+    """An order confirmation of 10 Dec 2026 that writes ``line`` about the delivery, with its withdrawal notice."""
+    return (
+        "Möbelhaus Sofa GmbH · Ringstraße 2 · 50667 Köln                              Köln, 10.12.2026\n\n"
+        "Auftragsbestätigung\n\nVielen Dank für Ihre Bestellung des Sofas Modell Lindau.\n"
+        f"{line}\n\n{SOFA_WITHDRAW}\n"
+    )
+
+
 COURSE = """\
 Volkshochschule Rheinaue · Am Markt 1 · 50667 Köln                          Köln, 01.12.2026
 Anmeldeschluss für Nachzügler: 15.12.2026
@@ -331,7 +343,40 @@ FLAGGED: list[Any] = [
         "2027-01-04",
         id="the letter's date for the visit",
     ),
-]
+    # a delivery the letter only bounds or promises, or dates after its own date: the goods may come earlier
+    pytest.param(
+        sofa("Lieferung bis spätestens 20.12.2026."), reading(SOFA_WITHDRAW, "2026-12-20"), "2026-12-10",
+        id="a latest delivery day",
+    ),
+    pytest.param(
+        sofa("Die Lieferung erfolgt am 20.12.2026."), reading(SOFA_WITHDRAW, "2026-12-20"), "2026-12-10",
+        id="a delivery promised",
+    ),
+    pytest.param(
+        sofa("Die Lieferung erfolgt am 20.12.2026."), reading(SOFA_WITHDRAW, "2026-12-20"), None,
+        id="a delivery promised, the letter's date unknown",
+    ),
+    pytest.param(
+        sofa("Ihre Ware erhalten Sie am 20.12.2026."), reading(SOFA_WITHDRAW, "2026-12-20"), "2026-12-10",
+        id="after the letter's date",
+    ),
+    pytest.param(
+        sofa("Lieferung frühestens ab dem 20.12.2026."), reading(SOFA_WITHDRAW, "2026-12-20"), None,
+        id="an earliest delivery day",
+    ),
+    pytest.param(
+        sofa("Delivery by 20 December 2026."), reading(SOFA_WITHDRAW, "2026-12-20"), None,
+        id="a latest delivery day, English",
+    ),
+]  # fmt: skip
+
+
+def test_a_delivery_the_letter_writes_as_done_by_its_date_is_still_confirmed() -> None:
+    """The guard against a delivery yet to come leaves a delivery the letter writes as done alone: on its own date
+    ("Die Ware wurde Ihnen heute, am 10.12.2026, geliefert") or a day before it."""
+    for line in ("Die Ware wurde Ihnen heute, am 10.12.2026, geliefert.", "Geliefert am 08.12.2026."):
+        day = "2026-12-10" if "10.12" in line else "2026-12-08"
+        assert reasons(sofa(line), reading(SOFA_WITHDRAW, day), "2026-12-10") == ()
 
 
 def test_a_day_the_letter_does_not_write_for_the_event_stays_flagged() -> None:

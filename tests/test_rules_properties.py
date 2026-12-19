@@ -175,6 +175,41 @@ def test_backward_periods_never_move_past_the_count(
 
 
 @given(
+    recent,
+    st.integers(min_value=1, max_value=24),
+    st.sampled_from([1, 15, 28, 31]),
+    st.sampled_from(["", "{n} Monate vor Kursbeginn zum Monatsende", "{n} months before the start"]),
+    natures,
+    regions,
+)
+def test_backward_periods_to_a_day_of_the_month_never_move_past_the_count(
+    event: date, amount: int, day: int, words: str, nature: str, region: str | None
+) -> None:
+    """ "N Monate vor <event> zum Monatsende": the day of the month on or before the backward count, never later —
+    whatever the words, unless they name the month before the event's own month ("Ende des Vormonats")."""
+    spec = DateSpec(
+        type="relative",
+        anchor="explicit_date",
+        anchor_date=event.isoformat(),
+        amount=-amount,
+        unit="months",
+        day_of_month=day,
+        nature=nature,  # type: ignore[arg-type]
+        text=words.format(n=amount),
+    )
+    receipt = compute_due(spec, RuleContext(today=date(2024, 1, 1), region=region, recipient_region=region))
+    assert receipt.due_date is not None
+    inclusive_end = event if nature == "notice" else event - timedelta(days=1)
+    counted = latest_receipt_for(inclusive_end, amount, "months")
+    due = date.fromisoformat(receipt.due_date)
+    assert due <= counted
+    assert due.day == min(day, days_in_month(due.year, due.month))
+    assert (counted - due).days < 31  # the nearest such day: never a month too early
+    if receipt.safe_date:
+        assert receipt.safe_date <= receipt.due_date
+
+
+@given(
     st.dates(),
     st.integers(min_value=-(10**9), max_value=10**9),
     st.sampled_from(["days", "weeks", "months", "years"]),

@@ -143,12 +143,14 @@ from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
 from ordnung.rules.routing import (
+    UNSHORTENED,
     DerivedDeadline,
+    DutyMatch,
     alternative_notice,
     announced_end,
     change_of_terms,
     derived_deadlines,
-    does_duty,
+    duty_match,
     fixed_term_end,
     heir_by_will,
     is_court,
@@ -1937,12 +1939,14 @@ def sync_rule_items(
     """File the deadlines the law adds to a high-stakes letter as to-dos (``origin="rule"``).
 
     One duty, one to-do (:func:`law_dates`): a deadline is left out when one of the letter's own to-dos asks for
-    the same (:func:`~ordnung.rules.routing.does_duty`, by its rule, nature and words). That to-do keeps its date
-    when it is the law's or earlier, and says the law's when it is earlier; one without a date or with a later one
-    takes the law's date, receipt and priority (and its action and consequence where it has none), and says which
-    date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one (the earliest
-    plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never changed: the
-    law's own to-do is then filed next to it when its date is later or missing. Dates come straight from the rules
+    the same (:func:`~ordnung.rules.routing.duty_match`, by its rule, nature and the words of its title and date).
+    That to-do keeps its date when it is the law's or an earlier one that stands in for it (counted under the rule,
+    or a date of its own for a deadline a letter may shorten), and says the law's when it is earlier; one without a
+    date or with a later one takes the law's date, receipt and priority (and its action and consequence where it has
+    none), and says which date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one
+    (the earliest plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never
+    changed: the law's own to-do is then filed next to it when its date is later or missing, as it is next to an
+    earlier one that doesn't stand in for it. Dates come straight from the rules
     engine: there
     is no quote to grade — except the end a termination announces, which the model read: a to-do that
     counts from an end the letter doesn't write (the engine cites ``termination_end``, ``low``) gets the
@@ -2026,8 +2030,8 @@ def sync_rule_items(
 
 class OwnDate(NamedTuple):
     """One of the letter's own to-dos as :func:`law_dates` weighs it against the deadlines the law adds: its DateSpec,
-    its receipt's rule ids, its due date, its wording (its title and quote: what it asks the person to do,
-    :func:`~ordnung.rules.routing.does_duty`) and whether it may take the law's date (``open``: the person hasn't
+    its receipt's rule ids, its due date, its wording (its title: what it asks the person to do,
+    :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
     acted on it — edited, done, dismissed or snoozed it)."""
 
     spec: DateSpec
@@ -2038,14 +2042,14 @@ class OwnDate(NamedTuple):
 
 
 def own_date(item: Item) -> OwnDate:
-    """A stored to-do of the letter's own as :func:`law_dates` weighs it: open for the law's date while the person
-    hasn't acted on it."""
-    quotes = " ".join(evidence.quote for evidence in item.evidence)
+    """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
+    action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
+    acted on it."""
     return OwnDate(
         item.date_spec or DateSpec(type="none"),
         item.computation.rule_ids if item.computation is not None else [],
         item.due_date,
-        f"{item.title}\n{item.action or ''}\n{quotes}",
+        item.title,
         item.status == "open" and not item.user_modified,
     )
 
@@ -2089,7 +2093,7 @@ class LawDate:
     dates the letter gives for itself when it was counted from each and the earlier kept
     (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed as a to-do
     of its own, as no to-do of the letter's own asks for the same (``own``: the index of the one that does,
-    :func:`~ordnung.rules.routing.does_duty`). That one is the duty's only to-do: it keeps its own date when that is
+    :func:`~ordnung.rules.routing.duty_match`). That one is the duty's only to-do: it keeps its own date when that is
     the law's or earlier (``own_due``), and takes the law's date when it has none or a later one (``redated``)."""
 
     entry: DerivedDeadline
@@ -2145,13 +2149,16 @@ def law_dates(
     (:func:`~ordnung.ingest.conflicts.settle_law`).
 
     One duty, one to-do (policy 3): when one of the letter's own to-dos (``own``) asks for what a deadline asks
-    (:func:`~ordnung.rules.routing.does_duty`: by its rule, its nature and its words — not by whether it cites the
-    statute), that to-do is the duty's, and the law's is not filed (``wanted`` false). Where the two dates agree, it
-    is the law's date with the reading's own wording. Where they differ the earlier is kept and the to-do says so
-    (:meth:`LawDate.own_receipt`): an own to-do due on the law's date or earlier keeps its date, and one without a
-    date or with a later one takes the law's (``redated``) — unless the person acted on it, which keeps it as it is;
-    the law's to-do is then filed next to it. Each own to-do answers for one deadline at most, the earliest that
-    is not later than the law's first."""
+    (:func:`~ordnung.rules.routing.duty_match`: by its rule, its nature and the words of its title and date — not
+    by whether it cites the statute), that to-do is the duty's, and the law's is not filed (``wanted`` false). Where
+    the two dates agree, it is the law's date with the reading's own wording. Where they differ the earlier is kept
+    and the to-do says so (:meth:`LawDate.own_receipt`): an own to-do due before the law's date keeps it when it was
+    counted under the rule, or names the duty by a date of its own (not a period of its own, which is another duty's:
+    the works council's week) for a deadline a letter may shorten (:func:`_stands_in`); one without a date or with a
+    later one takes the law's (``redated``, the one counted under the rule first, else the first) — unless the person
+    acted on it, which keeps it as it is; the law's to-do is then filed next to it, as it is next to an own to-do
+    with an earlier date that doesn't stand in for it. Each own to-do answers for one deadline at most, the earliest
+    that is not later than the law's first."""
     laws = []
     taken: set[int] = set()
     for entry in derived:
@@ -2161,16 +2168,25 @@ def law_dates(
         if settled is not None:
             receipt = settled.receipt
         others = tuple(rival for rival in rivals if rival.letter_date != ctx.document_date) if settled else ()
-        matches = [
-            index
-            for index, mine in enumerate(own)
-            if index not in taken and does_duty(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
-        ]
+        matches: dict[int, DutyMatch] = {}
+        for index, mine in enumerate(own):
+            how = (
+                None if index in taken else duty_match(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
+            )
+            if how is not None:
+                matches[index] = how
         covering = sorted(
-            (index for index in matches if not _later_than_the_law(own[index].due, receipt.due_date)),
+            (index for index, how in matches.items() if _stands_in(own[index], how, receipt.due_date, entry)),
             key=lambda index: own[index].due or "",
         )
-        redatable = [index for index in matches if own[index].open]
+        redatable = sorted(
+            (
+                index
+                for index in matches
+                if own[index].open and _later_than_the_law(own[index].due, receipt.due_date)
+            ),
+            key=lambda index: (matches[index] != "rule", index),
+        )
         if covering:
             taken.add(covering[0])
             laws.append(LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due))
@@ -2180,6 +2196,20 @@ def law_dates(
         else:
             laws.append(LawDate(entry, receipt, others, True))
     return laws
+
+
+def _stands_in(own: OwnDate, how: DutyMatch, law: str | None, entry: DerivedDeadline) -> bool:
+    """Whether the letter's own to-do for a duty (``how`` it does it: :func:`~ordnung.rules.routing.duty_match`)
+    stands in for the law's to-do with its own date: it is the law's date or earlier, and it was counted under the
+    rule, is the law's date, or — for a deadline a letter may shorten, not one of
+    :data:`~ordnung.rules.routing.UNSHORTENED` — names the duty with a date of its own ("bis zum 20.12.2026
+    arbeitsuchend melden"), not a period of its own: a period the rule didn't count is another duty's (the works
+    council's week, § 3 KSchG), and the law's to-do is filed beside it."""
+    if _later_than_the_law(own.due, law):
+        return False
+    if how == "rule" or own.due == law:
+        return True
+    return entry.rule_id not in UNSHORTENED and own.spec.type == "fixed"
 
 
 def _later_than_the_law(own: str | None, law: str | None) -> bool:

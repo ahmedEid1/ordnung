@@ -40,6 +40,7 @@ from pydantic import ValidationError
 
 from ordnung import clock
 from ordnung.display_text import clean_display_text
+from ordnung.ingest.amounts import parse_amounts
 from ordnung.ingest.gaps import (
     Check,
     Gap,
@@ -400,11 +401,21 @@ def with_rent_series(extraction: DocumentExtraction) -> DocumentExtraction:
 _SKONTO = re.compile(
     r"\bskont\w*|\bfrühzahl\w*|\b(?:early|prompt)[-\s]payment\s+discount|\bcash\s+discount", re.IGNORECASE
 )
-#: A discount the sentence refuses ("ohne Skonto", "kein Skontoabzug", "Skonto wird nicht gewährt", "no early
-#: payment discount"): the full price's words, taken out before looking for an offer.
+#: A discount the sentence refuses, says has lapsed or takes back ("ohne Skonto", "kein Skontoabzug", "Skonto wird
+#: nicht gewährt", "die Skontofrist ist abgelaufen", "nach Ablauf der Skontofrist", "Den von Ihnen abgezogenen Skonto
+#: können wir nicht anerkennen",
+#: "no early payment discount", "the discount period has expired"): the full price's words, taken out before looking
+#: for an offer.
 _NO_SKONTO = re.compile(
-    r"\b(?:ohne|kein\w*)\s+(?:\S+\s+)?skont\w*|\bskont\w*\s+(?:\S+\s+){0,3}?(?:nicht|ausgeschlossen)\b"
-    r"|\b(?:without|no)\s+(?:\S+\s+)?(?:early[-\s]payment\s+|cash\s+)?discount",
+    r"\b(?:ohne|kein\w*)\s+(?:\S+\s+)?skont\w*"
+    r"|\bskont\w*\s+(?:\S+\s+){0,3}?(?:nicht|ausgeschlossen|abgelaufen|überschritten|verstrichen|verfallen"
+    r"|entf[äa]ll\w*|vorbei)\b"
+    r"|\b(?:abgezogen\w*|einbehalten\w*|unberechtigt\w*|zu\s+unrecht)\s+(?:\S+\s+){0,2}?skont\w*"
+    r"|\b(?:nach|außerhalb)\s+(?:(?:dem\s+)?ablauf\s+)?(?:der|des)\s+skont\w*"
+    r"|\bskont\w*\b[^.;]{0,80}?\b(?:zurück(?:forder|verlang|zuzahl|zahl)\w*|nachforder\w*|nachbelast\w*"
+    r"|nicht\s+(?:\S+\s+)?(?:anerkenn|anerkannt|berücksichtig|gewähr)\w*)"
+    r"|\b(?:without|no)\s+(?:\S+\s+)?(?:early[-\s]payment\s+|cash\s+)?discount"
+    r"|\bdiscount\s+(?:\S+\s+){0,3}?(?:expired|lapsed|has\s+passed|no\s+longer|not\s+(?:be\s+)?(?:granted|accepted))",
     re.IGNORECASE,
 )
 #: Another word for a discount ("3 % Rabatt", "2 % Preisnachlass", "a 2 % discount"): an early-payment discount
@@ -446,15 +457,61 @@ def _paying_once(item: ExtractedItem) -> bool:
     )
 
 
+_PERCENTAGE = re.compile(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:%|prozent\b|per\s*cent\b)", re.IGNORECASE)
+#: How far a discounted price may be from the full price less its percentage (cents rounded either way).
+_ROUNDING = 0.05
+
+
 def _full_price(other: ExtractedItem, discount: ExtractedItem) -> bool:
-    """Whether ``other`` is the full price beside a ``discount``: a one-off payment of a larger amount — or, where
-    either amount wasn't read, one whose own sentence offers no discount (of two to-dos quoting the same sentence
-    for both prices, which is which only the amounts tell)."""
+    """Whether ``other`` is the full price of the same bill as a ``discount``: a one-off payment, due later where
+    both dates can be compared (:func:`_due_earlier`), of the same bill — never just any larger payment of the letter
+    (another invoice, the next instalment, a Skonto taken back) (:func:`_same_bill`)."""
     if other is discount or other.kind != "payment" or not _paying_once(other):
         return False
-    if discount.amount is not None and other.amount is not None:
-        return discount.amount < other.amount
-    return not offers_early_discount(other.quote)
+    return _due_earlier(discount.date, other.date) is not False and _same_bill(other, discount)
+
+
+def _same_bill(full: ExtractedItem, discount: ExtractedItem) -> bool:
+    """Whether a ``discount`` is the full price's (``full``) less its discount: its amount (as read, else as its
+    sentence writes it) is the full price's less a percentage either sentence states ("2 % Skonto": 980,00 of
+    1.000,00, within a few cents); with no percentage stated, a smaller amount of a to-do quoting the full price's own
+    sentence ("Zahlbar bis 31.01.2027: 1.000,00 €, mit Skonto bis 15.01.2027: 980,00 €"). Amounts that neither the reading nor
+    the sentences give, or that don't fit, tell nothing: the discount stays as read."""
+    fulls = [full.amount] if full.amount is not None else parse_amounts(full.quote)
+    discounted = [discount.amount] if discount.amount is not None else parse_amounts(discount.quote)
+    percents = [
+        percent
+        for text in (discount.quote, full.quote)
+        for found in _PERCENTAGE.finditer(text)
+        if 0 < (percent := float(found.group(1).replace(",", "."))) < 100
+    ]
+    shared = full.quote.strip() == discount.quote.strip()
+    return any(
+        0 < part < whole
+        and (
+            any(abs(whole * (1 - percent / 100) - part) <= _ROUNDING for percent in percents)
+            if percents
+            else shared
+        )
+        for whole in fulls
+        for part in discounted
+    )
+
+
+def _due_earlier(first: DateSpec, second: DateSpec) -> bool | None:
+    """Whether ``first`` is due before ``second`` — ``None`` when their dates can't be compared before they are
+    computed (different anchors or units, an undated one)."""
+    if first.type == "fixed" and second.type == "fixed":
+        one, two = _iso_day(first.date), _iso_day(second.date)
+        return None if one is None or two is None else one < two
+    if (
+        first.type == second.type == "relative"
+        and (first.anchor, first.anchor_date, first.unit) == (second.anchor, second.anchor_date, second.unit)
+        and first.amount is not None
+        and second.amount is not None
+    ):
+        return first.amount < second.amount
+    return None
 
 
 def _discount_chance(item: ExtractedItem, items: Sequence[ExtractedItem]) -> bool:
@@ -472,8 +529,8 @@ def with_discount_chances(extraction: DocumentExtraction) -> DocumentExtraction:
     priority, as the prompt asks — never overdue, never counted in the month's payments, its date shown as an
     event's that passes ("2 days ago"), never red — while the full price beside it stays the ``payment`` the person
     owes. Paying after the discount's day is not late — only the full price is owed by a date —, so a discount read
-    as a payment of its own would turn overdue on a bill that isn't. Only a discount with its full price beside it
-    (:func:`_discount_chance`); its date, amount and words stay as read."""
+    as a payment of its own would turn overdue on a bill that isn't. Only a discount with its own bill's full price
+    beside it (:func:`_discount_chance`, :func:`_full_price`); its date, amount and words stay as read."""
     chances = {
         index for index, item in enumerate(extraction.items) if _discount_chance(item, extraction.items)
     }

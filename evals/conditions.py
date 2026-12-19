@@ -701,7 +701,7 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
             v.item.date,
             c.receipt.rule_ids if c.receipt is not None else [],
             c.due_date,
-            f"{v.item.title}\n{v.item.action or ''}\n{v.item.quote}",
+            v.item.title,
         )
         for v, c in zip(scored, computed, strict=True)
     ]

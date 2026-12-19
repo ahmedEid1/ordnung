@@ -309,7 +309,9 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   (`docs/deadline-rules.md` § 4).
 - **relative**: anchor → optional deemed delivery → period arithmetic (a negative `amount` counts back) → the
   day of the month the letter names (`day_of_month`: 31 for "bis zum Ende des Folgemonats", a month's last day,
-  § 192 BGB; counted back from the event's own month: "Ende des Vormonats" before 1 March is 28 February) → § 193
+  § 192 BGB; counted back from the event's own month when the words name it: "Ende des Vormonats" before 1 March is
+  28 February; a length counted back, "zwei Monate vor Kursbeginn zum Monatsende", to that day on or before the
+  count: 31 January before 1 April; words that don't say, the earlier with a note) → § 193
   BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
   `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift. A period read forward that its words
@@ -358,14 +360,17 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   kind, a fixed-term job's end, § 17 TzBfG, and a probate court's letter to an heir, § 1944 BGB) as
   `origin="rule"` to-dos, counted from the delivery day the letter states or, when it writes it, one only the
   reading names (`deadlines.grounded_delivery_day`), unless the letter has its own to-do for the same
-  duty — computed under that rule, or of a nature that fits it and asking for it in its title, action, quote or
-  legal basis (`routing.does_duty`: register as job-seeking, a court action, the objection; a date that only
-  mentions it, like a severance "if you don't sue", isn't; nor is a court order's payment date, which is only
-  half of "pay or object"). One duty, one to-do: the letter's own to-do stays when its date is the same or
-  earlier (an earlier one's receipt names the law's date); when it names no date or a later one, it takes the
-  law's date with its own wording and a receipt naming its own date ("we show the earlier"); one the person
-  changed or closed keeps its date and the law's is filed next to it — a letter's own date later than the
-  law's never stands alone. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
+  duty — computed under that rule, or of a nature that fits it and asking for it in its title, date wording or
+  legal basis, never by the rest of its sentence (`routing.duty_match`: register as job-seeking, a court action,
+  the objection; a date that only mentions it, like a severance "if you don't sue", isn't; nor is a court order's
+  payment date, which is only half of "pay or object"; nor a to-do whose words name another duty: the works
+  council's objection, § 3 KSchG, registering as unemployed, § 141 SGB III). One duty, one to-do: the letter's own
+  to-do stays when its date is the same, or earlier and counted under the rule or a date of its own for a deadline
+  a letter may shorten (its receipt names the law's date); an earlier period of its own, or an earlier date for
+  the four deadlines a letter can't shorten (§ 558b BGB, § 2 KSchG, § 17 TzBfG, § 1944 BGB), has the law's to-do
+  filed next to it; when it names no date or a later one, it takes the law's date with its own wording and a
+  receipt naming its own date ("we show the earlier"); one the person changed or closed keeps its date and the
+  law's is filed next to it — a letter's own date later than the law's never stands alone. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
   KSchG run from the dismissal's arrival whoever the employer is — a city or a university too, never with
   an authority's delivery fiction — and a regional holiday moves their end only where it holds both at
   the employer's seat and where the person lives (the action may be filed at the court of the place of
@@ -387,8 +392,10 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   written elsewhere in the letter than the notice's sentence, `low` with "Please check" when it isn't
   written at all (`termination_end`). A dismissal or landlord's notice whose reading leaves the termination
   out takes the end its own sentence writes, from the contract's end or a key fact about the end whose quote
-  says the notice ends on that day — the earliest, never for a notice without notice period
-  (`routing.stated_end`) — graded the same way. Every letter from a court
+  says the notice ends on that day ("zum 31.05.2027", also before "hilfsweise zum nächstzulässigen Termin") —
+  the earliest, never for a notice without notice period or one "zum nächstmöglichen Termin" (the change's
+  effective date neither), nor a day only expected or bounded ("voraussichtlich", "spätestens"), a fixed term's
+  agreed end or another thing's end (`routing.stated_end`, `routing.to_next_end`) — graded the same way. Every letter from a court
   (`RuleContext.court`), whatever kind it is filed as, runs from delivery — never from an authority's
   4-day fiction — and is never `high`; a labour court's orders give one week (§ 46a Abs. 3, § 59 ArbGG;
   `RuleContext.labour_court`), in their dates, to-dos, card and sending advice. A served letter's one date
@@ -613,8 +620,11 @@ Stages (jobs table is the queue of record; CPU work in `asyncio.to_thread`):
    to-do dated as one) whose own sentence offers a discount for paying early — *Skonto* by name, never inside
    "Vertragskonto", nor one the sentence refuses ("ohne Skonto"); or a *Rabatt*, *Nachlass* or discount with a
    percentage and the condition of paying early ("3 % Rabatt bei Zahlung bis zum …", "if paid within 10 days")
-   — becomes a `reminder` of `low` priority when the reading has the full price beside it (a one-off payment of
-   a larger amount, or, an amount unread, one whose sentence offers no discount). Its date, amount and words
+   — becomes a `reminder` of `low` priority when the reading has its own bill's full price beside it (a one-off
+   payment due later whose amount less a percentage either sentence states is the discount's, amounts read or
+   written in the sentences; with no percentage, the larger of two to-dos quoting the same sentence) — never
+   another invoice, the next instalment or a Skonto taken back; a Skonto refused, lapsed ("die Skontofrist ist
+   abgelaufen") or taken back ("den abgezogenen Skonto … nicht anerkennen") is no offer. Its date, amount and words
    stay as read; as a reminder it is never overdue, never counted in the month's payments, and its date passes
    like an event's ("2 days ago", never red), while the full price stays the payment owed. A discount with no
    full price beside it stays as read (prompt version 14 asks for this filing). The prompt also defines each
@@ -2704,7 +2714,8 @@ from (`verify.anchor_written_for`, `plan._stated_in_document`): the invoice's or
 nach Rechnungsdatum", "nach dem Briefdatum", "ab heute": beside its label, or the letter's date as read when the
 letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside
 its words ("mit der Lieferung am …", "Kursbeginn: …"; never a day another noun owns, "Der Mahnbescheid vom …",
-nor one yet to come of an event that must have happened), the only such day or the one the words pick ("die letzte
+nor one yet to come of an event that must have happened — written as to come, after the letter's date, only
+promised, "Die Lieferung erfolgt am …", or a bound, "Lieferung bis spätestens …"), the only such day or the one the words pick ("die letzte
 Ware": the latest), else `date_not_in_quote`; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
 item's date may be an occurrence of the schedule from a date its quote writes — "fällig am 15.11.2026"
 every 3 months covers 15.02.2027, never 15.12.2026 — or any date when its quote writes none:

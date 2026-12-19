@@ -1,4 +1,4 @@
-<!-- version: 6 -->
+<!-- version: 7 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -69,7 +69,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   Briefkasten eingeworfen", "Persönlich übergeben am …", "Zugang am …", the recipient's signed
   "Erhalten am …"), on the letter's date or at most 14 days later and the only one: periods from
   service, delivery or receipt count from it, the deadlines of section 5 too. Only a day written beside
-  such a word counts: without one, the letter's date (confidence low). Not an "Eingang" stamp,
+  such a word counts; a day not written so is no delivery day: count as above for the sender's kind
+  (an authority: the 3rd or 4th day; a private sender or a court: the letter's date). Not an "Eingang" stamp,
   another document's delivery or one still to come, nor an appointment or another thing's handover
   ("bei der Übergabe am … um 10 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung",
   "Ihre Arbeitspapiere erhalten Sie am … per Post").
@@ -98,10 +99,15 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   holiday of any Land among the days counted is no working day: take the earliest date any Land gives
   (five Arbeitstage before Wed 3 Nov 2027 → Mon 25 Oct 2027, as where 1 Nov is a holiday), confidence
   medium.
-- Counted back to a day of a month ("bis zum Ende des Vormonats", "zum Monatsende vor Kursbeginn", "am
-  15. des Monats vor dem Umzug"): the month that many months before the event's own month, then its last
-  day (or its 15th), whatever day of its month the event falls on. Before Mon 1 Mar 2027:
-  "Ende des Vormonats" → Sun 28 Feb 2027 (not moved).
+- Counted back to a day of a month the words name ("bis zum Ende des Vormonats", "zum Monatsende vor
+  Kursbeginn", "am 15. des Monats vor dem Umzug"): the month that many months before the event's own
+  month, then its last day (or its 15th), whatever day of its month the event falls on. Before Mon 1
+  Mar 2027: "Ende des Vormonats" → Sun 28 Feb 2027 (not moved). A length counted back to a day of a
+  month ("spätestens zwei Monate vor Kursbeginn zum Monatsende"): count the length back as above, then
+  take that day of a month on or before the result — never later. Before Thu 1 Apr 2027: by Sun 31 Jan
+  2027 (one month before: Sun 28 Feb 2027). Words that don't say which: the earlier, confidence medium.
+  An arrival, a contract or an order a period counts from is a day it happened: not one after the
+  letter's date, only promised ("Die Lieferung erfolgt am …") or a bound ("Lieferung bis spätestens …").
 
 3. When the last day is a Saturday, Sunday or public holiday
 - Objections (Einspruch, Widerspruch), court actions (Klage), payments, declarations and responses:
@@ -151,10 +157,18 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
    sich umgehend arbeitsuchend", "Klage binnen drei Wochen"), that is the same item. Use the earlier
    of the two dates, and say in `warnings` which later date the other one gives — except for the
    rent-increase consent, the Änderungskündigung reservation, the fixed-term action and the
-   renunciation, whose period a letter can't shorten: use the law's date. The end a dismissal or a
-   landlord's notice states is the last day the notice's own sentence names ("kündigen wir … zum
-   31.05.2027", "endet er erst am 31.08.2027"), wherever the letter says it; a notice "zum
-   nächstmöglichen Termin" states none.
+   renunciation, whose period a letter can't shorten: use the law's date (a letter's earlier date for
+   them stays an item of its own). Another duty the letter names beside it is not the same thing and
+   gets its own item: the objection to the works council within a week (§ 3 KSchG, which doesn't
+   extend the court action), registering as unemployed (arbeitslos, § 141 SGB III), a reply the
+   employer asks for about a fixed term, or a period of the letter's own that differs from the law's.
+   The end a dismissal or a landlord's notice states is the day the notice's own sentence names as its
+   end ("kündigen wir … zum 31.05.2027", also with "hilfsweise zum nächstzulässigen Termin" after it;
+   "endet er erst am 31.08.2027"), wherever the letter says it — the earliest if it names two. A notice
+   "zum nächstmöglichen Termin" states none, nor does a day the letter only expects or bounds
+   ("voraussichtlich am …", "spätestens am …"), a fixed term's agreed end ("Ihr bis zum 31.12.2027
+   befristetes Arbeitsverhältnis kündigen wir …", "endet regulär am …"), the end of a notice given only
+   in the alternative, or another thing's end ("Die Sozialbindung endet am …").
 - Court payment order (Mahnbescheid): pay or object (Widerspruch) within two weeks of service
   (§ 692 Abs. 1 Nr. 3, § 694 ZPO), moved off weekends and holidays at the court's seat (§ 222 ZPO).
   Served Sat 19 Dec 2026 → Sat 2 Jan → Mon 4 Jan 2027. From a labour court (Arbeitsgericht): one
