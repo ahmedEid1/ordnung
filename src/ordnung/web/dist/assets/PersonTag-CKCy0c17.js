@@ -1,1 +1,0 @@
-import{tt as e}from"./copy-l63R3jlx.js";import{gn as t}from"./App-CMQJ1RPx.js";import{qn as n}from"./hooks-3tLwqYzz.js";import{n as r}from"./index-D3TpHqo5.js";var i=r();function a({name:r,className:a}){let o=`For ${r}`;return(0,i.jsx)(t,{tone:`neutral`,icon:e,title:o,className:n(`min-w-0`,a),"data-person-tag":!0,children:o})}export{a as t};

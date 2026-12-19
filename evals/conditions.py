@@ -78,6 +78,7 @@ from ordnung.ingest.pipeline import HIDDEN_TEXT_WARNING, NO_TEXT_ERROR, injectio
 from ordnung.ingest.plan import (
     ComputedDate,
     LawDate,
+    OwnDate,
     VerifiedItem,
     checked_evidence,
     compute_item,
@@ -114,7 +115,15 @@ from ordnung.llm.base import (
 from ordnung.llm.claude_cli import extract_json
 from ordnung.llm.runtime import LLMService
 from ordnung.llm.schemas import COMPLETION_REQUIRED, extraction_schema, schema_for, transcription_schema
-from ordnung.models import ContractTerms, DocumentExtraction, DocumentKind, ItemKind, Page, RemedyType
+from ordnung.models import (
+    ComputationReceipt,
+    ContractTerms,
+    DocumentExtraction,
+    DocumentKind,
+    ItemKind,
+    Page,
+    RemedyType,
+)
 from ordnung.rules import RuleContext, compute_contract, is_private_sender, scope_for_party_kind
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
@@ -386,8 +395,8 @@ def ordnung_rule_context(
         private_sender=is_private_sender(kind, scope=scope, remedy_type=remedy_type, remedy_text=notice),
         sender_kind=kind,
         letter_kind=letter_kind(extraction),
-        end_date=announced_end(extraction),
-        end_date_grounding=end_date_grounding(extraction, pages),
+        end_date=announced_end(extraction, letter_kind(extraction)),
+        end_date_grounding=end_date_grounding(extraction, pages, letter_kind(extraction)),
         court=is_court(name),
         labour_court=is_labour_court(name),
         formal_service=formally_served(pages),
@@ -490,6 +499,30 @@ def _law_item(law: LawDate) -> PredictedItem:
     )
 
 
+def _answering(item: PredictedItem, law: LawDate | None) -> PredictedItem:
+    """The reading's own to-do as the app files it when it is the one to-do for a deadline the law adds
+    (``plan.sync_rule_items``): with the law's date and receipt when it takes it (it had none, or a later one), or
+    with the law's date in its notes when it keeps an earlier one."""
+    if law is None:
+        return item
+    if law.redated:
+        receipt = law.own_receipt(None)
+        assert receipt is not None
+        return item.model_copy(
+            update={
+                "due_date": receipt.due_date,
+                "confidence": receipt.confidence,
+                "rule_ids": list(receipt.rule_ids),
+                "explanation": receipt.summary,
+                "notes": list(receipt.warnings),
+                # "Please check" as the app's to-do: the law's own reason, or its quote not found in the letter
+                "needs_check": law.needs_check or item.grounding == "unverified",
+            }
+        )
+    kept = law.own_receipt(ComputationReceipt(due_date=item.due_date, warnings=list(item.notes)))
+    return item.model_copy(update={"notes": list(kept.warnings)}) if kept is not None else item
+
+
 def _payment_signal(extraction: DocumentExtraction) -> str | None:
     """The code's IBAN checksum finding (SPEC § 21 scam checks), as the pipeline words it."""
     payment = extraction.payment
@@ -590,22 +623,26 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
     # the deadlines the law adds to a high-stakes letter, as the app files them (``plan.sync_rule_items``): the
     # benchmark scores what the person is shown, so a rent increase's consent deadline counts though the reading
     # dated none (E1 parity, ``evals/e2e``)
+    # one duty, one to-do: a to-do of the reading's own that asks for the same keeps the earlier date or takes the
+    # law's (``plan.sync_rule_items``), and the law's is filed only when none does
     own = [
-        (v.item.date, c.receipt.rule_ids, c.due_date)
-        for v, c in zip(scored, computed, strict=True)
-        if v.item.date is not None and c.receipt is not None
-    ]
-    laws = [
-        law
-        for law in law_dates(
-            law_deadlines(ctx.letter_kind, extraction, ctx, text=letter_text(pages)),
-            own,
-            ctx,
-            pages,
-            postal_buffer_days=POSTAL_BUFFER_DAYS,
+        OwnDate(
+            v.item.date,
+            c.receipt.rule_ids if c.receipt is not None else [],
+            c.due_date,
+            f"{v.item.title}\n{v.item.action or ''}\n{v.item.quote}",
         )
-        if law.wanted
+        for v, c in zip(scored, computed, strict=True)
     ]
+    all_laws = law_dates(
+        law_deadlines(ctx.letter_kind, extraction, ctx, text=letter_text(pages)),
+        own,
+        ctx,
+        pages,
+        postal_buffer_days=POSTAL_BUFFER_DAYS,
+    )
+    laws = [law for law in all_laws if law.wanted]
+    answered = {law.own: law for law in all_laws if law.own is not None}
     if any(result.notice for result in computed):
         # a reading's objection date weeks after the letter's own notice: the notice's date was kept
         signals.append("objection_after_notice")
@@ -635,7 +672,10 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
             "amounts": extraction_amounts(extraction),
             "remedy_type": extraction.remedy.type if extraction.remedy else "none",
             "items": [
-                *(_ordnung_item(v, c) for v, c in zip(scored, computed, strict=True)),
+                *(
+                    _answering(_ordnung_item(v, c), answered.get(index))
+                    for index, (v, c) in enumerate(zip(scored, computed, strict=True))
+                ),
                 *(_law_item(law) for law in laws),
             ],
             "contract": contract,

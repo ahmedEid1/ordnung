@@ -109,6 +109,21 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **A dismissal's job-seeking registration counts from the end it states.** When the reading wrote the end of the
+  job or tenancy elsewhere than the termination (its contract's end, a key fact), the registration was dated three
+  days after the letter arrived — already past when you read it — and a landlord's notice's objection counted from
+  the earliest end the law allows (`low`).
+  The end the notice's own sentence writes ("kündigen wir … zum 31.05.2027", "endet er erst am …") now counts,
+  checked like the termination's quote (`medium` when it is written elsewhere in the letter); never for a notice
+  without notice period. The letter reading is also told that a dismissal or a landlord's notice is the termination,
+  with its stated end (extraction prompt version 14).
+- **One duty, one to-do.** A deadline the law adds was filed next to the letter's own to-do for the same thing
+  ("melden Sie sich umgehend arbeitsuchend", a court action in three weeks) unless that one cited the law. The
+  letter's own to-do now stands for it, matched by what it asks: with the same or an earlier date it stays as it is
+  (*Why this date?* names the law's date when it is later); with no date or a later one it takes the law's date,
+  keeps its own wording and says its own date. A to-do you changed or closed keeps its date, and the law's is filed
+  next to it. A dismissal's own court action in three weeks follows § 4 KSchG, as a court deadline (never `high`).
+  The reading's trace says when the letter's to-do took the law's date.
 - **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
   on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
   characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the

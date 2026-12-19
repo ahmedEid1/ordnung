@@ -64,3 +64,48 @@ def test_a_law_added_to_do_counts_apart_from_the_reading() -> None:
     [scored] = [item for item in score.items if item.predicted == "2001-01-01"]
     assert scored.outcome != "correct" and scored.cause == "computing"
     assert (score.rule_filed, score.rule_false_alarms) == (1, 0)
+
+
+def test_the_reading_s_own_to_do_for_a_law_deadline_is_scored_as_the_app_files_it() -> None:
+    """One duty, one to-do (``plan.law_dates``): the reading's own to-do that takes the law's date is scored with the
+    law's date, receipt and "Please check", as the app files it; one that keeps an earlier date says the law's."""
+    from datetime import date
+
+    from evals.conditions import _answering
+
+    from ordnung.ingest.plan import LawDate, OwnDate, law_dates
+    from ordnung.models import DateSpec
+    from ordnung.rules import RuleContext
+    from ordnung.rules.routing import derived_deadlines
+
+    ctx = RuleContext(
+        today=date(2026, 12, 21),
+        document_date=date(2026, 12, 14),
+        received_date=date(2026, 12, 17),
+        received_confirmed=True,
+        letter_kind="dismissal",
+        end_date=date(2027, 5, 31),
+    )
+    register = DateSpec(type="none", nature="declaration", text="umgehend")
+    own = [OwnDate(register, [], None, "Register as job-seeking (arbeitsuchend)")]
+    [_, law] = law_dates(derived_deadlines("dismissal", end=ctx.end_date), own, ctx, [], postal_buffer_days=3)
+    assert isinstance(law, LawDate) and law.redated and not law.wanted
+    item = PredictedItem(
+        kind="task", title="Register as job-seeking", grounding="verified", needs_check=False
+    )
+    scored = _answering(item, law)
+    assert (scored.due_date, scored.confidence, scored.needs_check) == ("2027-02-28", "high", False)
+    assert "sgb3_38" in scored.rule_ids and "gives no date" in scored.notes[-1]
+    assert _answering(
+        item.model_copy(update={"grounding": "unverified"}), law
+    ).needs_check  # its quote not found
+    assert _answering(item, None) is item
+    # an earlier date of the reading's own is kept, with the law's in its notes
+    early = PredictedItem(kind="task", title="Register", due_date="2027-01-15", notes=["x"])
+    kept = LawDate(law.entry, law.receipt, (), False, 0, False, "2027-01-15")
+    assert _answering(early, kept).notes == [
+        "x",
+        "By law the date is Sun 28 Feb 2027 (§ 38 Abs. 1 SGB III); the letter's earlier date is kept.",
+    ]
+    same = LawDate(law.entry, law.receipt, (), False, 0, False, "2027-02-28")
+    assert _answering(early.model_copy(update={"due_date": "2027-02-28"}), same).notes == ["x"]

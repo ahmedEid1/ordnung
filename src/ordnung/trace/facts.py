@@ -228,7 +228,8 @@ def dated(
 def law_deadline(rule_id: str, receipt: ComputationReceipt, *, filed: bool, reason: str) -> dict[str, Any]:
     """A deadline the law adds to a high-stakes letter: its rule, the date computed, and whether it
     was filed (``reason``: ``filed``; ``covered`` when the letter's own to-do already carries it
-    with the same or an earlier date; ``deleted_by_you`` when a recompute finds the to-do deleted)."""
+    with the same or an earlier date; ``answered`` when the letter's own to-do for it named no date or a later one
+    and now takes the law's; ``deleted_by_you`` when a recompute finds the to-do deleted)."""
     return {
         "rule_id": rule_id,
         "due_date": receipt.due_date,

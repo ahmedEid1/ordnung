@@ -780,6 +780,71 @@ PUBLIC_DISMISSAL_LATER = _public_dismissal(
     },
 )
 
+#: A dismissal whose reading leaves ``change`` empty — as the model does for most dismissals — and writes the end
+#: into the contract and a key fact; its own to-dos ask to register "umgehend" (no date) and for the court action in
+#: three weeks without naming the KSchG.
+LEFT_OUT_NOTICE = "Hiermit kündigen wir Ihr Arbeitsverhältnis ordentlich zum 31.03.2027."
+LEFT_OUT_REGISTER = "Bitte melden Sie sich umgehend bei der Agentur für Arbeit arbeitsuchend."
+LEFT_OUT_ACTION = "Eine Klage muss innerhalb von drei Wochen nach Zugang erhoben werden."
+DISMISSAL_END_ELSEWHERE = Letter(
+    marker="Kuendigung Lagerlogistik Hafen",
+    pages=(
+        (
+            "Lagerlogistik Hafen GmbH · Kaistraße 4 · 20457 Hamburg",
+            "SPECIMEN",
+            "Hamburg, 23.09.2026",
+            "Kuendigung Lagerlogistik Hafen",
+            "Persönlich übergeben am 24.09.2026 im Personalbüro.",
+            LEFT_OUT_NOTICE,
+            LEFT_OUT_REGISTER,
+            LEFT_OUT_ACTION,
+        ),
+    ),
+    payload={
+        "kind": "employment",
+        "high_stakes_kind": "dismissal",
+        "area": "work",
+        "title": "Dismissal by Lagerlogistik Hafen",
+        "sender": {"name": "Lagerlogistik Hafen GmbH", "kind": "employer"},
+        "document_date": "2026-09-23",
+        "summary": "Your employer ends your job on 31 Mar 2027.",
+        "explanation": "Register as job-seeking and get advice.",
+        "contract": {
+            "name": "Arbeitsvertrag",
+            "category": "employment",
+            "end_date": "2027-03-31",
+            "quotes": [LEFT_OUT_NOTICE],
+        },
+        "key_facts": [
+            {"label": "Termination date (Kündigung zum)", "value": "31.03.2027", "quote": LEFT_OUT_NOTICE},
+        ],
+        "items": [
+            {
+                "kind": "deadline",
+                "title": "File a lawsuit against the dismissal",
+                "date": {
+                    "type": "relative",
+                    "anchor": "receipt",
+                    "anchor_date": "2026-09-24",
+                    "amount": 3,
+                    "unit": "weeks",
+                    "nature": "objection",
+                    "text": "innerhalb von drei Wochen nach Zugang",
+                },
+                "quote": LEFT_OUT_ACTION,
+            },
+            {
+                "kind": "task",
+                "title": "Register as job-seeking with the Agentur für Arbeit",
+                "date": {"type": "none", "nature": "declaration", "text": "umgehend"},
+                "quote": LEFT_OUT_REGISTER,
+            },
+        ],
+        "change": None,
+        "urgency": "high",
+    },
+)
+
 EARLY_PAY = "Neue monatliche Miete 670,00 EUR ab dem 01.11.2026."
 #: A § 558 request that names an earlier start than the law allows (1 Dec).
 RENT_INCREASE_EARLY = Letter(
@@ -818,6 +883,7 @@ LETTERS = (
     FRISTLOS_ARREARS,
     REMINDER,
     LATE_MIXED,
+    DISMISSAL_END_ELSEWHERE,
     RENT_INCREASE,
     RENT_INCREASE_CURRENT,
     SHORT_NOTICE,
@@ -1081,16 +1147,68 @@ async def test_a_public_employers_dismissal_counts_from_its_arrival(data_dir: Pa
         assert {item.slot_key for item in found["rule"]} == {"rule:sgb3_38"}  # the letter's own to-do is it
 
 
-async def test_the_laws_date_is_filed_when_the_letters_own_date_is_later(data_dir: Path) -> None:
-    """A letter's own date computed under the rule no longer hides the law's to-do when it
-    is later (here read from a later start): the earlier, law's date is filed next to it."""
+async def test_the_laws_date_is_kept_when_the_letters_own_date_is_later(data_dir: Path) -> None:
+    """A letter's own date computed under the rule never hides the law's date when it is later (here read from a
+    later start) — and the duty is filed once: the letter's own to-do takes the earlier, law's date, and says which
+    date its own wording gave."""
     async with api_for(data_dir, router=_router()) as api:
         doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
         found = _by_origin(api, doc_id)
         [action] = found["extracted"]
-        assert action.due_date == "2026-10-19"
-        rules = {item.slot_key: item for item in found["rule"]}
-        assert rules["rule:kschg_4"].due_date == "2026-10-12"
+        assert action.due_date == "2026-10-12" and action.computation is not None
+        assert "kschg_4" in action.computation.rule_ids
+        assert any("19 Oct 2026" in note and "earlier" in note for note in action.computation.warnings)
+        assert {item.slot_key for item in found.get("rule", [])} == {"rule:sgb3_38"}
+
+
+async def test_a_dismissal_s_end_read_outside_the_change_dates_its_one_registration_to_do(
+    data_dir: Path,
+) -> None:
+    """The reading left ``change`` empty and wrote the end into the contract: the registration counts three months
+    back from that end (§ 38 SGB III: Thu 31 Dec 2026), not three days after the letter arrived. Each duty is filed
+    once: the letter's own "melden Sie sich umgehend" takes the law's date, and its court action in three weeks is
+    the law's (§ 4 KSchG) — no to-do of the law's next to them. Confirming another arrival day recomputes both; the
+    registration is recomputed from its own reading first (no date) and takes the law's date again: it is reported
+    once, as it ends up."""
+    from ordnung.api.routes.dates import recompute_document_items
+
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, DISMISSAL_END_ELSEWHERE)
+        found = _by_origin(api, doc_id)
+        assert "rule" not in found
+        by_title = {item.title: item for item in found["extracted"]}
+        register = by_title["Register as job-seeking with the Agentur für Arbeit"]
+        action = by_title["File a lawsuit against the dismissal"]
+        assert register.due_date == "2026-12-31" and register.computation is not None
+        assert "sgb3_38" in register.computation.rule_ids and register.computation.confidence == "high"
+        assert register.priority == "high" and register.action and "Register online" in register.action
+        assert not needs_check(register)
+        assert action.due_date == "2026-10-15" and action.computation is not None
+        assert "kschg_4" in action.computation.rule_ids
+        # the reading's trace says why the law filed neither
+        spans = (await api.client.get(f"/api/documents/{doc_id}/trace")).json()["spans"]
+        outcomes = {
+            span["key"].rpartition(":")[2]: span["attributes"]["reason"]
+            for span in spans
+            if ":law:" in span["key"]
+        }
+        assert outcomes == {"kschg_4": "covered", "sgb3_38": "answered"}
+
+        store = api.ctx.store
+        document = store.get_document(doc_id)
+        assert document is not None
+        changed = recompute_document_items(
+            store, store.update_document(doc_id, received_date="2026-09-25"), date(2026, 9, 25)
+        )
+        assert sorted(item.title for item in changed) == sorted(by_title)  # each once
+        assert {item.title: item.due_date for item in changed} == {
+            "File a lawsuit against the dismissal": "2026-10-15",  # the earlier of the two days
+            "Register as job-seeking with the Agentur für Arbeit": "2026-12-31",
+        }
+        again = store.get_item(register.id)
+        assert again is not None and again.due_date == "2026-12-31" and again.computation is not None
+        assert "sgb3_38" in again.computation.rule_ids
+        assert "rule" not in _by_origin(api, doc_id)
 
 
 async def test_rule_to_dos_survive_re_reading_and_leave_when_the_kind_is_corrected(data_dir: Path) -> None:
@@ -1256,11 +1374,12 @@ async def test_the_statutory_objection_hint_without_an_end_keeps_the_laws_object
     async with api_for(data_dir, router=_router()) as api:
         doc_id = await _read(api, NEXT_POSSIBLE_HINT)
         by_origin = _by_origin(api, doc_id)
+        # its own date needs the end of the tenancy: the one objection to-do takes the law's, from the earliest end
         [own] = by_origin["extracted"]
-        assert own.due_date is None  # it needs the end of the tenancy
-        [rule] = by_origin["rule"]
-        assert rule.due_date == "2026-10-31" and rule.computation is not None
-        assert "bgb_573c_landlord" in rule.computation.rule_ids
+        assert "rule" not in by_origin
+        assert own.due_date == "2026-10-31" and own.computation is not None
+        assert "bgb_573c_landlord" in own.computation.rule_ids
+        assert any("gives no date" in note for note in own.computation.warnings)
         detail = (await api.client.get(f"/api/documents/{doc_id}")).json()
         assert detail["advice"]["draft"] == "objection"
 

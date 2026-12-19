@@ -1,4 +1,4 @@
-<!-- version: 3 -->
+<!-- version: 4 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -134,10 +134,15 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - Private deadlines (invoices, landlords, employers, insurers, banks): as the letter states, counted
   from the stated start (e.g. the invoice date) under §§ 187, 188, 193 BGB.
 
-5. Deadlines the law adds — list each as its own item even when the letter doesn't state it. If the
-   letter gives its own date for the same deadline, use the earlier — except for the rent-increase
-   consent, the Änderungskündigung reservation, the fixed-term action and the renunciation, whose
-   period a letter can't shorten: use the law's date.
+5. Deadlines the law adds — list each as its own item even when the letter doesn't state it, and
+   only once: when the letter asks for the same thing (its own date for it, or no date: "melden Sie
+   sich umgehend arbeitsuchend", "Klage binnen drei Wochen"), that is the same item. Use the earlier
+   of the two dates, and say in `warnings` which later date the other one gives — except for the
+   rent-increase consent, the Änderungskündigung reservation, the fixed-term action and the
+   renunciation, whose period a letter can't shorten: use the law's date. The end a dismissal or a
+   landlord's notice states is the last day the notice's own sentence names ("kündigen wir … zum
+   31.05.2027", "endet er erst am 31.08.2027"), wherever the letter says it; a notice "zum
+   nächstmöglichen Termin" states none.
 - Court payment order (Mahnbescheid): pay or object (Widerspruch) within two weeks of service
   (§ 692 Abs. 1 Nr. 3, § 694 ZPO), moved off weekends and holidays at the court's seat (§ 222 ZPO).
   Served Sat 19 Dec 2026 → Sat 2 Jan → Mon 4 Jan 2027. From a labour court (Arbeitsgericht): one

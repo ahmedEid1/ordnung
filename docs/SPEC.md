@@ -349,10 +349,15 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   three weeks of § 4 KSchG; an Änderungskündigung's reservation, § 2 KSchG; and, recognised on read whatever the
   kind, a fixed-term job's end, § 17 TzBfG, and a probate court's letter to an heir, § 1944 BGB) as
   `origin="rule"` to-dos, counted from the delivery day the letter states or, when it writes it, one only the
-  reading names (`deadlines.grounded_delivery_day`), unless one of the letter's own dates was
-  computed under that rule and is not later than the law's (a date that only mentions it, like a
-  severance "if you don't sue", isn't; nor is a court order's payment date, which is only half of "pay or
-  object"; a letter's own date later than the law's never hides the law's to-do). The three weeks of § 4
+  reading names (`deadlines.grounded_delivery_day`), unless the letter has its own to-do for the same
+  duty — computed under that rule, or of a nature that fits it and asking for it in its title, action, quote or
+  legal basis (`routing.does_duty`: register as job-seeking, a court action, the objection; a date that only
+  mentions it, like a severance "if you don't sue", isn't; nor is a court order's payment date, which is only
+  half of "pay or object"). One duty, one to-do: the letter's own to-do stays when its date is the same or
+  earlier (an earlier one's receipt names the law's date); when it names no date or a later one, it takes the
+  law's date with its own wording and a receipt naming its own date ("we show the earlier"); one the person
+  changed or closed keeps its date and the law's is filed next to it — a letter's own date later than the
+  law's never stands alone. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
   KSchG run from the dismissal's arrival whoever the employer is — a city or a university too, never with
   an authority's delivery fiction — and a regional holiday moves their end only where it holds both at
   the employer's seat and where the person lives (the action may be filed at the court of the place of
@@ -372,7 +377,10 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   of its own, then the earlier, with a warning naming both. Deadlines the law adds that count from the
   end a termination announces (§ 574b, § 38 SGB III; a fixed term's end, § 17 TzBfG) are only as sure as that end: `medium` when it is
   written elsewhere in the letter than the notice's sentence, `low` with "Please check" when it isn't
-  written at all (`termination_end`). Every letter from a court
+  written at all (`termination_end`). A dismissal or landlord's notice whose reading leaves the termination
+  out takes the end its own sentence writes, from the contract's end or a key fact about the end whose quote
+  says the notice ends on that day — the earliest, never for a notice without notice period
+  (`routing.stated_end`) — graded the same way. Every letter from a court
   (`RuleContext.court`), whatever kind it is filed as, runs from delivery — never from an authority's
   4-day fiction — and is never `high`; a labour court's orders give one week (§ 46a Abs. 3, § 59 ArbGG;
   `RuleContext.labour_court`), in their dates, to-dos, card and sending advice. A served letter's one date

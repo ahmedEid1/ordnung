@@ -99,7 +99,7 @@ below). Concretely:
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
-| End of a job or tenancy (read by the model) not written in the notice's own sentence | The deadlines counted from it (objection to a landlord's notice, registering three months before the job ends) are `medium` when the date is written elsewhere in the letter, `low` with "Please check" when it isn't written in the letter at all (`termination_end`). |
+| End of a job or tenancy (read by the model) not written in the notice's own sentence | The deadlines counted from it (objection to a landlord's notice, registering three months before the job ends) are `medium` when the date is written elsewhere in the letter, `low` with "Please check" when it isn't written in the letter at all (`termination_end`). A reading that leaves the termination out (`change` empty) gets its end from the sentence that writes it — the contract's end or a key fact about the end, when its quote says the notice ends on that day ("kündigen wir … zum 31.05.2027", "endet er erst am …"); the earliest when several do; never for a notice without notice period — graded the same way (`routing.stated_end`). |
 | Kind of sender (procedural law) unknown | A general authority's day **without** the weekend shift (the row below for an unknown Land; portal: the day after it was made available); while the Land is unknown or Brandenburg, an e-mailed decision is counted from the day it was sent, the earliest it can count from (in Brandenburg it counts from the day it arrived when that can be shown, § 7 VwVfGBbg; elsewhere the 3rd or 4th day). |
 | Land of a general authority (or of a sender of unknown kind) unknown | The **4th day**, the rule of federal law and of every Land but Hessen (§ 41 Abs. 2 HVwVfG: the 3rd) and the Saarland (not confirmed: the 3rd); when the 3rd day gives an earlier deadline, a warning names it with its own send-by date (`medium`, `vwvfg_land_days`). The **3rd day** itself (`medium`) when the letter shows a sign of Hessen or the Saarland — a postcode of theirs in the sender's address or after a town in the letter's text, their name, adjective, web domain or procedure act — or the person lives there; for a period counted backwards from the delivery day; and for a letter posted before 14 May 2025, when Hamburg, the last Land, switched. A sign never sets the sender's Land (ADR 0019). A federal authority by its name (*Bundesamt*, *Bundesanstalt*, a federal ministry …) counts the federal 4th day wherever it sits, with no doubt (§ 1 Abs. 1 Nr. 1 VwVfG). |
 | A Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern authority's letter after the switch (7 Feb / 1 Jan / 1 Jan 2025) | 4th day; under the Land's own procedure law (an authority of the Land or a municipality there) a matter begun before the switch keeps the 3rd (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V), which a letter rarely shows: when the 3rd day gives an earlier deadline, a warning names it and its own send-by date (`medium`, `vwvfg_land_old_procedures`). |
@@ -924,11 +924,18 @@ the dates they are about: the objection or court action, and for a Mahnbescheid 
 withdrawal takes declarations only (a cancellation "unabhängig von Ihrem Widerrufsrecht" or a payment
 "30 Tage nach Ablauf der Widerrufsfrist" keeps its own rule) — a
 labour-court hearing "in Sachen Kündigungsschutzklage" or a severance paid "if you don't sue" (§ 1a
-KSchG) mentions the court action but doesn't follow it. A deadline the law adds is filed as a to-do
-(`origin = "rule"`, one per rule) unless one of the letter's own dates was **computed under** that rule
-(routed to it, or a period counted under it; a fixed date that only cites a court rule keeps the
-letter's day, so the law's to-do is filed next to it); it has no quote to check, so it never makes a
-letter "Please check". Rule to-dos are filed when the letter is read and when the person chooses its
+KSchG) mentions the court action but doesn't follow it. A dismissal's own court action in three weeks (an
+objection of three weeks or 21 days, or one whose wording names the court action — "Klage", "Arbeitsgericht",
+§ 4 KSchG) follows § 4 KSchG like a cited one. A deadline the law adds is filed as a to-do
+(`origin = "rule"`, one per rule) unless the letter has its own to-do for **the same duty** — one computed
+under that rule (routed to it, or a period counted under it), or one whose nature fits the rule and whose
+title, action, quote or legal basis says what the law asks (register as job-seeking, a court action, the
+reservation, the objection; `routing.does_duty`) — matched by what it asks, never by its wording alone. **One
+duty, one to-do:** when the letter's own date is the same, it stays as it is; when it is earlier, it is kept
+and its receipt names the law's date; when the letter names no date for it or a later one, its to-do takes the
+law's date — with the letter's wording, the higher priority of the two and a receipt that names the letter's
+own date ("we show the earlier"). A to-do the person changed, finished or dismissed keeps its date, and the
+law's is filed next to it. The law's to-do has no quote to check, so it never makes a letter "Please check". Rule to-dos are filed when the letter is read and when the person chooses its
 kind; a changed region, postal buffer or arrival day only recomputes the ones that are left, so one the
 person deleted stays deleted. Court deadlines — and every date on a court order, fixed or relative — are
 **never `high`** confidence: each carries a "get advice" note, and without the envelope date also the
@@ -999,7 +1006,9 @@ No postal buffer: it counts the day you register. A date the letter names that i
 is used; a later one is noted in the receipt next to the law's (earlier) date, which is kept, and the
 date is no longer `high` — the end it counts from may be misread (the same holds for the objection to a
 landlord's notice). The end of the job is the termination's effective
-date as read ([Bundesagentur für Arbeit](https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/ihre-schritte-wenn-sie-arbeitslos-werden/wie-sie-sich-arbeitsuchend-melden)).
+date as read — or, when the reading leaves the termination out, the end the dismissal's own sentence writes
+(see the table of failure modes, `routing.stated_end`), so the registration of a job ending Thu 31 Dec 2026 is
+due Wed 30 Sep 2026, never three days after the letter arrived ([Bundesagentur für Arbeit](https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/ihre-schritte-wenn-sie-arbeitslos-werden/wie-sie-sich-arbeitsuchend-melden)).
 
 | Learned | Job ends | Register by |
 |---|---|---|

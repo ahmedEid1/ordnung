@@ -309,6 +309,15 @@ describe("trace copy", () => {
     expect(spanCopy(date("objection", { send_by: "2026-10-05" })).summary).toBe("→ Thu 8 Oct 2026 · send by Mon 5 Oct 2026");
   });
 
+  it("says why a deadline the law adds was or wasn't filed (ingest/plan.py sync_rule_items)", () => {
+    const law = (reason: string, filed: boolean) =>
+      span({ kind: "rules", name: "Deadline the law adds", attributes: { rule_id: "sgb3_38", due_date: "2026-10-12", filed, reason } });
+    expect(spanCopy(law("covered", false)).summary).toBe("Deadline the law adds · Not filed: the letter's own date is the same or earlier");
+    // the letter's own to-do for the same duty named no date or a later one: it takes the law's, and no second to-do is filed
+    expect(spanCopy(law("answered", false)).summary).toBe("Deadline the law adds · Not filed again: the letter's own to-do for it now has the law's date");
+    expect(spanDetails(law("answered", false))).toContainEqual({ label: "Outcome", value: "Not filed again: the letter's own to-do for it now has the law's date" });
+  });
+
   it("names a newer model of the same family by its full id", () => {
     const same = changeText(change({ kind: "model", name: "Extract", field: "served_model", before: "claude-sonnet-x-1", after: "claude-sonnet-x-2" }));
     expect(same.detail).toBe("Model: claude-sonnet-x-1 → claude-sonnet-x-2");

@@ -143,6 +143,7 @@ const reason = (code: unknown) => (typeof code === "string" ? (CONSISTENCY_REASO
 const LAW_REASON: Record<string, string> = {
   filed: "Filed as a to-do",
   covered: "Not filed: the letter's own date is the same or earlier",
+  answered: "Not filed again: the letter's own to-do for it now has the law's date",
   deleted_by_you: "Not filed again: you deleted it",
 };
 

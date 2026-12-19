@@ -1123,7 +1123,7 @@ def test_the_law_adds_the_deadlines_of_letters_the_reading_shows() -> None:
     """An Änderungskündigung brings the reservation (§ 2 KSchG); a fixed-term job's end the claim against the fixed
     term (§ 17 TzBfG); a probate court's letter to an heir the renunciation (§ 1944 BGB) — a deadline the letter
     already gives itself (computed under the same rule) is not filed twice."""
-    from ordnung.ingest.plan import law_dates, law_deadlines
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
     from ordnung.rules import compute_due
 
     change = _dismissal_reading(title="Änderungskündigung")
@@ -1133,7 +1133,7 @@ def test_the_law_adds_the_deadlines_of_letters_the_reading_shows() -> None:
     own = DateSpec(type="relative", anchor="receipt", amount=3, unit="weeks", nature="declaration",
                    legal_basis="§ 2 KSchG", text="Annahme unter Vorbehalt")  # fmt: skip
     mine = compute_due(own, ctx)
-    laws = law_dates(derived, [(own, mine.rule_ids, mine.due_date)], ctx, [], postal_buffer_days=3)
+    laws = law_dates(derived, [OwnDate(own, mine.rule_ids, mine.due_date)], ctx, [], postal_buffer_days=3)
     assert {law.entry.rule_id: law.wanted for law in laws} == {
         "kschg_4": True,
         "kschg_2": False,
@@ -1539,3 +1539,159 @@ def test_fixed_date_stated_elsewhere_and_recurring_schedules_are_not_flagged() -
         kind="contract", title="Letter", summary="s", explanation="e", items=[fee, monthly]
     )
     assert not verify_extraction("doc_x", extraction, [page]).needs_review
+
+
+# --------------------------------------------------------------------------------------------------
+# The end a termination states outside ``change``, and one to-do per duty the law adds
+# --------------------------------------------------------------------------------------------------
+
+_LEFT_OUT = (
+    "Hiermit kündigen wir Ihr seit dem 01.03.2015 bestehendes Arbeitsverhältnis fristgerecht zum 31.05.2027."
+)
+#: The letter: its date, the notice, and the day it was handed over.
+_LEFT_OUT_PAGE = f"Musterstadt, 18.11.2026\n{_LEFT_OUT}\nPersönlich übergeben am 20.11.2026."
+
+
+def _unrecorded_end(**fields: Any) -> DocumentExtraction:
+    """A dismissal whose reading leaves ``change`` empty and writes the end into the contract and a key fact."""
+    return _dismissal_reading(
+        change=None,
+        high_stakes_kind="dismissal",
+        contract={
+            "name": "Arbeitsvertrag",
+            "category": "employment",
+            "end_date": "2027-05-31",
+            "quotes": [_LEFT_OUT],
+        },
+        key_facts=[{"label": "Termination date (Kündigung zum)", "value": "31.05.2027", "quote": _LEFT_OUT}],
+        **fields,
+    )
+
+
+def test_an_end_written_outside_the_change_is_graded_like_the_change_s() -> None:
+    """The contract quote stands in for the termination's sentence: written there and found on the page counts like
+    a change's quote; found only elsewhere in the letter is soft, nowhere a hard failure (low, "Please check")."""
+    reading = _unrecorded_end()
+    page = (1, f"Musterstadt, 18.11.2026\n{_LEFT_OUT}", [], "text")
+    assert end_date_grounding(reading, [page]) == "quote"
+    elsewhere = (1, "Ende des Arbeitsverhältnisses: 31.05.2027", [], "text")
+    assert end_date_grounding(reading, [elsewhere]) == "letter"
+    assert end_date_grounding(reading, [(1, "Musterstadt, 18.11.2026", [], "text")]) == "none"
+    # filed as something else by the person: no end is taken from the contract
+    assert end_date_grounding(reading, [], "employment") == "quote"
+    ctx = _dismissal_context(reading, page[1])
+    assert ctx.end_date == date(2027, 5, 31) and ctx.end_date_grounding == "quote"
+
+
+def test_the_registration_counts_from_the_end_the_contract_quote_writes() -> None:
+    """§ 38 SGB III: three months before the stated end — not three days after the letter arrived, which the
+    reading's empty ``change`` gave before (already past when the person read it)."""
+    from ordnung.ingest.plan import law_dates, law_deadlines
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    laws = {
+        law.entry.rule_id: law
+        for law in law_dates(law_deadlines("dismissal", reading, ctx), [], ctx, [], postal_buffer_days=3)
+    }
+    assert laws["sgb3_38"].receipt.due_date == "2027-02-28" and laws["sgb3_38"].receipt.confidence == "high"
+
+
+def test_the_termination_s_evidence_is_the_quote_its_end_is_read_from() -> None:
+    from ordnung.ingest.plan import termination_evidence
+
+    reading = _unrecorded_end()
+    page = (1, f"Musterstadt, 18.11.2026\n{_LEFT_OUT}", [], "text")
+    verification = verify_extraction("doc_x", reading, [page])
+    evidence = termination_evidence(reading, verification)
+    assert evidence is not None and evidence.quote == _LEFT_OUT and evidence.grounding == "verified"
+    # with a change, the change's; without an end, the change's (none here)
+    assert termination_evidence(reading, verification, "employment") is None
+    dismissal = _dismissal_reading()
+    checked = verify_extraction("doc_x", dismissal, [(1, _HANDED_OVER, [], "text")])
+    assert termination_evidence(dismissal, checked) == checked.change_evidence
+
+
+def _register(**fields: Any) -> DateSpec:
+    return DateSpec.model_validate({"type": "none", "nature": "declaration", "text": "umgehend"} | fields)
+
+
+def test_a_letter_s_own_to_do_for_the_same_duty_is_the_only_one() -> None:
+    """One duty, one to-do: the reading's "melden Sie sich umgehend arbeitsuchend" (no date) takes the law's date;
+    its court action in three weeks, computed under § 4 KSchG, is the law's own date — the law files neither again."""
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
+    from ordnung.rules import compute_due
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    action = DateSpec(type="relative", anchor="receipt", anchor_date="2026-11-20", amount=3, unit="weeks",
+                      nature="objection", text="innerhalb von drei Wochen, nachdem Ihnen dieses Schreiben zugegangen ist")  # fmt: skip
+    computed = compute_due(action, ctx)
+    assert "kschg_4" in computed.rule_ids  # a dismissal's three weeks are the court action's
+    own = [
+        OwnDate(action, computed.rule_ids, computed.due_date, "File a lawsuit against the dismissal"),
+        OwnDate(
+            _register(), [], None, "Register as job-seeking\nBitte melden Sie sich umgehend arbeitsuchend."
+        ),
+    ]
+    laws = {
+        law.entry.rule_id: law
+        for law in law_dates(law_deadlines("dismissal", reading, ctx), own, ctx, [], postal_buffer_days=3)
+    }
+    assert not any(law.wanted for law in laws.values())
+    court, register = laws["kschg_4"], laws["sgb3_38"]
+    assert (court.own, court.redated, court.own_receipt(computed)) == (
+        0,
+        False,
+        None,
+    )  # the same date: as it is
+    assert (register.own, register.redated) == (1, True)
+    taken = register.own_receipt(None)
+    assert taken is not None and taken.due_date == "2027-02-28" and "sgb3_38" in taken.rule_ids
+    assert (
+        taken.warnings[-1]
+        == "The letter gives no date for this; Sun 28 Feb 2027 is the law's date (§ 38 Abs. 1 SGB III)."
+    )
+
+
+def test_the_earlier_of_two_dates_for_one_duty_is_kept_and_the_other_said() -> None:
+    from ordnung.ingest.plan import OwnDate, law_dates, law_deadlines
+    from ordnung.models import ComputationReceipt
+
+    reading = _unrecorded_end()
+    ctx = _dismissal_context(reading, _LEFT_OUT_PAGE)
+    derived = [entry for entry in law_deadlines("dismissal", reading, ctx) if entry.rule_id == "kschg_4"]
+    objection = DateSpec(type="fixed", date="2026-12-18", nature="objection", text="Klage bis zum 18.12.2026")
+    later = law_dates(
+        derived, [OwnDate(objection, [], "2026-12-18", "Klage erheben")], ctx, [], postal_buffer_days=3
+    )
+    [law] = later
+    assert (law.wanted, law.own, law.redated, law.own_due) == (False, 0, True, "2026-12-18")
+    taken = law.own_receipt(None)
+    assert taken is not None and taken.due_date == law.receipt.due_date == "2026-12-11"
+    assert "Fri 18 Dec 2026" in taken.warnings[-1] and "we show the earlier" in taken.warnings[-1]
+    # an earlier date of the letter's own is kept, and says the law's
+    earlier = objection.model_copy(update={"date": "2026-12-04"})
+    [law] = law_dates(
+        derived, [OwnDate(earlier, [], "2026-12-04", "Klage erheben")], ctx, [], postal_buffer_days=3
+    )
+    assert (law.wanted, law.redated) == (False, False)
+    mine = ComputationReceipt(due_date="2026-12-04")
+    kept = law.own_receipt(mine)
+    assert kept is not None and kept.warnings == [
+        "By law the date is Fri 11 Dec 2026 (§ 4 S. 1 KSchG); the letter's earlier date is kept."
+    ]
+    assert law.own_receipt(kept) is None  # said once
+    # a to-do the person acted on keeps its date: the law's is filed next to a later one
+    [law] = law_dates(
+        derived, [OwnDate(objection, [], "2026-12-18", "Klage erheben", False)], ctx, [], postal_buffer_days=3
+    )
+    assert (law.wanted, law.own) == (True, None)
+    # another duty that names the court action is no court action
+    payment = DateSpec(
+        type="fixed", date="2026-12-04", nature="payment", text="Abfindung bei Verzicht auf Klage"
+    )
+    [law] = law_dates(
+        derived, [OwnDate(payment, [], "2026-12-04", "Abfindung")], ctx, [], postal_buffer_days=3
+    )
+    assert law.wanted

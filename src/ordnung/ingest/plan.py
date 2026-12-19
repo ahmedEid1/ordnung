@@ -29,7 +29,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
@@ -107,6 +107,7 @@ from ordnung.models import (
     LetterKind,
     Party,
     PaymentDetails,
+    Priority,
     Recurrence,
     Remedy,
 )
@@ -142,8 +143,8 @@ from ordnung.rules.routing import (
     alternative_notice,
     announced_end,
     change_of_terms,
-    computed_under,
     derived_deadlines,
+    does_duty,
     fixed_term_end,
     heir_by_will,
     is_court,
@@ -155,6 +156,7 @@ from ordnung.rules.routing import (
     objection_dated,
     objection_excluded,
     probate_heir,
+    termination_end,
 )
 from ordnung.secretary.scam import iban_from_page, iban_valid, invalid_iban_message, normalize_iban
 from ordnung.trace import facts
@@ -631,26 +633,47 @@ def remedy_text(remedy: Remedy | None) -> str:
 
 
 def end_date_grounding(
-    extraction: DocumentExtraction, pages: Sequence[PageInput]
+    extraction: DocumentExtraction, pages: Sequence[PageInput], letter: str | None = None
 ) -> Literal["quote", "letter", "none"]:
-    """Where the end a termination announces (:func:`~ordnung.rules.routing.announced_end`, read by the
+    """Where the end a termination announces (:func:`~ordnung.rules.routing.termination_end`, read by the
     model) is written, as items' dates are checked (SPEC § 21): in the termination's own sentence, found
     on the page (``quote``); only elsewhere in the letter (``letter``); or nowhere in it (``none``: the
-    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). An end that is the day before a
-    change's effective date (:func:`~ordnung.rules.routing.change_end`) is written where that date is. A reading
-    without an end has nothing to ground (``quote``)."""
-    end = announced_end(extraction)
-    if end is None or extraction.change is None:
+    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). The termination's sentence is
+    the change's quote, or — for a reading that leaves ``change`` empty — the contract or key-fact quote the end is
+    read from (``letter``: the kind the letter is filed as, :func:`~ordnung.rules.routing.stated_end`). An end that
+    is the day before a change's effective date (:func:`~ordnung.rules.routing.change_end`) is written where that
+    date is. A reading without an end has nothing to ground (``quote``)."""
+    end = termination_end(extraction, letter)
+    if end is None:
         return "quote"
-    shown = {end, parse_date(extraction.change.effective_date)}
 
     def writes_end(text: str) -> bool:
-        return any(mention.as_date() in shown for mention in parse_dates(text))
+        return any(mention.as_date() in end.written for mention in parse_dates(text))
 
-    quote = extraction.change.quote
-    if writes_end(quote) and ground_evidence("", quote, pages).grounding != "unverified":
+    if writes_end(end.quote) and ground_evidence("", end.quote, pages).grounding != "unverified":
         return "quote"
     return "letter" if any(writes_end(_page_text(page)) for page in pages) else "none"
+
+
+def termination_evidence(
+    extraction: DocumentExtraction, verification: Verification, letter: str | None = None
+) -> Evidence | None:
+    """The evidence of the sentence the end a termination announces is read from
+    (:func:`~ordnung.rules.routing.termination_end`): the change's quote, or the contract or key-fact quote of an
+    end the reading left out of ``change`` — as the letter was checked (``verification``). A to-do that counts from
+    an end the letter doesn't write shows it (:func:`sync_rule_items`)."""
+    end = termination_end(extraction, letter)
+    if end is None:
+        return verification.change_evidence
+    found = [
+        verification.change_evidence,
+        *verification.contract_evidence,
+        *(fact.evidence for fact in verification.key_facts),
+    ]
+    return next(
+        (evidence for evidence in found if evidence is not None and evidence.quote == end.quote),
+        verification.change_evidence,
+    )
 
 
 def sender_land_signs(
@@ -726,8 +749,8 @@ def rule_context(
         private_sender=is_private_sender(kind, scope=scope, remedy_type=remedy_type, remedy_text=notice),
         sender_kind=kind,
         letter_kind=filed_as or letter_kind(extraction),
-        end_date=announced_end(extraction),
-        end_date_grounding=end_date_grounding(extraction, pages),
+        end_date=announced_end(extraction, filed_as or letter_kind(extraction)),
+        end_date_grounding=end_date_grounding(extraction, pages, filed_as or letter_kind(extraction)),
         ends_on_arrival=(filed_as or letter_kind(extraction)) == "dismissal"
         and notice_without_period(extraction, parse_date(extraction.document_date)) is not None,
         court=is_court(name, kind),
@@ -1850,10 +1873,14 @@ def sync_rule_items(
 ) -> list[Item]:
     """File the deadlines the law adds to a high-stakes letter as to-dos (``origin="rule"``).
 
-    A deadline is left out when one of the letter's own to-dos was computed under its rule
-    (:func:`~ordnung.rules.routing.computed_under`) — unless that to-do's date is later than the law's
-    (or has none): the law's own date is then filed next to it, never hidden behind a later one (the
-    earliest plausible date, SPEC § 21). Dates come straight from the rules engine: there
+    One duty, one to-do (:func:`law_dates`): a deadline is left out when one of the letter's own to-dos asks for
+    the same (:func:`~ordnung.rules.routing.does_duty`, by its rule, nature and words). That to-do keeps its date
+    when it is the law's or earlier, and says the law's when it is earlier; one without a date or with a later one
+    takes the law's date, receipt and priority (and its action and consequence where it has none), and says which
+    date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one (the earliest
+    plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never changed: the
+    law's own to-do is then filed next to it when its date is later or missing. Dates come straight from the rules
+    engine: there
     is no quote to grade — except the end a termination announces, which the model read: a to-do that
     counts from an end the letter doesn't write (the engine cites ``termination_end``, ``low``) gets the
     termination's sentence (``end_evidence``) as evidence that doesn't state its value, so it is marked
@@ -1870,13 +1897,17 @@ def sync_rule_items(
     ``trace`` gets one ``rules`` step per deadline the law adds (:func:`ordnung.trace.facts.law_deadline`:
     filed, or why not) and the number of rule to-dos removed.
     """
-    own = [
-        (item.date_spec, item.computation.rule_ids, item.due_date)
+    mine = [
+        item
         for item in store.list_items(doc_id=document.id)
-        if item.origin == "extracted" and item.date_spec is not None and item.computation is not None
+        if item.origin == "extracted" and item.date_spec is not None
     ]
+    own = [own_date(item) for item in mine]
     pages = store.list_pages(document.id) if derived else []
     laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
+    for law in laws:
+        if law.own is not None:
+            _answer_for_the_law(store, mine[law.own], law)
     receipts = {law.entry.rule_id: law.receipt for law in laws}
     # per rule that counts from the letter's date: the other dates the letter gives for itself
     two_dates = {
@@ -1888,6 +1919,7 @@ def sync_rule_items(
         if law.rivals
     }
     wanted = [law.entry for law in laws if law.wanted]
+    answered = {law.entry.rule_id for law in laws if law.redated}
     slots = {RULE_SLOT_PREFIX + entry.rule_id for entry in wanted}
     existing: set[str | None] = set()
     removed = 0
@@ -1904,7 +1936,13 @@ def sync_rule_items(
         receipt = receipts[entry.rule_id]
         with trace.span("rules", "Deadline the law adds", key=f"law:{entry.rule_id}") as step:
             if entry not in wanted or (not create and slot not in existing):
-                reason = "covered" if entry not in wanted else "deleted_by_you"
+                reason = (
+                    "deleted_by_you"
+                    if entry in wanted
+                    else "answered"
+                    if entry.rule_id in answered
+                    else "covered"
+                )
                 step.set(**facts.law_deadline(entry.rule_id, receipt, filed=False, reason=reason))
                 continue
             evidence = []
@@ -1923,17 +1961,81 @@ def sync_rule_items(
     return filed
 
 
+class OwnDate(NamedTuple):
+    """One of the letter's own to-dos as :func:`law_dates` weighs it against the deadlines the law adds: its DateSpec,
+    its receipt's rule ids, its due date, its wording (its title and quote: what it asks the person to do,
+    :func:`~ordnung.rules.routing.does_duty`) and whether it may take the law's date (``open``: the person hasn't
+    acted on it — edited, done, dismissed or snoozed it)."""
+
+    spec: DateSpec
+    rule_ids: Sequence[str]
+    due: str | None
+    wording: str = ""
+    open: bool = True
+
+
+def own_date(item: Item) -> OwnDate:
+    """A stored to-do of the letter's own as :func:`law_dates` weighs it: open for the law's date while the person
+    hasn't acted on it."""
+    quotes = " ".join(evidence.quote for evidence in item.evidence)
+    return OwnDate(
+        item.date_spec or DateSpec(type="none"),
+        item.computation.rule_ids if item.computation is not None else [],
+        item.due_date,
+        f"{item.title}\n{item.action or ''}\n{quotes}",
+        item.status == "open" and not item.user_modified,
+    )
+
+
+_PRIORITIES: tuple[Priority, ...] = ("low", "normal", "high", "critical")
+
+
+def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
+    """Make the letter's own to-do the one to-do for a deadline the law adds (:func:`law_dates`): the law's date,
+    receipt and priority when it takes the law's date (``redated``), its action and consequence where it has none,
+    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date);
+    else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
+    if item.user_modified or item.status != "open":
+        return
+    receipt = law.own_receipt(item.computation)
+    if not law.redated:
+        if receipt is not None and receipt != item.computation:
+            store.update_item(item.id, computation=receipt)
+        return
+    assert receipt is not None  # a to-do takes the law's date only when the law gives one
+    entry = law.entry
+    fields: dict[str, Any] = {
+        "due_date": receipt.due_date,
+        "send_by": receipt.send_by,
+        "computation": receipt,
+        "due_date_source": "computed",
+        "priority": max(item.priority, entry.priority, key=_PRIORITIES.index),
+        "action": item.action or entry.action,
+        "consequence": item.consequence or entry.consequence,
+    }
+    if item.evidence:
+        first = item.evidence[0].model_copy(update={"value_consistent": not law.needs_check})
+        fields["evidence"] = [first, *item.evidence[1:]]
+    if any(getattr(item, name) != value for name, value in fields.items()):
+        store.update_item(item.id, **fields)
+
+
 @dataclass(frozen=True)
 class LawDate:
     """A deadline the law adds to a letter, computed (:func:`law_dates`): its ``receipt``; ``rivals``, the other
     dates the letter gives for itself when it was counted from each and the earlier kept
-    (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed, as no
-    to-do of the letter's own already gives it at that date or earlier."""
+    (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed as a to-do
+    of its own, as no to-do of the letter's own asks for the same (``own``: the index of the one that does,
+    :func:`~ordnung.rules.routing.does_duty`). That one is the duty's only to-do: it keeps its own date when that is
+    the law's or earlier (``own_due``), and takes the law's date when it has none or a later one (``redated``)."""
 
     entry: DerivedDeadline
     receipt: ComputationReceipt
     rivals: tuple[Rival, ...]
     wanted: bool
+    own: int | None = None
+    redated: bool = False
+    own_due: str | None = None
 
     @property
     def needs_check(self) -> bool:
@@ -1941,10 +2043,34 @@ class LawDate:
         letter's two dates (:func:`sync_rule_items` gives either evidence that doesn't state its value)."""
         return END_NOT_WRITTEN in self.receipt.rule_ids or bool(self.rivals)
 
+    def own_receipt(self, receipt: ComputationReceipt | None) -> ComputationReceipt | None:
+        """The receipt of the letter's own to-do for this duty (``receipt``: as it was computed): the law's when it
+        takes the law's date, saying which date the letter's own reading gave; its own when it keeps an earlier date
+        than the law's, saying the law's — the date the to-do doesn't show is never dropped silently. ``None`` when
+        nothing changes."""
+        law = parse_date(self.receipt.due_date)
+        basis = self.entry.spec.legal_basis or "the law"
+        if self.redated and law is not None:
+            mine = parse_date(self.own_due)
+            note = (
+                f"The letter gives no date for this; {fmt_date(law)} is the law's date ({basis})."
+                if mine is None
+                else f"The letter's own wording gives {fmt_date(mine)} for this; by law the date is "
+                f"{fmt_date(law)} ({basis}) — we show the earlier."
+            )
+            return self.receipt.model_copy(update={"warnings": [*self.receipt.warnings, note]})
+        mine = parse_date(self.own_due)
+        if receipt is None or self.own is None or law is None or mine is None or mine >= law:
+            return None
+        note = f"By law the date is {fmt_date(law)} ({basis}); the letter's earlier date is kept."
+        if any(fmt_date(law) in warning for warning in receipt.warnings):
+            return None  # its own rule already compared the two (a letter rule's receipt)
+        return receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
+
 
 def law_dates(
     derived: Sequence[DerivedDeadline],
-    own: Sequence[tuple[DateSpec, Sequence[str], str | None]],
+    own: Sequence[OwnDate],
     ctx: RuleContext,
     pages: Sequence[PageInput],
     *,
@@ -1953,9 +2079,18 @@ def law_dates(
     """The deadlines the law adds to a letter (``derived``: :func:`law_deadlines`), computed as
     :func:`sync_rule_items` files them, without a store — the benchmark's Ordnung condition scores the same: each
     counted by the rules engine, and from each date the letter gives for itself when it gives two
-    (:func:`~ordnung.ingest.conflicts.settle_law`); wanted unless one of the letter's own to-dos (``own``: its
-    DateSpec, its receipt's rule ids, its due date) was computed under its rule and is not later than it."""
+    (:func:`~ordnung.ingest.conflicts.settle_law`).
+
+    One duty, one to-do (policy 3): when one of the letter's own to-dos (``own``) asks for what a deadline asks
+    (:func:`~ordnung.rules.routing.does_duty`: by its rule, its nature and its words — not by whether it cites the
+    statute), that to-do is the duty's, and the law's is not filed (``wanted`` false). Where the two dates agree, it
+    is the law's date with the reading's own wording. Where they differ the earlier is kept and the to-do says so
+    (:meth:`LawDate.own_receipt`): an own to-do due on the law's date or earlier keeps its date, and one without a
+    date or with a later one takes the law's (``redated``) — unless the person acted on it, which keeps it as it is;
+    the law's to-do is then filed next to it. Each own to-do answers for one deadline at most, the earliest that
+    is not later than the law's first."""
     laws = []
+    taken: set[int] = set()
     for entry in derived:
         receipt = compute_due(entry.spec, ctx, postal_buffer_days=postal_buffer_days)
         rivals = law_rivals(entry.spec, pages)
@@ -1963,11 +2098,24 @@ def law_dates(
         if settled is not None:
             receipt = settled.receipt
         others = tuple(rival for rival in rivals if rival.letter_date != ctx.document_date) if settled else ()
-        wanted = not any(
-            computed_under(spec, rule_ids, entry.rule_id) and not _later_than_the_law(due, receipt.due_date)
-            for spec, rule_ids, due in own
+        matches = [
+            index
+            for index, mine in enumerate(own)
+            if index not in taken and does_duty(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
+        ]
+        covering = sorted(
+            (index for index in matches if not _later_than_the_law(own[index].due, receipt.due_date)),
+            key=lambda index: own[index].due or "",
         )
-        laws.append(LawDate(entry, receipt, others, wanted))
+        redatable = [index for index in matches if own[index].open]
+        if covering:
+            taken.add(covering[0])
+            laws.append(LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due))
+        elif redatable:
+            taken.add(redatable[0])
+            laws.append(LawDate(entry, receipt, others, False, redatable[0], True, own[redatable[0]].due))
+        else:
+            laws.append(LawDate(entry, receipt, others, True))
     return laws
 
 
@@ -2048,10 +2196,11 @@ def write_plan(
             ctx,
             today=today,
             postal_buffer_days=postal_buffer_days,
-            end_evidence=verification.change_evidence,
+            end_evidence=termination_evidence(extraction, verification, kind or letter_kind(extraction)),
             trace=step,
         )
-    items = [*items, *rule_items]
+    # an own to-do may have taken the date of a deadline the law adds (sync_rule_items): as stored
+    items = [*(store.get_item(item.id) or item for item in items), *rule_items]
     # the stored to-dos decide: one the person confirmed, paid or dismissed was kept and needs no check
     stored = store.list_items(doc_id=document.id)
     unsure = any(needs_check(item) for item in stored)

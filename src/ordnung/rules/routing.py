@@ -124,10 +124,14 @@ action's sentence); § 17 TzBfG or an "Entfristungsklage" on an objection or a d
 
 **3. Dates the law adds** (:func:`derived_deadlines`): these letters rarely state their most
 important deadline (a dismissal never mentions the three weeks for a court action), so each kind
-brings the deadlines the law sets, which the pipeline files as to-dos unless an extracted objection or
-declaration date was computed under that rule (:func:`computed_under`: routed to it, or a period counted
-under it — not a date that merely mentions it, like a severance payment "if you don't sue", nor a court
-order's payment date, which would turn "pay or object" into "pay"). A landlord's notice
+brings the deadlines the law sets, which the pipeline files as to-dos unless the letter has its own to-do for
+the same duty (:func:`does_duty`: computed under that rule — routed to it, or a period counted under it,
+:func:`computed_under` — or of a nature that fits it and asking for it in its words; not a date that merely
+mentions it, like a severance payment "if you don't sue", nor a court order's payment date, which would turn
+"pay or object" into "pay"). One duty, one to-do: that to-do keeps an earlier date and takes the law's for none
+or a later one (:mod:`ordnung.ingest.plan`). The end they count from is the termination's
+(:func:`termination_end`): the change's, else the end a dismissal's or a landlord's notice's own sentence
+writes (:func:`stated_end`). A landlord's notice
 certainly without notice period (:func:`notice_without_period`: its own quote or the title says
 *fristlos* or "ohne Einhaltung einer Kündigungsfrist" — § 543, § 569 or § 626 BGB alone only probably, and
 not with any reservation in its sentence —, not refused ("sehen wir ab", "verzichten"), not negated before it
@@ -807,9 +811,18 @@ def names_statement(extraction: DocumentExtraction) -> bool:
 
 def _sentence(text: str, match: re.Match[str]) -> str:
     """The sentence of ``text`` a match stands in (a line, or up to a full stop before a capital)."""
-    start = max((end.end() for end in _SENTENCE_END.finditer(text, 0, match.start())), default=0)
-    stop = _SENTENCE_END.search(text, match.end())
-    return text[start : stop.start() if stop else len(text)]
+    start, stop = _sentence_bounds(text, match.start(), match.end())
+    return text[start:stop]
+
+
+def _sentence_bounds(
+    text: str, start: int, end: int, ends: re.Pattern[str] = _SENTENCE_END
+) -> tuple[int, int]:
+    """Where the sentence of ``text`` that the span ``start``–``end`` stands in begins and ends (:func:`_sentence`;
+    ``ends``: what ends a sentence)."""
+    begin = max((found.end() for found in ends.finditer(text, 0, start)), default=0)
+    stop = ends.search(text, end)
+    return begin, stop.start() if stop else len(text)
 
 
 def _said(pattern: re.Pattern[str], text: str) -> bool:
@@ -1074,11 +1087,13 @@ def _parse_day(value: str | None) -> date | None:
         return None
 
 
-#: A day written as the last one of a job or a contract: "zum 31.01.2027", "mit Ablauf des 31.01.2027", "endet am
-#: 31.03.2027", "bis zum 31.03.2027 befristet".
+#: A day written as the last one of a job or a contract: "zum 31.01.2027", "mit Ablauf des 31.01.2027", "zum Ablauf
+#: des 31.01.2027", "endet am 31.03.2027" (also with up to three words between: "endet er erst am 31.08.2027", "endet
+#: das Arbeitsverhältnis mit dem 31.03.2027"), "bis zum 31.03.2027 befristet".
 _END_WORDS = re.compile(
-    r"(?:\bzum|\bmit\s+ablauf\s+(?:des|vom)|\bende[nt]?\s+(?:am|zum|mit\s+dem)|\bbis\s+(?:zum|einschließlich)"
-    r"|\bläuft\s+(?:am|zum)|\buntil|\bends?\s+on|\bexpires?\s+on)\s+(?:dem\s+|den\s+|the\s+)?$",
+    r"(?:\bzum|\b(?:mit|zum)\s+ablauf\s+(?:des|vom)|\bende[nt]?\s+(?:[^\s.,;:!?]+\s+){0,3}?(?:am|zum|mit\s+dem)"
+    r"|\bbis\s+(?:zum|einschließlich)|\bläuft\s+(?:am|zum)|\buntil|\bends?\s+on|\bexpires?\s+on)"
+    r"\s+(?:dem\s+|den\s+|the\s+)?$",
     re.I,
 )
 #: … or after it: "läuft am 31.03.2027 aus", "endet der Vertrag am 31.03.2027" read the other way.
@@ -1104,25 +1119,164 @@ def change_end(change: ExtractedChange) -> date | None:
     return day if written_as_end else day - timedelta(days=1)
 
 
-def announced_end(extraction: DocumentExtraction) -> date | None:
-    """The end of the job or tenancy a termination announces (its effective date), if stated — an
+#: A sentence that ends the job or the tenancy: it gives notice ("kündigen wir … zum", "Kündigung zum") or names the
+#: end ("endet", "beendet", "Ende des Mietverhältnisses", "terminate", "ends").
+_ENDING = re.compile(
+    r"\bkündig\w*|\bgekündigt\b|\bkündigung\w*|\bbeend\w*|\bende[nt]?\b|\bauflös\w*|\baufgelöst\b"
+    r"|\bterminat\w*|\bdismiss\w*|\bends?\b",
+    re.I,
+)
+#: A key fact about the end a termination announces, by its label: "Termination date (Kündigung zum)", "End of
+#: tenancy", "Last day of employment", "Ende des Arbeitsverhältnisses", "Beendigung zum", "Kündigungstermin" …
+_END_FACT = re.compile(
+    r"\bend\b|\bends\b|\bending\b|\bende\b|beendigung|termination|kündigung\s*(?:zum|per|mit)|kündigungstermin"
+    r"|last\s+(?:working\s+)?day|letzte[rnsm]?\s+(?:arbeits)?tag|vertragsende|mietende|austritt",
+    re.I,
+)
+#: … and not about another day or thing: a deadline (Frist, Widerspruch, Klage, Meldung), the letter's delivery, a
+#: start, a handover, leave, a payment or the notice's reason ("Deadline for objection", "Delivery of the notice (Zugang
+#: der Kündigung)", "Employment start date", "End of probation", "Reason for termination").
+_OTHER_DAY_FACT = re.compile(
+    r"frist(?!gerecht|gemä)|deadline|widersp|objection|einspruch|klage|lawsuit|court|action|meld|regist|zugang|zugegangen|zustell"
+    r"|deliver|receiv|erhalt|übergabe|übergeben|handover|hand-over|ausgehändigt|beginn|begin|start|since|seit"
+    r"|probe|probation|urlaub|vacation|leave|zeugnis|reference|zahl|pay|lohn|gehalt|salary|abfindung|severance"
+    r"|kaution|deposit|räum|move|auszug|rückgabe|return|schreiben|letter|datum\s+des|date\s+of\s+(?:the|this)"
+    r"|reason|grund",
+    re.I,
+)
+
+
+#: A sentence's end (:data:`_SENTENCE_END`), but never the full stop of a number of one or two digits: an ordinal
+#: ("Wohnung im 2. Obergeschoss", "am 31. Januar 2027") ends no sentence; a year ("zum 31.05.2027. Der …") does.
+_SENTENCE_END_NOT_ORDINAL = re.compile(r"[!?;\n]|(?<!\b\d)(?<!\b\d\d)\.(?=\s+[A-ZÄÖÜ]|\s*$)")
+
+
+@dataclass(frozen=True)
+class AnnouncedEnd:
+    """The end a termination announces (``day``: :func:`termination_end`), the sentence of the reading it is read
+    from (``quote``: the change's, a contract quote or a key fact's) and the days that sentence may write it as
+    (``written``: the end itself, and a change's effective date when the end is the day before it,
+    :func:`change_end`)."""
+
+    day: date
+    quote: str
+    written: frozenset[date]
+
+
+def termination_end(extraction: DocumentExtraction, letter: str | None = None) -> AnnouncedEnd | None:
+    """The end of the job or tenancy a termination announces, if stated, and the sentence it is read from.
+
+    The change the reading records decides first: a termination's effective date is its end — an
     *Änderungskündigung* read as a change of terms (:func:`terms_change_notice`) announces the end of its notice
     period so: the day before the new terms apply, unless the letter writes its effective date as the end
-    (:func:`change_end`)."""
+    (:func:`change_end`). A reading that records no such change often still writes the end elsewhere — the model
+    leaves ``change`` empty for most dismissals and landlord's notices and puts the end into the contract's end date or
+    a key fact ("Termination date (Kündigung zum)"). For a letter filed as a dismissal or a landlord's notice
+    (``letter``; default: the reading's kind, :func:`classify_letter`) that end counts too (:func:`stated_end`), but
+    only as the termination's own sentence writes it: never one the model worked out ("mit der gesetzlichen Frist"),
+    and never while the reading names a notice without notice period, whose end belongs to the notice given in the
+    alternative (the deadlines then count from the letter's arrival, the earlier date)."""
     change = extraction.change
-    if change is None or (change.type != "termination_by_provider" and not terms_change_notice(extraction)):
+    if change is not None and (change.type == "termination_by_provider" or terms_change_notice(extraction)):
+        day = change_end(change)
+        if day is not None:
+            effective = _parse_day(change.effective_date)
+            written = frozenset(found for found in (day, effective) if found is not None)
+            return AnnouncedEnd(day, change.quote, written)
+    if (letter or classify_letter(extraction)) not in ("dismissal", "landlord_notice"):
         return None
-    return change_end(change)
+    return stated_end(extraction)
+
+
+def announced_end(extraction: DocumentExtraction, letter: str | None = None) -> date | None:
+    """The end of the job or tenancy a termination announces, if stated (:func:`termination_end`)."""
+    found = termination_end(extraction, letter)
+    return found.day if found is not None else None
+
+
+def stated_end(extraction: DocumentExtraction) -> AnnouncedEnd | None:
+    """The end a termination's own sentence writes, as the reading gives it outside ``change``: the contract's end
+    date with one of the contract's quotes, or the one date of a key fact about the end (:data:`_END_FACT`, not about
+    another day: :data:`_OTHER_DAY_FACT`) with its quote — each only when that quote writes the day as the end
+    (:func:`_ends_on`). The earliest of the days found counts (a later end would make the deadlines counted from it
+    later). ``None`` when the reading names a notice without notice period anywhere (*fristlos*, "ohne Einhaltung
+    einer Kündigungsfrist", "außerordentlich kündigen", §§ 543, 569, 626 BGB): a dismissal without notice period ends
+    the job on arrival, and the end such a letter writes is the notice's given in the alternative."""
+    text = _reading_text(extraction)
+    if any(pattern.search(text) for pattern in (_EXTRAORDINARY, _EXTRAORDINARY_ONLY, _EXTRAORDINARY_STATUTE)):
+        return None
+    candidates: list[tuple[date, str]] = []
+    contract = extraction.contract
+    end = _parse_day(contract.end_date) if contract is not None else None
+    if contract is not None and end is not None:
+        candidates += [(end, quote) for quote in contract.quotes]
+    for fact in extraction.key_facts:
+        days = {mention.as_date() for mention in parse_dates(fact.value)}
+        if len(days) == 1 and _END_FACT.search(fact.label) and not _OTHER_DAY_FACT.search(fact.label):
+            candidates += [(day, fact.quote) for day in days if day is not None]
+    found = [(day, quote) for day, quote in candidates if _ends_on(quote, day)]
+    if not found:
+        return None
+    day, quote = min(found, key=lambda candidate: candidate[0])
+    return AnnouncedEnd(day, quote, frozenset({day}))
+
+
+def _ends_on(quote: str, day: date) -> bool:
+    """Whether ``quote`` writes ``day`` as the end of the job or the tenancy a termination ends: with end words
+    before or after it (:data:`_END_WORDS`, :data:`_END_AFTER`: "zum", "mit Ablauf des", "endet … am", "läuft am …
+    aus"), in a sentence that ends the job or the tenancy (:data:`_ENDING`) — and that sentence writes no earlier day
+    as an end (a fixed term ending later than the notice: "Ihr bis zum 31.12.2027 befristeter Vertrag wird zum
+    31.03.2027 gekündigt"), names no next permissible end (:data:`_NEXT_END_WORDS`: "zum nächstmöglichen Termin,
+    voraussichtlich zum …" is a guess) and no notice given in the alternative (:data:`_ALTERNATIVE_NOTICE`:
+    "hilfsweise ordentlich zum …" is not the notice's own end)."""
+    spans = date_spans(quote)
+
+    def as_end(start: int, end: int) -> bool:
+        return bool(_END_WORDS.search(quote[:start]) or _END_AFTER.match(quote[end:]))
+
+    for start, end, mention in spans:
+        if mention.as_date() != day or not as_end(start, end):
+            continue
+        begin, stop = _sentence_bounds(quote, start, end, _SENTENCE_END_NOT_ORDINAL)
+        sentence = quote[begin:stop]
+        if (
+            not _ENDING.search(sentence)
+            or _NEXT_END_WORDS.search(sentence)
+            or _ALTERNATIVE_NOTICE.search(sentence)
+        ):
+            continue
+        earlier = any(
+            begin <= other_start < stop
+            and (other := found.as_date()) is not None
+            and other < day
+            and as_end(other_start, other_end)
+            for other_start, other_end, found in spans
+        )
+        if not earlier:
+            return True
+    return False
+
+
+#: A dismissal's own objection that is the court action: its words ("Klage", "Arbeitsgericht", "lawsuit") — a
+#: letter's three weeks "nachdem Ihnen dieses Schreiben zugegangen ist" name neither, so its period decides too.
+_COURT_ACTION_WORDS = re.compile(r"klage|arbeitsgericht|lawsuit|court\s+action|labou?r\s+court|\bsue\b", re.I)
 
 
 def kind_statute(letter: str | None, spec: DateSpec) -> str | None:
-    """The court rule a court order gives its dates when their wording cites no statute."""
+    """The court rule a court order gives its dates when their wording cites no statute — and a dismissal its
+    objection to the dismissal itself: the court action within three weeks (§ 4 KSchG), by its words
+    (:data:`_COURT_ACTION_WORDS`) or its period of three weeks, whatever else it says (an objection to the works council
+    within a week, § 3 KSchG, is neither)."""
     if spec.type == "none" or spec.nature not in _DECLARING:
         return None
     if letter == "court_payment_order":
         return "zpo_692"
     if letter == "enforcement_order" and spec.nature == "objection":
         return "zpo_339"
+    if letter == "dismissal" and spec.nature == "objection":
+        three_weeks = spec.type == "relative" and (spec.amount, spec.unit) in ((3, "weeks"), (21, "days"))
+        if three_weeks or _COURT_ACTION_WORDS.search(f"{spec.legal_basis or ''} {spec.text}"):
+            return "kschg_4"
     return None
 
 
@@ -1483,6 +1637,84 @@ def computed_under(spec: DateSpec, rule_ids: Sequence[str], rule_id: str) -> boo
         and spec.nature in ("objection", "declaration")
         and (rule_id in LETTER_RULES or spec.type == "relative")
     )
+
+
+#: What each deadline the law adds asks the person to do, as a reading's own to-do says it (its title, quote, date
+#: wording or legal basis), whatever statute it cites — and the natures such a to-do has: registering as job-seeking
+#: is a declaration, a court action, an objection or a hardship objection an objection.
+_DUTIES: dict[str, tuple[re.Pattern[str], tuple[DateNature, ...]]] = {
+    "sgb3_38": (
+        re.compile(
+            r"arbeits?such|arbeits?suche\b|job[- ]?seek|jobseeker|looking\s+for\s+work|\b38\b[^§]{0,20}\bSGB",
+            re.I,
+        ),
+        ("declaration",),
+    ),
+    "kschg_4": (
+        re.compile(
+            r"klage|lawsuit|court\s+action|\bsue\b|arbeitsgericht|labou?r\s+court|\b4\b[^§]{0,20}\bKSchG",
+            re.I,
+        ),
+        ("objection",),
+    ),
+    "kschg_2": (
+        re.compile(r"vorbehalt|reservation|\b2\b[^§]{0,20}\bKSchG", re.I),
+        ("declaration",),
+    ),
+    "tzbfg_17": (
+        re.compile(
+            r"entfristung|befrist|fixed[- ]term|klage|lawsuit|court\s+action|arbeitsgericht|\b17\b[^§]{0,20}\bTzBfG",
+            re.I,
+        ),
+        ("objection",),
+    ),
+    "bgb_574b": (
+        re.compile(r"widersp|object|härte|hardship|fortsetzung|continu|\b574b?\b[^§]{0,20}\bBGB", re.I),
+        ("objection",),
+    ),
+    "bgb_556_3": (
+        re.compile(r"einw[äa]nd|einwend|beanstand|object|widersp|complain|\b556\b[^§]{0,20}\bBGB", re.I),
+        ("objection", "declaration"),
+    ),
+    "bgb_558b": (
+        re.compile(r"zustimm|consent|agree|\b558b?\b[^§]{0,20}\bBGB", re.I),
+        ("declaration", "objection"),
+    ),
+    "bgb_1944": (
+        re.compile(r"ausschlag|ausschlagung|renounc|disclaim|\b1944\b[^§]{0,20}\bBGB", re.I),
+        ("declaration",),
+    ),
+    "zpo_692": (re.compile(r"widersp|object|\b69[24]\b[^§]{0,20}\bZPO", re.I), ("objection",)),
+    "arbgg_46a": (re.compile(r"widersp|object|\b46a\b[^§]{0,20}\bArbGG", re.I), ("objection",)),
+    "zpo_339": (re.compile(r"einspruch|object|\b(?:339|700)\b[^§]{0,20}\bZPO", re.I), ("objection",)),
+    "arbgg_59": (re.compile(r"einspruch|object|\b59\b[^§]{0,20}\bArbGG", re.I), ("objection",)),
+}
+
+
+def does_duty(spec: DateSpec, rule_ids: Sequence[str], wording: str, rule_id: str) -> bool:
+    """Whether a letter's own to-do (its DateSpec, its receipt's ``rule_ids`` and its ``wording``: title and quote)
+    asks for what the deadline the law adds under ``rule_id`` asks — so filing that deadline too would give the
+    person the same duty twice (policy 3). It does when it was computed under the rule (:func:`computed_under`), or
+    when it has a nature that duty has and its receipt cites the rule (a dated or an undated to-do) or its own words
+    name the duty (:data:`_DUTIES`: "arbeitsuchend melden", "Klage beim Arbeitsgericht", "Widerspruch", "Einwände
+    gegen die Abrechnung" …), whatever statute they cite; an objection or declaration period of twelve months from an
+    operating-cost statement is its objection period (§ 556 Abs. 3 S. 5 BGB). Never another duty that mentions it: a
+    severance payment "if you don't sue" or a court order's payment date is no objection, and a settlement to sign
+    that waives the court action is a declaration, not the court action."""
+    if computed_under(spec, rule_ids, rule_id):
+        return True
+    pattern, natures = _DUTIES.get(rule_id, (None, ("objection", "declaration")))
+    if spec.nature not in natures:
+        return False
+    if rule_id in rule_ids:
+        return True
+    if (
+        rule_id == _STATEMENT_OBJECTION.rule_id
+        and spec.type == "relative"
+        and (spec.amount, spec.unit) in ((12, "months"), (1, "years"))
+    ):
+        return True
+    return pattern is not None and bool(pattern.search(f"{wording} {spec.legal_basis or ''} {spec.text}"))
 
 
 def objection_dated(spec: DateSpec) -> bool:
