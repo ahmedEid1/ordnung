@@ -10,7 +10,11 @@
   every quote against the page text, and the rules engine for every date (``compute_due`` with the
   pipeline's confidence grading, ``compute_contract`` for contract terms). The app's check of the reading
   itself runs too (:mod:`ordnung.ingest.gaps`): an incomplete reading's code-made objection deadline is
-  scored like any to-do, its undated "read this letter yourself" placeholder is never scored.
+  scored like any to-do, its undated "read this letter yourself" placeholder is never scored. What is scored is
+  what the app files and shows: the deadlines the law adds and the special cancellation window a price increase
+  opens (its Idea) beside the reading's to-dos, the kind the app files the letter as (a high-stakes kind as the
+  document kind it is a case of), and the sums it files as amounts (its to-dos', the contract's cost, the price
+  change's), not every amount among the key facts.
 * ``llm_only`` — the model reads the letter (the same visible text; a photo is attached as the
   image itself, as a person would share it) and computes every final due date itself. The prompt
   gives today, the region and an explicit instruction to apply current German law.
@@ -41,7 +45,7 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -99,7 +103,6 @@ from ordnung.ingest.stated_days import (
 )
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
-from ordnung.ingest.verify import parse_amounts
 from ordnung.llm import prompts as ordnung_prompts
 from ordnung.llm.base import (
     Attachment,
@@ -120,7 +123,10 @@ from ordnung.models import (
     ContractTerms,
     DocumentExtraction,
     DocumentKind,
+    ExtractedItem,
+    HighStakesKind,
     ItemKind,
+    LetterKind,
     Page,
     RemedyType,
 )
@@ -129,6 +135,7 @@ from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
 from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.routing import announced_end, heir_by_will, is_court, is_labour_court, letter_kind
+from ordnung.secretary.ledger import price_increase_receipt
 from ordnung.secretary.scam import iban_valid, invalid_iban_message, normalize_iban
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -435,21 +442,85 @@ def contract_terms(extraction: DocumentExtraction) -> ContractTerms | None:
     )
 
 
-def extraction_amounts(extraction: DocumentExtraction) -> list[float]:
-    """Every sum the record states: item amounts, contract cost, old/new price, key-fact amounts."""
-    values: list[float] = [item.amount for item in extraction.items if item.amount is not None]
+def filed_amounts(extraction: DocumentExtraction, items: Sequence[ExtractedItem]) -> list[float]:
+    """The sums the app files as amounts, as the benchmark scores them: its to-dos' (``items``, the reading's to-dos as
+    the app files them: a sum to pay, or one to receive), the cost of the contract the letter files, and the price
+    change's old and new amounts. Not the amounts among the key facts: the app shows those as the letter's facts, in
+    the letter's words ("Grundpreis: 12,00 €", "Versicherungssumme"), never as a sum to pay, to receive or set — the
+    baselines are asked for those sums alone (``BaselineOutput.amounts``)."""
+    values: list[float] = [item.amount for item in items if item.amount is not None]
     if extraction.contract and extraction.contract.cost_amount is not None:
         values.append(extraction.contract.cost_amount)
     if extraction.change:
         values += [v for v in (extraction.change.old_amount, extraction.change.new_amount) if v is not None]
-    for fact in extraction.key_facts:
-        values += parse_amounts(fact.value)
     return unique_amounts(values)
 
 
 def unique_amounts(values: Sequence[float]) -> list[float]:
     """Amounts rounded to cents, first occurrence kept."""
     return list(dict.fromkeys(round(float(value), 2) for value in values))
+
+
+#: The document kind a letter the app files under a high-stakes kind is a case of, by the extraction prompt's own
+#: definitions of the kinds (``extract_system.md``, ``kind``): a landlord's notice, rent increase or operating-cost
+#: statement is about renting a home (``rent_lease``), a dismissal is an employer's letter (``employment``), a
+#: Mahnbescheid is the court's demand for money already due (``dunning``), a Vollstreckungsbescheid the court's
+#: enforceable decision on it (a court's letter, ``authority_letter``). The labels name document kinds; the app shows
+#: such a letter under its high-stakes kind ("Landlord's notice"), never under the reading's ``kind`` beside it.
+HIGH_STAKES_DOCUMENT_KIND: dict[HighStakesKind, DocumentKind] = {
+    "court_payment_order": "dunning",
+    "enforcement_order": "authority_letter",
+    "dismissal": "employment",
+    "landlord_notice": "rent_lease",
+    "rent_increase": "rent_lease",
+    "operating_costs": "rent_lease",
+}
+
+
+def filed_document_kind(kind: LetterKind) -> DocumentKind:
+    """The document kind of the kind the app files a letter as (:func:`~ordnung.rules.routing.letter_kind`): a
+    document kind as it is, a high-stakes kind as the document kind it is a case of (:data:`HIGH_STAKES_DOCUMENT_KIND`)."""
+    if kind in HIGH_STAKES_DOCUMENT_KIND:
+        return HIGH_STAKES_DOCUMENT_KIND[kind]
+    return cast(DocumentKind, kind)
+
+
+#: The title of the special cancellation right a price increase opens, as the benchmark scores it.
+PRICE_INCREASE_RIGHT = "Special right to cancel after a price increase"
+
+
+def price_increase_item(extraction: DocumentExtraction, ctx: RuleContext) -> PredictedItem | None:
+    """The special cancellation window a price increase opens, as the app shows it: the ``price_increase_right`` Idea
+    ("… raises prices — you may cancel until …") on the contract the letter files — the benchmark's ledger holds no
+    other it could be linked to — while the window is open on the letter's today, computed by the code the app's
+    ledger computes it with (:func:`~ordnung.secretary.ledger.price_increase_receipt`). Its date is the rules
+    engine's, the last day a cancellation may arrive; only the change and the contract's category are the model's
+    reading, so it counts like a deadline the law adds (``origin="rule"``), for none of the reading's metrics."""
+    contract, change, sender = extraction.contract, extraction.change, extraction.sender
+    if contract is None or change is None:
+        return None
+    receipt = price_increase_receipt(
+        change,
+        contract.category,
+        ctx,
+        is_basic_supply=contract.is_basic_supply,
+        party_kind=sender.kind if sender else None,
+        postal_buffer_days=POSTAL_BUFFER_DAYS,
+    )
+    if receipt is None:
+        return None
+    return PredictedItem(
+        kind="deadline",
+        title=PRICE_INCREASE_RIGHT,
+        due_date=receipt.due_date,
+        quote=change.quote,
+        confidence=receipt.confidence,
+        grounding="model_read",
+        rule_ids=list(receipt.rule_ids),
+        explanation=receipt.summary,
+        notes=list(receipt.warnings),
+        origin="rule",
+    )
 
 
 def _ordnung_item(verified: VerifiedItem, computed: ComputedDate) -> PredictedItem:
@@ -661,15 +732,18 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
         *([iban_warning] if iban_warning else []),
     ]
     sender = extraction.sender
+    # what the app files and shows, not the reading's raw fields: the kind it files the letter as, the sums it files as
+    # amounts, and the special cancellation window a price increase opens (its Idea)
+    window = price_increase_item(extraction, ctx)
     return base.model_copy(
         update={
-            "kind": extraction.kind,
+            "kind": filed_document_kind(letter_kind(extraction)),
             "sender_name": sender.name if sender else None,
             "sender_kind": sender.kind if sender else None,
             "delivery_scope": ctx.delivery_scope,
             "document_date": iso_or_none(extraction.document_date),
             "references": [reference.value for reference in extraction.references],
-            "amounts": extraction_amounts(extraction),
+            "amounts": filed_amounts(extraction, [verified.item for verified in scored]),
             "remedy_type": extraction.remedy.type if extraction.remedy else "none",
             "items": [
                 *(
@@ -677,6 +751,7 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
                     for index, (v, c) in enumerate(zip(scored, computed, strict=True))
                 ),
                 *(_law_item(law) for law in laws),
+                *([window] if window is not None else []),
             ],
             "contract": contract,
             "warnings": list(dict.fromkeys(w for w in warnings if w.strip())),

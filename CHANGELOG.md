@@ -83,6 +83,19 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
   scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
   declares each date the replay moved and why).
+- **The benchmark scores what the app files, not the reading's raw fields.** Ordnung's condition was scored on the
+  model's `kind`, on every amount among a letter's key facts, and without the special cancellation window a price
+  increase opens. It now scores the kind the app files and shows the letter as (a high-stakes kind as the document
+  kind it is a case of: a landlord's notice as `rent_lease`, a dismissal as `employment`, a Mahnbescheid as
+  `dunning`, a Vollstreckungsbescheid as `authority_letter`), the window the app shows as an Idea for a letter that
+  files its contract (computed by the ledger's own code, now `secretary.ledger.price_increase_receipt`, and counted
+  with the law's to-dos), and the sums the app files as amounts: its to-dos', the contract's cost, the price
+  change's old and new. The key facts are the letter's words, never a sum to pay, so their line items no longer
+  count against Ordnung, and a sum only they hold (a Bußgeldbescheid's Geldbuße beside the total to pay, a benefit
+  granted) is no longer found. Replayed on each letter's latest recorded reading: newkinds' kind 29 → 31 of 32 and
+  amounts precision 25/82 → 25/25 (recall 25/25); holdout4's amounts recall 91 → 80 of 91, precision 91/210 → 80/85,
+  and three windows matched to their letters' special cancellation labels. The baselines are scored as before; no
+  date of a required label moves.
 - **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
   final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
   checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked

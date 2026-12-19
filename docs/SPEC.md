@@ -2411,7 +2411,16 @@ run ("The prompt the app uses now", which says what the three test recordings me
 recurring payment's day of the month and last working day and the statutory notice periods a contract
 names (`Recurrence.day_of_month`, `working_day` -1, `notice_statutory`). The Ordnung condition runs the
 app's check for incomplete readings (§ 8, `verify_extraction(check_reading=True)`): its code-made objection
-deadline is scored like any to-do, and its undated "read this letter yourself" placeholder is not scored.
+deadline is scored like any to-do, and its undated "read this letter yourself" placeholder is not scored. The
+condition scores what the app files and shows, not the reading's raw fields (`evals.conditions.run_ordnung`): the
+kind the app files the letter as, a high-stakes kind as the document kind it is a case of (a landlord's notice, rent
+increase or operating-cost statement `rent_lease`, a dismissal `employment`, a Mahnbescheid `dunning`, a
+Vollstreckungsbescheid `authority_letter`); beside the reading's to-dos, the deadlines the law adds and the special
+cancellation window a price increase opens on the contract the letter files (the `price_increase_right` Idea,
+computed by the ledger's own `secretary.ledger.price_increase_receipt`), both `origin="rule"`; and the sums the app
+files as amounts — its to-dos', the contract's cost, the price change's old and new —, not the amounts among the key
+facts, which the app shows as the letter's own words (Ask's letter text, ADR 0008). The baselines are scored on
+what they answer.
 
 **Ask benchmark** (`evals/ask/`, `python -m evals.ask`): ~50 questions about the demo's sample life
 asked through the real Ask on the demo ledger (deadlines, payments, contract cancel-by dates and
