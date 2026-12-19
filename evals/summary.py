@@ -1,4 +1,4 @@
-"""The evaluation's report from its protocol and the reads it names: ``docs/evals.md``, the README block and the chart.
+"""The evaluation's report from its protocol and the reads it names: ``docs/evals.md``, the README block and the charts.
 
 ``python -m evals.summary [--write | --check] [--results-dir D] [--protocol F] [--out-root R]``
 
@@ -11,15 +11,19 @@ What it reads, and nothing else:
   complete and of a split the protocol names: its ``meta`` and each letter's stored scores (schema 2). Never a
   prediction or a letter's text; nothing is scored again.
 
-What it renders: ``docs/evals.md``, the chart ``docs/assets/eval-light.svg`` and ``eval-dark.svg`` (exact-date
-accuracy per condition on the primary split) and the README's block between :data:`BEGIN` and :data:`END`.
-``--write`` writes them; ``--check`` renders them in memory and exits 1 naming each file that differs by a byte; with
-neither, the page goes to stdout. ``--out-root`` is where the four files are (the checkout; another folder in tests).
+What it renders: ``docs/evals.md``, its chart ``docs/assets/eval-light.svg`` and ``eval-dark.svg`` (exact-date
+accuracy per condition on the primary split), the README's compact chart of the same (``eval-readme-light.svg`` and
+``eval-readme-dark.svg``, :data:`README_CHARTS`) and the README's block between :data:`BEGIN` and :data:`END`: that
+chart and one line linking the page, which counts the differences from the protocol when there are any (the README
+never hides one); no number is typed beside it. ``--write`` writes them; ``--check`` renders them in memory and exits
+1 naming each file that differs by a byte; with neither, the page goes to stdout. ``--out-root`` is where the files
+are (the checkout; another folder in tests).
 
-* **Pending**: without the protocol, or before any read of its primary split exists, the page and the block say so
-  in one sentence, with a link to the protocol (once it exists) and to 0.4.0's result at its commit; the page keeps
-  the sections that hold no number (Limitations, Earlier results, Reproduce), whose anchors the README and the docs
-  link. There is no chart: ``--write`` deletes the chart files and ``--check`` fails while they exist.
+* **Pending**: without the protocol, or before any read of its primary split exists, the page says so in one
+  sentence and the block in one short line, each with a link to the protocol (once it exists) and to 0.4.0's result
+  at its commit; the page keeps the sections that hold no number (Limitations, Earlier results, Reproduce), whose
+  anchors the README and the docs link. There is no chart: ``--write`` deletes the chart files and ``--check`` fails
+  while they exist.
 * **Refused** (exit 2, nothing written): a ``--protocol`` or ``--results-dir`` given that does not exist (only the
   default paths may be missing, which is pending); a protocol that is not UTF-8 or whose block is malformed; a file in
   the results folder that is not JSON, or a read of a protocol split whose meta or scores are not of the runner's
@@ -27,9 +31,9 @@ neither, the page goes to stdout. ``--out-root`` is where the four files are (th
   condition missing from a read or one the report does not know; reads or conditions of a split that hold different
   letters (each once, of the same family and modality) or scored items (each once, in the same cluster).
 * **Published whatever it is**: every difference from the protocol is listed under "Differences from the protocol"
-  and counted under the chart, never refused: a fingerprint, the dataset manifest, a ``claude`` version, a tree with
-  uncommitted changes, a recording day outside the window, and the letters a condition got no answer for (a model
-  failure, scored as an empty answer, or an infrastructure error).
+  and counted under the page's chart and in the README's line, never refused: a fingerprint, the dataset manifest,
+  a ``claude`` version, a tree with uncommitted changes, a recording day outside the window, and the letters a
+  condition got no answer for (a model failure, scored as an empty answer, or an infrastructure error).
 
 Definitions (the scorer's, ``evals/metrics.py``, as stored in each item's ``outcome`` and ``direction``): a **scored
 item** is one whose outcome is not ``unscored``; **exactly right** is ``correct``; **late** / **early** a wrong date
@@ -73,6 +77,10 @@ PROTOCOL_FILE = ROOT / "evals" / "PROTOCOL.md"
 #: What it renders, by path from ``--out-root``, in this order.
 PAGE = "docs/evals.md"
 CHARTS = {"light": "docs/assets/eval-light.svg", "dark": "docs/assets/eval-dark.svg"}
+#: The README's chart: the same dots and intervals, drawn for its narrower width (:data:`README_WIDTH`).
+README_CHARTS = {"light": "docs/assets/eval-readme-light.svg", "dark": "docs/assets/eval-readme-dark.svg"}
+#: Every chart file, the page's first: none exists while the report is pending.
+CHART_FILES = (*CHARTS.values(), *README_CHARTS.values())
 README = "README.md"
 BEGIN = "<!-- evals:begin: generated by `python -m evals.summary`; do not edit -->"
 END = "<!-- evals:end -->"
@@ -108,12 +116,6 @@ DESCRIPTIONS = {
     "llm_only": "the model computes the date itself, told today's date, the region and to apply current German law",
     "llm_rules_text": "the same, with a verified summary of the rules pasted into the prompt",
     "llm_rules_tool": "the same, with Ordnung's engine as tools: an agent with a calculator",
-}
-#: How the README's paragraph names each baseline after "The same model".
-README_NAMES = {
-    "llm_only": "alone",
-    "llm_rules_text": "with the rules pasted in",
-    "llm_rules_tool": "with the engine as a tool",
 }
 SHAPES = {
     "ordnung": "circle",
@@ -1035,12 +1037,12 @@ _NOTE = (
 )
 
 
-def _picture(prefix: str, alt: str) -> str:
-    """The chart in both themes; ``prefix`` is ``docs/`` from the README and empty from the page."""
-    dark, light = (prefix + CHARTS[theme].removeprefix("docs/") for theme in ("dark", "light"))
+def _picture(charts: Mapping[str, str], prefix: str, width: int, alt: str) -> str:
+    """A chart in both themes, ``width`` px wide; ``prefix`` is ``docs/`` from the README and empty from the page."""
+    dark, light = (prefix + charts[theme].removeprefix("docs/") for theme in ("dark", "light"))
     return (
-        f'<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
-        f'<img src="{light}" width="{WIDTH}" alt="{attribute(alt)}"></picture></p>'
+        f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
+        f'<img src="{light}" width="{width}" alt="{attribute(alt)}"></picture>'
     )
 
 
@@ -1239,7 +1241,7 @@ def _earlier() -> list[str]:
 
 def _reproduce(reads: Sequence[Read], protocol: bool) -> list[str]:
     """How to check the page and, once there are reads, replay each; ``protocol``: whether the protocol exists."""
-    what = "this page, the README block and the chart" if reads else "this page and the README block"
+    what = "this page, the README block and the charts" if reads else "this page and the README block"
     lines = [
         "## Reproduce",
         "",
@@ -1274,7 +1276,7 @@ def page(summary: Summary) -> str:
     protocol, primary, secondary = summary.protocol, summary.primary, summary.secondary
     reads = _all_reads(summary)
     days = _days(summary)
-    desc = chart_description(summary)
+    desc = chart_description(summary, _axis(primary))
     lines = [
         "# Evaluation",
         "",
@@ -1327,7 +1329,7 @@ def page(summary: Summary) -> str:
         "",
         *_comparison_lines(primary),
         "",
-        _picture("", desc),
+        f'<p align="center">{_picture(CHARTS, "", WIDTH, desc)}</p>',
         "",
         "## By family",
         "",
@@ -1379,33 +1381,23 @@ def page(summary: Summary) -> str:
 # --------------------------------------------------------------------------------------------------
 
 
-def paragraph(summary: Summary) -> str:
-    """The README's one paragraph: a fixed template, its verdicts by :func:`verdict`, and the count of differences
-    from the protocol when there are any.
+#: The line under the README's chart: where every number is, with its method and its limits.
+REPORT_LINK = '<a href="docs/evals.md">How it was measured, every number and its limits →</a>'
 
-    At most 70 words, counted as a reader counts them: a link by its text, and a word is a token with a letter or a
-    digit, so "%" and "→" are not words (the longest form, with differences, is 68; 76 by ``wc -w``)."""
-    primary = summary.primary
-    ours = primary.conditions[REFERENCE]
-    others = [value for b in BASELINES if (value := primary.conditions[b].harmful.value) is not None]
-    low, high = (_number(min(others)), _number(max(others))) if others else ("—", "—")
-    span = low if low == high else f"{low}–{high}"
-    clauses = "; ".join(
-        f"{README_NAMES[c.baseline]}: {_pct(c.theirs)} ({VERDICTS[c.verdict]})" for c in primary.comparisons
-    )
-    differences = (
-        f" Differences from the protocol: {len(summary.differences)}." if summary.differences else ""
-    )
-    return (
-        f"On {primary.items} deadlines in {_documents(primary)}, each read {_times(len(primary.reads))}, "
-        f"Ordnung dates {_pct(ours.exact.value)} exactly right (95 % CI {_ci(ours.exact)}). The same model "
-        f"{clauses}. Late or missed: Ordnung {_pct(ours.harmful.value)}, the others {span} %.{differences} [How it "
-        "was measured, every number and its limits →](docs/evals.md)"
-    )
+
+def readme_line(summary: Summary) -> str:
+    """The one line under the README's chart: the link to the report, after the count of differences from the
+    protocol when there are any (the README never hides one)."""
+    count = len(summary.differences)
+    return f"Differences from the protocol: {count}. {REPORT_LINK}" if count else REPORT_LINK
 
 
 def block(summary: Summary) -> str:
-    return f"{_picture('docs/', chart_description(summary))}\n\n{paragraph(summary)}\n"
+    """The README's block: its compact chart (every number in the ``alt``) and :func:`readme_line`, one paragraph."""
+    picture = _picture(
+        README_CHARTS, "docs/", README_WIDTH, chart_description(summary, _readme_axis(summary))
+    )
+    return f'<p align="center">{picture}<br>\n{readme_line(summary)}</p>\n'
 
 
 def replace_block(readme: str, content: str) -> str:
@@ -1423,9 +1415,8 @@ def replace_block(readme: str, content: str) -> str:
 # --------------------------------------------------------------------------------------------------
 
 
-def pending_sentence(protocol: Protocol | None, link: str) -> str:
-    """The one sentence of the page and the block before the primary split's first read (``link``: the protocol's
-    path from the page or the README)."""
+def pending_sentence(protocol: Protocol | None) -> str:
+    """The page's one sentence before the primary split's first read."""
     if protocol is None:
         return (
             "The held-out run of this version is not recorded yet, and its protocol (`evals/PROTOCOL.md`) is not "
@@ -1433,21 +1424,29 @@ def pending_sentence(protocol: Protocol | None, link: str) -> str:
             f"commit `{EARLIER_COMMIT[:8]}`."
         )
     return (
-        f"The held-out run of this version is not recorded yet; [the protocol]({link}) says what it will measure, and "
-        f"[0.4.0's result]({EARLIER_PAGE}) is kept unchanged at "
-        f"commit `{EARLIER_COMMIT[:8]}`."
+        "The held-out run of this version is not recorded yet; [the protocol](../evals/PROTOCOL.md) says what it will "
+        f"measure, and [0.4.0's result]({EARLIER_PAGE}) is kept unchanged at commit `{EARLIER_COMMIT[:8]}`."
+    )
+
+
+def readme_pending_line(protocol: Protocol | None) -> str:
+    """The README block's one line before the primary split's first read."""
+    where = " ([its protocol](evals/PROTOCOL.md))" if protocol is not None else ""
+    return (
+        f"This version's held-out run is not recorded yet{where}; [0.4.0's result]({EARLIER_PAGE}) is kept "
+        f"unchanged at commit `{EARLIER_COMMIT[:8]}`."
     )
 
 
 def pending(protocol: Protocol | None, readme: str) -> dict[str, str | None]:
-    """The outputs before the primary split's first read: the sentence, and the page's sections that hold no number
-    (their anchors are linked from the README and the docs); no chart."""
+    """The outputs before the primary split's first read: the page's sentence and its sections that hold no number
+    (their anchors are linked from the README and the docs), the README's line; no chart."""
     lines = [
         "# Evaluation",
         "",
         _NOTE,
         "",
-        pending_sentence(protocol, "../evals/PROTOCOL.md"),
+        pending_sentence(protocol),
         "",
         *_limitations(
             protocol.model if protocol else None,
@@ -1459,9 +1458,8 @@ def pending(protocol: Protocol | None, readme: str) -> dict[str, str | None]:
     text = "\n".join(lines) + "\n"
     return {
         PAGE: text,
-        CHARTS["light"]: None,
-        CHARTS["dark"]: None,
-        README: replace_block(readme, pending_sentence(protocol, "evals/PROTOCOL.md") + "\n"),
+        **{name: None for name in CHART_FILES},
+        README: replace_block(readme, readme_pending_line(protocol) + "\n"),
     }
 
 
@@ -1470,6 +1468,8 @@ def pending(protocol: Protocol | None, readme: str) -> dict[str, str | None]:
 # --------------------------------------------------------------------------------------------------
 
 WIDTH = 720
+#: The README's chart: as wide as the README shows it, so its text keeps its size (12 px or more) there.
+README_WIDTH = 480
 #: Tick steps an axis may use, finest first: the finest whose labels stay apart is taken.
 _STEPS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5)
 
@@ -1478,6 +1478,10 @@ _STEPS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5)
 _PLOT = (196.0, 540.0)
 _VALUE_X = 704.0
 _TICK_GAP = 56.0
+#: The same for the README's chart.
+_README_PLOT = (150.0, 400.0)
+_README_VALUE_X = 464.0
+_README_TICK_GAP = 48.0
 
 
 def _step(low: float, high: float, pixels: float, gap: float) -> float:
@@ -1518,15 +1522,17 @@ def _wrap(value: str, width: int) -> list[str]:
 class _Canvas:
     """One SVG document in one theme: its parts, in drawing order."""
 
-    def __init__(self, height: int, theme: str, title: str, description: str) -> None:
+    def __init__(
+        self, height: int, theme: str, title: str, description: str, *, width: int = WIDTH, name: str = "eval"
+    ) -> None:
         self.colours = THEMES[theme]
-        ident = f"eval-{theme}"
+        ident = f"{name}-{theme}"
         self.parts = [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} '
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} '
             f'{height}" role="img" aria-labelledby="{ident}-t {ident}-d" font-family="{FONT}">',
             f'<title id="{ident}-t">{escape(title)}</title>',
             f'<desc id="{ident}-d">{escape(description)}</desc>',
-            f'<rect width="{WIDTH}" height="{height}" style="fill:{self.colours["surface"]}"/>',
+            f'<rect width="{width}" height="{height}" style="fill:{self.colours["surface"]}"/>',
         ]
 
     def text(
@@ -1587,13 +1593,14 @@ def _percent(value: float) -> str:
     return f"{value * 100:.0f} %"
 
 
-def _axis(split: Split) -> tuple[float, float]:
+def _axis(split: Split, plot: tuple[float, float] = _PLOT, gap: float = _TICK_GAP) -> tuple[float, float]:
     """From the lowest interval end, rounded down to 10 % (90 % at most), to 100 %; lowered to the step of its ticks
-    where it is not on one, so that the axis's start is always a labelled tick."""
+    (on a plot between ``plot``'s edges, ticks ``gap`` px apart at least) where it is not on one, so that the axis's
+    start is always a labelled tick."""
     lows = [c.exact.lo for c in split.conditions.values() if c.exact.lo is not None]
     low = min(math.floor(round(min(lows) * 10, 9)) / 10 if lows else 0.0, 0.9)
     while True:
-        step = _step(low, 1.0, _PLOT[1] - _PLOT[0], _TICK_GAP)
+        step = _step(low, 1.0, plot[1] - plot[0], gap)
         start = round(math.floor(round(low / step, 9)) * step, 9)
         if start == low:
             return (low, 1.0)
@@ -1604,10 +1611,14 @@ def chart_title(summary: Summary) -> str:
     return f"Deadlines dated exactly right, {summary.primary.name}"
 
 
-def chart_description(summary: Summary) -> str:
-    """Every number of the chart, for its ``<desc>`` and the README's ``alt``."""
+def _readme_axis(summary: Summary) -> tuple[float, float]:
+    return _axis(summary.primary, _README_PLOT, _README_TICK_GAP)
+
+
+def chart_description(summary: Summary, axis: tuple[float, float]) -> str:
+    """Every number of a chart whose axis is ``axis``, for its ``<desc>`` and its picture's ``alt``."""
     primary = summary.primary
-    low, high = _axis(primary)
+    low, high = axis
     values = "; ".join(
         f"{LABELS[c.condition]} {_pct(c.exact.value)} (95 % CI {_ci(c.exact)})"
         for c in primary.conditions.values()
@@ -1647,7 +1658,7 @@ def chart(summary: Summary, theme: str) -> str:
     axis_y = ys[-1] + 34
     height = axis_y + 30 + 17 * len(footnote) - 3
     (x0, x1), value_x = _PLOT, _VALUE_X
-    canvas = _Canvas(height, theme, chart_title(summary), chart_description(summary))
+    canvas = _Canvas(height, theme, chart_title(summary), chart_description(summary, (low, high)))
     canvas.text(16, 28, chart_title(summary), size=15, weight=600)
     for i, line in enumerate(subtitle):
         canvas.text(16, 48 + 17 * i, line, role="text2")
@@ -1673,6 +1684,59 @@ def chart(summary: Summary, theme: str) -> str:
         canvas.text(value_x, y + 4.5, _rate_ci(exact), anchor="end")
     for i, line in enumerate(footnote):
         canvas.text(16, axis_y + 30 + 17 * i, line, role="text2")
+    return canvas.render()
+
+
+def readme_chart(summary: Summary, theme: str) -> str:
+    """:func:`chart` for the README, 480 px wide and shown at that width, so its text stays 12 px or more: the
+    title, one line on what was read, and per condition its name, its dot and interval and its rate; the intervals'
+    numbers and the differences from the protocol are in its description (the picture's ``alt``) and the line the
+    README shows under it."""
+    primary = summary.primary
+    low, high = _readme_axis(summary)
+    subtitle = _wrap(
+        f"{primary.items} deadlines in {_documents(primary)}, each read {_times(len(primary.reads))} by "
+        f"{summary.protocol.model}. Dot: the mean over reads; line: its 95 % interval.",
+        68,
+    )
+    top = 42 + 17 * len(subtitle) + 24
+    gap = 30
+    rows = list(primary.conditions.values())
+    ys = [top + gap * i for i in range(len(rows))]
+    axis_y = ys[-1] + 32
+    height = axis_y + 12
+    (x0, x1), value_x = _README_PLOT, _README_VALUE_X
+    canvas = _Canvas(
+        height,
+        theme,
+        chart_title(summary),
+        chart_description(summary, (low, high)),
+        width=README_WIDTH,
+        name="eval-readme",
+    )
+    canvas.text(16, 26, chart_title(summary), size=14, weight=600)
+    for i, line in enumerate(subtitle):
+        canvas.text(16, 46 + 17 * i, line, role="text2")
+
+    def x(value: float) -> float:
+        return x0 + (value - low) / (high - low) * (x1 - x0)
+
+    for value in ticks(low, high, x1 - x0, _README_TICK_GAP):
+        canvas.line(x(value), ys[0] - 14, x(value), ys[-1] + 14, role="grid")
+        canvas.text(x(value), axis_y, _percent(value), role="text2", anchor="middle")
+    canvas.line(x0, ys[-1] + 14, x1, ys[-1] + 14, role="axis")
+    for numbers, y in zip(rows, ys, strict=True):
+        condition, exact = numbers.condition, numbers.exact
+        name = LABELS[condition]
+        canvas.marker(condition, 22, y, name, r=5)
+        canvas.text(34, y + 4.5, name, size=13)
+        if exact.lo is not None and exact.hi is not None:
+            canvas.line(x(exact.lo), y, x(exact.hi), y, role=condition, width=2, cap=True)
+        if exact.value is not None:
+            canvas.marker(
+                condition, x(exact.value), y, f"{name}: {_pct(exact.value)} (95 % CI {_ci(exact)})", r=5
+            )
+        canvas.text(value_x, y + 4.5, "—" if exact.value is None else _pct(exact.value), anchor="end")
     return canvas.render()
 
 
@@ -1707,6 +1771,8 @@ def render(protocol_path: Path, results_dir: Path, readme: str) -> dict[str, str
         PAGE: page(built),
         CHARTS["light"]: chart(built, "light"),
         CHARTS["dark"]: chart(built, "dark"),
+        README_CHARTS["light"]: readme_chart(built, "light"),
+        README_CHARTS["dark"]: readme_chart(built, "dark"),
         README: replace_block(readme, block(built)),
     }
 
@@ -1740,13 +1806,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """``python -m evals.summary [--write | --check] [--results-dir D] [--protocol F] [--out-root R]``"""
     parser = argparse.ArgumentParser(
         prog="python -m evals.summary",
-        description="The evaluation's report (docs/evals.md, its chart and the README block) from the protocol and "
+        description="The evaluation's report (docs/evals.md, the charts and the README block) from the protocol and "
         "the results files alone.",
     )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--write", action="store_true", help="write the page, the two charts and the README block"
-    )
+    mode.add_argument("--write", action="store_true", help="write the page, the charts and the README block")
     mode.add_argument(
         "--check",
         action="store_true",

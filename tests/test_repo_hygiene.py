@@ -184,11 +184,11 @@ def test_the_wheel_s_licence_expression_names_every_licence_it_ships() -> None:
     assert expression == named | {"MIT", "Bitstream-Vera", "CC-BY-4.0"}, expression - named
 
 
-def test_the_readme_says_where_the_bundled_licences_are() -> None:
-    """The README names each licence the web build's notices carry (a new one comes with a package update), and
-    no other, and where the notices are."""
-    readme = _text("README.md")
-    disclaimer = " ".join(readme.split("## Disclaimer", 1)[1].split())
+def test_the_doc_map_says_where_the_bundled_licences_are() -> None:
+    """The doc map's *Licences* (which the README links) names each licence the web build's notices carry (a new one
+    comes with a package update), and no other, and where the notices are."""
+    doc_map = _text("docs/README.md")
+    disclaimer = " ".join(doc_map.split("\n## Licences\n", 1)[1].split("\n## ", 1)[0].split())
     assert f"src/ordnung/web/dist/{NOTICES}" in disclaimer
     notices = _text(f"src/ordnung/web/dist/{NOTICES}")
     named = {part for line in re.findall(r"^Licence: (.+)$", notices, re.M) for part in line.split(" AND ")}
@@ -791,7 +791,7 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
             assert pattern.startswith(tuple(f"{top}/" for top in ("src", "web", "evals", "docs"))) or (
                 pattern in {"README.md", "constraints.txt"}
             ), pattern
-            charts = [name for name in summary.CHARTS.values() if fnmatch.fnmatch(name, pattern)]
+            charts = [name for name in summary.CHART_FILES if fnmatch.fnmatch(name, pattern)]
             waiting = (pattern == FINAL_FACTS and not final_letters) or (
                 bool(charts) and all(rendered[name] is None for name in charts)
             )

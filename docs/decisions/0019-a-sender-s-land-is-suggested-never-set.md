@@ -29,7 +29,7 @@ Länder GeoNames lists for it: `src/ordnung/rules/data/postcodes_de.tsv`, 10,813
 in one Land, 32 in several and 1 in none. `scripts/make_postcode_table.py` builds it from a downloaded
 `DE.zip` (the lookup never downloads anything; `--check` says whether the table matches the download). The
 credit, the licence and the changes are in its header and in `LICENSE-GeoNames.txt`, which the wheel
-carries; the README credits GeoNames too.
+carries; the doc map's *Licences* ([docs/README.md](../README.md#licences)) credits GeoNames too.
 
 **The lookup** (`ordnung.rules.postcodes`, the policy in its docstring, ADR 0007). It is exact: a postcode
 GeoNames lists in exactly one Land, with no prefix, range or fuzzy inference. There is no suggestion for an

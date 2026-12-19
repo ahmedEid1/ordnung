@@ -259,10 +259,11 @@ def test_the_footer_says_how_to_install_or_update() -> None:
     blob = f"{REPOSITORY}/blob/v0.3.0"
     assert footer == (
         f"Install or update: [Install and run]({blob}/README.md#install-and-run) · "
-        f"[Updating]({blob}/README.md#updating) · [Changelog]({blob}/CHANGELOG.md)\n"
+        f"[Updating]({blob}/docs/guide.md#updating) · [Changelog]({blob}/CHANGELOG.md)\n"
     )
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert re.search(r"^## Install and run$", readme, re.M) and re.search(r"^### Updating$", readme, re.M)
+    guide = (ROOT / "docs" / "guide.md").read_text(encoding="utf-8")
+    assert re.search(r"^## Install and run$", readme, re.M) and re.search(r"^### Updating$", guide, re.M)
 
 
 PRE_RELEASE_EXAMPLES = [
@@ -322,7 +323,7 @@ def test_without_a_tag_it_prints_the_notes_of_this_version_or_of_unreleased(
     assert main(["--root", str(root), "Unreleased"]) == 0
     preview = capsys.readouterr().out
     assert preview.startswith("- Something not released yet.\n")
-    assert f"{REPOSITORY}/blob/main/README.md#updating" in preview and "/blob/v" not in preview
+    assert f"{REPOSITORY}/blob/main/docs/guide.md#updating" in preview and "/blob/v" not in preview
 
 
 def test_an_empty_unreleased_section_has_no_preview(

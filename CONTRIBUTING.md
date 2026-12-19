@@ -254,12 +254,12 @@ scripts); a change that needs a higher limit says in its commit what grew and wh
 | `src/ordnung/demo/demo_db/` (the demo's snapshot) | `.venv/bin/ordnung demo --rebuild --no-serve`, from the samples and the recordings (no model call) | `.venv/bin/ordnung demo --check`: the snapshot's `VERSION` is a hash of what it was built from (the app's and the database's versions, the samples' manifest, the suggested questions, the recordings), so the check fails once one of them changes; and its content must be what they build (the database row for row, the cached answers, and the page images byte for byte where its `RENDERER` names the renderer the check runs with; on a copy made as `ordnung demo` makes it, the originals it takes from the samples and the search index it writes), so a hand edit fails too |
 | `src/ordnung/demo/fixtures/` (the demo's recorded answers) | recorded only: [Benchmarks and recorded answers](#benchmarks-and-recorded-answers) | `.venv/bin/ordnung demo --check` names the answers a replay misses |
 | `evals/recorded/` (the benchmark's recorded answers, and beside them their prompts lock and requests lock; a live run adds its ledger there, and a final split's live run the day index, final-days.json, with the day each letter was recorded on) | recorded only: [evals/README.md](evals/README.md#record-costs-tokens) | the benchmark steps in [Checks](#checks) (a replay misses, or a prompts lock refuses a changed text), and `.venv/bin/python -m evals.harness lock-requests --check` |
-| `README.md` (its evaluation block), `docs/evals.md`, `docs/assets/eval-*.svg` (the chart, light and dark, once the protocol's run has a read; until then there is none, and the command deletes it) | `make eval-report` (`.venv/bin/python -m evals.summary --write`), from the protocol (PROTOCOL.md in `evals/`) and the results files | `.venv/bin/python -m evals.summary --check` |
+| `README.md` (its evaluation block), `docs/evals.md`, `docs/assets/eval-*.svg` (the report's chart and the README's smaller one, each light and dark, once the protocol's run has a read; until then there are none, and the command deletes them) | `make eval-report` (`.venv/bin/python -m evals.summary --write`), from the protocol (PROTOCOL.md in `evals/`) and the results files | `.venv/bin/python -m evals.summary --check` |
 | `evals/dataset/` (the benchmark's letters) | `.venv/bin/python evals/generate.py` (a changed letter needs new recordings) | `tests/test_eval_dataset.py::test_generation_is_byte_identical` |
 | `evals/dataset/*/facts.json` (a final split's facts, which `evals/verify_labels.py` re-derives its labels from) | `.venv/bin/python -m scripts.build_final_facts` (`scripts/build_final_facts.py`), from the sealed blind audit: the readings, the opaque-name map and the adjudications, which stay outside the repository (its `--help` names them) | `.venv/bin/python -m scripts.build_final_facts --check` with the same files (not in CI, which has none of them), and `.venv/bin/python -m evals.verify_labels --require-facts`, which re-derives every label of a final split from them |
 | `web/e2e/fixtures/outlook-bill.msg` | `python scripts/make_msg_fixture.py` | `tests/test_outlook.py::test_e2e_fixture_is_rebuilt_byte_for_byte` |
 | `web/e2e/fixtures/private-photo.jpg` | `python scripts/make_photo_fixture.py` | `tests/test_photo_fixture.py::test_the_e2e_photo_is_what_the_script_draws` |
-| `docs/assets/*.png`, `docs/assets/demo.webp`, `docs/assets/demo.gif`, `docs/assets/demo.mp4` (the README's pictures at twice their window (a desktop's 2880×1800, a phone's 780×1688), its animation as WebP with the GIF for browsers without it, and the video at 1920×1440) | `make capture` (it needs ffmpeg) | `tests/test_media_budget.py` checks their sizes, settings, lengths and budgets; look at them, and commit them as said below |
+| `docs/assets/*.png`, `docs/assets/demo.webp`, `docs/assets/demo.gif`, `docs/assets/demo.mp4` (the README's and the guide's pictures at twice their window (a desktop's 2880×1800, a phone's 780×1688), the README's animation as WebP with the GIF for browsers without it, and the video at 1920×1440) | `make capture` (it needs ffmpeg) | `tests/test_media_budget.py` checks their sizes, settings, lengths and budgets; look at them, and commit them as said below |
 | `constraints.txt` | `make constraints` | nothing compares it with `pyproject.toml`: run it after changing a dependency ([Dependencies](#dependencies)) |
 
 </details>
@@ -286,11 +286,9 @@ alone, after `make build-web browser`), and the tour's video, WebP and GIF only 
 order comes from a `VITE_MOCKS=1` build the script makes in a temporary folder and serves on `CAPTURE_MOCK_PORT`
 (the pictures' port + 2): the released build has no mock world.
 
-**The README's diagram** (`docs/assets/pipeline-light.svg` and `pipeline-dark.svg`) is two SVG files kept by hand;
-no script writes them. Change both the same way: they differ only in their colours and ids, and
-`tests/test_readme.py` checks that they carry the same words and that the README's alt text is their description.
-They are shown as pictures, so they load no font: leave each line of text room to spare in its box, and keep the
-smallest text at 13 of the 400 units wide, which is about 10 px on a phone.
+**The README's diagram** is a Mermaid flowchart in the README itself, which GitHub draws in light and dark; PyPI
+draws no Mermaid, so there it is a link to the diagram on GitHub (`pyproject.toml`). Keep each label's lines short
+(about 25 characters): GitHub wraps a longer one.
 
 ## Benchmarks and recorded answers
 

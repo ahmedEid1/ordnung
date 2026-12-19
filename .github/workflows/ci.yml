@@ -619,15 +619,14 @@ jobs:
       - name: Playwright's Chromium headless shell (downloaded unless the cache had it; no system packages)
         run: cd web && npx playwright install --only-shell chromium
       - name: Checks that need both toolchains (node + web/node_modules and the Python package)
-        # the static demo's My numbers and weekly session match the Python code; the README's Vitest and
-        # Playwright counts hold; a web build ships the licences of what it bundles; the legs of this job run every
-        # Playwright test once. Only this job has both, so here they must run instead of skipping: once, on one leg
+        # the static demo's My numbers and weekly session match the Python code; a web build ships the licences of
+        # what it bundles; the legs of this job run every Playwright test once. Only this job has both, so here they
+        # must run instead of skipping: once, on one leg
         if: matrix.group == 'real'
         env:
           ORDNUNG_REQUIRE_MOCK_CHECK: "1"
         run: >-
           .venv/bin/pytest -q tests/test_mock_numbers.py
-          tests/test_docs_claims.py::test_readme_vitest_and_playwright_counts_hold
           tests/test_repo_hygiene.py::test_a_web_build_ships_the_licence_of_every_package_it_bundles
           tests/test_ci_workflow.py::test_every_end_to_end_test_runs_in_exactly_one_leg
       - name: Committed web build is up to date (Playwright drives it as it ships)

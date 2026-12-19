@@ -13,7 +13,6 @@ import hashlib
 import importlib
 import inspect
 import json
-import os
 import re
 import shutil
 import struct
@@ -117,15 +116,13 @@ def test_a_date_read_from_a_photo_is_labelled_not_flagged() -> None:
 
 
 def test_mypy_is_strict_on_the_rules_engine() -> None:
-    """README says the rules engine has "`mypy` strict on it, as on the whole package and the benchmark code", and
-    the CI gates row of docs/architecture.md's testing strategy says so, with the scripts: pyproject.toml gives the
-    whole package, the rules engine with it, ``evals/`` and ``scripts/`` every check of ``mypy --strict``, no module
-    is let off, and CI's type check runs mypy with pyproject.toml's list (no paths of its own)."""
+    """The CI gates row of docs/architecture.md's testing strategy says mypy is strict on the package, the benchmark
+    code and the scripts: pyproject.toml gives the whole package, the rules engine with it, ``evals/`` and
+    ``scripts/`` every check of ``mypy --strict``, no module is let off, and CI's type check runs mypy with
+    pyproject.toml's list (no paths of its own)."""
     mypy = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
     assert mypy["strict"] is True and mypy["files"] == ["src/ordnung", "evals", "scripts"]
     assert "overrides" not in mypy
-    readme = _flat(_readme())
-    assert "`mypy` strict on it, as on the whole package and the benchmark code" in readme
     testing = _section((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"), "## Testing strategy")
     assert (
         "| CI gates | ruff, mypy (strict, on the package, the benchmark code and the scripts), ESLint,"
@@ -174,7 +171,7 @@ def test_the_spec_s_quality_bar_names_what_mypy_checks() -> None:
 
 
 def test_mypy_finds_the_generators_the_benchmark_code_imports() -> None:
-    """README's "strict on the benchmark code" holds only where mypy finds what evals/ imports
+    """docs/architecture.md's mypy "strict, on … the benchmark code" holds only where mypy finds what evals/ imports
     (``ignore_missing_imports`` makes a module it can't find Any, silently). evals/generate.py runs with evals/ on
     sys.path and imports its generators as ``gen``, which mypy, reading evals/ as a package, can't find: for mypy
     it imports the same names from ``evals.gen`` (17 imports were Any). No other benchmark module
@@ -346,30 +343,16 @@ def test_the_guide_says_when_ordnung_asks_no_question_about_a_sender_s_state() -
     assert suggest_land_why("Am Markt 1, 80331 Musterstadt")[1] == "suggested"
 
 
-def test_the_readme_s_earliest_date_promise_names_the_older_matter_exception() -> None:
-    """In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern the date shown is the 4th day's, a day later than
-    the old law's 3rd for a matter begun before the switch (SPEC § 21, ``rules.delivery.VWVFG_OLD_PROCEDURES``):
-    README's "earliest plausible date" says so, with the Länder the engine names."""
-    from ordnung.rules.delivery import VWVFG_OLD_PROCEDURES
-
-    readme = _flat(_readme())
-    start = readme.index("in doubt it picks the earliest plausible date")
-    promise = readme[start : readme.index("[docs/deadline-rules.md]", start)]
-    assert "except where a fact only you know decides (when a matter in" in promise
-    assert "a warning names the earlier date" in promise
-    words = {"BW": "Baden-Württemberg", "BY": "Bavaria", "MV": "Mecklenburg-Vorpommern"}
-    assert [land for land, word in words.items() if word in promise] == sorted(VWVFG_OLD_PROCEDURES)
-
-
-def test_the_readme_credits_geonames_for_the_postcode_data() -> None:
-    """CC BY 4.0 asks for credit, the licence and the changes: README's credit links the licence file the
-    wheel carries (``license-files``)."""
-    readme = _flat(_readme())
+def test_the_doc_map_credits_geonames_for_the_postcode_data() -> None:
+    """CC BY 4.0 asks for credit, the licence and the changes: the credit, in the doc map's *Licences* (which README
+    links), links the licence file the wheel carries (``license-files``)."""
+    licences = _flat(_section((ROOT / "docs" / "README.md").read_text(encoding="utf-8"), "## Licences"))
     assert (
         "Postcode data © [GeoNames](https://www.geonames.org/), [CC BY 4.0]"
         "(https://creativecommons.org/licenses/by/4.0/), reduced to the states of each postcode "
-        "([`LICENSE-GeoNames.txt`](src/ordnung/rules/data/LICENSE-GeoNames.txt))."
-    ) in readme
+        "([`LICENSE-GeoNames.txt`](../src/ordnung/rules/data/LICENSE-GeoNames.txt))."
+    ) in licences
+    assert "[Licences](docs/README.md#licences)" in _readme()
     assert (ROOT / "src" / "ordnung" / "rules" / "data" / "LICENSE-GeoNames.txt").is_file()
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert "src/ordnung/rules/data/LICENSE-GeoNames.txt" in project["license-files"]
@@ -517,26 +500,6 @@ def test_the_guide_s_limitations_say_how_much_one_save_can_upload() -> None:
     assert churn["changed"] * sync.DB_SLICE > sync.SLICE_CHURN_LIMIT_BYTES
 
 
-def test_readme_json_is_part_of_the_demo_s_recorded_answer() -> None:
-    """README "The model reads, code computes" shows "part of its recorded answer" for the demo's tax assessment:
-    every key and value of it is in that recording (``src/ordnung/demo/fixtures/extract/85ae2aa7….json``)."""
-    section = _readme().split("## The model reads, code computes", 1)[1]
-    excerpt = json.loads(section.split("```json\n", 1)[1].split("```", 1)[0])
-    (fixture,) = (ROOT / "src" / "ordnung" / "demo" / "fixtures" / "extract").glob("85ae2aa7*.json")
-    reading = json.loads(json.loads(fixture.read_text(encoding="utf-8"))["response"]["text"])
-    (item,) = [item for item in reading["items"] if item["quote"] == excerpt["quote"]]
-
-    def part_of(part: dict[str, Any], whole: dict[str, Any]) -> bool:
-        return all(
-            key in whole and (part_of(value, whole[key]) if isinstance(value, dict) else whole[key] == value)
-            for key, value in part.items()
-        )
-
-    assert part_of(excerpt, item)
-    # the letter whose receipt the README shows next (posted Tue 15 Sep 2026)
-    assert reading["document_date"] == "2026-09-15"
-
-
 async def test_the_guide_names_exactly_the_rules_tools() -> None:
     """The guide: the rules engine as MCP tools — the four it names are the rules-only server's."""
     paragraph = _install_part("Claude Desktop or Claude Code").split("```", 1)[0]
@@ -669,9 +632,9 @@ def test_readme_hero_shows_the_loop_880_px_wide_and_says_what_the_video_adds() -
 
 def test_readme_pictures_exist_and_have_alt_text() -> None:
     """Every picture README shows from ``docs/assets`` is a file in the repo and has alt text (the logo's is empty:
-    it is decorative)."""
+    it is decorative): the logo, the animation and its four screenshots at least."""
     images = [(src, alt) for src, alt in _images(_readme()) if src.startswith("docs/assets/")]
-    assert len(images) >= 9
+    assert len(images) >= 6
     for src, alt in images:
         assert alt is not None, src
         assert alt.strip() or src == "docs/assets/logo.svg", src
@@ -687,87 +650,21 @@ def test_the_guide_s_tour_pictures_exist_and_have_alt_text() -> None:
         assert alt and alt.strip(), src
 
 
-def test_readme_s_axe_claim_names_its_axe_and_what_is_open() -> None:
-    """README's and the guide's *Light and dark*: "no serious or critical axe violations" holds for the axe-core
+def test_the_guide_s_axe_claim_names_its_axe_and_what_is_open() -> None:
+    """The guide's *Light and dark*: "no serious or critical axe violations" holds for the axe-core
     the e2e suite runs (its version in the lockfile) and its WCAG 2.2 AA rules. From axe 4.14 these include the
     Label in Name check (WCAG 2.5.3), which 0.3.0's README still listed as open: the Inbox link, the profile row
     and the sender chips are now named by what they show (issue #37), so nothing is listed as open."""
     lock = json.loads((ROOT / "web" / "package-lock.json").read_text(encoding="utf-8"))
     axe = lock["packages"]["node_modules/axe-core"]["version"]
     version = ".".join(axe.split(".")[:2])
-    for document in (_readme(), _guide()):
-        (cell,) = [line for line in document.splitlines() if "<b>Light and dark.</b>" in line]
-        assert f"no serious or critical violations of axe {version}'s WCAG 2.2 AA rules" in cell
-        assert "Still open" not in cell
+    (cell,) = [line for line in _guide().splitlines() if "<b>Light and dark.</b>" in line]
+    assert f"no serious or critical violations of axe {version}'s WCAG 2.2 AA rules" in cell
+    assert "Still open" not in cell
+    assert "axe" not in _readme()
     assert tuple(int(part) for part in axe.split(".")[:2]) >= (4, 14), (
         "the Label in Name check runs from axe 4.14 on"
     )
-
-
-def _claimed(pattern: str) -> int:
-    found = re.search(pattern, _readme())
-    assert found, pattern
-    return int(found.group(1).replace(",", ""))
-
-
-@pytest.mark.slow  # collects the whole suite
-def test_readme_backend_test_count_holds() -> None:
-    """README's "N+ backend tests" is at most what pytest collects."""
-    claimed = _claimed(r"(\d[\d,]*)\+ backend tests")
-    collected = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "tests"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-    # pytest's -q prints "N tests collected"; with the configured -q on top, one "file: N" line per file
-    total = re.search(r"(\d+) tests? collected", collected)
-    count = (
-        int(total.group(1))
-        if total
-        else sum(int(n) for n in re.findall(r"^tests/\S+: (\d+)$", collected, re.M))
-    )
-    assert count >= claimed, collected[-500:]
-
-
-_WEB = ROOT / "web"
-#: Skipped without Node and the web app's packages, except where ``ORDNUNG_REQUIRE_MOCK_CHECK=1`` (CI's
-#: end-to-end job, which has both toolchains): there a missing toolchain fails, so the README's Vitest and
-#: Playwright counts are always checked in CI.
-_needs_web = pytest.mark.skipif(
-    os.environ.get("ORDNUNG_REQUIRE_MOCK_CHECK") != "1"
-    and (shutil.which("node") is None or not (_WEB / "node_modules" / ".bin").exists()),
-    reason="needs node and web/node_modules (npm ci in web/)",
-)
-
-
-@_needs_web
-def test_readme_vitest_and_playwright_counts_hold() -> None:
-    """README's "N+ Vitest tests" and "N+ Playwright tests" are at most what the runners list."""
-    env = {**os.environ, "CI": ""}
-    vitest = subprocess.run(
-        [str(_WEB / "node_modules" / ".bin" / "vitest"), "list"],
-        cwd=_WEB,
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-    ).stdout
-    assert len([line for line in vitest.splitlines() if " > " in line]) >= _claimed(
-        r"(\d[\d,]*)\+ Vitest tests"
-    )
-    playwright = subprocess.run(
-        [str(_WEB / "node_modules" / ".bin" / "playwright"), "test", "--list"],
-        cwd=_WEB,
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-    ).stdout
-    total = re.search(r"Total: (\d+) tests?", playwright)
-    assert total, playwright[-500:]
-    assert int(total.group(1)) >= _claimed(r"(\d[\d,]*)\+ Playwright tests")
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1641,8 +1538,7 @@ def test_the_docs_say_what_the_folder_reveals_and_how_it_was_tested() -> None:
         assert "two physical computers" in text and "still to be done" in text, document
         assert "simulated sync tool" in text, document
     assert "roughly how many letters and pages are added" in _flat(sync.__doc__ or "")
-    for document, text in (("README.md", _flat(_readme())), ("docs/guide.md", _flat(_guide()))):
-        assert "simulated sync tool" in text and "two physical computers" in text, document
+    assert "simulated sync tool" in _flat(_guide()) and "two physical computers" in _flat(_guide())
     assert "two data folders on one machine" in _flat(_guide())
 
 
@@ -4166,14 +4062,10 @@ def test_the_hidden_text_check_is_documented_as_one_layer_with_what_its_tests_ho
 
 
 def test_no_page_promises_that_hidden_text_in_a_pdf_is_always_found() -> None:
-    """The README's trust boundaries, the guide, the spec and the text layer's docstring speak of the hidden
+    """The guide, the spec and the text layer's docstring speak of the hidden
     text Ordnung *finds*, as one layer: text the check misses is read as printed, so it is neither shown nor
     kept from the model. No page says text hidden in a PDF is shown, never followed."""
-    readme, guide, spec = _doc("README.md"), _doc("docs/guide.md"), _doc("docs/SPEC.md")
-    assert (
-        "hidden text Ordnung finds in a PDF is kept from Claude and shown to you as a scam sign (one layer, not"
-        " a guarantee)"
-    ) in readme
+    guide, spec = _doc("docs/guide.md"), _doc("docs/SPEC.md")
     assert (
         "Hidden text Ordnung finds in a PDF is kept from the AI and shown; instructions aimed at an AI"
         in guide

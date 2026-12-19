@@ -193,7 +193,7 @@ def notes(changelog: str, version: str) -> str:
     blob = f"{REPOSITORY}/blob/{ref}"
     footer = (
         f"Install or update: [Install and run]({blob}/README.md#install-and-run) · "
-        f"[Updating]({blob}/README.md#updating) · [Changelog]({blob}/CHANGELOG.md)"
+        f"[Updating]({blob}/docs/guide.md#updating) · [Changelog]({blob}/CHANGELOG.md)"
     )
     return f"{absolute_links(unwrapped(section(changelog, version)), ref)}\n\n---\n\n{footer}\n"
 

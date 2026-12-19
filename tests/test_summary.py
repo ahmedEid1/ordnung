@@ -13,6 +13,7 @@ the numbers 0.4.0 published; it is deleted with the 0.4.0 machinery and its resu
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -262,16 +263,16 @@ def _block(readme: str) -> str:
     return readme[readme.index(summary.BEGIN) + len(summary.BEGIN) : readme.index(summary.END)]
 
 
-def _paragraph(readme: str) -> str:
-    (paragraph,) = [line for line in _block(readme).splitlines() if line.startswith("On ")]
-    return paragraph
+def _line(readme: str) -> str:
+    """The README block's line under its chart."""
+    (picture, line) = _block(readme).strip().splitlines()
+    assert picture.startswith('<p align="center"><picture>') and picture.endswith("</picture><br>"), picture
+    return line
 
 
-def _words(paragraph: str) -> int:
-    """Words as :func:`evals.summary.paragraph` counts them: the link's text, not its target; a token with a letter
-    or a digit ("%" and "→" are not words)."""
-    visible = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", paragraph)
-    return sum(1 for token in visible.split() if re.search(r"\w", token))
+def _visible(block: str) -> str:
+    """The block as a reader sees it: without its picture's alt text (which a screen reader reads instead)."""
+    return re.sub(r'\balt="[^"]*"', "", block)
 
 
 def _headings(page: str) -> list[str]:
@@ -365,14 +366,19 @@ def test_pending_without_a_protocol(
     world.add("alpha", 1)
     monkeypatch.setattr(summary, "PROTOCOL_FILE", world.protocol)
     monkeypatch.setattr(summary, "RESULTS_DIR", world.results)
-    for name in summary.CHARTS.values():
+    for name in summary.CHART_FILES:
         (world.root / name).parent.mkdir(parents=True, exist_ok=True)
         (world.root / name).write_text("<svg/>", encoding="utf-8")
     assert world.main("--write", paths=False) == 0
     page = (world.root / summary.PAGE).read_text(encoding="utf-8")
     readme = (world.root / "README.md").read_text(encoding="utf-8")
-    for text in (page, _block(readme)):
-        assert "not recorded yet" in text and "is not written yet" in text
+    assert "not recorded yet" in page and "is not written yet" in page
+    block = _block(readme).strip()
+    assert block == (
+        f"This version's held-out run is not recorded yet; [0.4.0's result]({summary.EARLIER_PAGE}) is kept "
+        f"unchanged at commit `{summary.EARLIER_COMMIT[:8]}`."
+    )
+    for text in (page, block):
         assert "PROTOCOL.md)" not in text
         assert f"]({summary.EARLIER_PAGE})" in text
     assert page.startswith("# Evaluation\n") and _headings(page) == PENDING_HEADINGS
@@ -383,12 +389,14 @@ def test_pending_without_a_protocol(
     )
     assert "%" not in page and "--check evals/results" not in page
     assert readme.startswith("# Project\n") and readme.endswith("## Next\n\nKept as it is.\n")
-    assert not any((world.root / name).exists() for name in summary.CHARTS.values())
+    assert not any((world.root / name).exists() for name in summary.CHART_FILES)
     assert world.main("--check", paths=False) == 0
-    (world.root / summary.CHARTS["dark"]).write_text("<svg/>", encoding="utf-8")
-    capsys.readouterr()
-    assert world.main("--check", paths=False) == 1
-    assert summary.CHARTS["dark"] in capsys.readouterr().err
+    for name in summary.CHART_FILES:
+        (world.root / name).write_text("<svg/>", encoding="utf-8")
+        capsys.readouterr()
+        assert world.main("--check", paths=False) == 1
+        assert name in capsys.readouterr().err
+        (world.root / name).unlink()
 
 
 def test_pending_before_the_primary_splits_first_read(tmp_path: Path) -> None:
@@ -402,7 +410,10 @@ def test_pending_before_the_primary_splits_first_read(tmp_path: Path) -> None:
     page = (world.root / summary.PAGE).read_text(encoding="utf-8")
     block = _block((world.root / "README.md").read_text(encoding="utf-8"))
     assert "[the protocol](../evals/PROTOCOL.md) says what it will measure" in page
-    assert "[the protocol](evals/PROTOCOL.md) says what it will measure" in block
+    assert (
+        "not recorded yet ([its protocol](evals/PROTOCOL.md));" in block
+        and len(block.strip().splitlines()) == 1
+    )
     assert _headings(page) == PENDING_HEADINGS
     assert f"- One model, `{MODEL}`, through the Claude CLI {CLI}, as the protocol names it," in page
     assert "follows [the protocol](../evals/PROTOCOL.md)" in page
@@ -769,7 +780,7 @@ def _verdict_outcome(condition: str, read: int, letter: str, index: int) -> str:
     return "late" if int(letter[1:]) < wrong else "right"
 
 
-def test_the_verdict_in_each_direction_reaches_the_page_and_the_readme(tmp_path: Path) -> None:
+def test_the_verdict_in_each_direction_reaches_the_page(tmp_path: Path) -> None:
     """Against LLM only 20 clusters differ, all for Ordnung (p = 2/2^20); against the rules text 10, all against it
     (p = 2/2^10); against the tool none (p = 1). Holm: 3 × 2^-19, 2 × 2^-9, 1."""
     world = World(tmp_path)
@@ -790,74 +801,57 @@ def test_the_verdict_in_each_direction_reaches_the_page_and_the_readme(tmp_path:
         "| LLM + rules tool | 75.0 % | 0.0 points |" in page
         and "| 1.000 | 1.000 | no clear difference |" in page
     )
-    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
-    assert (
-        "The same model alone: 25.0 % (Ordnung ahead); with the rules pasted in: 100.0 % (Ordnung behind); with "
-        "the engine as a tool: 75.0 % (no clear difference)." in paragraph
-    )
-    assert "each read once" in paragraph and _words(paragraph) <= 70
+    # the README shows the chart and a link to the page, which states every verdict with its numbers
+    block = _block((world.root / "README.md").read_text(encoding="utf-8"))
+    assert not any(words in block for words in summary.VERDICTS.values())
 
 
 # --------------------------------------------------------------------------------------------------
-# The README paragraph
+# The README block
 # --------------------------------------------------------------------------------------------------
 
 
-def test_the_readme_paragraph(world: World) -> None:
+def test_the_readme_block_is_the_small_chart_and_one_line(world: World) -> None:
+    """The README block is one paragraph: the README's chart, 480 px wide, in light and dark, every number in its
+    alt text, and one line linking the report; no number typed beside it."""
     assert world.main("--write") == 0
     readme = (world.root / "README.md").read_text(encoding="utf-8")
     assert readme.startswith("# Project\n\nIntro.\n\n## Evaluation\n\n" + summary.BEGIN + "\n")
     assert readme.endswith(summary.END + "\n\n## Next\n\nKept as it is.\n")
-    block = _block(readme)
-    assert block.count("<picture>") == 1 and 'srcset="docs/assets/eval-dark.svg"' in block
-    assert 'src="docs/assets/eval-light.svg" width="720"' in block
-    paragraph = _paragraph(readme)
-    assert paragraph == (
-        "On 7 deadlines in 5 synthetic letters and 1 phone photo of them, each read three times, Ordnung dates 95.2 % "
-        "exactly right (95 % CI " + summary._ci(world.build().primary.conditions["ordnung"].exact) + "). "
-        "The same model alone: 66.7 % (no clear difference); with the rules pasted in: 100.0 % (no clear "
-        "difference); with the engine as a tool: 95.2 % (no clear difference). Late or missed: Ordnung 4.8 %, the "
-        "others 0.0–19.0 %. [How it was measured, every number and its limits →](docs/evals.md)"
+    built = world.build()
+    alt = summary.chart_description(built, summary._readme_axis(built))
+    assert _block(readme) == (
+        '\n<p align="center"><picture><source media="(prefers-color-scheme: dark)" '
+        'srcset="docs/assets/eval-readme-dark.svg"><img src="docs/assets/eval-readme-light.svg" width="480" '
+        f'alt="{html.escape(alt)}"></picture><br>\n'
+        '<a href="docs/evals.md">How it was measured, every number and its limits →</a></p>\n'
     )
-    assert _words(paragraph) <= 70
+    for numbers in built.primary.conditions.values():
+        exact = numbers.exact
+        assert (
+            f"{summary.LABELS[numbers.condition]} {summary._pct(exact.value)} (95 % CI {summary._ci(exact)})"
+            in alt
+        )
+    assert "%" not in _visible(_block(readme)) and "Differences" not in readme
+    assert 360 <= summary.README_WIDTH <= 480
 
 
-def test_the_readme_paragraph_is_70_words_at_most_in_its_longest_form(tmp_path: Path) -> None:
-    """The longest form: every verdict "no clear difference", four reads ("4 times") and differences from the
-    protocol (here 11: every read of another claude version and with an uncommitted change, and one error)."""
-    world = World(tmp_path)
-    world.write_protocol({"reads": "4", "secondary_reads": "1"})
-    letters = tuple((f"V{i:03d}", f"V{i:03d}", 1, "text", "fam") for i in range(100))
-    for read in range(1, 5):
-        world.add("alpha", read, letters=letters, outcome_of=lambda c, r, letter, i: "right")
-    world.add("beta", 1, letters=NEW_LETTERS)
-    assert world.main("--write") == 0
-    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
-    assert paragraph.count("(no clear difference)") == 3 and "each read 4 times" in paragraph
-    assert "On 100 deadlines in 100 synthetic letters" in paragraph and "Differences" not in paragraph
-    assert _words(paragraph) == 63
-    for read in range(1, 5):
-        world.edit("alpha", read, lambda d: d["meta"].update(cli_versions=["9.9.10"], dirty=["src/x.py"]))
-    world.edit("beta", 1, lambda d: d["meta"].update(cli_versions=["9.9.10"], dirty=["src/x.py"]))
-    world.edit("beta", 1, lambda d: _score(d, 0).update(error="timeout"))
-    assert world.main("--write") == 0
-    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
-    assert (
-        "Late or missed: Ordnung 0.0 %, the others 0.0 %. Differences from the protocol: 11. [How it"
-        in paragraph
-    )
-    assert _words(paragraph) == 68
-
-
-def test_the_readme_paragraph_states_no_claim_the_data_cannot_back(world: World) -> None:
-    """Nothing about when the letters were written or whether the code was fixed: the reads cannot show it. A read
-    recorded from another tree is counted in the paragraph itself."""
+def test_the_readme_line_counts_the_differences_from_the_protocol(world: World) -> None:
+    """The README never hides a difference from the protocol: its line counts them before the link (each is listed
+    on the page), and the chart's alt text says so too. A read recorded from another tree is one of them."""
     world.edit("alpha", 1, lambda d: d["meta"]["fingerprints"].update(ordnung="f" * 16))
     world.edit("alpha", 1, lambda d: d["meta"].update(dirty=["src/ordnung/rules/deadlines.py"]))
     assert world.main("--write") == 0
-    paragraph = _paragraph((world.root / "README.md").read_text(encoding="utf-8"))
-    assert "fixed" not in paragraph and "written" not in paragraph
-    assert "Differences from the protocol: 2. [How it was measured" in paragraph
+    readme = (world.root / "README.md").read_text(encoding="utf-8")
+    assert _line(readme) == (
+        'Differences from the protocol: 2. <a href="docs/evals.md">How it was measured, every number and its limits '
+        "→</a></p>"
+    )
+    assert "Differences from the protocol: 2, listed in docs/evals.md." in _block(readme)
+    for name in summary.README_CHARTS.values():
+        assert "Differences from the protocol: 2, listed in docs/evals.md." in (world.root / name).read_text(
+            encoding="utf-8"
+        )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -919,10 +913,13 @@ def test_each_difference_from_the_protocol_is_published(world: World, case: str)
     assert f"- `{split}` read {read} (`2030-01-02-model-{split}-r{read}.json`):\n  - {expected}" in section
     assert "1 difference from" in section and section.count("\n- `") == 1
     assert page.index("## Differences from the protocol") < page.index("## Limitations")
-    for theme in summary.CHARTS.values():
-        assert "Differences from the protocol: 1, listed in" in (world.root / theme).read_text(
+    for name in summary.CHART_FILES:
+        assert "Differences from the protocol: 1, listed in" in (world.root / name).read_text(
             encoding="utf-8"
         )
+    assert _line((world.root / "README.md").read_text(encoding="utf-8")).startswith(
+        "Differences from the protocol: 1. <a "
+    )
 
 
 def test_a_claude_version_written_without_its_suffix_is_no_difference(tmp_path: Path) -> None:
@@ -938,7 +935,7 @@ def test_a_claude_version_written_without_its_suffix_is_no_difference(tmp_path: 
 # --------------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", [summary.PAGE, *summary.CHARTS.values(), "README.md"])
+@pytest.mark.parametrize("name", [summary.PAGE, *summary.CHART_FILES, "README.md"])
 def test_check_passes_after_write_and_fails_after_a_one_byte_edit(
     world: World, name: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1054,6 +1051,43 @@ def test_the_chart(world: World, theme: str) -> None:
     assert f"Axis from {summary._percent(low)} to 100 %." in svg
     ticks = [text.text for text in texts if text.get("text-anchor") == "middle"]
     assert ticks[0] == summary._percent(low) and ticks[-1] == "100 %"  # the axis starts on a labelled tick
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_readme_chart(world: World, theme: str) -> None:
+    """The README's chart is drawn 480 px wide, the width the README shows it at, so its text stays 12 px or more:
+    the same dots, intervals, colours and shapes as the page's chart, each condition's rate beside its row, and every
+    number (the intervals' too) in its description."""
+    built = world.build()
+    svg = summary.readme_chart(built, theme)
+    root = ET.fromstring(svg)
+    namespace = "{http://www.w3.org/2000/svg}"
+    assert root.get("width") == str(summary.README_WIDTH) == "480"
+    assert root.get("viewBox", "").startswith("0 0 480 ")
+    assert re.findall(r"https?://[^\"'\s)]+", svg) == ["http://www.w3.org/2000/svg"]
+    for banned in ("href", "url(", "@import", "<image", "<script", "<foreignObject", "<style"):
+        assert banned not in svg
+    title, desc = root.find(f"{namespace}title"), root.find(f"{namespace}desc")
+    assert title is not None and desc is not None and title.text and desc.text
+    assert root.get("aria-labelledby") == f"eval-readme-{theme}-t eval-readme-{theme}-d"
+    assert desc.text == summary.chart_description(built, summary._readme_axis(built))
+    texts = root.findall(f".//{namespace}text")
+    assert texts and all(float(text.get("font-size", "0")) >= 12 for text in texts)
+    assert all(float(text.get("x", "0")) <= 480 for text in texts)
+    for numbers in built.primary.conditions.values():
+        name, exact = summary.LABELS[numbers.condition], numbers.exact
+        assert f"{name} {summary._pct(exact.value)} (95 % CI {summary._ci(exact)})" in desc.text
+        assert any(text.text == summary._pct(exact.value) for text in texts)
+        assert f"fill:{summary.THEMES[theme][numbers.condition]}" in svg
+    labels = [text.text for text in texts if text.text in summary.LABELS.values()]
+    assert labels == [summary.LABELS[c] for c in CONDITIONS]
+    marks = [
+        child.tag.removeprefix(namespace) for child in root if child.find(f"{namespace}title") is not None
+    ]
+    assert marks[::2] == ["circle", "polygon", "rect", "polygon"]
+    low, high = summary._readme_axis(built)
+    ticks = [text.text for text in texts if text.get("text-anchor") == "middle"]
+    assert ticks[0] == summary._percent(low) and ticks[-1] == "100 %" and high == 1
 
 
 #: 40 letters, one deadline each, read once, about a third dated right: the axis starts low.

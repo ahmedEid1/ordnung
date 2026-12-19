@@ -79,29 +79,26 @@ PICTURES: dict[str, tuple[int, int] | None] = {
 }
 #: the dialog at 2 (770 px when the media were last redone), with about a quarter more
 WHY_WIDTH_MAX = 960
-#: dark on purpose: README shows the dark theme once on a computer and once on a phone
+#: dark on purpose: the guide shows the dark theme once on a computer and once on a phone
 DARK_PICTURES = frozenset({"today-dark.png", "mobile-dark.png"})
 
 
 def eval_charts() -> frozenset[str]:
-    """The evaluation's chart in ``docs/assets``, light and dark: ``python -m evals.summary`` writes it, not ``make
-    capture`` (and ``--check`` holds it to the protocol and the results files), once the protocol's run has a read;
-    while the report is pending there is none."""
+    """The evaluation's charts in ``docs/assets`` (the report's and the README's), light and dark: ``python -m
+    evals.summary`` writes them, not ``make capture`` (and ``--check`` holds them to the protocol and the results
+    files), once the protocol's run has a read; while the report is pending there are none."""
     readme = (ROOT / summary.README).read_text(encoding="utf-8")
     rendered = summary.render(summary.PROTOCOL_FILE, summary.RESULTS_DIR, readme)
-    return frozenset(Path(name).name for name in summary.CHARTS.values() if rendered[name] is not None)
+    return frozenset(Path(name).name for name in summary.CHART_FILES if rendered[name] is not None)
 
 
 #: an evaluation chart's budget: hand-written SVG, light and dark, each within it
 EVAL_CHART_BYTES = 40_000
 #: what a path of the capturing computer starts with, in any file's bytes
 PATH_MARKS = (b"/home/", b"/Users/", b"/root/", b"/tmp/", b"\\Users\\")
-#: README's drawn diagram of how a letter is handled, light and dark: two SVG files kept by hand (no script writes
-#: them; tests/test_readme.py keeps their words the same), each about 3.2 KB
-PIPELINE_SVGS = frozenset({"pipeline-light.svg", "pipeline-dark.svg"})
-PIPELINE_SVG_BYTES = 8_000
-#: everything else ``docs/assets`` holds: the README's video, its WebP and GIF, the logo and the diagram
-OTHER_MEDIA = frozenset({"demo.webp", "demo.gif", "demo.mp4", "logo.svg"}) | PIPELINE_SVGS
+#: everything else ``docs/assets`` holds: the README's video, its WebP and GIF, and the logo (README's diagram is
+#: Mermaid, in the README itself)
+OTHER_MEDIA = frozenset({"demo.webp", "demo.gif", "demo.mp4", "logo.svg"})
 
 _needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 
@@ -946,8 +943,8 @@ def test_the_tour_cuts_the_letter_as_it_was_while_being_read() -> None:
 
 
 def test_docs_assets_holds_the_readme_media_only() -> None:
-    """``docs/assets`` holds README's pictures, the benchmark chart, the video, its WebP and GIF, the logo and the
-    diagram, and nothing else: no folder (a stopped capture's ``video``) and no recording."""
+    """``docs/assets`` holds the README's and the guide's pictures, the evaluation's charts, the video, its WebP and
+    GIF and the logo, and nothing else: no folder (a stopped capture's ``video``) and no recording."""
     entries = {path.name: path for path in ASSETS.iterdir()}
     assert not [name for name, path in entries.items() if path.is_dir()]
     charts = eval_charts()
@@ -964,8 +961,6 @@ def test_the_readme_pictures_are_2880_by_1800_within_budget_and_in_their_theme()
     assert found == set(PICTURES), found ^ set(PICTURES)
     for name in eval_charts():
         assert (ASSETS / name).stat().st_size <= EVAL_CHART_BYTES, name
-    for name in PIPELINE_SVGS:
-        assert (ASSETS / name).stat().st_size <= PIPELINE_SVG_BYTES, name
     for name, size in PICTURES.items():
         path = ASSETS / name
         assert path.stat().st_size <= PNG_BYTES, name

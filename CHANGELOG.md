@@ -746,7 +746,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
 
 ## 0.3.0 — 2026-10-29
 
-The second numbered release. [Updating](README.md#updating) says how to install it; *Upgrading* below says
+The second numbered release. [Updating](docs/guide.md#updating) says how to install it; *Upgrading* below says
 what a computer still on 0.2.0 does with what this version adds, if you use hand-off sync between the two.
 
 In short: your household, your tax year and your letters as files, a moving checklist, a sender's state
@@ -876,7 +876,7 @@ version tag builds, checks and publishes on GitHub.
   Release with this changelog's section. Publishing to PyPI waits until the owner has set it up
   ([docs/releasing.md](docs/releasing.md)): until then a release goes to GitHub only. It uses PyPI's
   Trusted Publishing, so no token is stored anywhere, and a pull request never publishes. On PyPI the
-  README's links and pictures point to GitHub. [Updating](README.md#updating) says how to install one release
+  README's links and pictures point to GitHub. [Updating](docs/guide.md#updating) says how to install one release
   by its tag.
 - **CI checks more.** It replays the holdout, holdout2 and dev splits too, and the numbers without the
   sender's Land, each gated at the published number (no model calls); its slow checks run in a job of their
@@ -1068,7 +1068,7 @@ tools; and a demo with recorded answers and zero tokens.
 
 - Updates install: the version now goes up with each release (the Python package reads it from
   `src/ordnung/__init__.py`; tests check that the web app and the demo say the same), and
-  [Updating](README.md#updating) says how to update.
+  [Updating](docs/guide.md#updating) says how to update.
 - Claude Code setup advice follows Anthropic's installer for each system and names the Claude plans that
   include it. A Claude Code older than 2.1.0 no longer counts as ready: letters wait, and nothing is sent,
   until it is updated.
@@ -1096,7 +1096,7 @@ tools; and a demo with recorded answers and zero tokens.
 
 ### Upgrading
 
-- Follow [Updating](README.md#updating): `pipx reinstall ordnung` (or `uv tool upgrade ordnung`), then
+- Follow [Updating](docs/guide.md#updating): `pipx reinstall ordnung` (or `uv tool upgrade ordnung`), then
   `ordnung doctor`. With hand-off sync, update both computers.
 - Ordnung now needs Claude Code 2.1.0 or newer; `claude update` updates it. Until then letters wait.
 - `ordnung backup` and the download in Settings → Data refuse a passphrase under about 70 bits by

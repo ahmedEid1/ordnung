@@ -295,6 +295,14 @@ def test_every_end_to_end_test_runs_in_exactly_one_leg() -> None:
     assert sorted(seen) == sorted(whole), "a test runs in no leg or in two: compare the two lists"
 
 
+def test_ci_runs_on_pull_requests_on_pushes_to_main_and_on_a_schedule() -> None:
+    """CI runs on every pull request, on a push to ``main`` (a merge) and on a Monday schedule that checks the
+    newest dependencies; no other branch's push starts it."""
+    triggers = _workflow()[True]  # PyYAML reads the key ``on:`` as True
+    assert triggers["push"] == {"branches": ["main"]}
+    assert "pull_request" in triggers and "schedule" in triggers
+
+
 def test_only_a_pull_request_s_older_run_is_cancelled() -> None:
     """A newer push to a pull request cancels that pull request's older run. A push to main never cancels a run
     that is going on: release.yml releases a tag only when CI's push run on its commit passed, and a cancelled run

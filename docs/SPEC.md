@@ -2383,24 +2383,20 @@ tsc/eslint/vitest; Playwright tour e2e with axe; commit history in small, meanin
 ## 19. Docs contract: README, guide and doc map
 Three documents, each for its reader; their numeric claims are checked by `tests/test_docs_claims.py`.
 
-**README**, for a first-time user and a hiring manager. It is also the project page on PyPI (`pyproject.toml`,
-`[tool.hatch.metadata.hooks.fancy-pypi-readme]`), so it stays under 250 lines and draws no Mermaid. It reads in two
-parts: what Ordnung is and how to try it, then how it works and how it is measured. In this order: the pitch (Claude
-reads, tested code computes) with one line of links (the online demo, the tour video, Install, Privacy); the
-animation of the golden path (demo.webp, with the GIF for browsers without WebP; the first part of the tour video: a
-letter arrives, what it is, what to do and by when, the sentence the date came from and how it was worked out);
-*The model reads, code computes*: one worked example (the demo's tax assessment, its sentence and the receipt from
-the letter's date to the deadline, each step with its law), with the recorded `DateSpec` and the in-doubt rule
-folded; *Install and run* (the online demo, `ordnung demo` for free, your own letters, then the three commands)
-and *Updating*, each pointing to the guide; *What it does*, in four screenshots, a few one-line points and the two
-phone pictures; *Privacy*, SPEC §1's statement; *Limitations*, the main ones; a line saying the rest is for readers
-who want to check the work; *How it works*: the pipeline drawn as an SVG in light and dark
-(`docs/assets/pipeline-light.svg`, `pipeline-dark.svg`, kept by hand), the trust boundaries (a summary, the table
-folded) and how it is tested (the counts, the details folded); *Evaluation*: the block `python -m evals.summary`
-writes, alone (never edited by hand, never folded); *How it
-was built* (Claude Code as pair programmer; correctness from outside the model); *Documentation*, one line of links;
-*Disclaimer*, with the licence credits in small print, never folded. A fold (`<details>`) holds only depth a reader
-can do without: PyPI shows every fold closed.
+**README**, for a first-time user and a hiring manager: compact, every line earning its place, nothing folded, no
+badges. It is also the project page on PyPI (`pyproject.toml`, `[tool.hatch.metadata.hooks.fancy-pypi-readme]`),
+so it stays under 250 lines, and its diagram, which PyPI does not draw, is a link to it on GitHub there. In this
+order: the pitch (Claude reads, tested code computes) with one line of links (the online demo, the tour video,
+Install); the animation of the golden path (demo.webp, with the GIF for browsers without WebP; the first part of the
+tour video: a letter arrives, what it is, what to do and by when, the sentence the date came from and how it was
+worked out); *The model reads, code computes*: one worked example in a few lines (the demo's tax assessment, its
+sentence and the steps from the letter's date to the deadline, each with its law); *What it does*, in four
+screenshots with a few words each and three one-line points; *Install and run* (what it needs, the install and
+the two commands, `ordnung demo` for free and `ordnung serve` for your own letters), pointing to the guide;
+*Privacy*, SPEC §1's statement; *How it works*: one Mermaid flowchart of a letter's way through the parts and a few
+lines on the trust boundaries; *Evaluation*: the block `python -m evals.summary` writes, alone (the small chart and
+one line, never edited by hand); *Limitations*, the main ones in a few lines with a link to every one;
+*Documentation*, one line of links, the licences (in the doc map) among them.
 
 **The guide** (`docs/guide.md`), for someone using Ordnung: a tour in screenshots, install and run (incl.
 `ordnung mcp install` and autostart), updating, the environment variables Ordnung reads, and every limitation.

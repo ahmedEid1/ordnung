@@ -120,14 +120,19 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 path = "src/ordnung/__init__.py"
 
-# PyPI shows the README without the repository around it, and gives its headings no ids: pictures load from
-# GitHub's raw files, and links and anchors open GitHub's pages (of main: the hook can't read the version).
-# tests/test_release_workflow.py checks that no relative link is left and that nothing else changes.
+# PyPI shows the README without the repository around it, gives its headings no ids and draws no Mermaid: the
+# diagram becomes a link to it on GitHub, pictures load from GitHub's raw files, and links and anchors open GitHub's
+# pages (of main: the hook can't read the version). tests/test_release_workflow.py checks that no relative link is
+# left and that nothing else changes.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(?ms)^```mermaid\n.*?^```$'
+replacement = '*[How it works: the diagram, on GitHub](https://github.com/ahmedEid1/ordnung#how-it-works)*'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?![a-z][a-z0-9+.-]*:)([^"]+)"'

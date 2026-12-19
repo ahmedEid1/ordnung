@@ -46,3 +46,14 @@ to try it and how it is measured; start there.
 - [releasing.md](releasing.md): how is a release made, and what is the one-time setup for PyPI?
 - [SECURITY.md](../SECURITY.md): how do I report a vulnerability privately?
 - [CHANGELOG.md](../CHANGELOG.md): what changed in each version?
+
+## Licences
+
+Ordnung is MIT licensed ([LICENSE](../LICENSE)). Postcode data © [GeoNames](https://www.geonames.org/),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reduced to the states of each postcode
+([`LICENSE-GeoNames.txt`](../src/ordnung/rules/data/LICENSE-GeoNames.txt)). The drafted letters' DejaVu fonts come
+with their own licence ([`LICENSE-DejaVu.txt`](../src/ordnung/drafts/fonts/LICENSE-DejaVu.txt)). The web app bundles
+open-source packages and the Inter and Fraunces fonts under their own licences (MIT, ISC and the SIL Open Font
+License 1.1); their notices ship with it in
+[`THIRD-PARTY-NOTICES.txt`](../src/ordnung/web/dist/THIRD-PARTY-NOTICES.txt), written when the web app is built. The
+Python packages Ordnung runs on are not bundled: pip installs each with its own licence.

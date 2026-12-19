@@ -57,9 +57,10 @@ workflow, and a fork never uploads to PyPI.
 
 </details>
 
-On PyPI the project page shows the README, with its links and pictures pointing to GitHub (`pyproject.toml`,
-`[tool.hatch.metadata.hooks.fancy-pypi-readme]`). They point to `main`, not to the release's tag, so a later
-change to the README also changes what that page links to.
+On PyPI the project page shows the README, with its links and pictures pointing to GitHub and its diagram as a
+link to it there, since PyPI draws no Mermaid (`pyproject.toml`, `[tool.hatch.metadata.hooks.fancy-pypi-readme]`).
+They point to `main`, not to the release's tag, so a later change to the README also changes what that page links
+to.
 
 ## Making a release
 

@@ -1,8 +1,7 @@
-"""README.md, which is also the PyPI page: short, its sections in their order, no Mermaid but its drawn diagram,
-code lines that fit GitHub's column, nothing folded that a reader must see, a CI badge that shows ``main``, the
-Python versions CI tests and pyproject.toml allows, an install that says what it needs and names no tag, a scam
-caption that says what SPEC §21 says, a trust table that names the phone's listener, an Evaluation section that is
-the generated block alone, the privacy statement SPEC §1 asks for.
+"""README.md, which is also the PyPI page: short, its sections in their order, one diagram (a Mermaid flowchart,
+which PyPI shows as a link to it on GitHub), code lines that fit GitHub's column, nothing folded, the oldest Python
+pyproject.toml allows, an install that says what it needs and names no tag, an Evaluation section that is the
+generated block alone, the privacy statement SPEC §1 asks for, and a link to the licences.
 
 Most of the rest of what README states is pinned where the fact lives (``tests/test_docs_claims.py``,
 ``test_summary.py``, ``test_release_workflow.py`` and the others that read it).
@@ -22,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 #: The README is the PyPI page and the first thing a visitor reads: what does not fit is in docs/guide.md.
 MAX_LINES = 250
-REPOSITORY = "https://github.com/ahmedEid1/ordnung"
 #: SPEC §1's lead to its privacy statement, which is in italics after it.
 SPEC_PRIVACY = "**Honest privacy statement (use this wording everywhere):** *"
 #: A command line that installs Ordnung with pipx or uv.
@@ -61,8 +59,8 @@ def test_the_readme_is_under_its_limit() -> None:
 
 def test_the_evaluation_section_is_the_generated_block_alone() -> None:
     """The Evaluation section is its heading and the block ``python -m evals.summary`` writes, nothing else: no
-    lead, no note and no bullet typed beside it. The block holds at most one picture (the chart, in light and dark)
-    and one paragraph."""
+    lead, no note and no bullet typed beside it. The block is one paragraph: at most one picture (the small chart,
+    in light and dark) and one line, with no number outside the picture's alt text."""
     from evals.summary import BEGIN, END
 
     section = _section("Evaluation")
@@ -70,61 +68,44 @@ def test_the_evaluation_section_is_the_generated_block_alone() -> None:
     block = section.split(BEGIN, 1)[1].split(END, 1)[0].strip()
     assert block and "\n\n" not in block, block
     assert block.count("<picture>") <= 1 and "<details>" not in block
+    assert len(block.splitlines()) <= 2, block
+    assert "%" not in re.sub(r'\balt="[^"]*"', "", block), block
 
 
-#: README's drawn diagram of how a letter is handled: two SVG files kept by hand, the same but for their colours
-PIPELINE = {theme: ROOT / "docs" / "assets" / f"pipeline-{theme}.svg" for theme in ("light", "dark")}
-#: an SVG's text, title and description: what a reader sees, or hears from a screen reader
-_SVG_WORDS = re.compile(r"<(text|title|desc)\b[^>]*>([^<]*)</\1>")
+_MERMAID = re.compile(r"^```mermaid\n(.*?)^```$", re.M | re.S)
 
 
-def _without_colours(svg: str) -> str:
-    """An SVG of README's diagram with its colours and its ids' theme taken out."""
-    return re.sub(r"#[0-9a-f]{6}\b", "#", re.sub(r"pipeline-(?:light|dark)-", "pipeline-", svg))
-
-
-def test_the_readme_draws_no_mermaid_but_its_drawn_diagram() -> None:
-    """PyPI shows README.md as its project page and draws no Mermaid; the architecture's diagram is in
-    docs/architecture.md. README shows its own, drawn: one ``<picture>`` with the dark file for a dark theme and
-    the light one for everyone else (PyPI shows only the light ``<img>``), an alt text that says what the diagram
-    says (its description, word for word), and the same words in both files, which differ only in colours and ids."""
+def test_the_readme_s_one_diagram_is_a_mermaid_flowchart_of_a_letter_s_way() -> None:
+    """README draws one diagram, a Mermaid flowchart (GitHub draws it in light and dark), of a letter's way through
+    Ordnung's parts: from the letter to Claude, the checks and the rules engine, the database on the computer and
+    what the person uses. No drawn picture of it beside it, and no file of one left in docs/assets. PyPI draws no
+    Mermaid: there the block is a link to the diagram on GitHub (tests/test_release_workflow.py)."""
     readme = _readme()
-    assert "```mermaid" not in readme
-    pictures = [
-        p for p in re.findall(r"<picture>.*?</picture>", readme, re.S) if "docs/assets/pipeline-" in p
-    ]
-    (picture,) = pictures
-    assert picture.startswith(
-        '<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">'
-        '<img src="docs/assets/pipeline-light.svg" '
-    ), picture
-    svgs = {theme: path.read_text(encoding="utf-8") for theme, path in PIPELINE.items()}
-    words = {theme: [_flat(match[1]) for match in _SVG_WORDS.findall(svg)] for theme, svg in svgs.items()}
-    assert words["light"] == words["dark"] and len(words["light"]) >= 10, words
-    (desc,) = [_flat(match[1]) for match in _SVG_WORDS.findall(svgs["light"]) if match[0] == "desc"]
-    alt = re.search(r'\balt="([^"]*)"', picture)
-    assert alt and _flat(alt.group(1)) == desc
-    assert _without_colours(svgs["light"]) == _without_colours(svgs["dark"])
-    for svg in svgs.values():  # shown as an image: nothing to run, nothing to fetch
-        assert not re.search(r"<(?:script|image|foreignObject|style)\b|@import|href=", svg)
+    (diagram,) = _MERMAID.findall(readme)
+    assert diagram.startswith("flowchart "), diagram
+    for part in (
+        "watched folder",
+        "Ingest",
+        "hidden-text check",
+        "Claude Code",
+        "no tools · JSON schema",
+        "Verify",
+        "Rules engine",
+        "SQLite",
+        "127.0.0.1",
+        "Ask",
+        "read-only MCP tools",
+    ):
+        assert part in diagram, part
+    assert "pipeline-" not in readme
+    assert not list((ROOT / "docs" / "assets").glob("pipeline-*"))
+    assert "## How it works\n\n```mermaid\n" in readme
 
 
-def test_the_readme_s_ci_badge_counts_pushes_to_main_only() -> None:
-    """CI also runs on pull requests and on a Monday schedule that checks the newest dependencies; the badge
-    shows the runs on ``main`` after a merge."""
-    (badge,) = re.findall(r'<img alt="CI" src="([^"]+)"', _readme())
-    assert badge == f"{REPOSITORY}/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"
-    triggers = _workflow()[True]  # PyYAML reads the key ``on:`` as True
-    assert triggers["push"] == {"branches": ["main"]}
-    assert "pull_request" in triggers and "schedule" in triggers
-
-
-def test_the_readme_s_python_versions_are_the_ones_ci_tests_and_pyproject_allows() -> None:
-    """The badge and the CI bullet name the backend job's Python versions, and the install names the oldest that
-    pyproject.toml's ``requires-python`` allows, which is the oldest CI tests. The job's Pythons are two lists, a
-    pull request's and every other event's: a pull request tests the oldest in the lowest versions' job alone
-    (tests/test_ci_workflow.py says why), so the bullet's "on every pull request" names that job's Python too."""
-    readme = _readme()
+def test_the_readme_s_python_version_is_the_oldest_pyproject_allows() -> None:
+    """The install names the oldest Python that pyproject.toml's ``requires-python`` allows, which is the oldest CI
+    tests (the backend job's Pythons are two lists, a pull request's and every other event's: tests/test_ci_workflow.py
+    says why a pull request tests the oldest in the lowest versions' job alone)."""
     jobs = _workflow()["jobs"]
     on_pull_request, versions = (
         json.loads(listed)
@@ -134,14 +115,10 @@ def test_the_readme_s_python_versions_are_the_ones_ci_tests_and_pyproject_allows
         s["with"]["python-version"] for s in jobs["lowest"]["steps"] if "setup-uv" in s.get("uses", "")
     ]
     assert sorted({lowest, *on_pull_request}) == versions, "a pull request tests every Python main does"
-    oldest, newest = versions[0], versions[-1]
+    oldest = versions[0]
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["requires-python"] == f">={oldest}"
-    badge = f'<img alt="Python {oldest}–{newest}" src="https://img.shields.io/badge/python-{oldest}%E2%80%93{newest}-'
-    assert badge in readme
-    assert f"You need Git, Python {oldest} or newer," in _plain(readme)
-    tested = ", ".join(versions[:-1]) + f" and {newest}"
-    assert f"the backend tests on Python {tested};" in _flat(readme)
+    assert f"You need Git, Python {oldest} or newer," in _plain(_readme())
 
 
 def test_the_readme_names_git_and_uv_or_pipx_before_its_first_install_line() -> None:
@@ -162,11 +139,13 @@ def test_the_readme_installs_no_tag() -> None:
     assert [line for line in install_lines if "@v" in line] == []
 
 
-def test_the_readme_s_scam_caption_says_where_the_dates_show_and_what_brings_the_reminders_back() -> None:
+def test_the_guide_s_scam_caption_says_where_the_dates_show_and_what_brings_the_reminders_back() -> None:
     """SPEC §21 "Scam checks": a flagged letter's dates still show on its page and in the warning, *I checked —
-    it's genuine* brings its to-dos back, and it never gets a GiroCode (``Ledger.scam_checked``)."""
-    cells = [cell.split("</td>", 1)[0] for cell in _readme().split("<td")[1:]]
-    (caption,) = [_flat(cell) for cell in cells if 'src="docs/assets/scam.png"' in cell]
+    it's genuine* brings its to-dos back, and it never gets a GiroCode (``Ledger.scam_checked``). The guide's tour
+    says so under its picture (README's caption is a few words)."""
+    guide = (ROOT / "docs" / "guide.md").read_text(encoding="utf-8")
+    cells = [cell.split("</td>", 1)[0] for cell in guide.split("<td")[1:]]
+    (caption,) = [_flat(cell) for cell in cells if 'src="assets/scam.png"' in cell]
     for words in (
         "Its dates still show on its page and in the warning",
         "stay off Today, the calendar and the notification until you choose <i>I checked — it's genuine</i>",
@@ -184,34 +163,22 @@ def test_the_readme_s_scam_caption_says_where_the_dates_show_and_what_brings_the
     ):
         assert words in scam, words
     assert hasattr(Ledger, "scam_checked")
+    readme_cells = [cell.split("</td>", 1)[0] for cell in _readme().split("<td")[1:]]
+    (short,) = [_flat(cell) for cell in readme_cells if 'src="docs/assets/scam.png"' in cell]
+    assert "don't pay" in short and "genuine" not in short  # nothing that needs the guide's words to be true
 
 
-def test_the_readme_s_trust_boundaries_name_the_phone_s_listener() -> None:
+def test_the_architecture_s_trust_boundaries_name_the_phone_s_listener() -> None:
     """The browser talks to Ordnung on ``127.0.0.1``; phone access, once it is turned on, adds a second listener
     on one home-network address that answers only paired phones (docs/architecture.md's *Phone → Ordnung* row,
-    ADR 0017). The README's short table says both, and what calendar sync and the sync folder get."""
-    table = _readme().split("\n### Trust boundaries\n", 1)[1].split("\n### ", 1)[0]
-    rows = [_flat(line) for line in table.splitlines() if line.startswith("| ")]
-    (computer,) = [row for row in rows if "`127.0.0.1` only" in row]
-    assert computer.startswith("| Browser → Ordnung on your computer |")
-    (phone,) = [row for row in rows if row.startswith("| Phone → Ordnung (opt-in) |")]
-    for words in (
-        "a second listener",
-        "HTTPS on one home-network address",
-        "answering only phones you paired with a one-time code",
-        "never their requests for settings, backups or deletion",
-        "(docs/decisions/0017-phone-access-over-the-home-network.md)",
-    ):
-        assert words in phone, words
-    (world,) = [row for row in rows if row.startswith("| Ordnung → the world |")]
-    for words in ("Calendar sync", "*With details*", "hand-off sync writes only encrypted files"):
-        assert words in world, words
+    ADR 0017), and calendar sync and the sync folder get only what the person chose and ciphertext."""
     architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
     phone_row = "| Phone → Ordnung (home network, opt-in) | A second uvicorn server in the same process"
     assert phone_row in architecture
     assert "bound to one home-network IPv4 address of the computer, never `0.0.0.0`" in architecture
     assert "discreet by default (dates, times and alarms — no titles, names or amounts)" in architecture
     assert "| Ordnung → sync folder (opt-in) | Only ciphertext is written" in architecture
+    assert "Loopback only (`serve` and `demo` refuse a `--host` other than `127.0.0.1`" in architecture
 
 
 def test_the_readme_s_privacy_says_spec_s_statement_and_what_stays_off() -> None:
@@ -233,23 +200,18 @@ def test_the_readme_s_privacy_says_spec_s_statement_and_what_stays_off() -> None
     assert "(docs/privacy.md#if-your-computer-is-lost-or-stolen)" in _section("Privacy")
 
 
-#: README's headings in their order: what Ordnung is and how to try it first (the example, install, what it does,
-#: privacy and limits), then how it works and how it is measured for a reader who wants to check the work.
-#: docs/SPEC.md §19 gives the same order; release notes link *Install and run* and *Updating*.
+#: README's headings in their order: what Ordnung is and what it does first (the idea, the pictures), how to install
+#: it and what leaves the computer, then how it works and how it is measured, its limits and the documents.
+#: docs/SPEC.md §19 gives the same order; release notes link *Install and run*.
 SECTIONS = [
     "## The model reads, code computes",
-    "## Install and run",
-    "### Updating",
     "## What it does",
+    "## Install and run",
     "## Privacy",
-    "## Limitations",
     "## How it works",
-    "### Trust boundaries",
-    "### Tested",
     "## Evaluation",
-    "## How it was built",
+    "## Limitations",
     "## Documentation",
-    "## Disclaimer",
 ]
 
 
@@ -259,8 +221,8 @@ def _outside_code(text: str) -> str:
 
 
 def test_the_readme_s_sections_keep_their_order() -> None:
-    """The order is the page's design: a visitor reads what Ordnung is, how to try it and whether to trust it with
-    their letters before the engineering and the evaluation."""
+    """The order is the page's design: a visitor sees what Ordnung is and does, how to try it and what leaves their
+    computer before the engineering, the evaluation and the limits."""
     headings = [line for line in _outside_code(_readme()).splitlines() if re.match(r"#{1,6} ", line)]
     assert headings == SECTIONS
     spec = _flat((ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8"))
@@ -285,28 +247,14 @@ def test_no_readme_code_line_is_wider_than_github_s_column() -> None:
     assert not wide, wide
 
 
-def _unfolded(text: str) -> str:
-    """``text`` without what its ``<details>`` fold away: what a reader sees before opening anything, and all a
-    PyPI reader gets (PyPI shows every fold closed)."""
-    return re.sub(r"<details>.*?</details>", "", text, flags=re.S)
-
-
-def test_the_readme_shows_the_phones_the_recording_clock_and_the_credits_unfolded() -> None:
-    """Some things a fold must never hide: the two phone pictures (light and dark), the evaluation's block, and the
-    licence credits GeoNames' CC BY licence asks for."""
+def test_nothing_in_the_readme_is_folded_and_it_links_the_licences() -> None:
+    """A fold hides what a reader must see, and PyPI shows every fold closed: the README folds nothing; what needs a
+    fold is in the docs. The licences, GeoNames' credit among them (CC BY 4.0), are one link away, in the doc map
+    (tests/test_docs_claims.py checks the credit there)."""
     from evals.summary import BEGIN, END
 
-    visible = _flat(_unfolded(_readme()))
-    for words in (
-        'src="docs/assets/mobile.png"',
-        'src="docs/assets/mobile-dark.png"',
-        BEGIN,
-        END,
-        "Postcode data © [GeoNames](https://www.geonames.org/)",
-        "under their own licences (MIT, ISC and the SIL Open Font License 1.1)",
-        "MIT licensed",
-        "<b>Light and dark.</b>",
-    ):
-        assert words in visible, words
-    side_by_side = r'<img src="docs/assets/mobile\.png"[^>]*> &nbsp; <img src="docs/assets/mobile-dark\.png"'
-    assert re.search(side_by_side, _readme()), "the phone pictures stand side by side"
+    readme = _readme()
+    assert "<details" not in readme and "<summary" not in readme
+    assert BEGIN in readme and END in readme
+    assert "[Licences](docs/README.md#licences)" in readme
+    assert "\n## Licences\n" in (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
