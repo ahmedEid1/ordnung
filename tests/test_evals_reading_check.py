@@ -14,7 +14,7 @@ from evals import report
 from evals import run as eval_run
 from evals.conditions import CallLog, MeteredBackend, prepare_document, run_ordnung
 from evals.metrics import score_document, summarise_condition, taxonomy
-from evals.records import PredictedItem, Prediction, load_manifest
+from evals.records import PredictedItem, Prediction, load_manifest, parse_iso
 
 from ordnung.llm.fake import FakeBackend
 from ordnung.llm.runtime import LLMService
@@ -119,11 +119,11 @@ def test_the_letters_the_check_fired_on_are_counted_dated_or_not() -> None:
 
 
 def test_a_wrong_code_made_date_is_the_check_s_never_the_reading_s_or_the_computing_s() -> None:
-    """Its cause is "check", and the taxonomy page gets a row for it."""
+    """Its cause is "check", counted in the taxonomy as the check's."""
     entry = _entry("dev-municipal_decision-A1")
     [truth] = entry.truth.items[:1]
     assert truth.expected_due is not None
-    day = report.parse_iso(truth.expected_due)
+    day = parse_iso(truth.expected_due)
     assert day is not None
     wrong = (day.replace(day=1) if day.day != 1 else day.replace(day=2)).isoformat()
     spec = {
@@ -139,20 +139,6 @@ def test_a_wrong_code_made_date_is_the_check_s_never_the_reading_s_or_the_comput
     assert (outcome.cause, outcome.reading_diffs, outcome.grounding) == ("check", [], None)
     tax = taxonomy([score])
     assert (tax["check"], tax["reading"], tax["computing"]) == (1, 0, 0)
-
-
-def test_the_taxonomy_page_names_the_check_s_wrong_dates_only_when_there_are_any() -> None:
-    def results(check: int) -> dict[str, Any]:
-        tax = {
-            "n": 10, "correct": 9, "wrong": 1, "reading": 1 - check, "computing": 0, "declined": 0, "missed": 0,
-            "late": 0, "early": 1, "flagged_wrong": 1, "region_ignored": 0, "lucky_reading": 0, "reading_fields": {},
-            "check": check,
-        }  # fmt: skip
-        return {"metrics": {"ordnung": {"taxonomy": tax}}, "meta": {"conditions": ["ordnung"]}}
-
-    row = "Wrong — date filed by the reading check"
-    assert row in report._taxonomy_section(results(1))
-    assert row not in report._taxonomy_section(results(0))
 
 
 async def test_an_objection_date_long_after_the_letter_s_notice_is_signalled(tmp_path: Path) -> None:
@@ -185,7 +171,7 @@ def test_a_held_out_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None
     out = tmp_path / "replayed"
     code = eval_run.run_cli(
         [
-            "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-docs",
+            "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung",
             "--no-resume", "--ids", EMPTY_READING, "--results-dir", str(out), "--quiet", "--allow-errors",
         ]
     )  # fmt: skip
@@ -218,7 +204,7 @@ def test_a_live_held_out_recording_needs_no_results_dir(
     reading = {"kind": "other", "title": "Letter", "summary": "A letter.", "explanation": "Read it."}
     code = eval_run.run_cli(
         [
-            "--split", "holdout2", "--live", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-docs",
+            "--split", "holdout2", "--live", "--model", "claude-sonnet-5", "--conditions", "ordnung",
             "--no-resume", "--ids", EMPTY_READING, "--quiet", "--allow-errors",
             "--recorded-dir", str(tmp_path / "recorded"),
         ],
@@ -239,7 +225,6 @@ def test_a_partial_replay_never_overwrites_a_live_partial_recording(tmp_path: Pa
         conditions=["ordnung"],
         results_dir=results,
         run_date="2026-09-25",
-        write_docs=False,
         resamples=50,
     )
     with pytest.raises(
@@ -249,10 +234,3 @@ def test_a_partial_replay_never_overwrites_a_live_partial_recording(tmp_path: Pa
 
         asyncio.run(eval_run.run_benchmark(config))
     assert json.loads((results / name).read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-
-
-def test_the_re_scored_row_is_said_to_be_informed_by_the_held_out_run_not_its_errors() -> None:
-    held = report.load_results(ROOT / "evals" / "results" / "2026-10-01-claude-sonnet-5-holdout2.json")
-    rescored = {**held, "meta": {**held["meta"], "commit": "abc1234", "note": ""}}
-    text = report._holdout_rescored_note(held, rescored)
-    assert "informed by it," in text and "informed by its errors" not in text

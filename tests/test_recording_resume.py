@@ -146,7 +146,7 @@ class Limited:
 async def _clean_run(tmp_path: Path) -> int:
     """How many calls a recording of the test letters makes when nothing goes wrong."""
     fake = FakeBackend(_responder())
-    clean = make_config(tmp_path / "clean", live=True, write_docs=False, live_backend=fake)
+    clean = make_config(tmp_path / "clean", live=True, live_backend=fake)
     assert (await eval_run.run_benchmark(clean)).ok
     return len(fake.calls)
 
@@ -161,7 +161,7 @@ async def test_a_usage_limit_keeps_what_was_recorded_and_the_resume_pays_only_th
 ) -> None:
     total = await _clean_run(tmp_path)
     model = Limited(after=5)
-    config = make_config(tmp_path, live=True, write_docs=False, live_backend=model)
+    config = make_config(tmp_path, live=True, live_backend=model)
     first = await eval_run.run_benchmark(config)
     run = first.runs[0]
     assert run.fatal is not None and "usage limit" in run.fatal
@@ -170,17 +170,13 @@ async def test_a_usage_limit_keeps_what_was_recorded_and_the_resume_pays_only_th
     assert [line["outcome"] for line in _ledger(tmp_path)].count("ok") == 5
 
     resumed = Limited(after=None)
-    again = await eval_run.run_benchmark(
-        make_config(tmp_path, live=True, write_docs=False, live_backend=resumed)
-    )
+    again = await eval_run.run_benchmark(make_config(tmp_path, live=True, live_backend=resumed))
     assert again.ok and again.runs[0].results_path is not None
     assert resumed.calls == total - 5  # nothing was paid twice
     assert len(_cassettes(tmp_path)) == total
 
     # the resumed recording replays to the same numbers
-    replay = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False, results_dir=tmp_path / "replayed")
-    )
+    replay = await eval_run.run_benchmark(make_config(tmp_path, results_dir=tmp_path / "replayed"))
     assert replay.ok
     live_metrics = again.runs[0].results["metrics"]  # type: ignore[index]
     replay_metrics = replay.runs[0].results["metrics"]  # type: ignore[index]
@@ -196,9 +192,7 @@ async def test_wait_on_limit_sleeps_until_the_reset_and_carries_on(
     monkeypatch.setattr(harness, "_sleep", clock.sleep)
     reset = datetime(2026, 10, 29, 14, 0, tzinfo=UTC)  # 3pm in Berlin
     model = Limited(after=4, clock=clock, until=reset)
-    config = make_config(
-        tmp_path, live=True, write_docs=False, live_backend=model, wait_on_limit_hours=12, concurrency=1
-    )
+    config = make_config(tmp_path, live=True, live_backend=model, wait_on_limit_hours=12, concurrency=1)
     outcome = await eval_run.run_benchmark(config)
     assert outcome.ok and outcome.runs[0].results_path is not None
     assert clock.slept and clock.slept[0] == pytest.approx(
@@ -216,7 +210,7 @@ async def test_wait_on_limit_gives_up_when_the_reset_is_past_its_hours(
     monkeypatch.setattr(harness, "_now", clock.read)
     monkeypatch.setattr(harness, "_sleep", clock.sleep)
     model = Limited(after=4, clock=clock, until=datetime(2026, 10, 29, 14, 0, tzinfo=UTC))
-    config = make_config(tmp_path, live=True, write_docs=False, live_backend=model, wait_on_limit_hours=1)
+    config = make_config(tmp_path, live=True, live_backend=model, wait_on_limit_hours=1)
     outcome = await eval_run.run_benchmark(config)
     assert outcome.runs[0].fatal is not None and "usage limit" in outcome.runs[0].fatal
     assert not clock.slept
@@ -229,9 +223,7 @@ async def test_a_limit_without_a_readable_reset_waits_half_an_hour(
     monkeypatch.setattr(harness, "_now", clock.read)
     monkeypatch.setattr(harness, "_sleep", clock.sleep)
     model = Limited(after=2, reset_at=None, clock=clock, until=datetime(2026, 10, 29, 10, 20, tzinfo=UTC))
-    config = make_config(
-        tmp_path, live=True, write_docs=False, live_backend=model, wait_on_limit_hours=2, concurrency=1
-    )
+    config = make_config(tmp_path, live=True, live_backend=model, wait_on_limit_hours=2, concurrency=1)
     assert (await eval_run.run_benchmark(config)).ok
     assert clock.slept[0] == pytest.approx(30 * 60)
 
@@ -267,9 +259,7 @@ def test_reset_times_the_cli_names() -> None:
 async def test_the_budget_stops_new_calls_and_a_higher_budget_resumes(tmp_path: Path) -> None:
     total = await _clean_run(tmp_path)
     model = Limited(after=None)
-    config = make_config(
-        tmp_path, live=True, write_docs=False, live_backend=model, max_cost_usd=0.004, concurrency=1
-    )
+    config = make_config(tmp_path, live=True, live_backend=model, max_cost_usd=0.004, concurrency=1)
     first = await eval_run.run_benchmark(config)
     run = first.runs[0]
     assert run.fatal is not None and "budget reached" in run.fatal and "--max-cost-usd" in run.fatal
@@ -280,7 +270,7 @@ async def test_the_budget_stops_new_calls_and_a_higher_budget_resumes(tmp_path: 
 
     more = Limited(after=None)
     again = await eval_run.run_benchmark(
-        make_config(tmp_path, live=True, write_docs=False, live_backend=more, max_cost_usd=1.0)
+        make_config(tmp_path, live=True, live_backend=more, max_cost_usd=1.0)
     )
     assert again.ok
     assert model.calls + more.calls == total == len(_cassettes(tmp_path))
@@ -292,9 +282,7 @@ async def test_the_same_cap_again_counts_what_the_ledger_says_was_spent(tmp_path
     model = Limited(after=None)
     cap = 0.004
     first = await eval_run.run_benchmark(
-        make_config(
-            tmp_path, live=True, write_docs=False, live_backend=model, max_cost_usd=cap, concurrency=1
-        )
+        make_config(tmp_path, live=True, live_backend=model, max_cost_usd=cap, concurrency=1)
     )
     assert first.runs[0].fatal is not None and "budget reached" in first.runs[0].fatal
     spent = sum(line["cost_usd"] for line in _ledger(tmp_path))
@@ -303,9 +291,7 @@ async def test_the_same_cap_again_counts_what_the_ledger_says_was_spent(tmp_path
     again = Limited(after=None)
     said: list[str] = []
     second = await eval_run.run_benchmark(
-        make_config(
-            tmp_path, live=True, write_docs=False, live_backend=again, max_cost_usd=cap, concurrency=1
-        ),
+        make_config(tmp_path, live=True, live_backend=again, max_cost_usd=cap, concurrency=1),
         alert=said.append,
     )
     run = second.runs[0]
@@ -319,7 +305,6 @@ async def test_the_same_cap_again_counts_what_the_ledger_says_was_spent(tmp_path
         make_config(
             tmp_path,
             live=True,
-            write_docs=False,
             live_backend=repeat,
             max_cost_usd=cap,
             concurrency=1,
@@ -338,7 +323,6 @@ async def test_runs_that_share_a_live_setup_share_one_budget(tmp_path: Path) -> 
         make_config(
             tmp_path,
             live=True,
-            write_docs=False,
             live_backend=first,
             concurrency=1,
             ids=IDS[:1],
@@ -352,7 +336,6 @@ async def test_runs_that_share_a_live_setup_share_one_budget(tmp_path: Path) -> 
         make_config(
             tmp_path,
             live=True,
-            write_docs=False,
             live_backend=second,
             concurrency=1,
             ids=IDS[1:],
@@ -383,7 +366,7 @@ def test_the_budget_seed_counts_only_this_steps_lines(tmp_path: Path) -> None:
 
 async def test_a_zero_budget_makes_no_call(tmp_path: Path) -> None:
     model = Limited(after=None)
-    config = make_config(tmp_path, live=True, write_docs=False, live_backend=model, max_cost_usd=0)
+    config = make_config(tmp_path, live=True, live_backend=model, max_cost_usd=0)
     outcome = await eval_run.run_benchmark(config)
     assert outcome.runs[0].fatal is not None and "budget reached" in outcome.runs[0].fatal
     assert model.calls == 0 and not _cassettes(tmp_path) and not _ledger(tmp_path)
@@ -406,7 +389,7 @@ def test_one_recorder_at_a_time(
     monkeypatch.setenv("ORDNUNG_CLAUDE_BIN", str(tmp_path / "no-claude-here"))  # nothing may be called
     lock = tmp_path / "recording.lock"
     args = ["--live", "--split", "dev", "--ids", IDS[0], "--recorded-dir", str(tmp_path / "recorded")]
-    args += ["--results-dir", str(tmp_path / "results"), "--no-docs", "--quiet", "--recorder-lock", str(lock)]
+    args += ["--results-dir", str(tmp_path / "results"), "--quiet", "--recorder-lock", str(lock)]
     args += ["--allow-another-today"]  # the dev letter's own today, so that the lock is what refuses
     with harness.RecorderLock(lock, command="the first recording"):
         assert eval_run.run_cli(args) == 1
@@ -434,7 +417,7 @@ async def test_a_live_run_takes_the_lock_and_frees_it(tmp_path: Path) -> None:
             seen.append(lock.exists())
             return await super().complete(req)
 
-    config = make_config(tmp_path, live=True, write_docs=False, live_backend=Watching(_responder()))
+    config = make_config(tmp_path, live=True, live_backend=Watching(_responder()))
     assert config.recorder_lock is None  # beside the recordings unless the CLI names the shared one
     assert (await eval_run.run_benchmark(config)).ok
     assert seen and all(seen) and not lock.exists()
@@ -468,17 +451,13 @@ async def test_a_crash_before_the_rename_leaves_no_half_cassette(
 async def test_a_half_cassette_is_named_on_replay_and_recorded_again_live(tmp_path: Path) -> None:
     fake = FakeBackend(_responder())
     ids = ["dev-tax_assessment-A1"]
-    live = make_config(
-        tmp_path, ids=ids, conditions=["llm_only"], live=True, write_docs=False, live_backend=fake
-    )
+    live = make_config(tmp_path, ids=ids, conditions=["llm_only"], live=True, live_backend=fake)
     assert (await eval_run.run_benchmark(live)).ok
     (cassette,) = _cassettes(tmp_path)
     cassette.write_text(cassette.read_text(encoding="utf-8")[:120], encoding="utf-8")
 
     replay = await eval_run.run_benchmark(
-        make_config(
-            tmp_path, ids=ids, conditions=["llm_only"], write_docs=False, results_dir=tmp_path / "replayed"
-        )
+        make_config(tmp_path, ids=ids, conditions=["llm_only"], results_dir=tmp_path / "replayed")
     )
     (error,) = replay.runs[0].errors
     assert "unreadable recording" in (error.error or "") and str(cassette) in (error.error or "")
@@ -490,7 +469,6 @@ async def test_a_half_cassette_is_named_on_replay_and_recorded_again_live(tmp_pa
         conditions=["llm_only"],
         live=True,
         resume=False,
-        write_docs=False,
         live_backend=fake,
     )
     again = await eval_run.run_benchmark(fresh)
@@ -506,7 +484,7 @@ async def test_a_half_cassette_is_named_on_replay_and_recorded_again_live(tmp_pa
 
 async def test_every_live_call_writes_one_ledger_line(tmp_path: Path) -> None:
     fake = FakeBackend(_responder())
-    config = make_config(tmp_path, live=True, write_docs=False, live_backend=fake)
+    config = make_config(tmp_path, live=True, live_backend=fake)
     assert (await eval_run.run_benchmark(config)).ok
     lines = _ledger(tmp_path)
     assert len(lines) == len(fake.calls) == len(_cassettes(tmp_path))
@@ -519,7 +497,7 @@ async def test_every_live_call_writes_one_ledger_line(tmp_path: Path) -> None:
         sum(call.cost_usd for runs in config_calls(config) for call in runs)
     )
     # a resume replays what is recorded: no call, no line
-    again = make_config(tmp_path, live=True, write_docs=False, live_backend=FakeBackend(_responder()))
+    again = make_config(tmp_path, live=True, live_backend=FakeBackend(_responder()))
     assert (await eval_run.run_benchmark(again)).ok
     assert len(_ledger(tmp_path)) == len(lines)
 

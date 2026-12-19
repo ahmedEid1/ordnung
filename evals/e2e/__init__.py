@@ -25,7 +25,7 @@ obligation is matched to the app's to-do by the benchmark's own matching (:func:
 **Metrics** (:mod:`evals.e2e.metrics`). On the dated obligations of genuine letters (not labelled a scam):
 
 * **E1 parity** — the stored to-do's date equals the date the benchmark's Ordnung condition gives for the same
-  obligation when replayed without the sender's Land (``scripts/eval_without_land.py``): the app and the benchmark
+  obligation when replayed without the sender's Land (:mod:`evals.sender_land`): the app and the benchmark
   are the same product (a CI gate: ``--exact-parity``).
 * **E2 reminded in time** (primary) — a calendar alarm of its to-do fires on a day from the reading day to the
   labelled date; with the lead (days before the date of the first such alarm).

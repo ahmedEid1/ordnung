@@ -6,8 +6,9 @@ is [docs/evals.md](../docs/evals.md), which `python -m evals.summary` writes fro
 alone. This version's held-out run follows a protocol, `PROTOCOL.md` in this folder, committed before its first
 recording; until then the report says the run is pending.
 
-0.4.0's pre-registered final run, with its pre-registration, its report, the Ask benchmark and the stress cells, is
-kept unchanged at commit
+0.4.0's pre-registered final run, with its pre-registration, its report, its results files, the Ask benchmark, the
+stress cells and the replays built on those files (the checks switched off in turn, the app without the sender's
+Land), is kept unchanged at commit
 [`46af6ec8`](https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals). The splits
 it and the earlier runs held out (`holdout` to `holdout4`, and `newkinds`) are development material now: the code
 was tuned on them, so a number on them says nothing about letters it has not seen.
@@ -20,8 +21,6 @@ What is measured:
   engine as a tool.
 - **From the letter to the reminder** (`e2e/`): each benchmark letter's file through the real app, to its to-do,
   its calendar alarm, the morning note and, where the law gives one, the objection letter.
-- **Ablations** (`scripts/eval_ablate_checks.py`, `scripts/eval_without_land.py`): the same recordings with each
-  of Ordnung's checks switched off in turn, and the app without the sender's Land.
 
 ## Layout
 
@@ -33,13 +32,13 @@ What is measured:
 | `law/` | the sections of the federal statutes the labels' periods rest on, word for word as Gesetze im Internet gives them, the Länder's delivery rules (`laender.txt`), each from the Land's legal portal or law gazette (for Bremen, Rheinland-Pfalz, Saarland and Sachsen-Anhalt no text could be retrieved, and their blocks say so), and `law/SOURCES.md`: where each comes from, the day it was fetched and its sha256 |
 | `splits.py` | the splits: their role, their letters' variants, and which are recorded yet (those the request lock names a letter of) |
 | `conditions.py`, `prompts/` | the four conditions, and the prompts of the three that are not Ordnung's pipeline (Ordnung's own are in `src/ordnung/llm/prompts/`) |
-| `sender_land.py` | the sender's-Land hooks of the replays: Ordnung without the sender's Land, or with the state the postcode suggests (`scripts/eval_without_land.py`, the end-to-end run's parity reference) |
+| `sender_land.py` | the replay of Ordnung without the sender's Land, as the app runs until the person sets it: the end-to-end run's parity reference |
 | `run.py`, `records.py`, `metrics.py`, `report.py` | the runner, the manifest's and the answers' types, the scoring, and the results files (with `--check`'s comparison of a replay and a results file) |
 | `stats.py`, `summary.py` | the statistics, and the report: `docs/evals.md`, its chart and the README block, from the protocol's block and `results/` alone |
 | `harness.py` | recording: a cost cap, waiting through a usage limit, repeats, one recorder at a time, the ledger and the request lock |
 | `e2e/` | the run through the real app |
 | `recorded/` | the recorded answers, in `recorded/claude-sonnet-5/` by what each call is for; beside them `prompts.lock.json` and `requests.lock.json` |
-| `results/` | the results files |
+| `results` | the results files of live runs, the report's input (the folder is made by the first run that writes one) |
 
 ## Replay (no model call, no tokens)
 
@@ -70,12 +69,12 @@ environment of the checkout's own, `ORDNUNG_CLAUDE_MODEL` unset, one recorder at
 only as its protocol says. These are the commands, for then:
 
 ```bash
-.venv/bin/python -m evals.run --live --split test --allow-another-today --no-docs   # the test split's answers again (its letters keep their own days)
-.venv/bin/python -m evals.run --live --split dev --allow-another-today              # the dev split's
-ORDNUNG_RECORD=1 .venv/bin/ordnung demo --live --rebuild --no-serve                 # the demo's answers
-.venv/bin/python -m evals.harness ledger                                            # what the live runs it logged cost
-.venv/bin/python -m evals.harness unlock                                            # free the recorder lock a recorder that is no longer running left
-.venv/bin/python -m evals.harness smoke --scratch /tmp/ordnung-smoke                # before a paid recording: a few dev letters again, into a folder thrown away (calls the model)
+.venv/bin/python -m evals.run --live --split test --allow-another-today   # the test split's answers again (its letters keep their own days)
+.venv/bin/python -m evals.run --live --split dev --allow-another-today    # the dev split's
+ORDNUNG_RECORD=1 .venv/bin/ordnung demo --live --rebuild --no-serve       # the demo's answers
+.venv/bin/python -m evals.harness ledger                                  # what the live runs it logged cost
+.venv/bin/python -m evals.harness unlock                                  # free the recorder lock a recorder that is no longer running left
+.venv/bin/python -m evals.harness smoke --scratch /tmp/ordnung-smoke      # before a paid recording: a few dev letters again, into a folder thrown away (calls the model)
 ```
 
 Right after, replay what you recorded and check that nothing is stale or missing.
@@ -107,8 +106,8 @@ The controls of a recorded read, which the protocol's commands use:
   and cost; a retaken unit leaves the day index.
 
 ```bash
-.venv/bin/python -m evals.run --split holdout4 --repeat 2 --check evals/results/2026-11-24-claude-sonnet-5-holdout4-r2.json   # a read against its live file
-.venv/bin/python -m evals.harness retake --split holdout4 --repeat 2 --ids holdout4-tax_assessment-K1 --to /tmp/retakes   # an incomplete unit
+.venv/bin/python -m evals.run --split holdout5 --repeat 2 --check evals/results/<date>-claude-sonnet-5-holdout5-r2.json   # a read against its live file
+.venv/bin/python -m evals.harness retake --split holdout5 --repeat 2 --ids <letter-id> --to /tmp/retakes                      # an incomplete unit
 ```
 
 ## Where results go
@@ -116,6 +115,7 @@ The controls of a recorded read, which the protocol's commands use:
 - A live run writes its answers into `recorded/`, each under a key made from what was sent
   ([ADR 0004](../docs/decisions/0004-replay-fixtures-and-deterministic-ids.md)), its requests into
   `requests.lock.json`, and a line per call into the `ledger.jsonl` beside them.
-- Its results file goes into `results/`, named `<date>-claude-sonnet-5-<split>.json` (a repeat ends in `-rN`).
+- Its results file goes into the `results` folder here, named `<date>-claude-sonnet-5-<split>.json` (a repeat ends
+  in `-rN`).
 - `python -m evals.summary --write` renders the report from the protocol and the results files of the splits it
   names: no number in a doc is typed by hand.

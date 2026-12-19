@@ -10,7 +10,6 @@ when every cluster holds one item.
 from __future__ import annotations
 
 import itertools
-import math
 from fractions import Fraction
 
 import pytest
@@ -84,19 +83,9 @@ def test_exact_mcnemar_known_values() -> None:
     assert stats.mcnemar_exact(5, 5) == 1.0
 
 
-def test_mid_p_mcnemar_known_values() -> None:
-    assert stats.mcnemar_midp(14, 5) == pytest.approx(21700 / 524288, rel=1e-12)  # 0.0414
-    assert stats.mcnemar_midp(31, 4) == pytest.approx(1.94e-6, rel=1e-2)
-    assert stats.mcnemar_midp(1, 5) == 0.125
-    assert stats.mcnemar_midp(5, 5) == 1.0
-    assert stats.mcnemar_midp(0, 0) == 1.0
-
-
-def test_mcnemar_is_symmetric_and_mid_p_is_smaller() -> None:
+def test_mcnemar_is_symmetric() -> None:
     for b, c in itertools.product(range(0, 12), repeat=2):
         assert stats.mcnemar_exact(b, c) == stats.mcnemar_exact(c, b)
-        assert stats.mcnemar_midp(b, c) == stats.mcnemar_midp(c, b)
-        assert stats.mcnemar_midp(b, c) <= stats.mcnemar_exact(b, c)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -135,8 +124,8 @@ def test_holm_known_values() -> None:
     assert stats.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
     assert stats.holm([0.6, 0.7]) == [1.0, 1.0]
     assert stats.holm([]) == []
-    # the pooled held-out mid-p values, Ordnung vs each baseline: rules text becomes 0.083
-    adjusted = stats.holm([stats.mcnemar_midp(31, 4), stats.mcnemar_midp(14, 5), stats.mcnemar_midp(1, 5)])
+    # the pooled held-out mid-p McNemar values, Ordnung vs each baseline: rules text becomes 0.083
+    adjusted = stats.holm([1.94e-6, 21700 / 524288, 0.125])
     assert adjusted[1] == pytest.approx(0.0828, abs=5e-5)
     assert adjusted[2] == 0.125
 
@@ -243,95 +232,3 @@ def test_cluster_bootstrap_of_a_rate_never_collapses_at_0_or_1() -> None:
     varied = stats.cluster_bootstrap([(1.0, 1.0), (0.0, 1.0), (2.0, 3.0), (1.0, 1.0)], resamples=500, seed=3)
     assert varied.method == "percentile" and varied.lo <= varied.value <= varied.hi
     assert stats.cluster_bootstrap([]).value is None
-
-
-# --------------------------------------------------------------------------------------------------
-# Stability over repeated reads
-# --------------------------------------------------------------------------------------------------
-
-
-def test_pass_all_and_pass_any_k() -> None:
-    reads = [[True, True, True], [True, False, True], [False, False, False]]
-    assert stats.pass_all_k(reads) == (1, 3)
-    assert stats.pass_any_k(reads) == (2, 3)
-    with pytest.raises(ValueError):
-        stats.pass_all_k([[True, True], [True]])
-
-
-def test_flip_rate_counts_items_whose_reads_differ() -> None:
-    dates = [
-        ["2026-01-05", "2026-01-05", "2026-01-05"],
-        ["2026-01-05", None, "2026-01-05"],
-        [None, None, None],
-    ]
-    assert stats.flip_rate(dates) == (1, 3)
-
-
-def test_run_noise_share_known_value() -> None:
-    """Item 1 reads [1, 0], item 2 [1, 1]: within-item variance 0.125 of a total 0.1875, so 2/3 is run noise."""
-    assert stats.run_noise_share([[1, 0], [1, 1]]) == pytest.approx(2 / 3)
-    assert stats.run_noise_share([[1, 1], [0, 0]]) == 0.0  # all between items
-    assert stats.run_noise_share([[1, 0], [0, 1]]) == 1.0  # all run noise
-    assert stats.run_noise_share([[1, 1], [1, 1]]) is None  # no variance at all
-
-
-# --------------------------------------------------------------------------------------------------
-# Selective prediction
-# --------------------------------------------------------------------------------------------------
-
-
-def test_auroc_counts_ties_as_half() -> None:
-    """Ordnung's held-out tiers: its 5 wrong dates all at 'no flag' (0); its right ones 123 at 0, 34 at 1, 6 at 2."""
-    wrong = [0] * 5
-    right = [0] * 123 + [1] * 34 + [2] * 6
-    assert stats.auroc(wrong, right) == pytest.approx(0.5 * 123 / 163)
-    assert stats.auroc([2, 2], [0, 1]) == 1.0
-    assert stats.auroc([], [1]) is None
-
-
-def test_aurc_averages_over_ties() -> None:
-    """Confidence 2, 2, 1, 0 with one error among the two most confident: risks 1/2, 1/2, 1/3, 1/4."""
-    result = stats.aurc([2, 2, 1, 0], [False, True, False, False])
-    assert result is not None
-    assert result.aurc == pytest.approx((0.5 + 0.5 + 1 / 3 + 0.25) / 4)
-    assert result.oracle == pytest.approx(0.25 / 4)
-    assert result.excess == pytest.approx(result.aurc - result.oracle)
-    assert stats.aurc([], []) is None
-
-
-def test_aurc_of_ordnungs_held_out_tiers() -> None:
-    """5 errors among 128 unflagged dates, none among the 40 flagged: AURC 0.038, E-AURC 0.037."""
-    confidence = [2] * 128 + [1] * 34 + [0] * 6
-    errors = [True] * 5 + [False] * 163
-    result = stats.aurc(confidence, errors)
-    assert result is not None
-    assert round(result.aurc, 3) == 0.038 and round(result.excess, 3) == 0.037
-
-
-# --------------------------------------------------------------------------------------------------
-# Harm-weighted loss
-# --------------------------------------------------------------------------------------------------
-
-
-def test_harm_weighted_loss_and_crossover() -> None:
-    """Pooled held-out: Ordnung 2 early, 3 late or missed; rules text 13 early, 1 late, of 168."""
-    assert stats.harm_loss(2, 3, 168, 1) == pytest.approx(100 * 5 / 168)
-    assert round(stats.harm_loss(2, 3, 168, 5), 1) == 10.1
-    assert stats.crossover(2, 3, 13, 1) == 5.5
-    assert stats.crossover(2, 3, 19, 13) is None  # the other has more harmful dates: it never overtakes
-    assert stats.crossover(2, 3, 0, 1) == -1.0  # the other is lower at every r ≥ 0
-    assert math.isnan(stats.harm_loss(0, 0, 0, 1))
-
-
-def test_the_crossover_outcome_says_which_side_is_lower_and_where() -> None:
-    """(early a, harmful a, early b, harmful b): five outcomes, each with the side that is lower; ``r*`` only for a
-    crossing (a positive ratio), never a negative one counted as one."""
-    assert stats.crossover_outcome(2, 3, 13, 1) == ("a_then_b", 5.5)  # a lower until r* = 5.5, then b
-    assert stats.crossover_outcome(13, 1, 2, 3) == ("b_then_a", 5.5)  # b lower until r* = 5.5, then a
-    assert stats.crossover_outcome(2, 3, 0, 1) == ("b_lower", None)  # b fewer of both: lower at every r
-    assert stats.crossover_outcome(2, 3, 2, 1) == ("b_lower", None)  # as early, fewer harmful
-    assert stats.crossover_outcome(0, 1, 2, 3) == ("a_lower", None)
-    assert stats.crossover_outcome(1, 2, 3, 2) == ("a_lower", None)  # as harmful, fewer early
-    assert stats.crossover_outcome(3, 2, 1, 2) == ("b_lower", None)
-    assert stats.crossover_outcome(2, 2, 2, 2) == ("identical", None)
-    assert set(stats.CROSSOVER_OUTCOMES) == {"a_then_b", "b_then_a", "a_lower", "b_lower", "identical"}

@@ -31,16 +31,9 @@ from ordnung.doctor import native_install, tesseract_install
 from ordnung.llm.claude_cli import MIN_CLAUDE_VERSION, version_text
 
 ROOT = Path(__file__).resolve().parents[1]
-#: The splits whose numbers the README and docs/evals.md publish as replayed on the current code (holdout3 is
-#: replayed letter by letter in tests/test_holdout3_replay.py).
+#: The development splits CI replays with a gate: the current code gives Ordnung every date of their recordings
+#: right and none dangerously late (holdout and holdout2 were held out by earlier runs; the code was tuned on them).
 GATED_SPLITS = ("test", "holdout", "holdout2", "dev")
-#: The published replay of the earlier splits that the code is held to: the newest without-Land replay
-#: (``<date>-claude-sonnet-5-without-land.json``), whose ``with_land`` numbers are each split's replay with the
-#: letterhead's Land, as the gates run it. It leaves with 0.4.0's other results files, and this file's gates' check
-#: with it.
-WITHOUT_LAND = max(
-    path.name for path in (ROOT / "evals" / "results").glob("*-claude-sonnet-5-without-land.json")
-)
 
 
 @functools.cache
@@ -786,39 +779,23 @@ def _gates(script: str) -> dict[str, tuple[float, float]]:
     return {split: gate for (split, _), gate in _all_gates(script).items() if not splits.is_final(split)}
 
 
-def _published() -> dict[str, Any]:
-    return json.loads((ROOT / "evals" / "results" / WITHOUT_LAND).read_text(encoding="utf-8"))
-
-
-def test_every_published_split_is_replayed_with_a_gate_at_its_published_number() -> None:
-    """A code change could quietly lower a split's number: CI replays the recordings of each split whose replay
-    was published (no model call) and fails when Ordnung gets fewer dates right than the published replay, or any
-    date dangerously late."""
+def test_every_development_split_is_replayed_with_a_gate_at_every_date_right() -> None:
+    """A code change could quietly lower a split's number: CI replays the recordings of each gated development
+    split (no model call) and fails when Ordnung gets a single date wrong or any date dangerously late, which is
+    what the current code gives on them."""
     gates = _gates(_script(_jobs()["backend-slow"]))
-    assert set(gates) == set(GATED_SPLITS)
-    for split in GATED_SPLITS:
-        published = _published()["splits"][split]["with_land"]
-        right, letters = published["due_date_accuracy"]["k"], published["due_date_accuracy"]["n"]
-        minimum, late = gates[split]
-        assert (right - 1) / letters < minimum <= right / letters, (split, minimum, right, letters)
-        assert late == 0 == published["dangerous_late_rate"]["k"], split
+    assert gates == dict.fromkeys(GATED_SPLITS, (1.0, 0.0))
 
 
-#: 0.4.0's final run's reads, each gated: holdout4's three and newkinds' one.
-FINAL_READS = (("holdout4", 1), ("holdout4", 2), ("holdout4", 3), ("newkinds", 1))
-
-
-def _live_read(split: str, repeat: int) -> dict[str, Any]:
-    """The live results file of a final split's read (directly in evals/results: pending/ is not published)."""
-    found = []
-    for path in sorted((ROOT / "evals" / "results").glob(f"*-claude-sonnet-5-{split}*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        meta = data.get("meta") or {}
-        live = meta.get("backend") == "live" and not meta.get("partial")
-        if live and meta.get("split") == split and int(meta.get("repeat", 1)) == repeat:
-            found.append(data)
-    (read,) = found
-    return dict(read)
+#: What each read of 0.4.0's final run recorded for Ordnung, as its live results file held it: exact dates right out
+#: of the scored ones, and those dangerously late. The files are kept unchanged at commit 46af6ec8:
+#: https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results
+FINAL_READS = {
+    ("holdout4", 1): {"right": (104, 112), "late": (1, 112)},
+    ("holdout4", 2): {"right": (104, 112), "late": (1, 112)},
+    ("holdout4", 3): {"right": (104, 112), "late": (2, 112)},
+    ("newkinds", 1): {"right": (21, 28), "late": (0, 28)},
+}
 
 
 def test_each_read_of_0_4_0_s_final_run_is_replayed_with_a_gate_at_its_recorded_number() -> None:
@@ -828,12 +805,11 @@ def test_each_read_of_0_4_0_s_final_run_is_replayed_with_a_gate_at_its_recorded_
     and never one set lower by hand."""
     gates = _all_gates(_script(_jobs()["backend-slow"]))
     assert sorted(key for key in gates if splits.is_final(key[0])) == sorted(FINAL_READS)
-    for split, repeat in FINAL_READS:
-        ordnung = _live_read(split, repeat)["metrics"]["ordnung"]
-        right, late = ordnung["due_date_accuracy"], ordnung["dangerous_late_rate"]
+    for (split, repeat), recorded in FINAL_READS.items():
+        (right_k, right_n), (late_k, late_n) = recorded["right"], recorded["late"]
         minimum, maximum = gates[(split, repeat)]
-        floored = math.floor(Fraction(int(right["k"]), int(right["n"])) * 1000) / 1000
-        rounded_up = math.ceil(Fraction(int(late["k"]), int(late["n"])) * 10000) / 10000
+        floored = math.floor(Fraction(right_k, right_n) * 1000) / 1000
+        rounded_up = math.ceil(Fraction(late_k, late_n) * 10000) / 10000
         assert (minimum, maximum) == (floored, rounded_up), (split, repeat)
 
 

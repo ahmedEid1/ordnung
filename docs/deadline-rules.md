@@ -341,10 +341,9 @@ the 4th day (`vwvfg_bb_7`); a later arrival keeps the 4th day and the late-arriv
 In the app a sender's Land is unknown until you set it for that sender (*Which state is this sender in?*
 in its drawer) or say Yes when Ordnung asks *Is X in Bavaria?* from the postcode on their letter: reading a
 letter never sets it. Until then a Land authority's letter gets the 3rd day (an e-mailed decision: the day it
-was sent) and nationwide holidays, at lower confidence — early, never late. The benchmark gives Ordnung the Land the letterhead prints; replayed
-without it, Ordnung scores 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2
-split instead of 100 %, with no late date; with the state the postcode on their letter suggests confirmed,
-it scores 100 % on each ([0.4.0's evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#64-the-app-as-it-ships-without-the-senders-land)).
+was sent) and nationwide holidays, at lower confidence — early, never late. The benchmark gives Ordnung the Land the letterhead prints
+([0.4.0's evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#64-the-app-as-it-ships-without-the-senders-land)
+measured Ordnung without it).
 
 **Posting day.** The day the letter was handed to the post counts, not the printed date (§ 122 Abs. 2 Nr. 1 AO,
 § 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post") — the printed date is the conservative

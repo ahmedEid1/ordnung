@@ -1312,7 +1312,6 @@ def capture_requests(
             ids=selected,
             manifest_path=manifest_path,
             recorded_dir=recorded_dir,
-            write_docs=False,
             write_results=False,
             resamples=10,
             check_requests=False,
@@ -1735,7 +1734,7 @@ def run_smoke(
         raise HarnessError(f"{scratch} is not empty: the smoke records into a fresh folder")
     scratch.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"scratch": str(scratch), "ids": list(ids), "conditions": list(conditions or [])}
-    base = ["--split", "dev", "--no-docs", "--quiet", "--date", _now().date().isoformat()]
+    base = ["--split", "dev", "--quiet", "--date", _now().date().isoformat()]
     # the smoke repeats run 1 of dev letters on their own today, into a scratch folder that is thrown away
     base += ["--recorder-lock", str(recorder_lock), "--allow-another-today"]
     only = ["--conditions", *conditions] if conditions else []

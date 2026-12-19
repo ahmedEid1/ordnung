@@ -301,9 +301,10 @@ prompt's version, the model and what was sent
 replay scores the recorded answers with the checked-out code, so a change to the rules engine or to a
 check shows in the numbers at once, and costs nothing.
 
-- **Numbers are never typed.** The numbers in the README and in `docs/` come from the results files a run or
-  replay writes (`evals/results/`), never typed by hand; tests compare the docs with those files. Outside its
-  generated block the README types no rate or "k of n" of a results file:
+- **Numbers are never typed.** The evaluation's numbers in the README and in `docs/evals.md` are rendered from the
+  results files a run writes (`evals/results/`) by `python -m evals.summary`, never typed by hand; an ADR's measured
+  numbers are history, linked where their files are kept. Outside its generated block the README types no rate or
+  "k of n" of a results file:
   `tests/test_docs_claims.py::test_the_readme_types_no_benchmark_number_by_hand` fails when it does.
 - **Recording is not part of an ordinary change.** Recording new answers calls Claude with your own account and
   costs tokens. It is done on purpose, when a prompt or what is sent to Claude changes, never as part of an
@@ -326,9 +327,9 @@ check shows in the numbers at once, and costs nothing.
   install -e ".[dev,eval]" -c constraints.txt` in it), never through `PYTHONPATH`: Ask's MCP server is started
   with that environment's Python and runs whatever it has installed. Keep `ORDNUNG_CLAUDE_MODEL` unset, so every
   call runs on the recorded model, and run one recorder at a time. The demo records with
-  `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`, and a benchmark run of the test split takes
-  `--no-docs` so it leaves `docs/evals.md` alone. A held-out run is recorded only as its protocol
-  ([evals/README.md](evals/README.md)) says. Right after, replay what you recorded and check that nothing is stale
+  `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`; a benchmark run writes its results file and never
+  `docs/evals.md`, which only `python -m evals.summary --write` renders. A held-out run is recorded only as its
+  protocol ([evals/README.md](evals/README.md)) says. Right after, replay what you recorded and check that nothing is stale
   or missing, then say in the pull request what was recorded and what it cost.
 - **The recording harness** (`evals/harness.py`, under `python -m evals.run`).
   - `--max-cost-usd` starts no new call once a step's calls cost that much (counting what its ledger says earlier

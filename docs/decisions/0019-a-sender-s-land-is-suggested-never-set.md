@@ -63,10 +63,12 @@ details keep asking. Nothing new is stored (the suggestion is computed on read),
 no new route and no migration, and *Ask* does not see it.
 
 ## Measured
-`scripts/eval_without_land.py` replays the benchmark's recorded readings a third time, giving the rules
+[`scripts/eval_without_land.py`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/scripts/eval_without_land.py) (retired after 0.4.0; kept at commit `46af6ec8`)
+replays the benchmark's recorded readings a third time, giving the rules
 engine the Land `suggest_land_why` suggests from the reading's sender address and the letter's visible
 text, as if the person said Yes to every suggestion
-(`evals/results/2026-10-08-claude-sonnet-5-without-land.json`, no model called). Every split scores what it
+([`evals/results/2026-10-08-claude-sonnet-5-without-land.json`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results/2026-10-08-claude-sonnet-5-without-land.json),
+no model called). Every split scores what it
 scores with the letterhead's Land: 55, 55, 55 and 56 of 56 on test, holdout, holdout2 and holdout3, 24 of 25
 on dev, none late, and no required date differs from the letterhead replay. On the 77 of the benchmark's
 280 letters whose letterhead names a Land, the postcode suggested that Land for 76, another Land for none,

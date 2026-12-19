@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from evals import harness, report, splits
+from evals import harness, splits
 from evals import run as eval_run
 from evals.gen.common import SPLIT_VARIANTS
 from evals.records import load_manifest
@@ -130,7 +130,6 @@ async def test_repeats_get_new_keys_and_send_the_cli_the_same_bytes(
         split="dev",
         ids=list(REAL_IDS),
         results_dir=tmp_path,
-        write_docs=False,
         resamples=20,
         run_date="2026-10-29",
     )
@@ -154,7 +153,7 @@ def test_a_repeat_is_never_answered_from_run_one_s_recordings(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     args = ["--split", "dev", "--ids", *REAL_IDS, "--results-dir", str(tmp_path), "--date", "2026-10-29"]
-    args += ["--resamples", "20", "--no-docs", "--quiet"]
+    args += ["--resamples", "20", "--quiet"]
     assert eval_run.run_cli([*args, "--repeat", "2"]) == 1
     err = capsys.readouterr().err
     assert "no recorded response" in err and "prediction(s) failed to run" in err
@@ -166,7 +165,7 @@ def test_a_repeat_is_never_answered_from_run_one_s_recordings(
 
 async def test_a_repeat_has_its_own_cache_results_file_recordings_and_meta(tmp_path: Path) -> None:
     fake = FakeBackend(Responder())
-    config = make_config(tmp_path, live=True, write_docs=False, repeat=2, live_backend=fake)
+    config = make_config(tmp_path, live=True, repeat=2, live_backend=fake)
     outcome = await eval_run.run_benchmark(config)
     assert outcome.ok
     run = outcome.runs[0]
@@ -189,9 +188,7 @@ async def test_a_repeat_has_its_own_cache_results_file_recordings_and_meta(tmp_p
         assert entry["repeat"] == 2
         assert entry["of"] != key and entry["of"].split("/")[0] == key.split("/")[0]
     # run 1 of the same letters is still to record: nothing of run 2 answers it
-    again = await eval_run.run_benchmark(
-        make_config(tmp_path, live=True, write_docs=False, live_backend=fake)
-    )
+    again = await eval_run.run_benchmark(make_config(tmp_path, live=True, live_backend=fake))
     assert again.ok
     assert len(fake.calls) == 2 * len(cassettes)
 
@@ -608,12 +605,10 @@ def variants_problems(
     return problems
 
 
-def test_the_registry_agrees_with_the_page_and_the_generator() -> None:
-    """The page's held-out splits are the registry's. holdout4's letters are written after the code freeze and
-    recorded later: the generator gets its variants (``SPLIT_VARIANTS``) with its letters, while the split is not
-    recorded yet. The generator names only splits of the registry, with the registry's variants, and every recorded
-    split whose letters are variants."""
-    assert report.HELD_OUT_SPLITS == tuple(s.name for s in splits.REGISTRY if s.role == "held-out")
+def test_the_registry_agrees_with_the_generator() -> None:
+    """holdout4's letters were written after the code freeze and recorded later: the generator gets its variants
+    (``SPLIT_VARIANTS``) with its letters, while the split is not recorded yet. The generator names only splits of
+    the registry, with the registry's variants, and every recorded split whose letters are variants."""
     recorded = splits.recorded()
     assert variants_problems(SPLIT_VARIANTS, recorded) == []
     assert variants_problems({**SPLIT_VARIANTS, "holdout4": ("K", "L", "M", "N")}, recorded) == []
@@ -640,10 +635,6 @@ def test_a_final_split_follows_the_held_out_rules_before_its_letters_exist(
     own.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(SystemExit):  # its replay must not land beside its recording
         eval_run.run_cli(["--split", "holdout4", "--manifest", str(own), "--quiet"])
-    with pytest.raises(SystemExit):  # it never rewrites docs/evals.md
-        eval_run.run_cli(
-            ["--split", "newkinds", "--docs", "--manifest", str(own), "--results-dir", str(tmp_path)]
-        )
     assert (
         eval_run.run_cli(
             ["--split", "holdout4", "--manifest", str(own), "--results-dir", str(tmp_path), "--quiet"]

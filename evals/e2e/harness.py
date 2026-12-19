@@ -12,7 +12,7 @@ the run counts those requests (``draft_without_recording``).
 
 Nothing is confirmed by the person: no sender's Land, no arrival day, no suggestion accepted — the app as it is on
 the day a letter arrives. The parity reference is therefore the benchmark's Ordnung condition without the sender's
-Land (:func:`benchmark_dates`, ``scripts/eval_without_land.py``).
+Land (:func:`benchmark_dates`, :func:`evals.sender_land.sender_land_unknown`).
 """
 
 from __future__ import annotations
@@ -372,7 +372,6 @@ async def benchmark_dates(
                 ids=ids,
                 resume=False,
                 write_results=False,
-                write_docs=False,
                 manifest_path=manifest_path,
                 recorded_dir=recorded_dir,
                 results_dir=Path(work) / split,

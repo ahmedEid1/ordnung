@@ -96,7 +96,7 @@ async def test_a_recording_with_the_real_claude_is_refused_on_another_day(
     _at(monkeypatch, DAY)
     lock = tmp_path / "recording.lock"
     with pytest.raises(harness.HarnessError, match="two todays"):
-        await eval_run.run_benchmark(make_config(tmp_path, live=True, write_docs=False, recorder_lock=lock))
+        await eval_run.run_benchmark(make_config(tmp_path, live=True, recorder_lock=lock))
     assert not lock.exists() and not (tmp_path / "recorded").exists()
 
 
@@ -106,9 +106,7 @@ async def test_a_run_records_its_simulated_today_and_its_recording_day(
     entry = next(e for e in load_manifest(eval_run.MANIFEST_PATH) if e.id == "dev-tax_assessment-A1")
     day = date.fromisoformat(entry.today)
     _at(monkeypatch, day)
-    config = make_config(
-        tmp_path, ids=[entry.id], live=True, write_docs=False, live_backend=FakeBackend(Responder())
-    )
+    config = make_config(tmp_path, ids=[entry.id], live=True, live_backend=FakeBackend(Responder()))
     live = await eval_run.run_benchmark(_with(config, recording_day=day))
     meta = live.runs[0].results["meta"]  # type: ignore[index]
     assert meta["simulated_today"] == [entry.today] and meta["recording_day"] == entry.today

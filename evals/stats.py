@@ -7,8 +7,7 @@ One method per question, stated once:
   Wilson interval over letters there, so 55/56 got [94.5–100] while 56/56 got [91.8–100]).
 * **Two conditions on the same items, one read**: the discordant pairs ``b`` (the first right, the second wrong) and
   ``c`` (the other way round) are what a paired test sees. :func:`mcnemar_exact` is the two-sided exact binomial test
-  on them, :func:`mcnemar_midp` its mid-p version (less conservative, reported beside it), and
-  :func:`bonett_price` the interval of the paired difference ``(b − c) / n``.
+  on them, and :func:`bonett_price` the interval of the paired difference ``(b − c) / n``.
 * **Clustered items** (a photo and the PDF it was rendered from are one letter; a letter can hold several dates):
   :func:`cluster_signflip`, a sign-flip randomisation test on the per-cluster differences, exact up to
   :data:`SIGNFLIP_EXACT_MAX` non-zero clusters and Monte Carlo beyond; :func:`paired_cluster_bootstrap` for the
@@ -16,14 +15,7 @@ One method per question, stated once:
   :func:`cluster_bootstrap` for a rate over clusters (a mean over reads). Neither collapses to a point: when every
   resample is equal, the interval is Bonett–Price, or Clopper–Pearson, over the clusters.
 * **Several comparisons in one family**: :func:`holm`.
-* **Repeated reads** of the same letters: :func:`pass_all_k` (right in every read), :func:`pass_any_k` (right in at
-  least one), :func:`flip_rate` (the answer is not identical in every read) and :func:`run_noise_share` (the share of
-  the variance that lies within items, between reads).
-* **Selective prediction** (does a flag catch the wrong dates?): :func:`auroc` with ties counted half, and
-  :func:`aurc` — the area under the risk–coverage curve, with ties in the confidence averaged, its oracle and the
-  excess over it (E-AURC).
-* **Harm-weighted loss**: :func:`harm_loss` (``early + r · harmful`` per 100 dated items) and :func:`crossover`, the
-  ratio ``r`` at which two conditions' losses are equal; :func:`crossover_outcome` says which side is lower where.
+* **A median or other quantile** of costs and times: :func:`percentile`.
 
 Everything that draws random numbers takes a seed, and the draws use only :meth:`random.Random.choices` and
 :meth:`random.Random.getrandbits`, whose output is the same on every supported Python. Counts are added as integers or
@@ -35,7 +27,6 @@ from __future__ import annotations
 import functools
 import math
 import random
-from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -159,18 +150,6 @@ def mcnemar_exact(b: int, c: int) -> float:
     if n == 0:
         return 1.0
     return float(min(Fraction(1), 2 * _half_binomial_cdf(min(b, c), n)))
-
-
-def mcnemar_midp(b: int, c: int) -> float:
-    """The mid-p McNemar test: the exact test's tail with half the probability of the observed split,
-    ``2 · (P(X < m) + P(X = m) / 2)`` for ``m = min(b, c)``; 1 when ``b == c``."""
-    n = b + c
-    if n == 0:
-        return 1.0
-    m = min(b, c)
-    below = _half_binomial_cdf(m - 1, n) if m > 0 else Fraction(0)
-    p = 2 * below + Fraction(math.comb(n, m), 2**n)
-    return float(min(Fraction(1), p))
 
 
 def _z(level: float) -> float:
@@ -429,168 +408,9 @@ def cluster_bootstrap(
     return RateBootstrap(value, percentile(draws, alpha), percentile(draws, 100.0 - alpha), len(pairs))
 
 
-# --------------------------------------------------------------------------------------------------
-# Repeated reads
-# --------------------------------------------------------------------------------------------------
-
-
-def _reads(rows: Sequence[Sequence[Any]]) -> int:
-    """The number of reads per item; ``ValueError`` unless every item has the same number, at least one."""
-    widths = {len(row) for row in rows}
-    if len(widths) > 1 or 0 in widths:
-        raise ValueError("every item needs the same number of reads, at least one")
-    return widths.pop() if widths else 0
-
-
-def pass_all_k(reads: Sequence[Sequence[bool]]) -> tuple[int, int]:
-    """(items right in every read, items) — pass^k."""
-    _reads(reads)
-    return sum(1 for row in reads if all(row)), len(reads)
-
-
-def pass_any_k(reads: Sequence[Sequence[bool]]) -> tuple[int, int]:
-    """(items right in at least one read, items) — pass@k."""
-    _reads(reads)
-    return sum(1 for row in reads if any(row)), len(reads)
-
-
-def flip_rate(values: Sequence[Sequence[Any]]) -> tuple[int, int]:
-    """(items whose answer — a date, or ``None`` for no date — is not identical in every read, items)."""
-    _reads(values)
-    return sum(1 for row in values if any(value != row[0] for value in row[1:])), len(values)
-
-
-def run_noise_share(values: Sequence[Sequence[float]]) -> float | None:
-    """The share of the variance of item × read values that lies within items: ``mean_i s²_i / s²``, with population
-    variances (so it is between 0 and 1; the rest is the variance between items). ``None`` without any variance."""
-    _reads(values)
-    if not values:
-        return None
-    rows = [[Fraction(value) for value in row] for row in values]
-
-    def variance(xs: Sequence[Fraction]) -> Fraction:
-        mean = sum(xs, Fraction(0)) / len(xs)
-        return sum(((x - mean) ** 2 for x in xs), Fraction(0)) / len(xs)
-
-    total = variance([x for row in rows for x in row])
-    if total == 0:
-        return None
-    within = sum((variance(row) for row in rows), Fraction(0)) / len(rows)
-    return float(within / total)
-
-
-# --------------------------------------------------------------------------------------------------
-# Selective prediction
-# --------------------------------------------------------------------------------------------------
-
-
-def auroc(positive: Sequence[float], negative: Sequence[float]) -> float | None:
-    """``P(a positive scores higher than a negative)``, ties counted half (the Mann–Whitney AUC); ``None`` if either
-    side is empty. With "this date is wrong" as the positive and the flag level as the score, 0.5 is chance."""
-    if not positive or not negative:
-        return None
-    ordered = sorted(negative)
-    twice = 0
-    for score in positive:
-        below, through = bisect_left(ordered, score), bisect_right(ordered, score)
-        twice += 2 * below + (through - below)
-    return float(Fraction(twice, 2 * len(positive) * len(ordered)))
-
-
-@dataclass(frozen=True)
-class RiskCoverage:
-    """The area under the risk–coverage curve (AURC), its oracle (every error last) and the excess (E-AURC)."""
-
-    aurc: float
-    oracle: float
-    excess: float
-    n: int
-    errors: int
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-def aurc(confidence: Sequence[float], errors: Sequence[bool]) -> RiskCoverage | None:
-    """AURC: items are kept from the most confident down; the risk at each coverage is the error rate among the kept.
-
-    Items with the same confidence cannot be ordered, so within a tie group the errors are spread evenly (the
-    expected risk over every order of the group). ``None`` for no items.
-    """
-    if len(confidence) != len(errors):
-        raise ValueError("one error flag per confidence value")
-    n = len(confidence)
-    if n == 0:
-        return None
-    groups: dict[float, list[int]] = defaultdict(lambda: [0, 0])
-    for value, wrong in zip(confidence, errors, strict=True):
-        groups[value][0] += 1
-        groups[value][1] += int(wrong)
-    risks: list[float] = []
-    kept, wrong_kept = 0, 0
-    for value in sorted(groups, reverse=True):
-        size, group_errors = groups[value]
-        for j in range(1, size + 1):
-            risks.append((wrong_kept + group_errors * j / size) / (kept + j))
-        kept += size
-        wrong_kept += group_errors
-    total_errors = wrong_kept
-    area = math.fsum(risks) / n
-    oracle = math.fsum(max(0, i - (n - total_errors)) / i for i in range(1, n + 1)) / n
-    return RiskCoverage(area, oracle, area - oracle, n, total_errors)
-
-
-# --------------------------------------------------------------------------------------------------
-# Harm-weighted loss
-# --------------------------------------------------------------------------------------------------
-
-
-def harm_loss(early: int, harmful: int, n: int, r: float) -> float:
-    """``100 · (early + r · harmful) / n``: the loss per 100 dated items when a harmful (late or missed) date costs
-    ``r`` early ones; NaN for no items."""
-    if n <= 0:
-        return math.nan
-    return 100.0 * (early + r * harmful) / n
-
-
-def crossover(early_a: int, harmful_a: int, early_b: int, harmful_b: int) -> float | None:
-    """The cost ratio ``r*`` at which a's and b's losses are equal, when a has more harmful dates than b: below it a's
-    loss is lower, above it b's. ``None`` when a has no more harmful dates than b (b never overtakes a as ``r``
-    grows). A negative value means b's loss is lower at every ``r ≥ 0``. :func:`crossover_outcome` says which."""
-    if harmful_a <= harmful_b:
-        return None
-    return (early_b - early_a) / (harmful_a - harmful_b)
-
-
-#: What two harm-weighted losses do as ``r`` grows from 0 (:func:`crossover_outcome`).
-CROSSOVER_OUTCOMES = ("a_then_b", "b_then_a", "a_lower", "b_lower", "identical")
-
-
-def crossover_outcome(early_a: int, harmful_a: int, early_b: int, harmful_b: int) -> tuple[str, float | None]:
-    """Which loss is lower as ``r`` grows, with the crossing ratio ``r*`` when they cross at some ``r > 0``:
-
-    * ``a_then_b``: a's loss is lower below ``r*`` and b's above (a has fewer early dates, more harmful ones);
-    * ``b_then_a``: the other way round;
-    * ``a_lower`` / ``b_lower``: that side's loss is lower at every ``r > 0`` (no crossing);
-    * ``identical``: the same early and harmful counts.
-    """
-    if harmful_a == harmful_b:
-        if early_a == early_b:
-            return "identical", None
-        return ("a_lower" if early_a < early_b else "b_lower"), None
-    if harmful_a > harmful_b:
-        if early_a < early_b:
-            return "a_then_b", (early_b - early_a) / (harmful_a - harmful_b)
-        return "b_lower", None
-    if early_a > early_b:
-        return "b_then_a", (early_a - early_b) / (harmful_b - harmful_a)
-    return "a_lower", None
-
-
 __all__ = [
     "BOOTSTRAP_RESAMPLES",
     "CONFIDENCE_LEVEL",
-    "CROSSOVER_OUTCOMES",
     "PAIRED_FALLBACK",
     "PERCENTILE",
     "RATE_FALLBACK",
@@ -599,27 +419,16 @@ __all__ = [
     "SIGNFLIP_EXACT_MAX",
     "PairedBootstrap",
     "RateBootstrap",
-    "RiskCoverage",
     "SignFlip",
-    "aurc",
-    "auroc",
     "beta_quantile",
     "betainc",
     "bonett_price",
     "clopper_pearson",
     "cluster_bootstrap",
     "cluster_signflip",
-    "crossover",
-    "crossover_outcome",
-    "flip_rate",
-    "harm_loss",
     "holm",
     "mcnemar_exact",
-    "mcnemar_midp",
     "paired_cluster_bootstrap",
-    "pass_all_k",
-    "pass_any_k",
     "percentile",
     "resample_indices",
-    "run_noise_share",
 ]

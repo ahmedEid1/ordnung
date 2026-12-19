@@ -29,10 +29,10 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
-  them (`ingest.plan.law_dates`, shared by both) and counted apart in the report (`law_deadlines`: filed, and
+  them (`ingest.plan.law_dates`, shared by both) and counted apart in the results (`law_deadlines`: filed, and
   unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
-  scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
-  declares each date the replay moved and why).
+  scored date of every split right (the published 0.4.0 run and its numbers are unchanged, at the commit linked
+  below).
 - **0.4.0's evaluation stays where it was published, and the next one starts afresh.** 0.4.0's pre-registered
   final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) found
   Ordnung behind both baselines that are given the rules: 92.9 % of its dates exactly right, against 97.9 % for the
@@ -43,11 +43,15 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md).
   Its machinery is gone from the repository: the pre-registration's checks, the presenter and its report page on
   GitHub Pages (whose address now sends to that report), the Ask benchmark and the stress test with their
-  recordings, and `make eval-reproduce`. The splits the earlier runs held out (holdout to holdout4, and newkinds)
-  are development material now: the code was tuned on them. This version's held-out run will follow a protocol,
-  `evals/PROTOCOL.md`, committed before its first recording; `python -m evals.summary` writes the report
-  (`docs/evals.md` and the README's block) from that protocol and the results files alone, and says the run is
-  pending until it is recorded. `python -m evals.run --check` still compares a replay with its results file.
+  recordings, `make eval-reproduce`, every earlier run's results file (`evals/results/`, with `INDEX.json` and
+  `items.csv`), the replays built on them (the checks switched off in turn, the app without the sender's Land)
+  and `python -m evals.report`'s pages; `ordnung eval` no longer takes `--docs` or `--no-docs`, as no run
+  writes the report. The splits the earlier runs held out (holdout to holdout4, and newkinds) are development
+  material now: the code was tuned on them, so a number on them says nothing about letters it has not seen.
+  This version's held-out run will follow a protocol, `evals/PROTOCOL.md`, committed before its first
+  recording; `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from that
+  protocol and the results files alone, and says the run is pending until it is recorded.
+  `python -m evals.run --check` still compares a replay with its results file.
 
 ### Fixed
 

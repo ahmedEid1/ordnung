@@ -288,9 +288,8 @@ sequenceDiagram
 
 The check is a written policy (`assistant/support.py`): deterministic, linear in the answer and the
 tool results (each value is looked up in hash maps of the cited records, and no pattern rescans a
-run of brackets, digits or spaces; tests time one 88 KB sentence and 40,000-character bracket runs), run in
-a worker thread so a long answer never blocks the server, and re-run by the Ask benchmark over
-recorded answers.
+run of brackets, digits or spaces; tests time one 88 KB sentence and 40,000-character bracket runs), and run
+in a worker thread so a long answer never blocks the server.
 
 The replay key carries a hash of everything Ask's tools can read (the ledger fingerprint). It is worked out
 once per state of the ledger and kept per store and thread while no letter, page, to-do, contract, sender,

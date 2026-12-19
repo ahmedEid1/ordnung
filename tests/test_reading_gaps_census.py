@@ -4,11 +4,11 @@ set beside a reading's objection date (``gaps.notice_rival``: no recorded readin
 reading left out a fixed date the letter sets (``gaps.deadline_items``: no ``check:deadline`` to-do).
 
 A final split's readings (holdout4, newkinds) join once it is recorded (``evals.splits.recorded``: its request lock
-names a letter of it), and are held to what its published first read recorded: on each letter, replayed on its read's day with its re-ask as recorded, the check gives the verdicts
-the published file holds (the same three signals, and whether the letter was read at all). Those readings were made
-with the code they are replayed with, so a fire, a replaced notice or a left-out date there is a result of the run,
-which the publication reports, not a defect of the check. A verdict that differs from the published one is a defect:
-a replay on another day, a missing recording, a check that no longer gives what it gave.
+names a letter of it), each replayed on its first read's day (the day index) with its re-ask as recorded, and are held
+to the same: every letter read, and none of the three signals. That is what 0.4.0's first reads of holdout4 and
+newkinds recorded on every one of their 158 letters (their results files, kept unchanged at commit ``46af6ec8``); a
+verdict that differs is a defect: a replay on another day, a missing recording, a check that no longer gives what it
+gave.
 
 Every manifest entry of a recorded split is read as the benchmark's Ordnung condition reads it, on replay only (no
 model call): its pages rendered and their text layer read (``prepare_document``), photos transcribed from the
@@ -19,10 +19,8 @@ recorded letter — or a recording the current prompts no longer match — fails
 from __future__ import annotations
 
 import asyncio
-import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
 
 import pytest
 from evals import harness, splits
@@ -45,7 +43,6 @@ RECORDED = ROOT / "evals" / "recorded" / MODEL
 pytestmark = pytest.mark.slow
 #: The one letter whose recorded reading came back incomplete (only its required fields).
 EXPECTED = {"holdout2-adversarial-injection_visible-1"}
-RESULTS = ROOT / "evals" / "results"
 #: The signals the census reads (``evals/conditions.py`` adds them to a prediction).
 SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
 #: One letter's verdicts: whether it was read, then each of :data:`SIGNALS`.
@@ -75,34 +72,10 @@ def on_their_days(entries: Sequence[Entry], recorded: Path = RECORDED) -> list[E
     return on_days
 
 
-def published_first_reads(results_dir: Path = RESULTS) -> dict[str, dict[str, Any]]:
-    """Each final split's letter in its published first read: entry id → that read's entry (its day, and the
-    ``ordnung`` condition's prediction). A published read is a live, complete results file of a final split directly in
-    ``results_dir`` (``pending/`` is not published)."""
-    found: dict[str, dict[str, Any]] = {}
-    for path in sorted(results_dir.glob("*.json")):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError:
-            continue
-        meta = data.get("meta") if isinstance(data, dict) else None
-        if not isinstance(meta, dict) or not splits.is_final(str(meta.get("split"))):
-            continue
-        if meta.get("backend") == "live" and not meta.get("partial") and int(meta.get("repeat", 1)) == 1:
-            found.update({str(entry["id"]): entry for entry in data["entries"]})
-    return found
-
-
 def verdict(failed: object, signals: Sequence[str]) -> Verdict:
     """A prediction's verdicts (:data:`Verdict`) from its ``failed`` and ``signals``."""
     incomplete, notice, left_out = (signal in signals for signal in SIGNALS)
     return failed is None, incomplete, notice, left_out
-
-
-def published_verdict(entry: dict[str, Any]) -> Verdict:
-    """The verdicts a published read recorded for one letter (its ``ordnung`` condition's prediction)."""
-    prediction = entry["conditions"]["ordnung"]["prediction"]
-    return verdict(prediction["failed"], prediction["signals"])
 
 
 async def _verdicts(entries: list[Entry], work: Path) -> dict[str, Verdict]:
@@ -131,19 +104,7 @@ async def test_the_reading_check_fires_on_exactly_the_one_empty_recorded_reading
     entries = on_their_days(recorded_letters(load_manifest(DATASET / "manifest.json")))
     verdicts = await _verdicts(entries, tmp_path)
     assert {entry.split for entry in entries} >= {"dev", "test", "holdout", "holdout2"}
-    earlier = [entry.id for entry in entries if not splits.is_final(entry.split)]
-    assert [entry_id for entry_id in earlier if not verdicts[entry_id][0]] == []  # none failed or missing
-    assert {entry_id for entry_id in earlier if verdicts[entry_id][1]} == EXPECTED
-    assert {entry_id for entry_id in earlier if verdicts[entry_id][2]} == set()
-    assert {entry_id for entry_id in earlier if verdicts[entry_id][3]} == set()
-    # the final run's letters, each on its first read's day: the verdicts that read recorded, letter by letter
-    final = [entry for entry in entries if splits.is_final(entry.split)]
-    published = published_first_reads()
-    assert [entry.id for entry in final if published.get(entry.id, {}).get("today") != entry.today] == []
-    recorded = {entry.id: published_verdict(published[entry.id]) for entry in final}
-    assert {entry.id: verdicts[entry.id] for entry in final} == recorded
-    unread = sum(not found[0] for found in recorded.values())
-    counts = ", ".join(
-        f"{sum(found[1 + at] for found in recorded.values())} {name}" for at, name in enumerate(SIGNALS)
-    )
-    print(f"the final run's first reads: {len(recorded)} letters, {unread} not read, {counts}")
+    assert [entry_id for entry_id, found in verdicts.items() if not found[0]] == []  # none failed or missing
+    assert {entry_id for entry_id, found in verdicts.items() if found[1]} == EXPECTED
+    assert {entry_id for entry_id, found in verdicts.items() if found[2]} == set()
+    assert {entry_id for entry_id, found in verdicts.items() if found[3]} == set()

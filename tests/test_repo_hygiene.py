@@ -971,12 +971,9 @@ def test_the_evals_readme_names_commands_that_run_and_no_number(monkeypatch: pyt
 #: way on for a unit still unanswered after the runbook's resumes), is named on the page.
 RUN_OPTIONS_LEFT_TO_HELP = frozenset(
     {
-        "--chart-path",
         "--concurrency",
         "--conditions",
         "--date",
-        "--docs",
-        "--docs-path",
         "--families",
         "--help",
         "--limit",

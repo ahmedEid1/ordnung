@@ -167,7 +167,7 @@ web/            React + TS + Vite + Tailwind v4 source
 scripts/        generated data: make_sample_life.py (+ samplelife/; the demo's sample life), gen_mock_*.py (the
                 static demo's), make_*_fixture.py (end-to-end fixtures), make_postcode_table.py (the postcode table);
                 the README's media: capture.sh (web/scripts/capture.mjs); releases and CI's weekly checks:
-                release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation: eval_*.py,
+                release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation:
                 deadline_check_ablation.py, build_final_facts.py
 evals/          the benchmark: letters, runner, recordings, results and report (evals/README.md#layout)
 docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's pictures,
@@ -2342,7 +2342,7 @@ instruction to apply current German law) vs **LLM + rule text** (law text pasted
 **LLM + rules tool** (the LLM-only prompt plus a three-sentence note naming the tools and inviting
 the model to use them; the `claude` CLI gets only `ordnung mcp --rules-only`, pinned to the letter's
 today — a `today` the model passes is not used — $1 cap per call — an agent with a calculator). For
-the tool condition the report adds how often the model asked a date tool (`compute_deadline`, or the
+the tool condition the results file adds how often the model asked a date tool (`compute_deadline`, or the
 `add_working_days` calculator), how often the final date differs from the tools' answer for that
 obligation, which obligations were dated without any tool date, the accuracy of each group, and the
 `compute_deadline` calls that passed a `today` other than the letter's; its tool calls and answers
@@ -2360,10 +2360,8 @@ model, CLI version, window and each condition's fingerprint), and `python -m eva
 protocol's first read the report says it is pending. The splits earlier runs held out (holdout to holdout4 and
 newkinds) are development material: the code was tuned on them. 0.4.0's pre-registered final run, its report, the
 Ask benchmark and the stress cells are kept unchanged at commit [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md). Every condition is given the dataset's holiday Land (the one
-the letterhead prints, else the person's); the app has no sender's Land until the person sets it, so
-`scripts/eval_without_land.py` also replays Ordnung without it, and with the state the postcode on the sender's
-letter suggests confirmed (`ordnung.rules.postcodes`, as if the person said Yes to every suggestion;
-`evals/results/<date>-<model>-without-land.json`, shown in 0.4.0's report as "Without the sender's Land"). The extraction prompts are the Ordnung condition's, so a
+the letterhead prints, else the person's); the app has no sender's Land until the person sets it, which 0.4.0's
+report measured ("Without the sender's Land", at commit `46af6ec8`). The extraction prompts are the Ordnung condition's, so a
 change to them is recorded again on the benchmark: versions 9 to 11 (labels, actions and consequences
 in the person's language, dates and amounts written as that language writes them, an explanation that
 names a decision window the rules engine computes, the letter's high-stakes kind, a rent's working day,

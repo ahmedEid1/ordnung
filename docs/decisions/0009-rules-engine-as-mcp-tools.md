@@ -57,7 +57,8 @@ Claude reads through it also reaches every other MCP server loaded there, throug
 
 ## Consequences
 The engine reaches people where they already are, without their data. The fourth condition answers
-"why a fixed pipeline instead of an agent with a calculator?" with data ([evals](../evals.md)): with
+"why a fixed pipeline instead of an agent with a calculator?" with data ([0.4.0's evaluation](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md),
+kept at commit `46af6ec8`): with
 the tool the same model matched the pipeline's accuracy within noise (all 56 dates of the test split
 right in its third recording there, each made after a review revised the tool interface — the last
 one checked on the dev split first; the first scored 98.2 %, as does the fixed pipeline, the second

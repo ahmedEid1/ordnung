@@ -424,11 +424,11 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   the earliest plausible date. [Every rule and its source](deadline-rules.md).
 - **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, never late.** For a Land
   authority's letters it then uses nationwide public holidays and the 3-day delivery rule at lower confidence (1–3 days
-  early on the benchmark's letters, up to 5 around Christmas), and it counts an e-mailed decision from the day it was
-  sent, so that date can be several days early, more around holidays. Set the state for the sender under *Which state is
-  this sender in?* in its drawer (also offered under a date's *Why this date?*), or answer *Is X in Bavaria?*, which
-  Ordnung asks from the postcode on their letter: in their details, and on the letter and among Today's Ideas when one
-  of their dates may depend on it.
+  early on the benchmark's letters as 0.4.0 measured it, up to 5 around Christmas), and it counts an e-mailed decision
+  from the day it was sent, so that date can be several days early, more around holidays. Set the state for the sender
+  under *Which state is this sender in?* in its drawer (also offered under a date's *Why this date?*), or answer *Is X
+  in Bavaria?*, which Ordnung asks from the postcode on their letter: in their details, and on the letter and among
+  Today's Ideas when one of their dates may depend on it.
 
   <details><summary>Each state's rule once you set it, and when Ordnung asks no question</summary>
 

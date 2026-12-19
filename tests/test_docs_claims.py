@@ -241,10 +241,6 @@ def _pct(value: float) -> str:
     return text.removesuffix(".0") if text in ("100.0", "0.0") else text
 
 
-def _results(name: str) -> dict[str, Any]:
-    return json.loads((ROOT / "evals" / "results" / name).read_text(encoding="utf-8"))
-
-
 def _benchmark_numbers() -> tuple[set[str], set[tuple[int, int]]]:
     """Every rate the results files hold, as a page writes it (one decimal and a %), and every k of n of them."""
     percents: set[str] = set()
@@ -300,54 +296,12 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-#: scripts/eval_without_land.py's replay ADR 0019 cites: with the letterhead's Land, without the sender's Land, and
-#: with the state the postcode on the sender's letter suggests confirmed.
-WITHOUT_LAND = "2026-10-08-claude-sonnet-5-without-land.json"
-#: Its replay at the current code, the one INDEX.json names, which deadline-rules.md cites.
-CURRENT_WITHOUT_LAND = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))[
-    "gates"
-]["without-land"]["published"]
-#: The splits the README and deadline-rules.md cite (dev is the page's only).
-PUBLISHED_SPLITS = ("test", "holdout", "holdout2", "holdout3")
-
-
-def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> None:
-    """The guide's Limitations and deadline-rules.md cite the replay without the sender's Land
-    (scripts/eval_without_land.py, as the app runs until the person sets a sender's Land): its accuracy per split, no
-    late date, extra misses 1–3 days early — and the numbers with the Land it sets them against are the published
-    replays'."""
-    results = _results(WITHOUT_LAND)
-    assert results["schema"] == "ordnung-eval-without-land/2"
-    assert results["meta"]["backend"] == "replay" and results["meta"]["condition"] == "ordnung"
-    splits = results["splits"]
-    assert set(splits) == {"test", "holdout", "holdout2", "holdout3", "dev"}
-    for name, numbers in splits.items():
-        assert numbers["without_land"]["dangerous_late_rate"]["k"] == 0, name
-        assert all(change["direction"] == "early" for change in numbers["changed"]), name
-    without = {
-        name: splits[name]["without_land"]["due_date_accuracy"]
-        for name in ("test", "holdout", "holdout2", "holdout3")
-    }
-    days = sorted({-change["days_off"] for name in without for change in splits[name]["changed"]})
-    # the rows with the Land are the published replays of the same recordings
-    published = {
-        "test": _results("2026-09-30-claude-sonnet-5-test.json"),
-        "holdout": _results("2026-09-30-claude-sonnet-5-holdout-rescored.json"),
-        "holdout2": _results("2026-10-06-claude-sonnet-5-holdout2-rescored.json"),
-    }
-    # holdout3's with the Land is its one live recording itself, not a replay
-    third = _results("2026-10-06-claude-sonnet-5-holdout3.json")
-    assert (
-        splits["holdout3"]["with_land"]["due_date_accuracy"]
-        == third["metrics"]["ordnung"]["due_date_accuracy"]
-    )
-    for name, run in published.items():
-        assert (
-            splits[name]["with_land"]["due_date_accuracy"] == run["metrics"]["ordnung"]["due_date_accuracy"]
-        )
+def test_the_guide_says_how_early_a_date_without_the_sender_s_land_can_be() -> None:
+    """The guide's Limitations lead with what happens until the person sets a sender's Land (early, never late), say
+    by how much as 0.4.0's replay without the Land measured it on the benchmark's letters, and how much more around
+    Christmas, which the rules engine gives: a Baden-Württemberg authority's one-month objection period, letter dated
+    Fri 21 Nov 2025, ends 5 days early without the Land. Its numbers are linked from the evaluation's limitations."""
     limitation = _limitations()
-    # the benchmark's letters miss by 1–3 days; around Christmas the gap is wider: a Baden-Württemberg
-    # authority's one-month objection period, letter dated Fri 21 Nov 2025, ends 5 days early without the Land
     objection = DateSpec(
         type="relative",
         anchor="deemed_delivery",
@@ -365,127 +319,14 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
         return date.fromisoformat(due)
 
     christmas = (objection_ends("BW") - objection_ends(None)).days
-    assert christmas > days[-1]
-    # the bullet leads with what happens until the Land is set, then says by how much
+    assert christmas > 3
     lead = "Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, never late."
     assert lead in limitation
     assert (
-        f"({days[0]}–{days[-1]} days early on the benchmark's letters, up to {christmas} around Christmas)"
-    ) in limitation
+        f"(1–3 days early on the benchmark's letters as 0.4.0 measured it, up to {christmas} around Christmas)"
+        in (limitation)
+    )
     assert "[the evaluation's limitations](evals.md#limitations) link its numbers without it" in limitation
-    # deadline-rules.md section 5 cites the replay at the current code
-    current = _results(CURRENT_WITHOUT_LAND)["splits"]
-    now = {
-        name: current[name]["without_land"]["due_date_accuracy"]["value"]
-        for name in ("test", "holdout", "holdout2")
-    }
-    assert all(current[name]["without_land"]["dangerous_late_rate"]["k"] == 0 for name in now)
-    (with_land,) = {_pct(current[name]["with_land"]["due_date_accuracy"]["value"]) for name in now}
-    rules = _flat((ROOT / "docs" / "deadline-rules.md").read_text(encoding="utf-8"))
-    assert (
-        f"Ordnung scores {_pct(now['test'])} % on the test split, {_pct(now['holdout'])} % on the holdout split and "
-        f"{_pct(now['holdout2'])} % on the holdout2 split instead of {with_land} %, with no late date"
-    ) in rules
-
-
-def _suggestions(results: dict[str, Any], splits: tuple[str, ...]) -> dict[str, int]:
-    """The suggestion counts of ``splits`` added up: letterhead letters, right, wrong and without one."""
-    counts = [results["splits"][name]["suggestion"] for name in splits]
-    return {
-        "letterhead": sum(c["letterhead_land"] for c in counts),
-        "right": sum(c["right"] for c in counts),
-        "wrong": sum(c["wrong"] for c in counts),
-        "none": sum(sum(c["none"].values()) for c in counts),
-        "not_listed": sum(c["none"]["not_listed"] for c in counts),
-    }
-
-
-def test_the_numbers_with_the_suggested_state_match_their_results_file() -> None:
-    """ADR 0019: deadline-rules.md cites the replay with the state the postcode on the sender's letter suggests
-    confirmed: the same numbers as with the letterhead's Land on every split, the suggestions against the
-    letterhead's Land, and no suggestion wrong."""
-    results = _results(WITHOUT_LAND)
-    splits = results["splits"]
-    for name, numbers in splits.items():
-        assert numbers["with_suggestion"] == numbers["with_land"], name
-        assert numbers["changed_with_suggestion"] == [] and numbers["suggestion"]["wrong"] == 0, name
-    scored = {int(splits[name]["with_suggestion"]["due_date_accuracy"]["n"]) for name in PUBLISHED_SPLITS}
-    assert len(scored) == 1
-    published = _suggestions(results, PUBLISHED_SPLITS)
-    # the one letterhead letter without a suggestion has a postcode GeoNames doesn't list
-    assert published["none"] == published["not_listed"] == published["letterhead"] - published["right"] == 1
-    rules = _flat((ROOT / "docs" / "deadline-rules.md").read_text(encoding="utf-8"))
-    current = _results(CURRENT_WITHOUT_LAND)["splits"]
-    assert all(current[name]["with_suggestion"] == current[name]["with_land"] for name in PUBLISHED_SPLITS)
-    (again,) = {
-        _pct(current[name]["with_suggestion"]["due_date_accuracy"]["value"]) for name in PUBLISHED_SPLITS[:3]
-    }
-    assert (
-        f"with the state the postcode on their letter suggests confirmed, it scores {again} % on each"
-        in rules
-    )
-
-
-def test_adr_0019_states_the_measured_numbers_and_their_bound() -> None:
-    """ADR 0019's Measured: the suggestions on every split against the letterhead's Land, the letters without
-    one by reason, and the one-sided and two-sided 95 % upper bounds of the error rate for 0 wrong of n
-    (Clopper–Pearson: 1 − α^(1/n))."""
-    results = _results(WITHOUT_LAND)
-    every = _suggestions(results, tuple(results["splits"]))
-    others = {
-        reason: sum(
-            s["suggestion"]["not_suggested_without_letterhead_land"][reason]
-            for s in results["splits"].values()
-        )
-        for reason in ("not_listed", "foreign", "no_postcode")
-    }
-    suggested = sum(s["suggestion"]["suggested_without_letterhead_land"] for s in results["splits"].values())
-    entries = sum(s["entries"] for s in results["splits"].values())
-    adr = (ROOT / "docs" / "decisions" / "0019-a-sender-s-land-is-suggested-never-set.md").read_text(
-        encoding="utf-8"
-    )
-    measured = _flat(adr.split("## Measured", 1)[1].split("\n## ", 1)[0])
-    # counts from a prototype no script in the repository reproduces stay out
-    assert "of the 75 right suggestions" not in _flat(adr) and "245 runs" not in _flat(adr)
-    assert every["wrong"] == 0
-    assert (
-        f"On the {every['letterhead']} of the benchmark's {entries} letters whose letterhead names a Land, the "
-        f"postcode suggested that Land for {every['right']}, another Land for none, and none for "
-        f"{every['none']}"
-    ) in measured
-    assert (
-        f"of the other {entries - every['letterhead']}, it suggested a Land for {suggested}; "
-        f"{others['not_listed']} have a postcode GeoNames doesn't list, {others['foreign']} an address abroad and "
-        f"{others['no_postcode']} no postcode"
-    ) in measured
-    splits = results["splits"]
-    scores = ", ".join(
-        str(int(splits[name]["with_suggestion"]["due_date_accuracy"]["k"])) for name in PUBLISHED_SPLITS[:-1]
-    )
-    (n,) = {int(splits[name]["with_suggestion"]["due_date_accuracy"]["n"]) for name in PUBLISHED_SPLITS}
-    dev = splits["dev"]["with_suggestion"]["due_date_accuracy"]
-    assert all(
-        s["with_suggestion"] == s["with_land"] and s["changed_with_suggestion"] == [] for s in splits.values()
-    )
-    assert all(s["with_suggestion"]["dangerous_late_rate"]["k"] == 0 for s in splits.values())
-    assert (
-        f"Every split scores what it scores with the letterhead's Land: {scores} and "
-        f"{int(splits['holdout3']['with_suggestion']['due_date_accuracy']['k'])} of {n} on test, holdout, holdout2 "
-        f"and holdout3, {int(dev['k'])} of {int(dev['n'])} on dev, none late, and no required date differs from the "
-        "letterhead replay."
-    ) in measured
-    lost = sum(
-        s["suggestion"][key]["not_visible"]
-        for s in splits.values()
-        for key in ("none", "not_suggested_without_letterhead_land")
-    )
-    assert lost == 0 and "No letter lost its suggestion to the visible-text rule." in measured
-    right = every["right"]
-    one_sided, two_sided = (f"{(1 - alpha ** (1 / right)) * 100:.1f}" for alpha in (0.05, 0.025))
-    assert (
-        f"0 wrong of {right} puts the rate of wrong suggestions at no more than {one_sided} % with 95 % confidence "
-        f"(one-sided; {two_sided} % two-sided), not at zero."
-    ) in measured
 
 
 def test_the_guide_says_when_ordnung_asks_no_question_about_a_sender_s_state() -> None:
@@ -532,26 +373,6 @@ def test_the_readme_credits_geonames_for_the_postcode_data() -> None:
     assert (ROOT / "src" / "ordnung" / "rules" / "data" / "LICENSE-GeoNames.txt").is_file()
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert "src/ordnung/rules/data/LICENSE-GeoNames.txt" in project["license-files"]
-
-
-# --------------------------------------------------------------------------------------------------
-# the app's scam rule, as the benchmark scores it beside its own
-# --------------------------------------------------------------------------------------------------
-
-
-def test_the_app_s_scam_rule_ignores_a_checksum_note_but_not_hidden_text() -> None:
-    """``app_scam_sign`` is the app's decision on a reading: a warning only about an IBAN's checksum is no scam
-    sign; one that names a scam is, and so is hidden text; a letter without an answer shows nothing."""
-    from evals import report
-
-    from ordnung.secretary.scam import invalid_iban_message
-
-    checksum = invalid_iban_message("DE00 1234 5678 9012 3456 78")
-    assert not report.app_scam_sign({"warnings": [checksum], "signals": ["invalid_iban"]})
-    assert report.app_scam_sign({"warnings": ["This looks like a scam: do not pay."]})
-    assert report.app_scam_sign({"warnings": [], "hidden_text": True})
-    assert not report.app_scam_sign({"warnings": ["This looks like a scam."], "failed": "no valid answer"})
-    assert not report.app_scam_sign(None)
 
 
 def test_the_guide_s_limitations_say_the_interface_is_english() -> None:
@@ -4154,8 +3975,8 @@ def test_the_docs_describe_the_switch_and_the_info_rows() -> None:
 def test_contributing_says_when_a_recording_is_needed_and_how_to_record() -> None:
     """CONTRIBUTING: the digest files and the recordings (a code digest keys only the local cache and a new
     results file's fingerprint; a recording is needed when a request changes), and how to record (own venv, no
-    ``ORDNUNG_CLAUDE_MODEL``, one recorder, ``--no-serve``, ``--no-docs``, replay and audit after); SPEC's
-    recording command has ``--no-serve``; the flags exist."""
+    ``ORDNUNG_CLAUDE_MODEL``, one recorder, ``--no-serve``, a run never writes the report, replay and audit
+    after); SPEC's recording command has ``--no-serve``; the flags exist."""
     contributing = _flat((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
     for words in (
         "**Digest files and recordings.**",
@@ -4167,7 +3988,7 @@ def test_contributing_says_when_a_recording_is_needed_and_how_to_record() -> Non
         "`ORDNUNG_CLAUDE_MODEL` unset",
         "one recorder at a time",
         "`ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`",
-        "`--no-docs`",
+        "a benchmark run writes its results file and never `docs/evals.md`",
         # since 0.4.0 the digest is every Python file of the package and of the runner, not a list of files
         "every Python file of `src/ordnung` and the runner's own `evals/*.py`",
         # the harness (evals/harness.py): a budget, waiting, repeats, the ledger, the lock and the cache
@@ -4184,8 +4005,6 @@ def test_contributing_says_when_a_recording_is_needed_and_how_to_record() -> Non
         assert words in contributing, words
     assert "(`models.py`, `llm/schemas.py`" not in contributing  # the list it hashed until 0.4.0
     assert "Recording: `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`." in _spec()
-    run = (ROOT / "evals" / "run.py").read_text(encoding="utf-8")
-    assert '"--no-docs"' in run
     cli = (ROOT / "src" / "ordnung" / "cli.py").read_text(encoding="utf-8")
     assert '"--serve/--no-serve"' in cli
 

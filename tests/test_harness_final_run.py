@@ -117,7 +117,7 @@ def run(tmp_path: Path, manifest: Path, *args: str) -> int:
         [
             "--split", SPLIT, "--manifest", str(manifest), "--recorded-dir", str(tmp_path / "recorded"),
             "--results-dir", str(tmp_path / "results"), "--recorder-lock", str(tmp_path / "recording.lock"),
-            "--date", D1.isoformat(), "--no-docs", "--quiet", "--resamples", "50", *args,
+            "--date", D1.isoformat(), "--quiet", "--resamples", "50", *args,
         ]
     )  # fmt: skip
 
