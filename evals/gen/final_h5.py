@@ -19,8 +19,8 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-FINAL_DAY = date(2026, 12, 28)
-VALID_UNTIL = date(2027, 1, 4)
+FINAL_DAY = date(2026, 12, 23)
+VALID_UNTIL = date(2026, 12, 30)
 
 #: Each split's families: (family, module of ``gen``, the function of that module that builds the family's letters).
 PLAN: dict[str, tuple[tuple[str, str, str], ...]] = {
