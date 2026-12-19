@@ -793,10 +793,9 @@ def test_a_ruling_on_a_photo_whose_bytes_changed_is_left_out(
     assert "1 ruling(s) on bytes read again" in capsys.readouterr().out
 
 
-def test_the_ruled_slots_are_counted_by_the_kinds_the_final_analysis_publishes() -> None:
-    from evals import analysis
-
-    assert build.AMBIGUOUS_KINDS == analysis.AMBIGUOUS_KINDS
+def test_the_ruled_slots_are_counted_by_their_kind() -> None:
+    """The kinds 0.4.0's final analysis published its counts of ruled slots by."""
+    assert build.AMBIGUOUS_KINDS == ("deadline", "offered", "contract")
     assert [build._kind(slot) for slot in ("i0", "i12", "o0", "term_end", "cancel_by")] == [
         "deadline",
         "deadline",

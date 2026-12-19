@@ -17,8 +17,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from evals.present import PRESENTATION_PATH
-from evals.present.charts import COMMITTED, committed
+from evals import summary
 
 from helpers_media import gif_info, mp4_info, png_info, webp_info
 
@@ -84,17 +83,16 @@ WHY_WIDTH_MAX = 960
 DARK_PICTURES = frozenset({"today-dark.png", "mobile-dark.png"})
 
 
-def eval_charts(presentation: Path = PRESENTATION_PATH) -> frozenset[str]:
-    """The evaluation's charts ``presentation.json`` commits to ``docs/assets``, light and dark (``charts.committed``):
-    today's, and the final run's beside them once it is published."""
-    doc = json.loads(presentation.read_text(encoding="utf-8"))
-    return frozenset(f"eval-{name}-{theme}.svg" for name in committed(doc) for theme in ("light", "dark"))
+def eval_charts() -> frozenset[str]:
+    """The evaluation's chart in ``docs/assets``, light and dark: ``python -m evals.summary`` writes it, not ``make
+    capture`` (and ``--check`` holds it to the protocol and the results files), once the protocol's run has a read;
+    while the report is pending there is none."""
+    readme = (ROOT / summary.README).read_text(encoding="utf-8")
+    rendered = summary.render(summary.PROTOCOL_FILE, summary.RESULTS_DIR, readme)
+    return frozenset(Path(name).name for name in summary.CHARTS.values() if rendered[name] is not None)
 
 
-#: the evaluation's charts (``python -m evals.present`` writes them, not ``make capture``; tests/test_present.py
-#: checks they are what the results files render): hand-written SVG, light and dark, each within its budget; the
-#: ones ``presentation.json`` commits, so the final run's join them once it is published
-EVAL_CHARTS = eval_charts()
+#: an evaluation chart's budget: hand-written SVG, light and dark, each within it
 EVAL_CHART_BYTES = 40_000
 #: what a path of the capturing computer starts with, in any file's bytes
 PATH_MARKS = (b"/home/", b"/Users/", b"/root/", b"/tmp/", b"\\Users\\")
@@ -952,8 +950,9 @@ def test_docs_assets_holds_the_readme_media_only() -> None:
     diagram, and nothing else: no folder (a stopped capture's ``video``) and no recording."""
     entries = {path.name: path for path in ASSETS.iterdir()}
     assert not [name for name, path in entries.items() if path.is_dir()]
-    assert set(entries) == set(PICTURES) | EVAL_CHARTS | OTHER_MEDIA, set(entries) ^ (
-        set(PICTURES) | EVAL_CHARTS | OTHER_MEDIA
+    charts = eval_charts()
+    assert set(entries) == set(PICTURES) | charts | OTHER_MEDIA, set(entries) ^ (
+        set(PICTURES) | charts | OTHER_MEDIA
     )
 
 
@@ -963,7 +962,7 @@ def test_the_readme_pictures_are_2880_by_1800_within_budget_and_in_their_theme()
     two dark on purpose."""
     found = {path.name for path in ASSETS.glob("*.png")}
     assert found == set(PICTURES), found ^ set(PICTURES)
-    for name in EVAL_CHARTS:
+    for name in eval_charts():
         assert (ASSETS / name).stat().st_size <= EVAL_CHART_BYTES, name
     for name in PIPELINE_SVGS:
         assert (ASSETS / name).stat().st_size <= PIPELINE_SVG_BYTES, name
@@ -1047,34 +1046,3 @@ def test_the_length_limits_hold_the_loop_under_30_s_and_the_tour_under_95_s() ->
 def test_the_readme_media_fit_their_budget() -> None:
     total = sum(path.stat().st_size for path in ASSETS.rglob("*") if path.is_file())
     assert total <= ASSETS_BYTES, total
-
-
-def test_the_evaluation_charts_are_the_ones_presentation_json_commits(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The evaluation's charts in ``docs/assets`` are the ones ``presentation.json`` commits: today's while there is
-    no final run, and the final run's beside them once it is published (the published one in this checkout once the
-    publish PR is merged, and a synthetic one, in a temporary folder, over the results with no final run)."""
-    from evals.present import final as final_sentences
-    from evals.present import model
-
-    import helpers_final
-    from helpers_publication import final_published, results_before_publication
-
-    def charts(*names: str) -> set[str]:
-        return {f"eval-{name}-{theme}.svg" for name in names for theme in ("light", "dark")}
-
-    today = charts(*COMMITTED)
-    published: set[str] = set()
-    if final_published():
-        # the published final run's: its headline and differences, and the stability over its reads (two or more)
-        found = final_sentences.published(ROOT)
-        assert found is not None
-        stability = ("final-stability",) if found[0]["primary"]["reads"] >= 2 else ()
-        published = charts("final", "final-differences", *stability)
-        monkeypatch.setattr(helpers_final, "RESULTS", results_before_publication(tmp_path / "results-before"))
-    assert eval_charts() == EVAL_CHARTS == today | published
-    root = helpers_final.scenario_root(tmp_path, "one_read")
-    presentation = tmp_path / "presentation.json"
-    presentation.write_text(model.dumps(model.build(root / "evals" / "results")), encoding="utf-8")
-    assert eval_charts(presentation) == today | charts("final", "final-differences")

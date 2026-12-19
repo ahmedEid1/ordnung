@@ -137,7 +137,9 @@ The next change goes under a new `## Unreleased` heading again (CONTRIBUTING.md)
   `python -m scripts.prereg_published --write-record <merge commit> <the amendment's URL>` writes it, with the
   sha256 of the files that check the pre-registration from then on, on a branch made from `main` after that
   merge; it runs the record's checks first and writes nothing if one fails (`--check-record` runs them on the
-  committed record).
+  committed record). That machinery was retired after 0.5.0 with the rest of 0.4.0's evaluation, and is kept with
+  it at commit
+  [`46af6ec8`](https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals/preregistration).
 - From that merge on, `main` moves only through pull requests merged on GitHub, never by a direct push: the
   record's checks need the publish commit on `main`'s first-parent line. If a push ever moves `main` so that it
   leaves that line (a `git pull` merge pushed from an old branch), a merge with the last good `main` as first

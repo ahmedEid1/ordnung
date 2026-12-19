@@ -1,12 +1,11 @@
 """README.md, which is also the PyPI page: short, its sections in their order, no Mermaid but its drawn diagram,
 code lines that fit GitHub's column, nothing folded that a reader must see, a CI badge that shows ``main``, the
 Python versions CI tests and pyproject.toml allows, an install that says what it needs and names no tag, a scam
-caption that says what SPEC §21 says, a trust table that names the phone's listener, a pre-registration bullet that
-says what the evaluation card says, a *Pre-registered* bullet that names the pre-registration's paired tests,
-the privacy statement SPEC §1 asks for.
+caption that says what SPEC §21 says, a trust table that names the phone's listener, an Evaluation section that is
+the generated block alone, the privacy statement SPEC §1 asks for.
 
 Most of the rest of what README states is pinned where the fact lives (``tests/test_docs_claims.py``,
-``test_present.py``, ``test_release_workflow.py`` and the others that read it).
+``test_summary.py``, ``test_release_workflow.py`` and the others that read it).
 """
 
 from __future__ import annotations
@@ -49,47 +48,28 @@ def _unbold(text: str) -> str:
     return re.sub(r"\*\*(.+?)\*\*", r"\1", text)
 
 
-def _card_row(name: str) -> str:
-    """The evaluation card's row ``| name | … |`` in docs/evals.md, flat."""
-    card = (ROOT / "docs" / "evals.md").read_text(encoding="utf-8")
-    (row,) = [line for line in card.splitlines() if line.startswith(f"| {name} |")]
-    return _flat(row)
-
-
 def _section(heading: str) -> str:
     """README's ``## heading``, up to the next ``## `` heading."""
     return _readme().split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
 
 
-#: Lines the README keeps spare outside its block until the final run is published: room for the publish PR's
-#: rewrite of the two bullets that describe today's analysis, "Held out." and "Pre-registered next." (the evaluation
-#: card's *Pre-registration* row changes then, and the test below on it asks README to follow; runbook §5.2).
-PUBLISH_ROOM = 2
-
-
-def test_the_readme_has_room_for_the_largest_final_block() -> None:
-    """README.md is under its limit, today and once the final run is published: then its generated parts, the block
-    and the note on the final run replayed after it, take the place of today's and may take up to
-    ``README_BLOCK_MAX_LINES`` lines together, the block's budget registered before any result, and the README's own
-    text outside them leaves room for that, whatever the final run shows. Until then it also keeps ``PUBLISH_ROOM``
-    lines spare, so that the publish PR can rewrite its two bullets on today's analysis without cutting anything else.
-    A line added to the README later has to make room too."""
-    from evals.present import BEGIN, END, REPLAY_BEGIN, REPLAY_END, final
-
+def test_the_readme_is_under_its_limit() -> None:
+    """README.md is the PyPI page and the first thing a visitor reads: what does not fit is in docs/guide.md."""
     lines = _readme().splitlines()
     assert len(lines) < MAX_LINES, f"README.md has {len(lines)} lines; move the detail to docs/guide.md"
-    begin, end = lines.index(BEGIN), lines.index(END)
-    generated = end - begin - 1
-    if REPLAY_BEGIN in lines:
-        generated += lines.index(REPLAY_END) - lines.index(REPLAY_BEGIN) - 1
-    assert generated <= final.README_BLOCK_MAX_LINES, generated
-    outside = len(lines) - generated
-    spare = PUBLISH_ROOM if final.published(ROOT) is None else 0
-    assert outside + final.README_BLOCK_MAX_LINES + spare < MAX_LINES, (
-        f"README.md has {outside} lines outside its generated parts; with the final block's "
-        f"{final.README_BLOCK_MAX_LINES} and {spare} spare for the publish PR it would reach "
-        f"{outside + final.README_BLOCK_MAX_LINES + spare}"
-    )
+
+
+def test_the_evaluation_section_is_the_generated_block_alone() -> None:
+    """The Evaluation section is its heading and the block ``python -m evals.summary`` writes, nothing else: no
+    lead, no note and no bullet typed beside it. The block holds at most one picture (the chart, in light and dark)
+    and one paragraph."""
+    from evals.summary import BEGIN, END
+
+    section = _section("Evaluation")
+    assert section.strip().startswith(BEGIN) and section.strip().endswith(END), section
+    block = section.split(BEGIN, 1)[1].split(END, 1)[0].strip()
+    assert block and "\n\n" not in block, block
+    assert block.count("<picture>") <= 1 and "<details>" not in block
 
 
 #: README's drawn diagram of how a letter is handled: two SVG files kept by hand, the same but for their colours
@@ -234,62 +214,6 @@ def test_the_readme_s_trust_boundaries_name_the_phone_s_listener() -> None:
     assert "| Ordnung → sync folder (opt-in) | Only ciphertext is written" in architecture
 
 
-def test_the_readme_says_pre_registered_as_the_card_does() -> None:
-    """The evaluation card's *Pre-registration* row decides what README says: while the card says these
-    statistics are **not pre-registered**, so does README, and the promise for the final run is in both. When the
-    final run is recorded the card changes, and this test asks README to follow."""
-    readme = _flat(_readme())
-    row = _card_row("Pre-registration")
-    assert ("not pre-registered" in readme) == ("**not pre-registered**" in row)
-    promise = "pre-registered before it is recorded"
-    assert (promise in readme) == (promise in row)
-
-
-def test_the_readme_names_the_paired_tests_the_pre_registration_uses() -> None:
-    """The evaluation's *Pre-registered* bullet names both paired tests the pre-registration uses: the sign-flip test
-    over letter clusters for the three comparisons, and McNemar for the dates' stability and the stress endpoints.
-    Each p value the full report prints for the final run comes from one of them."""
-    prereg = ROOT / "evals" / "preregistration" / "final-0.4.0.json"
-    rules = json.loads(prereg.read_text(encoding="utf-8"))["analysis"]["rules"]
-    bullets = _section("Evaluation").split("### Why these numbers can be checked", 1)[1]
-    (lead,) = [
-        _flat(item)
-        for item in re.split(r"\n(?=- )", bullets)
-        if item.startswith("- **Pre-registered (written after the results).**")
-    ]
-    assert "signflip" in rules["f1_f2_test"]
-    assert "sign-flip test over letter clusters" in lead
-    assert "mcnemar" in rules["f3_test"]
-    assert "McNemar" in lead
-    # the decision rule the final run used: Holm within each family (never across the three comparisons, the
-    # earlier re-analysis's), a bootstrap interval, the agent by a non-inferiority bound, steadiness by mid-p
-    assert rules["multiplicity"] == "holm_within_each_family" and "Holm within each family" in lead
-    assert "Holm across" not in lead
-    assert rules["interval"].startswith("paired_cluster_bootstrap") and "bootstrap interval" in lead
-    assert rules["noninferiority"] == "signflip_test_inversion" and "non-inferiority" in lead
-    assert "midp" in rules["f3_test"] and "mid-p" in lead
-
-
-def test_the_evaluation_s_lead_names_what_its_block_leaves_to_the_report() -> None:
-    """The README's block quotes some of the final run's registered families (``evals.present.text.README_SLOTS``);
-    the lead before it, written after the results, names each family with a decided or counted result that the block
-    leaves to the report (late or missed dates, how steady the dates are, where it falls short, Ask), and links the
-    report's section 6.1, which says every registered sentence, the ambiguous-date count among them."""
-    from evals.present import text
-
-    lead = _flat(_section("Evaluation").split("<!-- evals:begin", 1)[0])
-    assert lead.count("*Written after the results:*") == 1
-    left = {
-        "late or missed dates": {"harm", "f2.llm_only", "f2.llm_rules_text"},
-        "how steady its dates are": {"stability"},
-        "where it falls short": {"flags", "e2e"},
-        "Ask": {"ask", "limitations.ask_scope"},
-    }
-    for words, slots in left.items():
-        assert (words in lead) == (not slots & set(text.README_SLOTS)), words
-    assert "(docs/evals.md#61-the-final-run)" in lead
-
-
 def test_the_readme_s_privacy_says_spec_s_statement_and_what_stays_off() -> None:
     """SPEC §1's honest privacy statement ("use this wording everywhere"), then the features that send anything
     beyond Claude, each off until it is turned on, as docs/privacy.md's table says."""
@@ -323,7 +247,6 @@ SECTIONS = [
     "### Trust boundaries",
     "### Tested",
     "## Evaluation",
-    "### Why these numbers can be checked",
     "## How it was built",
     "## Documentation",
     "## Disclaimer",
@@ -369,16 +292,16 @@ def _unfolded(text: str) -> str:
 
 
 def test_the_readme_shows_the_phones_the_recording_clock_and_the_credits_unfolded() -> None:
-    """Some things a fold must never hide: the two phone pictures (light and dark), the final run's recording
-    clock, an honesty note on its dates, under its "(written after the results)" heading, and the licence
-    credits GeoNames' CC BY licence asks for."""
+    """Some things a fold must never hide: the two phone pictures (light and dark), the evaluation's block, and the
+    licence credits GeoNames' CC BY licence asks for."""
+    from evals.summary import BEGIN, END
+
     visible = _flat(_unfolded(_readme()))
     for words in (
         'src="docs/assets/mobile.png"',
         'src="docs/assets/mobile-dark.png"',
-        "**Pre-registered (written after the results).**",
-        "Recorded on real 17 Nov 2026 with the clock 7 days ahead (K29): recording and analysis dates are the day "
-        "the model was told; deviation times, commits and PRs are real.",
+        BEGIN,
+        END,
         "Postcode data © [GeoNames](https://www.geonames.org/)",
         "under their own licences (MIT, ISC and the SIL Open Font License 1.1)",
         "MIT licensed",

@@ -3,8 +3,8 @@ fires on exactly one letter — the empty reading it was written after —, the 
 set beside a reading's objection date (``gaps.notice_rival``: no recorded reading dates it weeks later), and no
 reading left out a fixed date the letter sets (``gaps.deadline_items``: no ``check:deadline`` to-do).
 
-The final run's readings (holdout4, newkinds) join once their first read is published, and are held to what that
-read recorded: on each letter, replayed on its read's day with its re-ask as recorded, the check gives the verdicts
+A final split's readings (holdout4, newkinds) join once it is recorded (``evals.splits.recorded``: its request lock
+names a letter of it), and are held to what its published first read recorded: on each letter, replayed on its read's day with its re-ask as recorded, the check gives the verdicts
 the published file holds (the same three signals, and whether the letter was read at all). Those readings were made
 with the code they are replayed with, so a fire, a replaced notice or a left-out date there is a result of the run,
 which the publication reports, not a defect of the check. A verdict that differs from the published one is a defect:
@@ -19,6 +19,7 @@ recorded letter — or a recording the current prompts no longer match — fails
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -31,7 +32,6 @@ from evals.run import RecordedFailures
 
 from ordnung.llm.replay import ReplayBackend
 from ordnung.llm.runtime import LLMService
-from test_final_gates import final_reads
 from test_final_labels_unused import unrecorded_final_splits
 from test_reading_reask import WithoutReask, as_first_recorded
 
@@ -52,12 +52,14 @@ SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
 Verdict = tuple[bool, bool, bool, bool]
 
 
-def recorded_letters(entries: Sequence[Entry], results_dir: Path = RESULTS) -> list[Entry]:
-    """The letters whose readings the census replays: every split's but those of a final split whose live run is not
-    published in ``results_dir`` yet (``tests/test_final_labels_unused.py``). Those stay unseen until their one
-    recording, so the app is never run on them here; read from the results, a published final run joins the census
-    with no edit here."""
-    unrecorded = unrecorded_final_splits(results_dir)
+def recorded_letters(
+    entries: Sequence[Entry], recorded_dir: Path = splits.RECORDED_DIR, manifest: Path = splits.MANIFEST_PATH
+) -> list[Entry]:
+    """The letters whose readings the census replays: every split's but those of a final split not recorded in
+    ``recorded_dir`` yet (``tests/test_final_labels_unused.py``; a letter's split is ``manifest``'s). Those stay unseen
+    until their one recording, so the app is never run on them here; read from the request lock, a recorded final
+    split joins the census with no edit here."""
+    unrecorded = unrecorded_final_splits(recorded_dir, manifest)
     return [entry for entry in entries if entry.split not in unrecorded]
 
 
@@ -74,12 +76,20 @@ def on_their_days(entries: Sequence[Entry], recorded: Path = RECORDED) -> list[E
 
 
 def published_first_reads(results_dir: Path = RESULTS) -> dict[str, dict[str, Any]]:
-    """Each final split's letter in its published first read (``results_dir``): entry id → that read's entry (its
-    day, and the ``ordnung`` condition's prediction)."""
+    """Each final split's letter in its published first read: entry id → that read's entry (its day, and the
+    ``ordnung`` condition's prediction). A published read is a live, complete results file of a final split directly in
+    ``results_dir`` (``pending/`` is not published)."""
     found: dict[str, dict[str, Any]] = {}
-    for read in final_reads(results_dir):
-        if read.kind == "benchmark" and read.repeat == 1:
-            found.update({str(entry["id"]): entry for entry in read.data["entries"]})
+    for path in sorted(results_dir.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        meta = data.get("meta") if isinstance(data, dict) else None
+        if not isinstance(meta, dict) or not splits.is_final(str(meta.get("split"))):
+            continue
+        if meta.get("backend") == "live" and not meta.get("partial") and int(meta.get("repeat", 1)) == 1:
+            found.update({str(entry["id"]): entry for entry in data["entries"]})
     return found
 
 

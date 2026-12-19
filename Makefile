@@ -2,10 +2,8 @@ PY ?= .venv/bin/python
 UV ?= uv
 SAMPLES_MANIFEST = src/ordnung/demo/samples/manifest.json
 DE_ZIP ?= DE.zip
-# e.g. --only e2e, or --skip e2e: a part of the replays (python -m evals.reproduce --help)
-REPRODUCE_ARGS ?=
 
-.PHONY: help install web-dev serve test lint typecheck check build-web openapi demo eval eval-reproduce browser e2e ui-audit capture samples postcodes constraints build-constraints clean
+.PHONY: help install web-dev serve test lint typecheck check build-web openapi demo eval eval-report browser e2e ui-audit capture samples postcodes constraints build-constraints clean
 
 .DEFAULT_GOAL := help
 
@@ -37,7 +35,7 @@ typecheck:          ## mypy (strict, over the files pyproject.toml names); the w
 	$(PY) -m mypy
 	cd web && npm run typecheck
 
-check: lint typecheck test   ## lint, types and tests (CI also runs the rules coverage gate, both benchmarks, demo --check, the build check and e2e)
+check: lint typecheck test   ## lint, types and tests (CI also runs the rules coverage gate, the benchmark's replays, the report's check, demo --check, the build check and e2e)
 
 build-web:          ## build the SPA into src/ordnung/web/dist
 	cd web && npm run build
@@ -65,11 +63,11 @@ build-constraints:  ## re-pin, with hashes, what builds the sdist and the wheel 
 demo:               ## explore the sample life (replayed model outputs, zero tokens)
 	.venv/bin/ordnung demo --serve
 
-eval:               ## replay the test split (no model call) into evals/results/<today>-claude-sonnet-5-test.json; delete it before `make check` or `make eval-reproduce`, which fail on it
+eval:               ## replay the test split (no model call) into evals/results/<today>-claude-sonnet-5-test.json, a throwaway: delete it, never commit it
 	.venv/bin/ordnung eval
 
-eval-reproduce:     ## replay every published number (no model call, no API key) and compare with evals/results/INDEX.json
-	$(PY) -m evals.reproduce --check $(REPRODUCE_ARGS)
+eval-report:        ## write the evaluation's report (docs/evals.md, its chart and the README block) from evals/PROTOCOL.md and the results files
+	$(PY) -m evals.summary --write
 
 browser:            ## the Chromium Playwright drives (skipped when PW_CHROMIUM_PATH names one)
 	@if [ -z "$$PW_CHROMIUM_PATH" ]; then cd web && npx playwright install chromium; fi

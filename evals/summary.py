@@ -17,7 +17,7 @@ accuracy per condition on the primary split) and the README's block between :dat
 neither, the page goes to stdout. ``--out-root`` is where the four files are (the checkout; another folder in tests).
 
 * **Pending**: without the protocol, or before any read of its primary split exists, the page and the block say so
-  in one sentence, with a link to the protocol (once it exists) and to 0.4.0's result at its tag; the page also keeps
+  in one sentence, with a link to the protocol (once it exists) and to 0.4.0's result at its commit; the page keeps
   the sections that hold no number (Limitations, Earlier results, Reproduce), whose anchors the README and the docs
   link. There is no chart: ``--write`` deletes the chart files and ``--check`` fails while they exist.
 * **Refused** (exit 2, nothing written): a ``--protocol`` or ``--results-dir`` given that does not exist (only the
@@ -1429,11 +1429,13 @@ def pending_sentence(protocol: Protocol | None, link: str) -> str:
     if protocol is None:
         return (
             "The held-out run of this version is not recorded yet, and its protocol (`evals/PROTOCOL.md`) is not "
-            f"written yet; [0.4.0's result]({EARLIER_PAGE}) is kept unchanged at its tag."
+            f"written yet; [0.4.0's result]({EARLIER_PAGE}) is kept unchanged at "
+            f"commit `{EARLIER_COMMIT[:8]}`."
         )
     return (
         f"The held-out run of this version is not recorded yet; [the protocol]({link}) says what it will measure, and "
-        f"[0.4.0's result]({EARLIER_PAGE}) is kept unchanged at its tag."
+        f"[0.4.0's result]({EARLIER_PAGE}) is kept unchanged at "
+        f"commit `{EARLIER_COMMIT[:8]}`."
     )
 
 

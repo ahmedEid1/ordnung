@@ -450,7 +450,7 @@ def test_the_published_file_is_a_replay_of_every_split_under_every_ablation() ->
     assert meta["model"] == DEFAULT_MODEL and meta["condition"] == "ordnung" and meta["backend"] == "replay"
     assert meta["script"] == "scripts/eval_ablate_checks.py"
     # the code it ran on (evals.conditions.fingerprint now covers every source file, so any later change moves it:
-    # the numbers are checked by replaying them, test_check_replays_the_published_file and make eval-reproduce)
+    # the numbers are checked by replaying them, test_check_replays_the_published_file)
     assert re.fullmatch(r"[0-9a-f]{16}", meta["fingerprint"])
     assert list(meta["ablations"]) == list(ABLATIONS)
     assert list(results["splits"]) == list(eval_ablate_checks.DEFAULT_SPLITS)
@@ -677,7 +677,7 @@ def test_the_results_name_the_code_paths_that_differ_from_their_commit(
 ) -> None:
     """``meta.commit`` is the checked-out commit: the file says, as the runner's do, which code paths under src/ and
     evals/ differed from it (``harness.dirty_paths``), so a file written from a tree with changes never passes for
-    that commit's (``make eval-reproduce`` refuses it)."""
+    that commit's."""
     one = _published()["splits"]["dev"]
 
     async def numbers(split: str, model: str, *, repeat: int = 1) -> dict[str, Any]:

@@ -443,8 +443,8 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   calendar event; the morning notification says it is earlier) — if your matter with an authority of that state or one
   of its towns began before then, go by those: the reminders follow the later date. An e-mailed decision from a
   Brandenburg authority counts from the day it arrived when that can be shown; Ordnung counts from the day it was sent
-  unless you enter when it arrived. The benchmark gives Ordnung the Land printed on the letterhead; the [evaluation
-  report](evals.md#6-results) gives its numbers without it, as the app runs.
+  unless you enter when it arrived. The benchmark gives Ordnung the Land printed on the letterhead; [the evaluation's
+  limitations](evals.md#limitations) link its numbers without it, as the app runs.
 
   There is no question when the postcode is listed in two states or not at all (many P.O. box and large-customer
   postcodes), when the address names another country, or when it contradicts the state you set for your own town. A
@@ -583,15 +583,15 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 
 ### How it was tested
 
-- The benchmark letters are synthetic, and the Ask benchmark uses the demo's
-  own sample life. Real post is messier.
+- The benchmark letters are synthetic. Real post is messier.
 
   <details><summary>Ask and the computer's date in the demo</summary>
 
   In the demo, which runs on the sample life's day, Ask can still take the computer's date for today and call a date
   that is still ahead passed: the `claude` CLI tells the model the computer's date as well, and Ask is told never to
-  use it (the Ask benchmark, recorded a month after its own day, still has such answers:
-  [docs/evals-ask.md](evals-ask.md) counts them).
+  use it (0.4.0's Ask benchmark, recorded a month after its own day, still had such answers:
+  [its page](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)
+  counts them).
 
   </details>
 

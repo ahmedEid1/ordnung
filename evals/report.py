@@ -4,16 +4,16 @@ The page is rendered from the results JSON alone, so it can be regenerated (``py
 evals/results/<file>.json --docs <page>.md``) without re-running the benchmark. The chart is a PNG made with
 matplotlib (``pip install -e '.[eval]'``); without matplotlib an SVG is written by hand instead.
 
-What a reader sees is the presenter's (``python -m evals.present``): ``docs/evals.md``, the evaluation report;
-``docs/evals-history.md``, which keeps the page this module rendered as ``docs/evals.md`` until 0.3.0
-(:func:`render_markdown`, from the same results files); and the charts in ``docs/assets``. A run never writes
-over them (:func:`check_docs_paths`).
+What a reader sees is ``python -m evals.summary``'s: ``docs/evals.md``, the evaluation report, and its charts in
+``docs/assets``. A run never writes over them (:func:`check_docs_paths`). :func:`compare_results` is how
+``python -m evals.run … --check FILE`` holds a replay to a results file.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -350,6 +350,144 @@ def write_json(path: Path, data: Mapping[str, Any]) -> Path:
 def load_results(path: Path) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
+
+
+# --------------------------------------------------------------------------------------------------
+# A results file against its replay (``python -m evals.run … --check FILE``)
+# --------------------------------------------------------------------------------------------------
+
+#: What a run measures itself, never part of a comparison: the code's fingerprint, the wall-clock time and whether
+#: the answer was live or replayed.
+VOLATILE = frozenset({"prediction.fingerprint", "prediction.calls[].wall_ms", "prediction.calls[].backend"})
+#: Drift is named down to this many parts of its path (``metrics.extraction``, ``prediction.calls[]``).
+DRIFT_DEPTH = 2
+
+
+class _Drift:
+    def __init__(self) -> None:
+        self.found: dict[str, set[str]] = {"added": set(), "removed": set(), "values": set()}
+
+    def add(self, kind: str, path: str) -> None:
+        self.found[kind].add(".".join(path.split(".")[:DRIFT_DEPTH]))
+
+    def as_dict(self) -> dict[str, list[str]]:
+        return {kind: sorted(paths) for kind, paths in self.found.items()}
+
+    def __bool__(self) -> bool:
+        return any(self.found.values())
+
+
+def _number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _diff(old: Any, new: Any, path: str, drift: _Drift) -> None:
+    if path in VOLATILE:
+        return
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in old.keys() | new.keys():
+            sub = f"{path}.{key}"
+            if sub in VOLATILE:
+                continue
+            if key not in new:
+                drift.add("removed", sub)
+            elif key not in old:
+                drift.add("added", sub)
+            else:
+                _diff(old[key], new[key], sub, drift)
+    elif isinstance(old, list) and isinstance(new, list):
+        if len(old) != len(new):
+            drift.add("values", path + "[]")
+        for first, second in zip(old, new, strict=False):
+            _diff(first, second, path + "[]", drift)
+    elif _number(old) and _number(new):
+        if not math.isclose(float(old), float(new), rel_tol=1e-9, abs_tol=1e-12):
+            drift.add("values", path)
+    elif old != new:
+        drift.add("values", path)
+
+
+def _state(item: Mapping[str, Any] | None) -> dict[str, Any]:
+    if item is None:
+        return {"outcome": None, "predicted": None}
+    return {"outcome": item.get("outcome"), "predicted": item.get("predicted")}
+
+
+def _item_key(item: Mapping[str, Any]) -> tuple[Any, ...]:
+    return (item.get("outcome"), item.get("predicted"), item.get("direction"), item.get("days_off"))
+
+
+def _scored(item: Mapping[str, Any] | None) -> bool:
+    return item is not None and item.get("outcome") != "unscored"
+
+
+def _direction(recorded: Mapping[str, Any], at_head: Mapping[str, Any]) -> str:
+    if at_head["outcome"] == "correct" and recorded["outcome"] != "correct":
+        return "better"
+    if recorded["outcome"] == "correct" and at_head["outcome"] != "correct":
+        return "worse"
+    return "other"
+
+
+def _item_changes(
+    entry_id: str, old: Mapping[str, Any] | None, new: Mapping[str, Any] | None
+) -> list[dict[str, Any]]:
+    """The scored items of one letter whose date or outcome differs (an unscored item's date moves no number)."""
+    before = {int(item["index"]): item for item in (old or {}).get("items", [])}
+    after = {int(item["index"]): item for item in (new or {}).get("items", [])}
+    changes = []
+    for index in sorted(before.keys() | after.keys()):
+        first, second = before.get(index), after.get(index)
+        if not (_scored(first) or _scored(second)):
+            continue
+        if first is not None and second is not None and _item_key(first) == _item_key(second):
+            continue
+        recorded, at_head = _state(first), _state(second)
+        changes.append(
+            {
+                "entry_id": entry_id,
+                "item": index,
+                "recorded": recorded,
+                "at_head": at_head,
+                "direction": _direction(recorded, at_head),
+            }
+        )
+    return changes
+
+
+def compare_results(published: Mapping[str, Any], replayed: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Per condition of the results file ``published``, how ``replayed`` (a replay of the same split and read, as a
+    results file holds it) differs: its ``verdict`` (``exact``; ``same-dates``, every scored date and outcome equal
+    and some other field not; or ``changed``), the ``drift`` (the fields added since, removed or with other values,
+    named to :data:`DRIFT_DEPTH` parts; :data:`VOLATILE` aside) and every scored date or outcome that ``changes``."""
+    at_head = {entry["id"]: entry for entry in replayed.get("entries", [])}
+    compared: dict[str, dict[str, Any]] = {}
+    for condition in published["meta"]["conditions"]:
+        drift = _Drift()
+        changes: list[dict[str, Any]] = []
+        for entry in published["entries"]:
+            mine = entry["conditions"].get(condition) or {}
+            head_entry = at_head.get(entry["id"])
+            if head_entry is None:
+                drift.add("removed", "entries[]")
+            theirs = ((head_entry or {}).get("conditions") or {}).get(condition) or {}
+            _diff(mine.get("prediction"), theirs.get("prediction"), "prediction", drift)
+            _diff(mine.get("score"), theirs.get("score"), "score", drift)
+            changes += _item_changes(entry["id"], mine.get("score"), theirs.get("score"))
+        if set(at_head) - {entry["id"] for entry in published["entries"]}:
+            drift.add("added", "entries[]")
+        _diff(
+            published.get("metrics", {}).get(condition),
+            replayed.get("metrics", {}).get(condition),
+            "metrics",
+            drift,
+        )
+        compared[condition] = {
+            "verdict": "changed" if changes else ("same-dates" if drift else "exact"),
+            "drift": drift.as_dict(),
+            "changes": changes,
+        }
+    return compared
 
 
 # --------------------------------------------------------------------------------------------------
@@ -742,8 +880,7 @@ date. This benchmark checks the bet against {baselines} with the *same* model, l
 - **LLM + rules text** — the same, plus a verified summary of the relevant rules pasted into the
   prompt (4-day delivery fiction, §§ 187/188/193 BGB, holidays …).{tool_bullet}
 
-This page measures reading letters. How well *Ask* answers questions about them — with gold answers,
-injected letters and the answer check — is measured separately: [Ask benchmark](evals-ask.md)."""
+This page measures reading letters, not how well *Ask* answers questions about them."""
 
 
 def _added_note(meta: Mapping[str, Any]) -> str:
@@ -2535,19 +2672,19 @@ def svg_chart(results: Mapping[str, Any], *, rescored: Mapping[str, Any] | None 
 # --------------------------------------------------------------------------------------------------
 
 
-#: What ``python -m evals.present`` renders: a run's page and chart are never written there.
-PRESENTER_PAGES = (ROOT / "docs" / "evals.md", ROOT / "docs" / "evals-history.md")
-PRESENTER_ASSETS = ROOT / "docs" / "assets"
+#: What ``python -m evals.summary`` renders: a run's page and chart are never written there.
+REPORT_PAGES = (ROOT / "docs" / "evals.md",)
+REPORT_ASSETS = ROOT / "docs" / "assets"
 
 
 def check_docs_paths(docs_path: Path, chart_path: Path | None) -> None:
-    """Raises ``ValueError`` when a run's page or chart would land on the presenter's pages or charts (``chart_path``
-    is ``None`` when no chart is written: the page for no results yet)."""
-    pages = {path.resolve() for path in PRESENTER_PAGES}
-    in_assets = chart_path is not None and chart_path.resolve().parent == PRESENTER_ASSETS.resolve()
+    """Raises ``ValueError`` when a run's page or chart would land on the report's page or charts (``chart_path`` is
+    ``None`` when no chart is written: the page for no results yet)."""
+    pages = {path.resolve() for path in REPORT_PAGES}
+    in_assets = chart_path is not None and chart_path.resolve().parent == REPORT_ASSETS.resolve()
     if docs_path.resolve() in pages or in_assets:
         raise ValueError(
-            "docs/evals.md, docs/evals-history.md and docs/assets are rendered by python -m evals.present from "
+            "docs/evals.md and docs/assets are rendered by python -m evals.summary from the protocol and "
             "evals/results: give this run's page and chart a path of their own (--docs-path and --chart-path, or "
             "evals.report's --docs and --chart)"
         )

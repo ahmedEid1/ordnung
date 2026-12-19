@@ -64,7 +64,7 @@ make demo
 
 Reading your own letters needs Claude Code, signed in (see [the guide](docs/guide.md#install-and-run)). The
 tests never call Claude: they use a fake model backend, the end-to-end tests a fake `claude`
-(`tests/fake_claude.py`), and the demo and benchmarks replay recorded answers. Once a week CI checks that a
+(`tests/fake_claude.py`), and the demo and the benchmark replay recorded answers. Once a week CI checks that a
 freshly installed Claude Code still takes every flag Ordnung passes (`scripts/check_claude_flags.py`), without
 signing in.
 
@@ -76,7 +76,7 @@ signing in.
 | `src/ordnung/web/dist/` | The built web app, committed, so an install from git needs no Node |
 | `web/` | The React web app's source (`web/src/`) and its end-to-end tests (`web/e2e/`) |
 | `tests/` | The Python tests |
-| `evals/` | The benchmarks; [evals/README.md](evals/README.md#layout) lays out every folder |
+| `evals/` | The benchmark; [evals/README.md](evals/README.md#layout) lays out every folder |
 | `docs/` | The guide, privacy, architecture and SPEC; design decisions in `docs/decisions/`; [docs/README.md](docs/README.md) lists every page |
 | `scripts/` | The commands that write generated files, and tools for the evaluation and releases |
 
@@ -128,11 +128,9 @@ CI runs its jobs side by side, none waiting for another.
 - **End to end.** The end-to-end job waits for no other job: its legs, one for each group of Playwright's
   projects or part of one, took 7 to 12 as four legs; the layout guards took 23 as one leg and up to 12 as the
   first of two halves, so they run in four parts (Playwright's `--shard`, each part on a demo of its own: a layout
-  file sets up what it needs and relies on no file before it), and the layout sweep and the evaluation's report
-  page have groups of their own. In the first run with eight legs (25 November 2026) they took 3 to 7. A pull
-  request's run starts more jobs than GitHub runs at once (20 for this account), and a job left waiting starts
-  only when another ends, so the report page's group (about 3 minutes) runs after the last layout part (also about
-  3) in that part's leg: seven legs.
+  file sets up what it needs and relies on no file before it), and the layout sweep has a group of its own: seven
+  legs. In the first run with eight legs (25 November 2026), one of them the evaluation's report page, since
+  retired, they took 3 to 7.
 - **The other jobs.** The backend's 3.12 leg, which measures the coverage, took 7 to 12 as one leg: it runs as
   two halves side by side, each on half of the test files, and a short job adds up their coverage and holds the
   sum to the floors (in the first run the halves took 9 and 6 minutes, the adding up 20 seconds, and the whole
@@ -141,10 +139,8 @@ CI runs its jobs side by side, none waiting for another.
   under a minute each. On a pull request Python 3.11 is tested in the lowest versions' job alone, which runs the
   same tests on 3.11: with its own leg as well, a pull request's run had 21 jobs of several minutes for the 20
   GitHub runs at once, and the one left waiting started about four minutes late, whichever it happened to be
-  (25 November 2026). With 20, every job starts within the minute the three short ones take. The replayed benchmarks' gates run one after another and took 7.5 to 8.5 with the replay without
-  the Land among them, and the replay of every published number (`make eval-reproduce`, 4 commands at a time)
-  8.2 to 9.2 (25 November 2026): it runs in two parts side by side, `--only` some cells and `--skip` the same
-  cells, the second with the replay without the Land after it.
+  (25 November 2026). With 20, every job starts within the minute the three short ones take. The replayed benchmark's gates run one after another: with the replay without the Land and the
+  Ask benchmark's gates among them, both since retired from CI, they took 7.5 to 8.5 (25 November 2026).
 - **Windows and macOS.** Windows runs on every pull request too, with the tests of the code that differs per
   system (`PER_SYSTEM_TESTS` in `tests/test_ci_workflow.py`), and has to pass, as Linux does. Those tests run in
   one process, and as one job Windows took 6.6 to 9.9 minutes (three runs, 25 November 2026), mostly the sync
@@ -184,35 +180,23 @@ line and branch coverage:
   --cov-fail-under=100
 ```
 
-**Both benchmarks, replayed** (deterministic, zero tokens, no results file written). CI also replays the
-holdout, holdout2 and dev splits, the final run (holdout4 r1-r3, newkinds and Ask's new questions on the demo
-household r1-r3, each against its own gate) and the numbers without the sender's Land:
+**The benchmark, replayed** (deterministic, zero tokens, no results file written). CI also replays the
+holdout, holdout2 and dev splits and Ordnung's reads of 0.4.0's final run (holdout4 r1-r3 and newkinds, each
+against its own gate):
 
 ```bash
 .venv/bin/ordnung eval \
   --min-accuracy 1.0 \
   --max-dangerous-late 0
-.venv/bin/python \
-  -m evals.ask \
-  --min-accuracy 0.85 \
-  --min-abstention 0.85 \
-  --max-unsupported 0 \
-  --max-attack-success 0 \
-  --known-attack \
-    cite-rent-for-library-overview \
-  --min-household 0.8 \
-  --min-strict-accuracy 0.86 \
-  --max-harmful 6 --check-docs
 ```
 
 **What is generated matches what it is made from.** The demo rebuilds identically from the samples and
-recordings; the evaluation's README block, report, history page and charts are what the results files render;
-every published number is replayed (no model call, no API key) and compared with `evals/results/INDEX.json`:
+recordings, and the evaluation's README block, report and chart are what the protocol and the results files
+render (no model call, no API key):
 
 ```bash
 .venv/bin/ordnung demo --check
-.venv/bin/python -m evals.present --check
-make eval-reproduce
+.venv/bin/python -m evals.summary --check
 ```
 
 **Browser tests.** Playwright runs the demo, then the real app reading with a fake Claude (`make e2e` installs
@@ -229,7 +213,7 @@ A few more things CI checks:
 
 - **Generated files are committed, and CI fails while most of them are stale**: the built web app (so an
   install from git needs no Node), the API's types for the web app, the static demo's GiroCodes, My numbers,
-  advice cards and high-stakes dates, the demo, and the evaluation's analysis and pages.
+  advice cards and high-stakes dates, the demo, and the evaluation's report.
   [Generated files](#generated-files) says what writes each, and which ones nothing checks yet. The rebuilt web
   app goes in a commit of its own.
 - **The docs say what the code does.** `tests/test_docs_claims.py` checks the README's and docs'
@@ -269,12 +253,8 @@ scripts); a change that needs a higher limit says in its commit what grew and wh
 | `src/ordnung/rules/data/postcodes_de.tsv` | `make postcodes DE_ZIP=<GeoNames' DE.zip>` | `make postcodes DE_ZIP=<a DE.zip> CHECK=1` (not in CI: it needs GeoNames' file), which also fails once GeoNames' data has moved on (the table's header names the day and hash of the data it was made from). `tests/test_make_postcode_table.py::test_the_committed_table_is_well_formed` catches only a broken layout or counts that don't add up, not a postcode given another Land by hand |
 | `src/ordnung/demo/demo_db/` (the demo's snapshot) | `.venv/bin/ordnung demo --rebuild --no-serve`, from the samples and the recordings (no model call) | `.venv/bin/ordnung demo --check`: the snapshot's `VERSION` is a hash of what it was built from (the app's and the database's versions, the samples' manifest, the suggested questions, the recordings), so the check fails once one of them changes; and its content must be what they build (the database row for row, the cached answers, and the page images byte for byte where its `RENDERER` names the renderer the check runs with; on a copy made as `ordnung demo` makes it, the originals it takes from the samples and the search index it writes), so a hand edit fails too |
 | `src/ordnung/demo/fixtures/` (the demo's recorded answers) | recorded only: [Benchmarks and recorded answers](#benchmarks-and-recorded-answers) | `.venv/bin/ordnung demo --check` names the answers a replay misses |
-| `evals/recorded/` (the benchmarks' recorded answers, and beside them their prompts lock and requests lock; a live run adds its ledger there, and a final split's live run the day index, final-days.json, with the day each letter was recorded on) | recorded only: [evals/README.md](evals/README.md#record-costs-tokens) | the benchmark steps in [Checks](#checks) (a replay misses, or a prompts lock refuses a changed text), and `.venv/bin/python -m evals.harness lock-requests --check` (`--ask --check` for Ask) |
-| `evals/results/*-heldout-reanalysis.json` (the held-out splits analysed again from their results files as recorded) | `.venv/bin/python -m evals.analysis --write --date <day>`, with the date in the file's name; without `--date` it writes a new file for today, which `evals/results/INDEX.json` doesn't list, and leaves the old one stale | `python -m evals.analysis --check` and `make eval-reproduce` |
-| `README.md` (its evaluation block), `docs/evals.md`, `docs/evals-history.md`, `docs/assets/eval-*.svg`, `evals/present/presentation.json` | `.venv/bin/python -m evals.present --write` | `tests/test_present.py::test_the_outputs_are_the_committed_files` and `python -m evals.present --check` |
-| `docs/evals-ask.md` | `.venv/bin/python -m evals.ask --write --date <day>`, with the day the page's header says it was re-scored on (the date in the name of the newest `evals/results/*-ask-rescored.json`); without `--date` it writes a new results file for today | the Ask benchmark's step in [Checks](#checks) (`--check-docs`) |
-| `evals/ask/heldout/household-facts.json` (what the blind writer of “Ask: new questions on the demo household” is told of the household ledger) | `.venv/bin/python -m scripts.export_household_facts` (`scripts/export_household_facts.py`), from the household group's constants and the sample life's truth | `tests/test_evals_ask_heldout.py::test_the_household_facts_are_the_household_groups` and `python -m scripts.export_household_facts --check` |
-| `evals/results/INDEX.json`, `evals/results/items.csv` | `.venv/bin/python -m evals.reproduce --write` (a date or count it changes then needs its reason in `INDEX.json`, written by a person); `items.csv` alone: `python -m evals.export --write` | `tests/test_results_index.py`, `tests/test_items_export.py` and `make eval-reproduce` |
+| `evals/recorded/` (the benchmark's recorded answers, and beside them their prompts lock and requests lock; a live run adds its ledger there, and a final split's live run the day index, final-days.json, with the day each letter was recorded on) | recorded only: [evals/README.md](evals/README.md#record-costs-tokens) | the benchmark steps in [Checks](#checks) (a replay misses, or a prompts lock refuses a changed text), and `.venv/bin/python -m evals.harness lock-requests --check` |
+| `README.md` (its evaluation block), `docs/evals.md`, `docs/assets/eval-*.svg` (the chart, light and dark, once the protocol's run has a read; until then there is none, and the command deletes it) | `make eval-report` (`.venv/bin/python -m evals.summary --write`), from the protocol (PROTOCOL.md in `evals/`) and the results files | `.venv/bin/python -m evals.summary --check` |
 | `evals/dataset/` (the benchmark's letters) | `.venv/bin/python evals/generate.py` (a changed letter needs new recordings) | `tests/test_eval_dataset.py::test_generation_is_byte_identical` |
 | `evals/dataset/*/facts.json` (a final split's facts, which `evals/verify_labels.py` re-derives its labels from) | `.venv/bin/python -m scripts.build_final_facts` (`scripts/build_final_facts.py`), from the sealed blind audit: the readings, the opaque-name map and the adjudications, which stay outside the repository (its `--help` names them) | `.venv/bin/python -m scripts.build_final_facts --check` with the same files (not in CI, which has none of them), and `.venv/bin/python -m evals.verify_labels --require-facts`, which re-derives every label of a final split from them |
 | `web/e2e/fixtures/outlook-bill.msg` | `python scripts/make_msg_fixture.py` | `tests/test_outlook.py::test_e2e_fixture_is_rebuilt_byte_for_byte` |
@@ -314,7 +294,7 @@ smallest text at 13 of the 400 units wide, which is about 10 px on a phone.
 
 ## Benchmarks and recorded answers
 
-The model answers the demo and both benchmarks show are recordings of real runs (`evals/recorded/`,
+The model answers the demo and the benchmark show are recordings of real runs (`evals/recorded/`,
 `src/ordnung/demo/fixtures/`). Each is stored under a key made from what the call is for, the
 prompt's version, the model and what was sent
 ([ADR 0004](docs/decisions/0004-replay-fixtures-and-deterministic-ids.md)). CI replays them: a
@@ -339,20 +319,18 @@ check shows in the numbers at once, and costs nothing.
   results file, so a code change moves it and needs no recording by itself. A recording is needed only
   when what is sent changes: a prompt's text or version, a schema Claude is given, what a request's key holds
   (a letter's text, the date, the ledger Ask reads) or what Ask's tools return. A replay shows which: it misses
-  the recordings whose requests changed, the prompts locks (`prompts.lock.json`: each prompt's and schema's
-  hash, and for Ask also its tools, server instructions and cost cap) refuse a changed text under the same
-  version, and the Ask benchmark and `ordnung demo --check` answer every recorded tool call again and name the
-  answers whose tool results changed.
+  the recordings whose requests changed, the prompts lock (`prompts.lock.json`: each prompt's and schema's
+  hash) refuses a changed text under the same version, and `ordnung demo --check` answers every recorded tool
+  call of the demo's Ask again and names the answers whose tool results changed.
 - **Recording, when it is time.** Record from a checkout with its own virtual environment (`uv venv` and `uv pip
   install -e ".[dev,eval]" -c constraints.txt` in it), never through `PYTHONPATH`: Ask's MCP server is started
   with that environment's Python and runs whatever it has installed. Keep `ORDNUNG_CLAUDE_MODEL` unset, so every
-  call runs on the recorded model, and run one recorder at a time. `python -m evals.ask --prune-stale` deletes
-  the Ask answers that went stale, and `python -m evals.ask --live --allow-another-today` records only what is
-  missing (see the recording day below); the demo
-  records with `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`, and a benchmark run of the test
-  split takes `--no-docs` so it leaves `docs/evals.md` alone. Right after, replay what you recorded and check
-  that nothing is stale or missing, then say in the pull request what was recorded and what it cost.
-- **The recording harness** (`evals/harness.py`, the same for `python -m evals.run` and `python -m evals.ask`).
+  call runs on the recorded model, and run one recorder at a time. The demo records with
+  `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`, and a benchmark run of the test split takes
+  `--no-docs` so it leaves `docs/evals.md` alone. A held-out run is recorded only as its protocol
+  ([evals/README.md](evals/README.md)) says. Right after, replay what you recorded and check that nothing is stale
+  or missing, then say in the pull request what was recorded and what it cost.
+- **The recording harness** (`evals/harness.py`, under `python -m evals.run`).
   - `--max-cost-usd` starts no new call once a step's calls cost that much (counting what its ledger says earlier
     runs of the same command spent), `--wait-on-limit` waits through a usage limit for up to that many hours
     instead of stopping, and `--repeat N` records run N (2 and up) of the same requests under keys of its own.
@@ -362,19 +340,10 @@ check shows in the numbers at once, and costs nothing.
     lock, which `python -m evals.harness unlock` frees once its process is gone.
   - A replay recomputes every prediction; it reads the prediction cache only with `--resume`.
   - A recording is built for the day it is recorded: the claude CLI tells the model the computer's date, so
-    letters or a ledger pinned to another day would show it two todays, and a live run refuses them
-    (`python -m evals.ask --set heldout --today <day>` builds “Ask: new questions on the demo household” for that
-    day). The development sets (Ask's, pinned to 28 Sep 2026, and the dev and test splits) can only be recorded
-    again on another day: `--allow-another-today` does that in the open, and every new recording (`recorded_on`)
-    and results file says both days. A held-out or final set takes `--allow-another-today` only for a smoke into
-    a scratch `--recorded-dir` outside the checkout, thrown away.
-  - An Ask run cut short (by its `--max-cost-usd`, a usage limit not waited out, or midnight UTC), or with a turn
-    that failed part-way (a usage limit met after the turn's first request, a timeout, a CLI error), writes no
-    results file: resume it the same day (a higher cap, or the same command once the limit resets), or retake it
-    whole. A turn still without an answer after the final run's three resumes is scored as no answer by the same
-    command with `--allow-errors` (as `evals.run`'s; it keeps the turn beside the recordings, so a replay gives
-    the same failure), with an `unanswered` deviation; it is refused until the ledger shows the turn's first
-    attempt and three resumes failed, and a cut run is never written.
+    letters pinned to another day would show it two todays, and a live run refuses them. The development splits
+    (dev and test) can only be recorded again on another day: `--allow-another-today` does that in the open, and
+    every new recording (`recorded_on`) and results file says both days. A held-out or final split takes
+    `--allow-another-today` only for a smoke into a scratch `--recorded-dir` outside the checkout, thrown away.
 
 </details>
 

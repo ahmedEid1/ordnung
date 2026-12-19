@@ -22,7 +22,6 @@ from evals import run as eval_run
 from evals.gen.common import SPLIT_VARIANTS
 from evals.records import load_manifest
 
-from helpers_publication import FINAL_SPLITS, final_published
 from helpers_tables import check_rows
 from ordnung.llm.base import Attachment, LLMRequest, LLMResponse, StreamEvent
 from ordnung.llm.claude_cli import ClaudeCLIBackend, build_user_message
@@ -245,7 +244,7 @@ def _answering_claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 #: The smoke's UTC clock in these tests, pinned: a live run takes the UTC day it starts on as its recording day and
 #: starts no call on a later one (``harness.RecordingDayOver``), so on the wall clock a smoke whose recording ran
-#: across midnight UTC was cut (``recording_exit`` or ``ask_exit`` 1) and these tests failed, at that hour only. A
+#: across midnight UTC was cut (``recording_exit`` 1) and these tests failed, at that hour only. A
 #: second before midnight: pinned, the day cannot end mid-run, however near midnight the run is.
 SMOKE_NOW = datetime(2026, 11, 10, 23, 59, 59, tzinfo=UTC)
 
@@ -299,7 +298,6 @@ def test_the_live_smoke_checks_a_repeat_against_run_one(
     assert checks["keys_differ_from_run_1"] and checks["requests_identical_to_run_1"]
     assert checks["one_ledger_line_per_call"] and checks["within_budget"] and checks["spent_usd"] == 0.002
     assert checks["answers_compared"] == checks["answers_that_differ_from_run_1"] == 2  # a fake is not run 1
-    assert report["ask"] == "not asked"
     # recorded on the pinned day (the children ran on the test's clock, not the wall clock)
     assert _recorded_on(scratch / "recorded" / eval_run.DEFAULT_MODEL) == {SMOKE_NOW.date().isoformat()}
     assert len(log.read_text(encoding="utf-8").splitlines()) == 2  # the refusals asked nothing
@@ -308,68 +306,9 @@ def test_the_live_smoke_checks_a_repeat_against_run_one(
         harness.run_smoke(scratch, ids=REAL_IDS, recorder_lock=tmp_path / "recording.lock")
 
 
-#: Three Ask questions of the development set, recorded at run 1.
-ASK_IDS = ["deadline-steuerbescheid_2025-0", "cross-pay-this-week", "none-car-insurance"]
-
-
-@pytest.mark.slow  # replays or records a whole run: once, in backend-slow, without coverage
-def test_the_live_smoke_asks_its_ask_turns_and_judges_them(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """With Ask turns, the smoke records them at run 2 into its scratch folder (``--recorded-dir``) and is ok only
-    when Ask ran: every turn asked once, under keys of its own, with run 1's request, one ledger line per call."""
-    log = _answering_claude(tmp_path, monkeypatch)
-    _pin_the_smoke_clock(monkeypatch)
-    scenario = json.loads(Path(tmp_path / "answer.json").read_text(encoding="utf-8"))
-    benchmark = scenario["calls"][0]
-    text = "I could not find that in your letters."  # an Ask answer that calls no tool
-    said = {
-        "type": "assistant",
-        "message": {
-            "model": eval_run.DEFAULT_MODEL,
-            "id": "m",
-            "type": "message",
-            "role": "assistant",
-            "content": [{"type": "text", "text": text}],
-            "stop_reason": None,
-            "usage": {"input_tokens": 1, "output_tokens": 1},
-        },
-    }
-    done = {
-        "type": "result",
-        "subtype": "success",
-        "is_error": False,
-        "duration_ms": 5,
-        "num_turns": 1,
-        "result": text,
-        "total_cost_usd": 0.001,
-        "usage": {"input_tokens": 1, "output_tokens": 1},
-        "modelUsage": {eval_run.DEFAULT_MODEL: {}},
-    }
-    scenario["calls"] = [benchmark, benchmark, {"lines": [json.dumps(said), json.dumps(done)]}]
-    (tmp_path / "answer.json").write_text(json.dumps(scenario), encoding="utf-8")
-    scratch = tmp_path / "smoke"
-    report = harness.run_smoke(
-        scratch,
-        ids=REAL_IDS,
-        conditions=["llm_only"],
-        ask_only=ASK_IDS,
-        cap=0.5,
-        recorder_lock=tmp_path / "recording.lock",
-    )
-    assert report["ask_exit"] == 0, report
-    ask = report["ask"]
-    assert ask["calls"] == ask["cassettes"] == ask["locked"] == ask["repeated"] == len(ASK_IDS)
-    assert ask["keys_differ_from_run_1"] and ask["requests_identical_to_run_1"]
-    assert ask["one_ledger_line_per_call"] and report["ok"], report
-    assert len(log.read_text(encoding="utf-8").splitlines()) == 2 + len(ASK_IDS)
-    assert (scratch / "ask" / eval_run.DEFAULT_MODEL).is_dir()  # recorded where the smoke said, nowhere else
-    assert _recorded_on(scratch / "ask" / eval_run.DEFAULT_MODEL) == {SMOKE_NOW.date().isoformat()}
-    assert not (tmp_path / "recording.lock").exists()
-
-
-def test_the_smoke_is_not_ok_when_its_ask_turns_do_not_run() -> None:
-    """A smoke asked for Ask turns is ok only with the Ask checks passed (never on the benchmark's alone)."""
+def test_the_smoke_is_ok_only_when_every_check_passes() -> None:
+    """The recorder lock refused a second recording, a zero budget started no call, and the repeat recorded every
+    letter under keys of its own with run 1's requests, one ledger line per call, within the budget."""
     benchmark = {
         "keys_differ_from_run_1": True,
         "repeated": 2,
@@ -383,16 +322,20 @@ def test_the_smoke_is_not_ok_when_its_ask_turns_do_not_run() -> None:
         "recording_exit": 0,
         "benchmark": benchmark,
     }
-    assert harness.smoke_ok(report, ids=["a", "b"], ask_only=[])
-    failed = {
-        **report,
-        "ask_exit": 2,
-        "ask": {**benchmark, "calls": 0, "repeated": 0, "keys_differ_from_run_1": False},
-    }
-    assert not harness.smoke_ok(failed, ids=["a", "b"], ask_only=["q1", "q2", "q3"])
-    passed = {**report, "ask_exit": 0, "ask": {**benchmark, "calls": 3, "repeated": 3}}
-    assert harness.smoke_ok(passed, ids=["a", "b"], ask_only=["q1", "q2", "q3"])
-    assert not harness.smoke_ok({**report, "ask": "not run"}, ids=["a", "b"], ask_only=["q1"])
+    assert harness.smoke_ok(report, ids=["a", "b"])
+    assert not harness.smoke_ok(report, ids=["a", "b", "c"])  # a letter not repeated
+    for check in ("recorder_lock_refuses_a_second_recording", "zero_budget_stops_before_any_call"):
+        assert not harness.smoke_ok({**report, check: False}, ids=["a", "b"]), check
+    assert not harness.smoke_ok({**report, "recording_exit": 1}, ids=["a", "b"])
+    for check in (
+        "keys_differ_from_run_1",
+        "requests_identical_to_run_1",
+        "one_ledger_line_per_call",
+        "within_budget",
+    ):
+        assert not harness.smoke_ok({**report, "benchmark": {**benchmark, check: False}}, ids=["a", "b"]), (
+            check
+        )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -617,40 +560,6 @@ def test_a_smoke_that_judges_nothing_fails(tmp_path: Path) -> None:
     assert not checks["requests_identical_to_run_1"]
 
 
-def _ask_calls(question: str, answer: str) -> list[tuple[LLMRequest, Any]]:
-    """An Ask turn as the smoke's Ask part records it: no letter of its own, the answer as text."""
-    turn = LLMRequest(
-        purpose="ask",
-        prompt=question,
-        system="ask",
-        allowed_tools=["mcp__ordnung__search"],
-        cache_key=f"ask|{question}",
-    )
-    return [(turn, answer)]
-
-
-def test_the_smoke_judges_every_ask_turn(tmp_path: Path) -> None:
-    committed = _record_smoke(tmp_path / "run1", _ask_calls("q1", "a1") + _ask_calls("q2", "a2"), repeat=1)
-    same = _record_smoke(tmp_path / "same", _ask_calls("q1", "b1") + _ask_calls("q2", "b2"), repeat=2)
-    checks = harness.smoke_checks(same, committed, cap=0.3)
-    assert checks["requests_identical_to_run_1"] and checks["repeated"] == 2
-    assert (
-        checks["built_on_answers_that_differ_from_run_1"] == 0
-        and checks["answers_that_differ_from_run_1"] == 2
-    )
-    asked, answer = _ask_calls("q2", "b2")[0]
-    changed = [*_ask_calls("q1", "b1"), (asked.model_copy(update={"prompt": "q2, asked otherwise"}), answer)]
-    checks = harness.smoke_checks(_record_smoke(tmp_path / "other", changed, repeat=2), committed, cap=0.3)
-    assert checks["repeated"] == 2 and not checks["requests_identical_to_run_1"]
-
-
-def test_the_ask_command_takes_a_recordings_folder(tmp_path: Path) -> None:
-    from evals.ask.__main__ import parse_args
-
-    args = parse_args(["--live", "--recorded-dir", str(tmp_path), "--recorder-lock", str(tmp_path / "lock")])
-    assert args.recorded_dir == tmp_path and args.recorder_lock == tmp_path / "lock"
-
-
 # --------------------------------------------------------------------------------------------------
 # The split registry
 # --------------------------------------------------------------------------------------------------
@@ -665,9 +574,9 @@ def test_the_registry_declares_every_split_and_the_final_ones_before_their_lette
     assert eval_run.SPLITS == splits.recorded()
     split_option = next(a for a in eval_run.build_parser()._actions if a.dest == "split")
     assert tuple(split_option.choices or ()) == splits.names()
-    # the final splits once the final run is published (the publish PR adds their reads with its analysis)
-    earlier = ("dev", "test", "holdout", "holdout2", "holdout3")
-    assert splits.recorded() == earlier + (FINAL_SPLITS if final_published() else ())
+    # every split recorded so far (its request lock names its letters): 0.4.0's final splits included
+    earlier = ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert splits.recorded()[: len(earlier)] == earlier
     finals = ["holdout4", "newkinds", "holdout5", "newkinds2"]
     assert [s.name for s in splits.REGISTRY if s.role == "final"] == finals
     assert splits.get("holdout4").variants == ("K", "L", "M", "N")

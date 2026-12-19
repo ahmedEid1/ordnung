@@ -90,7 +90,7 @@ Since added on top of this check, which stays the last line of defence: the comp
   Since [ADR 0016](0016-an-incomplete-reading-is-asked-for-once-more.md), that letter's reading is asked
   for once more and the recorded second answer is complete, so this check files nothing for it: its date
   (2026-12-10, or Wed 9 Dec 2026 until the sender's Land is set) comes from that answer (the row
-  *Ordnung, re-scored* in [the evaluation history](../evals-history.md#held-out-run-the-holdout2-split)).
+  *Ordnung, re-scored* in [the evaluation history](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-history.md#held-out-run-the-holdout2-split)).
 
 ## Consequences
 A reading that drops a deadline other than the objection, but keeps its sender, is caught only for a fixed date

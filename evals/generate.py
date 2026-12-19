@@ -14,6 +14,10 @@ anything may be tuned on), C and D to ``test`` (the published run), E and F to `
 ``holdout2``, I and J to ``holdout3``. Adversarial letters are one-offs in ``test``, ``holdout``, ``holdout2``
 and ``holdout3``; dev has none.
 
+Each paragraph below says how its split was written and first run. The code has since been tuned on what every run
+showed: ``holdout`` to ``holdout4`` and ``newkinds`` are development material now, as ``test`` became before them
+(``evals/splits.py``).
+
 The test split was meant to be held out, but it was tuned on, so it no longer is. The ``holdout``
 split is a fresh sample of the same families, written from scratch (``gen/holdout_*.py``: new senders,
 recipients, wording, layout, dates and amounts) before its first run. It is run once and never tuned

@@ -11,11 +11,15 @@ Roles (the registry lists the splits in the order they were declared):
 * ``development`` — ``dev``: prompts and code were tuned on it; ``dev2``: a second development split, its letters
   read on one planned day as a final split's are (``evals/gen/final_dev2.py``);
 * ``iterated`` — ``test``: the published split, re-scored as the code changed;
-* ``held-out`` — ``holdout``, ``holdout2``, ``holdout3``: each written after a freeze and recorded once, nothing
-  tuned on it;
-* ``final`` — ``holdout4`` and ``newkinds``: written blind after the 0.4.0 freeze for the pre-registered final run;
+* ``held-out`` — ``holdout``, ``holdout2``, ``holdout3``: each written after a freeze and recorded once;
+* ``final`` — ``holdout4`` and ``newkinds``: written blind after the 0.4.0 freeze for 0.4.0's final run;
   ``holdout5`` and ``newkinds2``: the next pair of the same make, written blind for a later final run
   (``evals/gen/final_h5.py``).
+
+A role says how a split was written and recorded, and so which rules its recording keeps; it does not say what the
+code was tuned on. Ordnung's prompts and code were tuned on what every recorded split showed, held-out and final ones
+included: ``holdout`` to ``holdout4`` and ``newkinds`` are development material now, and only a split written and
+recorded after the code it measures was frozen is held out from it.
 
 A split may be declared before its letters exist (dev2, holdout5 and newkinds2 were), so the run that adds them adds
 data only.
@@ -24,8 +28,9 @@ A split's state comes from the data, never from a constant here (each top-level 
 condition's fingerprint, so adding letters or a recording edits none of them):
 
 * its letters exist when the manifest has entries of it (:func:`has_letters`);
-* it is recorded once a live results file of it is published in ``evals/results/`` (:func:`recorded`); a file in a
-  folder below it, as ``evals/results/pending/``, is not published.
+* it is recorded once the request lock beside the model's recordings (``evals/recorded/<model>/requests.lock.json``)
+  names a letter of it (:func:`recorded`): a live recording writes each request's entry with its cassette, naming
+  the letters it was made for.
 
 ``evals/report.py`` keeps its own ``HELD_OUT_SPLITS`` for the published page (``tests/test_harness_run_index.py``
 checks that it names this registry's held-out splits, in order).
@@ -39,11 +44,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from ordnung.llm.base import DEFAULT_MODEL
+
 Role = Literal["development", "iterated", "held-out", "final"]
 
 EVALS_DIR = Path(__file__).resolve().parent
 MANIFEST_PATH = EVALS_DIR / "dataset" / "manifest.json"
-RESULTS_DIR = EVALS_DIR / "results"
+RECORDED_DIR = EVALS_DIR / "recorded"
+#: The request lock beside a model's recordings (``evals/harness.py``'s ``LOCK_FILE``).
+LOCK_FILE = "requests.lock.json"
 
 
 @dataclass(frozen=True)
@@ -76,10 +85,6 @@ REGISTRY: tuple[Split, ...] = (
 )
 
 _BY_NAME = {split.name: split for split in REGISTRY}
-#: A run's results file, ``<date>-<model>-<split>[-r<N>].json`` (not a re-scoring, a partial run or another kind).
-_RUN_FILE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}-.+-(?:" + "|".join(map(re.escape, _BY_NAME)) + r")(?:-r\d+)?\.json$"
-)
 
 
 def names() -> tuple[str, ...]:
@@ -110,24 +115,40 @@ def has_letters(name: str, manifest: Path = MANIFEST_PATH) -> bool:
     return any(isinstance(entry, dict) and entry.get("split") == name for entry in entries)
 
 
-def _live_split(path: Path) -> str | None:
-    """The split a published live run's results file holds (``None``: a replay, a partial run, not a run)."""
-    try:
-        meta = json.loads(path.read_text(encoding="utf-8")).get("meta")
-    except (OSError, ValueError, AttributeError):
-        return None
-    if not isinstance(meta, dict) or meta.get("backend") != "live" or meta.get("partial"):
-        return None
-    split = meta.get("split")
-    return split if isinstance(split, str) else None
+def lock_path(recorded_dir: Path = RECORDED_DIR, model: str = DEFAULT_MODEL) -> Path:
+    """The request lock of ``model``'s recordings in ``recorded_dir`` (the model's name made a folder's, as
+    ``evals/run.py``'s ``safe_name`` makes it)."""
+    return recorded_dir / re.sub(r"[^A-Za-z0-9._-]+", "_", model) / LOCK_FILE
 
 
-def recorded(results_dir: Path = RESULTS_DIR) -> tuple[str, ...]:
-    """The splits with a published live results file in ``results_dir`` (not in a folder below it), in order."""
-    found = {_live_split(path) for path in sorted(results_dir.glob("*.json")) if _RUN_FILE.match(path.name)}
+def recorded(
+    recorded_dir: Path = RECORDED_DIR, *, model: str = DEFAULT_MODEL, manifest: Path = MANIFEST_PATH
+) -> tuple[str, ...]:
+    """The splits with a letter that ``model``'s request lock in ``recorded_dir`` names (any read), in the order they
+    were declared; a letter's split is the manifest's. No lock (a scratch folder): none."""
+    path = lock_path(recorded_dir, model)
+    if not path.is_file():
+        return ()
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    docs = {
+        str(doc)
+        for entry in (entries.values() if isinstance(entries, dict) else ())
+        if isinstance(entry, dict)
+        for doc in entry.get("docs") or ()
+    }
+    letters = json.loads(manifest.read_text(encoding="utf-8")).get("entries") or []
+    found = {
+        entry.get("split") for entry in letters if isinstance(entry, dict) and str(entry.get("id")) in docs
+    }
     return tuple(name for name in names() if name in found)
 
 
-def is_recorded(name: str, results_dir: Path = RESULTS_DIR) -> bool:
-    """Whether a live results file of the split ``name`` is published in ``results_dir``."""
-    return name in recorded(results_dir)
+def is_recorded(
+    name: str,
+    recorded_dir: Path = RECORDED_DIR,
+    *,
+    model: str = DEFAULT_MODEL,
+    manifest: Path = MANIFEST_PATH,
+) -> bool:
+    """Whether ``model``'s request lock in ``recorded_dir`` names a letter of the split ``name``."""
+    return name in recorded(recorded_dir, model=model, manifest=manifest)

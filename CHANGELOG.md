@@ -33,29 +33,21 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
   scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
   declares each date the replay moved and why).
-- **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
-  final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
-  checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
-  by their hash, and the final run's own sections of the report show them alone. The earlier splits' replays are
-  written again for this version, and CI's gates on the earlier splits rise to what it gets right. A final read's
-  replay may differ from its file only by dates INDEX.json declares, each for the better
-  (`tests/test_final_gates.py`).
-- **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
-  keeps, word for word in the registered layout, the final run's accuracy family whole (the headline and its decision
-  against the model alone, the model with the rules pasted in, the agent), S-conv (which the pre-registration prints
-  in the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about
-  the run (`evals.present.build.readme_problems`). Left to the report, with results on both sides, and named in the
-  README's lead with a link to section 6.1: the late or missed family with its tests, the test on stability, where it
-  falls short (the "please check" flag, the run from letter to reminder) and Ask with its scope; the ambiguous-date
-  count is left to it too. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
-  6.1. A generated note after the block, headed as written after the results and not held out, gives the accuracy of
-  the holdout4 answers replayed with this version's code, written after the results with the final run's misses in
-  view: every answer it changes had given the other side of a disputed reading the labels take (where a letter
-  states a later posting day, or gives two dates for itself), and it says so, as it says that which side the code
-  takes is a choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers,
-  scored by the final analysis's own function, with what each changed answer had been (compared with the same to-do
-  when the scorer pairs a label with another one) and why it changed, as INDEX.json declares it
-  (`evals.present.rescored`).
+- **0.4.0's evaluation stays where it was published, and the next one starts afresh.** 0.4.0's pre-registered
+  final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) found
+  Ordnung behind both baselines that are given the rules: 92.9 % of its dates exactly right, against 97.9 % for the
+  model with the rules pasted in and 98.8 % for the model with Ordnung's engine as a tool, and 87.8 % for the model
+  alone. Its report found the agent ahead of Ordnung (−6.0 points, 95 % CI −11.1 to −1.1), and the gap to the
+  rules pasted in (−5.1 points) not confirmed by the pre-registered test (Holm p = 0.180). That result, its
+  report, its pre-registration and every earlier run are kept unchanged, as pledged, at commit
+  [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md).
+  Its machinery is gone from the repository: the pre-registration's checks, the presenter and its report page on
+  GitHub Pages (whose address now sends to that report), the Ask benchmark and the stress test with their
+  recordings, and `make eval-reproduce`. The splits the earlier runs held out (holdout to holdout4, and newkinds)
+  are development material now: the code was tuned on them. This version's held-out run will follow a protocol,
+  `evals/PROTOCOL.md`, committed before its first recording; `python -m evals.summary` writes the report
+  (`docs/evals.md` and the README's block) from that protocol and the results files alone, and says the run is
+  pending until it is recorded. `python -m evals.run --check` still compares a replay with its results file.
 
 ### Fixed
 
@@ -500,7 +492,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
 ### Added
 
 - **The final evaluation, pre-registered in [#54](https://github.com/ahmedEid1/ordnung/issues/54).** Its result is the
-  README block and [§ 6.1 of the report](docs/evals.md#61-the-final-run). Recorded on real 17 Nov 2026 with the
+  README block and [§ 6.1 of the report](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#61-the-final-run). Recorded on real 17 Nov 2026 with the
   recording clock 7 days ahead (amendment K29 on #54): its recording and analysis dates are on that clock, 7 days
   after the commits that hold them; deviation times are real. Newkinds recorded after holdout4, and the stress check
   fixed before recording (amendment K30 and deviation D001 on #54).
@@ -575,7 +567,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
   still open passed, the day it was recorded leaking in as today), citation precision 104/105 → 98/99,
   abstention 8/8 → 7/8, injected claims the person sees 0/21 → 0/21; new, answers that call a date still open
   passed: 6/73, and whose a number is: 4/5. The scorer now counts such an answer wrong and reads an abstention
-  by one general rule ([docs/evals-ask.md](docs/evals-ask.md)).
+  by one general rule ([docs/evals-ask.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 - In the demo, adding someone to your household or marking a letter for taxes makes the suggested questions'
   recorded answers stop fitting, as changing a letter does; Ask says how to start the demo over.
 - **The evaluation is one generated report.** The README's evaluation section, [docs/evals.md](docs/evals.md)
@@ -718,7 +710,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
   drops a citation that names no record, saying so in its note. In the Ask benchmark this changes one recorded
   answer (five such citations dropped) and no number: the three recorded answers with a wrong weekday had been
   corrected by the check as recorded already. The recording stays as recorded and its re-scoring of 2026-10-31
-  says so ([docs/evals-ask.md](docs/evals-ask.md)).
+  says so ([docs/evals-ask.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 - Evaluation: an Ask benchmark run cut short — by `--max-cost-usd`, by a usage limit it did not wait out, or by
   midnight UTC — or with a turn that failed part-way (a usage limit met after the turn's first request, a timeout, a
   CLI error) no longer writes a results file that scores the questions without an answer as errors; it says how to

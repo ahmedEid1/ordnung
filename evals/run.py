@@ -180,8 +180,8 @@ class RunConfig:
     #: The recorder lock a live run holds (``None``: ``.recording.lock`` in ``recorded_dir``; the CLI always names
     #: the shared :data:`evals.harness.RECORDER_LOCK`).
     recorder_lock: Path | None = None
-    #: A live setup shared with other runs (one budget, one waiting, one ledger for several runs, as the stress
-    #: cells' recording): the run uses it instead of its own, and its caller holds the recorder lock throughout.
+    #: A live setup shared with other runs (one budget, one waiting, one ledger for several runs): the run uses it
+    #: instead of its own, and its caller holds the recorder lock throughout.
     live_setup: harness.LiveSetup | None = None
     #: Check every replayed request against the request lock (``lock-requests`` captures without it).
     check_requests: bool = True
@@ -1155,10 +1155,8 @@ def _unit_writer(
 
 
 def check_against(outcome: RunOutcome, path: Path) -> list[str]:
-    """How a replay differs from the results file at ``path`` in its predictions and metrics (``[]``: equal), as
-    ``make eval-reproduce`` compares them (what a replay measures itself, wall time and the backend's name, aside)."""
-    from evals.reproduce import compare_run
-
+    """How a replay differs from the results file at ``path`` in its predictions and metrics (``[]``: equal), by
+    :func:`evals.report.compare_results` (what a replay measures itself, wall time and the backend's name, aside)."""
     try:
         published = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -1177,7 +1175,7 @@ def check_against(outcome: RunOutcome, path: Path) -> list[str]:
         if problems:
             continue
         replayed = json.loads(json.dumps(run.results, ensure_ascii=False))  # as a results file holds it
-        for condition, verdict in compare_run(published, replayed).items():
+        for condition, verdict in report.compare_results(published, replayed).items():
             if verdict["verdict"] != "exact":
                 drift = ", ".join(f"{kind} {', '.join(paths)}" for kind, paths in verdict["drift"].items())
                 changed = len(verdict["changes"])
@@ -1330,9 +1328,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--split",
         choices=splits.names(),
         default=DEFAULT_SPLIT,
-        help="dataset split (default: test; holdout, holdout2 and holdout3 are each recorded once, nothing is "
-        "tuned on them, and none of them rewrites docs/evals.md; holdout4 and newkinds are the final run's, "
-        "declared before their letters exist: evals/splits.py)",
+        help="dataset split (default: test; evals/splits.py gives each one's role: holdout to holdout4 and "
+        "newkinds, held out by earlier runs, are development material now, the code having been tuned on them)",
     )
     parser.add_argument(
         "--today",

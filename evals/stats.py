@@ -1,4 +1,4 @@
-"""Statistics for the benchmark's analysis (``evals/analysis.py``) — pure functions, standard library only.
+"""Statistics for the benchmark's report (``evals/summary.py``) — pure functions, standard library only.
 
 One method per question, stated once:
 

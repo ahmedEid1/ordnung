@@ -177,9 +177,6 @@ export const E2E_GROUPS: Readonly<Record<string, readonly string[]>> = {
   demo: ["tour", "pages", "girocode", "high-stakes", "add-date"],
   sweep: ["sweep"],
   layout: ["layout"],
-  // the evaluation report's page needs no server, and took 40 % of the real apps' group in a local run (Nov
-  // 2026): it runs apart
-  report: ["eval-report"],
   real: ["real-app", "pictures"],
 };
 

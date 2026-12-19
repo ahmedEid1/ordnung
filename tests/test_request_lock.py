@@ -391,18 +391,13 @@ async def _cli(args: list[str]) -> int:
 
 
 # --------------------------------------------------------------------------------------------------
-# The committed locks (every split, and Ask)
+# The committed lock (every recorded split)
 # --------------------------------------------------------------------------------------------------
 
 
 @pytest.mark.slow
 def test_every_replayed_request_matches_the_committed_lock(capsys: pytest.CaptureFixture[str]) -> None:
     assert harness.main(["lock-requests", "--check"]) == 0, capsys.readouterr().out
-
-
-@pytest.mark.slow
-def test_every_ask_request_matches_its_committed_lock(capsys: pytest.CaptureFixture[str]) -> None:
-    assert harness.main(["lock-requests", "--ask", "--check"]) == 0, capsys.readouterr().out
 
 
 @pytest.mark.slow

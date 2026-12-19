@@ -1,7 +1,7 @@
 """The split registry's state comes from the data (``evals/splits.py``): a split's letters exist when the manifest has
-entries of it, and it is recorded once a live results file of it is in ``evals/results/`` (not in a folder below it,
-as ``pending/``). No constant in the code says either, so adding a split's letters or its recording never edits a
-top-level ``evals/*.py`` file (each is in every condition's fingerprint)."""
+entries of it, and it is recorded once the request lock beside the model's recordings names a letter of it (a live
+recording writes each request's entry with its cassette). No constant in the code says either, so adding a split's
+letters or its recording never edits a top-level ``evals/*.py`` file (each is in every condition's fingerprint)."""
 
 from __future__ import annotations
 
@@ -12,16 +12,23 @@ from typing import Any
 
 from evals import splits
 
-from helpers_publication import FINAL_SPLITS, final_published
-
 MODEL = "claude-sonnet-5"
 
 
-def _results(folder: Path, name: str, **meta: Any) -> Path:
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / name
-    data = {"schema": 1, "meta": {"model": MODEL, "backend": "live", "partial": False, "repeat": 1, **meta}}
-    path.write_text(json.dumps(data), encoding="utf-8")
+def _manifest(folder: Path, letters: dict[str, str]) -> Path:
+    """A manifest of ``letters`` (id → split)."""
+    path = folder / "manifest.json"
+    path.write_text(
+        json.dumps({"entries": [{"id": letter, "split": split} for letter, split in letters.items()]}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _lock(recorded: Path, entries: dict[str, dict[str, Any]], model: str = MODEL) -> Path:
+    path = splits.lock_path(recorded, model)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entries), encoding="utf-8")
     return path
 
 
@@ -33,32 +40,50 @@ def test_no_constant_says_whether_a_split_is_recorded() -> None:
     )
 
 
-def test_the_checked_out_results_record_the_five_earlier_splits() -> None:
-    """And the final splits too once the final run is published: the publish PR adds their reads with its
-    analysis."""
-    earlier = ("dev", "test", "holdout", "holdout2", "holdout3")
-    assert splits.recorded() == earlier + (FINAL_SPLITS if final_published() else ())
+def test_the_checked_out_recordings_record_the_splits_read_so_far() -> None:
+    """Every split 0.4.0 recorded, its final run's included; dev2, holdout5 and newkinds2 once their letters are
+    recorded (the run that records them adds lock entries, never an edit here)."""
+    recorded = splits.recorded()
+    assert recorded[:7] == ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert set(recorded[7:]) <= {"dev2", "holdout5", "newkinds2"}
+    assert recorded == tuple(name for name in splits.names() if splits.is_recorded(name))
 
 
-def test_a_split_is_recorded_once_a_live_results_file_of_it_is_published(tmp_path: Path) -> None:
-    results = tmp_path / "results"
-    results.mkdir()
-    assert splits.recorded(results) == ()
-    # a file in pending/ is not published, so it records nothing
-    _results(results / "pending", f"2026-12-08-{MODEL}-holdout4.json", split="holdout4")
-    # a replay, a partial recording and a re-scoring record nothing
-    _results(results, f"2026-12-08-{MODEL}-newkinds.json", split="newkinds", backend="replay")
-    _results(results, f"2026-12-08-{MODEL}-newkinds-partial.json", split="newkinds", partial=True)
-    _results(results, f"2026-12-08-{MODEL}-holdout3-rescored.json", split="holdout3", backend="replay")
-    assert splits.recorded(results) == ()
-    assert not splits.is_recorded("holdout4", results)
-    _results(results, f"2026-12-08-{MODEL}-holdout4-r2.json", split="holdout4", repeat=2)
-    _results(results, f"2026-12-08-{MODEL}-holdout4.json", split="holdout4")
-    assert splits.recorded(results) == ("holdout4",)
-    assert splits.is_recorded("holdout4", results) and not splits.is_recorded("newkinds", results)
-    # a file named for one split but holding another is read by what it holds
-    _results(results, f"2026-12-09-{MODEL}-newkinds.json", split="dev")
-    assert splits.recorded(results) == ("dev", "holdout4")
+def test_a_split_is_recorded_once_the_request_lock_names_a_letter_of_it(tmp_path: Path) -> None:
+    manifest = _manifest(
+        tmp_path,
+        {
+            "dev-a-A1": "dev",
+            "holdout4-b-K1": "holdout4",
+            "holdout4-b-K1-photo": "holdout4",
+            "n-1": "newkinds",
+        },
+    )
+    recorded = tmp_path / "recorded"
+
+    def found() -> tuple[str, ...]:
+        return splits.recorded(recorded, manifest=manifest)
+
+    # no lock (a scratch folder), or an empty one: nothing is recorded
+    assert found() == ()
+    _lock(recorded, {})
+    assert found() == () and not splits.is_recorded("holdout4", recorded, manifest=manifest)
+    # an entry of any read records its letters' splits, in the registry's order; a letter the manifest does not
+    # know, and another model's lock, record nothing
+    _lock(recorded, {"eval_baseline/1": {"content": "x", "docs": ["holdout4-b-K1-photo"], "repeat": 2}})
+    _lock(recorded, {"eval_baseline/2": {"content": "y", "docs": ["n-1"]}}, model="another-model")
+    assert found() == ("holdout4",)
+    assert splits.is_recorded("holdout4", recorded, manifest=manifest)
+    assert not splits.is_recorded("newkinds", recorded, manifest=manifest)
+    _lock(
+        recorded,
+        {
+            "eval_baseline/1": {"content": "x", "docs": ["holdout4-b-K1-photo"], "repeat": 2},
+            "extract/3": {"content": "z", "docs": ["dev-a-A1", "unknown-letter"]},
+        },
+    )
+    assert found() == ("dev", "holdout4")
+    assert splits.recorded(recorded, model="another-model", manifest=manifest) == ("newkinds",)
 
 
 def test_letters_exist_when_the_manifest_has_entries_of_the_split(tmp_path: Path) -> None:

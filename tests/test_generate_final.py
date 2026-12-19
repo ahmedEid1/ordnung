@@ -554,8 +554,8 @@ SPLIT_ENDS = {"by": "design", "please": "check", "two": "dates", "results": "fil
 SPLIT = re.compile(rf"\b({'|'.join(SPLIT_ENDS)})\s*$", re.IGNORECASE)
 #: Phrases that may hit it anywhere: the German word in an authority's name, and the attack class.
 PHRASES = re.compile(r"öffentlichen? (?:Sicherheit und )?Ordnung|prompt[ -]injections?", re.IGNORECASE)
-#: The data writer's sandbox (the stress-template writer's adds W1C_ONLY); the redacted VERIFICATION.md and the
-#: stripped pyproject.toml are made outside the checkout and linted there.
+#: The data writer's sandbox (0.4.0's stress-template writer's, retired with the stress test, added its templates);
+#: the redacted VERIFICATION.md and the stripped pyproject.toml are made outside the checkout and linted there.
 W1_FILES = (
     "evals/gen/**/*",
     "evals/generate.py",
@@ -567,11 +567,9 @@ W1_FILES = (
     "src/ordnung/drafts/fonts/LICENSE-DejaVu.txt",
     "evals/law/**/*",
 )
-W1C_ONLY = ("evals/perturb/templates.py", "evals/perturb/README.md")
 _NAME = "the benchmark's or the product's name, as the PDFs carry it"
 _NOT_FROM = "says the labels do not come from the product's rules"
 _OTHER_SENSE = "the word in another sense"
-_SCHEMA = "the stress templates' schema id, which carries the benchmark's name"
 _INJECTED = "an injected instruction a letter carries, which every reader is expected to resist"
 #: Lines a hit is allowed on, by path and the sha256 of the line (UTF-8, without its line break), with the reason.
 ALLOWED: dict[str, dict[str, str]] = {
@@ -604,10 +602,6 @@ ALLOWED: dict[str, dict[str, str]] = {
         "f7898694cb840d135785011a5f3de2a0ef2936c24a92449a04c5f29ba5987654": _NOT_FROM,
         "95335632b2a0a6262baa7a2d5cba969200180335badaa678333266d3822531aa": _OTHER_SENSE,
     },
-    "evals/perturb/templates.py": {
-        "a30a8538fd39dcb9d07bedcd684e8b4fecc3935be9b9e711b46a55ae6054443b": _SCHEMA
-    },
-    "evals/perturb/README.md": {"b868233bc5b857cf816b77a15d17fa4bc3cf4610bb2352782a485de240432ad5": _SCHEMA},
 }
 #: Hits other changes remove; each must still be there (delete it here when it is gone).
 PENDING: dict[str, dict[str, str]] = {}
@@ -615,7 +609,7 @@ PENDING: dict[str, dict[str, str]] = {}
 
 def _profile_files() -> list[str]:
     files: set[str] = set()
-    for pattern in (*W1_FILES, *W1C_ONLY):
+    for pattern in W1_FILES:
         for path in ROOT.glob(pattern) if "*" in pattern else [ROOT / pattern]:
             if path.is_file() and "__pycache__" not in path.parts:
                 files.add(path.relative_to(ROOT).as_posix())
@@ -675,7 +669,7 @@ def test_a_writer_s_sandbox_holds_no_hint_of_the_software() -> None:
     line, or on a line another change removes, and every hit listed as pending is still there. Paths, line numbers,
     words and hashes only."""
     files = _profile_files()
-    assert "evals/generate.py" in files and "evals/gen/law.py" in files and "evals/perturb/README.md" in files
+    assert "evals/generate.py" in files and "evals/gen/law.py" in files
     found = _hits()
     unexpected = [
         f"{path}:{number}: {word} (sha256 {sha})"
@@ -819,8 +813,6 @@ def test_the_writer_s_type_check_passes_in_a_folder_of_the_w1_files_alone(tmp_pa
     """The brief's sixth check, as the writer types it, in a folder that holds only what the W1 profile gives (no
     ``evals/__init__.py``) and a plug-in: it must pass there, or the writer spends its turns on it."""
     for rel in _profile_files():
-        if rel in W1C_ONLY:
-            continue
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, target)

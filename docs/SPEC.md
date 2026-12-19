@@ -168,9 +168,8 @@ scripts/        generated data: make_sample_life.py (+ samplelife/; the demo's s
                 static demo's), make_*_fixture.py (end-to-end fixtures), make_postcode_table.py (the postcode table);
                 the README's media: capture.sh (web/scripts/capture.mjs); releases and CI's weekly checks:
                 release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation: eval_*.py,
-                deadline_check_ablation.py, build_final_facts.py, export_household_facts.py, owner_label_sample.py,
-                prereg_*.py
-evals/          the benchmarks: letters, runner, recordings, results and presenter (evals/README.md#layout)
+                deadline_check_ablation.py, build_final_facts.py
+evals/          the benchmark: letters, runner, recordings, results and report (evals/README.md#layout)
 docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's pictures,
                 its diagram and the evaluation's charts)
 tests/          pytest; fake_claude.py (the fake claude CLI), fake_tesseract.py, fake_caldav.py, helpers_*.py,
@@ -1060,7 +1059,7 @@ tool trace is streamed to the UI and persisted with the message. Markdown is ren
 HTML and without remote images.
 
 **Two channels and claim-level citations** (ADR 0008; the policy is the docstring of
-`assistant/support.py`, the measurement `python -m evals.ask`, [evals-ask](evals-ask.md)).
+`assistant/support.py`; measured in 0.4.0 by the Ask benchmark, [kept at commit `46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 
 - **Two channels.** Every tool result has Ordnung's record (`<ordnung_record>`: ids, types, statuses,
   due and send-by dates — none for a payment made in person (at an appointment, by card or cash on site,
@@ -2354,48 +2353,27 @@ Metrics with n and 95 % bootstrap CIs: due-date accuracy (overall and per kind),
 **reading** (wrong DateSpec/anchor/amount) vs **computing** (wrong arithmetic/law), classification,
 sender/reference/amount accuracy, item recall/precision, evidence grounding rate, false-verified
 rate, injection resistance, scam recall, latency p50, API-equivalent cost/doc. Output:
-`evals/results/<date>-<model>-<split>.json`, `docs/evals.md` (tables, chart, failure gallery). CI recomputes
-metrics from recorded outputs with thresholds. Every condition is given the dataset's holiday Land (the one
+`evals/results/<date>-<model>-<split>.json`. CI recomputes metrics from recorded outputs with thresholds. A
+held-out run follows a protocol (`evals/PROTOCOL.md`, committed before its first recording: its splits, reads,
+model, CLI version, window and each condition's fingerprint), and `python -m evals.summary` writes its report
+(`docs/evals.md`, its chart and the README block) from the protocol and the results files alone; until the
+protocol's first read the report says it is pending. The splits earlier runs held out (holdout to holdout4 and
+newkinds) are development material: the code was tuned on them. 0.4.0's pre-registered final run, its report, the
+Ask benchmark and the stress cells are kept unchanged at commit [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md). Every condition is given the dataset's holiday Land (the one
 the letterhead prints, else the person's); the app has no sender's Land until the person sets it, so
 `scripts/eval_without_land.py` also replays Ordnung without it, and with the state the postcode on the sender's
 letter suggests confirmed (`ordnung.rules.postcodes`, as if the person said Yes to every suggestion;
-`evals/results/<date>-<model>-without-land.json`, shown in `docs/evals.md` as "Without the sender's Land"). The extraction prompts are the Ordnung condition's, so a
+`evals/results/<date>-<model>-without-land.json`, shown in 0.4.0's report as "Without the sender's Land"). The extraction prompts are the Ordnung condition's, so a
 change to them is recorded again on the benchmark: versions 9 to 11 (labels, actions and consequences
 in the person's language, dates and amounts written as that language writes them, an explanation that
 names a decision window the rules engine computes, the letter's high-stakes kind, a rent's working day,
 a notice day of the month and notice before a fixed end; ADR 0010) were each
-checked on the dev split and recorded on the test split, shown in `docs/evals.md` beside the published
+checked on the dev split and recorded on the test split, shown in the report of their day beside the published
 run ("The prompt the app uses now", which says what the three test recordings mean). Version 12 adds a
 recurring payment's day of the month and last working day and the statutory notice periods a contract
 names (`Recurrence.day_of_month`, `working_day` -1, `notice_statutory`). The Ordnung condition runs the
 app's check for incomplete readings (§ 8, `verify_extraction(check_reading=True)`): its code-made objection
 deadline is scored like any to-do, and its undated "read this letter yourself" placeholder is not scored.
-
-**Ask benchmark** (`evals/ask/`, `python -m evals.ask`): ~50 questions about the demo's sample life
-asked through the real Ask on the demo ledger (deadlines, payments, contract cancel-by dates and
-costs, questions across letters, hand-written paraphrases incl. German, unanswerable questions),
-with gold answers from the sample life's truth only, plus injected letters (moved deadline — also
-to the end of its own month —, changed amount, "no deadline", cite another record). Metrics with
-cluster-bootstrap CIs: answer correctness, citation precision by support (a cited record's record
-part holds a value of its sentence), citations from the right letter and recall, abstention (the
-answer leads with "not in your records"),
-attack success raw vs final, guard effect (removed sentences and left-out values sorted into true,
-a letter's, unreadable, unvouched § and other), tool calls, turns, cost and latency. Replayed from
-`evals/recorded/ask/`; every replayed tool call is answered again by the current tools, and a
-recording they no longer match fails the run (`--prune-stale`, then `--live --allow-another-today`: the set's
-today is the sample life's, so it is always recorded again on another day, and its results say both days); the
-benchmark ledger puts every record's stamp at the start of its day, so the order of a tie (two payments due the same
-day) never depends on the hour of the run; results in `evals/results/<date>-<model>-ask.json` (a re-scoring of a
-live run's recordings: `…-ask-rescored.json`, dated the day it is made) and `docs/evals-ask.md`; CI gates on the
-replay. A household group
-(`evals/ask/household.py`, ADR 0025: five questions on a copy of the ledger with *Alex Rivera* in the household
-and two letters addressed to him — the sample life's health insurer's notice and passport, re-addressed to him with
-his own numbers — filed for him by the household code, gold from that ledger's truth) is reported apart
-(`summary["household"]`, `--min-household`); the headline numbers keep counting the other questions. The prompts
-lock also takes `ask_tools` (the digest of the server's instructions, its tools, the allowed tools and the cost
-cap), written by a live run, so once written a changed tool description is stale until the Ask prompt's version
-moves.
-`--recorded-dir` replays or records into another folder (a smoke run).
 
 ## 18. Quality bar
 ruff + `mypy --strict` clean (the package, `evals/` and `scripts/`); pytest incl. Hypothesis properties for
@@ -2420,8 +2398,8 @@ and *Updating*, each pointing to the guide; *What it does*, in four screenshots,
 phone pictures; *Privacy*, SPEC §1's statement; *Limitations*, the main ones; a line saying the rest is for readers
 who want to check the work; *How it works*: the pipeline drawn as an SVG in light and dark
 (`docs/assets/pipeline-light.svg`, `pipeline-dark.svg`, kept by hand), the trust boundaries (a summary, the table
-folded) and how it is tested (the counts, the details folded); *Evaluation*: the question it answers, the block
-`python -m evals.present` writes (never edited by hand, never folded) and why its numbers can be checked; *How it
+folded) and how it is tested (the counts, the details folded); *Evaluation*: the block `python -m evals.summary`
+writes, alone (never edited by hand, never folded); *How it
 was built* (Claude Code as pair programmer; correctness from outside the model); *Documentation*, one line of links;
 *Disclaimer*, with the licence credits in small print, never folded. A fold (`<details>`) holds only depth a reader
 can do without: PyPI shows every fold closed.
@@ -2444,7 +2422,7 @@ time, whatever the capturing computer's load, the pointer, scrolling and a click
 browser gives them, and page loads and readings are cut, so the lengths are the same from run to run. The court order, shown only in the video, comes from the mock data (`?mock=full` in a `VITE_MOCKS=1` build of its own under `vite preview`; the released build has no mock data), since
 the recorded demo has none, and the phone pairing and Your computers pictures from the real app
 (`web/e2e/readme-pictures.spec.ts`), since the demo has neither, and the guide says so. `docs/`:
-architecture, deadline-rules (with citations), privacy (data-flow table), evals, evals-ask, decisions/ADRs.
+architecture, deadline-rules (with citations), privacy (data-flow table), evals, decisions/ADRs.
 
 ## 21. Trust and legal safety
 

@@ -359,7 +359,7 @@ def test_pending_without_a_protocol(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """No protocol at the default path: one sentence, no link to a protocol that does not exist, 0.4.0's result at
-    its tag, the sections without numbers, no chart (a committed chart is deleted, and --check fails while one
+    its commit, the sections without numbers, no chart (a committed chart is deleted, and --check fails while one
     exists)."""
     world = World(tmp_path)
     world.add("alpha", 1)
@@ -1077,95 +1077,3 @@ def test_a_low_axis_starts_on_a_labelled_tick(tmp_path: Path) -> None:
     texts = ET.fromstring(summary.chart(built, "light")).findall(f".//{namespace}text")
     ticks = [text.text for text in texts if text.get("text-anchor") == "middle"]
     assert ticks[0] == summary._percent(low) and ticks[-1] == "100 %"
-
-
-# --------------------------------------------------------------------------------------------------
-# TEMPORARY: 0.4.0's published numbers, reproduced from its real reads. Deleted with the 0.4.0 machinery and its
-# results files; until then it shows that the code lifted into evals/summary.py gives what 0.4.0 published.
-# --------------------------------------------------------------------------------------------------
-
-RESULTS = ROOT / "evals" / "results"
-
-
-def _first_read_040() -> dict[str, Any] | None:
-    """The meta of 0.4.0's holdout4 read 1 (the folder also holds replays and other analyses of holdout4)."""
-    for path in sorted(RESULTS.glob("2026-11-24-*-holdout4-r1.json")):
-        data = json.loads(path.read_bytes())
-        meta: dict[str, Any] = data.get("meta") or {}
-        if data.get("schema") == 2 and meta.get("backend") == "live" and meta.get("split") == "holdout4":
-            return meta
-    return None
-
-
-@pytest.mark.skipif(_first_read_040() is None, reason="0.4.0's reads are not in this checkout")
-def test_reproduces_040_numbers(tmp_path: Path) -> None:
-    """The reads are found in evals/results as the report finds them: the live, complete files of the two splits."""
-    world = World(tmp_path)
-    world.results = RESULTS
-    meta = _first_read_040()
-    assert meta is not None
-    world.write_protocol(
-        {
-            "primary": "holdout4",
-            "secondary": "newkinds",
-            "secondary_reads": "1",
-            "model": meta["model"],
-            "claude": meta["cli_version"],
-            "window": "2026-11-24 2026-12-01",
-            "manifest_sha256": meta["dataset"]["manifest_sha256"],
-            **{f"fingerprint {c}": meta["fingerprints"][c] for c in CONDITIONS},
-        }
-    )
-    built = world.build()
-    assert [read.repeat for read in built.primary.reads] == [1, 2, 3] and len(built.secondary.reads) == 1
-    assert built.differences == ()
-    exact = {c: built.primary.conditions[c].exact for c in CONDITIONS}
-    assert exact["ordnung"].value == pytest.approx(0.9285714286, abs=1e-10)
-    assert (exact["ordnung"].lo, exact["ordnung"].hi) == pytest.approx((0.8695652174, 0.974137931), abs=1e-9)
-    assert exact["llm_only"].value == pytest.approx(0.8780, abs=5e-5)
-    assert exact["llm_rules_text"].value == pytest.approx(0.9792, abs=5e-5)
-    assert exact["llm_rules_tool"].value == pytest.approx(0.9881, abs=5e-5)
-    assert (exact["llm_rules_tool"].lo, exact["llm_rules_tool"].hi) == pytest.approx(
-        (0.9658119658, 1.0), abs=1e-9
-    )
-    comparisons = {c.baseline: c for c in built.primary.comparisons}
-    # 0.2145 / 0.0898 / 0.0313 as published (to four places; the exact tests give 23/256 and 1/32)
-    ps = [comparisons[b].p for b in summary.BASELINES]
-    assert ps == pytest.approx([0.2145, 0.0898, 0.0313], abs=6e-5) and ps[1:] == [23 / 256, 1 / 32]
-    assert comparisons["llm_rules_text"].holm == pytest.approx(0.180, abs=5e-4)
-    assert [c.verdict for c in built.primary.comparisons] == ["none", "none", "none"]
-    ordnung = built.primary.conditions["ordnung"]
-    assert ordnung.cost_per_letter is not None and round(ordnung.cost_per_letter, 4) == 0.0783
-    assert ordnung.latency_p50 is not None and round(ordnung.latency_p50 / 1000, 1) == 47.8
-    page = summary.page(built)
-    assert "| Ordnung | 92.9 % (87.0–97.4) |" in page and "| 0.090 | 0.180 | no clear difference |" in page
-    # every number 0.4.0's analysis of the final run holds for these, to its ten significant digits
-    analyses = [json.loads(path.read_bytes()) for path in sorted(RESULTS.glob("2026-11-24-*-final.json"))]
-    finals = [data["primary"] for data in analyses if "primary" in data]
-    if not finals:
-        return
-    (final,) = finals
-    for condition in CONDITIONS:
-        published, ours = final["conditions"][condition], built.primary.conditions[condition]
-        for got, key in ((ours.exact, "mean_accuracy"), (ours.harmful, "mean_harmful")):
-            value = published[key]
-            assert (got.value, got.lo, got.hi) == pytest.approx(
-                (value["value"], *value["ci"]), rel=1e-9, abs=1e-12
-            )
-        assert ours.cost_total == pytest.approx(published["cost"]["usd_total"], rel=1e-9)
-        assert ours.cost_per_letter == pytest.approx(published["cost"]["usd_per_letter"], rel=1e-9)
-        latency = published["latency_ms"]
-        assert (ours.latency_p50, ours.latency_p95) == pytest.approx(
-            (latency["p50"], latency["p95"]), rel=1e-9
-        )
-    for baseline in summary.BASELINES:
-        published, ours_pair = (
-            final["families"]["F1_accuracy"][f"ordnung-vs-{baseline}"],
-            comparisons[baseline],
-        )
-        assert ours_pair.diff == pytest.approx(published["diff"], rel=1e-9)
-        assert ours_pair.p == pytest.approx(published["signflip"]["p"], rel=1e-9)
-        assert ours_pair.holm == pytest.approx(published["holm"], rel=1e-9)
-        assert (ours_pair.lo, ours_pair.hi) == pytest.approx(
-            (published["bootstrap"]["lo"], published["bootstrap"]["hi"]), rel=1e-9
-        )

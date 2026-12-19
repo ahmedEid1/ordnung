@@ -523,7 +523,7 @@ def test_the_results_name_the_code_paths_that_differ_from_their_commit(
 ) -> None:
     """``meta.commit`` is the checked-out commit: the file says, as the runner's do, which code paths under src/ and
     evals/ differed from it (``harness.dirty_paths``), so a file written from a tree with changes never passes for
-    that commit's (``make eval-reproduce`` refuses it)."""
+    that commit's."""
 
     async def numbers(split: str, model: str, entries: Any, *, repeat: int = 1) -> dict[str, Any]:
         return {"entries": len(entries)}

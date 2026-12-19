@@ -129,13 +129,6 @@ content-type = "text/markdown"
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
 
-# The evaluation's charts load from the report page's copy on GitHub Pages (python -m evals.present --site,
-# .github/workflows/demo.yml). Every other picture, the logo and the diagram's SVG files included, loads from
-# GitHub's raw files (the substitution after this one).
-[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '(src|srcset)="docs/assets/(eval-[a-z-]+-(?:light|dark)\.svg)"'
-replacement = '\1="https://ahmedeid1.github.io/ordnung/evals/\2"'
-
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?![a-z][a-z0-9+.-]*:)([^"]+)"'
 replacement = '\1="https://raw.githubusercontent.com/ahmedEid1/ordnung/main/\2"'
@@ -182,12 +175,9 @@ ignore = ["RUF001", "RUF002", "RUF003", "E501", "B008", "RUF012"]
 
 # The whole package, the benchmark code (evals/) and the scripts get every check of `mypy --strict` (the tests
 # aren't type-checked). CI installs only the dev extras, so evals/ has to pass without matplotlib too.
-# scripts/prereg_hashes.py is checked as scripts.prereg_hashes, the name scripts/prereg_published.py imports it by:
-# listed as a file as well, mypy would find it under two names.
 [tool.mypy]
 python_version = "3.11"
 files = ["src/ordnung", "evals", "scripts"]
-exclude = ['^scripts/prereg_hashes\.py$']
 strict = true
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]

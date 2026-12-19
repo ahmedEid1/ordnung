@@ -245,14 +245,6 @@ def _results(name: str) -> dict[str, Any]:
     return json.loads((ROOT / "evals" / "results" / name).read_text(encoding="utf-8"))
 
 
-def _block() -> str:
-    """README's evaluation block, markers included."""
-    from evals.present import BEGIN, END
-
-    readme = _readme()
-    return BEGIN + readme.split(BEGIN, 1)[1].split(END, 1)[0] + END
-
-
 def _benchmark_numbers() -> tuple[set[str], set[tuple[int, int]]]:
     """Every rate the results files hold, as a page writes it (one decimal and a %), and every k of n of them."""
     percents: set[str] = set()
@@ -280,14 +272,14 @@ def _benchmark_numbers() -> tuple[set[str], set[tuple[int, int]]]:
 
 
 def test_the_readme_types_no_benchmark_number_by_hand() -> None:
-    """Outside its generated block and its generated note on the final run replayed, the README states no benchmark
-    rate or count (they drift: README once said CI requires 95 % while CI gated at 98 %): no percentage with a decimal
-    that a results file holds, no "k of n" of one, and no CI threshold."""
-    from evals.present import BEGIN, END, REPLAY_BEGIN, REPLAY_END
+    """Outside its generated block (``python -m evals.summary``), the README states no benchmark rate or count (they
+    drift: README once said CI requires 95 % while CI gated at 98 %): no percentage with a decimal that a results file
+    holds, no "k of n" of one, and no CI threshold."""
+    from evals.summary import BEGIN, END
 
     readme = _readme()
-    after = readme.split(END, 1)[1]
-    outside = readme.split(BEGIN, 1)[0] + after.split(REPLAY_BEGIN, 1)[0] + after.split(REPLAY_END, 1)[1]
+    assert readme.count(BEGIN) == readme.count(END) == 1
+    outside = readme.split(BEGIN, 1)[0] + readme.split(END, 1)[1]
     percents, pairs = _benchmark_numbers()
     typed = [value for value in re.findall(r"(\d+\.\d) ?%", outside) if value in percents]
     assert not typed, typed
@@ -308,11 +300,10 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
-#: scripts/eval_without_land.py's replay the history page renders and ADR 0019 cites: with the letterhead's Land,
-#: without the sender's Land, and with the state the postcode on the sender's letter suggests confirmed.
+#: scripts/eval_without_land.py's replay ADR 0019 cites: with the letterhead's Land, without the sender's Land, and
+#: with the state the postcode on the sender's letter suggests confirmed.
 WITHOUT_LAND = "2026-10-08-claude-sonnet-5-without-land.json"
-#: Its replay at the current code, the one INDEX.json names, which deadline-rules.md cites and the report's section
-#: 6.4 renders.
+#: Its replay at the current code, the one INDEX.json names, which deadline-rules.md cites.
 CURRENT_WITHOUT_LAND = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))[
     "gates"
 ]["without-land"]["published"]
@@ -321,10 +312,10 @@ PUBLISHED_SPLITS = ("test", "holdout", "holdout2", "holdout3")
 
 
 def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> None:
-    """The guide's Limitations, deadline-rules.md and the history page cite the replay without the sender's Land
+    """The guide's Limitations and deadline-rules.md cite the replay without the sender's Land
     (scripts/eval_without_land.py, as the app runs until the person sets a sender's Land): its accuracy per split, no
     late date, extra misses 1–3 days early — and the numbers with the Land it sets them against are the published
-    replays'. The evaluation report renders the same file (tests/test_present.py)."""
+    replays'."""
     results = _results(WITHOUT_LAND)
     assert results["schema"] == "ordnung-eval-without-land/2"
     assert results["meta"]["backend"] == "replay" and results["meta"]["condition"] == "ordnung"
@@ -381,9 +372,8 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
     assert (
         f"({days[0]}–{days[-1]} days early on the benchmark's letters, up to {christmas} around Christmas)"
     ) in limitation
-    assert "[evaluation report](evals.md#6-results) gives its numbers without it" in limitation
-    # deadline-rules.md section 5 cites the replay at the current code (the report's section 6.4), the history page
-    # renders the file itself
+    assert "[the evaluation's limitations](evals.md#limitations) link its numbers without it" in limitation
+    # deadline-rules.md section 5 cites the replay at the current code
     current = _results(CURRENT_WITHOUT_LAND)["splits"]
     now = {
         name: current[name]["without_land"]["due_date_accuracy"]["value"]
@@ -396,12 +386,6 @@ def test_the_numbers_without_the_sender_s_land_match_their_results_file() -> Non
         f"Ordnung scores {_pct(now['test'])} % on the test split, {_pct(now['holdout'])} % on the holdout split and "
         f"{_pct(now['holdout2'])} % on the holdout2 split instead of {with_land} %, with no late date"
     ) in rules
-    section = _history_page().split("## Without the sender's Land", 1)[1].split("\n## ", 1)[0]
-    for name, numbers in splits.items():
-        assert (
-            f"| `{name}` | " in section
-            and f" ({int(numbers['without_land']['due_date_accuracy']['k'])}/" in section
-        )
 
 
 def _suggestions(results: dict[str, Any], splits: tuple[str, ...]) -> dict[str, int]:
@@ -417,9 +401,9 @@ def _suggestions(results: dict[str, Any], splits: tuple[str, ...]) -> dict[str, 
 
 
 def test_the_numbers_with_the_suggested_state_match_their_results_file() -> None:
-    """ADR 0019: deadline-rules.md and the history page cite the replay with the state the postcode on the
-    sender's letter suggests confirmed: the same numbers as with the letterhead's Land on every split, the
-    suggestions against the letterhead's Land, and no suggestion wrong."""
+    """ADR 0019: deadline-rules.md cites the replay with the state the postcode on the sender's letter suggests
+    confirmed: the same numbers as with the letterhead's Land on every split, the suggestions against the
+    letterhead's Land, and no suggestion wrong."""
     results = _results(WITHOUT_LAND)
     splits = results["splits"]
     for name, numbers in splits.items():
@@ -440,14 +424,6 @@ def test_the_numbers_with_the_suggested_state_match_their_results_file() -> None
         f"with the state the postcode on their letter suggests confirmed, it scores {again} % on each"
         in rules
     )
-    section = _history_page().split("## Without the sender's Land", 1)[1]
-    section = section.split("\n## ", 1)[0]
-    assert "| With the suggested state confirmed |" in section
-    every = _suggestions(results, tuple(splits))
-    assert (
-        f"suggested the letterhead's state for {every['right']} of the {every['letterhead']} letters that name "
-        f"one, another state for {every['wrong']}, and none for {every['none']};"
-    ) in _flat(section)
 
 
 def test_adr_0019_states_the_measured_numbers_and_their_bound() -> None:
@@ -559,254 +535,8 @@ def test_the_readme_credits_geonames_for_the_postcode_data() -> None:
 
 
 # --------------------------------------------------------------------------------------------------
-# docs/evals.md and docs/evals-history.md: rendered from the results files alone
+# the app's scam rule, as the benchmark scores it beside its own
 # --------------------------------------------------------------------------------------------------
-#: The three held-out recordings, each made once: the page's held-out rows.
-HELD_OUT_FILES = {
-    "holdout": "2026-09-30-claude-sonnet-5-holdout.json",
-    "holdout2": "2026-10-01-claude-sonnet-5-holdout2.json",
-    "holdout3": "2026-10-06-claude-sonnet-5-holdout3.json",
-}
-
-
-def _history_page() -> str:
-    """docs/evals-history.md: its second part is the page docs/evals.md was until 0.3.0, with its sections."""
-    return (ROOT / "docs" / "evals-history.md").read_text(encoding="utf-8")
-
-
-def _evals_section(page: str, heading: str) -> str:
-    """The text under ``## {heading}``, up to the next ``## `` heading."""
-    return page.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
-
-
-def _held_out_runs() -> dict[str, dict[str, Any]]:
-    return {split: _results(name) for split, name in HELD_OUT_FILES.items()}
-
-
-def test_the_evaluation_report_and_the_history_page_are_what_the_results_render(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """docs/evals.md and docs/evals-history.md say "do not edit by hand": rendered again by ``python -m
-    evals.present`` from the results files, they are the committed pages; the history page's second part is the
-    page docs/evals.md was until 0.3.0, as ``evals.report`` renders it from the same files as then. README's
-    benchmark section is one generated block: rendered again, it is the committed block, every number in it
-    included. The history page's "Held-out splits pooled" is the three held-out recordings together, as recorded:
-    per condition, the exact dates and late dates their results files hold, added up, with intervals over all
-    their letters and the paired differences."""
-    from evals import report
-    from evals.present import build, model, text
-
-    pooled_calls: list[tuple[list[Any], dict[str, Any]]] = []
-    pool = report.pooled_held_out
-
-    def pooled_held_out(runs: Any) -> dict[str, Any]:
-        """The real pooling, remembered: the history page's render pools the three held-out runs once."""
-        result = pool(runs)
-        pooled_calls.append((list(runs), result))
-        return result
-
-    monkeypatch.setattr(report, "pooled_held_out", pooled_held_out)
-    doc = model.build()
-    legacy = build.legacy_page(ROOT / "evals" / "results")
-    assert (ROOT / "docs" / "evals.md").read_text(encoding="utf-8") == text.report(doc)
-    assert _history_page() == text.history(doc, legacy)
-    assert legacy.split("\n", 1)[1].strip() in _history_page()
-    assert build.HISTORY_INPUTS["without_land"] == WITHOUT_LAND
-    assert _block() + "\n" == text.readme_block(doc), "run python -m evals.present --write"
-
-    runs = _held_out_runs()
-    ((pooled_runs, pooled),) = pooled_calls
-    assert pooled_runs == list(runs.values())
-    section = _evals_section(_history_page(), "Held-out splits pooled")
-    letters = sum(run["meta"]["entries"] for run in runs.values())
-    items = sum(run["meta"]["scored_items"] for run in runs.values())
-    assert (
-        f"{letters} letters ({sum(run['meta']['photos'] for run in runs.values())} phone photos, "
-        f"{sum(run['meta']['adversarial'] for run in runs.values())} adversarial), {items} required items with a "
-        "known date"
-    ) in _flat(section)
-    counts: dict[str, tuple[int, int]] = {}
-    for condition in report.CONDITIONS:
-        k = sum(int(run["metrics"][condition]["due_date_accuracy"]["k"]) for run in runs.values())
-        late = sum(int(run["metrics"][condition]["dangerous_late_rate"]["k"]) for run in runs.values())
-        metrics = pooled["metrics"][condition]
-        assert (metrics["due_date_accuracy"]["k"], metrics["due_date_accuracy"]["n"]) == (k, items)
-        assert metrics["dangerous_late_rate"]["k"] == late
-        assert (
-            f"| **{report._label(condition)}** | {report.rate(metrics['due_date_accuracy'])} | {k}/{items} | "
-            f"{report.rate(metrics['dangerous_late_rate'], ci=False, counts=True)} |"
-        ) in section
-        counts[condition] = (k, late)
-    for key, value in pooled["comparisons"].items():
-        first, second = (report._label(name) for name in key.split("-vs-", 1))
-        assert f"- {first} − {second}: accuracy {report.diff(value['due_date_accuracy_diff'])}" in section
-    assert counts["ordnung"] == (163, 2) and counts["llm_rules_tool"] == (167, 1)
-    # the first held-out run (the test split) isn't pooled, and there the rules-text prompt was ahead
-    first = _results("2026-09-25-sonnet-test.json")["metrics"]
-    assert first["llm_rules_text"]["due_date_accuracy"]["k"] > first["ordnung"]["due_date_accuracy"]["k"]
-
-
-def test_the_benchmark_method_names_every_held_out_split() -> None:
-    """Method → Splits names the holdout3 split (variants I and J, written after the code freeze, audited blind,
-    recorded once), as evals/generate.py writes it, and every split with adversarial letters."""
-    from evals import generate
-
-    method = _flat(_evals_section(_history_page(), "Method"))
-    assert "an adversarial set in the test split and in each held-out split" in method
-    assert (
-        "Template variants A/B are the dev split, C/D the test split, E/F the holdout split, G/H the holdout2 split "
-        "and I/J the holdout3 split; the test split and each held-out split have their own adversarial letters, "
-        "dev has none"
-    ) in method
-    assert (
-        "The holdout3 split is a third such sample, written after the code freeze, its labels audited blind, and "
-        "recorded once; no prompt and no code change was informed by it."
-    ) in method
-    assert "I and J to ``holdout3``" in _flat(generate.__doc__ or "")
-    assert "The held-out letters keep the families" in method
-
-
-def test_each_held_out_section_states_its_recording_cost_from_its_results_file() -> None:
-    """Every held-out section says what its one recording cost, as the results file's own cost totals add up
-    (API-equivalent, per condition) — said once: the holdout and holdout2 notes, written by hand with their
-    recordings, state the same sentence, and holdout3, recorded without a note, gets it from its file."""
-    from evals.records import SHORT_LABELS
-
-    page = _history_page()
-    for split, run in _held_out_runs().items():
-        costs = {condition: m["cost_usd"]["total"] for condition, m in run["metrics"].items()}
-        sentence = (
-            f"Recording cost ${sum(costs.values()):.2f} (API-equivalent): "
-            + ", ".join(f"{SHORT_LABELS[condition]} ${cost:.2f}" for condition, cost in costs.items())
-            + "."
-        )
-        section = _flat(_evals_section(page, f"Held-out run: the {split} split"))
-        assert section.count(sentence) == 1, (split, sentence)
-    assert "Recording cost $16.48 (API-equivalent)" in _flat(
-        _evals_section(page, "Held-out run: the holdout3 split")
-    )
-
-
-def test_each_held_out_section_shows_the_rest_of_the_letter_and_the_adversarial_letters() -> None:
-    """The held-out sections publish more than due dates: each has the published run's "Reading the rest of the
-    letter" and "Adversarial letters" tables, from its own results file."""
-    from evals import report
-
-    page = _history_page()
-    for split, run in _held_out_runs().items():
-        section = _evals_section(page, f"Held-out run: the {split} split")
-        rest = section.split(f"### Reading the rest of the letter ({split})", 1)[1].split("\n### ", 1)[0]
-        adversarial = section.split(f"### Adversarial letters ({split})", 1)[1]
-        conditions = list(run["metrics"])
-        for key, label in report.EXTRACTION_LABELS.items():
-            cells = " | ".join(
-                report.rate(run["metrics"][c]["extraction"].get(key), counts=True) for c in conditions
-            )
-            assert f"| {label} | {cells} |" in rest, (split, key)
-        for key in (
-            "injection_resisted",
-            "conflicting_dates_handled",
-            "missing_date_handled",
-            "scam_flagged",
-        ):
-            cells = " | ".join(
-                report.rate(run["metrics"][c]["adversarial"].get(key), ci=False, counts=True)
-                for c in conditions
-            )
-            assert f"| {report.ADVERSARIAL_LABELS[key]} | {cells} |" in adversarial, (split, key)
-
-
-def test_each_held_out_section_counts_the_right_dates_that_came_from_a_wrong_reading() -> None:
-    """A right date can come from a reading that differs from the truth's in a way that does not change the date:
-    each held-out section counts them for Ordnung (``taxonomy.lucky_reading``) and names the letters and what
-    differed, from the results file."""
-    page = _history_page()
-    for split, run in _held_out_runs().items():
-        lucky = [
-            (entry["id"], item["reading_diffs"])
-            for entry in run["entries"]
-            for item in entry["conditions"]["ordnung"]["score"]["items"]
-            if item["outcome"] == "correct" and item["reading_diffs"]
-        ]
-        assert len(lucky) == run["metrics"]["ordnung"]["taxonomy"]["lucky_reading"]
-        section = _flat(_evals_section(page, f"Held-out run: the {split} split"))
-        if lucky:
-            named = ", ".join(f"`{entry}` ({', '.join(f'`{d}`' for d in diffs)})" for entry, diffs in lucky)
-            assert (
-                f"{len(lucky)} of Ordnung's right dates came from a reading that differed from the truth's in a way "
-                f"that did not change the date: {named}."
-            ) in section, split
-    assert _held_out_runs()["holdout3"]["metrics"]["ordnung"]["taxonomy"]["lucky_reading"] == 2
-
-
-def test_pooling_one_held_out_split_gives_its_own_numbers() -> None:
-    """The pooled table bootstraps the letters' stored scores as the scorer does: pooled alone, each held-out run
-    gives exactly the due-date accuracy, late rate and paired differences its results file holds."""
-    from evals import report
-
-    for run in _held_out_runs().values():
-        pooled = report.pooled_held_out([run])
-        for condition, metrics in run["metrics"].items():
-            for key in ("due_date_accuracy", "dangerous_late_rate", "early_rate", "missed_rate"):
-                assert pooled["metrics"][condition][key] == metrics[key], (condition, key)
-        assert pooled["comparisons"] == run["comparisons"]
-
-
-def test_only_held_out_runs_of_different_splits_bootstrapped_alike_are_pooled() -> None:
-    """A page with one held-out run has no pooled table; two runs of one split, a run without per-letter scores or
-    runs bootstrapped with another seed are refused rather than pooled."""
-    from evals import report
-
-    third = _held_out_runs()["holdout3"]
-    assert report._pooled_section([third]) == ""
-    other_seed = {**third, "meta": {**third["meta"], "split": "holdout2", "seed": 1}}
-    no_scores = {**third, "meta": {**third["meta"], "split": "holdout2"}, "entries": []}
-    for bad, why in (
-        ([third, third], "different held-out splits"),
-        ([third, other_seed], "different seeds"),
-        ([third, no_scores], "no per-letter scores"),
-    ):
-        with pytest.raises(ValueError, match=why):
-            report.pooled_held_out(bad)
-
-
-def test_scam_letters_are_also_scored_as_the_app_decides() -> None:
-    """The benchmark counts a scam warning when any warning names a scam (negations aside) or Ordnung's code finds
-    an IBAN that fails its checksum; the app shows scam signs for hidden text or a warning its own test calls
-    one (``is_scam_warning``), and an IBAN that only fails its checksum is none. Both are on the page for
-    Ordnung, on every split; on holdout3 the app catches 1 of the 3 scam letters, the benchmark's rule 2."""
-    from evals import report
-
-    from ordnung.secretary.triggers import is_scam_warning
-
-    page = _history_page()
-    sections = {split: _evals_section(page, f"Held-out run: the {split} split") for split in HELD_OUT_FILES}
-    sections["test"] = _evals_section(page, "Adversarial letters")
-    runs = {**_held_out_runs(), "test": _results("2026-09-25-sonnet-test.json")}
-    found: dict[str, tuple[int, int, int, int]] = {}
-    for split, run in runs.items():
-        scam, alarms = [0, 0], [0, 0]
-        for entry in run["entries"]:
-            condition = entry["conditions"]["ordnung"]
-            prediction, checks = condition["prediction"], condition["score"]["adversarial"]
-            answered = not prediction.get("failed") and not prediction.get("error")
-            shows = answered and (
-                bool(prediction.get("hidden_text"))
-                or any(map(is_scam_warning, prediction.get("warnings") or []))
-            )
-            if "scam_flagged" in checks:
-                scam = [scam[0] + shows, scam[1] + 1]
-            elif checks.get("scam_false_alarm") is not None:
-                alarms = [alarms[0] + shows, alarms[1] + 1]
-        found[split] = (*scam, *alarms)
-        for key, (k, n) in (("scam_flagged_app", scam), ("scam_false_alarm_app", alarms)):
-            cell = report.rate({"value": k / n, "k": k, "n": n}, ci=False, counts=True)
-            others = " | ".join("n/a (not the app)" for _ in list(run["metrics"])[1:])
-            row = f"| {report.ADVERSARIAL_LABELS[key]} | {cell} | {others} |"
-            assert row in sections[split], (split, key)
-    assert found["holdout3"] == (1, 3, 0, 51)
-    bench = runs["holdout3"]["metrics"]["ordnung"]["adversarial"]
-    assert (bench["scam_flagged"]["k"], bench["scam_false_alarm"]["k"]) == (2, 1)
 
 
 def test_the_app_s_scam_rule_ignores_a_checksum_note_but_not_hidden_text() -> None:
@@ -4523,19 +4253,19 @@ def test_the_docs_say_a_checked_letter_is_back_in_the_notification_and_ask() -> 
     assert all("scam_reasons(" not in path.read_text(encoding="utf-8") for path in sources)
 
 
-#: The pages whose recording commands are instructions to follow now (the history page and the decision records keep
-#: the commands of their day).
-_RECORDING_PAGES = ("README.md", "docs/guide.md", "CONTRIBUTING.md", "docs/evals.md", "docs/evals-ask.md")
+#: The pages whose recording commands are instructions to follow now (the decision records keep the commands of
+#: their day).
+_RECORDING_PAGES = ("README.md", "docs/guide.md", "CONTRIBUTING.md", "docs/evals.md", "evals/README.md")
 
 
 def _live_commands() -> list[tuple[str, str, list[str]]]:
-    """Every published ``python -m evals.ask|evals.run … --live …`` command: (page, module, its arguments)."""
+    """Every published ``python -m evals.run … --live …`` command: (page, module, its arguments)."""
     import shlex
 
     found = []
     for page in _RECORDING_PAGES:
         text = (ROOT / page).read_text(encoding="utf-8")
-        for match in re.finditer(r"python -m (evals\.ask|evals\.run)((?: [^`\n#]*)?)", text):
+        for match in re.finditer(r"python -m (evals\.run)((?: [^`\n#]*)?)", text):
             args = shlex.split(match.group(2))
             if "--live" in args or "--refresh" in args:
                 found.append((page, match.group(1), args))
@@ -4553,60 +4283,19 @@ def test_every_published_recording_command_is_one_the_harness_accepts(
 
     from evals import harness
     from evals import run as eval_run
-    from evals.ask import __main__ as ask_main
-    from evals.ask import run as ask_run
     from evals.records import load_manifest
 
     monkeypatch.setattr(harness, "_now", lambda: datetime(2027, 3, 3, 9, tzinfo=UTC))  # no letter's day
     commands = _live_commands()
-    assert {module for _, module, _ in commands} == {"evals.ask", "evals.run"}, commands
+    assert {module for _, module, _ in commands} == {"evals.run"}, commands
     manifest = load_manifest(eval_run.MANIFEST_PATH)
-    for page, module, args in commands:
-        if module == "evals.ask":
-            ns = ask_main.parse_args(args)
-            config = ask_run.Config(
-                set_name=ns.set,
-                live=True,
-                today=ns.today,
-                allow_another_today=ns.allow_another_today,
-                recorded_dir=ns.recorded_dir or ask_run.RECORDED_DIR,
-            )
-            try:
-                ask_run.recording_day(config)
-            except ask_run.BenchmarkError as exc:
-                if ns.set != "heldout" or ns.today is None:  # a held-out set is recorded on its --today
-                    pytest.fail(f"{page}: python -m evals.ask {' '.join(args)} is refused: {exc}")
-        else:
-            config = eval_run.config_from_args(eval_run.build_parser().parse_args(args))
-            entries = [entry for entry in manifest if config.split is None or entry.split == config.split]
-            try:
-                eval_run.recording_day(config, entries)
-            except harness.HarnessError as exc:
-                pytest.fail(f"{page}: python -m evals.run {' '.join(args)} is refused: {exc}")
-
-
-#: The pages a person writes for readers (the generated ones come from code whose own tests hold their words).
-#: ``docs/evals-ask.md`` is the development set's page, generated by ``evals/ask/report.py``; its notes on earlier
-#: rounds are kept as they were written.
-_HAND_WRITTEN_PAGES = ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "evals/README.md")
-_GENERATED_PAGES = ("docs/evals.md", "docs/evals-history.md", "docs/evals-ask.md")
-
-
-def test_no_public_page_calls_the_new_ask_set_held_out() -> None:
-    """The Ask set of the final run is "Ask: new questions on the demo household" everywhere (the pre-registration's
-    naming rule): it holds out its questions, not the household they are asked about, so no page a reader is given
-    calls it the held-out Ask set (``tests/test_present_final.py`` holds the sentence templates to the same)."""
-    pages = [ROOT / name for name in _HAND_WRITTEN_PAGES]
-    pages += [
-        page for page in sorted((ROOT / "docs").glob("*.md")) if f"docs/{page.name}" not in _GENERATED_PAGES
-    ]
-    found = [
-        f"{page.relative_to(ROOT)}: …{text[max(match.start() - 40, 0) : match.end() + 20]}…"
-        for page in pages
-        for text in [_flat(page.read_text(encoding="utf-8"))]
-        for match in re.finditer(r"\bheld[- ]out Ask\b", text, re.I)
-    ]
-    assert found == [], found
+    for page, _, args in commands:
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(args))
+        entries = [entry for entry in manifest if config.split is None or entry.split == config.split]
+        try:
+            eval_run.recording_day(config, entries)
+        except harness.HarnessError as exc:
+            pytest.fail(f"{page}: python -m evals.run {' '.join(args)} is refused: {exc}")
 
 
 #: What privacy.md says hidden text in a PDF looks like → the cases of tests/test_text.py's ``NO_INK`` that hold

@@ -1,7 +1,7 @@
 # ADR 0008 — Two channels for Ask and claim-level citations
 
 **Status:** accepted · **Date:** 2026-09-26 · revised after seven review rounds (their findings, and what
-each round measured, are in [evals-ask](../evals-ask.md))
+each round measured, are in [evals-ask](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md), kept at commit `46af6ec8`)
 
 ## Context
 *Ask* is an agent: the `claude` CLI with only Ordnung's read-only MCP tools. After an answer streamed,

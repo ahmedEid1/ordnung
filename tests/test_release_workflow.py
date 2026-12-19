@@ -435,12 +435,8 @@ def test_the_pypi_page_is_the_readme_with_every_link_and_picture_pointing_to_git
     # the animation's own source, not only its fallback
     assert f'srcset="{RAW}docs/assets/demo.webp"' in description
     assert re.search(rf'href="{re.escape(GITHUB)}#install-and-run"', description)
-    # nothing else changed: taking the prefixes away (and the evaluation charts' copy on the report page, which PyPI
-    # loads instead of GitHub's raw SVG) gives the README back
-    restored = re.sub(
-        r"https://ahmedeid1\.github\.io/ordnung/evals/(eval-[a-z-]+\.svg)", r"docs/assets/\1", description
-    )
-    assert restored.replace(RAW, "").replace(BLOB, "").replace(f"{GITHUB}#", "#") == readme
+    # nothing else changed: taking the prefixes away gives the README back
+    assert description.replace(RAW, "").replace(BLOB, "").replace(f"{GITHUB}#", "#") == readme
 
 
 def test_the_readme_plugin_is_pinned_and_the_sdist_leaves_out_the_readme_s_pictures() -> None:
@@ -454,5 +450,5 @@ def test_the_readme_plugin_is_pinned_and_the_sdist_leaves_out_the_readme_s_pictu
     sdist = pyproject["tool"]["hatch"]["build"]["targets"]["sdist"]
     assert sdist["exclude"] == ["docs/assets"]
     # git's patterns, anchored by the leading slash: a bare "README.md" also takes every README below the top
-    # (evals/README.md, evals/perturb/README.md), and a bare "docs" every folder of that name
+    # (docs/README.md, evals/README.md), and a bare "docs" every folder of that name
     assert sdist["include"] == ["/src/ordnung", "/README.md", "/CHANGELOG.md", "/LICENSE", "/docs"]
