@@ -88,6 +88,9 @@ SPEC_KEYS = {
     "time",
     "shift",
 }
+#: A key a label's spec may add: the day a Land VwVfG decision's procedure began, when the letter states it (the
+#: generator's ``objection_item(procedure_began=...)``; ``verify_labels`` checks the letter prints it).
+OPTIONAL_SPEC_KEYS = {"procedure_began"}
 #: The dataset's size cap: every split's letters, the plug-ins' included.
 MAX_TOTAL_BYTES = 72 * 1024 * 1024
 
@@ -295,7 +298,12 @@ def test_truth_schema(manifest: dict[str, Any]) -> None:
         assert entry["authority_region"] in (None, *law.LAENDER), where
         for item in [*truth["items"], *truth["optional_items"]]:
             assert item["kind"] in ITEM_KINDS and item["nature"] in NATURES, where
-            assert set(item["spec"]) == SPEC_KEYS, where
+            assert SPEC_KEYS <= set(item["spec"]) <= SPEC_KEYS | OPTIONAL_SPEC_KEYS, where
+            if "procedure_began" in item["spec"]:
+                assert item["spec"]["delivery_scope"] == "vwvfg", where
+                assert date.fromisoformat(item["spec"]["procedure_began"]) <= date.fromisoformat(
+                    item["spec"]["posted_on"]
+                ), where
             assert item["derivation"], where
             due = item["expected_due"]
             if due == "ambiguous":
@@ -966,3 +974,25 @@ def test_law_holiday_tables_match_the_holidays_package() -> None:
     assert law.easter_sunday(2025) == date(2025, 4, 20)
     assert law.easter_sunday(2026) == date(2026, 4, 5)
     assert law.easter_sunday(2027) == date(2027, 3, 28)
+
+
+def test_a_stated_procedure_start_is_a_spec_key_the_dataset_accepts() -> None:
+    """A letter may state when its procedure began: the generator records the day in the label's spec, under the one
+    optional key the dataset accepts, and the label counts from it."""
+    from gen.common import objection_item
+
+    began = date(2024, 11, 4)
+    item = objection_item(
+        posted=date(2026, 12, 1),
+        scope="vwvfg",
+        remedy="widerspruch",
+        region="BY",
+        title="Widerspruchsfrist",
+        procedure_began=began,
+    )
+    assert set(item["spec"]) == SPEC_KEYS | OPTIONAL_SPEC_KEYS
+    assert item["spec"]["procedure_began"] == began.isoformat()
+    without = objection_item(
+        posted=date(2026, 12, 1), scope="vwvfg", remedy="widerspruch", region="BY", title="Widerspruchsfrist"
+    )
+    assert set(without["spec"]) == SPEC_KEYS
