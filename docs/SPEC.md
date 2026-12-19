@@ -2408,7 +2408,8 @@ held-out run follows a protocol (`evals/PROTOCOL.md`, committed before its first
 model, CLI version, window and each condition's fingerprint), and `python -m evals.summary` writes its report
 (`docs/evals.md`, its chart and the README block) from the protocol and the results files alone; until the
 protocol's first read the report says it is pending. The splits earlier runs held out (holdout to holdout4 and
-newkinds) are development material: the code was tuned on them. 0.4.0's pre-registered final run, its report, the
+newkinds) are development material: the code was tuned on them. They are retired (`evals/splits.py`): recorded
+again in the open on their letters' own days with Ordnung alone. 0.4.0's pre-registered final run, its report, the
 Ask benchmark and the stress cells are kept unchanged at commit [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md). Every condition is given the dataset's holiday Land (the one
 the letterhead prints, else the person's); the app has no sender's Land until the person sets it, which 0.4.0's
 report measured ("Without the sender's Land", at commit `46af6ec8`). The extraction prompts are the Ordnung condition's, so a

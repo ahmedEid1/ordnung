@@ -166,8 +166,8 @@ async def test_an_objection_date_long_after_the_letter_s_notice_is_signalled(tmp
     assert all(item.due_date is None or item.due_date < "2099-06-30" for item in prediction.items)
 
 
-def test_a_held_out_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None:
-    """The documented held-out replay (with its own --results-dir) still runs."""
+def test_a_retired_split_s_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None:
+    """The documented replay of a retired split (a split earlier runs held out, with its own --results-dir) runs."""
     out = tmp_path / "replayed"
     code = eval_run.run_cli(
         [
@@ -179,11 +179,10 @@ def test_a_held_out_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None
     assert list(out.glob("*-holdout2-partial.json"))
 
 
-def test_the_gate_may_replay_a_held_out_split_where_it_is(
+def test_the_gate_replays_a_retired_split_and_writes_no_results_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The threshold gate writes no results file, so it needs no --results-dir (its cache goes to a scratch
-    folder here, never evals/results)."""
+    """The threshold gate writes no results file (its cache goes to a scratch folder here, never evals/results)."""
     monkeypatch.setattr(eval_run, "RESULTS_DIR", tmp_path / "results")
     code = eval_run.run_cli(
         [
@@ -195,11 +194,10 @@ def test_the_gate_may_replay_a_held_out_split_where_it_is(
     assert not list((tmp_path / "results").glob("*.json"))
 
 
-def test_a_live_held_out_recording_needs_no_results_dir(
+def test_a_retired_split_is_recorded_again_with_ordnung_alone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Only a replay of a held-out split is held to its own folder; a live recording is the held-out run
-    (the model is faked here)."""
+    """A retired split is recorded again live with Ordnung alone (the model is faked here)."""
     monkeypatch.setattr(eval_run, "RESULTS_DIR", tmp_path / "results")
     reading = {"kind": "other", "title": "Letter", "summary": "A letter.", "explanation": "Read it."}
     code = eval_run.run_cli(

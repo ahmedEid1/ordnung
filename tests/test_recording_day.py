@@ -134,7 +134,7 @@ def test_the_command_line_says_when_another_today_is_allowed() -> None:
 
 
 # --------------------------------------------------------------------------------------------------
-# another today: a disclosed re-recording of a development set, or a smoke into a scratch folder
+# another today: a disclosed re-recording of a set that is not held out, or a smoke into a scratch folder
 # --------------------------------------------------------------------------------------------------
 
 COMMITTED = ROOT / "evals" / "recorded"
@@ -142,8 +142,8 @@ COMMITTED = ROOT / "evals" / "recorded"
 
 def test_another_today_records_into_the_checkout_only_a_development_set() -> None:
     """A development set is pinned to its own today and can only be recorded again on another day:
-    --allow-another-today is that re-recording, disclosed. A held-out or final set takes it only for a smoke into a
-    scratch folder outside the checkout."""
+    --allow-another-today is that re-recording, disclosed. A final set takes it only for a smoke into a scratch folder
+    outside the checkout."""
     harness.check_another_today(COMMITTED, development=True)
     harness.check_another_today(Path("/tmp/scratch-smoke"), development=False)
     for folder in (COMMITTED, COMMITTED / "claude-sonnet-5", ROOT / "anything"):
@@ -155,19 +155,47 @@ def _run_config(*args: str) -> eval_run.RunConfig:
     return eval_run.config_from_args(eval_run.build_parser().parse_args(list(args)))
 
 
-def test_a_held_out_split_is_never_recorded_into_the_checkout_on_another_day(
+def test_a_final_split_is_never_recorded_into_the_checkout_on_another_day(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """A final split's letters are built for the day they are recorded: --allow-another-today records them only as a
+    smoke into a scratch folder (a dev letter stands in for one of holdout5, whose letters are not written yet)."""
     _at(monkeypatch, DAY)
-    letters = [e for e in load_manifest(eval_run.MANIFEST_PATH) if e.split == "holdout3"][:1]
-    config = _run_config("--live", "--split", "holdout3", "--allow-another-today")
+    dev = [e for e in load_manifest(eval_run.MANIFEST_PATH) if e.split == "dev"][:1]
+    letters = [entry.model_copy(update={"split": "holdout5"}) for entry in dev]
+    config = _run_config("--live", "--split", "holdout5", "--allow-another-today")
     assert config.recorded_dir.resolve().is_relative_to(ROOT)
     with pytest.raises(harness.HarnessError, match="scratch folder"):
         eval_run.recording_day(config, letters)
     smoke = _run_config(
-        "--live", "--split", "holdout3", "--allow-another-today", "--recorded-dir", "/tmp/smoke"
+        "--live", "--split", "holdout5", "--allow-another-today", "--recorded-dir", "/tmp/smoke"
     )
     assert eval_run.recording_day(smoke, letters) == DAY  # a smoke still stops at midnight
+    # one final letter among development ones is enough to keep the run out of the checkout
+    with pytest.raises(harness.HarnessError, match="scratch folder"):
+        eval_run.recording_day(config, [*dev, *letters])
+
+
+def test_a_retired_split_is_recorded_again_into_the_checkout_on_its_letters_days(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The splits earlier runs held out are retired, development material now: each is recorded again in the open,
+    into the committed folder, its letters pinned to their own days (every new cassette says the day it was recorded
+    on), as ``python -m evals.run --live --split S --conditions ordnung --allow-another-today`` records it."""
+    _at(monkeypatch, DAY)
+    manifest = load_manifest(eval_run.MANIFEST_PATH)
+    for split in ("holdout", "holdout2", "holdout3", "holdout4", "newkinds"):
+        letters = [e for e in manifest if e.split == split]
+        assert letters and all(e.today != DAY.isoformat() for e in letters), split
+        args = ["--live", "--split", split, "--conditions", "ordnung", "--allow-another-today"]
+        config = _run_config(*args)
+        assert config.recorded_dir.resolve().is_relative_to(ROOT) and config.conditions == ["ordnung"]
+        live = eval_run.live_setup(config, lambda _message: None, letters)
+        assert live.day == DAY and live.provenance["recorded_on"] == DAY.isoformat(), split
+        assert "today" not in live.provenance, split
+        # without the flag, the two todays are refused as for any other split
+        with pytest.raises(harness.HarnessError, match="two todays"):
+            eval_run.recording_day(_run_config(*args[:-1]), letters)
 
 
 def test_a_disclosed_re_recording_says_both_days(monkeypatch: pytest.MonkeyPatch) -> None:

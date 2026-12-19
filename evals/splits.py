@@ -1,24 +1,29 @@
 """The benchmark's splits in one place: their role and their letter variants; whether their letters exist and whether
 they are recorded is read from the data.
 
-``evals/run.py`` reads this registry for ``--split`` and for the held-out rules (a held-out or final split is
-recorded once, and a replay of it needs ``--results-dir``, so it never lands beside its recording). A new split is
-one row here plus its letters (``evals/gen``), nothing else in the runner.
+``evals/run.py`` reads this registry for ``--split``, for the conditions a split is recorded in and for the held-out
+rules (a final split is recorded once, and a replay of it needs ``--results-dir``, so it never lands beside its
+recording). A new split is one row here plus its letters (``evals/gen``), nothing else in the runner.
 
 Roles (the registry lists the splits in the order they were declared):
 
 * ``development`` — ``dev``: prompts and code were tuned on it; ``dev2``: a second development split, its letters
   read on one planned day as a final split's are (``evals/gen/final_dev2.py``);
 * ``iterated`` — ``test``: the published split, re-scored as the code changed;
-* ``held-out`` — ``holdout``, ``holdout2``, ``holdout3``: each written after a freeze and recorded once;
-* ``final`` — ``holdout4`` and ``newkinds``: written blind after the 0.4.0 freeze for 0.4.0's final run;
-  ``holdout5`` and ``newkinds2``: the next pair of the same make, written blind for a later final run
-  (``evals/gen/final_h5.py``).
+* ``retired`` — ``holdout``, ``holdout2`` and ``holdout3``, each written after a freeze and recorded once, and
+  ``holdout4`` and ``newkinds``, written blind after the 0.4.0 freeze for 0.4.0's final run: held out by those runs,
+  and tuned on since. They are development material now, recorded again in the open as ``dev`` and ``test`` are
+  (``--allow-another-today``, pinned to their letters' own days, into ``evals/recorded``), with Ordnung alone: their
+  baselines are neither recorded again nor replayed (:attr:`Split.conditions`);
+* ``final`` — ``holdout5`` and ``newkinds2``: the next pair, made as 0.4.0's final splits were, written blind for a
+  later final run (``evals/gen/final_h5.py``).
 
-A role says how a split was written and recorded, and so which rules its recording keeps; it does not say what the
-code was tuned on. Ordnung's prompts and code were tuned on what every recorded split showed, held-out and final ones
-included: ``holdout`` to ``holdout4`` and ``newkinds`` are development material now, and only a split written and
-recorded after the code it measures was frozen is held out from it.
+A role says which rules a split's recording keeps: whether a live run may record it again in the open on another day
+(every role but ``final``), which conditions its recordings are kept in (``retired``: Ordnung alone), and whether its
+reads are made of units, each on its own day (``final``). It does not say what the code was tuned on: Ordnung's
+prompts and code were tuned on what every recorded split showed, and only a split written and recorded after the code
+it measures was frozen is held out from it. 0.4.0's units of ``holdout4`` and ``newkinds`` stay in the day index
+(``final-days.json``), which no replay reads for a split that is not final; their day is the manifest's.
 
 A split may be declared before its letters exist (dev2, holdout5 and newkinds2 were), so the run that adds them adds
 data only.
@@ -42,9 +47,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from evals.records import CONDITIONS, ConditionName
 from ordnung.llm.base import DEFAULT_MODEL
 
-Role = Literal["development", "iterated", "held-out", "final"]
+Role = Literal["development", "iterated", "retired", "final"]
+#: The conditions a retired split's recordings are kept in.
+ORDNUNG_ALONE: tuple[ConditionName, ...] = ("ordnung",)
 
 EVALS_DIR = Path(__file__).resolve().parent
 MANIFEST_PATH = EVALS_DIR / "dataset" / "manifest.json"
@@ -67,18 +75,25 @@ class Split:
 
     @property
     def held_out(self) -> bool:
-        """Recorded once, never tuned on, and never the published page's own run."""
-        return self.role in ("held-out", "final")
+        """Held out from the code it measures (a final split): recorded once, never tuned on, never recorded again in
+        the open on another day, and its replay never written beside its recording."""
+        return self.role == "final"
+
+    @property
+    def conditions(self) -> tuple[ConditionName, ...]:
+        """The conditions its recordings are kept in: Ordnung alone on a retired split (its baselines are neither
+        recorded again nor replayed), every condition on the others."""
+        return ORDNUNG_ALONE if self.role == "retired" else CONDITIONS
 
 
 REGISTRY: tuple[Split, ...] = (
     Split("dev", "development", ("A", "B")),
     Split("test", "iterated", ("C", "D")),
-    Split("holdout", "held-out", ("E", "F")),
-    Split("holdout2", "held-out", ("G", "H")),
-    Split("holdout3", "held-out", ("I", "J")),
-    Split("holdout4", "final", ("K", "L", "M", "N")),
-    Split("newkinds", "final", ()),
+    Split("holdout", "retired", ("E", "F")),
+    Split("holdout2", "retired", ("G", "H")),
+    Split("holdout3", "retired", ("I", "J")),
+    Split("holdout4", "retired", ("K", "L", "M", "N")),
+    Split("newkinds", "retired", ()),
     Split("dev2", "development", ("S", "T")),
     Split("holdout5", "final", ("O", "P", "Q", "R")),
     Split("newkinds2", "final", ()),
@@ -98,9 +113,16 @@ def get(name: str) -> Split:
 
 
 def is_held_out(name: str) -> bool:
-    """Whether ``name`` is a held-out or final split (an unknown name is not)."""
+    """Whether ``name`` is held out from the code it measures, a final split (an unknown name is not)."""
     split = _BY_NAME.get(name)
     return split is not None and split.held_out
+
+
+def conditions(name: str) -> tuple[ConditionName, ...]:
+    """The conditions the split ``name``'s recordings are kept in (:attr:`Split.conditions`; every condition for a
+    name the registry does not know)."""
+    split = _BY_NAME.get(name)
+    return CONDITIONS if split is None else split.conditions
 
 
 def is_final(name: str) -> bool:

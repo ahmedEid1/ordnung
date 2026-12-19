@@ -3,15 +3,17 @@ fires on exactly one letter — the empty reading it was written after —, the 
 set beside a reading's objection date (``gaps.notice_rival``: no recorded reading dates it weeks later), and no
 reading left out a fixed date the letter sets (``gaps.deadline_items``: no ``check:deadline`` to-do).
 
+Every split that is not final is held to that, the retired ones too (``evals/splits.py``: holdout to holdout4 and
+newkinds, held out by earlier runs and recorded again in the open since; 0.4.0's first reads of holdout4 and newkinds
+had all of their 158 letters read with none of the three signals).
+
 A final split's readings join once it is recorded (``evals.splits.recorded``: its first read whole in the day index),
 each replayed on its first read's day with its re-ask as recorded, and are held to what that read recorded: on each
 letter, the verdicts its first read's live results file in ``evals/results`` holds (the same three signals, and whether
 the letter was read at all). Those readings were made with the code that read them, so a fire, a replaced notice, a
 left-out date or a letter the model failed on is a result of the run, which the report shows, not a defect of the
 check. A verdict that differs from the recorded one is a defect: a replay on another day, a missing recording, a check
-that no longer gives what it gave. 0.4.0's first reads of holdout4 and newkinds, whose results files were retired
-(kept unchanged at commit ``46af6ec8``), recorded all of their 158 letters read with none of the three signals, and
-are held to that.
+that no longer gives what it gave.
 
 Every manifest entry of a recorded split is read as the benchmark's Ordnung condition reads it, on replay only (no
 model call): its pages rendered and their text layer read (``prepare_document``), photos transcribed from the
@@ -23,7 +25,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -50,10 +51,6 @@ pytestmark = pytest.mark.slow
 #: The one letter whose recorded reading came back incomplete (only its required fields).
 EXPECTED = {"holdout2-adversarial-injection_visible-1"}
 RESULTS = ROOT / "evals" / "results"
-#: 0.4.0's first reads of its final splits, by split: their letters. Their results files were retired (kept unchanged
-#: at commit 46af6ec8: ``evals/results/2026-11-24-claude-sonnet-5-holdout4-r1.json`` and ``…-newkinds.json``) after
-#: they recorded every one of these letters read, with none of the three signals.
-RETIRED_FIRST_READS = {"holdout4": 126, "newkinds": 32}
 #: The signals the census reads (``evals/conditions.py`` adds them to a prediction).
 SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
 #: One letter's verdicts: whether it was read, then each of :data:`SIGNALS`.
@@ -135,7 +132,8 @@ async def test_the_reading_check_fires_on_exactly_the_one_empty_recorded_reading
     as_first_recorded(monkeypatch)  # the readings as first recorded: the empty one's re-ask is missed
     entries = on_their_days(recorded_letters(load_manifest(DATASET / "manifest.json")))
     verdicts = await _verdicts(entries, tmp_path)
-    assert {entry.split for entry in entries} >= {"dev", "test", "holdout", "holdout2"}
+    retired = {split.name for split in splits.REGISTRY if split.role == "retired"}
+    assert {entry.split for entry in entries} >= {"dev", "test", *retired}
     earlier = [entry.id for entry in entries if not splits.is_final(entry.split)]
     assert [entry_id for entry_id in earlier if not verdicts[entry_id][0]] == []  # none failed or missing
     assert {entry_id for entry_id in earlier if verdicts[entry_id][1]} == EXPECTED
@@ -143,16 +141,10 @@ async def test_the_reading_check_fires_on_exactly_the_one_empty_recorded_reading
     assert {entry_id for entry_id in earlier if verdicts[entry_id][3]} == set()
     # each final split's letters, each on its first read's day: the verdicts that read recorded, letter by letter
     final = [entry for entry in entries if splits.is_final(entry.split)]
-    retired = Counter(entry.split for entry in final if entry.split in RETIRED_FIRST_READS)
-    assert retired == RETIRED_FIRST_READS, retired
     read = recorded_first_reads()
-    since = [entry for entry in final if entry.split not in RETIRED_FIRST_READS]
     # a recorded final split's first read is in evals/results, on the days the day index gives its letters
-    assert [entry.id for entry in since if read.get(entry.id, {}).get("today") != entry.today] == []
-    recorded = {
-        entry.id: (True, False, False, False) for entry in final if entry.split in RETIRED_FIRST_READS
-    }
-    recorded |= {entry.id: recorded_verdict(read[entry.id]) for entry in since}
+    assert [entry.id for entry in final if read.get(entry.id, {}).get("today") != entry.today] == []
+    recorded = {entry.id: recorded_verdict(read[entry.id]) for entry in final}
     assert {entry.id: verdicts[entry.id] for entry in final} == recorded
     unread = sum(not found[0] for found in recorded.values())
     counts = ", ".join(

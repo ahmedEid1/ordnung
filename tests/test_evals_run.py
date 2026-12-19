@@ -9,6 +9,7 @@ assessment, a phone photo of an invoice and a contract confirmation) and check t
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import json
 from collections.abc import AsyncIterator
@@ -1132,117 +1133,104 @@ def test_the_ci_gate_fails_when_a_published_baseline_no_longer_replays(
 
 
 # --------------------------------------------------------------------------------------------------
-# The held-out splits: a live run's file, and a replay that never overwrites it
+# The retired splits: recorded again in the open with Ordnung alone; a live run's file, and a replay that never
+# overwrites it
 # --------------------------------------------------------------------------------------------------
+# These tests run on the holdout letters of ``HOLDOUT_IDS`` and label the run with each retired split's name.
 
 HOLDOUT_IDS = [
     "holdout-contract_confirmation-E1",
     "holdout-invoice_relative-E1-photo",
     "holdout-tax_assessment-F1",
 ]
+#: The splits earlier runs held out, development material now (``evals/splits.py``: role ``retired``).
+RETIRED = ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
 
 
-async def _holdout_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
+async def _retired_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, split: str = "holdout", **overrides: Any
 ) -> eval_run.RunOutcome:
-    """A small synthetic holdout run: every condition, three holdout letters, the fake model (no real output yet)."""
+    """A small synthetic run labelled ``split``: Ordnung alone (what a retired split keeps), the three holdout letters,
+    the fake model."""
     few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS)
+    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
     monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout", ids=None, **overrides)
+    values: dict[str, Any] = {"split": split, "ids": None, "conditions": ["ordnung"], **overrides}
+    config = make_config(tmp_path, **values)
     return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
 
 
-async def test_a_held_out_run_is_written_under_its_split_s_name(
+async def test_a_retired_split_s_run_is_written_under_its_name_with_ordnung_alone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A held-out split's live run of every condition writes its results file under the split's name, whole (not
-    partial); the split is one the runner takes. The held-out runs below run on the holdout letters and are labelled
-    with the split (``_holdout2_run``, ``_holdout3_run``)."""
-    runs = {"holdout": _holdout_run, "holdout2": _holdout2_run, "holdout3": _holdout3_run}
+    """A retired split's live run writes its results file under the split's name, whole (not partial), Ordnung alone:
+    the runner takes the split and runs Ordnung alone on it by default, and the split is not held out (its replay
+    needs no folder of its own)."""
 
     async def check(split: str) -> None:
-        outcome = await runs[split](tmp_path / split, monkeypatch, live=True)
+        outcome = await _retired_run(tmp_path / split, monkeypatch, split, live=True)
         run = outcome.runs[0]
         assert outcome.ok and run.results is not None and run.results_path is not None
         assert run.results_path.name == f"2026-09-25-claude-sonnet-5-{split}.json"
         assert run.results["meta"]["split"] == split and not run.results["meta"]["partial"]
-        assert set(run.results["metrics"]) == set(eval_run.CONDITIONS)
+        assert set(run.results["metrics"]) == {"ordnung"}
         assert eval_run.build_parser().parse_args(["--split", split]).split == split
-        assert split in eval_run.SPLITS and splits.is_held_out(split)
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(["--split", split]))
+        assert config.conditions == ["ordnung"]
+        assert split in eval_run.SPLITS and not splits.is_held_out(split)
 
-    await check_rows_async(list(runs), check)
+    await check_rows_async(list(RETIRED), check)
+    # every other split runs every condition by default
+    for split in ("dev", "test", "dev2", "holdout5", "newkinds2"):
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(["--split", split]))
+        assert config.conditions == list(eval_run.CONDITIONS), split
 
 
-async def test_a_replay_never_overwrites_the_holdout3_live_recording(
+async def test_a_retired_split_takes_no_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Its baselines are neither recorded again nor replayed: a run of a retired split with a baseline condition is
+    refused before any call, live or not, by name or among every condition."""
+
+    async def check(conditions: str) -> None:
+        named = conditions.split()
+        for live in (False, True):
+            with pytest.raises(ValueError, match="keeps its recordings in ordnung alone") as refused:
+                await _retired_run(tmp_path, monkeypatch, "holdout3", conditions=named, live=live)
+            assert all(name in str(refused.value) for name in named if name != "ordnung")
+
+    await check_rows_async(["llm_only", "ordnung llm_rules_tool", " ".join(eval_run.CONDITIONS)], check)
+    command = ["--split", "holdout4", "--conditions", "llm_rules_text", "--quiet"]
+    assert await asyncio.to_thread(eval_run.run_cli, [*command, "--results-dir", str(tmp_path / "cli")]) == 1
+    assert "keeps its recordings in ordnung alone (a retired split" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+async def test_a_replay_never_overwrites_a_retired_split_s_live_recording(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A replay on the day of the holdout3 recording never overwrites it: the recording is the held-out number."""
-    outcome = await _holdout3_run(tmp_path, monkeypatch, live=True)
+    """A replay on the day of a retired split's recording never overwrites it: the recording is the record of what
+    the model answered; another live run may still replace it."""
+    outcome = await _retired_run(tmp_path, monkeypatch, "holdout3", live=True)
     recorded = outcome.runs[0].results_path
     assert recorded is not None and recorded.name == "2026-09-25-claude-sonnet-5-holdout3.json"
     recorded.write_text(json.dumps({"meta": {"backend": "live", "split": "holdout3"}}), encoding="utf-8")
     with pytest.raises(ValueError, match="holds a live recording"):
-        await _holdout3_run(tmp_path, monkeypatch)
+        await _retired_run(tmp_path, monkeypatch, "holdout3")
     assert json.loads(recorded.read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-
-
-# --------------------------------------------------------------------------------------------------
-# The holdout2 split: written after the release's last change to how letters are read, recorded once
-# --------------------------------------------------------------------------------------------------
-# The holdout2 letters stay unseen until their one recording: these tests never run the app on them. They
-# run on the holdout letters of ``HOLDOUT_IDS`` and label the run as a holdout2 run.
-
-
-async def _holdout2_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
-) -> eval_run.RunOutcome:
-    """A synthetic run labelled holdout2: every condition, the three holdout letters (never a holdout2 letter),
-    the fake model."""
-    few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout2", ids=None, **overrides)
-    return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
-
-
-async def test_a_replay_never_overwrites_a_live_recording(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A replay on the day of a held-out recording would overwrite
-    it with the checked-out code's numbers — it is refused, and a held-out replay from the command line needs
-    its own --results-dir; another live run may still replace it."""
-    recorded = tmp_path / "results" / "2026-09-25-claude-sonnet-5-holdout2.json"
-    recorded.parent.mkdir(parents=True)
-    recorded.write_text(json.dumps({"meta": {"backend": "live", "split": "holdout2"}}), encoding="utf-8")
-    with pytest.raises(ValueError, match="holds a live recording"):
-        await _holdout2_run(tmp_path, monkeypatch)
-    assert json.loads(recorded.read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-    outcome = await _holdout2_run(tmp_path, monkeypatch, live=True)
+    outcome = await _retired_run(tmp_path, monkeypatch, "holdout3", live=True)
     assert outcome.runs[0].results_path == recorded
-    for split in ("holdout", "holdout2", "holdout3"):  # refused before any letter is read
+
+
+def test_a_final_split_s_replay_from_the_command_line_needs_a_folder_of_its_own(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A final split's replay scores its recordings with the checked-out code, never the held-out number: from the
+    command line it needs its own --results-dir, and is refused before any letter is read."""
+    for split in ("holdout5", "newkinds2"):
         with pytest.raises(SystemExit):
             eval_run.run_cli(["--split", split, "--quiet"])
         assert "pass --results-dir <dir>" in capsys.readouterr().err
-
-
-# --------------------------------------------------------------------------------------------------
-# The holdout3 split: written after the code freeze, audited blind, recorded once
-# --------------------------------------------------------------------------------------------------
-# The holdout3 letters stay unseen until their one recording: these tests never run the app on them. They
-# run on the holdout letters of ``HOLDOUT_IDS`` and label the run as a holdout3 run.
-
-
-async def _holdout3_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
-) -> eval_run.RunOutcome:
-    """A synthetic run labelled holdout3: every condition, the three holdout letters (never a holdout3 letter),
-    the fake model."""
-    few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout3", ids=None, **overrides)
-    return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
 
 
 # --------------------------------------------------------------------------------------------------

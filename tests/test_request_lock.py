@@ -13,6 +13,7 @@ import asyncio
 import dataclasses
 import functools
 import json
+import shutil
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -398,6 +399,56 @@ def test_a_final_read_recorded_part_of_the_way_is_checked_by_its_letters(
     _at(monkeypatch, D2)
     assert run(tmp_path, manifest, "--live", "--today", D2.isoformat()) == 0
     assert splits.recorded(recorded, manifest=manifest) == (SPLIT,)
+
+
+def _retired_split(tmp_path: Path) -> Path:
+    """Two text letters of the dev split copied as letters of the retired holdout4 in ``tmp_path/dataset``: the same
+    bytes, truth and days, new ids. The manifest's path."""
+    raw = json.loads(eval_run.MANIFEST_PATH.read_text(encoding="utf-8"))
+    by_id = {entry["id"]: entry for entry in raw["entries"]}
+    dataset = tmp_path / "dataset"
+    entries = []
+    for number, source in enumerate((TEXT_LETTER, "dev-invoice_relative-A1"), 1):
+        entry = dict(by_id[source])
+        entry.update(id=f"holdout4-{entry['family']}-K{number}", split="holdout4", variant="K")
+        target = dataset / entry["file"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(eval_run.DATASET_DIR / entry["file"], target)
+        entries.append(entry)
+    path = dataset / "manifest.json"
+    head = {key: value for key, value in raw.items() if key != "entries"}
+    path.write_text(json.dumps({**head, "entries": entries}), encoding="utf-8")
+    return path
+
+
+def test_the_lock_check_replays_a_retired_split_with_ordnung_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A retired split is recorded again in the open on its letters' own days, Ordnung alone (its baselines are not
+    recorded again): the check of every recorded split replays it with Ordnung alone, so no baseline is missed, and
+    every request it makes is one the lock holds."""
+    from evals import splits
+
+    from test_harness_final_run import FinalResponder, stand_in
+
+    manifest = _retired_split(tmp_path)
+    stand_in(monkeypatch, FakeBackend(FinalResponder(manifest)))
+    recorded = tmp_path / "recorded"
+    record = [
+        "--live", "--split", "holdout4", "--allow-another-today", "--manifest", str(manifest),
+        "--recorded-dir", str(recorded), "--results-dir", str(tmp_path / "results"),
+        "--recorder-lock", str(tmp_path / "recording.lock"), "--quiet", "--resamples", "50",
+    ]  # fmt: skip
+    assert eval_run.run_cli(record) == 0
+    lock = harness.RequestLock(_root(tmp_path) / harness.LOCK_FILE).entries
+    assert lock and {key.split("/")[0] for key in lock} == {"extract"}  # Ordnung's reading alone
+    assert splits.recorded(recorded, manifest=manifest) == ("holdout4",)
+    capsys.readouterr()
+    check = ["lock-requests", "--check", "--recorded-dir", str(recorded), "--manifest", str(manifest)]
+    assert harness.main(check) == 0
+    out = capsys.readouterr().out
+    assert "no request changed" in out and f"({len(lock)} request(s))" in out
+    assert harness.capture_requests(recorded, manifest=manifest).keys() == lock.keys()
 
 
 async def _main(args: list[str]) -> int:

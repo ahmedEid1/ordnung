@@ -115,33 +115,33 @@ def check_recording_day(simulated: Iterable[str | date], day: date, *, allow: bo
     machine's date as well, its date override does not work in ``-p`` mode, so a ledger or letter pinned to another
     day shows the model two todays (the development set's Ask recording of 30 Oct 2026, pinned to 28 Sep, had
     answers call open deadlines passed). Build the letters or the ledger for the day instead. ``allow``
-    (``--allow-another-today``, where :func:`check_another_today` lets it): a development set re-recorded in the open,
-    or a smoke into a scratch folder."""
+    (``--allow-another-today``, where :func:`check_another_today` lets it): a set that is not held out re-recorded in
+    the open, or a smoke into a scratch folder."""
     days = {value.isoformat() if isinstance(value, date) else str(value) for value in simulated}
     other = sorted(days - {day.isoformat()})
     if other and not allow:
         raise HarnessError(
             f"the simulated today ({', '.join(other)}) is not the day this is recorded ({day.isoformat()}, UTC): the "
             "claude CLI tells the model that day too, so the model would see two todays — build the letters or the "
-            "ledger for the recording day; a development set, pinned to its own day, is recorded again with "
-            "--allow-another-today, which every new recording and the results disclose (a held-out or final set "
-            "takes it only for a smoke into a scratch folder)"
+            "ledger for the recording day; a set that is not held out, pinned to its own day, is recorded again with "
+            "--allow-another-today, which every new recording and the results disclose (a final set takes it only "
+            "for a smoke into a scratch folder)"
         )
 
 
 def check_another_today(recorded_dir: Path, *, development: bool) -> None:
-    """Where ``--allow-another-today`` may record. A development set (the reading benchmark's dev and test splits) is
-    pinned to its own today, so recording it again before the freeze is always on another day: the flag records it in
-    the open, into the committed folder too, and the cassettes (``recorded_on``) and results (a run's
-    ``simulated_today`` and ``recording_day``) say both days. A held-out or final set is built for the day it is
-    recorded; for it the flag is only a smoke into a scratch folder outside the checkout, which no results file or
-    index ever reads."""
+    """Where ``--allow-another-today`` may record. A development set (a split of the reading benchmark that is not
+    held out: dev, test and dev2, and the retired splits earlier runs held out) is pinned to its own today, so
+    recording it again is always on another day: the flag records it in the open, into the committed folder too, and
+    the cassettes (``recorded_on``) and results (a run's ``simulated_today`` and ``recording_day``) say both days. A
+    final set is built for the day it is recorded; for it the flag is only a smoke into a scratch folder outside the
+    checkout, which no results file or index ever reads."""
     if development:
         return
     folder = recorded_dir.resolve()
     if folder.is_relative_to(ROOT.resolve()):
         raise HarnessError(
-            f"--allow-another-today records a held-out or final set only into a scratch folder outside the checkout "
+            f"--allow-another-today records a final set only into a scratch folder outside the checkout "
             f"(not {folder}): its recording is built for the day it is recorded (--today), never pinned to another"
         )
 
@@ -1285,10 +1285,11 @@ def capture_requests(
     manifest: Path | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Replay every recorded split (or ``splits``; or the letters ``ids``, whatever their split) with every condition
-    and return the lock entry of each request made; a split is recorded when the request lock in ``recorded_dir``
-    names a letter of it, a final split once its first read is whole in the day index
-    (:func:`evals.splits.recorded`). Fails when a prediction errs (a missing recording, say). A final split's letters
-    each take their unit's day from the day index beside the recordings, as every replay does (``evals/run.py``)."""
+    its recordings are kept in (Ordnung alone on a retired split: :func:`evals.splits.conditions`) and return the lock
+    entry of each request made; a split is recorded when the request lock in ``recorded_dir`` names a letter of it, a
+    final split once its first read is whole in the day index (:func:`evals.splits.recorded`). Fails when a
+    prediction errs (a missing recording, say). A final split's letters each take their unit's day from the day index
+    beside the recordings, as every replay does (``evals/run.py``)."""
     from evals import run as eval_run
     from evals import splits as registry
     from evals.conditions import ordnung_prompt_hashes
@@ -1316,6 +1317,7 @@ def capture_requests(
         config = eval_run.RunConfig(
             split=name,
             models=[model],
+            conditions=list(registry.conditions(name)),
             ids=selected,
             manifest_path=manifest_path,
             recorded_dir=recorded_dir,
@@ -1450,8 +1452,9 @@ def retake(
 ) -> list[str]:
     """Move an incomplete unit's recordings out of ``recorded_dir`` into ``to`` and remove their request-lock entries,
     so the unit is recorded again whole on its new day (a unit's calls are all told one today). A unit is the letters
-    ``ids`` of ``split`` at run ``repeat``. A complete unit (in the day index) is never retaken alone. The retaken
-    units leave the day index.
+    ``ids`` of ``split`` at run ``repeat``. A complete unit of a final split (in the day index) is never retaken alone.
+    The retaken units of a final split leave the day index; the index is read for no other split (a retired split's
+    units from its final run stay in it, unread).
 
     ``whole_read`` (no ``ids``) takes every unit of a final split's read ``repeat`` instead, complete ones too: those
     in the day index and every letter of the split (its ids begin with ``<split>-``) the read's lock entries name. It
@@ -1466,9 +1469,10 @@ def retake(
 
     if split is None:
         raise HarnessError("retake takes the letters of one split: give --split")
+    final = registry.is_final(split)
     if whole_read and ids:
         raise HarnessError("--whole-read takes every unit of the read: not with --ids")
-    if whole_read and not registry.is_final(split):
+    if whole_read and not final:
         raise HarnessError(f"--whole-read sets a final split's read aside; {split} is not a final split")
     if not ids and not whole_read:
         raise HarnessError(
@@ -1487,7 +1491,7 @@ def retake(
         if not ids:
             raise NothingToRetake(f"{split} read {repeat} has nothing recorded in {root}: nothing to retake")
     else:
-        complete = index.units(split, repeat)
+        complete = index.units(split, repeat) if final else {}
         done = sorted(set(ids) & set(complete))
         if done:
             days = ", ".join(sorted({str(complete[entry_id]["day"]) for entry_id in done}))
@@ -1542,7 +1546,8 @@ def retake(
     for key in selected:
         del lock.entries[key]
     lock.save()
-    index.remove(split, repeat, ids)
+    if final:
+        index.remove(split, repeat, ids)
     entries = "entry" if len(selected) == 1 else "entries"
     lines.append(
         f"moved {len(moves)} recording(s) of {what} to {target_root} and removed {len(selected)} request-lock "

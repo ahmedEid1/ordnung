@@ -850,23 +850,23 @@ def test_the_harness_leaves_the_clock_as_it_found_it() -> None:
 def test_the_splits_are_the_registry_s_and_one_without_letters_is_refused_by_name(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """``--splits holdout4 newkinds`` is a choice before their letters exist (evals/splits.py declares them);
+    """``--splits holdout5 newkinds2`` is a choice before their letters exist (evals/splits.py declares them);
     asked for then, the run says so instead of running no letter."""
     from evals.e2e import __main__ as cli
 
-    assert cli.build_parser().parse_args(["--splits", "holdout4", "newkinds"]).splits == [
-        "holdout4",
-        "newkinds",
+    assert cli.build_parser().parse_args(["--splits", "holdout5", "newkinds2"]).splits == [
+        "holdout5",
+        "newkinds2",
     ]
     letters = [
         _entry(entry_id="test-tax_assessment-Z1"),
-        _entry(entry_id="holdout4-tax_assessment-Z1", split="holdout4"),
+        _entry(entry_id="holdout5-tax_assessment-Z1", split="holdout5"),
     ]
     monkeypatch.setattr(cli, "load_manifest", lambda _path: letters)
-    with pytest.raises(SystemExit, match="newkinds has no letters yet"):
-        cli._entries(["holdout4", "newkinds"], None, "claude-sonnet-5")
-    assert [entry.id for entry in cli._entries(["holdout4"], None, "claude-sonnet-5")] == [
-        "holdout4-tax_assessment-Z1"
+    with pytest.raises(SystemExit, match="newkinds2 has no letters yet"):
+        cli._entries(["holdout5", "newkinds2"], None, "claude-sonnet-5")
+    assert [entry.id for entry in cli._entries(["holdout5"], None, "claude-sonnet-5")] == [
+        "holdout5-tax_assessment-Z1"
     ]
 
 
@@ -878,22 +878,25 @@ def _day_index(path: Path, data: dict[str, Any]) -> Path:
 def test_a_final_split_s_letter_runs_on_the_day_its_unit_was_recorded(tmp_path: Path) -> None:
     """A unit of the final run's read 1 recorded on a later day of its window told the model that day: the
     end-to-end run replays read 1's recordings, so the letter is read on that day (the day index beside the
-    recordings); a letter it doesn't name, another read's day and every earlier split keep the manifest's day."""
+    recordings); a letter it doesn't name, another read's day and every split that is not final keep the manifest's
+    day, a retired split's units in the index (0.4.0's of holdout4) among them."""
     from evals.e2e import __main__ as cli
 
-    moved = _entry(entry_id="holdout4-tax_assessment-Z1", split="holdout4")
-    kept = _entry(entry_id="holdout4-tax_assessment-Z2", split="holdout4")
+    moved = _entry(entry_id="holdout5-tax_assessment-Z1", split="holdout5")
+    kept = _entry(entry_id="holdout5-tax_assessment-Z2", split="holdout5")
     earlier = _entry(entry_id="test-tax_assessment-Z1")
+    retired = _entry(entry_id="holdout4-tax_assessment-Z1", split="holdout4")
     unit = {"day": "2026-03-10", "cli": "2.0.0"}
     index = _day_index(
         tmp_path / DAY_INDEX_FILE,
         {
-            "holdout4": {"r1": {moved.id: unit}, "r2": {kept.id: {"day": "2026-03-11", "cli": "2.0.0"}}},
+            "holdout5": {"r1": {moved.id: unit}, "r2": {kept.id: {"day": "2026-03-11", "cli": "2.0.0"}}},
             "test": {"r1": {earlier.id: unit}},
+            "holdout4": {"r1": {retired.id: unit}},
         },
     )
-    days = {entry.id: entry.today for entry in cli.on_their_days([moved, kept, earlier], index)}
-    assert days == {moved.id: "2026-03-10", kept.id: READ_ON, earlier.id: READ_ON}
+    days = {entry.id: entry.today for entry in cli.on_their_days([moved, kept, earlier, retired], index)}
+    assert days == {moved.id: "2026-03-10", kept.id: READ_ON, earlier.id: READ_ON, retired.id: READ_ON}
     assert [entry.today for entry in cli.on_their_days([moved], tmp_path / "none.json")] == [READ_ON]
 
 
@@ -905,13 +908,13 @@ def test_the_run_and_the_runner_read_the_same_days_from_one_reader_of_the_day_in
     were made that day too), and it asks that reader rather than reading the file itself."""
     from evals.e2e import __main__ as cli
 
-    complete = _entry(entry_id="holdout4-tax_assessment-Z1", split="holdout4")
-    unanswered = _entry(entry_id="holdout4-tax_assessment-Z2", split="holdout4")
-    other_read = _entry(entry_id="holdout4-tax_assessment-Z3", split="holdout4")
+    complete = _entry(entry_id="holdout5-tax_assessment-Z1", split="holdout5")
+    unanswered = _entry(entry_id="holdout5-tax_assessment-Z2", split="holdout5")
+    other_read = _entry(entry_id="holdout5-tax_assessment-Z3", split="holdout5")
     index = DayIndex(tmp_path / DAY_INDEX_FILE)
-    index.put("holdout4", 1, complete.id, day="2026-03-10", cli="2.0.0")
-    index.put("holdout4", 1, unanswered.id, day="2026-03-11", cli="2.0.0", unanswered={"ordnung": {}})
-    index.put("holdout4", 2, other_read.id, day="2026-03-12", cli="2.0.0")
+    index.put("holdout5", 1, complete.id, day="2026-03-10", cli="2.0.0")
+    index.put("holdout5", 1, unanswered.id, day="2026-03-11", cli="2.0.0", unanswered={"ordnung": {}})
+    index.put("holdout5", 2, other_read.id, day="2026-03-12", cli="2.0.0")
     asked: list[tuple[str, int]] = []
     attempted = DayIndex.attempted
 
@@ -921,9 +924,9 @@ def test_the_run_and_the_runner_read_the_same_days_from_one_reader_of_the_day_in
 
     monkeypatch.setattr(DayIndex, "attempted", spy)
     placed = cli.on_their_days([complete, unanswered, other_read], index.path)
-    assert asked and set(asked) == {("holdout4", 1)}
+    assert asked and set(asked) == {("holdout5", 1)}
     runner = {
-        entry_id: unit["day"] for entry_id, unit in attempted(DayIndex(index.path), "holdout4", 1).items()
+        entry_id: unit["day"] for entry_id, unit in attempted(DayIndex(index.path), "holdout5", 1).items()
     }
     assert {entry.id: entry.today for entry in placed} == {
         complete.id: runner[complete.id],
@@ -938,13 +941,13 @@ def test_the_run_reads_the_day_index_beside_the_model_s_recordings(
 ) -> None:
     from evals.e2e import __main__ as cli
 
-    letter = _entry(entry_id="holdout4-tax_assessment-Z1", split="holdout4")
+    letter = _entry(entry_id="holdout5-tax_assessment-Z1", split="holdout5")
     monkeypatch.setattr(cli, "load_manifest", lambda _path: [letter])
     monkeypatch.setattr(cli, "RECORDED_DIR", tmp_path)
     (tmp_path / "claude-sonnet-5").mkdir()
     _day_index(
         tmp_path / "claude-sonnet-5" / DAY_INDEX_FILE,
-        {"holdout4": {"r1": {letter.id: {"day": "2026-03-12", "cli": "2.0.0"}}}},
+        {"holdout5": {"r1": {letter.id: {"day": "2026-03-12", "cli": "2.0.0"}}}},
     )
-    (chosen,) = cli._entries(["holdout4"], None, "claude-sonnet-5")
+    (chosen,) = cli._entries(["holdout5"], None, "claude-sonnet-5")
     assert chosen.today == "2026-03-12" and chosen.today_date.isoformat() == "2026-03-12"

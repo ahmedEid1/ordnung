@@ -11,7 +11,9 @@ stress cells and the replays built on those files (the checks switched off in tu
 Land), is kept unchanged at commit
 [`46af6ec8`](https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals). The splits
 it and the earlier runs held out (`holdout` to `holdout4`, and `newkinds`) are development material now: the code
-was tuned on them, so a number on them says nothing about letters it has not seen.
+was tuned on them, so a number on them says nothing about letters it has not seen. They are *retired* (`splits.py`):
+recorded again in the open on their letters' own days, as `dev` and `test` are, with Ordnung alone; their baselines
+are neither recorded again nor replayed.
 
 What is measured:
 
@@ -30,7 +32,7 @@ What is measured:
 | `generate.py`, `gen/` | the generator of `dataset/` (the labels' date arithmetic is `gen/law.py`, never `ordnung.rules`) |
 | `verify_labels.py` | a re-check of the labels that shares no code with the generator or the app |
 | `law/` | the sections of the federal statutes the labels' periods rest on, word for word as Gesetze im Internet gives them, the Länder's delivery rules (`laender.txt`), each from the Land's legal portal or law gazette (for Bremen, Rheinland-Pfalz, Saarland and Sachsen-Anhalt no text could be retrieved, and their blocks say so), and `law/SOURCES.md`: where each comes from, the day it was fetched and its sha256 |
-| `splits.py` | the splits: their role, their letters' variants, and which are recorded yet (those the request lock names a letter of; a final split once its first read is whole) |
+| `splits.py` | the splits: their role (and so the conditions each keeps), their letters' variants, and which are recorded yet (those the request lock names a letter of; a final split once its first read is whole) |
 | `conditions.py`, `prompts/` | the four conditions, and the prompts of the three that are not Ordnung's pipeline (Ordnung's own are in `src/ordnung/llm/prompts/`) |
 | `sender_land.py` | the replay of Ordnung without the sender's Land, as the app runs until the person sets it: the end-to-end run's parity reference |
 | `run.py`, `records.py`, `metrics.py`, `report.py` | the runner, the manifest's and the answers' types, the scoring, and the results files (with `--check`'s comparison of a replay and a results file) |
@@ -44,14 +46,14 @@ What is measured:
 
 ```bash
 .venv/bin/ordnung eval --results-dir /tmp/ordnung-replay                    # the test split, all four conditions
-.venv/bin/ordnung eval --split holdout3 --results-dir /tmp/ordnung-replay   # any other split
+.venv/bin/ordnung eval --split holdout3 --results-dir /tmp/ordnung-replay   # any other split (a retired one: Ordnung alone)
 .venv/bin/python -m evals.summary --check                                   # the report and the README block, against the protocol and the results files
 ```
 
 The two benchmark replays write their results file into a folder of their own, and a prediction cache into
 cache/ there. Without `--results-dir`, `ordnung eval` (and `make eval`) writes
 `results/<today>-claude-sonnet-5-test.json` into the checkout: a throwaway replay, to delete and never to commit. A
-held-out split's replay is never written beside its recording, so it needs `--results-dir`. CI's gates are these
+final split's replay is never written beside its recording, so it needs `--results-dir`. CI's gates are these
 commands with thresholds, which write no results file (CONTRIBUTING.md, *Checks*).
 
 Whether a change needs new recordings (each says which request changed, if one did):
@@ -71,6 +73,7 @@ only as its protocol says. These are the commands, for then:
 ```bash
 .venv/bin/python -m evals.run --live --split test --allow-another-today   # the test split's answers again (its letters keep their own days)
 .venv/bin/python -m evals.run --live --split dev --allow-another-today    # the dev split's
+.venv/bin/python -m evals.run --live --split holdout3 --conditions ordnung --allow-another-today --results-dir /tmp/ordnung-retired   # a retired split's, Ordnung alone (its results file outside the checkout)
 ORDNUNG_RECORD=1 .venv/bin/ordnung demo --live --rebuild --no-serve       # the demo's answers
 .venv/bin/python -m evals.harness ledger                                  # what the live runs it logged cost
 .venv/bin/python -m evals.harness unlock                                  # free the recorder lock a recorder that is no longer running left

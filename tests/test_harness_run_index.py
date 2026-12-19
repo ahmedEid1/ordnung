@@ -571,16 +571,19 @@ def test_the_registry_declares_every_split_and_the_final_ones_before_their_lette
     assert eval_run.SPLITS == splits.recorded()
     split_option = next(a for a in eval_run.build_parser()._actions if a.dest == "split")
     assert tuple(split_option.choices or ()) == splits.names()
-    # every split recorded so far (its request lock names its letters): 0.4.0's final splits included
+    # every split recorded so far (its request lock names its letters): 0.4.0's final splits included, retired now
     earlier = ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
     assert splits.recorded()[: len(earlier)] == earlier
-    finals = ["holdout4", "newkinds", "holdout5", "newkinds2"]
+    finals = ["holdout5", "newkinds2"]
     assert [s.name for s in splits.REGISTRY if s.role == "final"] == finals
-    assert splits.get("holdout4").variants == ("K", "L", "M", "N")
+    assert (
+        splits.get("holdout4").variants == ("K", "L", "M", "N") and splits.get("holdout4").role == "retired"
+    )
     assert splits.get("holdout5").variants == ("O", "P", "Q", "R")
     assert splits.get("dev2").variants == ("S", "T") and splits.get("dev2").role == "development"
-    assert all(splits.is_held_out(name) for name in ("holdout", "holdout2", "holdout3", *finals))
-    assert not any(splits.is_held_out(name) for name in ("dev", "test", "dev2", "nope"))
+    assert all(splits.is_held_out(name) for name in finals)
+    retired = ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert not any(splits.is_held_out(name) for name in ("dev", "test", "dev2", *retired, "nope"))
 
 
 def variants_problems(
@@ -606,9 +609,10 @@ def variants_problems(
 
 
 def test_the_registry_agrees_with_the_generator() -> None:
-    """holdout4's letters were written after the code freeze and recorded later: the generator gets its variants
-    (``SPLIT_VARIANTS``) with its letters, while the split is not recorded yet. The generator names only splits of
-    the registry, with the registry's variants, and every recorded split whose letters are variants."""
+    """A final split's letters are written after the code freeze and recorded later (holdout4's were, for 0.4.0): the
+    generator gets its variants (``SPLIT_VARIANTS``) with its letters, while the split is not recorded yet. The
+    generator names only splits of the registry, with the registry's variants, and every recorded split whose letters
+    are variants."""
     recorded = splits.recorded()
     assert variants_problems(SPLIT_VARIANTS, recorded) == []
     assert variants_problems({**SPLIT_VARIANTS, "holdout4": ("K", "L", "M", "N")}, recorded) == []
@@ -633,12 +637,14 @@ def test_a_final_split_follows_the_held_out_rules_before_its_letters_exist(
     manifest["entries"] = [entry for entry in manifest["entries"] if entry["split"] == "dev"]
     own = tmp_path / "manifest.json"
     own.write_text(json.dumps(manifest), encoding="utf-8")
-    with pytest.raises(SystemExit):  # its replay must not land beside its recording
-        eval_run.run_cli(["--split", "holdout4", "--manifest", str(own), "--quiet"])
-    assert (
-        eval_run.run_cli(
-            ["--split", "holdout4", "--manifest", str(own), "--results-dir", str(tmp_path), "--quiet"]
+    for split in ("holdout5", "newkinds2"):
+        with pytest.raises(SystemExit):  # its replay must not land beside its recording
+            eval_run.run_cli(["--split", split, "--manifest", str(own), "--quiet"])
+        assert "pass --results-dir <dir>" in capsys.readouterr().err
+        assert (
+            eval_run.run_cli(
+                ["--split", split, "--manifest", str(own), "--results-dir", str(tmp_path), "--quiet"]
+            )
+            == 1
         )
-        == 1
-    )
-    assert "holdout4 has no letters yet" in capsys.readouterr().err
+        assert f"{split} has no letters yet" in capsys.readouterr().err

@@ -22,10 +22,12 @@ letter's inputs (file hash, today, regions), so a rerun only redoes what changed
 report: ``docs/evals.md``, its chart and the README's block are ``python -m evals.summary``'s, rendered from the
 results files.
 
-The splits and their roles live in :mod:`evals.splits`. A replay of a held-out split scores its recordings with
-the checked-out code, so it needs ``--results-dir`` (or a gate's thresholds, which write no results file) and never
-lands beside the recorded run. ``holdout`` to ``holdout4`` and ``newkinds`` were held out by earlier runs and are
-development material now: the code was tuned on them.
+The splits and their roles live in :mod:`evals.splits`. A replay of a held-out (final) split scores its recordings
+with the checked-out code, so it needs ``--results-dir`` (or a gate's thresholds, which write no results file) and
+never lands beside the recorded run. ``holdout`` to ``holdout4`` and ``newkinds`` were held out by earlier runs and are
+retired: development material now (the code was tuned on them), replayed and recorded again in the open as ``dev``
+and ``test`` are, with Ordnung alone. A run takes the conditions its split's recordings are kept in
+(:func:`evals.splits.conditions`; ``--conditions`` names some of them) and refuses any other.
 
 A final split's letters were written for a planned day and are valid through the last day of their window
 (``final_day`` and ``valid_until`` in the manifest). Its unit is one letter in one read with all its conditions: a live
@@ -176,8 +178,9 @@ class RunConfig:
     #: real ``claude`` (a stand-in, which tells the model no date, is checked only when this is given). The run
     #: starts no call once that day is over.
     recording_day: date | None = None
-    #: Record letters pinned to another day (``--allow-another-today``): the development splits re-recorded in the
-    #: open, or a held-out or final split as a smoke into a scratch folder (:func:`evals.harness.check_another_today`).
+    #: Record letters pinned to another day (``--allow-another-today``): a split that is not held out (development,
+    #: iterated or retired) re-recorded in the open, or a final split as a smoke into a scratch folder
+    #: (:func:`evals.harness.check_another_today`).
     allow_another_today: bool = False
     #: ``--today``: the day a live run of a final split records its new units on, which is their today (the UTC day,
     #: inside the letters' window); ``None`` — the planned day the manifest names.
@@ -393,15 +396,14 @@ def make_backend(
 def recording_day(config: RunConfig, entries: Sequence[Entry]) -> date | None:
     """The day a live run records on, once it is checked that every letter's simulated today is that day
     (:func:`evals.harness.check_recording_day`), or that another today is allowed here
-    (:func:`evals.harness.check_another_today`: a development split re-recorded in the open, or a smoke into a
-    scratch folder); ``None`` when the day is not checked (a replay, or a stand-in for the ``claude`` CLI without an
+    (:func:`evals.harness.check_another_today`: a split that is not held out re-recorded in the open, or a smoke into
+    a scratch folder); ``None`` when the day is not checked (a replay, or a stand-in for the ``claude`` CLI without an
     explicit ``recording_day``)."""
     if not config.live:
         return None
     if config.allow_another_today:
         development = all(
-            entry.split in splits.names() and splits.get(entry.split).role in ("development", "iterated")
-            for entry in entries
+            entry.split in splits.names() and not splits.is_held_out(entry.split) for entry in entries
         )
         harness.check_another_today(config.recorded_dir, development=development)
     if config.live_backend is not None and config.recording_day is None:
@@ -939,6 +941,13 @@ async def run_benchmark(
         raise ValueError("no benchmark entries match the selection")
     if config.today is not None and not splits.is_final(config.split):
         raise ValueError(f"--today records a final split, not {config.split}")
+    kept = splits.conditions(config.split)
+    unkept = [condition for condition in config.conditions if condition not in kept]
+    if unkept:
+        raise ValueError(
+            f"{config.split} keeps its recordings in {', '.join(kept)} alone (a {splits.get(config.split).role} split, "
+            f"evals/splits.py): not {', '.join(unkept)}"
+        )
     finals = {
         model: read for model in config.models if (read := final_read(config, model, entries)) is not None
     }
@@ -1282,7 +1291,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=splits.names(),
         default=DEFAULT_SPLIT,
         help="dataset split (default: test; evals/splits.py gives each one's role: holdout to holdout4 and "
-        "newkinds, held out by earlier runs, are development material now, the code having been tuned on them)",
+        "newkinds, held out by earlier runs, are retired, development material now, recorded with Ordnung alone)",
     )
     parser.add_argument(
         "--today",
@@ -1325,10 +1334,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--allow-another-today",
         action="store_true",
-        help="with --live: record letters whose simulated today is not today's date (UTC): the development splits "
-        "(dev, test), pinned to their letters' days, recorded again in the open (every new recording and the results "
-        "say both days); a held-out or final split only as a smoke into a scratch --recorded-dir outside the "
-        "checkout (its letters are built for the day it is recorded)",
+        help="with --live: record letters whose simulated today is not today's date (UTC): a split that is not "
+        "held out (dev, test, dev2, and the retired holdout to holdout4 and newkinds), pinned to its letters' days, "
+        "recorded again in the open (every new recording and the results say both days); a final split only as a "
+        "smoke into a scratch --recorded-dir outside the checkout (its letters are built for the day it is recorded)",
     )
     parser.add_argument(
         "--model", default=DEFAULT_MODEL, help=f"model alias or id (default: {DEFAULT_MODEL})"
@@ -1337,7 +1346,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--models", nargs="+", metavar="MODEL", help="compare several models (overrides --model)"
     )
     parser.add_argument(
-        "--conditions", nargs="+", choices=CONDITIONS, help="conditions to run (default: all)"
+        "--conditions",
+        nargs="+",
+        choices=CONDITIONS,
+        help="conditions to run (default: those the split's recordings are kept in: all four, Ordnung alone on a "
+        "retired split)",
     )
     parser.add_argument("--families", nargs="+", metavar="FAMILY", help="only these template families")
     parser.add_argument("--ids", nargs="+", metavar="ENTRY", help="only these entry ids")
@@ -1398,7 +1411,7 @@ def config_from_args(ns: argparse.Namespace) -> RunConfig:
     return RunConfig(
         split=ns.split,
         models=list(ns.models or [ns.model]),
-        conditions=list(ns.conditions or CONDITIONS),
+        conditions=list(ns.conditions or splits.conditions(ns.split)),
         families=ns.families,
         ids=ns.ids,
         limit=ns.limit,
@@ -1454,8 +1467,8 @@ def run_cli(args: Sequence[str] | None = None, *, backend: LLMBackend | None = N
         parser.error("--stop-file and --stop-at need --live (a replay starts no unit that could be cut)")
     if config.today is not None and not splits.is_final(config.split):
         parser.error(
-            f"--today records a final split on the day it is recorded, and {config.split} is not one; the "
-            "development splits are recorded again on another day with --allow-another-today"
+            f"--today records a final split on the day it is recorded, and {config.split} is not one; a split "
+            "that is not held out is recorded again on another day with --allow-another-today"
         )
     if config.today is not None and not config.live:
         parser.error(

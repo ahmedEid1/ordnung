@@ -34,7 +34,8 @@ def _manifest(folder: Path) -> Path:
         "holdout3-a-J1": "holdout3",
         "holdout4-a-K1": "holdout4",
         "n-1": "newkinds",
-        "h5-a-O1": "holdout5",
+        "holdout5-a-O1": "holdout5",
+        "newkinds2-a-1": "newkinds2",
     }
     path = folder / "manifest.json"
     path.write_text(
@@ -60,19 +61,28 @@ def _first_read(recorded: Path, split: str, *letters: str) -> None:
 
 def test_a_final_split_is_unrecorded_until_its_first_read_is_whole(tmp_path: Path) -> None:
     manifest, recorded = _manifest(tmp_path), tmp_path / "recorded"
-    assert FINAL == ("holdout4", "newkinds", "holdout5", "newkinds2")
+    assert FINAL == ("holdout5", "newkinds2")
     assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
-    # a lock of other splits' letters, or of letters the manifest does not know, records no final split
-    _lock(recorded, "holdout3-a-J1", "holdout4-a-K9")
+    # a lock of other splits' letters (a retired split's among them), or of letters the manifest does not know,
+    # records no final split
+    _lock(recorded, "holdout3-a-J1", "holdout4-a-K1", "holdout5-a-O9")
     assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
     # the lock names a letter, but its first read is not in the day index yet: still unread
-    _lock(recorded, "holdout3-a-J1", "holdout4-a-K1", repeat=2)
+    _lock(recorded, "holdout3-a-J1", "holdout5-a-O1", repeat=2)
     assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
     # read 1 whole (every letter the manifest gives the split): recorded
-    _first_read(recorded, "holdout4", "holdout4-a-K1")
-    assert unrecorded_final_splits(recorded, manifest) == {"newkinds", "holdout5", "newkinds2"}
-    # the checked-out recordings: the earlier splits are recorded
-    assert set(splits.recorded()) >= {"dev", "test", "holdout", "holdout2", "holdout3"}
+    _first_read(recorded, "holdout5", "holdout5-a-O1")
+    assert unrecorded_final_splits(recorded, manifest) == {"newkinds2"}
+    # the checked-out recordings: the earlier splits are recorded, the retired ones among them
+    assert set(splits.recorded()) >= {
+        "dev",
+        "test",
+        "holdout",
+        "holdout2",
+        "holdout3",
+        "holdout4",
+        "newkinds",
+    }
 
 
 class _Letter(NamedTuple):
@@ -89,16 +99,19 @@ def test_the_census_reads_a_final_split_only_once_it_is_recorded(tmp_path: Path)
     letters = [
         _Letter("holdout3-a-J1", "holdout3"),
         _Letter("holdout4-a-K1", "holdout4"),
-        _Letter("n-1", "newkinds"),
+        _Letter("holdout5-a-O1", "holdout5"),
+        _Letter("newkinds2-a-1", "newkinds2"),
     ]
+    # the retired splits' letters are read whatever the lock says; a final split's only once it is recorded
+    expected = ["holdout3-a-J1", "holdout4-a-K1"]
     _lock(recorded, "holdout3-a-J1")
-    assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == ["holdout3-a-J1"]
-    _lock(recorded, "holdout3-a-J1", "holdout4-a-K1")
-    assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == ["holdout3-a-J1"]
-    _first_read(recorded, "holdout4", "holdout4-a-K1")
+    assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == expected
+    _lock(recorded, "holdout3-a-J1", "holdout5-a-O1")
+    assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == expected
+    _first_read(recorded, "holdout5", "holdout5-a-O1")
     assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == [
-        "holdout3-a-J1",
-        "holdout4-a-K1",
+        *expected,
+        "holdout5-a-O1",
     ]
 
 

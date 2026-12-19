@@ -31,9 +31,10 @@ from ordnung.doctor import native_install, tesseract_install
 from ordnung.llm.claude_cli import MIN_CLAUDE_VERSION, version_text
 
 ROOT = Path(__file__).resolve().parents[1]
-#: The development splits CI replays with a gate: the current code gives Ordnung every date of their recordings
-#: right and none dangerously late (holdout and holdout2 were held out by earlier runs; the code was tuned on them).
-GATED_SPLITS = ("test", "holdout", "holdout2", "dev")
+#: The splits CI replays with a gate on read 1, Ordnung alone on all but the test split: the current code gives Ordnung
+#: every date of their recordings right and none dangerously late. Every retired split is among them (held out by
+#: earlier runs, the code tuned on them since: ``evals/splits.py``).
+GATED_SPLITS = ("test", "holdout", "holdout2", "holdout3", "dev", "holdout4", "newkinds")
 
 
 @functools.cache
@@ -798,37 +799,45 @@ def _all_gates(script: str) -> dict[tuple[str, int], tuple[float, float]]:
 
 
 def _gates(script: str) -> dict[str, tuple[float, float]]:
-    """Each ``ordnung eval`` gate in ``script`` but those of 0.4.0's final run (a final split's reads), by split."""
-    return {split: gate for (split, _), gate in _all_gates(script).items() if not splits.is_final(split)}
+    """Each ``ordnung eval`` gate in ``script`` on read 1 of a split that is not final, by split."""
+    return {
+        split: gate
+        for (split, repeat), gate in _all_gates(script).items()
+        if not splits.is_final(split) and repeat == 1
+    }
 
 
 def test_every_development_split_is_replayed_with_a_gate_at_every_date_right() -> None:
-    """A code change could quietly lower a split's number: CI replays the recordings of each gated development
-    split (no model call) and fails when Ordnung gets a single date wrong or any date dangerously late, which is
-    what the current code gives on them."""
+    """A code change could quietly lower a split's number: CI replays read 1 of each gated split that is not final
+    (no model call), every retired split among them, and fails when Ordnung gets a single date wrong or any date
+    dangerously late, which is what the current code gives on them. No other read of theirs is gated: a retired split
+    is recorded again with read 1 alone (0.4.0's reads 2 and 3 of holdout4 no longer replay)."""
+    all_gates = _all_gates(_script(_jobs()["backend-slow"]))
     gates = _gates(_script(_jobs()["backend-slow"]))
     assert gates == dict.fromkeys(GATED_SPLITS, (1.0, 0.0))
+    other_reads = [key for key in all_gates if not splits.is_final(key[0]) and key[1] != 1]
+    assert other_reads == [], "a gate on a read other than read 1 of a split that is not final"
+    retired = {split.name for split in splits.REGISTRY if split.role == "retired"}
+    assert retired == {"holdout", "holdout2", "holdout3", "holdout4", "newkinds"}
+    assert retired <= set(gates), "a retired split without its read-1 gate"
 
 
-#: What each read of 0.4.0's final run recorded for Ordnung, as its live results file held it: exact dates right out
-#: of the scored ones, and those dangerously late. The files are kept unchanged at commit 46af6ec8:
+#: What read 1 of each of 0.4.0's final splits recorded for Ordnung, as its live results file held it: exact dates
+#: right out of the scored ones, and those dangerously late. The files are kept unchanged at commit 46af6ec8:
 #: https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results
 FINAL_READS = {
     ("holdout4", 1): {"right": (104, 112), "late": (1, 112)},
-    ("holdout4", 2): {"right": (104, 112), "late": (1, 112)},
-    ("holdout4", 3): {"right": (104, 112), "late": (2, 112)},
     ("newkinds", 1): {"right": (21, 28), "late": (0, 28)},
 }
 
 
-def test_each_read_of_0_4_0_s_final_run_is_replayed_with_a_gate_at_every_date_right() -> None:
-    """The splits of 0.4.0's final run are development material now (the code was tuned on their misses), gated as the
-    other development splits are: each read is replayed (Ordnung alone, no model call) with a gate at what the
-    current code gives on its recordings, every date right and none dangerously late. That is never below what the
-    read recorded at 0.4.0 (its exact-date accuracy floored to 3 decimals, its dangerously-late rate rounded up at
-    4)."""
+def test_read_1_of_0_4_0_s_final_splits_is_replayed_with_a_gate_never_below_what_it_recorded() -> None:
+    """The splits of 0.4.0's final run are retired (the code was tuned on their misses) and gated as the other retired
+    splits are: read 1 is replayed (Ordnung alone, no model call) with a gate at what the current code gives on its
+    recordings, every date right and none dangerously late. That is never below what the read recorded at 0.4.0 (its
+    exact-date accuracy floored to 3 decimals, its dangerously-late rate rounded up at 4)."""
     gates = _all_gates(_script(_jobs()["backend-slow"]))
-    assert sorted(key for key in gates if splits.is_final(key[0])) == sorted(FINAL_READS)
+    assert not any(splits.is_final(split) for split, _ in FINAL_READS)
     for (split, repeat), recorded in FINAL_READS.items():
         (right_k, right_n), (late_k, late_n) = recorded["right"], recorded["late"]
         minimum, maximum = gates[(split, repeat)]
@@ -844,7 +853,7 @@ def test_no_gate_s_failure_is_swallowed() -> None:
     steps = [step for step in job["steps"] if "ordnung eval" in step.get("run", "")]
     assert len(steps) == 3 and not job.get("continue-on-error")
     assert not any(step.get("continue-on-error") for step in steps)
-    assert len(_all_gates(_script(job))) == 8
+    assert len(_all_gates(_script(job))) == len(GATED_SPLITS) == 7
     gate = ".venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0"
     for line in (f"{gate} || true", f"{gate}; true", f"{gate} | tee log", f"{gate} > log", f"{gate} 2>/dev/null",
                  f"{gate} &", f"true || {gate}", f"! {gate}"):  # fmt: skip

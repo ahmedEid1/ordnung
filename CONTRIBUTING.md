@@ -180,9 +180,9 @@ line and branch coverage:
   --cov-fail-under=100
 ```
 
-**The benchmark, replayed** (deterministic, zero tokens, no results file written). CI also replays the
-holdout, holdout2 and dev splits and Ordnung's reads of 0.4.0's final run (holdout4 r1-r3 and newkinds), Ordnung
-alone, each with the same gate:
+**The benchmark, replayed** (deterministic, zero tokens, no results file written). CI also replays the dev split
+and read 1 of each retired split (holdout to holdout4 and newkinds, which earlier runs held out), Ordnung alone,
+each with the same gate:
 
 ```bash
 .venv/bin/ordnung eval \
@@ -339,10 +339,11 @@ check shows in the numbers at once, and costs nothing.
     lock, which `python -m evals.harness unlock` frees once its process is gone.
   - A replay recomputes every prediction; it reads the prediction cache only with `--resume`.
   - A recording is built for the day it is recorded: the claude CLI tells the model the computer's date, so
-    letters pinned to another day would show it two todays, and a live run refuses them. The development splits
-    (dev and test) can only be recorded again on another day: `--allow-another-today` does that in the open, and
-    every new recording (`recorded_on`) and results file says both days. A held-out or final split takes
-    `--allow-another-today` only for a smoke into a scratch `--recorded-dir` outside the checkout, thrown away.
+    letters pinned to another day would show it two todays, and a live run refuses them. A split that is not held
+    out (dev, test and dev2, and the retired holdout to holdout4 and newkinds, which keep Ordnung's recordings
+    alone) can only be recorded again on another day: `--allow-another-today` does that in the open, and every new
+    recording (`recorded_on`) and results file says both days. A final split takes `--allow-another-today` only for
+    a smoke into a scratch `--recorded-dir` outside the checkout, thrown away.
 
 </details>
 

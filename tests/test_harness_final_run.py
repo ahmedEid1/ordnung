@@ -34,7 +34,7 @@ DATASET = ROOT / "evals" / "dataset"
 MANIFEST = DATASET / "manifest.json"
 FAKE = ROOT / "tests" / "fake_claude.py"
 MODEL = eval_run.DEFAULT_MODEL
-SPLIT = "holdout4"
+SPLIT = "holdout5"
 D0 = date(2026, 12, 8)  # the planned day (a Tuesday)
 L = D0 + timedelta(days=7)  # the last valid day
 D1, D2 = D0, D0 + timedelta(days=1)
@@ -59,7 +59,7 @@ def final_split(tmp_path: Path, *, window: bool = True) -> Path:
     for number, source in enumerate(SOURCES, 1):
         entry = dict(by_id[source])
         entry.update(
-            id=f"{SPLIT}-{entry['family']}-K{number}", split=SPLIT, variant="K", today=D0.isoformat()
+            id=f"{SPLIT}-{entry['family']}-O{number}", split=SPLIT, variant="O", today=D0.isoformat()
         )
         if window:
             entry.update(final_day=D0.isoformat(), valid_until=L.isoformat())
@@ -380,14 +380,14 @@ def test_a_complete_unit_never_reaches_the_model_again(
 
 async def test_the_live_calls_refuse_a_closed_unit_s_letter() -> None:
     inner = FakeBackend(lambda req: "{}")
-    calls = harness.LiveCalls(inner, closed={"holdout4-x-K1"})
-    request = LLMRequest(purpose="extract", prompt="p", system="s", doc_ids=["holdout4-x-K1"])
+    calls = harness.LiveCalls(inner, closed={"holdout5-x-O1"})
+    request = LLMRequest(purpose="extract", prompt="p", system="s", doc_ids=["holdout5-x-O1"])
     with pytest.raises(harness.UnitClosed):
         await calls.complete(request)
     events = [event async for event in calls.stream(request)]
     assert [event.type for event in events] == ["error"] and "complete" in (events[0].error or "")
     assert inner.calls == []
-    await calls.complete(request.model_copy(update={"doc_ids": ["holdout4-y-K2"]}))
+    await calls.complete(request.model_copy(update={"doc_ids": ["holdout5-y-O2"]}))
     assert len(inner.calls) == 1
 
 
@@ -403,7 +403,7 @@ def test_retake_refuses_a_complete_unit_an_unknown_one_and_a_call_without_its_le
     common += ["--recorded-dir", str(tmp_path / "recorded")]
     assert harness.main(["retake", *common, "--ids", first]) == 2
     assert "complete" in capsys.readouterr().err
-    assert harness.main(["retake", *common, "--ids", "holdout4-nothing-K9"]) == 1
+    assert harness.main(["retake", *common, "--ids", "holdout5-nothing-O9"]) == 1
     assert "no cassette" in capsys.readouterr().err
     assert harness.main(["retake", "--repeat", "1", "--to", str(tmp_path / "aside"), "--ids", first]) == 2
     assert "--split" in capsys.readouterr().err
@@ -584,6 +584,59 @@ def test_a_replay_gives_each_letter_its_unit_s_day_from_the_day_index(
     index = root(tmp_path) / harness.DAY_INDEX_FILE
     index.rename(tmp_path / "set-aside.json")
     assert run(tmp_path, manifest, "--results-dir", str(tmp_path / "without")) == 1
+
+
+def test_a_final_split_s_replay_needs_a_folder_of_its_own_and_its_gate_writes_nothing(
+    tmp_path: Path, two_days: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A final split's replay scores its recordings with the checked-out code, never the held-out number: from the
+    command line it needs a --results-dir of its own, or it is refused before any letter is read. The gate's replay
+    (thresholds) writes no results file, so it replays where it is."""
+    manifest = two_days
+    monkeypatch.setattr(eval_run, "ClaudeCLIBackend", _NoModel)
+    monkeypatch.setattr(eval_run, "RESULTS_DIR", tmp_path / "default")
+    _at(monkeypatch, D2 + timedelta(days=30))
+    common = ["--split", SPLIT, "--manifest", str(manifest), "--recorded-dir", str(tmp_path / "recorded")]
+    common += ["--quiet", "--resamples", "50"]
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        eval_run.run_cli(common)
+    assert "pass --results-dir <dir>" in capsys.readouterr().err
+    assert eval_run.run_cli([*common, "--min-accuracy", "0", "--max-dangerous-late", "1"]) == 0
+    assert not list((tmp_path / "default").glob("*.json"))
+
+
+def test_retake_reads_the_day_index_for_a_final_split_alone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A retired split's units from its final run stay in the day index, unread (0.4.0's of holdout4 and newkinds):
+    a letter of it is retaken as a development split's is, the index left as it is, and never as a whole read. A final
+    split's complete unit is never retaken alone."""
+    recorded = tmp_path / "recorded"
+    model_root = recorded / MODEL
+    retired, final = "holdout4-b-K1", f"{SPLIT}-b-O1"
+    lock = {}
+    for letter in (retired, final):
+        path = model_root / "extract" / f"{letter}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"request": {}, "response": {}}), encoding="utf-8")
+        lock[f"extract/{letter}"] = {"content": "x", "docs": [letter]}
+    (model_root / harness.LOCK_FILE).write_text(json.dumps(lock), encoding="utf-8")
+    unit = {"day": "2026-11-24", "cli": "2.1.326"}
+    index = {"holdout4": {"r1": {retired: unit}}, SPLIT: {"r1": {final: unit}}}
+    (model_root / harness.DAY_INDEX_FILE).write_text(json.dumps(index), encoding="utf-8")
+    common = ["retake", "--repeat", "1", "--recorded-dir", str(recorded)]
+    assert harness.main([*common, "--split", SPLIT, "--ids", final, "--to", str(tmp_path / "a")]) == 2
+    assert "complete" in capsys.readouterr().err
+    assert harness.main([*common, "--split", "holdout4", "--whole-read", "--to", str(tmp_path / "a")]) == 2
+    assert "not a final split" in capsys.readouterr().err
+    assert harness.main([*common, "--split", "holdout4", "--ids", retired, "--to", str(tmp_path / "b")]) == 0
+    assert (tmp_path / "b" / MODEL / "extract" / f"{retired}.json").is_file()
+    assert not (model_root / "extract" / f"{retired}.json").exists()
+    assert json.loads((model_root / harness.LOCK_FILE).read_text(encoding="utf-8")).keys() == {
+        f"extract/{final}"
+    }
+    assert json.loads((model_root / harness.DAY_INDEX_FILE).read_text(encoding="utf-8")) == index
 
 
 # --------------------------------------------------------------------------------------------------

@@ -121,6 +121,15 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   recording; `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from that
   protocol and the results files alone, and says the run is pending until it is recorded.
   `python -m evals.run --check` still compares a replay with its results file.
+- **The splits earlier runs held out can be recorded again.** holdout to holdout4 and newkinds have a role of their
+  own in `evals/splits.py`, *retired*: development material, recorded again in the open on their letters' own days
+  as dev and test are (`python -m evals.run --live --split holdout3 --conditions ordnung --allow-another-today`),
+  with Ordnung alone. A run of one takes Ordnung alone by default and refuses a baseline, whose recordings are
+  neither made again nor replayed (`lock-requests` replays each split in the conditions it keeps); its replay needs
+  no `--results-dir` of its own. holdout4 and newkinds are no longer final splits, so their letters keep the
+  manifest's day, the day 0.4.0 recorded them on; 0.4.0's units stay in `final-days.json`, unread. Only holdout5 and
+  newkinds2 are held out now. CI gates read 1 of every retired split, holdout3's included; the gates on 0.4.0's
+  reads 2 and 3 of holdout4 are gone, as those reads are not recorded again.
 
 ### Fixed
 
