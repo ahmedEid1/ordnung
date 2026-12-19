@@ -93,8 +93,8 @@ more than their own screen shows.
   takes the name off it.
 - The dates and to-dos stay the person's to act on: Today, the Timeline and the reminders say whose a date is,
   but nothing is split by person, and the weekly review's letters carry no filing.
-- The Ask benchmark has a household group (five questions on a copy of its ledger with two letters filed for
-  someone), reported apart from its headline.
+- The Ask benchmark had a household group (five questions on a copy of its ledger with two letters filed for
+  someone), reported apart from its headline; it was retired after 0.5.0 and is kept at commit `46af6ec8`.
 - In the demo, filing a letter, adding someone or marking a letter for taxes changes the fingerprint, so the
   suggested questions' recorded answers stop fitting until the demo starts over.
 - A computer still on 0.3.0 shows every number as the person's and the Ideas without names; Ideas it refreshes

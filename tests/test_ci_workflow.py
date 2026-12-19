@@ -1,9 +1,9 @@
 """.github/workflows/ci.yml: lint and types run once, coverage on one backend leg, the slow tests (in two jobs that
 share their files) and the replays each in a job of their own, the end-to-end groups beside the backend's legs, a
 push to main never cuts off a running run, macOS and Windows must pass, the recorded splits are replayed with a gate
-at Ordnung's recorded numbers, the evaluation report is checked, coverage has floors, the weekly run checks the
-rules' age and the real Claude Code's flags, and a real Tesseract is installed only where a test needs it
-(ADR 0024)."""
+at every date right (what Ordnung's replay gives), the evaluation report is checked, coverage has floors, the weekly
+run checks the rules' age and the real Claude Code's flags, and a real Tesseract is installed only where a test needs
+it (ADR 0024)."""
 
 from __future__ import annotations
 
@@ -763,13 +763,28 @@ def test_both_jobs_of_slow_tests_run_on_the_same_events_and_name_their_slowest_t
         assert "--durations=15" in args, name
 
 
+def _defeated(command: str) -> str | None:
+    """The shell operator or redirection in a gate's line (it would let the step pass when the gate fails), or
+    ``None``."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    for token in lexer:
+        if token and all(char in "();<>|&" for char in token):
+            return f"{token!r} in the line"
+    return None
+
+
 def _all_gates(script: str) -> dict[tuple[str, int], tuple[float, float]]:
     """Each ``ordnung eval`` gate in ``script``, by its split and read: its minimum accuracy and maximum
-    dangerous-late rate. A gate on a split other than the test split replays Ordnung alone, the cheap replay."""
+    dangerous-late rate. A gate on a split other than the test split replays Ordnung alone, the cheap replay. A gate's
+    line is its command alone: nothing before it, and no shell operator or redirection that would swallow its
+    failure."""
     gates = {}
-    for line in script.splitlines():
+    for line in script.replace("\\\n", " ").splitlines():
         if "ordnung eval" not in line:
             continue
+        assert line.strip().startswith(".venv/bin/ordnung eval "), line
+        assert _defeated(line) is None, (_defeated(line), line)
         args = shlex.split(line.split("ordnung eval", 1)[1])
         option = {
             name: args[args.index(name) + 1] for name in args if name.startswith("--") and name != "--quiet"
@@ -806,19 +821,35 @@ FINAL_READS = {
 }
 
 
-def test_each_read_of_0_4_0_s_final_run_is_replayed_with_a_gate_at_its_recorded_number() -> None:
-    """Each read of 0.4.0's final run is replayed (Ordnung alone, no model call) with a gate at what that read
-    recorded for Ordnung: ``--min-accuracy`` its exact-date accuracy floored to 3 decimals, ``--max-dangerous-late``
-    its dangerously-late rate rounded up at 4 decimals (the flag takes a rate). Never a gate the read itself fails,
-    and never one set lower by hand."""
+def test_each_read_of_0_4_0_s_final_run_is_replayed_with_a_gate_at_every_date_right() -> None:
+    """The splits of 0.4.0's final run are development material now (the code was tuned on their misses), gated as the
+    other development splits are: each read is replayed (Ordnung alone, no model call) with a gate at what the
+    current code gives on its recordings, every date right and none dangerously late. That is never below what the
+    read recorded at 0.4.0 (its exact-date accuracy floored to 3 decimals, its dangerously-late rate rounded up at
+    4)."""
     gates = _all_gates(_script(_jobs()["backend-slow"]))
     assert sorted(key for key in gates if splits.is_final(key[0])) == sorted(FINAL_READS)
     for (split, repeat), recorded in FINAL_READS.items():
         (right_k, right_n), (late_k, late_n) = recorded["right"], recorded["late"]
         minimum, maximum = gates[(split, repeat)]
-        floored = math.floor(Fraction(right_k, right_n) * 1000) / 1000
-        rounded_up = math.ceil(Fraction(late_k, late_n) * 10000) / 10000
-        assert (minimum, maximum) == (floored, rounded_up), (split, repeat)
+        assert (minimum, maximum) == (1.0, 0.0), (split, repeat)
+        assert minimum >= math.floor(Fraction(right_k, right_n) * 1000) / 1000, (split, repeat)
+        assert maximum <= math.ceil(Fraction(late_k, late_n) * 10000) / 10000, (split, repeat)
+
+
+def test_no_gate_s_failure_is_swallowed() -> None:
+    """A gate fails its step when it fails: its line is the command alone (no shell operator or redirection that
+    would let the step pass, nothing before it), and neither its step nor its job continues on error."""
+    job = _jobs()["backend-slow"]
+    steps = [step for step in job["steps"] if "ordnung eval" in step.get("run", "")]
+    assert len(steps) == 3 and not job.get("continue-on-error")
+    assert not any(step.get("continue-on-error") for step in steps)
+    assert len(_all_gates(_script(job))) == 8
+    gate = ".venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0"
+    for line in (f"{gate} || true", f"{gate}; true", f"{gate} | tee log", f"{gate} > log", f"{gate} 2>/dev/null",
+                 f"{gate} &", f"true || {gate}", f"! {gate}"):  # fmt: skip
+        with pytest.raises(AssertionError):
+            _all_gates(line)
 
 
 def test_the_evaluation_report_is_checked_with_the_replays() -> None:

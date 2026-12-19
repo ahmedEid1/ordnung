@@ -371,6 +371,35 @@ def test_the_lock_check_replays_a_final_read_recorded_on_two_days(
     assert captured.keys() == harness.RequestLock(_root(tmp_path) / harness.LOCK_FILE).entries.keys()
 
 
+def test_a_final_read_recorded_part_of_the_way_is_checked_by_its_letters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A final read committed part of the way (a checkpoint) is no recorded split yet: the check of every recorded
+    split leaves it out, so the letters still to be recorded fail nothing, and the letters recorded are checked by
+    name (``--ids``). Once the read is whole, the split is recorded."""
+    from evals import splits
+
+    from test_harness_final_run import D1, D2, SPLIT, FinalResponder, _at, final_split, letters, run, stand_in
+
+    manifest = final_split(tmp_path)
+    first, second, _ = letters(manifest)
+    stand_in(monkeypatch, FakeBackend(FinalResponder(manifest)))
+    _at(monkeypatch, D1)
+    assert run(tmp_path, manifest, "--live", "--today", D1.isoformat(), "--ids", first, second) == 0
+    recorded = tmp_path / "recorded"
+    assert splits.recorded(recorded, manifest=manifest) == ()
+    capsys.readouterr()
+    common = ["lock-requests", "--check", "--recorded-dir", str(recorded), "--manifest", str(manifest)]
+    assert harness.main(common) == 0
+    assert "(0 request(s))" in capsys.readouterr().out
+    assert harness.main([*common, "--ids", first, second]) == 0
+    out = capsys.readouterr().out
+    assert "no request changed" in out and "(0 request(s))" not in out
+    _at(monkeypatch, D2)
+    assert run(tmp_path, manifest, "--live", "--today", D2.isoformat()) == 0
+    assert splits.recorded(recorded, manifest=manifest) == (SPLIT,)
+
+
 async def _main(args: list[str]) -> int:
     """``python -m evals.harness`` from an async test (it runs its own event loop)."""
     return await asyncio.to_thread(harness.main, args)

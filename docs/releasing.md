@@ -141,10 +141,13 @@ The next change goes under a new `## Unreleased` heading again (CONTRIBUTING.md)
   committed record). That machinery was retired after 0.5.0 with the rest of 0.4.0's evaluation, and is kept with
   it at commit
   [`46af6ec8`](https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals/preregistration).
-- From that merge on, `main` moves only through pull requests merged on GitHub, never by a direct push: the
-  record's checks need the publish commit on `main`'s first-parent line. If a push ever moves `main` so that it
-  leaves that line (a `git pull` merge pushed from an old branch), a merge with the last good `main` as first
-  parent puts it back, pushed as a fast-forward; the record and the amendment stay as they are.
+- From that merge on, `main` moved only through pull requests merged on GitHub, never by a direct push: the
+  record's checks needed the publish commit on `main`'s first-parent line. Those checks went with the record;
+  the rule stays (*Branch protection*, below), for a reason of its own: every change reaches `main` through a
+  pull request and its checks, and `main`'s history keeps commit `46af6ec8`, where 0.4.0's evaluation is kept and
+  every link to it points. If a push ever moves `main` so that it leaves its first-parent line (a `git pull` merge
+  pushed from an old branch), a merge with the last good `main` as first parent puts it back, pushed as a
+  fast-forward.
 
 </details>
 
@@ -184,8 +187,8 @@ What only the owner can set on GitHub, written down so that it can be checked or
   description*, so `main`'s history reads as the pull requests' titles; and *Automatically delete head
   branches* is on (pushing to a deleted branch again creates it anew).
 - *Branch protection* for `main` (*Settings → Branches*): require a pull request before merging, and allow
-  neither direct pushes nor force pushes, so `main`'s first-parent line keeps the commit that published the final
-  run (see *Making a release* above).
+  neither direct pushes nor force pushes, so every change passes its checks first and `main`'s history keeps the
+  commits the documents link to, `46af6ec8` (0.4.0's evaluation) among them (see *Making a release* above).
 - *Private vulnerability reporting*, in the repository's security settings: on. SECURITY.md sends reporters to
   it, and to the *Security contact* issue form only while it is off.
 

@@ -1,9 +1,10 @@
 """A final split's labels stay unread until it is recorded.
 
-A split counts as recorded once the request lock beside the model's recordings names a letter of it
-(``evals.splits.recorded``): a live recording writes each request's entry with its cassette. Until then the census of
-recorded readings (``tests/test_reading_gaps_census.py``) leaves the split out, and the prediction cache of a read
-recorded into ``evals/results/pending/`` is never committed (``evals/.gitignore``)."""
+A final split counts as recorded once its first read is whole (``evals.splits.recorded``): the request lock beside
+the model's recordings names its letters (a live recording writes each request's entry with its cassette) and the day
+index beside the lock holds a read-1 unit for every one of them. Until then the census of recorded readings
+(``tests/test_reading_gaps_census.py``) leaves the split out, and the prediction cache of a read recorded into
+``evals/results/pending/`` is never committed (``evals/.gitignore``)."""
 
 from __future__ import annotations
 
@@ -23,7 +24,8 @@ FINAL = tuple(split.name for split in splits.REGISTRY if split.role == "final")
 def unrecorded_final_splits(
     recorded_dir: Path = splits.RECORDED_DIR, manifest: Path = splits.MANIFEST_PATH
 ) -> set[str]:
-    """The final splits no request lock in ``recorded_dir`` names a letter of yet: their labels stay unread."""
+    """The final splits not recorded in ``recorded_dir`` yet (their first read not whole): their labels stay
+    unread."""
     return set(FINAL) - set(splits.recorded(recorded_dir, manifest=manifest))
 
 
@@ -49,15 +51,25 @@ def _lock(recorded: Path, *docs: str, **entry: Any) -> None:
     path.write_text(json.dumps(entries), encoding="utf-8")
 
 
-def test_a_final_split_is_unrecorded_until_the_request_lock_names_a_letter_of_it(tmp_path: Path) -> None:
+def _first_read(recorded: Path, split: str, *letters: str) -> None:
+    """The day index beside the lock, holding read 1 of ``split`` for ``letters``."""
+    path = splits.lock_path(recorded).with_name(splits.DAY_INDEX_FILE)
+    unit = {"day": "2026-11-24", "cli": "2.1.326"}
+    path.write_text(json.dumps({split: {"r1": dict.fromkeys(letters, unit)}}), encoding="utf-8")
+
+
+def test_a_final_split_is_unrecorded_until_its_first_read_is_whole(tmp_path: Path) -> None:
     manifest, recorded = _manifest(tmp_path), tmp_path / "recorded"
     assert FINAL == ("holdout4", "newkinds", "holdout5", "newkinds2")
     assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
     # a lock of other splits' letters, or of letters the manifest does not know, records no final split
     _lock(recorded, "holdout3-a-J1", "holdout4-a-K9")
     assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
-    # any read's entry records its split
+    # the lock names a letter, but its first read is not in the day index yet: still unread
     _lock(recorded, "holdout3-a-J1", "holdout4-a-K1", repeat=2)
+    assert unrecorded_final_splits(recorded, manifest) == set(FINAL)
+    # read 1 whole (every letter the manifest gives the split): recorded
+    _first_read(recorded, "holdout4", "holdout4-a-K1")
     assert unrecorded_final_splits(recorded, manifest) == {"newkinds", "holdout5", "newkinds2"}
     # the checked-out recordings: the earlier splits are recorded
     assert set(splits.recorded()) >= {"dev", "test", "holdout", "holdout2", "holdout3"}
@@ -82,6 +94,8 @@ def test_the_census_reads_a_final_split_only_once_it_is_recorded(tmp_path: Path)
     _lock(recorded, "holdout3-a-J1")
     assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == ["holdout3-a-J1"]
     _lock(recorded, "holdout3-a-J1", "holdout4-a-K1")
+    assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == ["holdout3-a-J1"]
+    _first_read(recorded, "holdout4", "holdout4-a-K1")
     assert [letter.id for letter in census.recorded_letters(letters, recorded, manifest)] == [
         "holdout3-a-J1",
         "holdout4-a-K1",

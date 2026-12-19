@@ -181,8 +181,8 @@ line and branch coverage:
 ```
 
 **The benchmark, replayed** (deterministic, zero tokens, no results file written). CI also replays the
-holdout, holdout2 and dev splits and Ordnung's reads of 0.4.0's final run (holdout4 r1-r3 and newkinds, each
-against its own gate):
+holdout, holdout2 and dev splits and Ordnung's reads of 0.4.0's final run (holdout4 r1-r3 and newkinds), Ordnung
+alone, each with the same gate:
 
 ```bash
 .venv/bin/ordnung eval \
@@ -322,7 +322,7 @@ check shows in the numbers at once, and costs nothing.
   hash) refuses a changed text under the same version, and `ordnung demo --check` answers every recorded tool
   call of the demo's Ask again and names the answers whose tool results changed.
 - **Recording, when it is time.** Record from a checkout with its own virtual environment (`uv venv` and `uv pip
-  install -e ".[dev,eval]" -c constraints.txt` in it), never through `PYTHONPATH`: Ask's MCP server is started
+  install -e ".[dev]" -c constraints.txt` in it), never through `PYTHONPATH`: Ask's MCP server is started
   with that environment's Python and runs whatever it has installed. Keep `ORDNUNG_CLAUDE_MODEL` unset, so every
   call runs on the recorded model, and run one recorder at a time. The demo records with
   `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`; a benchmark run writes its results file and never

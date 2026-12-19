@@ -274,21 +274,22 @@ jobs:
           uv pip install -e ".[dev]" -c constraints.txt
       - name: Benchmark (replayed, deterministic)
         # the gates of this step and the next two ask for as many right dates as the replay of the current code
-        # gives on each split's recordings, and none dangerously late but where the read itself had them. No
-        # model is called: these are regression gates, never published numbers (the report is docs/evals.md)
+        # gives on each split's recordings, every one, and none dangerously late. No model is called: these are
+        # regression gates, never published numbers (the report is docs/evals.md)
         run: .venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0
       - name: Benchmark replayed on the holdout, holdout2 and dev splits (Ordnung alone, no model calls)
         run: |
           .venv/bin/ordnung eval --split holdout --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split holdout2 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split dev --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
-      - name: 0.4.0's final run replayed (holdout4 r1-r3 and newkinds, Ordnung alone)
-        # each read's recordings replayed at the accuracy the read gave Ordnung, its dangerously late rate rounded up
+      - name: 0.4.0's final run replayed (holdout4 r1-r3 and newkinds, Ordnung alone, no model calls)
+        # development material now, gated like the splits above: each read's recordings replayed with every date
+        # right, which the current code gives (the reads recorded 104 of 112 and 21 of 28 at 0.4.0)
         run: |
-          .venv/bin/ordnung eval --split holdout4 --repeat 1 --conditions ordnung --min-accuracy 0.928 --max-dangerous-late 0.009 --quiet
-          .venv/bin/ordnung eval --split holdout4 --repeat 2 --conditions ordnung --min-accuracy 0.928 --max-dangerous-late 0.009 --quiet
-          .venv/bin/ordnung eval --split holdout4 --repeat 3 --conditions ordnung --min-accuracy 0.928 --max-dangerous-late 0.0179 --quiet
-          .venv/bin/ordnung eval --split newkinds --repeat 1 --conditions ordnung --min-accuracy 0.75 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split holdout4 --repeat 1 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split holdout4 --repeat 2 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split holdout4 --repeat 3 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split newkinds --repeat 1 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
       - name: The evaluation's README block, report and chart are what the protocol and the results files render
         run: .venv/bin/python -m evals.summary --check
       - name: Demo rebuilds identically from the samples and recordings

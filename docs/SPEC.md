@@ -103,8 +103,6 @@ is published).
   request was compared once, before and after #36's changes; a CI guard is a follow-up.
 - **The web's repeat words for a rent that keeps an earlier rent's working day (deferred):** the dates are
   right; the label says "every month".
-- **An Ask benchmark question about the next occurrence (deferred):** its gold would need the sample life's
-  truth, and it changes the published counts.
 - **Scrubbing a name of the household from Ideas that no longer fire (deferred):** a known limit (ADR 0025).
 - **Naming contracts' dates after someone of the household, a demo household:** a contract's decision is the
   person's; a demo household would make every demo answer stale.
@@ -170,8 +168,8 @@ scripts/        generated data: make_sample_life.py (+ samplelife/; the demo's s
                 release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation:
                 deadline_check_ablation.py, build_final_facts.py
 evals/          the benchmark: letters, runner, recordings, results and report (evals/README.md#layout)
-docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's pictures,
-                its diagram and the evaluation's charts)
+docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's and the
+                guide's pictures, and the evaluation's charts once its run is recorded)
 tests/          pytest; fake_claude.py (the fake claude CLI), fake_tesseract.py, fake_caldav.py, helpers_*.py,
                 e2e_support/
 ```
@@ -1211,7 +1209,7 @@ HTML and without remote images.
   check keeps the answer's paragraph breaks; since 12 the date it gives, which the `today` tool gives too, is
   today for every answer, and any other date the model may be shown, such as its own environment's (the claude
   CLI tells it the computer's), can be a computer's clock and never decides whether something has passed — the
-  demo and the Ask benchmark run on days of their own) says what the check does: a value only a letter holds
+  demo runs on a day of its own, as 0.4.0's Ask benchmark did) says what the check does: a value only a letter holds
   is not stated (it would be shown as "[… only in the letter]", however the sentence frames it), only a cited
   record's flagged amount and the person's own words stay as quotes (a `terms_unverified` contract's term
   dates are left out, its cost stays), today's date is checked like any other date, each sentence and list

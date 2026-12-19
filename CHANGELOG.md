@@ -34,20 +34,23 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   scored date of every split right (the published 0.4.0 run and its numbers are unchanged, at the commit linked
   below).
 - **0.4.0's evaluation stays where it was published, and the next one starts afresh.** 0.4.0's pre-registered
-  final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) found
-  Ordnung behind both baselines that are given the rules: 92.9 % of its dates exactly right, against 97.9 % for the
-  model with the rules pasted in and 98.8 % for the model with Ordnung's engine as a tool, and 87.8 % for the model
-  alone. Its report found the agent ahead of Ordnung (−6.0 points, 95 % CI −11.1 to −1.1), and the gap to the
-  rules pasted in (−5.1 points) not confirmed by the pre-registered test (Holm p = 0.180). That result, its
-  report, its pre-registration and every earlier run are kept unchanged, as pledged, at commit
+  final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) gave
+  Ordnung 92.9 % of its dates exactly right, against 97.9 % for the model with the rules pasted in, 98.8 % for the
+  model with Ordnung's engine as a tool and 87.8 % for the model alone. In its report's words, Ordnung against the
+  model alone: "no clear difference" (+5.1 points, 95 % CI −2.4 to +12.2); against the model with the rules pasted
+  in: "a difference of −5.1 points not confirmed by the pre-registered test" (Holm p = 0.180; 95 % CI −11.0 to
+  −0.3); and the agent, the model with the engine as a tool, "is ahead of Ordnung" (−6.0 points for Ordnung, 95 % CI
+  −11.1 to −1.1). That result, its report, its pre-registration and every earlier run are kept unchanged, as
+  pledged, at commit
   [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md).
   Its machinery is gone from the repository: the pre-registration's checks, the presenter and its report page on
   GitHub Pages (whose address now sends to that report), the Ask benchmark and the stress test with their
   recordings, `make eval-reproduce`, every earlier run's results file (`evals/results/`, with `INDEX.json` and
   `items.csv`), the replays built on them (the checks switched off in turn, the app without the sender's Land)
-  and `python -m evals.report`'s pages; `ordnung eval` no longer takes `--docs` or `--no-docs`, as no run
-  writes the report. The splits the earlier runs held out (holdout to holdout4, and newkinds) are development
-  material now: the code was tuned on them, so a number on them says nothing about letters it has not seen.
+  and `python -m evals.report`'s pages, with the `eval` extra (matplotlib) their charts needed; `ordnung eval` no
+  longer takes `--docs` or `--no-docs`, as no run writes the report. The splits the earlier runs held out
+  (holdout to holdout4, and newkinds) are development material now: the code was tuned on them, so a number on
+  them says nothing about letters it has not seen.
   This version's held-out run will follow a protocol, `evals/PROTOCOL.md`, committed before its first
   recording; `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from that
   protocol and the results files alone, and says the run is pending until it is recorded.
@@ -574,7 +577,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
   by one general rule ([docs/evals-ask.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 - In the demo, adding someone to your household or marking a letter for taxes makes the suggested questions'
   recorded answers stop fitting, as changing a letter does; Ask says how to start the demo over.
-- **The evaluation is one generated report.** The README's evaluation section, [docs/evals.md](docs/evals.md)
+- **The evaluation is one generated report.** The README's evaluation section, [docs/evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md)
   and the [report page](https://ahmedeid1.github.io/ordnung/evals/) are written from the results files by
   `python -m evals.present`, never by hand. They pool the held-out splits with exact confidence intervals and a
   paired test against the same model doing the date arithmetic itself, and add what the checks are worth (each
@@ -886,7 +889,7 @@ version tag builds, checks and publishes on GitHub.
   signing in.
 - **The benchmark page pools the three held-out splits** into one table with tighter intervals, and each
   held-out split now also shows how the rest of each letter was read, the adversarial letters and what its one
-  recording cost ([docs/evals.md](docs/evals.md)). Scam letters are scored as the app decides too, beside the
+  recording cost ([docs/evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md)). Scam letters are scored as the app decides too, beside the
   benchmark's looser rule: in the app, an IBAN that only fails its checksum is no scam sign on its own.
 - README's Limitations now say that the app's own text is in English only, that Google Calendar and Outlook.com
   get the calendar file rather than live sync, and how much one hand-off sync save can upload on a large library.

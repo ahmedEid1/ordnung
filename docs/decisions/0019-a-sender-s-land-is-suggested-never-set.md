@@ -7,9 +7,10 @@ A sender's Land decides which regional public holidays move the dates of their l
 authority, whether its letter counts as delivered after 3 or 4 days. Only the person sets it, in the
 sender's details (*Which state is this sender in?*); until then the engine counts nationwide holidays and
 3 days, so a date comes out early, or, counted backwards from an event, may come out a day late, which its
-receipt says (SPEC § 21). The benchmark shows what that costs: replayed
-without the sender's Land, Ordnung scores 84–91 % on the published splits instead of 98–100 %
-([0.4.0's evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#64-the-app-as-it-ships-without-the-senders-land)). Most people never open a sender's
+receipt says (SPEC § 21). The benchmark showed what that costs: replayed
+without the sender's Land in October 2026, Ordnung scored 84–91 % on the published splits instead of 98–100 %
+([`2026-10-08-claude-sonnet-5-without-land.json`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results/2026-10-08-claude-sonnet-5-without-land.json),
+kept at commit `46af6ec8`). Most people never open a sender's
 details, so the select alone is rarely answered.
 
 Almost every German letter prints its sender's postcode, and almost every postcode lies in one Land. But

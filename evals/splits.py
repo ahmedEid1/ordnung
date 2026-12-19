@@ -2,9 +2,8 @@
 they are recorded is read from the data.
 
 ``evals/run.py`` reads this registry for ``--split`` and for the held-out rules (a held-out or final split is
-recorded once, its run never rewrites ``docs/evals.md``, and a replay of it needs ``--results-dir``, so it never
-lands beside its recording). A new split is one row here plus its letters (``evals/gen``), nothing else in the
-runner.
+recorded once, and a replay of it needs ``--results-dir``, so it never lands beside its recording). A new split is
+one row here plus its letters (``evals/gen``), nothing else in the runner.
 
 Roles (the registry lists the splits in the order they were declared):
 
@@ -30,10 +29,9 @@ condition's fingerprint, so adding letters or a recording edits none of them):
 * its letters exist when the manifest has entries of it (:func:`has_letters`);
 * it is recorded once the request lock beside the model's recordings (``evals/recorded/<model>/requests.lock.json``)
   names a letter of it (:func:`recorded`): a live recording writes each request's entry with its cassette, naming
-  the letters it was made for.
-
-``evals/report.py`` keeps its own ``HELD_OUT_SPLITS`` for the published page (``tests/test_harness_run_index.py``
-checks that it names this registry's held-out splits, in order).
+  the letters it was made for. A final split counts once its first read is whole: the day index beside the lock
+  (``final-days.json``) holds a read-1 unit, complete or kept unanswered, for every letter of it. A read committed
+  part of the way (a checkpoint) is not replayed as a recorded split until it is.
 """
 
 from __future__ import annotations
@@ -53,6 +51,8 @@ MANIFEST_PATH = EVALS_DIR / "dataset" / "manifest.json"
 RECORDED_DIR = EVALS_DIR / "recorded"
 #: The request lock beside a model's recordings (``evals/harness.py``'s ``LOCK_FILE``).
 LOCK_FILE = "requests.lock.json"
+#: The final splits' day index beside it (``evals/harness.py``'s ``DAY_INDEX_FILE``).
+DAY_INDEX_FILE = "final-days.json"
 
 
 @dataclass(frozen=True)
@@ -125,7 +125,9 @@ def recorded(
     recorded_dir: Path = RECORDED_DIR, *, model: str = DEFAULT_MODEL, manifest: Path = MANIFEST_PATH
 ) -> tuple[str, ...]:
     """The splits with a letter that ``model``'s request lock in ``recorded_dir`` names (any read), in the order they
-    were declared; a letter's split is the manifest's. No lock (a scratch folder): none."""
+    were declared; a letter's split is the manifest's. A final split counts only once its first read is whole: the
+    day index beside the lock has a read-1 unit (complete or kept unanswered) for every letter the manifest gives
+    it. No lock (a scratch folder): none."""
     path = lock_path(recorded_dir, model)
     if not path.is_file():
         return ()
@@ -136,11 +138,22 @@ def recorded(
         if isinstance(entry, dict)
         for doc in entry.get("docs") or ()
     }
-    letters = json.loads(manifest.read_text(encoding="utf-8")).get("entries") or []
-    found = {
-        entry.get("split") for entry in letters if isinstance(entry, dict) and str(entry.get("id")) in docs
-    }
-    return tuple(name for name in names() if name in found)
+    letters = [
+        entry
+        for entry in json.loads(manifest.read_text(encoding="utf-8")).get("entries") or []
+        if isinstance(entry, dict)
+    ]
+    found = {entry.get("split") for entry in letters if str(entry.get("id")) in docs}
+    index = path.with_name(DAY_INDEX_FILE)
+    days = json.loads(index.read_text(encoding="utf-8")) if index.is_file() else {}
+
+    def whole(name: str) -> bool:
+        reads = days.get(name) if isinstance(days, dict) else None
+        first = reads.get("r1") if isinstance(reads, dict) else None
+        ids = {str(entry.get("id")) for entry in letters if entry.get("split") == name}
+        return bool(ids) and isinstance(first, dict) and ids <= set(first)
+
+    return tuple(name for name in names() if name in found and (not is_final(name) or whole(name)))
 
 
 def is_recorded(
@@ -150,5 +163,5 @@ def is_recorded(
     model: str = DEFAULT_MODEL,
     manifest: Path = MANIFEST_PATH,
 ) -> bool:
-    """Whether ``model``'s request lock in ``recorded_dir`` names a letter of the split ``name``."""
+    """Whether the split ``name`` is recorded in ``recorded_dir`` (:func:`recorded`)."""
     return name in recorded(recorded_dir, model=model, manifest=manifest)

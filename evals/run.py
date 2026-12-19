@@ -1288,7 +1288,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--today",
         type=date.fromisoformat,
         metavar="YYYY-MM-DD",
-        help="with --live, a final split (holdout4, newkinds): record its new units on this day, the UTC day and "
+        help="with --live, a final split (evals/splits.py): record its new units on this day, the UTC day and "
         "inside the letters' window; each unit keeps the day it was recorded on (the day index beside the "
         "recordings), so a read may span several days",
     )
@@ -1454,7 +1454,7 @@ def run_cli(args: Sequence[str] | None = None, *, backend: LLMBackend | None = N
         parser.error("--stop-file and --stop-at need --live (a replay starts no unit that could be cut)")
     if config.today is not None and not splits.is_final(config.split):
         parser.error(
-            f"--today records a final split (holdout4, newkinds) on the day it is recorded, not {config.split}; the "
+            f"--today records a final split on the day it is recorded, and {config.split} is not one; the "
             "development splits are recorded again on another day with --allow-another-today"
         )
     if config.today is not None and not config.live:

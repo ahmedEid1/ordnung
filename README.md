@@ -35,7 +35,8 @@ Ordnung reminds you in time. It never pays, sends or cancels anything for you.
 
 - **Ask about your letters:** every date and amount in an answer is checked against the record it cites.
 - **Helps you reply:** drafts, letters in the German layout (DIN 5008), proof of sending.
-- **Optional:** your phone over your home Wi-Fi, your other computer through your own sync folder (encrypted).
+- **Optional:** your phone over your home Wi-Fi, your other computer through your own sync folder (encrypted);
+  tested in emulation and with a simulated sync tool, not yet on physical phones or two physical computers.
 
 ## Install and run
 

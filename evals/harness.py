@@ -29,7 +29,9 @@ Commands (zero tokens; none calls a model):
 * ``ledger [FILE …]`` — what a recording cost, in calls and dollars, from its ledger;
 * ``unlock`` — free the recorder lock of a recorder that is no longer running;
 * ``retake --split S --repeat N --ids … --to DIR`` — move an incomplete unit's recordings aside and free their lock
-  entries, so it is recorded again whole on its new day; it lists each recording's sha256, outcome and cost;
+  entries, so it is recorded again whole on its new day; it lists each recording's sha256, outcome and cost.
+  ``--whole-read`` instead of ``--ids`` sets aside every unit of a final split's read N, complete ones too, so the
+  read is recorded again whole inside its window;
 * ``smoke --scratch DIR`` — the live smoke before a paid recording (it calls the model: a few cents), into a
   scratch folder that is thrown away.
 """
@@ -1282,8 +1284,9 @@ def capture_requests(
     ids: Sequence[str] | None = None,
     manifest: Path | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Replay every recorded split (or ``splits``; or the letters ``ids``) with every condition and return the lock
-    entry of each request made; a split is recorded when the request lock in ``recorded_dir`` names a letter of it
+    """Replay every recorded split (or ``splits``; or the letters ``ids``, whatever their split) with every condition
+    and return the lock entry of each request made; a split is recorded when the request lock in ``recorded_dir``
+    names a letter of it, a final split once its first read is whole in the day index
     (:func:`evals.splits.recorded`). Fails when a prediction errs (a missing recording, say). A final split's letters
     each take their unit's day from the day index beside the recordings, as every replay does (``evals/run.py``)."""
     from evals import run as eval_run
@@ -1295,7 +1298,11 @@ def capture_requests(
     manifest_entries = load_manifest(manifest_path)
     allowed = {entry.id for entry in manifest_entries}
     wanted = set(ids or ())
-    names = list(splits or registry.recorded(recorded_dir, model=model, manifest=manifest_path))
+    # letters named are replayed whatever their split's state (a final read recorded part of the way, say)
+    every = (
+        registry.names() if wanted else registry.recorded(recorded_dir, model=model, manifest=manifest_path)
+    )
+    names = list(splits or every)
     if wanted:
         names = [name for name in names if any(e.split == name and e.id in wanted for e in manifest_entries)]
     stale = eval_run.stale_prompts(recorded_dir / eval_run.safe_name(model), ordnung_prompt_hashes())
@@ -1439,34 +1446,58 @@ def retake(
     model: str = DEFAULT_MODEL,
     split: str | None = None,
     ids: Sequence[str] = (),
+    whole_read: bool = False,
 ) -> list[str]:
     """Move an incomplete unit's recordings out of ``recorded_dir`` into ``to`` and remove their request-lock entries,
     so the unit is recorded again whole on its new day (a unit's calls are all told one today). A unit is the letters
-    ``ids`` of ``split`` at run ``repeat``. A complete unit (in the day index) is never retaken. The retaken units
-    leave the day index.
+    ``ids`` of ``split`` at run ``repeat``. A complete unit (in the day index) is never retaken alone. The retaken
+    units leave the day index.
+
+    ``whole_read`` (no ``ids``) takes every unit of a final split's read ``repeat`` instead, complete ones too: those
+    in the day index and every letter of the split (its ids begin with ``<split>-``) the read's lock entries name. It
+    is for a read that has to be recorded again whole inside its window, such as one recorded with code other than
+    the protocol's; its results file is set aside by hand.
 
     Returns one line per recording moved (path, sha256, outcome, cost) and per call of the unit that left no recording
     (a timeout, an infrastructure error): the evidence of the retake. Nothing is moved when any target
     exists already."""
+    from evals import splits as registry
     from evals.run import safe_name
 
-    if not ids:
-        raise HarnessError("retake takes the letters of a unit: --split S --ids …")
     if split is None:
-        raise HarnessError("--ids names letters of one split: give --split too")
+        raise HarnessError("retake takes the letters of one split: give --split")
+    if whole_read and ids:
+        raise HarnessError("--whole-read takes every unit of the read: not with --ids")
+    if whole_read and not registry.is_final(split):
+        raise HarnessError(f"--whole-read sets a final split's read aside; {split} is not a final split")
+    if not ids and not whole_read:
+        raise HarnessError(
+            "retake takes the letters of a unit (--ids …), or a final split's whole read (--whole-read)"
+        )
     root = recorded_dir / safe_name(model)
     index = DayIndex(root / DAY_INDEX_FILE)
-    complete = index.units(split, repeat)
-    done = sorted(set(ids) & set(complete))
-    if done:
-        days = ", ".join(sorted({str(complete[entry_id]["day"]) for entry_id in done}))
-        raise HarnessError(
-            f"{', '.join(done)}: complete at run {repeat} (recorded on {days}); a complete unit is never retaken"
-        )
     lock = RequestLock(root / LOCK_FILE)
+    if whole_read:
+        named = {
+            doc for entry in lock_entries_of(lock, repeat=repeat).values() for doc in entry.get("docs") or []
+        }
+        ids = sorted(
+            index.attempted(split, repeat).keys() | {doc for doc in named if doc.startswith(f"{split}-")}
+        )
+        if not ids:
+            raise NothingToRetake(f"{split} read {repeat} has nothing recorded in {root}: nothing to retake")
+    else:
+        complete = index.units(split, repeat)
+        done = sorted(set(ids) & set(complete))
+        if done:
+            days = ", ".join(sorted({str(complete[entry_id]["day"]) for entry_id in done}))
+            raise HarnessError(
+                f"{', '.join(done)}: complete at run {repeat} (recorded on {days}); a complete unit is never retaken "
+                "alone (--whole-read sets a whole final read aside)"
+            )
     selected = lock_entries_of(lock, repeat=repeat, docs=ids)
     moves = [(key, path) for key in sorted(selected) for path in recordings_of(root, key)]
-    what = f"{', '.join(ids)} at run {repeat}"
+    what = f"every unit of {split} read {repeat}" if whole_read else f"{', '.join(ids)} at run {repeat}"
     if not moves:
         raise NothingToRetake(f"no cassette of {what} in {root}: nothing to retake")
     target_root = to / root.name
@@ -1517,6 +1548,11 @@ def retake(
         f"moved {len(moves)} recording(s) of {what} to {target_root} and removed {len(selected)} request-lock "
         f"{entries}: record the unit again whole"
     )
+    if whole_read:
+        lines.append(
+            f"{split} read {repeat} set aside whole: its {len(ids)} unit(s) left the day index; set its results file "
+            "aside, then record the read again whole inside the window"
+        )
     return lines
 
 
@@ -1824,12 +1860,19 @@ def _parser() -> argparse.ArgumentParser:
 
     retake_cmd = commands.add_parser(
         "retake",
-        help="move an incomplete unit's recordings aside (and their lock entries) so it is recorded again whole",
+        help="move an incomplete unit's recordings aside (and their lock entries) so it is recorded again whole, or a "
+        "final split's whole read (--whole-read)",
     )
     retake_cmd.add_argument("--to", type=Path, required=True, help="where the recordings go (a fresh folder)")
     retake_cmd.add_argument("--repeat", type=int, default=1, metavar="N", help="the run (default 1)")
-    retake_cmd.add_argument("--split", help="the letters' split (with --ids)")
+    retake_cmd.add_argument("--split", help="the letters' split")
     retake_cmd.add_argument("--ids", nargs="+", default=[], help="the unit's letters")
+    retake_cmd.add_argument(
+        "--whole-read",
+        action="store_true",
+        help="every unit of the final split's read N, complete ones too (not with --ids): a read to be recorded "
+        "again whole inside its window",
+    )
     retake_cmd.add_argument(
         "--recorded-dir", type=Path, default=None, help="recordings root (default: the benchmark's)"
     )
@@ -1880,6 +1923,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     model=args.model,
                     split=args.split,
                     ids=args.ids,
+                    whole_read=args.whole_read,
                 )
             except NothingToRetake as exc:
                 print(f"error: {exc}", file=sys.stderr)

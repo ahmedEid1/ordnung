@@ -413,6 +413,42 @@ def test_retake_refuses_a_complete_unit_an_unknown_one_and_a_call_without_its_le
     assert not (tmp_path / "aside").exists()
 
 
+def test_a_whole_final_read_is_set_aside_to_be_recorded_again_inside_the_window(
+    tmp_path: Path, two_days: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A read that has to be recorded again (made with code other than the protocol's, say) is recorded again whole
+    inside its window: ``retake --whole-read`` moves every unit of a final split's read aside, complete ones too,
+    frees their lock entries and takes them out of the day index. Never with --ids or for a split that is not final;
+    a read with nothing recorded has nothing to set aside."""
+    manifest = two_days
+    ids = letters(manifest)
+    results = tmp_path / "results" / f"{D1.isoformat()}-{MODEL}-{SPLIT}.json"
+    before = cassettes(root(tmp_path))
+    common = ["retake", "--to", str(tmp_path / "invalid"), "--recorded-dir", str(tmp_path / "recorded")]
+    assert harness.main([*common, "--split", SPLIT, "--whole-read", "--ids", ids[0]]) == 2
+    assert "--ids" in capsys.readouterr().err
+    assert harness.main([*common, "--split", "dev", "--whole-read"]) == 2
+    assert "not a final split" in capsys.readouterr().err
+    assert harness.main([*common, "--split", SPLIT, "--repeat", "2", "--whole-read"]) == 1
+    assert "nothing to retake" in capsys.readouterr().err
+    assert cassettes(root(tmp_path)) == before and len(units(tmp_path)) == 3
+    assert harness.main([*common, "--split", SPLIT, "--whole-read"]) == 0
+    out = capsys.readouterr().out
+    assert all(path.name in out for path in before) and f"{SPLIT} read 1 set aside whole" in out
+    assert not cassettes(root(tmp_path)) and units(tmp_path) == {}
+    lock = json.loads((root(tmp_path) / harness.LOCK_FILE).read_text(encoding="utf-8"))
+    assert not any(set(entry["docs"]) & set(ids) for entry in lock.values())
+    # recorded again whole on a later day of the window, its first results file set aside first
+    results.rename(tmp_path / "invalid" / results.name)
+    backend = FakeBackend(FinalResponder(manifest))
+    stand_in(monkeypatch, backend)
+    later = D2 + timedelta(days=1)
+    _at(monkeypatch, later)
+    assert run(tmp_path, manifest, "--live", "--today", later.isoformat()) == 0
+    assert backend.calls and results.is_file()
+    assert {unit["day"] for unit in units(tmp_path).values()} == {later.isoformat()}
+
+
 # --------------------------------------------------------------------------------------------------
 # (d) the stop file and --stop-at stop at a unit boundary
 # --------------------------------------------------------------------------------------------------

@@ -30,7 +30,7 @@ What is measured:
 | `generate.py`, `gen/` | the generator of `dataset/` (the labels' date arithmetic is `gen/law.py`, never `ordnung.rules`) |
 | `verify_labels.py` | a re-check of the labels that shares no code with the generator or the app |
 | `law/` | the sections of the federal statutes the labels' periods rest on, word for word as Gesetze im Internet gives them, the Länder's delivery rules (`laender.txt`), each from the Land's legal portal or law gazette (for Bremen, Rheinland-Pfalz, Saarland and Sachsen-Anhalt no text could be retrieved, and their blocks say so), and `law/SOURCES.md`: where each comes from, the day it was fetched and its sha256 |
-| `splits.py` | the splits: their role, their letters' variants, and which are recorded yet (those the request lock names a letter of) |
+| `splits.py` | the splits: their role, their letters' variants, and which are recorded yet (those the request lock names a letter of; a final split once its first read is whole) |
 | `conditions.py`, `prompts/` | the four conditions, and the prompts of the three that are not Ordnung's pipeline (Ordnung's own are in `src/ordnung/llm/prompts/`) |
 | `sender_land.py` | the replay of Ordnung without the sender's Land, as the app runs until the person sets it: the end-to-end run's parity reference |
 | `run.py`, `records.py`, `metrics.py`, `report.py` | the runner, the manifest's and the answers' types, the scoring, and the results files (with `--check`'s comparison of a replay and a results file) |
@@ -103,11 +103,14 @@ The controls of a recorded read, which the protocol's commands use:
   no results file and names what differs on stdout.
 - **`python -m evals.harness retake`** moves an incomplete unit's recordings aside with their request-lock entries
   (`--split`, `--repeat`, `--ids`), so it is recorded again whole, and prints each recording's path, sha256, outcome
-  and cost; a retaken unit leaves the day index.
+  and cost; a retaken unit leaves the day index. With `--whole-read` instead of `--ids` it sets aside every unit of a
+  final split's read, complete ones too, for a read that has to be recorded again whole inside its window (its
+  results file is set aside by hand).
 
 ```bash
 .venv/bin/python -m evals.run --split holdout5 --repeat 2 --check evals/results/<date>-claude-sonnet-5-holdout5-r2.json   # a read against its live file
 .venv/bin/python -m evals.harness retake --split holdout5 --repeat 2 --ids <letter-id> --to /tmp/retakes                      # an incomplete unit
+.venv/bin/python -m evals.harness retake --split holdout5 --repeat 2 --whole-read --to /tmp/retakes                           # a whole read, to record it again
 ```
 
 ## Where results go
