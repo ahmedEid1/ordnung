@@ -3098,6 +3098,30 @@ def test_a_card_doesnt_ask_for_an_arrival_day_the_person_entered() -> None:
     check_rows(A_CARD_DOESNT_ASK_FOR_AN_ARRIVAL_DAY_THE_PERSON_ENTERED, check)
 
 
+def test_a_card_doesnt_ask_for_a_delivery_day_the_letter_states() -> None:
+    def check(kind: str, labour_court: bool) -> None:
+        stated = letter_advice(kind, today=TODAY, labour_court=labour_court, delivery_stated=True)
+        assert stated is not None
+        assert "the letter states" in stated.steps[0] and "you entered" not in stated.steps[0]
+        assert not stated.steps[0].startswith(("Find", "Enter"))
+        # a day the person entered is named as theirs, whatever the letter states
+        entered = letter_advice(
+            kind, today=TODAY, labour_court=labour_court, arrival_confirmed=True, delivery_stated=True
+        )
+        assert entered is not None and "you entered" in entered.steps[0]
+
+    check_rows(
+        [
+            ("court_payment_order", False),
+            ("court_payment_order", True),
+            ("enforcement_order", False),
+            ("enforcement_order", True),
+            ("dismissal", False),
+        ],
+        check,
+    )
+
+
 def test_the_dismissal_card_and_registration_to_do_mention_apprentices() -> None:
     card = letter_advice("dismissal", today=TODAY)
     assert card is not None

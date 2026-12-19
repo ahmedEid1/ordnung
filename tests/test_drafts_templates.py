@@ -51,6 +51,7 @@ from ordnung.models import (
     ExtractedChange,
     Identifier,
     LetterDetails,
+    PeriodUnit,
     Profile,
     Remedy,
 )
@@ -465,6 +466,66 @@ async def test_objection_to_a_court_order_uses_the_statutory_remedy(
     assert "only part of it" in note and "form that came with the order" in note
     vb = await compose(ctx, "objection", doc_id=ids["enforcement"])
     assert "Einspruch ein." in vb.body and "einstweilen einzustellen" not in vb.body
+
+
+TAX_LAW, FINES, ADMIN_LAW = "§ 357 Abs. 1 AO", "§ 67 Abs. 1 OWiG", "§ 70 Abs. 1 VwGO"
+
+
+@pytest.mark.parametrize(
+    ("sender", "remedy", "periods", "law"),
+    [
+        ("fa", "einspruch", [(2, "weeks", None)], FINES),
+        ("office", "einspruch", [(2, "weeks", "§ 67 OWiG")], FINES),
+        # a coercive fine (Zwangsgeld) may be filed as a fine too: its remedy is its sender's law, with or without its §
+        ("fa", "einspruch", [(1, "months", "§ 355 AO")], TAX_LAW),
+        ("fa", "einspruch", [(1, "months", None)], TAX_LAW),
+        ("fa", "einspruch", [("2026-10-26", None, "§ 355 AO")], TAX_LAW),
+        ("office", "widerspruch", [("2026-10-26", None, None)], ADMIN_LAW),
+        # one letter with a fine and another decision: the fine's own law wins
+        ("fa", "einspruch", [(1, "months", "§ 355 AO"), (2, "weeks", "§ 67 OWiG")], FINES),
+    ],
+)
+async def test_an_objection_to_a_fine_goes_by_the_remedy_of_the_letter(
+    ctx: AppContext,
+    ids: dict[str, str],
+    sender: str,
+    remedy: str,
+    periods: list[tuple[Any, PeriodUnit | None, str | None]],
+    law: str,
+) -> None:
+    office = ctx.store.add_party(
+        name="Stadt Beispielhausen", kind="authority", address="Markt 1, 12345 Beispielhausen"
+    )
+    party = office.id if sender == "office" else ids[sender]
+    doc_id = _doc(
+        ctx,
+        "fine",
+        kind="fine",
+        title="Fine",
+        doc_date="2026-09-15",
+        party_id=party,
+        remedy=Remedy.model_validate({"type": remedy}),
+    )
+    for start, unit, basis in periods:
+        period = (
+            {"type": "fixed", "date": start}
+            if unit is None
+            else {"type": "relative", "anchor": "receipt", "amount": start, "unit": unit}
+        )
+        spec = DateSpec.model_validate({**period, "nature": "objection", "legal_basis": basis})
+        ctx.store.add_item(
+            kind="deadline",
+            title="Object",
+            due_date="2026-10-01",
+            doc_id=doc_id,
+            party_id=party,
+            date_spec=spec,
+        )
+    draft = await compose(ctx, "objection", doc_id=doc_id)
+    assert draft.send_guidance is not None
+    assert law in draft.send_guidance.form_note
+    by_email = any(c.channel == "email" and c.allowed for c in draft.send_guidance.channels)
+    assert by_email is (law == TAX_LAW)
 
 
 async def test_suspending_enforcement_is_a_ticked_choice(ctx: AppContext, ids: dict[str, str]) -> None:

@@ -68,6 +68,18 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   folder (`--system-prompt-file`), so only the flags, the answer's form and Ask's tool list stay on the
   command line. One Windows still wouldn't start is refused with what to do.
 
+- **A letter that states its delivery day is no longer said to count from its date.** A fine with "zugestellt am
+  18.12.2026" on its yellow envelope was counted from that day, but its page still said "Counted from the letter
+  date" and asked when it arrived. The page now names the day it counts from, with *Not right? Enter the day* to
+  correct it. Where the question stays — another to-do leads the page, some dates count from the letter's date, or an
+  operating-cost statement's card needs the day — it says what the letter states. The card of a court order or a
+  dismissal then doesn't ask for the day either, and *Why this date?* of a rent increase and of the registration as
+  job-seeking names the stated day too. No date changes.
+- **An objection to a fine is sent under the law on fines.** *How to send it* cited § 70 VwGO for a
+  Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
+  offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine
+  (Zwangsgeld) — its objection is a Widerspruch, runs for months or names another law — keeps its sender's law.
+
 ### Security
 
 - **A letter can no longer make Claude Code send a file from your computer.** Claude Code reads the file an

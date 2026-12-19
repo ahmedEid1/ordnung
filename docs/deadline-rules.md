@@ -1285,6 +1285,7 @@ Windows are not moved off weekends; `safe_date` gives the working day before.
 | Employment notice | hand-signed letter (§ 623 BGB) | as for tenancy |
 | Switching health insurer | — | join the new insurer; it notifies the old one (§ 175 SGB V) |
 | Tax objection | in writing or electronically, or in person (§ 357 AO) | ELSTER, fax, e-mail, Einwurf-Einschreiben, letter, in person |
+| Objection to a fine (*Bußgeldbescheid*), a tax office's too | signed, in writing or for the record — plain e-mail is **not** enough (§ 67 OWiG; a court's penal order: § 410 StPO); a coercive fine (*Zwangsgeld*: a Widerspruch, a period of months or another law named) follows its sender's row | Einwurf-Einschreiben, fax of the signed letter, in person, letter, the authority's own ID-based portal |
 | Other objections | signed, in writing or for the record — plain e-mail is **not** enough (§ 70 VwGO, § 84 SGG) | Einwurf-Einschreiben, fax of the signed letter, in person, letter, the authority's own ID-based portal |
 | General reply | none | e-mail, portal, letter, fax |
 | Objection to a court payment order (`zpo_692`) | in writing to the court, best on the enclosed form; no reasons needed; **not by e-mail** (§ 694, § 692 Abs. 1 Nr. 5 ZPO) | signed form by Einwurf-Einschreiben, online-mahnantrag.de (ID card or barcode print-out), a *Rechtsantragstelle* (`zpo_129a`: at another court than the issuing one it only counts once the record arrives there — go early), fax of the signed form, letter |

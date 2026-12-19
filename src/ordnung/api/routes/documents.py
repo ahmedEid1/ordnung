@@ -104,7 +104,7 @@ from ordnung.models import (
 from ordnung.phone import PhoneRefusal
 from ordnung.phone.access import LIMIT_MESSAGES, UPLOAD_TOO_MANY_MESSAGE
 from ordnung.rules.advice import letter_advice, settles
-from ordnung.rules.deadlines import parse_date
+from ordnung.rules.deadlines import from_stated_delivery, parse_date
 from ordnung.rules.routing import (
     alternative_notice,
     announced_end,
@@ -393,6 +393,26 @@ def _with_reminder_notes(store: Store, items: list[Item], today: date) -> list[I
 DEALT_WITH_TAG = "dealt-with"
 
 
+#: Rules of a receipt that counts from the letter's arrival whatever anchor its period was read with: a private
+#: sender's letter, a court's, one served with a Postzustellungsurkunde.
+_FROM_ARRIVAL = frozenset({"private_sender_arrival", "zpo_180", "pzu"})
+
+
+def delivery_stated(items: Sequence[Item]) -> bool:
+    """Whether every open to-do that counts from the letter's arrival counts from a delivery day the letter states: the
+    page then asks for no day (``needsArrivalDate`` in ``web/src/features/document/verdict.ts``), nor does the card."""
+    from_arrival = [
+        item
+        for item in items
+        if item.status in ("open", "missed", "snoozed")
+        and (
+            (item.date_spec is not None and item.date_spec.anchor == "receipt")
+            or (item.computation is not None and not _FROM_ARRIVAL.isdisjoint(item.computation.rule_ids))
+        )
+    ]
+    return bool(from_arrival) and all(from_stated_delivery(item.computation) for item in from_arrival)
+
+
 def letter_card(store: Store, document: Document, today: date) -> LetterAdvice | None:
     """The "get advice" card of a high-stakes letter, worked out on read from its kind, its dates,
     the amounts read from it, its text and its to-dos (:func:`ordnung.rules.advice.letter_advice`).
@@ -431,6 +451,7 @@ def letter_card(store: Store, document: Document, today: date) -> LetterAdvice |
         today=today,
         arrived=arrived,
         arrival_confirmed=document.received_date is not None,
+        delivery_stated=document.received_date is None and delivery_stated(items),
         letter_date=letter_date,
         region=region,
         old_amount=change.old_amount if change is not None else None,

@@ -91,6 +91,11 @@ ASSUMED_DELIVERY_WARNING: Final = (
 NEEDS_DELIVERY_WARNING: Final = (
     "We need the day the letter was delivered — the date the postman wrote on the yellow envelope."
 )
+#: How a receipt names a delivery day the letter itself states, in its summary ("two weeks after delivery on
+#: Fri 18 Dec 2026 (as stated on the letter)", :class:`_Anchor`) or, for a rule with a summary of its own, in a step
+#: (:mod:`ordnung.rules.letters`). The letter page reads the same words (``web/src/features/document/verdict.ts``; a test
+#: keeps the two equal).
+STATED_DELIVERY: Final = re.compile(r"\b[Dd]elivery on ([^()]+) \(as stated on the letter\)")
 PRIVATE_SENDER_WARNING: Final = (
     "No delivery days were added: the rule that a letter counts as delivered a few days after posting "
     "is only for authorities' letters, and this sender is not an authority. The period runs from the "
@@ -950,6 +955,16 @@ def stated_delivery_day(ctx: RuleContext) -> date | None:
         day for day in ctx.delivery_days if written <= day <= written + timedelta(days=DELIVERY_DAY_SPAN)
     }
     return found.pop() if len(found) == 1 else None
+
+
+def from_stated_delivery(receipt: ComputationReceipt | None) -> bool:
+    """Whether a receipt counts from a delivery day the letter itself states, as its summary or a step says.
+
+    Only the engine's own words prove it: a date the person set, a later month of a repeating payment and the date of
+    the letter's own notice kept over the reading's say nothing of an assumed arrival either."""
+    if receipt is None or receipt.due_date is None:
+        return False
+    return any(STATED_DELIVERY.search(text) for text in (receipt.summary, *(s.label for s in receipt.steps)))
 
 
 def _resolve_anchor(
