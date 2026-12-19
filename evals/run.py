@@ -17,29 +17,15 @@ prompt's text changed under the same version (the baselines' keys include their 
 
 Each (letter, condition) prediction is also cached in ``evals/results/cache/<run_id>/`` together
 with a fingerprint of the prompts (full text) and code it depends on, under a name that includes the
-letter's inputs (file hash, today, regions), so a rerun only redoes what changed or failed. Results go to ``evals/results/<YYYY-MM-DD>-<model>-<split>.json``; a complete,
-error-free live run of every condition on the test split also regenerates ``docs/evals.md`` and its
-chart. A run of some conditions never does (the page would lose the others' published rows): a
-condition recorded again after the published run (``llm_rules_tool``, :data:`RECORD_AGAIN`) joins it
-with ``python -m evals.report … --add-condition``, which keeps the held-out run's own conditions as
-they were.
+letter's inputs (file hash, today, regions), so a rerun only redoes what changed or failed. Results go to
+``evals/results/<YYYY-MM-DD>-<model>-<split>.json`` (``--results-dir``: another folder). A run never writes the
+report: ``docs/evals.md``, its chart and the README's block are ``python -m evals.summary``'s, rendered from the
+results files.
 
-The ``holdout`` split (``--split holdout``, results ``<YYYY-MM-DD>-<model>-holdout.json``) is recorded
-once, with every condition and the prompts frozen; its run never rewrites ``docs/evals.md`` (not even
-with ``--docs``) — it joins the published page as a section of its own with ``python -m evals.report
-<published run>.json --holdout-run <holdout run>.json``.
-
-The ``holdout2`` split (``--split holdout2``, results ``<YYYY-MM-DD>-<model>-holdout2.json``) was written
-after the release's last change to how letters are read; it follows the same rule: recorded once, nothing tuned on it, and
-its run never rewrites ``docs/evals.md`` (not even with ``--docs``). It joins the published page with
-``python -m evals.report <published run>.json --holdout2-run <holdout2 run>.json``.
-
-The ``holdout3`` split (``--split holdout3``, results ``<YYYY-MM-DD>-<model>-holdout3.json``) was written
-after the code freeze and is audited blind before its one recording; the same rule holds: recorded once, nothing tuned on it, its run
-never rewrites ``docs/evals.md`` (not even with ``--docs``), and a replay of it needs ``--results-dir``. It
-joins the published page with ``python -m evals.report <published run>.json --holdout3-run <holdout3 run>.json``.
-The splits and their roles live in :mod:`evals.splits` (``holdout4`` and ``newkinds``, the final run's, are
-declared there before their letters exist; the held-out rules apply to them).
+The splits and their roles live in :mod:`evals.splits`. A replay of a held-out split scores its recordings with
+the checked-out code, so it needs ``--results-dir`` (or a gate's thresholds, which write no results file) and never
+lands beside the recorded run. ``holdout`` to ``holdout4`` and ``newkinds`` were held out by earlier runs and are
+development material now: the code was tuned on them.
 
 A final split's letters were written for a planned day and are valid through the last day of their window
 (``final_day`` and ``valid_until`` in the manifest). Its unit is one letter in one read with all its conditions: a live
@@ -180,8 +166,8 @@ class RunConfig:
     #: The recorder lock a live run holds (``None``: ``.recording.lock`` in ``recorded_dir``; the CLI always names
     #: the shared :data:`evals.harness.RECORDER_LOCK`).
     recorder_lock: Path | None = None
-    #: A live setup shared with other runs (one budget, one waiting, one ledger for several runs, as the stress
-    #: cells' recording): the run uses it instead of its own, and its caller holds the recorder lock throughout.
+    #: A live setup shared with other runs (one budget, one waiting, one ledger for several runs): the run uses it
+    #: instead of its own, and its caller holds the recorder lock throughout.
     live_setup: harness.LiveSetup | None = None
     #: Check every replayed request against the request lock (``lock-requests`` captures without it).
     check_requests: bool = True
@@ -204,7 +190,6 @@ class RunConfig:
     timeout_s: float = DEFAULT_TIMEOUT_S
     run_id: str | None = None
     run_date: str | None = None
-    write_docs: bool | None = None  # None: only for a complete test-split run without errors (not held-out)
     allow_errors: bool = False
     #: The CI gate checks Ordnung: the tool condition, whose recorded answers go missing on replay when
     #: the rules tools' descriptions change in code, is then left out with a warning (see
@@ -220,8 +205,6 @@ class RunConfig:
     manifest_path: Path = MANIFEST_PATH
     recorded_dir: Path = RECORDED_DIR
     results_dir: Path = RESULTS_DIR
-    docs_path: Path = report.DOCS_PATH
-    chart_path: Path = report.CHART_PATH
 
     @property
     def dataset_dir(self) -> Path:
@@ -234,7 +217,7 @@ class RunConfig:
 
     @property
     def every_condition(self) -> bool:
-        """Every benchmark condition runs: a published page from fewer would drop the others' rows."""
+        """Every benchmark condition runs (a final split's unit is a letter with all its conditions)."""
         return set(CONDITIONS) <= set(self.conditions)
 
     @property
@@ -279,8 +262,6 @@ NOT_STARTED = "not run: stopped at a unit boundary"
 @dataclass
 class RunOutcome:
     runs: list[ModelRun]
-    docs_path: Path | None = None
-    chart_path: Path | None = None
 
     @property
     def ok(self) -> bool:
@@ -936,8 +917,8 @@ async def run_benchmark(
 ) -> RunOutcome:
     """Predict, score and report for every configured model.
 
-    ``backend`` overrides the replay/live backend (tests pass a ``FakeBackend``). Results and docs
-    are written only for models whose run had no errors, unless ``allow_errors`` is set. ``alert`` hears what
+    ``backend`` overrides the replay/live backend (tests pass a ``FakeBackend``). A results file
+    is written only for a model whose run had no errors, unless ``allow_errors`` is set. ``alert`` hears what
     must be said even when ``progress`` is silent (``--quiet``): why predictions failed, why the run stopped,
     and a usage limit's wait. A live run holds the recorder lock throughout (:class:`evals.harness.RecorderLock`).
     """
@@ -1100,31 +1081,6 @@ async def _run_models(
             continue
         run.results_path = report.write_json(config.results_dir / config.results_name(model), run.results)
         say(f"{model}: results → {run.results_path}")
-    finished = [run.results for run in outcome.runs if run.results is not None]
-    write_docs = config.write_docs
-    if write_docs is None:
-        # The published page only from a complete, error-free live run of every condition
-        # (--allow-errors scores missing answers as empty — fine for a look, not for docs/evals.md; a
-        # run of some conditions joins the published run with evals.report --add-condition). A replay
-        # recomputes the numbers without touching the page, which may also show a re-scored run
-        # (evals.report --rescored); pass --docs to force it.
-        write_docs = (
-            config.live
-            and config.split == "test"
-            and not config.partial
-            and config.every_condition
-            and outcome.ok
-            and not any(run.errors for run in outcome.runs)
-        )
-    if splits.is_held_out(config.split) or config.repeat > 1:
-        # A held-out run sits beside the published one (evals.report --holdout-run / --holdout2-run /
-        # --holdout3-run); it never replaces the page. Nor does a repeat: the page shows run 1.
-        write_docs = False
-    if write_docs and finished:
-        outcome.docs_path, outcome.chart_path = report.write_docs(
-            finished, docs_path=config.docs_path, chart_path=config.chart_path
-        )
-        say(f"docs → {outcome.docs_path}" + (f", chart → {outcome.chart_path}" if outcome.chart_path else ""))
     return outcome
 
 
@@ -1155,10 +1111,8 @@ def _unit_writer(
 
 
 def check_against(outcome: RunOutcome, path: Path) -> list[str]:
-    """How a replay differs from the results file at ``path`` in its predictions and metrics (``[]``: equal), as
-    ``make eval-reproduce`` compares them (what a replay measures itself, wall time and the backend's name, aside)."""
-    from evals.reproduce import compare_run
-
+    """How a replay differs from the results file at ``path`` in its predictions and metrics (``[]``: equal), by
+    :func:`evals.report.compare_results` (what a replay measures itself, wall time and the backend's name, aside)."""
     try:
         published = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -1177,7 +1131,7 @@ def check_against(outcome: RunOutcome, path: Path) -> list[str]:
         if problems:
             continue
         replayed = json.loads(json.dumps(run.results, ensure_ascii=False))  # as a results file holds it
-        for condition, verdict in compare_run(published, replayed).items():
+        for condition, verdict in report.compare_results(published, replayed).items():
             if verdict["verdict"] != "exact":
                 drift = ", ".join(f"{kind} {', '.join(paths)}" for kind, paths in verdict["drift"].items())
                 changed = len(verdict["changes"])
@@ -1205,14 +1159,11 @@ def _refuse_to_replace_a_recording(path: Path, backend: str) -> None:
 
 
 REPLAY_MISS = "no recorded response"
-#: How to record a condition added after the published run again, and publish it (docs never change
-#: on the recording itself: it runs one condition). Recording costs tokens: see ``docs/evals.md``.
+#: How to record a condition whose recorded answers no longer replay (its prompt or tool definitions changed).
+#: Recording calls the model and costs tokens.
 RECORD_AGAIN = (
     "record it again with `python -m evals.run --live --split dev --conditions {condition} --allow-another-today` "
-    "and then `--split test` (neither rewrites docs/evals.md; both splits' letters are pinned to their own days), "
-    "then add the test run to the published one: "
-    "`python -m evals.report evals/results/<run>.json --rescored evals/results/<run>-rescored.json "
-    "--add-condition {condition}=evals/results/<new run>.json --note <finding>.md`"
+    "and then `--split test` (both splits' letters are pinned to their own days)"
 )
 #: The only condition a gated replay may leave out: its replay key includes the rules tools' Python
 #: docstrings and schemas, which change with the code. The published baselines' prompts are files
@@ -1330,15 +1281,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--split",
         choices=splits.names(),
         default=DEFAULT_SPLIT,
-        help="dataset split (default: test; holdout, holdout2 and holdout3 are each recorded once, nothing is "
-        "tuned on them, and none of them rewrites docs/evals.md; holdout4 and newkinds are the final run's, "
-        "declared before their letters exist: evals/splits.py)",
+        help="dataset split (default: test; evals/splits.py gives each one's role: holdout to holdout4 and "
+        "newkinds, held out by earlier runs, are development material now, the code having been tuned on them)",
     )
     parser.add_argument(
         "--today",
         type=date.fromisoformat,
         metavar="YYYY-MM-DD",
-        help="with --live, a final split (holdout4, newkinds): record its new units on this day, the UTC day and "
+        help="with --live, a final split (evals/splits.py): record its new units on this day, the UTC day and "
         "inside the letters' window; each unit keeps the day it was recorded on (the day index beside the "
         "recordings), so a read may span several days",
     )
@@ -1412,13 +1362,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     resume.add_argument("--no-resume", dest="resume", action="store_false", help="ignore cached predictions")
     parser.add_argument("--recorder-lock", type=Path, default=harness.RECORDER_LOCK, help=argparse.SUPPRESS)
-    docs = parser.add_mutually_exclusive_group()
-    docs.add_argument(
-        "--docs", dest="write_docs", action="store_true", default=None, help="always regenerate docs/evals.md"
-    )
-    docs.add_argument(
-        "--no-docs", dest="write_docs", action="store_false", help="never regenerate docs/evals.md"
-    )
     parser.add_argument("--allow-errors", action="store_true", help="write results even if some calls failed")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="bootstrap seed")
     parser.add_argument(
@@ -1432,8 +1375,6 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=f"results directory (default: {RESULTS_DIR.name}/; the gate's replay writes none unless given)",
     )
-    parser.add_argument("--docs-path", type=Path, default=report.DOCS_PATH, help=argparse.SUPPRESS)
-    parser.add_argument("--chart-path", type=Path, default=report.CHART_PATH, help=argparse.SUPPRESS)
     parser.add_argument("--quiet", action="store_true", help="no per-letter progress lines")
     parser.add_argument(
         "--min-accuracy",
@@ -1475,15 +1416,12 @@ def config_from_args(ns: argparse.Namespace) -> RunConfig:
         timeout_s=ns.timeout,
         run_id=ns.run_id,
         run_date=ns.run_date,
-        write_docs=ns.write_docs,
         allow_errors=ns.allow_errors,
         seed=ns.seed,
         resamples=ns.resamples,
         manifest_path=ns.manifest,
         recorded_dir=ns.recorded_dir,
         results_dir=ns.results_dir or RESULTS_DIR,
-        docs_path=ns.docs_path,
-        chart_path=ns.chart_path,
     )
 
 
@@ -1516,7 +1454,7 @@ def run_cli(args: Sequence[str] | None = None, *, backend: LLMBackend | None = N
         parser.error("--stop-file and --stop-at need --live (a replay starts no unit that could be cut)")
     if config.today is not None and not splits.is_final(config.split):
         parser.error(
-            f"--today records a final split (holdout4, newkinds) on the day it is recorded, not {config.split}; the "
+            f"--today records a final split on the day it is recorded, and {config.split} is not one; the "
             "development splits are recorded again on another day with --allow-another-today"
         )
     if config.today is not None and not config.live:
@@ -1526,12 +1464,6 @@ def run_cli(args: Sequence[str] | None = None, *, backend: LLMBackend | None = N
     if ns.check is not None and config.live:
         parser.error("--check replays and compares: not with --live")
     held_out = splits.is_held_out(config.split)
-    if held_out and config.write_docs:
-        option = "--holdout-run" if config.split == report.HOLDOUT_SPLIT else f"--{config.split}-run"
-        parser.error(
-            f"a {config.split} run never rewrites docs/evals.md: add it to the published page with "
-            f"`python -m evals.report <published run>.json {option} <{config.split} run>.json`"
-        )
     # With thresholds this is the CI gate, which checks Ordnung: the tool condition may lack recordings.
     config.gate_ordnung_only = ns.min_accuracy is not None or ns.max_dangerous_late is not None
     config.write_results = config.live or not config.gate_ordnung_only or ns.results_dir is not None

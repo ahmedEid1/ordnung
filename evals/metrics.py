@@ -1079,7 +1079,7 @@ def _stats(values: Sequence[float]) -> dict[str, float | None]:
     if not values:
         return {"mean": None, "p50": None, "p95": None, "total": 0.0}
     # math.fsum is exactly rounded: the letters finish in any order (concurrent), and the built-in sum of floats
-    # changed in Python 3.12, so its last digits differed by order and by version (as evals/ask/metrics.py)
+    # changed in Python 3.12, so its last digits differed by order and by version
     total = math.fsum(values)
     return {
         "mean": total / len(values),

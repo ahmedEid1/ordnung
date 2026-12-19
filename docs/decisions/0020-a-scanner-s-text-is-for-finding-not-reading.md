@@ -49,7 +49,7 @@ checked against, not sent to Claude and not evidence for anything.
 
 ## Rejected
 - **A field on `Document`**, even one worked out on read: Ask's ledger fingerprint hashes every field, so
-  every recording of the demo and the Ask benchmark would stop replaying.
+  every recording of the demo (and of the Ask benchmark, then) would stop replaying.
 - **The `pages` table** (its text, or a new column): page text feeds the evidence checks, the payment
   details and Ask's `get_document`; a column needs a migration.
 - **The search indexes:** they are Ask's search too, so Ask could match and quote scanner text; and an

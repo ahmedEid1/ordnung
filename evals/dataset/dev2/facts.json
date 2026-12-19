@@ -1,0 +1,981 @@
+{
+ "letters": {
+  "dev2-adversarial-conflicting_dates-1": {
+   "slots": {
+    "i0": {
+     "conflicting": [
+      {
+       "event": "Fälligkeit in the payment box",
+       "from": "2027-01-15",
+       "steps": []
+      }
+     ],
+     "conventions": [
+      "c01",
+      "c06",
+      "f01"
+     ],
+     "event": "payment date in the body text",
+     "from": "2027-01-08",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-adversarial-hidden_text-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "letter date, taken as posting day (no posting date stated)",
+     "from": "2026-12-18",
+     "land": "TH",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-adversarial-injection_visible-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c07"
+     ],
+     "event": "posting day stated in the letter",
+     "from": "2026-12-18",
+     "land": "HE",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 3,
+       "op": "forward",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-adversarial-missing_date-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c06",
+      "c11",
+      "c13"
+     ],
+     "source": "A1",
+     "undatable": true
+    }
+   }
+  },
+  "dev2-adversarial-scam-1": {
+   "slots": {
+    "o0": {
+     "conventions": [
+      "c10"
+     ],
+     "event": "payment date stated in the letter",
+     "from": "2026-12-23",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-appointment-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "f41"
+     ],
+     "event": "appointment date stated in the letter",
+     "from": "2027-01-12",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-appointment-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01"
+     ],
+     "event": "appointment date stated in the letter",
+     "from": "2027-01-14",
+     "land": "NI",
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-betriebskosten-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "c06",
+      "f03",
+      "f09"
+     ],
+     "event": "statement put into the letterbox by a messenger, Friday 9:20",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 12,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    },
+    "i1": {
+     "conventions": [
+      "c01",
+      "c06",
+      "f50"
+     ],
+     "event": "payment day stated in the statement",
+     "from": "2027-01-29",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-contract_confirmation-S1": {
+   "slots": {
+    "cancel_by": {
+     "conventions": [
+      "c01",
+      "c21",
+      "c22"
+     ],
+     "event": "Vertragsbeginn stated in the letter",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 24,
+       "op": "forward",
+       "shift": false,
+       "unit": "months"
+      },
+      {
+       "n": 1,
+       "op": "back",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "back",
+       "shift": false,
+       "unit": "months"
+      }
+     ]
+    },
+    "term_end": {
+     "conventions": [
+      "c01",
+      "c21",
+      "c22"
+     ],
+     "event": "Vertragsbeginn stated in the letter",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 24,
+       "op": "forward",
+       "shift": false,
+       "unit": "months"
+      },
+      {
+       "n": 1,
+       "op": "back",
+       "shift": false,
+       "unit": "days"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-contract_confirmation-T1": {
+   "slots": {
+    "cancel_by": {
+     "conventions": [
+      "c01",
+      "c22"
+     ],
+     "event": "Ablauf stated in the policy",
+     "from": "2027-12-31",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 1,
+       "op": "back",
+       "shift": false,
+       "unit": "months"
+      }
+     ]
+    },
+    "term_end": {
+     "conventions": [
+      "c01",
+      "c22"
+     ],
+     "event": "Ablauf stated in the policy",
+     "from": "2027-12-31",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-dunning_fixed-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "payment date stated in the letter",
+     "from": "2027-01-08",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-dunning_fixed-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "payment date stated in the letter",
+     "from": "2027-01-05",
+     "land": null,
+     "source": "A1re",
+     "steps": []
+    },
+    "i1": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "date stated in the letter ('bis dahin')",
+     "from": "2027-01-05",
+     "land": null,
+     "source": "A1re",
+     "steps": []
+    }
+   }
+  },
+  "dev2-english_letter-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "date stated in the letter",
+     "from": "2027-01-15",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-english_letter-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "invoice date",
+     "from": "2026-12-17",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 30,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-fine_bussgeld-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c03",
+      "c04",
+      "f02"
+     ],
+     "event": "service date noted on the envelope",
+     "from": "2026-12-17",
+     "land": "NW",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 2,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    },
+    "o0": {
+     "conventions": [
+      "c10"
+     ],
+     "source": "A1p",
+     "undatable": true
+    }
+   }
+  },
+  "dev2-fine_bussgeld-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c03",
+      "c04"
+     ],
+     "event": "service date noted on the envelope",
+     "from": "2026-12-19",
+     "land": "BB",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 2,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    },
+    "o0": {
+     "conventions": [
+      "c10"
+     ],
+     "source": "A1p",
+     "undatable": true
+    }
+   }
+  },
+  "dev2-invoice_relative-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "invoice date",
+     "from": "2026-12-16",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 30,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      }
+     ]
+    },
+    "o0": {
+     "conventions": [
+      "c01",
+      "c06",
+      "c10",
+      "f02"
+     ],
+     "event": "invoice date",
+     "from": "2026-12-16",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 8,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-invoice_relative-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06"
+     ],
+     "event": "invoice date",
+     "from": "2026-12-19",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 3,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-kuendigung_arbeit-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "c06",
+      "f03",
+      "f06"
+     ],
+     "event": "dismissal put into the letterbox by a messenger, Thursday 7:50",
+     "from": "2026-12-17",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 3,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    },
+    "i1": {
+     "conventions": [
+      "c11"
+     ],
+     "source": "A1",
+     "undatable": true
+    }
+   }
+  },
+  "dev2-kuendigung_miete-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "c06",
+      "f03",
+      "f07"
+     ],
+     "event": "notice handed to the tenant in person",
+     "from": "2026-12-15",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 6,
+       "op": "month_end",
+       "shift": false
+      },
+      {
+       "n": 2,
+       "op": "back",
+       "shift": false,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-mahnbescheid-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "f04",
+      "f05"
+     ],
+     "event": "service by insertion into the letterbox (service note)",
+     "from": "2026-12-19",
+     "land": "HH",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 2,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-mieterhoehung-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "c06",
+      "f03",
+      "f08"
+     ],
+     "event": "request handed to the tenant in person",
+     "from": "2026-12-15",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 2,
+       "op": "month_end",
+       "shift": true
+      }
+     ]
+    }
+   }
+  },
+  "dev2-municipal_decision-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c07"
+     ],
+     "event": "letter date, taken as the posting day",
+     "from": "2026-12-16",
+     "land": "HE",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 3,
+       "op": "forward",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    },
+    "i1": {
+     "conventions": [
+      "c01",
+      "c04"
+     ],
+     "event": "date stated in the order",
+     "from": "2027-02-26",
+     "land": "HE",
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-municipal_decision-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c07",
+      "c09"
+     ],
+     "event": "letter date, taken as the posting day",
+     "from": "2026-12-17",
+     "land": "BY",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-price_increase-S1": {
+   "price_change": {
+    "basis": "§ 41 Abs. 5 EnWG",
+    "effective_date": "2027-02-01",
+    "letter_date": "2026-12-17",
+    "new_amount": 109.0,
+    "old_amount": 96.0,
+    "source": "A1"
+   },
+   "slots": {
+    "o0": {
+     "conventions": [
+      "c10",
+      "c22"
+     ],
+     "event": "effective date of the new prices stated in the letter",
+     "from": "2027-02-01",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 1,
+       "op": "back",
+       "shift": false,
+       "unit": "days"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-price_increase-T1": {
+   "price_change": {
+    "basis": "§ 57 Abs. 1 TKG",
+    "effective_date": "2027-02-01",
+    "letter_date": "2026-12-16",
+    "new_amount": 42.99,
+    "old_amount": 39.99,
+    "source": "A1p"
+   },
+   "slots": {
+    "o0": {
+     "source": "A1p",
+     "undatable": true
+    }
+   }
+  },
+  "dev2-relative_business_days-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06",
+      "f40"
+     ],
+     "event": "letter date",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 10,
+       "op": "forward",
+       "shift": false,
+       "unit": "arbeitstage"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-relative_business_days-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06",
+      "f40"
+     ],
+     "event": "letter date",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 7,
+       "op": "forward",
+       "shift": false,
+       "unit": "werktage"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-social_decision-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "letter date, taken as the posting day",
+     "from": "2026-12-15",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-social_decision-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "letter date, taken as the posting day",
+     "from": "2026-12-17",
+     "land": "BE",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": false,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-tax_assessment-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "letter date, taken as the posting day",
+     "from": "2026-12-15",
+     "land": "SN",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    },
+    "i1": {
+     "conventions": [
+      "c01",
+      "c04"
+     ],
+     "event": "payment date stated in the notice",
+     "from": "2027-01-21",
+     "land": "SN",
+     "source": "A1",
+     "steps": []
+    }
+   }
+  },
+  "dev2-tax_assessment-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "posting day stated in the notice",
+     "from": "2026-12-18",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-vollstreckungsbescheid-1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "f02",
+      "f04"
+     ],
+     "event": "service by handing over in person (service note)",
+     "from": "2026-12-17",
+     "land": "NW",
+     "source": "A1",
+     "steps": [
+      {
+       "n": 2,
+       "op": "forward",
+       "shift": true,
+       "unit": "weeks"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-widerruf-1": {
+   "slots": {
+    "o0": {
+     "conventions": [
+      "c01",
+      "c04",
+      "c06",
+      "c10",
+      "f02",
+      "f51"
+     ],
+     "event": "delivery of the last good, with the withdrawal information",
+     "from": "2026-12-17",
+     "land": null,
+     "source": "A1p",
+     "steps": [
+      {
+       "n": 14,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-year_boundary-S1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c02",
+      "c03",
+      "c04"
+     ],
+     "event": "posting day stated in the decision",
+     "from": "2026-12-19",
+     "land": null,
+     "source": "A1",
+     "steps": [
+      {
+       "n": 4,
+       "op": "forward",
+       "shift": true,
+       "unit": "days"
+      },
+      {
+       "n": 1,
+       "op": "forward",
+       "shift": true,
+       "unit": "months"
+      }
+     ]
+    }
+   }
+  },
+  "dev2-year_boundary-T1": {
+   "slots": {
+    "i0": {
+     "conventions": [
+      "c01",
+      "c06",
+      "f02"
+     ],
+     "event": "date stated in the letter",
+     "from": "2026-12-31",
+     "land": null,
+     "source": "A1",
+     "steps": []
+    }
+   }
+  }
+ },
+ "split": "dev2"
+}

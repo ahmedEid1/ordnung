@@ -414,9 +414,15 @@ def _pypi_description() -> str:
     return text
 
 
+#: README's diagram, which PyPI shows as a link to it on GitHub (PyPI draws no Mermaid)
+_MERMAID = re.compile(r"^```mermaid\n.*?^```$", re.M | re.S)
+_DIAGRAM_LINK = f"*[How it works: the diagram, on GitHub]({GITHUB}#how-it-works)*"
+
+
 def test_the_pypi_page_is_the_readme_with_every_link_and_picture_pointing_to_github() -> None:
     """PyPI shows the README without the repository around it: a relative link or picture is broken there, and
-    so is an anchor (PyPI gives headings no ids)."""
+    so is an anchor (PyPI gives headings no ids). PyPI draws no Mermaid: the README's diagram is a link to it on
+    GitHub there, and nothing else is taken out."""
     project = _pyproject()["project"]
     assert "readme" not in project and "readme" in project["dynamic"]
     hook = _pyproject()["tool"]["hatch"]["metadata"]["hooks"]["fancy-pypi-readme"]
@@ -431,16 +437,16 @@ def test_the_pypi_page_is_the_readme_with_every_link_and_picture_pointing_to_git
     for page in re.findall(rf"{re.escape(BLOB)}([^)\"#\s]+)", description):
         assert (ROOT / page).exists(), page
     pictures = re.findall(rf"{re.escape(RAW)}([^)\"\s]+)", description)
-    assert len(pictures) >= 8 and all((ROOT / picture).is_file() for picture in pictures)
+    assert len(pictures) >= 7 and all((ROOT / picture).is_file() for picture in pictures)
     # the animation's own source, not only its fallback
     assert f'srcset="{RAW}docs/assets/demo.webp"' in description
     assert re.search(rf'href="{re.escape(GITHUB)}#install-and-run"', description)
-    # nothing else changed: taking the prefixes away (and the evaluation charts' copy on the report page, which PyPI
-    # loads instead of GitHub's raw SVG) gives the README back
-    restored = re.sub(
-        r"https://ahmedeid1\.github\.io/ordnung/evals/(eval-[a-z-]+\.svg)", r"docs/assets/\1", description
-    )
-    assert restored.replace(RAW, "").replace(BLOB, "").replace(f"{GITHUB}#", "#") == readme
+    # the diagram is a link to the README's own section on GitHub, which holds it
+    assert len(_MERMAID.findall(readme)) == 1 and "```mermaid" not in description
+    assert description.count(_DIAGRAM_LINK) == 1 and "\n## How it works\n\n```mermaid\n" in readme
+    # nothing else changed: taking the prefixes away gives the README back, its diagram a link
+    expected = _MERMAID.sub(_DIAGRAM_LINK.replace(f"{GITHUB}#", "#"), readme)
+    assert description.replace(RAW, "").replace(BLOB, "").replace(f"{GITHUB}#", "#") == expected
 
 
 def test_the_readme_plugin_is_pinned_and_the_sdist_leaves_out_the_readme_s_pictures() -> None:
@@ -454,5 +460,5 @@ def test_the_readme_plugin_is_pinned_and_the_sdist_leaves_out_the_readme_s_pictu
     sdist = pyproject["tool"]["hatch"]["build"]["targets"]["sdist"]
     assert sdist["exclude"] == ["docs/assets"]
     # git's patterns, anchored by the leading slash: a bare "README.md" also takes every README below the top
-    # (evals/README.md, evals/perturb/README.md), and a bare "docs" every folder of that name
+    # (docs/README.md, evals/README.md), and a bare "docs" every folder of that name
     assert sdist["include"] == ["/src/ordnung", "/README.md", "/CHANGELOG.md", "/LICENSE", "/docs"]

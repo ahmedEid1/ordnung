@@ -221,9 +221,7 @@ def test_a_server_that_is_not_python_keeps_its_command(tmp_path: Path) -> None:
 
 async def test_a_live_recording_locks_every_request_it_records(tmp_path: Path) -> None:
     fake = FakeBackend(_responder())
-    assert (
-        await eval_run.run_benchmark(make_config(tmp_path, live=True, write_docs=False, live_backend=fake))
-    ).ok
+    assert (await eval_run.run_benchmark(make_config(tmp_path, live=True, live_backend=fake))).ok
     root = _root(tmp_path)
     cassettes = {f"{p.parent.name}/{p.stem}" for p in root.rglob("*.json") if p.parent != root}
     lock = _lock(tmp_path)
@@ -232,9 +230,7 @@ async def test_a_live_recording_locks_every_request_it_records(tmp_path: Path) -
         assert entry["docs"] and entry["docs"][0] in IDS
         assert len(entry["content"]) == 32 and list(harness.entry_fields(entry)) == list(harness.FIELDS)
         assert "repeat" not in entry and "of" not in entry
-    replay = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False, results_dir=tmp_path / "replay")
-    )
+    replay = await eval_run.run_benchmark(make_config(tmp_path, results_dir=tmp_path / "replay"))
     assert replay.ok
 
 
@@ -242,12 +238,12 @@ async def test_a_request_that_changed_under_its_key_is_a_stale_recording(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     fake = FakeBackend(_responder())
-    live = make_config(tmp_path, ids=[TEXT_LETTER], conditions=["llm_only"], live=True, write_docs=False)
+    live = make_config(tmp_path, ids=[TEXT_LETTER], conditions=["llm_only"], live=True)
     live.live_backend = fake
     assert (await eval_run.run_benchmark(live)).ok
     _with_a_page_header(monkeypatch)
 
-    args = ["--split", "dev", "--ids", TEXT_LETTER, "--conditions", "llm_only", "--quiet", "--no-docs"]
+    args = ["--split", "dev", "--ids", TEXT_LETTER, "--conditions", "llm_only", "--quiet"]
     args += ["--recorded-dir", str(tmp_path / "recorded"), "--results-dir", str(tmp_path / "replay")]
     assert await _cli([*args, "--date", "2026-10-29", "--resamples", "20"]) == 1
     err = capsys.readouterr().err
@@ -259,9 +255,7 @@ async def test_a_request_that_changed_under_its_key_is_a_stale_recording(
 
     # a replay-first live run never records the changed request over the old answer
     calls = len(fake.calls)
-    again = make_config(
-        tmp_path, ids=[TEXT_LETTER], conditions=["llm_only"], live=True, resume=False, write_docs=False
-    )
+    again = make_config(tmp_path, ids=[TEXT_LETTER], conditions=["llm_only"], live=True, resume=False)
     again.live_backend = fake
     outcome = await eval_run.run_benchmark(again)
     assert not outcome.ok or outcome.runs[0].errors
@@ -275,7 +269,6 @@ async def test_a_request_that_changed_under_its_key_is_a_stale_recording(
         live=True,
         refresh=True,
         resume=False,
-        write_docs=False,
     )
     fresh.live_backend = fake
     assert (await eval_run.run_benchmark(fresh)).ok
@@ -285,15 +278,13 @@ async def test_a_request_that_changed_under_its_key_is_a_stale_recording(
 
 async def test_a_recording_the_lock_does_not_know_is_refused(tmp_path: Path) -> None:
     ids = [TEXT_LETTER]
-    live = make_config(tmp_path, ids=ids, conditions=["llm_only"], live=True, write_docs=False)
+    live = make_config(tmp_path, ids=ids, conditions=["llm_only"], live=True)
     live.live_backend = FakeBackend(_responder())
     assert (await eval_run.run_benchmark(live)).ok
     lock_path = _root(tmp_path) / harness.LOCK_FILE
     (key,) = _lock(tmp_path)
     lock_path.write_text("{}\n", encoding="utf-8")
-    replay = make_config(
-        tmp_path, ids=ids, conditions=["llm_only"], write_docs=False, results_dir=tmp_path / "r"
-    )
+    replay = make_config(tmp_path, ids=ids, conditions=["llm_only"], results_dir=tmp_path / "r")
     outcome = await eval_run.run_benchmark(replay)
     (error,) = outcome.runs[0].errors
     assert "not in requests.lock.json" in (error.error or "") and key in (error.error or "")
@@ -328,7 +319,7 @@ async def test_diff_requests_against_a_ref(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     root = tmp_path / "recorded"
-    live = make_config(tmp_path, ids=[TEXT_LETTER], live=True, write_docs=False)
+    live = make_config(tmp_path, ids=[TEXT_LETTER], live=True)
     live.live_backend = FakeBackend(_responder())
     assert (await eval_run.run_benchmark(live)).ok
     committed = (_root(tmp_path) / harness.LOCK_FILE).read_text(encoding="utf-8")
@@ -380,6 +371,35 @@ def test_the_lock_check_replays_a_final_read_recorded_on_two_days(
     assert captured.keys() == harness.RequestLock(_root(tmp_path) / harness.LOCK_FILE).entries.keys()
 
 
+def test_a_final_read_recorded_part_of_the_way_is_checked_by_its_letters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A final read committed part of the way (a checkpoint) is no recorded split yet: the check of every recorded
+    split leaves it out, so the letters still to be recorded fail nothing, and the letters recorded are checked by
+    name (``--ids``). Once the read is whole, the split is recorded."""
+    from evals import splits
+
+    from test_harness_final_run import D1, D2, SPLIT, FinalResponder, _at, final_split, letters, run, stand_in
+
+    manifest = final_split(tmp_path)
+    first, second, _ = letters(manifest)
+    stand_in(monkeypatch, FakeBackend(FinalResponder(manifest)))
+    _at(monkeypatch, D1)
+    assert run(tmp_path, manifest, "--live", "--today", D1.isoformat(), "--ids", first, second) == 0
+    recorded = tmp_path / "recorded"
+    assert splits.recorded(recorded, manifest=manifest) == ()
+    capsys.readouterr()
+    common = ["lock-requests", "--check", "--recorded-dir", str(recorded), "--manifest", str(manifest)]
+    assert harness.main(common) == 0
+    assert "(0 request(s))" in capsys.readouterr().out
+    assert harness.main([*common, "--ids", first, second]) == 0
+    out = capsys.readouterr().out
+    assert "no request changed" in out and "(0 request(s))" not in out
+    _at(monkeypatch, D2)
+    assert run(tmp_path, manifest, "--live", "--today", D2.isoformat()) == 0
+    assert splits.recorded(recorded, manifest=manifest) == (SPLIT,)
+
+
 async def _main(args: list[str]) -> int:
     """``python -m evals.harness`` from an async test (it runs its own event loop)."""
     return await asyncio.to_thread(harness.main, args)
@@ -391,18 +411,13 @@ async def _cli(args: list[str]) -> int:
 
 
 # --------------------------------------------------------------------------------------------------
-# The committed locks (every split, and Ask)
+# The committed lock (every recorded split)
 # --------------------------------------------------------------------------------------------------
 
 
 @pytest.mark.slow
 def test_every_replayed_request_matches_the_committed_lock(capsys: pytest.CaptureFixture[str]) -> None:
     assert harness.main(["lock-requests", "--check"]) == 0, capsys.readouterr().out
-
-
-@pytest.mark.slow
-def test_every_ask_request_matches_its_committed_lock(capsys: pytest.CaptureFixture[str]) -> None:
-    assert harness.main(["lock-requests", "--ask", "--check"]) == 0, capsys.readouterr().out
 
 
 @pytest.mark.slow

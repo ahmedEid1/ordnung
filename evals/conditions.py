@@ -384,7 +384,7 @@ def ordnung_rule_context(
     (a later posting day the reading names counts only when the letter writes it), are found in code
     (``ingest.stated_days``). Of what the app learns from the person, the benchmark has no confirmed arrival day;
     the Land the letterhead names stands in for the sender's Land, which the app knows only once the person
-    sets it (``scripts.eval_without_land`` replays the benchmark without it).
+    sets it (:mod:`evals.sender_land` replays the benchmark without it).
     """
     sender = extraction.sender
     remedy = extraction.remedy

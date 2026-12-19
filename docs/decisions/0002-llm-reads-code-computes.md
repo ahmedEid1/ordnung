@@ -20,6 +20,6 @@ the holiday calendar used, and a confidence level with reasons.
 - Dates are reproducible, testable (worked legal examples + Hypothesis properties) and explainable
   ("Why this date?").
 - The eval can separate **reading errors** (wrong DateSpec) from **computing errors** (wrong date
-  from a correct reading) — see [evals](../evals.md).
+  from a correct reading) — see [0.4.0's evaluation](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md), kept at commit `46af6ec8`.
 - The engine follows an *earliest plausible date* safety policy when inputs are uncertain.
 - New rules require code (and tests), not prompt tweaks — intentional.

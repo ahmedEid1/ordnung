@@ -1,7 +1,7 @@
 """Safe, repeated recording and exact replay for the benchmarks (``python -m evals.harness``).
 
-The wrappers here sit in the backend stack the benchmark runner builds (``evals/run.py``'s ``make_backend``); the
-Ask benchmark takes the same ones (``evals/ask``). From the outside in:
+The wrappers here sit in the backend stack the benchmark runner builds (``evals/run.py``'s ``make_backend``). From
+the outside in:
 
 * :class:`RepeatKey` — **the run index** (``--repeat N``). Run 1 is untouched; run N ≥ 2 gives every request the
   ``cache_key`` ``<cache_key or sha256(prompt)>|repeat=N``, so it is recorded and replayed under keys of its own
@@ -22,16 +22,16 @@ Ask benchmark takes the same ones (``evals/ask``). From the outside in:
 
 Commands (zero tokens; none calls a model):
 
-* ``lock-requests [--ask] [--check | --write]`` — replay every recorded split (or the Ask benchmark) and compare
-  each request with the lock, or write the entries (merged: an entry is never dropped);
-* ``diff-requests [REF] [--ask]`` — which requests changed since the lock at ``REF``, and in which part
-  (system, prompt, schema, attachments, tools …): "is this refactor a re-record?";
+* ``lock-requests [--check | --write]`` — replay every recorded split and compare each request with the lock, or
+  write the entries (merged: an entry is never dropped);
+* ``diff-requests [REF]`` — which requests changed since the lock at ``REF``, and in which part (system, prompt,
+  schema, attachments, tools …): "is this refactor a re-record?";
 * ``ledger [FILE …]`` — what a recording cost, in calls and dollars, from its ledger;
 * ``unlock`` — free the recorder lock of a recorder that is no longer running;
-* ``retake --split S --repeat N --ids … --to DIR`` (or ``--whole-run --recorded-dir D`` for an Ask run or a stress
-  invocation) — move an incomplete unit's recordings aside and free their lock entries, so it is recorded again whole
-  on its new day; it lists each recording's sha256, outcome and cost. ``--invalid ID`` moves every unit of a read a
-  recorded deviation made invalid (never-waivable, or the runner-defect rule), so the read is recorded again;
+* ``retake --split S --repeat N --ids … --to DIR`` — move an incomplete unit's recordings aside and free their lock
+  entries, so it is recorded again whole on its new day; it lists each recording's sha256, outcome and cost.
+  ``--whole-read`` instead of ``--ids`` sets aside every unit of a final split's read N, complete ones too, so the
+  read is recorded again whole inside its window;
 * ``smoke --scratch DIR`` — the live smoke before a paid recording (it calls the model: a few cents), into a
   scratch folder that is thrown away.
 """
@@ -78,7 +78,6 @@ from ordnung.llm.runtime import request_key
 EVALS_DIR = Path(__file__).resolve().parent
 ROOT = EVALS_DIR.parent
 RECORDED_DIR = EVALS_DIR / "recorded"
-ASK_RECORDED_DIR = RECORDED_DIR / "ask"
 LOCK_FILE = "requests.lock.json"
 LEDGER_FILE = "ledger.jsonl"
 RECORDER_LOCK_NAME = ".recording.lock"
@@ -131,12 +130,12 @@ def check_recording_day(simulated: Iterable[str | date], day: date, *, allow: bo
 
 
 def check_another_today(recorded_dir: Path, *, development: bool) -> None:
-    """Where ``--allow-another-today`` may record. A development set (Ask's, the reading benchmark's dev and test
-    splits) is pinned to its own today, so recording it again before the freeze — after a change to what Ask's
-    tools return, say — is always on another day: the flag records it in the open, into the committed folder too,
-    and the cassettes (``recorded_on``) and results (Ask's ``today`` and ``date``, a run's ``simulated_today`` and
-    ``recording_day``) say both days. A held-out or final set is built for the day it is recorded; for it the flag
-    is only a smoke into a scratch folder outside the checkout, which no results file or index ever reads."""
+    """Where ``--allow-another-today`` may record. A development set (the reading benchmark's dev and test splits) is
+    pinned to its own today, so recording it again before the freeze is always on another day: the flag records it in
+    the open, into the committed folder too, and the cassettes (``recorded_on``) and results (a run's
+    ``simulated_today`` and ``recording_day``) say both days. A held-out or final set is built for the day it is
+    recorded; for it the flag is only a smoke into a scratch folder outside the checkout, which no results file or
+    index ever reads."""
     if development:
         return
     folder = recorded_dir.resolve()
@@ -210,7 +209,7 @@ class DayIndex:
     written the moment it completes, whole (a temporary file, then a rename): its day is the today it was recorded
     with, so a resume, a replay and the request lock's capture give the letter that day again.
 
-    A unit kept with conditions left unanswered (``--allow-errors``, after the resumes the pre-registration allows) is
+    A unit kept with conditions left unanswered (``--allow-errors``, after the resumes the protocol allows) is
     written too, with ``"complete": false`` and ``"unanswered"``: each such condition's failed prediction, as it was
     scored. It keeps its day for every replay, which gives those conditions their recorded failure; it is not
     complete, so a live run still records it (on another day, only after a retake)."""
@@ -270,8 +269,8 @@ class DayIndex:
         write_atomic(self.path, text)
 
 
-#: ``python -m evals.run``, ``evals.ask`` and ``scripts.eval_perturb`` stopped at a unit boundary (a stop file, or
-#: ``--stop-at``): no unit was left half done, and the same command goes on where it stopped.
+#: ``python -m evals.run`` stopped at a unit boundary (a stop file, or ``--stop-at``): no unit was left half done, and
+#: the same command goes on where it stopped.
 STOPPED = 4
 
 
@@ -394,20 +393,6 @@ def units_of_another_day(
                 for entry_id in set(entry.get("docs") or []) & set(entry_ids):
                     found.setdefault(entry_id, []).append(path)
     return {entry_id: sorted(paths) for entry_id, paths in sorted(found.items())}
-
-
-def recordings_of_another_day(root: Path, *, repeat: int, day: date) -> dict[Path, str | None]:
-    """The recordings of run ``repeat`` in ``root`` (by its request lock) made on another day than ``day``, each with
-    the day it was made on (``None``: a day that cannot be told). An Ask run or a stress invocation is one unit: with
-    any such recording it cannot go on today (its recorded turns told the model another today), and it is retaken
-    whole (:func:`retake` with ``whole_run``), which moves the same recordings."""
-    ledger = _ledger_rows(root)
-    days = {
-        path: recorded_day(path, ledger)
-        for key in lock_entries_of(RequestLock(root / LOCK_FILE), repeat=repeat)
-        for path in recordings_of(root, key)
-    }
-    return {path: made for path, made in sorted(days.items()) if made != day.isoformat()}
 
 
 class UnitClosed(LLMError):
@@ -936,7 +921,7 @@ class Ledger:
 
 def ledger_spent(paths: Sequence[Path], *, docs: Collection[str] | None, repeat: int) -> float:
     """What the ledgers say was spent on these letters at this repeat: the lines with ``repeat`` whose ``docs`` name
-    one of ``docs`` (``None``: every line at that repeat, for a ledger that holds one set, as Ask's). A recording step
+    one of ``docs`` (``None``: every line at that repeat, for a ledger that holds one set). A recording step
     is one split (or set) at one repeat, so this is what the step spent so far, over every earlier run and resume."""
     wanted = None if docs is None else set(docs)
     total = 0.0
@@ -962,8 +947,7 @@ def _rate_limited(text: str | None) -> bool:
 
 #: Why :class:`LiveCalls` returned a call without an answer for a reason of the whole run, not of the call
 #: (:attr:`LiveCalls.unasked`): ``--max-cost-usd`` refused it, a usage limit was met and not waited out (no
-#: ``--wait-on-limit``, or a reset after its end), or the recording day is over (midnight UTC). An Ask run is one unit:
-#: one with such a call was cut, and ``evals.ask`` writes no results file for it.
+#: ``--wait-on-limit``, or a reset after its end), or the recording day is over (midnight UTC).
 UNASKED_BUDGET = "budget"
 UNASKED_LIMIT = "usage limit"
 UNASKED_DAY_OVER = "day over"
@@ -1232,9 +1216,14 @@ def unlock(path: Path) -> tuple[int, str]:
 # --------------------------------------------------------------------------------------------------
 
 
+#: The protocol of the evaluation's run (``evals/PROTOCOL.md``): its "Changes after recording" list may be appended to
+#: while a read is under way, and it is no code a recording depends on.
+PROTOCOL = "evals/PROTOCOL.md"
+
+
 def dirty_paths(root: Path = ROOT) -> list[str] | None:
-    """The code paths (under ``src/`` and ``evals/``, not results, recordings or the deviations file) that differ
-    from the commit, or ``None`` without git."""
+    """The code paths (under ``src/`` and ``evals/``, not results, recordings or the protocol) that differ from the
+    commit, or ``None`` without git."""
     try:
         result = subprocess.run(
             ["git", "status", "--porcelain", "--untracked-files=all", "--", "src", "evals"],
@@ -1251,7 +1240,7 @@ def dirty_paths(root: Path = ROOT) -> list[str] | None:
     paths = []
     for line in result.stdout.splitlines():
         path = line[3:].split(" -> ")[-1].strip().strip('"')
-        if path and not path.startswith(("evals/results/", "evals/recorded/")) and not _deviations_file(path):
+        if path and not path.startswith(("evals/results/", "evals/recorded/")) and path != PROTOCOL:
             paths.append(path)
     return sorted(paths)
 
@@ -1262,12 +1251,6 @@ def shown(path: Path) -> str:
         return Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
     except ValueError:
         return str(path)
-
-
-def _deviations_file(path: str) -> bool:
-    """The pre-registration's deviations file: recorded at the time, while a read may still be under way, and committed
-    with the next checkpoint; it is no code a recording depends on."""
-    return re.fullmatch(r"evals/preregistration/deviations-[^/]+\.json", path) is not None
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1301,9 +1284,11 @@ def capture_requests(
     ids: Sequence[str] | None = None,
     manifest: Path | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Replay every recorded split (or ``splits``; or the letters ``ids``) with every condition and return the lock
-    entry of each request made. Fails when a prediction errs (a missing recording, say). A final split's letters each
-    take their unit's day from the day index beside the recordings, as every replay does (``evals/run.py``)."""
+    """Replay every recorded split (or ``splits``; or the letters ``ids``, whatever their split) with every condition
+    and return the lock entry of each request made; a split is recorded when the request lock in ``recorded_dir``
+    names a letter of it, a final split once its first read is whole in the day index
+    (:func:`evals.splits.recorded`). Fails when a prediction errs (a missing recording, say). A final split's letters
+    each take their unit's day from the day index beside the recordings, as every replay does (``evals/run.py``)."""
     from evals import run as eval_run
     from evals import splits as registry
     from evals.conditions import ordnung_prompt_hashes
@@ -1313,7 +1298,11 @@ def capture_requests(
     manifest_entries = load_manifest(manifest_path)
     allowed = {entry.id for entry in manifest_entries}
     wanted = set(ids or ())
-    names = list(splits or registry.recorded())
+    # letters named are replayed whatever their split's state (a final read recorded part of the way, say)
+    every = (
+        registry.names() if wanted else registry.recorded(recorded_dir, model=model, manifest=manifest_path)
+    )
+    names = list(splits or every)
     if wanted:
         names = [name for name in names if any(e.split == name and e.id in wanted for e in manifest_entries)]
     stale = eval_run.stale_prompts(recorded_dir / eval_run.safe_name(model), ordnung_prompt_hashes())
@@ -1330,7 +1319,6 @@ def capture_requests(
             ids=selected,
             manifest_path=manifest_path,
             recorded_dir=recorded_dir,
-            write_docs=False,
             write_results=False,
             resamples=10,
             check_requests=False,
@@ -1343,35 +1331,6 @@ def capture_requests(
             first = errors[0] if errors else None
             detail = f"{first.condition} {first.entry_id}: {first.error}" if first else "stopped"
             raise HarnessError(f"{name}: {len(errors)} prediction(s) failed to replay — {detail}")
-        entries.update(capture.entries)
-    return entries
-
-
-def capture_ask_requests(
-    recorded_dir: Path = ASK_RECORDED_DIR, *, model: str = DEFAULT_MODEL, only: Sequence[str] | None = None
-) -> dict[str, dict[str, Any]]:
-    """Replay the Ask benchmark and return the lock entry of each turn's request."""
-    from evals.ask import run as ask_run
-
-    original = ask_run.make_backend
-    captures: list[_Capture] = []
-
-    def capturing(*args: Any, **kwargs: Any) -> LLMBackend:
-        capture = _Capture(original(*args, **kwargs))
-        captures.append(capture)
-        return capture
-
-    ask_run.make_backend = capturing
-    try:
-        result = ask_run.run(
-            ask_run.Config(model=model, recorded_dir=recorded_dir, only=list(only) if only else None)
-        )
-    finally:
-        ask_run.make_backend = original
-    if result.misses:
-        raise HarnessError(f"{len(result.misses)} Ask turn(s) have no recording")
-    entries: dict[str, dict[str, Any]] = {}
-    for capture in captures:
         entries.update(capture.entries)
     return entries
 
@@ -1479,12 +1438,6 @@ def _cassette_cost(path: Path) -> float:
         return 0.0
 
 
-#: The deviations whose registered consequence records a read again (the pre-registration's table): the never-waivable
-#: kinds, and the runner-defect rule's ``code_hash_changed``.
-RECORD_AGAIN_KINDS = ("fingerprint", "code_digest", "prompt_hash", "model", "code_hash_changed")
-DEVIATIONS_FILE = ROOT / "evals" / "preregistration" / "deviations-0.4.0.json"
-
-
 def retake(
     recorded_dir: Path,
     *,
@@ -1493,53 +1446,58 @@ def retake(
     model: str = DEFAULT_MODEL,
     split: str | None = None,
     ids: Sequence[str] = (),
-    whole_run: bool = False,
-    complete_too: bool = False,
+    whole_read: bool = False,
 ) -> list[str]:
     """Move an incomplete unit's recordings out of ``recorded_dir`` into ``to`` and remove their request-lock entries,
     so the unit is recorded again whole on its new day (a unit's calls are all told one today). A unit is the letters
-    ``ids`` of ``split`` at run ``repeat``, or (``whole_run``) every recording of that run in the folder: an Ask run or
-    a stress invocation is one unit, never in the benchmark's folder (where the final splits' day index lives). A
-    complete unit (in the day index) is never retaken, unless ``complete_too`` (:func:`retake_invalid`: a read a
-    deviation made invalid). The retaken units leave the day index.
+    ``ids`` of ``split`` at run ``repeat``. A complete unit (in the day index) is never retaken alone. The retaken
+    units leave the day index.
+
+    ``whole_read`` (no ``ids``) takes every unit of a final split's read ``repeat`` instead, complete ones too: those
+    in the day index and every letter of the split (its ids begin with ``<split>-``) the read's lock entries name. It
+    is for a read that has to be recorded again whole inside its window, such as one recorded with code other than
+    the protocol's; its results file is set aside by hand.
 
     Returns one line per recording moved (path, sha256, outcome, cost) and per call of the unit that left no recording
-    (a timeout, an infrastructure error): the evidence of the retake's deviation. Nothing is moved when any target
+    (a timeout, an infrastructure error): the evidence of the retake. Nothing is moved when any target
     exists already."""
+    from evals import splits as registry
     from evals.run import safe_name
 
-    if whole_run == bool(ids):
+    if split is None:
+        raise HarnessError("retake takes the letters of one split: give --split")
+    if whole_read and ids:
+        raise HarnessError("--whole-read takes every unit of the read: not with --ids")
+    if whole_read and not registry.is_final(split):
+        raise HarnessError(f"--whole-read sets a final split's read aside; {split} is not a final split")
+    if not ids and not whole_read:
         raise HarnessError(
-            "retake takes the letters of a unit (--split S --ids …) or --whole-run, one of the two"
+            "retake takes the letters of a unit (--ids …), or a final split's whole read (--whole-read)"
         )
-    if ids and split is None:
-        raise HarnessError("--ids names letters of one split: give --split too")
     root = recorded_dir / safe_name(model)
     index = DayIndex(root / DAY_INDEX_FILE)
-    if whole_run:
-        if split is not None:
-            raise HarnessError(
-                "--whole-run retakes an Ask run or a stress invocation, which have no split: not with --split (a "
-                "benchmark's units are retaken with --split S --ids …)"
-            )
-        if recorded_dir.resolve() == RECORDED_DIR.resolve() or index.data:
-            raise HarnessError(
-                f"{root} holds the benchmark's recordings (and the final splits' day index): --whole-run would move "
-                "every letter's recordings of that run. Name the Ask or stress run's own folder with --recorded-dir "
-                "(evals/recorded/ask-heldout, evals/recorded/stress)"
-            )
-    if ids and split is not None and not complete_too:
+    lock = RequestLock(root / LOCK_FILE)
+    if whole_read:
+        named = {
+            doc for entry in lock_entries_of(lock, repeat=repeat).values() for doc in entry.get("docs") or []
+        }
+        ids = sorted(
+            index.attempted(split, repeat).keys() | {doc for doc in named if doc.startswith(f"{split}-")}
+        )
+        if not ids:
+            raise NothingToRetake(f"{split} read {repeat} has nothing recorded in {root}: nothing to retake")
+    else:
         complete = index.units(split, repeat)
         done = sorted(set(ids) & set(complete))
         if done:
             days = ", ".join(sorted({str(complete[entry_id]["day"]) for entry_id in done}))
             raise HarnessError(
-                f"{', '.join(done)}: complete at run {repeat} (recorded on {days}); a complete unit is never retaken"
+                f"{', '.join(done)}: complete at run {repeat} (recorded on {days}); a complete unit is never retaken "
+                "alone (--whole-read sets a whole final read aside)"
             )
-    lock = RequestLock(root / LOCK_FILE)
-    selected = lock_entries_of(lock, repeat=repeat, docs=None if whole_run else ids)
+    selected = lock_entries_of(lock, repeat=repeat, docs=ids)
     moves = [(key, path) for key in sorted(selected) for path in recordings_of(root, key)]
-    what = f"run {repeat} of {recorded_dir}" if whole_run else f"{', '.join(ids)} at run {repeat}"
+    what = f"every unit of {split} read {repeat}" if whole_read else f"{', '.join(ids)} at run {repeat}"
     if not moves:
         raise NothingToRetake(f"no cassette of {what} in {root}: nothing to retake")
     target_root = to / root.name
@@ -1547,12 +1505,11 @@ def retake(
     there = [str(target) for target in targets if target.exists()]
     if there:
         raise HarnessError(f"{there[0]} exists already: nothing was moved (retake into a fresh folder)")
-    wanted = None if whole_run else set(ids)
+    wanted = set(ids)
     rows = [
         row
         for row in _ledger_rows(root)
-        if int(row.get("repeat") or 1) == repeat
-        and (wanted is None or wanted.intersection(row.get("docs") or []))
+        if int(row.get("repeat") or 1) == repeat and wanted.intersection(row.get("docs") or [])
     ]
     answered = ("ok", "bad_output")
     lines: list[str] = []
@@ -1585,74 +1542,17 @@ def retake(
     for key in selected:
         del lock.entries[key]
     lock.save()
-    if ids and split is not None:
-        index.remove(split, repeat, ids)
+    index.remove(split, repeat, ids)
     entries = "entry" if len(selected) == 1 else "entries"
     lines.append(
         f"moved {len(moves)} recording(s) of {what} to {target_root} and removed {len(selected)} request-lock "
         f"{entries}: record the unit again whole"
     )
-    return lines
-
-
-def retake_invalid(
-    recorded_dir: Path,
-    *,
-    to: Path,
-    deviation: str,
-    deviations_file: Path = DEVIATIONS_FILE,
-    model: str = DEFAULT_MODEL,
-) -> list[str]:
-    """Move aside every unit of a read that a deviation recorded at the time made invalid, complete ones too, so the
-    read is recorded again inside the window: the registered consequence of a never-waivable deviation (fingerprint,
-    code digest, prompt hash, served model) and of the runner-defect rule (``code_hash_changed``). The deviation must
-    be in ``deviations_file``, well formed, of one of those kinds, and name the read (``applies_to`` split and repeat;
-    its ``entries``, when it lists some, are the units). The read's results file is set aside by hand."""
-    from evals.analysis import AnalysisError, load_deviations
-    from evals.run import safe_name
-
-    try:
-        found = {entry.id: entry for entry in load_deviations(deviations_file)}
-    except AnalysisError as exc:
-        raise HarnessError(f"{deviations_file}: {exc}") from exc
-    named = found.get(deviation)
-    if named is None:
-        raise HarnessError(f"{deviations_file.name} has no deviation {deviation}")
-    if named.kind not in RECORD_AGAIN_KINDS:
-        raise HarnessError(
-            f"{deviation} is a {named.kind} deviation: only {', '.join(RECORD_AGAIN_KINDS)} make a read recorded "
-            "again"
+    if whole_read:
+        lines.append(
+            f"{split} read {repeat} set aside whole: its {len(ids)} unit(s) left the day index; set its results file "
+            "aside, then record the read again whole inside the window"
         )
-    if named.split is None or named.repeat is None:
-        raise HarnessError(f"{deviation} names no read (applies_to: split and repeat)")
-    root = recorded_dir / safe_name(model)
-    units = DayIndex(root / DAY_INDEX_FILE).attempted(named.split, named.repeat)
-    lock = RequestLock(root / LOCK_FILE)
-    recorded = {
-        doc
-        for entry in lock_entries_of(lock, repeat=named.repeat).values()
-        for doc in entry.get("docs") or []
-    }
-    ids = sorted(named.entries) or sorted(
-        units.keys() | {doc for doc in recorded if doc.startswith(f"{named.split}-")}
-    )
-    if not ids:
-        raise NothingToRetake(
-            f"{named.split} read {named.repeat} has nothing recorded in {root}: nothing to retake"
-        )
-    lines = retake(
-        recorded_dir,
-        to=to,
-        repeat=named.repeat,
-        model=model,
-        split=named.split,
-        ids=ids,
-        complete_too=True,
-    )
-    lines.append(
-        f"{named.split} read {named.repeat} is invalid ({deviation}, {named.kind}): its {len(ids)} unit(s) left the "
-        "day index; set its results file aside, then record the read again whole inside the window"
-    )
     return lines
 
 
@@ -1739,7 +1639,7 @@ def smoke_checks(scratch_root: Path, committed_root: Path, *, cap: float) -> dic
     """Compare a repeat recorded into ``scratch_root`` with run 1's recordings in ``committed_root``.
 
     A repeat's first request of each letter and condition (a transcription, a text letter's reading, every
-    baseline, every Ask turn) is run 1's request under a key of its own: it must be byte for byte the same request,
+    baseline) is run 1's request under a key of its own: it must be byte for byte the same request,
     and so must every other request the repeat makes under the key of one of run 1's
     (``requests_identical_to_run_1``; false when nothing was judged). Each of run 1's transcriptions of the letters
     the repeat read with Ordnung must be asked again (:data:`ASKED_AGAIN`; ``run_1_transcriptions_not_asked_again``,
@@ -1832,11 +1732,10 @@ def smoke_checks(scratch_root: Path, committed_root: Path, *, cap: float) -> dic
     }
 
 
-def smoke_ok(report: Mapping[str, Any], *, ids: Sequence[str], ask_only: Sequence[str]) -> bool:
-    """Whether the smoke passed: the lock and the budget stop, the benchmark's repeat; and, when Ask turns were asked
-    for, Ask's too (it ran, each turn once, under keys of its own with run 1's request, one ledger line per call)."""
+def smoke_ok(report: Mapping[str, Any], *, ids: Sequence[str]) -> bool:
+    """Whether the smoke passed: the recorder lock and the budget stop, and the benchmark's repeat."""
     checks = report["benchmark"]
-    benchmark = bool(
+    return bool(
         report["recorder_lock_refuses_a_second_recording"]
         and report["zero_budget_stops_before_any_call"]
         and report["recording_exit"] == 0
@@ -1846,20 +1745,6 @@ def smoke_ok(report: Mapping[str, Any], *, ids: Sequence[str], ask_only: Sequenc
         and checks["one_ledger_line_per_call"]
         and checks["within_budget"]
     )
-    if not ask_only:
-        return benchmark
-    ask = report.get("ask")
-    return bool(
-        benchmark
-        and isinstance(ask, Mapping)
-        and report.get("ask_exit") == 0
-        and ask["calls"] == len(ask_only)
-        and ask["repeated"] >= len(ask_only)
-        and ask["keys_differ_from_run_1"]
-        and ask["requests_identical_to_run_1"]
-        and ask["one_ledger_line_per_call"]
-        and ask["within_budget"]
-    )
 
 
 def run_smoke(
@@ -1867,7 +1752,6 @@ def run_smoke(
     *,
     ids: Sequence[str] = SMOKE_IDS,
     conditions: Sequence[str] | None = None,
-    ask_only: Sequence[str] = (),
     cap: float = 1.0,
     recorder_lock: Path = RECORDER_LOCK,
 ) -> dict[str, Any]:
@@ -1878,7 +1762,6 @@ def run_smoke(
     2. ``--max-cost-usd 0`` starts no call.
     3. ``ids`` × every condition (or ``conditions``) at ``--repeat 2``, into ``scratch``: :func:`smoke_checks`
        against run 1's recordings and request lock.
-    4. The Ask turns ``ask_only`` the same way, once ``evals.ask`` takes ``--repeat``.
 
     If every repeated answer equals run 1's, the report says so: repeats would measure nothing new."""
     from evals.run import safe_name
@@ -1887,7 +1770,7 @@ def run_smoke(
         raise HarnessError(f"{scratch} is not empty: the smoke records into a fresh folder")
     scratch.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"scratch": str(scratch), "ids": list(ids), "conditions": list(conditions or [])}
-    base = ["--split", "dev", "--no-docs", "--quiet", "--date", _now().date().isoformat()]
+    base = ["--split", "dev", "--quiet", "--date", _now().date().isoformat()]
     # the smoke repeats run 1 of dev letters on their own today, into a scratch folder that is thrown away
     base += ["--recorder-lock", str(recorder_lock), "--allow-another-today"]
     only = ["--conditions", *conditions] if conditions else []
@@ -1929,32 +1812,10 @@ def run_smoke(
     report["recording_stderr_tail"] = run.stderr.strip().splitlines()[-5:]
     root = recorded / safe_name(DEFAULT_MODEL)
     report["benchmark"] = smoke_checks(root, RECORDED_DIR / safe_name(DEFAULT_MODEL), cap=cap)
-
-    # 4. Ask, once its runner takes --repeat (the same wrappers)
-    helped = _child(_python_args("evals.ask", "--help")) if ask_only else None
-    if helped is not None and "--repeat" in helped.stdout:
-        ask_dir = scratch / "ask"
-        asked = _child(
-            _python_args(
-                "evals.ask", "--live", "--repeat", "2", "--only", ",".join(ask_only), "--recorded-dir", str(ask_dir),
-                "--recorder-lock", str(recorder_lock), "--concurrency", "1", "--max-cost-usd", "0.3",
-                "--allow-another-today",
-            )
-        )  # fmt: skip
-        report["ask_exit"] = asked.returncode
-        report["ask_stderr_tail"] = asked.stderr.strip().splitlines()[-5:]
-        report["ask"] = smoke_checks(
-            ask_dir / safe_name(DEFAULT_MODEL), ASK_RECORDED_DIR / safe_name(DEFAULT_MODEL), cap=0.3
-        )
-    else:
-        report["ask"] = "not run: evals.ask takes no --repeat yet" if ask_only else "not asked"
     checks = report["benchmark"]
-    report["ok"] = smoke_ok(report, ids=ids, ask_only=ask_only)
+    report["ok"] = smoke_ok(report, ids=ids)
     if checks["answers_compared"] and not checks["answers_that_differ_from_run_1"]:
-        report["note"] = (
-            "every repeated answer equals run 1's: repeats measure nothing new, so the pre-registration drops the "
-            "stability family F3 and says why"
-        )
+        report["note"] = "every repeated answer equals run 1's: repeats measure nothing new"
     (scratch / "smoke.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return report
 
@@ -1991,34 +1852,26 @@ def _parser() -> argparse.ArgumentParser:
             mode = command.add_mutually_exclusive_group()
             mode.add_argument("--check", action="store_true", help="compare (the default)")
             mode.add_argument("--write", action="store_true", help="write the captured entries into the lock")
-        command.add_argument("--ask", action="store_true", help="the Ask benchmark's requests")
         command.add_argument("--recorded-dir", type=Path, default=None, help="recordings root")
         command.add_argument("--model", default=DEFAULT_MODEL)
         command.add_argument("--split", nargs="+", dest="splits", help="only these splits")
-        command.add_argument("--ids", nargs="+", help="only these letters (or, with --ask, question ids)")
+        command.add_argument("--ids", nargs="+", help="only these letters")
         command.add_argument("--manifest", type=Path, default=None, help=argparse.SUPPRESS)
 
     retake_cmd = commands.add_parser(
         "retake",
-        help="move an incomplete unit's recordings aside (and their lock entries) so it is recorded again whole",
+        help="move an incomplete unit's recordings aside (and their lock entries) so it is recorded again whole, or a "
+        "final split's whole read (--whole-read)",
     )
     retake_cmd.add_argument("--to", type=Path, required=True, help="where the recordings go (a fresh folder)")
     retake_cmd.add_argument("--repeat", type=int, default=1, metavar="N", help="the run (default 1)")
-    retake_cmd.add_argument("--split", help="the letters' split (with --ids)")
+    retake_cmd.add_argument("--split", help="the letters' split")
     retake_cmd.add_argument("--ids", nargs="+", default=[], help="the unit's letters")
     retake_cmd.add_argument(
-        "--whole-run",
+        "--whole-read",
         action="store_true",
-        help="every recording of the run in the folder (an Ask run, a stress run; give its --recorded-dir)",
-    )
-    retake_cmd.add_argument(
-        "--invalid",
-        metavar="ID",
-        help="every unit of the read this deviation made invalid, complete ones too (a never-waivable deviation, or "
-        "the runner-defect rule's code_hash_changed)",
-    )
-    retake_cmd.add_argument(
-        "--deviations", type=Path, default=DEVIATIONS_FILE, help="the deviations file (with --invalid)"
+        help="every unit of the final split's read N, complete ones too (not with --ids): a read to be recorded "
+        "again whole inside its window",
     )
     retake_cmd.add_argument(
         "--recorded-dir", type=Path, default=None, help="recordings root (default: the benchmark's)"
@@ -2035,23 +1888,17 @@ def _parser() -> argparse.ArgumentParser:
     smoke.add_argument("--scratch", type=Path, required=True, help="a fresh folder; thrown away afterwards")
     smoke.add_argument("--ids", nargs="+", default=list(SMOKE_IDS))
     smoke.add_argument("--conditions", nargs="+", help="only these conditions (default: all four)")
-    smoke.add_argument("--ask-only", default="", help="comma-separated Ask question ids (three)")
     smoke.add_argument("--max-cost-usd", type=float, default=1.0)
     smoke.add_argument("--recorder-lock", type=Path, default=RECORDER_LOCK, help=argparse.SUPPRESS)
     return parser
 
 
 def _capture(args: argparse.Namespace) -> tuple[dict[str, dict[str, Any]], Path, bool]:
-    if args.ask:
-        root_dir = args.recorded_dir or ASK_RECORDED_DIR
-        entries = capture_ask_requests(root_dir, model=args.model, only=args.ids)
-        complete = not args.ids
-    else:
-        root_dir = args.recorded_dir or RECORDED_DIR
-        entries = capture_requests(
-            root_dir, model=args.model, splits=args.splits, ids=args.ids, manifest=args.manifest
-        )
-        complete = not (args.ids or args.splits)
+    root_dir = args.recorded_dir or RECORDED_DIR
+    entries = capture_requests(
+        root_dir, model=args.model, splits=args.splits, ids=args.ids, manifest=args.manifest
+    )
+    complete = not (args.ids or args.splits)
     return entries, lock_path(root_dir, args.model), complete
 
 
@@ -2063,40 +1910,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(message)
             return code
         if args.command == "ledger":
-            files = list(args.files) or [
-                lock_path(RECORDED_DIR).with_name(LEDGER_FILE),
-                lock_path(ASK_RECORDED_DIR).with_name(LEDGER_FILE),
-            ]
+            files = list(args.files) or [lock_path(RECORDED_DIR).with_name(LEDGER_FILE)]
             for line in ledger_summary(files, since=args.since):
                 print(line)
             return 0
         if args.command == "retake":
-            if args.whole_run and args.recorded_dir is None:
-                raise HarnessError(
-                    "--whole-run needs the Ask or stress run's own folder: --recorded-dir evals/recorded/ask-heldout "
-                    "or evals/recorded/stress"
-                )
-            if args.invalid and (args.whole_run or args.ids or args.split):
-                raise HarnessError("--invalid names the read itself: not with --whole-run, --split or --ids")
             try:
-                if args.invalid:
-                    lines = retake_invalid(
-                        args.recorded_dir or RECORDED_DIR,
-                        to=args.to,
-                        deviation=args.invalid,
-                        deviations_file=args.deviations,
-                        model=args.model,
-                    )
-                else:
-                    lines = retake(
-                        args.recorded_dir or RECORDED_DIR,
-                        to=args.to,
-                        repeat=args.repeat,
-                        model=args.model,
-                        split=args.split,
-                        ids=args.ids,
-                        whole_run=args.whole_run,
-                    )
+                lines = retake(
+                    args.recorded_dir or RECORDED_DIR,
+                    to=args.to,
+                    repeat=args.repeat,
+                    model=args.model,
+                    split=args.split,
+                    ids=args.ids,
+                    whole_read=args.whole_read,
+                )
             except NothingToRetake as exc:
                 print(f"error: {exc}", file=sys.stderr)
                 return 1
@@ -2104,12 +1932,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(line)
             return 0
         if args.command == "smoke":
-            only = [part.strip() for part in args.ask_only.split(",") if part.strip()]
             report = run_smoke(
                 args.scratch,
                 ids=args.ids,
                 conditions=args.conditions,
-                ask_only=only,
                 cap=args.max_cost_usd,
                 recorder_lock=args.recorder_lock,
             )

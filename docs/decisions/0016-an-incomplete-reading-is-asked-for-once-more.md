@@ -120,7 +120,7 @@ recorded before this change — only for the letters `evals.conditions.REASK_UNR
 since: a re-ask without a recording is a replay error on every letter. Such a prediction is said in a warning
 (under `--quiet` too) and in the results' `meta.reading_reask_missing`, is never cached, and a replay miss
 counts no call. With a recording, the signal is `reading_reask:accepted` or `reading_reask:rejected`; a
-re-scored row built on it says so (`report.reask_outcomes`). The held-out note names the re-ask as the third
+re-scored row built on it says so (`reask_outcomes` in [0.4.0's `evals/report.py`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/report.py)). The held-out note names the re-ask as the third
 change after the holdout2 letters, and says its answer is now recorded.
 
 ## Measured basis (replay only)
@@ -160,7 +160,8 @@ commit `f773638`, by a replay-first live run that recorded that one call and rep
   56 with no late date, now from the model's own to-do.
 - The split was then re-scored with a fresh `--run-id` and `--results-dir`: on commit `2cc4558` on 3
   October, and again with the same numbers on 6 October once a fix to the text layer changed the
-  fingerprint (`evals/results/2026-10-06-claude-sonnet-5-holdout2-rescored.json`, commit `f65a83d`); its
+  fingerprint ([`evals/results/2026-10-06-claude-sonnet-5-holdout2-rescored.json`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results/2026-10-06-claude-sonnet-5-holdout2-rescored.json),
+  kept at commit `46af6ec8`; commit `f65a83d`); its
   note says the row is the held-out recordings plus this one call, made after them and because of that
   letter, with the call's cost and latency counted. The 2026-10-01 re-scored file stays as it was, and the held-out row is
   unchanged.

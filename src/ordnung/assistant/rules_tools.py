@@ -83,12 +83,10 @@ The tools' descriptions, :data:`SPEC_HELP`, :data:`INSTRUCTIONS` and the input s
 from ``DateSpec``, ``PartyKind`` and ``RemedyType`` in :mod:`ordnung.models`) are what a model reads,
 so the benchmark treats them as part of its prompt (``evals.conditions.tool_definitions_digest``):
 changing any of them makes the recorded ``llm_rules_tool`` answers miss on replay until that
-condition is recorded again live and added to the published run (``evals.run.RECORD_AGAIN``: a
-one-condition run never rewrites ``docs/evals.md``; ``python -m evals.report … --add-condition``
-does). The results the tools return are not part of that digest. Recording both splits costs about
-$5, and the six recordings so far (at least $14.91, smoke runs uncounted, ``docs/evals.md``) used up
-the budget set for this condition: record again only with the owner's approval, and prefer fixes in
-results, hints and the engine to changes of what a model reads.
+condition is recorded again live (``evals.run.RECORD_AGAIN``). The results the tools return are not
+part of that digest. Recording both splits costs about $5, and the six recordings up to 0.4.0 (at
+least $14.91, smoke runs uncounted) used up the budget set for this condition: record again only with
+the owner's approval, and prefer fixes in results, hints and the engine to changes of what a model reads.
 
 Heavy modules (the rules engine, the holiday calendar, the MCP SDK) are imported on first use.
 """

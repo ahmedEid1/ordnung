@@ -5,10 +5,12 @@ and over a real stdio handshake) and the read-only database."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -55,7 +57,7 @@ from ordnung.assistant.mcp_server import (
 from ordnung.assistant.support import TurnEvidence, check_answer
 from ordnung.config import Paths
 from ordnung.db.store import Store
-from ordnung.demo.loader import copy_snapshot
+from ordnung.demo.loader import DB_NAME, copy_snapshot
 from ordnung.ingest.attachments import EMAIL_MIME, email_source
 from ordnung.models import DocumentExtraction, Evidence, ExtractedChange, Identifier, Recurrence
 from ordnung.secretary.triggers import Ledger
@@ -2391,13 +2393,17 @@ async def test_following_due_date_is_where_marking_it_done_moves_it(data_dir: Pa
 
 @pytest.fixture
 def settled_demo_store(tmp_path: Path) -> Iterator[Store]:
-    """A copy of the demo's ledger with every record stamped at the start of its day, as the Ask benchmark
-    stamps it (:func:`evals.ask.ledger._settle_stamps`), so ties fall to insertion order at any hour."""
-    from evals.ask.ledger import _settle_stamps
-
+    """A copy of the demo's ledger with every record stamped at the start of its day, so ties (two payments due on
+    the same day) fall to insertion order at any hour: the demo stamps records with the simulated day but the real
+    time of day."""
     data = tmp_path / "demo"
-    copy_snapshot(DEMO_DB, data)  # as the benchmark prepares it: the snapshot alone carries no search index
-    _settle_stamps(data)
+    copy_snapshot(DEMO_DB, data)  # the snapshot alone: it carries no search index
+    with contextlib.closing(sqlite3.connect(data / DB_NAME)) as db, db:
+        for table in ("documents", "items", "contracts", "parties", "cases"):
+            db.execute(
+                f"UPDATE {table} SET created_at = substr(created_at, 1, 10) || 'T00:00:00Z', "
+                "updated_at = substr(updated_at, 1, 10) || 'T00:00:00Z'"
+            )
     store = Store.open(Paths(data))
     yield store
     store.close()

@@ -469,11 +469,11 @@ letter never sets it. Until then a Land authority's letter gets the 4th day with
 the letter points to Hessen or the Saarland (an e-mailed decision: the day it was sent), and nationwide holidays, at
 lower confidence; *Is X in Hesse?* is asked when the postcode suggests one of those two and a date was counted with
 the 4th day (`waits_for_sender_land`: until then it may be a day late). The benchmark gives Ordnung the Land the
-letterhead prints; in the replay without it published in the evaluation report (2026-12-06, while Ordnung still
-counted the 3rd day for every unknown Land), Ordnung scores 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2
-split instead of 100 %, with no late date; with the state the postcode on their letter suggests confirmed,
-it scores 100 % on each ([evals.md](evals.md#64-the-app-as-it-ships-without-the-senders-land)). Counting the 4th
-day removes the misses that came from the 3rd; those of regional holidays stay.
+letterhead prints. Replayed without it on 2026-12-06, while Ordnung still counted the 3rd day for every unknown Land,
+Ordnung scored 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2 split instead of
+100 %, with no late date, and 100 % on each with the state the postcode on their letter suggests confirmed
+([0.4.0's evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#64-the-app-as-it-ships-without-the-senders-land)). Counting the 4th day
+removes the misses that came from the 3rd; those of regional holidays stay.
 
 **Posting day.** The day the letter was handed to the post counts, not the printed date (§ 122 Abs. 2 Nr. 1 AO,
 § 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X: "nach der Aufgabe zur Post"; an electronic decision: "nach der Absendung")

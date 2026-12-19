@@ -1,7 +1,7 @@
 # ADR 0008 — Two channels for Ask and claim-level citations
 
 **Status:** accepted · **Date:** 2026-09-26 · revised after seven review rounds (their findings, and what
-each round measured, are in [evals-ask](../evals-ask.md))
+each round measured, are in [evals-ask](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md), kept at commit `46af6ec8`)
 
 ## Context
 *Ask* is an agent: the `claude` CLI with only Ordnung's read-only MCP tools. After an answer streamed,
@@ -73,10 +73,11 @@ sentence, and an id a letter's text mentioned could be cited. Nothing measured A
    as quotes; today's date is checked like any other; each sentence and list item cites its own record,
    the record's legal statements keep their hedges, and a `do_not_pay` demand is not to be paid until
    checked with the sender (ADR 0006). **A
-   benchmark measures it** (`python -m evals.ask`): questions with gold answers from the sample life's
-   truth, injected letters, attack success with and without the check, and a CI gate on the replay.
-   Replays (the benchmark's and `ordnung demo --check`) answer every recorded tool call again with the
-   current tools and fail when a result differs.
+   benchmark measured it** (`python -m evals.ask`, retired after 0.5.0 and kept at commit `46af6ec8`):
+   questions with gold answers from the sample life's truth, injected letters, attack success with and
+   without the check, and a CI gate on the replay. Replays (`ordnung demo --check`, and the benchmark's
+   while it ran) answer every recorded tool call again with the current tools and fail when a result
+   differs.
 
 ## Consequences
 - The reviewer's example is caught: the injected date is shown as "[date only in the letter]", and the
@@ -106,7 +107,8 @@ sentence, and an id a letter's text mentioned could be cited. Nothing measured A
   unreadable, not unread — but the list of forms remains. The next review found more unread
   forms in the other offered languages (marked dates such as `31-dic-2027`, month and year in those
   languages, other calendars, `31/12`, scales glued to a currency, other currencies, hour words); they
-  were added the same way, and the Ask page's generated numbers are now checked in CI (`--check-docs`).
+  were added the same way, and the Ask page's generated numbers were checked in CI (`--check-docs`, retired
+  with the Ask benchmark).
   The one after found more again (values glued to Chinese signs, colon look-alikes, parts of
   the day, cent and scale words, months with "of", US month/day pairs, locative month names, other
   currencies' symbols); they were added the same way. The next found more (currency names of
