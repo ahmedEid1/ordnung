@@ -337,10 +337,20 @@ def test_a_holiday_the_engine_could_not_place_waits_for_the_land() -> None:
     assert waits_for_sender_land(later, "TH") == (True, False, "holiday")
 
 
-def test_a_date_counted_backwards_waits_and_may_be_late() -> None:
-    earlier = warnings(relative("2025-11-05", -5, "declaration"), today=D("2025-10-01"))  # Reformationstag
-    assert len(earlier) == 1 and REGION_EARLIER in earlier[0]
-    assert waits_for_sender_land(earlier, "NI") == LandWait(waits=True, may_be_late=True, reason="earlier")
+def test_a_date_counted_backwards_waits_but_is_never_late() -> None:
+    """Counted back over a holiday of some Länder, the date is the earliest any Land gives: confirming the Land may
+    make it later, never earlier."""
+    back = warnings(relative("2025-11-05", -5, "declaration"), today=D("2025-10-01"))  # Reformationstag
+    assert len(back) == 1 and back[0].startswith(REGION_UNKNOWN) and REGION_EARLIER not in back[0]
+    assert waits_for_sender_land(back, "NI") == LandWait(waits=True, may_be_late=False, reason="holiday")
+
+
+def test_a_safe_date_that_never_moves_waits_and_may_be_late() -> None:
+    """A notice deadline on a holiday of some Länder (Reformationstag) never moves; its safe date, a working day
+    before, is a day earlier where the holiday holds."""
+    notice = warnings(DateSpec(type="fixed", date="2025-10-31", nature="notice"), today=D("2025-10-01"))
+    assert len(notice) == 1 and REGION_EARLIER in notice[0]
+    assert waits_for_sender_land(notice, "NI") == LandWait(waits=True, may_be_late=True, reason="earlier")
 
 
 _OBJECTION = DateSpec(
@@ -394,7 +404,7 @@ def test_the_reason_is_the_strongest_of_a_dates_warnings() -> None:
     """Why a date waits, the strongest first as the web app's ``landWait`` reads it: counted backwards it may be
     late; an e-mailed decision may move by days; a Land authority's letter by a day; a holiday by a day or two."""
     holiday = warnings(relative("2026-05-29", 5, "other"))
-    earlier = warnings(relative("2025-11-05", -5, "declaration"), today=D("2025-10-01"))
+    earlier = warnings(DateSpec(type="fixed", date="2025-10-31", nature="notice"), today=D("2025-10-01"))
     assert waits_for_sender_land([*holiday, LAND_EMAIL_UNCONFIRMED], "BY").reason == "email"
     assert waits_for_sender_land([*holiday, LAND_DAYS_UNCONFIRMED], "BY").reason == "days"
     assert waits_for_sender_land([LAND_DAYS_UNCONFIRMED, LAND_EMAIL_UNCONFIRMED], "BY").reason == "email"

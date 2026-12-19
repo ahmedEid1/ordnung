@@ -313,7 +313,14 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
   `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift. A period read forward that its words
-  count back from the date it names is counted back (`docs/deadline-rules.md` § 3).
+  count back from the date it names is counted back (`docs/deadline-rules.md` § 3). The reading's fields that flip a
+  statutory date are checked against its words and the law, one level lower when they disagree
+  (`docs/deadline-rules.md` § 1): `shift_rule: none` never keeps a statutory, court or authority objection period
+  from moving; `nature: other` whose words name a remedy is an objection; a period from the letter's date whose words
+  count from its arrival says "please check"; a period counted in another kind of day than its quote's is counted in
+  the quote's (`verify.quote_unit`); a delivery day the reading names (`anchor: receipt`) counts only when the page
+  writes it beside a delivery word within 14 days of the letter's date (`deadlines.read_delivery_day`); and a letter
+  served formally counts from the day it was served, whatever anchor it was read with.
 - **deemed delivery** (`de_admin_post`): letters posted from 2025-01-01 count as delivered on the
   4th day after posting (3rd day before 2025) — § 122 Abs. 2 Nr. 1 AO / § 41 Abs. 2 VwVfG /
   § 37 Abs. 2 SGB X (PostModG; Land authorities: § 21). For tax letters (AO) that day moves to the next working day when it is a
@@ -742,7 +749,10 @@ letter served with a Postzustellungsurkunde (a short line of its header: "Mit Po
 "Zustellung gegen PZU", or "Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt" — never a copy, a
 representative's, a negation or a reference number; every notice counting from notification or service, none
 naming an earlier decision unless it names this letter too or a decision on a remedy — `gaps.formally_served`,
-`RuleContext.formal_service`) the to-do cites `pzu`, as every to-do counted from arrival does, also when the
+`RuleContext.formal_service`; also a page that shows the yellow envelope, `stated_days.shows_service_envelope`,
+whose server's note and hand-written date code reads as the day it was served) the to-do cites `pzu`, as every to-do
+counted from arrival does, and one read as counted from deemed delivery, or from the letter's date while its words
+count from service, counts from arrival too (`deadlines._from_service`, `medium`), also when the
 letter's own notice is set beside a reading's date: the app asks "When was it delivered?" for the date on the
 yellow envelope ("not the day you picked it up"), nothing prefilled, and the to-do then counts from that date
 (§ 3 VwZG with §§ 180, 181 ZPO; § 41 Abs. 5 VwVfG) when it is after the letter's own and within 14 days of it; a
@@ -2514,10 +2524,11 @@ region of the place of performance is known: `Party.region`, which only the pers
 this sender in?* in the sender's drawer, `PATCH parties/{id}`; reading a letter never sets it). The postcode
 on the sender's letter may suggest it, as a question the person answers (*Is X in Bavaria?*, only for a
 postcode GeoNames lists in exactly one Land; [ADR 0019](decisions/0019-a-sender-s-land-is-suggested-never-set.md))
-— while it is unknown, the engine uses nationwide holidays (earlier date). A
-date counted *back* over a regional
-holiday (a period before an event, the safe date of a deadline that never moves) could be earlier
-where it holds: with the region unknown that is flagged (`medium`, "act a working day before it").
+— while it is unknown, the engine uses nationwide holidays (earlier date). A period counted *back* in working
+days or Werktage is counted in every Land's calendar instead, and the earliest date any Land gives is shown
+(`medium`, a note naming the holiday; `deadlines._earliest_counted_back`). The safe date of a deadline that never
+moves, counted back over a regional holiday, could be earlier where it holds: with the region unknown that is
+flagged (`medium`, "act a working day before it").
 Holidays of only part of a Land (Mariä Himmelfahrt in Bavarian communities with more Catholic than
 Protestant residents, Augsburg's Friedensfest, Fronleichnam in parts of Saxony and Thuringia) are never counted, as the community is
 not known; where a send-by or safe date, a period counted backwards in working days (or Werktage),

@@ -1476,13 +1476,22 @@ def test_a_delivery_date_stated_on_the_letter_is_the_anchor_for_a_fine() -> None
         legal_basis="§ 67 Abs. 1 OWiG",
         text="innerhalb von zwei Wochen nach Zustellung",
     )
-    ctx = RuleContext(today=date(2026, 9, 20), document_date=date(2026, 9, 14))
+    # the page writes it beside a delivery word ("Zugestellt am 17.09.2026" in the server's hand)
+    ctx = RuleContext(
+        today=date(2026, 9, 20),
+        document_date=date(2026, 9, 14),
+        delivery_word_days=frozenset({date(2026, 9, 17)}),
+    )
     receipt = compute_due(spec, ctx)
     assert receipt.due_date == "2026-10-01"
     assert "as stated on the letter" in receipt.summary
     # a stated date earlier than the letter itself can't be a delivery date: fall back to the safe start
     earlier = spec.model_copy(update={"anchor_date": "2026-09-10"})
     assert compute_due(earlier, ctx).due_date == "2026-09-28"
+    # a day only the reading names, that the page doesn't write as one: the safe start too, and the person is asked
+    unwritten = compute_due(spec, RuleContext(today=date(2026, 9, 20), document_date=date(2026, 9, 14)))
+    assert unwritten.due_date == "2026-09-28" and unwritten.confidence == "low"
+    assert any("names Thu 17 Sep 2026 as the day it was delivered" in w for w in unwritten.warnings)
 
 
 # ------------------------------------------------------------------ private senders: no deemed delivery
@@ -1895,12 +1904,13 @@ def test_period_problem_says_why_nothing_was_computed() -> None:
     )
 
 
-# ------------------------------------------------ region unknown: dates counted back can be too late
+# ------------------------------------------- region unknown: dates counted back take the earliest Land
 
 
-def test_a_backward_count_over_a_regional_holiday_is_flagged_earlier() -> None:
+def test_a_backward_count_over_a_regional_holiday_takes_the_earliest_land() -> None:
     """5 working days before Wed 5 Nov 2025 is Tue 28 Oct with nationwide holidays — but Mon 27 Oct in
-    the nine Länder where Fri 31 Oct is Reformationstag: the date shown would be a day late there."""
+    the nine Länder where Fri 31 Oct is Reformationstag (and in the five where Sat 1 Nov is All Saints', no working
+    day anyway). With the Land unknown the date is the earliest any Land gives, never a day late there."""
     spec = DateSpec(
         type="relative",
         anchor="explicit_date",
@@ -1910,17 +1920,30 @@ def test_a_backward_count_over_a_regional_holiday_is_flagged_earlier() -> None:
         nature="declaration",
     )
     unknown = compute_due(spec, ctx(today=D("2025-10-01")))
-    assert unknown.due_date == "2025-10-28" and unknown.confidence == "medium"
+    assert unknown.due_date == "2025-10-27" and unknown.confidence == "medium"
     assert unknown.warnings == [
-        "Holiday region unknown — Fri 31 Oct 2025 is a public holiday in some Länder (e.g. Brandenburg, Bremen, "
-        "Hamburg), where the deadline would be earlier — act a working day before it to be safe. We used "
-        "nationwide holidays only."
+        "Holiday region unknown — counted back, Fri 31 Oct 2025 is a public holiday in some Länder (e.g. "
+        "Brandenburg, Bremen, Hamburg), which makes the date earlier there: we show Mon 27 Oct 2025, the earliest "
+        "any Land gives (with nationwide holidays only, Tue 28 Oct 2025)."
     ]
+    assert "Mon 27 Oct 2025" in unknown.summary
     lower_saxony = compute_due(spec, ctx(today=D("2025-10-01"), region="NI"))
     assert lower_saxony.due_date == "2025-10-27" and lower_saxony.confidence == "high"
     # Werktage count Saturdays: the holiday still counts; a span without one is not flagged
     werktage = compute_due(spec.model_copy(update={"unit": "werktage"}), ctx(today=D("2025-10-01")))
     assert werktage.confidence == "medium"
+    # two holidays of one Land in the span (Saxony: Reformationstag on a Saturday, a Werktag, and Buß- und
+    # Bettag): two Werktage earlier there than anywhere else, and the note names both
+    saxony = spec.model_copy(update={"anchor_date": "2026-11-23", "amount": -20, "unit": "werktage"})
+    both = compute_due(saxony, ctx(today=D("2026-09-25")))
+    assert (
+        both.due_date == "2026-10-27" == compute_due(saxony, ctx(today=D("2026-09-25"), region="SN")).due_date
+    )
+    assert both.warnings == [
+        "Holiday region unknown — counted back, Sat 31 Oct 2026 and Wed 18 Nov 2026 are public holidays in some "
+        "Länder (e.g. Sachsen), which makes the date earlier there: we show Tue 27 Oct 2026, the earliest any Land "
+        "gives (with nationwide holidays only, Thu 29 Oct 2026)."
+    ]
     quiet = compute_due(spec.model_copy(update={"anchor_date": "2025-09-20"}), ctx(today=D("2025-08-01")))
     assert quiet.confidence == "high" and quiet.warnings == []
 
@@ -2099,6 +2122,257 @@ def test_a_letter_served_with_a_pzu_gets_no_delivery_days() -> None:
         assert compute_due(spec, replace(served, formal_service=False)).due_date > "2026-12-07"
 
     check_rows([pytest.param(row, id=name) for row, name in zip(PZU_SPECS, PZU_SPEC_IDS, strict=True)], check)
+
+
+def test_a_served_letter_read_as_deemed_delivery_counts_from_the_day_it_was_served() -> None:
+    """A Bescheid served with a Postzustellungsurkunde whose notice says "nach Bekanntgabe" invites a deemed-delivery
+    reading; its period still runs from the day it was served (§ 41 Abs. 5 VwVfG, § 3 VwZG with § 180 ZPO): the day
+    the envelope's note states, the envelope date the person entered, else the letter's date asking for it — one
+    level lower, as the reading said otherwise. Fri 6 Nov 2026, served Tue 10 Nov: one month → Thu 10 Dec."""
+    spec = DateSpec(
+        type="relative",
+        amount=1,
+        unit="months",
+        anchor="deemed_delivery",
+        delivery_rule="de_admin_post",
+        nature="objection",
+        legal_basis="§ 70 VwGO",
+        text="innerhalb eines Monats nach Bekanntgabe",
+    )
+    served = ctx(
+        today=date(2026, 11, 25), document_date=date(2026, 11, 6), formal_service=True, delivery_scope="vwvfg"
+    )
+    stated = compute_due(spec, replace(served, delivery_days=(date(2026, 11, 10),)))
+    assert stated.due_date == "2026-12-10" and stated.confidence == "medium" and "pzu" in stated.rule_ids
+    assert stated.warnings[0].startswith(
+        "Read as counted from the day it would usually count as delivered, but the letter is served formally"
+    )
+    assert "as stated on the letter" in stated.summary
+    entered = compute_due(spec, replace(served, received_date=date(2026, 11, 10), received_confirmed=True))
+    assert entered.due_date == "2026-12-10" and entered.confidence == "medium"
+    # nothing known: the letter's date, the earliest start, and the question for the envelope date
+    unknown = compute_due(spec, served)
+    assert unknown.due_date == "2026-12-07" and unknown.confidence == "low"
+    assert any("yellow envelope" in w and "tell us" in w for w in unknown.warnings)
+    # read from the letter's date though its words count from service: the same
+    dated = spec.model_copy(
+        update={
+            "anchor": "document_date",
+            "delivery_rule": "none",
+            "text": "binnen eines Monats nach Zustellung",
+        }
+    )
+    from_service = compute_due(dated, replace(served, delivery_days=(date(2026, 11, 10),)))
+    assert from_service.due_date == "2026-12-10" and from_service.confidence == "medium"
+    assert from_service.warnings[0].startswith(
+        "Read as counted from the letter's date, but the letter is served"
+    )
+    # a period the letter counts from its own date stays there
+    own = dated.model_copy(update={"text": "binnen eines Monats ab dem Datum dieses Bescheides"})
+    kept = compute_due(own, replace(served, delivery_days=(date(2026, 11, 10),)))
+    assert kept.due_date == "2026-12-07" and kept.warnings == []
+    # without formal service the 4th day counts, as read
+    assert compute_due(spec, replace(served, formal_service=False)).due_date == "2026-12-10"
+
+
+def test_a_fine_read_from_the_letter_s_date_counts_from_the_day_it_states_it_was_served() -> None:
+    """A fine runs from formal service (§ 67 OWiG) whatever the letter's other signs: read as counted from the day it
+    would usually count as delivered or from the letter's date, it counts from the day the envelope's note states —
+    "please check", as the reading said otherwise. Mon 14 Sep 2026, served Thu 17 Sep: two weeks → Thu 1 Oct."""
+    for anchor, how in (
+        ("deemed_delivery", "the day it would usually count as delivered"),
+        ("document_date", "the letter's date"),
+    ):
+        spec = DateSpec(
+            type="relative",
+            amount=2,
+            unit="weeks",
+            anchor=anchor,
+            delivery_rule="de_admin_post" if anchor == "deemed_delivery" else "none",
+            nature="objection",
+            legal_basis="§ 67 OWiG",
+            text="innerhalb von zwei Wochen nach Zustellung",
+        )
+        base = ctx(today=D("2026-09-20"), document_date=D("2026-09-14"), region="NW")
+        stated = compute_due(spec, replace(base, delivery_days=(D("2026-09-17"),)))
+        assert stated.due_date == "2026-10-01" and stated.confidence == "medium", anchor
+        assert stated.warnings[0] == (
+            f"Read as counted from {how}, but the letter states the day it was served (Thu 17 Sep 2026): its period "
+            "runs from that day. We count from it — please check it."
+        )
+        # an earlier envelope date the person entered counts, with a word on both
+        entered = compute_due(
+            spec,
+            replace(
+                base, delivery_days=(D("2026-09-17"),), received_date=D("2026-09-16"), received_confirmed=True
+            ),
+        )
+        assert entered.due_date == "2026-09-30", anchor
+        # nothing stated: the letter's date, the earliest start
+        assert compute_due(spec, base).due_date == "2026-09-28", anchor
+
+
+def test_a_delivery_day_only_the_reading_names_counts_when_the_letter_writes_it() -> None:
+    """A period from arrival counts from the day the reading names only when the page writes it as that day (beside
+    a word for delivering it, on the letter's date or at most 14 days later): else from the day the letter states,
+    or its date — never from a due day or an appointment the model took for it, which would make the date late."""
+    spec = DateSpec(
+        type="relative",
+        amount=2,
+        unit="weeks",
+        anchor="receipt",
+        anchor_date="2026-12-21",
+        nature="objection",
+        text="binnen zwei Wochen nach Zugang",
+    )
+    base = ctx(today=D("2026-12-19"), document_date=D("2026-12-15"), private_sender=True, region="NW")
+    written = compute_due(spec, replace(base, delivery_word_days=frozenset({D("2026-12-21")})))
+    assert written.due_date == "2027-01-04" and written.confidence == "high"
+    unwritten = compute_due(spec, base)
+    assert unwritten.due_date == "2026-12-29" and unwritten.confidence == "low"
+    assert unwritten.warnings[0] == (
+        "The letter as read names Mon 21 Dec 2026 as the day it was delivered, but that date wasn't found in the "
+        "letter's text beside a word for delivering it. We count from the letter's date (Tue 15 Dec 2026) to be safe "
+        "— please check the day it arrived."
+    )
+    # the letter's own date read as its delivery day: unstated, as the date's own warning says — no second word
+    dated = compute_due(spec.model_copy(update={"anchor_date": "2026-12-15"}), base)
+    assert dated.due_date == "2026-12-29" and dated.confidence == "low"
+    assert dated.warnings == [ASSUMED_RECEIPT_WARNING]
+    # a day the envelope's note gives in another year (a year written in two digits) is no day this letter states
+    misread = compute_due(spec, replace(base, delivery_days=(D("2020-12-21"),)))
+    assert misread.due_date == "2026-12-29" and "wasn't found in the letter's text" in misread.warnings[0]
+    # written beside a delivery word, but more than 14 days after the letter's date: no delivery day of this letter's
+    far = spec.model_copy(update={"anchor_date": "2027-01-31"})
+    later = compute_due(far, replace(base, delivery_word_days=frozenset({D("2027-01-31")})))
+    assert later.due_date == "2026-12-29" and later.confidence == "low"
+    assert "more than 14 days after the letter's date (Tue 15 Dec 2026)" in later.warnings[0]
+    # without the letter's date: a day written beside a delivery word, or one the letter states
+    undated = replace(base, document_date=None)
+    assert (
+        compute_due(spec, replace(undated, delivery_word_days=frozenset({D("2026-12-21")}))).due_date
+        == "2027-01-04"
+    )
+    assert compute_due(spec, replace(undated, delivery_days=(D("2026-12-21"),))).due_date == "2027-01-04"
+    assert compute_due(spec, undated).due_date is None
+    # a day a caller who read the letter says it states (the assistant's tool): counted, on the letter's date or later
+    told = compute_due(far, replace(base, today=D("2027-02-01"), told_delivery_day=D("2027-01-31")))
+    assert told.due_date == "2027-02-15"
+    early = far.model_copy(update={"anchor_date": "2026-12-10"})
+    assert compute_due(early, replace(base, told_delivery_day=D("2026-12-10"))).due_date == "2026-12-29"
+
+
+def test_the_law_moves_an_end_the_reading_says_never_moves() -> None:
+    """§ 31 Abs. 3 VwVfG, § 108 Abs. 3 AO, § 26 Abs. 3 SGB X, § 222 Abs. 2 ZPO and § 193 BGB move the end of an
+    authority's objection period, a court's period and a period the law sets off a weekend or holiday, whatever
+    ``shift_rule`` the reading gives: one month from Thu 24 Sep 2026 is Sat 24 Oct → Mon 26 Oct, "please check"."""
+    spec = DateSpec(
+        type="relative",
+        amount=1,
+        unit="months",
+        anchor="explicit_date",
+        anchor_date="2026-09-24",
+        nature="objection",
+        shift_rule="none",
+        text="Widerspruch innerhalb eines Monats",
+    )
+    authority = compute_due(spec, ctx(region="NW", delivery_scope="vwvfg"))
+    assert authority.due_date == "2026-10-26" and authority.confidence == "medium"
+    assert authority.warnings == [
+        "Read as never moving off a weekend or holiday, but the law moves the end of this period to the next working "
+        "day (§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO). We show the law's date — please check."
+    ]
+    statute = compute_due(spec.model_copy(update={"legal_basis": "§ 355 AO"}), ctx(region="NW"))
+    assert statute.due_date == "2026-10-26" and statute.confidence == "medium"
+    court = compute_due(spec.model_copy(update={"nature": "payment"}), ctx(region="NW", court=True))
+    assert court.due_date == "2026-10-26"
+    # a hearing's reply date is a request (§ 55 OWiG), a company's declaration date as read: kept, the earlier
+    hearing = spec.model_copy(update={"legal_basis": "§ 55 OWiG", "nature": "declaration"})
+    assert compute_due(hearing, ctx(region="NW", delivery_scope="vwvfg")).due_date == "2026-10-24"
+    company = spec.model_copy(update={"nature": "declaration"})
+    kept = compute_due(company, ctx(region="NW", private_sender=True))
+    assert kept.due_date == "2026-10-24" and kept.confidence == "high"
+    # an end on a working day moves nowhere: no word
+    weekday = compute_due(
+        spec.model_copy(update={"anchor_date": "2026-09-30"}), ctx(region="NW", delivery_scope="vwvfg")
+    )
+    assert weekday.due_date == "2026-10-30" and weekday.warnings == []
+
+
+def test_a_period_of_no_kind_whose_words_name_a_remedy_is_an_objection_s() -> None:
+    """Read as of no particular kind (``nature: other``, which never moves) though its words name a remedy: the
+    objection's period, which the law moves off a weekend — with a word, one level lower. Words that name none, or a
+    complaint ("Ihre Beschwerde vom …"), keep it as read."""
+    spec = DateSpec(
+        type="relative",
+        amount=1,
+        unit="months",
+        anchor="explicit_date",
+        anchor_date="2026-09-24",
+        nature="other",
+        text="innerhalb eines Monats",
+    )
+    authority = ctx(region="NW", delivery_scope="vwvfg")
+    quoted = replace(
+        authority, quote="Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden."
+    )
+    moved = compute_due(spec, quoted)
+    assert moved.due_date == "2026-10-26" and moved.confidence == "medium"
+    assert moved.warnings == [
+        "Read as a date of no particular kind, but its words name a remedy (an objection or a court action), whose "
+        "deadline moves off a weekend or holiday by law: we show the moved date — please check."
+    ]
+    by_basis = compute_due(spec.model_copy(update={"legal_basis": "Klage (§ 74 VwGO)"}), authority)
+    assert by_basis.due_date == "2026-10-26"
+    for quote in (
+        "Bitte reichen Sie die Unterlagen innerhalb eines Monats nach.",
+        "Ihre Beschwerde vom 03.09.2026 haben wir erhalten; bitte senden Sie uns innerhalb eines Monats die Belege.",
+    ):
+        kept = compute_due(spec, replace(authority, quote=quote))
+        assert kept.due_date == "2026-10-24" and kept.warnings == [], quote
+    # on a working day nothing moves, and nothing is said
+    weekday = compute_due(spec.model_copy(update={"anchor_date": "2026-09-30"}), quoted)
+    assert weekday.due_date == "2026-10-30" and weekday.warnings == []
+
+
+def test_a_period_read_from_the_letter_s_date_whose_words_count_from_its_arrival_is_please_check() -> None:
+    """Read as counted from the letter's date though its words count from its arrival ("nach Erhalt dieses
+    Schreibens", "after receipt"): the letter's date is kept — the earliest start — but the date is "please check",
+    as a later arrival makes it later. Words that count from the letter's own date ("nach Rechnungsdatum") are
+    as read."""
+    spec = DateSpec(
+        type="relative",
+        amount=14,
+        unit="days",
+        anchor="document_date",
+        nature="payment",
+        text="innerhalb von 14 Tagen nach Erhalt dieses Schreibens",
+    )
+    company = ctx(
+        today=D("2026-11-20"),
+        document_date=D("2026-11-16"),
+        private_sender=True,
+        recipient_region="NW",
+        sender_kind="company",
+    )
+    note = (
+        "Read as counted from the letter's date, but its words count the period from its delivery. We keep the "
+        "letter's date, the earliest start — if it arrived later, the deadline is later too. Please check."
+    )
+    flagged = compute_due(spec, company)
+    assert flagged.due_date == "2026-11-30" and flagged.confidence == "medium" and flagged.warnings == [note]
+    by_quote = compute_due(
+        spec.model_copy(update={"text": None}),
+        replace(company, quote="Please pay within 14 days after receipt of this letter."),
+    )
+    assert by_quote.warnings == [note]
+    for text in (
+        "14 Tage nach Rechnungsdatum",
+        "binnen 14 Tagen ab dem Datum dieses Schreibens, nach Erhalt",
+        "14 Tage",
+    ):
+        plain = compute_due(spec.model_copy(update={"text": text}), company)
+        assert plain.due_date == "2026-11-30" and plain.warnings == [], text
 
 
 # ------------------------------------------------------------------- a period to a day of the month

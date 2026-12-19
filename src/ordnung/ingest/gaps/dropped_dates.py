@@ -6,6 +6,7 @@ import bisect
 import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 from typing import Any, Literal, NamedTuple
 
@@ -1169,8 +1170,10 @@ def _reading_days(extraction: DocumentExtraction, start: date | None, today: dat
         if spec.type == "fixed":
             day = _iso(spec.date)
         elif spec.type == "relative":
+            # the day as read: a delivery day the reading names counts (the page's check is the plan's)
+            told = _iso(spec.anchor_date) if spec.anchor == "receipt" else None
             try:
-                day = _iso(compute_due(spec, ctx).due_date)
+                day = _iso(compute_due(spec, replace(ctx, told_delivery_day=told)).due_date)
             except (ValueError, KeyError, TypeError):  # a period the engine can't count: no day of its own
                 day = None
         if day is not None:

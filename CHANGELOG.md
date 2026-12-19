@@ -141,6 +141,37 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   before a course starting Mon 1 Mar 2027 was dated Sun 31 Jan 2027, a month early; it is now Sun 28 Feb 2027. The
   letter reading is told how to read these month ends and a period from the letter's own date (extraction prompt
   version 14), and the benchmark's rules-text baseline the backward month end (`rules_text.md` version 5).
+- **A period counted back in working days is never a day late without the sender's Land.** "Fünf Arbeitstage vor
+  dem Termin" over a holiday of some Länder (Reformationstag, All Saints') was counted with nationwide holidays only,
+  a working day later than where the holiday holds, with a warning only. Such a period is now counted in every Land's
+  calendar and shows the earliest date any Land gives (`medium`, naming the holiday); choosing the sender's Land can
+  only make it later. A safe day before a deadline that never moves still says "act a working day before it". The
+  benchmark's rules-text baseline states it (`rules_text.md` version 6).
+- **A delivery day only the reading names counts only when the letter writes it.** A period "nach Zugang" counted
+  from any day the reading gave on or after the letter's date, as stated on the letter, at `high` — a due day or an
+  appointment taken for it made the deadline late. That day now counts when the letter writes it beside a word for
+  delivering it, within two weeks of its date; otherwise the day the letter states, else its date asking when it
+  arrived, with a note naming the day read and why it wasn't counted.
+- **A letter served with a Postzustellungsurkunde counts from the day it was served, however it was read.** A
+  Bescheid whose notice says "nach Bekanntgabe", read as counted from the 4th day, was counted from the letter's
+  date at `high`, ignoring the date on the yellow envelope. It now counts from the day it was served — the date the
+  envelope's note gives, the one you enter, else the letter's date asking for it — "Please check", as the reading
+  said otherwise; a fine or court order read that way counts from the served day it states too. Ordnung now reads
+  the date the server wrote on a scan of the envelope ("Zugestellt am" beside the date written by hand, also when the
+  page's text splits the note or the date), and a page that shows the envelope marks the letter as served formally.
+- **Fields of the reading that would change a date by law are checked.** A period read as never moving off a
+  weekend (`shift_rule: none`) still moves when the law moves it — a period the law sets, a court's, an authority's
+  objection period; one read as of no particular kind whose words name a remedy (*Einspruch*, *Widerspruch*,
+  *Klage*) is an objection's period; one read from the letter's date whose words count from its arrival says
+  "Please check"; and one read in another kind of day than its sentence ("5 Werktage" read as Monday-to-Friday
+  days) is counted in the sentence's. Each says so, one level lower.
+- **More ways of stating the posting or delivery day are understood.** "Am Donnerstag, dem 17.12.2026 zur Post
+  gegeben", "Zur Post gegeben am: …", "Zur Post gegeben am (Datum) …", "Tag der Absendung: Donnerstag, der …", an
+  office's "Ab-Vermerk", "Absendevermerk" or "Abgangsvermerk", "Zugestellt am Freitag, dem …", "Zugestellt am
+  (Datum) …", "Delivered on …", "Received on …" and a handover noted with its witness ("Übergeben am … im Büro in
+  Anwesenheit von … (Zeuge)") now count; never "Gegeben am …" (the day a decision is issued), an appointment, the
+  sender's own receipt or a delivery to come. A debit or payment day in the sentence of a sending word ("Versand:
+  16.12.2026, Abbuchung am 21.12.2026") no longer grounds a later posting day the reading names.
 - **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
   on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
   characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the

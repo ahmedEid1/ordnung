@@ -1043,6 +1043,32 @@ def counted_back(spec: DateSpec, quote: str) -> DateSpec:
     return spec.model_copy(update={"amount": -(spec.amount or 0)})
 
 
+#: The kinds of day a period may be counted in, which a reading may mix up: calendar days, working days (Monday to
+#: Friday: "Arbeitstage", "business days") and Werktage (Monday to Saturday).
+_DAY_UNITS: tuple[PeriodUnit, ...] = ("days", "business_days", "werktage")
+UNIT_PHRASES: dict[PeriodUnit, str] = {
+    "days": "calendar days",
+    "business_days": "working days (Monday to Friday)",
+    "werktage": "Werktage (Monday to Saturday)",
+}
+
+
+def quote_unit(spec: DateSpec, quote: str) -> DateSpec:
+    """``spec`` as the rules engine counts it: a period of days its quote counts in another kind of day than the
+    reading ("innerhalb von 5 Werktagen" read as 5 business days, "binnen 10 Arbeitstagen" read as 10 days) is
+    counted in the quote's — the letter's own words: never the later end of a misread unit, and the law's when the
+    letter's is later. Only when the quote states that number of days in exactly one other kind and not in the
+    reading's (:func:`parse_periods`); graded as the period not stated (``PERIOD_NOT_IN_QUOTE``, one level lower)."""
+    if spec.type != "relative" or spec.amount is None or spec.unit not in _DAY_UNITS:
+        return spec
+    stated = {_canonical_period(n, u) for n, u in parse_periods(quote)}
+    amount = abs(spec.amount)
+    if (amount, spec.unit) in stated:
+        return spec
+    others = [unit for unit in _DAY_UNITS if unit != spec.unit and (amount, unit) in stated]
+    return spec.model_copy(update={"unit": others[0]}) if len(others) == 1 else spec
+
+
 def direction_reasons(quote: str, spec: DateSpec) -> list[str]:
     """Whether a relative spec runs the way its words say (:func:`period_directions` over its ``text`` and
     ``quote``): ``[PERIOD_COUNTED_BACK]`` when Ordnung counts it back instead of forward (:func:`counted_back`), one

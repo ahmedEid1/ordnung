@@ -963,7 +963,14 @@ def test_the_hints_follow_the_engines_own_words_for_each_situation() -> None:
     )
     assert any(w.startswith(REGION_UNKNOWN) and REGION_EARLIER not in w for w in region_later["warnings"])
     assert _hint(region_later, "Pass region") and region_later["hints"][-1].endswith("this date later.")
+    # a notice deadline on Reformationstag never moves: its safe day, a working day before it, is earlier there
     region_earlier = at("2025-10-01").compute_deadline(
+        {"type": "fixed", "date": "2025-10-31", "nature": "notice"}
+    )
+    assert any(REGION_EARLIER in w for w in region_earlier["warnings"])
+    assert region_earlier["hints"][-1].endswith("this date earlier.")
+    # counted back over it, the date is the earliest any Land gives: a Land's holidays may only make it later
+    counted_back = at("2025-10-01").compute_deadline(
         {
             **RECEIPT,
             "anchor": "explicit_date",
@@ -972,8 +979,8 @@ def test_the_hints_follow_the_engines_own_words_for_each_situation() -> None:
             "unit": "business_days",
         }
     )
-    assert any(REGION_EARLIER in w for w in region_earlier["warnings"])
-    assert region_earlier["hints"][-1].endswith("this date earlier.")
+    assert any(w.startswith(REGION_UNKNOWN) and REGION_EARLIER not in w for w in counted_back["warnings"])
+    assert counted_back["hints"][-1].endswith("this date later.")
     tax = {"document_date": "2026-01-02", "sender_kind": "tax_office"}
     office = at("2026-01-05").compute_deadline(POSTED, region="BY", **tax)
     assert any(TAX_OFFICE_HOLIDAY in w for w in office["warnings"]) and _hint(office, "Pass recipient_region")
@@ -1101,9 +1108,10 @@ def test_a_partial_holiday_between_the_due_date_and_a_later_event_is_flagged() -
     assert calendar_de.partial_holidays("NW", date(2026, 1, 1), date(2026, 12, 31)) == []
 
 
-def test_a_backward_count_without_a_region_says_it_may_be_a_day_late() -> None:
+def test_a_backward_count_without_a_region_takes_the_earliest_land() -> None:
     """5 business days before Wed 5 Nov 2025: Tue 28 Oct nationwide, Mon 27 Oct where Fri 31 Oct is
-    Reformationstag (9 Länder). No region must not mean a late date with high confidence and no word."""
+    Reformationstag (9 Länder). No region must not mean a late date: the earliest any Land gives, with a word that
+    a Land's own holidays may make it later."""
     spec = {
         "type": "relative",
         "amount": -5,
@@ -1114,12 +1122,15 @@ def test_a_backward_count_without_a_region_says_it_may_be_a_day_late() -> None:
     }
     tools = at("2025-10-01")
     unknown = tools.compute_deadline(spec, sender_kind="authority")
-    assert unknown["due_date"] == "2025-10-28" and unknown["confidence"] == "medium"
-    assert any("where the deadline would be earlier" in w for w in unknown["warnings"])
+    assert unknown["due_date"] == "2025-10-27" and unknown["confidence"] == "medium"
+    assert any("the earliest any Land gives" in w for w in unknown["warnings"])
+    assert not any("where the deadline would be earlier" in w for w in unknown["warnings"])
     assert unknown["hints"] == [
         "Pass region — the Land of the office or company where the deadline is met. A regional holiday may make "
-        "this date earlier."
+        "this date later."
     ]
+    north_rhine = tools.compute_deadline(spec, sender_kind="authority", region="NW")
+    assert north_rhine["due_date"] == "2025-10-28" and north_rhine["hints"] == []
     lower_saxony = tools.compute_deadline(spec, sender_kind="authority", region="NI")
     assert lower_saxony["due_date"] == "2025-10-27" and lower_saxony["hints"] == []
 

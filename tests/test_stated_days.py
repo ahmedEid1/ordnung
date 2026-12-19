@@ -7,10 +7,12 @@ from datetime import date
 
 import pytest
 
+from ordnung.ingest.gaps import formally_served
 from ordnung.ingest.stated_days import (
     delivery_word_days,
     posting_word_days,
     printed_days,
+    shows_service_envelope,
     stated_delivery_days,
     stated_posting_days,
 )
@@ -77,6 +79,23 @@ POSTED = [
     ("Posted on 21 November 2026", date(2026, 11, 21)),
     ("This notice was mailed on November 21, 2026.", date(2026, 11, 21)),
     ("Dispatched on 21/11/2026", date(2026, 11, 21)),
+    # formal wordings: "dem" after a weekday, a colon after "am", a form's "(Datum)", an office's dispatch note
+    ("Dieser Bescheid wurde am Donnerstag, dem 17.12.2026 zur Post gegeben.", date(2026, 12, 17)),
+    ("Der Bescheid ist am Freitag, den 18.12.2026 zur Post gegeben worden.", date(2026, 12, 18)),
+    ("Zur Post gegeben am: 17.12.2026", date(2026, 12, 17)),
+    ("Zur Post aufgegeben am: Mi., dem 16.12.2026", date(2026, 12, 16)),
+    ("Zur Post gegeben am (Datum) 17.12.2026", date(2026, 12, 17)),
+    ("Versandt am: 17.12.2026", date(2026, 12, 17)),
+    ("Abgesandt am: 17.12.2026", date(2026, 12, 17)),
+    ("Absendung am: 17.12.2026", date(2026, 12, 17)),
+    ("Postausgang am Donnerstag, dem 17.12.2026", date(2026, 12, 17)),
+    ("Tag der Absendung: Donnerstag, der 17.12.2026", date(2026, 12, 17)),
+    ("Ab-Vermerk: 17.12.2026", date(2026, 12, 17)),
+    ("Abvermerk 17.12.2026", date(2026, 12, 17)),
+    ("Absendevermerk 17.12.2026", date(2026, 12, 17)),
+    ("Abgangsvermerk: 17.12.2026", date(2026, 12, 17)),
+    ("Postabgang: 17.12.2026", date(2026, 12, 17)),
+    ("Abgang: 17.12.2026", date(2026, 12, 17)),
 ]
 
 
@@ -144,6 +163,11 @@ NOT_POSTED = [
     # a sending label after a sentence about something else: no info block's label
     "Ihr neuer Parkausweis wird Ihnen gesondert zugesandt. Versand: 25.11.2026",
     "Ihre Karte geht separat an Sie, Versand: 25.11.2026",
+    # the day a decision is issued ("Gegeben zu …, am …"), a loss of assets, an appointment: no posting day
+    "Gegeben am: 17.12.2026",
+    "Musterstadt, gegeben am 17.12.2026",
+    "Der Abgang von Vermögen am 17.12.2026 ist zu melden.",
+    "Ihr Termin am Donnerstag, dem 17.12.2026 um 10 Uhr.",
 ]
 
 
@@ -229,6 +253,16 @@ DELIVERED = [
     ),
     # a condition after the day is another sentence's
     ("Zugestellt am 23.11.2026. Wenn Sie Fragen haben, rufen Sie uns an.", date(2026, 11, 23)),
+    # formal wordings: "dem" after a weekday, a colon after "am", a form's "(Datum)" and the server's line
+    ("Zugestellt am Freitag, dem 18.12.2026", date(2026, 12, 18)),
+    ("Zugestellt am: 18.12.2026", date(2026, 12, 18)),
+    ("Zugestellt am (Datum) 18.12.2026", date(2026, 12, 18)),
+    ("Datum der Zustellung (vom Zusteller einzutragen): 18.12.2026", date(2026, 12, 18)),
+    ("Eingeworfen am Freitag, dem 18.12.2026", date(2026, 12, 18)),
+    ("Delivered on 18 December 2026", date(2026, 12, 18)),
+    ("Received on 18 December 2026", date(2026, 12, 18)),
+    # a handover written as done, where it was and who saw it
+    ("Übergeben am 18.11.2026 im Büro in Anwesenheit von Herrn Krause (Zeuge)", date(2026, 11, 18)),
 ]
 
 
@@ -292,6 +326,12 @@ NOT_DELIVERED = [
     "Zugang zum Portal ab 01.12.2026",
     "Die Ware wurde am 19.11.2026 geliefert.",
     "Eingang: 20.11.2026",
+    # the sender's own receipt, a delivery to come, an appointment, a handover still to be made or where alone
+    "We received your letter on 18 December 2026.",
+    "Your parcel will be delivered on 18 December 2026.",
+    "Übergabe am Freitag, dem 18.12.2026 um 10 Uhr",
+    "Die Schlüssel sind am 18.12.2026 zu übergeben, in Anwesenheit eines Zeugen.",
+    "Ausgehändigt am 18.12.2026 in der Filiale",
 ]
 
 
@@ -403,6 +443,11 @@ BESIDE_SENDING = [
     # a sending to come, a stamp as received, another sentence's date
     ("Ihr neuer Parkausweis wird Ihnen gesondert zugesandt. Voraussichtlicher Versand: 25.11.2026", set()),
     ("Abgesandt. Ihr Antrag vom 14.11.2026 wurde geprüft.", set()),
+    # the sending word's own day is the nearest: a debit, an appointment or a payment day after it is another event's
+    ("Versand: 16.12.2026, Abbuchung am 21.12.2026.", {16}),
+    ("Wir haben den Bescheid am 16.12.2026 versandt und buchen den Betrag am 21.12.2026 ab.", {16}),
+    ("Der Bescheid wurde am 16.12.2026 zur Post gegeben, die Zahlung ist bis 21.12.2026 zu leisten.", {16}),
+    ("Versandt am 16.12.2026 – Lastschrifteinzug am 21.12.2026", {16}),
 ]
 
 
@@ -425,6 +470,13 @@ BESIDE_DELIVERY = [
     ("Bitte geben Sie den Laptop bei der Übergabe am 25.11.2026 um 10:00 Uhr ab.", set()),
     ("Rückgabe der Arbeitsmittel: Übergabe am 08.12.2026, 18.11.2026", set()),
     ("Falls Ihnen die Kündigung am 19.11.2026 nicht durch Boten übergeben wurde, melden Sie sich.", set()),
+    # a delivery that happened, in running text: the goods' too (a delivery note handed over with them)
+    ("Unser Auslieferungsteam hat Ihnen heute, am 18.11.2026, den Esstisch geliefert und aufgebaut.", {18}),
+    ("This letter was delivered\non 18 December 2026 by hand.", {18}),
+    # the sender's own receipt is no delivery of this letter's; goods yet to come none at all
+    ("Wir haben Ihre Bestellung am 16.12.2026 erhalten und am 18.12.2026 geliefert.", {18}),
+    ("Die Ware wurde am 16.12.2026 versandt und wird am 18.12.2026 geliefert.", set()),
+    ("Die Ware wird am 18.12.2026 geliefert.", set()),
 ]
 
 
@@ -434,3 +486,76 @@ def test_the_days_written_beside_a_word_for_delivering_the_letter(text: str, day
     and states this letter's delivery — never another document's day ("vom"), nor one something else is handed over
     or sent."""
     assert {day.day for day in delivery_word_days([_page(text)])} == days
+
+
+# --------------------------------------------------------------------------------------------------
+# The day written on the envelope of a formal service (a scan of the yellow Zustellungsumschlag)
+# --------------------------------------------------------------------------------------------------
+
+ENVELOPE = (
+    "Kopie / Scan: Vorderseite des Briefumschlags\n\n"
+    "Förmliche Zustellung\nZustellungsauftrag – bitte sofort vorlegen   Postzustellung\n"
+    "Absender: Landratsamt Musterkreis – Bußgeldstelle\n\nVom Zusteller auszufüllen:\n"
+    "Jonas Muster   Bei der Zustellung ist auf der\nSendung das Datum der\nBergstraße 3\nZustellung zu vermerken.\n"
+)
+
+
+@pytest.mark.parametrize(
+    "stamp",
+    [
+        "Zugestellt am 21.11.2026",
+        "zugest. 21.11.2026",
+        "am 21.11.2026 zugestellt",
+        # a note written by hand, as a text layer gives it: the date over the note, its first letter split off
+        "21.11.2026\nugestellt am\nZ",
+        "21.11.2026\nzugestellt am",
+        "Zustellung\n21.11.2026",
+    ],
+)
+def test_the_day_the_server_wrote_on_the_envelope_is_found(stamp: str) -> None:
+    """§ 180 S. 3 ZPO: the server notes the day of service on the envelope — on a page that shows it, its note and
+    the date beside it, in either order, on its line or the line above or below."""
+    page = _page(f"{ENVELOPE}12345 Musterstadt\n{stamp}\n\nKr.")
+    assert stated_delivery_days([page]) == (date(2026, 11, 21),)
+    assert shows_service_envelope(page)
+
+
+def test_a_date_written_by_hand_in_pieces_is_read_as_it_is_seen() -> None:
+    """A text layer may break a date written by hand ("22.02.20" and "27") and put the note on a line of its own; the
+    page's word boxes show them side by side: "22.02.2027 zugestellt"."""
+    words = [
+        ["27", 0.665, 0.700, 0.690, 0.720],
+        ["zugestellt", 0.700, 0.700, 0.770, 0.720],
+        ["22.02.20", 0.600, 0.701, 0.665, 0.721],
+    ]
+    page = (2, f"{ENVELOPE}18055 Musterstadt\n27 zugestellt\n22.02.20\n\nHö.", words, "text")
+    assert date(2027, 2, 22) in stated_delivery_days([page])
+
+
+def test_no_envelope_day_without_an_envelope() -> None:
+    """The note beside a date counts only on a page that shows the envelope of a formal service: elsewhere a date
+    over a line "zugestellt am" is no stamp, and a "Zustellungsauftrag" alone may be the person's own order to a
+    bailiff."""
+    assert stated_delivery_days([_page("Bescheid vom 18.11.2026\n21.11.2026\nzugestellt am")]) == ()
+    bailiff = _page("Ihr Zustellungsauftrag vom 18.11.2026 ist eingegangen.\n21.11.2026\nzugestellt am")
+    assert not shows_service_envelope(bailiff) and stated_delivery_days([bailiff]) == ()
+    # on the envelope, a date that isn't beside the note: the letter's own, a reference
+    page = _page(f"{ENVELOPE}Aktenzeichen: BG-2026-114502 vom 18.11.2026\n\nKr.")
+    assert stated_delivery_days([page]) == ()
+
+
+def test_a_letter_whose_envelope_is_shown_is_formally_served() -> None:
+    """A fine whose scan shows the yellow envelope is served formally (§ 3 VwZG with § 180 ZPO), when its notice
+    counts from service; a notice counting from the letter's own date keeps it unmarked."""
+    notice = (
+        "Rechtsbehelfsbelehrung\nGegen diesen Bußgeldbescheid kann innerhalb von zwei Wochen nach Zustellung "
+        "Einspruch eingelegt werden."
+    )
+    letter = _page(f"Landratsamt Musterkreis\nBußgeldbescheid vom 18.11.2026\n\n{notice}")
+    envelope = (2, f"{ENVELOPE}12345 Musterstadt\n21.11.2026\nzugestellt am", [], "text")
+    assert not formally_served([letter]) and formally_served([letter, envelope])
+    own_date = _page(
+        "Landratsamt Musterkreis\nBescheid vom 18.11.2026\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann "
+        "binnen eines Monats ab dem Datum dieses Bescheides Widerspruch erhoben werden."
+    )
+    assert not formally_served([own_date, envelope])

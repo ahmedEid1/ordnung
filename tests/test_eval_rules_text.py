@@ -237,6 +237,21 @@ EXAMPLES: list[tuple[str, date, str]] = [
         ),
         '"Ende des Vormonats" → {full} (not moved)',
     ),
+    (
+        "counted back in Arbeitstage, the Land unknown: the earliest Land",
+        _due(
+            {
+                "type": "relative",
+                "anchor": "explicit_date",
+                "anchor_date": "2027-11-03",
+                "amount": -5,
+                "unit": "business_days",
+                "nature": "declaration",
+            },
+            today=D("2027-09-25"),
+        ),
+        "five Arbeitstage before Wed 3 Nov 2027 → {full}, as where 1 Nov is a holiday",
+    ),
     ("counted back two weeks", latest_receipt_for(D("2027-01-13"), 2, "weeks"), "Thu 14 Jan 2027 → {full}"),
     ("counted back one month", latest_receipt_for(D("2026-10-05"), 1, "months"), "Tue 6 Oct 2026 → {full}"),
     ("notice to a term's end", latest_receipt_for(D("2027-06-30"), 3, "months"), "months' notice → {date}"),

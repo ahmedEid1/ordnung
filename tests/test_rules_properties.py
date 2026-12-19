@@ -162,7 +162,13 @@ def test_backward_periods_never_move_past_the_count(
     receipt = compute_due(spec, RuleContext(today=date(2024, 1, 1), region=region, recipient_region=region))
     assert receipt.due_date is not None
     inclusive_end = event if nature == "notice" else event - timedelta(days=1)
-    assert receipt.due_date == latest_receipt_for(inclusive_end, amount, unit, region).isoformat()  # type: ignore[arg-type]
+    counted = latest_receipt_for(inclusive_end, amount, unit, region)  # type: ignore[arg-type]
+    if region is None and unit in ("business_days", "werktage"):
+        # the Land unknown: the earliest any Land gives, never later than a Land's own count
+        lands = [latest_receipt_for(inclusive_end, amount, unit, land) for land in REGION_NAMES]  # type: ignore[arg-type]
+        assert receipt.due_date == min(counted, *lands).isoformat()
+    else:
+        assert receipt.due_date == counted.isoformat()
     if receipt.safe_date:
         assert receipt.safe_date <= receipt.due_date
         assert is_business_day(date.fromisoformat(receipt.safe_date), region)

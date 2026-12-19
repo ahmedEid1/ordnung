@@ -416,6 +416,9 @@ class RulesTools:
                 "receipt it is the day the letter was delivered — pass the delivery day the letter states, "
                 "or leave it out"
             )
+        # the caller read the letter, which the tool never sees: the delivery day it passes is the one the letter
+        # states (the app grounds a reading's day on the page's text instead: deadlines.read_delivery_day)
+        context = replace(context, told_delivery_day=stated)
         payer_pays = counted.nature == "payment" and scope is None  # place_region's rule (§ 270 BGB)
         receipt = compute_due(parsed, context)
         receipt = receipt.model_copy(update={"warnings": [tool_voice(w) for w in receipt.warnings]})

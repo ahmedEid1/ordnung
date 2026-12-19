@@ -84,7 +84,7 @@ below). Concretely:
 
 | Uncertainty | What Ordnung does |
 |---|---|
-| Holiday region of the sender unknown | Uses only nationwide holidays: counted forward, a regional holiday could only make the deadline *later*. Counted back — a period before an event, the safe date of a deadline that never moves — one could make it *earlier* there: flagged (`medium`), "act a working day before it". |
+| Holiday region of the sender unknown | Uses only nationwide holidays: counted forward, a regional holiday could only make the deadline *later*. A period counted back in working days or *Werktage* ("fünf Arbeitstage vor dem Termin") is counted in every Land's calendar, and the **earliest** date any Land gives is shown: a holiday of some Länder among the days counted is no working day there (`medium`; the note names the holiday and the date with nationwide holidays only) — confirming the Land can only make it later. Up to this version the nationwide date was shown, a working day late where the holiday holds, with a warning only. The safe date of a deadline that never moves (a notice period, a date counted back in weeks or months) could still be *earlier* there: flagged (`medium`), "act a working day before it". |
 | Payment to a company or person, payer's Land unknown | Uses only nationwide holidays (money is owed at the payer's home, §§ 269, 270 Abs. 4 BGB). |
 | Posting day unknown | Uses the date printed on the letter (the real posting day can only be the same or later). |
 | Letter arrived later than the deemed delivery day | Keeps the earlier deadline; shows the later one as "only if you can show it" (keep the envelope). |
@@ -107,6 +107,12 @@ below). Concretely:
 | Letter from a company, landlord, bank, employer or other private sender | No deemed delivery — it is a rule for authorities' letters: a period from delivery runs from the day the letter arrived (§ 130 Abs. 1 BGB), the letter's date until the person says when (`low`); a period the letter counts from its own date or another date it names runs from that date, with no delivery days added and no question about the arrival day (`private_sender_no_delivery`). Whether the sender is an authority is read, not known (a municipal utility's Gebührenbescheid, a statutory health insurer filed as a company), so for a kind a public body may be filed as (company, insurer, utility, employer), and for any sender whose period names an administrative act in its own words (a *Bescheid*, its *Bekanntgabe* — in the spec's text or legal basis, or the item's quote), an arrival day after the day a letter usually counts as delivered never moves the date later: it runs from that earlier day (`medium`; from the arrival when both days give the same date), and a note says the date from arrival holds once the arrival is shown — for an authority's letter too (§ 41 Abs. 2 S. 3 VwVfG) — and that the deadline may still be open when only the earlier date has passed (`private_sender_late_arrival`). A gym's, landlord's or bank's letter whose words name no administrative act counts from the day it arrived. Words alone never bring deemed delivery back (a gym, too, writes "nach Bekanntgabe der Preiserhöhung"). A sender filed as private keeps the deemed delivery only when its letter names a remedy statute, or its *Einspruch*, *Widerspruch* or *Klage* notice names an administrative route (a *Bescheid* as the decision — "diesen Bescheid", a *Gebührenbescheid*, "Bescheid vom …", not "Bescheid geben" (let us know) —, its *Bekanntgabe*, an administrative, social or finance court); a Kündigungsschutzklage (§ 4 KSchG), a Widerspruch under the BGB or VVG, or a firm's own "Einspruch" window (a private parking operator's, say) does not. An unknown sender (kind `other`) keeps the deemed delivery. |
 | A date counted back over a holiday of only part of a Land (15 August in Bavaria, Augsburg's 8 August, Fronleichnam in parts of Saxony and Thuringia) | The calendar never counts it (the community is unknown), so where it holds a send-by or safe date is a working day late: the warning names the holiday and where it holds (confidence unchanged). |
 | Letter states the day it was delivered ("Zugestellt am …", the server's note; "am … in Ihren Briefkasten eingeworfen", a messenger's line) | A period from its arrival that the reading gives no day for — the deadlines the law adds always — counts from that day, found in code on the letter's own visible text: on its date or at most 14 days later, and the only such day. No question about the arrival day is left; a day the person enters that is earlier counts instead. |
+| Reading names a delivery day (`anchor: receipt` with an `anchor_date`) | Counts from it only when the letter writes that date beside a word for delivering it (`stated_days.delivery_word_days`, below), on its date or at most 14 days later, and — when code found days of its own — one of them (`deadlines.read_delivery_day`, as `grounded_delivery_day` for the deadlines the law adds). Otherwise the day the letter states, else the letter's date asking for the arrival day (`low`), with a note naming the day read and why it wasn't counted (none when the day read is the letter's own date). The model may misread a date or name one the letter gives for something else — a due day, an appointment: counted from it, the date would be later than the law's. The rules tools count a delivery day their caller says the letter states (`RuleContext.told_delivery_day`). Up to this version any day on or after the letter's date counted, at `high`. |
+| A letter served formally (a *Postzustellungsurkunde*: its header or a sentence says so, or a page shows the yellow envelope) read as counted from the day it would usually count as delivered, or from its date while its words count from service ("nach Zustellung", "nach Bekanntgabe") | Counts from the day it was served (§ 41 Abs. 5 VwVfG, § 3 VwZG with § 180 ZPO), never a 4th day: the date the envelope's note states, the envelope date entered, else the letter's date asking for it (`low`). One level lower (`medium`, "please check"): the reading said otherwise. A fine, a penal order or a court order (§ 67 OWiG, § 410 StPO, a ZPO order) read that way counts from the served day the letter states too. Up to this version such a reading counted from the letter's date at `high`, whatever day the envelope gave. |
+| Reading says a period's end never moves (`shift_rule: none`) | For a period the law sets (a recognised statute — but a hearing's reply date, § 55 OWiG), a court's period or an authority's objection period, the end moves off a Saturday, Sunday or holiday all the same (§ 193 BGB, § 108 Abs. 3 AO, § 31 Abs. 3 S. 1 VwVfG, § 26 Abs. 3 S. 1 SGB X, § 222 Abs. 2 ZPO, § 43 Abs. 2 StPO): the law's date, `medium`, "please check". Any other period keeps the reading's earlier day. Section 4. |
+| Reading gives a period no particular kind (`nature: other`) though its words name a remedy — its text, legal basis or the item's sentence: "Einspruch", "Widerspruch", "Klage", "sofortige Beschwerde", "Rechtsbehelf" (never a complaint, "Ihre Beschwerde vom …", nor "Anklage") | Counted as the objection's period it is: moved off a weekend or holiday by law, with a send-by date — `medium`, "please check", when that moves its end. |
+| Reading counts a period from the letter's date though its words count it from the letter's arrival ("nach Zugang dieses Schreibens", "nach Erhalt", "ab Zustellung", "after receipt"; not "nach Rechnungsdatum", "ab dem Datum dieses Schreibens", "ab heute") | Keeps the letter's date, the earliest start, at `medium`, "please check": a later arrival makes the deadline later. On a formally served letter, the day it was served (two rows up). |
+| Reading counts a period in another kind of day than its sentence ("innerhalb von 5 Werktagen" read as five working days Monday to Friday, "binnen 10 Arbeitstagen" read as calendar days) | Counted in the sentence's kind of day — when the sentence gives that number of days in exactly one other kind and not in the reading's — with a note naming both, one level lower (`period_not_in_quote`; `verify.quote_unit`). |
 | Court order (Mahnbescheid, Vollstreckungsbescheid) without the envelope date | Counts from the order's own date and asks for the date on the yellow envelope (`low`) — unless the order states the day it was served (the row above); court deadlines are never `high`. Once the envelope date is entered it is the start, whatever anchor the period was read with — unless the reading names an earlier start of its own (a delivery day or an explicit start): then the earlier of the two, with a warning naming both. |
 | Any other letter from a court (not filed as a court order) | No 4-day fiction (counts from the letter's date or the entered delivery day) and never `high`, whatever kind it was filed as. |
 | Whether an operating-cost statement came too late | Resolved in the landlord's favour: called late only when it certainly arrived after the deadline (section 7). |
@@ -143,7 +149,9 @@ failure → `low`. The reasons are listed in `warnings` in plain English.
   (`holidays.Germany(subdiv=…)`). The nine nationwide holidays always count. Regional ones (e.g.
   Fronleichnam, Allerheiligen, Reformationstag, Buß- und Bettag, Frauentag in Berlin) count **only
   when the region is known**. 24 and 31 December are **not** public holidays (BFH III B 135/17), nor
-  is Rosenmontag. Municipal holidays (Augsburg, Mariä Himmelfahrt in parts of Bavaria, Fronleichnam
+  is Rosenmontag. A period counted back in working days or *Werktage* while the region is unknown is
+  counted in each Land's calendar, and the earliest date shown (section 1). Municipal holidays (Augsburg,
+  Mariä Himmelfahrt in parts of Bavaria, Fronleichnam
   in parts of Saxony and Thuringia) are not used, which can only make a date counted forward earlier;
   a date counted back over one can come out a day late, so the engine names such a holiday where a
   send-by, safe or backward date passes it (`check_partial_holidays`; the app and the rules tools
@@ -304,10 +312,10 @@ Which DateSpecs shift (`DateSpec.nature` and `shift_rule`):
 
 | nature | Shift? |
 |---|---|
-| `objection`, `payment`, `declaration` | yes, unless `shift_rule == "none"` (an authority may expressly exclude it, § 31 Abs. 3 S. 2 VwVfG) — and never for a period counted backwards (safe date instead) |
+| `objection`, `payment`, `declaration` | yes, unless `shift_rule == "none"` (an authority may expressly exclude it, § 31 Abs. 3 S. 2 VwVfG) — but a period the law sets, a court's period or an authority's objection period moves all the same, at `medium` (section 1) — and never for a period counted backwards (safe date instead) |
 | `notice` | **never** — BGH III ZR 172/04: § 193 BGB does not apply to notice periods. A notice due on a Saturday must arrive by that Saturday; Ordnung adds `safe_date` = the working day before. |
 | `appointment` | never — appointments keep their day (§ 108 Abs. 5 AO, § 31 Abs. 5 VwVfG) |
-| `other` | only if `shift_rule == "next_business_day"` |
+| `other` | only if `shift_rule == "next_business_day"` — or when its words name a remedy: then it is an `objection` (section 1) |
 
 **Fixed dates** ("bis zum 10.10.2026") are used **as written**, and moved only when the DateSpec says
 `shift_rule == "next_business_day"`. Deadlines *set by an authority* do move by law (§ 108 Abs. 3
@@ -469,10 +477,13 @@ or later. A letter that states its posting day itself gives the legal start, and
   and its value, on the letter's own visible text, never its hidden text. The words: handing it to the post ("zur
   Post gegeben / gebracht / aufgegeben", "der Post übergeben", "Aufgabe zur Post", "Einlieferung"), sending it
   ("abgesandt", "abgesendet", "Absendung", "Absendedatum", "versandt", "Versand", "verschickt", "abgeschickt",
-  "übersandt"), the outgoing mail ("Postausgang", "Ausgang", "Poststempel"), and "posted", "mailed", "dispatched",
+  "übersandt"), the outgoing mail ("Postausgang", "Postabgang", "Ausgang", "Abgang", "Poststempel"), an office's
+  dispatch note ("Ab-Vermerk", "Absendevermerk", "Abgangsvermerk"), and "posted", "mailed", "dispatched",
   "sent on", "date of dispatch". The date after the word ("Datum der Absendung: 21.11.2026", "Der Versand erfolgte
-  am 21.11.2026", an info block's "Aufgabe zur Post" over its date) or before a verb ("Der Bescheid ist am
-  21.11.2026 an Sie abgesandt worden"). Never the rule a remedy notice explains ("am vierten Tag nach der Aufgabe
+  am 21.11.2026", "Zur Post gegeben am: …", a form's "Zur Post gegeben am (Datum) …", "Tag der Absendung:
+  Donnerstag, der …", an info block's "Aufgabe zur Post" over its date) or before a verb ("Der Bescheid ist am
+  21.11.2026 an Sie abgesandt worden", "am Donnerstag, dem 17.12.2026 zur Post gegeben"). Never "Gegeben am …" alone,
+  the day a decision is issued. Never the rule a remedy notice explains ("am vierten Tag nach der Aufgabe
   zur Post"), a sending yet to come, one that must happen or a condition ("wird am … versandt", "Der Versand
   erfolgt am …", "muss am … abgesandt sein", "wenn die Absendung am … erfolgt"), a planned or future one by a word
   before the label ("Voraussichtlicher Versand: …", "Geplanter Versand", "Nächster Versand", "Versand frühestens am
@@ -485,7 +496,9 @@ or later. A letter that states its posting day itself gives the legal start, and
 - **Named by the reading.** A later posting day the reading names (`anchor_date`) counts when it is grounded:
   written on the letter's visible text beside a word for sending it — in the sentence of a sending word that isn't
   the rule's or one to come, with no word tying the day to another event ("bis", "fällig", "Frist", "Termin",
-  "vom", "als bekannt gegeben", "zugestellt") — in any format it uses (`stated_days.posting_word_days`,
+  "vom", "als bekannt gegeben", "zugestellt", a debit's "Abbuchung", "Lastschrift", "Einzug", "abgebucht") and no
+  other date of the sentence nearer the word ("Versand: 16.12.2026, Abbuchung am 21.12.2026": the 16th) — in any
+  format it uses (`stated_days.posting_word_days`,
   `RuleContext.posting_word_days`: "Der Bescheid wurde am Montag, dem 23.11.2026, von der Poststelle an Sie
   abgesandt"), never only as the day it counts as delivered ("gilt am vierten Tag nach der Aufgabe zur Post, also am
   22.11.2026, als bekannt gegeben": counted from it as posting, the 4th day would be added twice), a due day, an
@@ -515,10 +528,14 @@ Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB) — a dismiss
 day. When the letter states that day — the server's note ("Zugestellt am 23.11.2026", "Zustellvermerk: am … in den
 Briefkasten eingelegt", "Zustelldatum: …", "Zustellung am …"), the line a messenger adds ("Durch Boten am 19.11.2026
 um 10:20 Uhr in Ihren Briefkasten eingeworfen", "Eingeworfen am … durch Bote …", "Zustellung per Bote am …"), a
-handover's note ("Persönlich übergeben am …", "Am … persönlich ausgehändigt", "Übergabe am …", "Delivered by hand
-on …", "Handed over on …"), an arrival ("Zugegangen am …", "Zugang der Kündigung am …", "Zugang: …") or the recipient's
-acknowledgement ("Erhalten am … (Unterschrift)", "Empfangsbestätigung: …", "Ich habe die Kündigung vom 18.11.2026 am
-19.11.2026 erhalten") — a period from its arrival whose reading gives no day counts from it (`stated_delivery_day`),
+handover's note ("Persönlich übergeben am …", "Am … persönlich ausgehändigt", "Übergabe am …", "Übergeben am … im
+Büro in Anwesenheit von … (Zeuge)", "Delivered by hand on …", "Delivered on …", "Handed over on …"), the date the
+server wrote on the yellow envelope a page shows ("Zugestellt am", "zugest." beside the date written by hand, on its
+line or the line above or below, also when the page's text layer splits the note or the date: read from the words
+as they are seen), formal wordings ("Zugestellt am Freitag, dem …", "Zugestellt am: …", "Zugestellt am (Datum) …",
+"Datum der Zustellung (vom Zusteller einzutragen): …"), an arrival ("Zugegangen am …", "Zugang der Kündigung am …", "Zugang: …") or the recipient's
+acknowledgement ("Erhalten am … (Unterschrift)", "Empfangsbestätigung: …", "Received on …", "Ich habe die Kündigung
+vom 18.11.2026 am 19.11.2026 erhalten") — a period from its arrival whose reading gives no day counts from it (`stated_delivery_day`),
 and the deadlines the law adds, which never have a day of their own, count from it too: a Mahnbescheid that states
 its service day gets one objection to-do, not a second, earlier one from its printed date asking for the envelope's
 date. The day is found in code on the letter's own visible text: on the letter's date or at most 14 days later
@@ -536,8 +553,12 @@ von …", a signature line): never "bei der Übergabe am 25.11.2026 um 10:00 Uhr
 "Zustellung am … per Post (Arbeitszeugnis)" — or another document's ("der Ihnen am 28.10.2026 zugestellte Mahnbescheid", "Mahnbescheid vom …, zugestellt am …"). An
 *Eingang* stamp is no delivery day: printed on a letter's page it is the sender's stamp on the person's earlier
 letter as often as the person's own on this one, and code can't tell the two apart — the letter's date stays the
-start, the earliest. A day the reading names for a period of its own wins; a day the person enters counts when it
-is earlier (the earlier of the two, as for any start the letter names).
+start, the earliest. A day the reading names for a period of its own counts when the letter writes it as that day
+(section 1, `read_delivery_day`: beside a delivery word, within 14 days of the letter's date, one of the days code
+found when it found any — a looser reading than the finder's, which also takes a delivery that happened in running
+text, the goods' included: "Unser Auslieferungsteam hat Ihnen heute, am 18.11.2026, den Esstisch geliefert", never
+the sender's own receipt nor goods yet to come); a day the person enters counts when it is earlier (the earlier of
+the two, as for any start the letter names).
 
 The deadlines the law adds also count from a delivery day **only the reading names** — a period's arrival date, or
 a key fact about this letter's delivery by its label ("Zugang der Kündigung", "Zugestellt am", "Zustellung",
@@ -560,7 +581,12 @@ adds the later one as a warning. A **pre-dated** letter (received before its pri
 counted from the day it arrived, with a hint that you may get more time (Wiedereinsetzung).
 
 **Formal delivery.** With a yellow envelope (*Postzustellungsurkunde*) the date written on the
-envelope is the delivery day — no 4-day rule; the pipeline passes it as `anchor="explicit_date"`.
+envelope is the delivery day — no 4-day rule. The reading passes it as the period's start, code finds it on a scan
+of the envelope (the server's note beside the date written by hand), or the person enters it; a page that shows the
+envelope ("Zustellungsumschlag", "Vom Zusteller auszufüllen", a "Zustellungsauftrag" beside "Förmliche Zustellung")
+marks the letter as served formally, as its header would. A period of such a letter read as counted from the day it
+would usually count as delivered, or from its date while its words count from service, runs from that day too
+(section 1).
 With *Einschreiben mit Rückschein* the date on the return receipt counts; with
 *Übergabe-Einschreiben* the 4th day after posting (§ 4 Abs. 2 VwZG). A DateSpec cannot say which of
 these a fine or penal order came by, so for § 67 OWiG and § 410 StPO the 4th-day fiction is never

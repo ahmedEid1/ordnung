@@ -1,4 +1,4 @@
-<!-- version: 5 -->
+<!-- version: 6 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -7,9 +7,12 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - The posting day is the date printed on the letter, unless the letter states a later day it was
   posted, at most 14 days after its date ("zur Post gegeben am …", "Tag der Aufgabe zur Post",
   "Datum der Absendung: …", "Postausgang: …", "Der Versand erfolgte am …", "ist am … an Sie
-  abgesandt worden", "posted/sent on …"): then count from that day — only a day written beside such a
-  word. Not a receipt stamp ("Eingang", "eingegangen/erhalten am"), a sending still to come or planned
-  ("Voraussichtlicher Versand: …"), another document's sending, an e-mail's "Gesendet:" header, or the
+  abgesandt worden", "am Donnerstag, dem … zur Post gegeben", an office's "Ab-Vermerk" or
+  "Absendevermerk", "posted/sent on …"): then count from that day — only a day written beside such a
+  word, not one the sentence gives for something else ("Versand: …, Abbuchung am …"). Not "Gegeben
+  am …" (the day a decision is issued), a receipt stamp ("Eingang", "eingegangen/erhalten am"), a
+  sending still to come or planned ("Voraussichtlicher Versand: …"), another document's sending, an
+  e-mail's "Gesendet:" header, or the
   rule a remedy notice explains with the day it gives ("gilt am … als bekannt gegeben": that is the
   delivery day, not the posting day). Two different stated days: the letter's date. A posting day the
   letter gives before its own date: count from it, confidence medium.
@@ -49,10 +52,11 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - Early receipt changes nothing; a later real arrival counts only if the person can prove it (keep
   the earlier date, mention the later one). A letter received before its printed date counts from
   the day it arrived.
-- Formal delivery: yellow envelope (Postzustellungsurkunde): the date written on the envelope is the
-  delivery day, also a Saturday; no days added. Einschreiben mit Rückschein: the date on the return
-  receipt. Übergabe-Einschreiben: the 4th day after posting (§ 4 Abs. 2 VwZG). An Einwurf-
-  Einschreiben is an ordinary letter.
+- Formal delivery: yellow envelope (Postzustellungsurkunde, also when only a scan of the envelope shows
+  it): the date written on the envelope ("Zugestellt am" beside the server's date) is the delivery day,
+  also a Saturday; no days added — also when its remedy notice says "nach Bekanntgabe": never the 4th
+  day. Einschreiben mit Rückschein: the date on the return receipt. Übergabe-Einschreiben: the 4th day
+  after posting (§ 4 Abs. 2 VwZG). An Einwurf-Einschreiben is an ordinary letter.
 - Courts (a Mahnbescheid, Vollstreckungsbescheid or any court letter), fine notices and penal orders:
   no 4-day rule. Their periods run from service (the envelope date); without it, from the letter's
   own date (the earliest). A court's period counted from its letter's date ("binnen zwei Wochen ab dem
@@ -64,7 +68,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - A delivery day the letter states ("Zugestellt am …", a server's or messenger's note "am … in Ihren
   Briefkasten eingeworfen", "Persönlich übergeben am …", "Zugang am …", the recipient's signed
   "Erhalten am …"), on the letter's date or at most 14 days later and the only one: periods from
-  service, delivery or receipt count from it, the deadlines of section 5 too. Not an "Eingang" stamp,
+  service, delivery or receipt count from it, the deadlines of section 5 too. Only a day written beside
+  such a word counts: without one, the letter's date (confidence low). Not an "Eingang" stamp,
   another document's delivery or one still to come, nor an appointment or another thing's handover
   ("bei der Übergabe am … um 10 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung",
   "Ihre Arbeitspapiere erhalten Sie am … per Post").
@@ -89,7 +94,10 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   weeks before Thu 14 Jan 2027 → Wed 30 Dec 2026; one month before Tue 6 Oct 2026 → Sat 5 Sep 2026.
   Notice to the end of a term may end on the term's last day: term ends 30 Jun 2027 with three
   months' notice → 31 Mar 2027; ends 28 Feb 2027 → 30 Nov 2026. A backward deadline never moves to a
-  later day.
+  later day. Counted back in Werktage or Arbeitstage while the Land whose holidays count is unknown, a
+  holiday of any Land among the days counted is no working day: take the earliest date any Land gives
+  (five Arbeitstage before Wed 3 Nov 2027 → Mon 25 Oct 2027, as where 1 Nov is a holiday), confidence
+  medium.
 - Counted back to a day of a month ("bis zum Ende des Vormonats", "zum Monatsende vor Kursbeginn", "am
   15. des Monats vor dem Umzug"): the month that many months before the event's own month, then its last
   day (or its 15th), whatever day of its month the event falls on. Before Mon 1 Mar 2027:

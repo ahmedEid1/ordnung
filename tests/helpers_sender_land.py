@@ -27,7 +27,8 @@ HOLIDAY = DateSpec(
     unit="business_days",
     nature="other",
 )
-#: Five working days back from Mon 23 Nov 2026, past the same holiday: counted backwards.
+#: Five working days back from Mon 23 Nov 2026, past the same holiday: counted backwards, so the date is the earliest
+#: any Land gives (Saxony's), never a day late — confirming the Land may only make it later.
 BACKWARDS = DateSpec(
     type="relative",
     anchor="explicit_date",
@@ -36,6 +37,9 @@ BACKWARDS = DateSpec(
     unit="business_days",
     nature="declaration",
 )
+#: A notice deadline on that holiday: it never moves, and the safe day to act, a working day before it where it is a
+#: holiday, is counted back over nationwide holidays only — a day late in Saxony until the Land is known.
+NEVER_MOVES = DateSpec(type="fixed", date="2026-11-18", nature="notice")
 #: An authority's objection period from its letter of Tue 29 Sep 2026: delivered after 3 or 4 days by its Land.
 DELIVERY = DateSpec(
     type="relative",

@@ -1726,7 +1726,14 @@ def test_an_earlier_envelope_date_the_person_entered_beats_a_start_the_reading_n
         date_spec = spec(
             anchor=anchor, anchor_date="2026-09-24", text="binnen zwei Wochen seit der Zustellung"
         )
-        base = ctx(region="NW", document_date="2026-09-18", letter_kind=letter_kind, court=court)
+        # the hand-written envelope date, written beside "Zugestellt am" (as misread: 24 for 22)
+        base = ctx(
+            region="NW",
+            document_date="2026-09-18",
+            letter_kind=letter_kind,
+            court=court,
+            delivery_word_days=frozenset({D("2026-09-24")}),
+        )
         assert compute_due(date_spec, base).due_date == "2026-10-08"
         receipt = compute_due(
             date_spec, replace(base, received_date=D("2026-09-22"), received_confirmed=True)
@@ -1759,6 +1766,7 @@ def test_a_later_envelope_date_keeps_the_earlier_start_the_reading_names_and_say
                 received_confirmed=True,
                 letter_kind="court_payment_order",
                 court=True,
+                delivery_word_days=frozenset({D("2026-09-22")}),
             ),
         )
         assert receipt.due_date == "2026-10-06"
@@ -1802,7 +1810,12 @@ def test_the_letter_rules_count_from_an_earlier_arrival_day_the_person_entered()
         amount=None,
         unit=None,
     )
-    base = ctx(region="BE", document_date="2026-09-25", letter_kind="rent_increase")
+    base = ctx(
+        region="BE",
+        document_date="2026-09-25",
+        letter_kind="rent_increase",
+        delivery_word_days=frozenset({D("2026-10-01")}),  # "Zugegangen am 01.10.2026"
+    )
     assert compute_due(date_spec, base).due_date == "2026-12-31"  # October + 2 months
     entered = compute_due(date_spec, replace(base, received_date=D("2026-09-29"), received_confirmed=True))
     assert entered.due_date == "2026-11-30"  # September + 2 months

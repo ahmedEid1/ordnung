@@ -21,6 +21,7 @@ from ordnung.ingest.conflicts import (
     sentences,
 )
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
+from ordnung.ingest.stated_days import shows_service_envelope
 from ordnung.ingest.text import PageText
 from ordnung.ingest.verify import (
     DATE_NOT_IN_QUOTE,
@@ -1204,11 +1205,13 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
 
 def formally_served(pages: Sequence[PageInput], notices: Sequence[RemedyNotice] | None = None) -> bool:
     """Whether the letter says it is served on the person with a Postzustellungsurkunde (the yellow envelope):
-    a short line of its first page's header ("Mit Postzustellungsurkunde", "Zustellung gegen PZU"), or a sentence
-    naming this letter so ("Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt") — never another
-    decision's service ("Der Bescheid vom … wurde Ihnen … zugestellt"), a line in its body or a tip on how to
-    send an objection, a copy or a representative's ("Abschrift", "Original mit PZU an Ihren Bevollmächtigten"), a
-    negation ("nicht mit Postzustellungsurkunde") or a reference number ("PZU-2026-0815") — and every remedy notice it
+    a short line of its first page's header ("Mit Postzustellungsurkunde", "Zustellung gegen PZU"), a sentence
+    naming this letter so ("Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt"), or a page that shows
+    the envelope itself (:func:`~ordnung.ingest.stated_days.shows_service_envelope`: a scan of the
+    Zustellungsumschlag, "Vom Zusteller auszufüllen") — never another decision's service ("Der Bescheid vom … wurde
+    Ihnen … zugestellt"), a line in its body or a tip on how to send an objection, a copy or a representative's
+    ("Abschrift", "Original mit PZU an Ihren Bevollmächtigten"), a negation ("nicht mit Postzustellungsurkunde") or a
+    reference number ("PZU-2026-0815") — and every remedy notice it
     gives counts from notification or service (a notice naming no start, or counting from the letter's own date,
     keeps the letter unmarked), none from another decision the letter dates (:func:`_runs_from_another_decision`).
 
@@ -1233,7 +1236,7 @@ def formally_served(pages: Sequence[PageInput], notices: Sequence[RemedyNotice] 
         for page in pages
         for found in _SELF_SERVED.finditer(_flat(_visible(page)))
     )
-    if not (in_header or named):
+    if not (in_header or named or any(shows_service_envelope(page) for page in pages)):
         return False
     notices = remedy_notices(pages) if notices is None else notices
     # a notice of another decision the letter dates ("Hiergegen …" in a reminder naming "Gebührenbescheid vom …", "Gegen

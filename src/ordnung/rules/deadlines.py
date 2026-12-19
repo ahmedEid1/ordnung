@@ -175,8 +175,10 @@ def waits_for_sender_land(warnings: Iterable[str], region: str) -> LandWait:
     """Whether confirming ``region`` (a Land code) as the sender's Land may change a date, and why, read from its
     receipt's warnings, which the engine wrote without the Land.
 
-    A regional holiday it couldn't place (:data:`REGION_UNKNOWN`) may move the date; counted backwards
-    (:data:`REGION_EARLIER`) the date shown may then be a day late. The 3-day delivery rule
+    A regional holiday it couldn't place (:data:`REGION_UNKNOWN`) may move the date; a date counted back to that
+    may not move (:data:`REGION_EARLIER`: the safe day before a deadline that never moves) may then be a day late. A
+    period counted back in working days is counted in every Land's calendar, its earliest date shown
+    (:func:`_earliest_counted_back`): confirming the Land only makes it later. The 3-day delivery rule
     (:data:`~ordnung.rules.delivery.LAND_DAYS_UNCONFIRMED`) changes only for a Land whose authorities use the
     4th day (:data:`~ordnung.rules.delivery.VWVFG_FOUR_DAY_FROM`): for HE (the 3rd day by its own law) and SL,
     confirming changes nothing. The 4th day counted for an unknown Land
@@ -214,6 +216,33 @@ _END_WORDS = re.compile(
 _ARRIVAL_WORDS = re.compile(
     r"\bbis\s+(?:spätestens\s+)?zum\b|\beingeh|\beingang|\bzugeh|\bzugang|\bvorlieg|\berreich|\beintreff"
     r"|\bbei\s+(?:uns|ihnen|Ihnen|dem|der)\s+(?:sein|ein)|\breach|\breceiv|\barriv",
+    re.I,
+)
+#: Words that count a period from the letter's delivery — its notification, service, arrival or receipt ("nach
+#: Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "nach Erhalt", "after receipt") — and that count
+#: it from the letter's own date instead ("ab dem Datum dieses Schreibens", "nach Rechnungsdatum", "ab heute"):
+#: :func:`_counts_from_delivery`.
+_FROM_DELIVERY = re.compile(
+    r"\b(?:nach|ab|seit|mit|von|binnen)\s+(?:(?:der|dem|des|ihrer|seiner|dieser|diesem|deren|dessen)\s+)?"
+    r"(?:\w+\s+){0,2}?\w*(?:bekanntgabe|zustellung|zugang|erhalt|empfang)\b"
+    r"|\bnachdem\b[^.;]{0,60}\b(?:bekannt\s*gegeben|bekanntgegeben|zugestellt|zugegangen|erhalten)\b"
+    r"|\b(?:after|from|of|following)\s+(?:the\s+)?(?:date\s+of\s+)?(?:its\s+)?(?:receipt|delivery|service|notification)\b",
+    re.I,
+)
+_FROM_OWN_DATE = re.compile(
+    r"\b(?:brief|rechnungs|ausstellungs|bescheid|schreibens|beleg)datum\b"
+    r"|\bdatum\s+(?:dieses|dieser|des\s+(?:schreibens|bescheid\w*|briefe?s|rechnung)|der\s+rechnung|vom)\b"
+    r"|\bab\s+heute\b|\bdate\s+of\s+(?:this|the)\s+(?:letter|invoice|notice)\b|\b(?:invoice|letter)\s+date\b"
+    r"|\bfrom\s+today\b",
+    re.I,
+)
+#: Words that name a remedy against a decision: "Einspruch", "Widerspruch", a court action ("Klage", "Anfechtungsklage",
+#: "Kündigungsschutzklage" — never "Anklage" or "Beklagte"), "sofortige Beschwerde" or one to lodge ("Beschwerde
+#: einlegen"), "Rechtsbehelf", "Rechtsmittel", "objection", "appeal": a period read as of no nature (``other``) whose
+#: words name one is an objection's (:func:`_remedy_nature`). A complaint ("Ihre Beschwerde vom …") is none.
+_REMEDY_WORDS = re.compile(
+    r"\b(?:einspruch|widerspruch|rechtsbehelf|rechtsmittel|objection|appeal)\w*|\bklage\w*|\b\w+(?<!an)klage\b"
+    r"|\bsofortige\s+beschwerde\b|\bbeschwerde\s+(?:\w+\s+){0,3}?(?:einlegen|einzulegen|erheben|zu\s+erheben)\b",
     re.I,
 )
 #: The notice assumed for a contract's end the letter names, when that is all it names: one month, the most
@@ -373,8 +402,11 @@ class RuleContext:
     (:func:`ordnung.ingest.stated_days.stated_delivery_days`): a period from its arrival whose reading names no
     day counts from such a day (:func:`stated_delivery_day`), not from the letter's date. ``delivery_word_days``: every
     day the visible text writes beside a word for delivering it (:func:`ordnung.ingest.stated_days.delivery_word_days`):
-    a delivery day the reading names for a deadline the law adds counts only when it is one of them
-    (:func:`grounded_delivery_day`). ``federal_authority``: the
+    a delivery day the reading names counts only when it is one of them (:func:`read_delivery_day`; for a deadline
+    the law adds, :func:`grounded_delivery_day`). ``told_delivery_day``: a delivery day a caller who read the letter
+    itself says it states — the assistant's tool, which never sees the page (:mod:`ordnung.assistant.rules_tools`), and
+    a reading's checks that compare its dates as read: a period from arrival whose reading names that day counts from
+    it, on the letter's date or later. ``federal_authority``: the
     sender is a federal authority (:func:`ordnung.rules.delivery.is_federal_authority`), whose letters count the
     federal VwVfG's day whatever its Land. ``sender_land_signs``: the Länder the letter gives a sign its sender may be
     in (:func:`ordnung.rules.postcodes.land_signs`) — never the sender's Land, which only the person sets (ADR 0019),
@@ -414,6 +446,7 @@ class RuleContext:
     posting_word_days: frozenset[date] = frozenset()
     delivery_days: tuple[date, ...] = ()
     delivery_word_days: frozenset[date] = frozenset()
+    told_delivery_day: date | None = None
     federal_authority: bool = False
     sender_land_signs: frozenset[str] = frozenset()
     heir_by_will: bool = False
@@ -580,8 +613,9 @@ def check_regional_holidays(trace: Trace, days: Iterable[date], *, later: bool =
 
     Only used when the holiday region is unknown: nationwide holidays were used. Counted forward,
     that can only give an earlier date, but the person should know the real one may be later. Counted
-    backwards (a period before an event, the safe date of a deadline that never moves), a regional
-    holiday makes the real date *earlier* (``later=False``): the date shown may then be a day late.
+    backwards (the safe date of a deadline that never moves, a period before an event in weeks or months), a
+    regional holiday makes the real date *earlier* (``later=False``): the date shown may then be a day late. A period
+    counted back in working days takes the earliest Land's date instead (:func:`_earliest_counted_back`).
     """
     if trace.region_flagged:
         return
@@ -1130,6 +1164,56 @@ def grounded_delivery_day(read: Iterable[date], ctx: RuleContext) -> date | None
     return grounded.pop() if len(named) == 1 and grounded else None
 
 
+def read_delivery_day(read: date | None, ctx: RuleContext) -> date | None:
+    """The delivery day a period from arrival or service counts from when its reading names one (``read``: the
+    spec's ``anchor_date``): only when the letter writes it as that day — grounded as a delivery day the law adds a
+    deadline from is (:func:`grounded_delivery_day`: on the letter's date or at most :data:`DELIVERY_DAY_SPAN` days
+    later, beside a word for delivering it, and one of the days code found when it found any). Without the letter's
+    date, a day written beside such a word. The model may misread a date, or take one the letter gives for something
+    else — a due day, an appointment, a day printed anywhere: counted from it, the date would be later than the
+    law's. A day a caller who read the letter says it states (``ctx.told_delivery_day``) counts on the letter's date
+    or later. ``None`` when the reading names none or it isn't grounded (:func:`_why_not_delivered`)."""
+    if read is None:
+        return None
+    if read == ctx.told_delivery_day:
+        return read if ctx.document_date is None or read >= ctx.document_date else None
+    if ctx.document_date is None:
+        return read if read in ctx.delivery_word_days or read in ctx.delivery_days else None
+    return read if grounded_delivery_day([read], ctx) == read else None
+
+
+def _why_not_delivered(read: date, ctx: RuleContext) -> str:
+    """Why the delivery day a reading names isn't counted from (:func:`read_delivery_day`)."""
+    written = ctx.document_date
+    if written is not None and read < written:
+        return f"that is before the letter's date ({fmt_date(written)})"
+    if written is not None and (read - written).days > DELIVERY_DAY_SPAN:
+        return f"that is more than {DELIVERY_DAY_SPAN} days after the letter's date ({fmt_date(written)})"
+    stated = sorted(
+        day
+        for day in set(ctx.delivery_days) - {read}
+        if written is None or 0 <= (day - written).days <= DELIVERY_DAY_SPAN
+    )
+    if stated:
+        return f"the letter states {' and '.join(fmt_date(day) for day in stated)}"
+    return "that date wasn't found in the letter's text beside a word for delivering it"
+
+
+def _read_delivery_not_counted(
+    read: date | None, named: date | None, ctx: RuleContext, trace: Trace, then: date, what: str
+) -> None:
+    """A soft failure when a period from arrival doesn't count from the delivery day its reading names because the
+    letter doesn't write it as one (:func:`read_delivery_day`): it counts from ``then`` instead (``what`` it is) —
+    the day the letter states, or the letter's date (the earliest plausible start). Nothing when that is the day the
+    reading names (the letter's date read as its delivery day: unstated, which the date's own warning says)."""
+    if read is None or named is not None or read == then:
+        return
+    trace.soft(
+        f"The letter as read names {fmt_date(read)} as the day it was delivered, but {_why_not_delivered(read, ctx)}. "
+        f"We count from {what} to be safe — please check the day it arrived."
+    )
+
+
 def _resolve_anchor(
     spec: DateSpec, ctx: RuleContext, trace: Trace, *, served: bool = False
 ) -> _Anchor | None:
@@ -1152,17 +1236,27 @@ def _resolve_anchor(
             return None
         return _Anchor(explicit, "explicit")
     if anchor == "receipt":
-        stated = parse_date(spec.anchor_date) or stated_delivery_day(ctx)
-        if stated is not None and (ctx.document_date is None or stated >= ctx.document_date):
+        read = parse_date(spec.anchor_date)
+        named = read_delivery_day(read, ctx)
+        stated = named or stated_delivery_day(ctx)
+        if stated is not None:
             # The letter itself states the delivery day (e.g. "zugestellt am …" / the date written on a
             # Postzustellungsurkunde envelope): that is the legal start, not an assumption — unless the
-            # person entered another day, then the earlier of the two counts.
+            # person entered another day, then the earlier of the two counts. A day only the reading names counts
+            # only when the letter writes it as that day (read_delivery_day).
+            _read_delivery_not_counted(
+                read, named, ctx, trace, stated, f"{fmt_date(stated)}, the day it states"
+            )
             return _against_entered(_Anchor(stated, "stated_receipt"), ctx, trace)
         if ctx.received_confirmed and ctx.received_date:
             return _Anchor(ctx.received_date, "receipt", served=served)
         if ctx.document_date is None:
             trace.hard(NEEDS_DELIVERY_WARNING if served else NEEDS_ARRIVAL_WARNING)
             return None
+        written = ctx.document_date
+        _read_delivery_not_counted(
+            read, named, ctx, trace, written, f"the letter's date ({fmt_date(written)})"
+        )
         trace.hard(ASSUMED_DELIVERY_WARNING if served else ASSUMED_RECEIPT_WARNING)
         return _Anchor(ctx.document_date, "document_date")
     if anchor == "deemed_delivery":
@@ -1547,13 +1641,28 @@ def _served(spec: DateSpec, ctx: RuleContext, trace: Trace) -> _Anchor | None:
     names a start of its own (an explicit start, or a delivery day on or after the letter's date) that
     is earlier: then that one, with a warning naming both (:func:`_against_entered`). Without either,
     as the anchor says (the letter's date, the earliest plausible start — :func:`_formal_service_note`
-    asks for the envelope date)."""
+    asks for the envelope date). A day the letter states it was served on (:func:`stated_delivery_day`: "Zugestellt
+    am …") is the start of a period read as counted from the day it would usually count as delivered or from the
+    letter's date too — one level lower, as the reading said otherwise."""
     explicit = parse_date(spec.anchor_date) if spec.anchor == "explicit_date" else None
     if explicit is not None:
         return _against_entered(_Anchor(explicit, "explicit"), ctx, trace)
-    stated = parse_date(spec.anchor_date) if spec.anchor == "receipt" else None
-    if stated is not None and (ctx.document_date is None or stated >= ctx.document_date):
+    stated = read_delivery_day(parse_date(spec.anchor_date), ctx) if spec.anchor == "receipt" else None
+    if stated is not None:
         return _resolve_anchor(spec, ctx, trace, served=True)
+    found = stated_delivery_day(ctx) if spec.anchor in ("deemed_delivery", "document_date") else None
+    if found is not None:
+        # the page states the day it was served ("Zugestellt am …"): the start, whatever the reading counted from
+        how = (
+            "the day it would usually count as delivered"
+            if spec.anchor == "deemed_delivery"
+            else "the letter's date"
+        )
+        trace.soft(
+            f"Read as counted from {how}, but the letter states the day it was served ({fmt_date(found)}): its period "
+            "runs from that day. We count from it — please check it."
+        )
+        return _against_entered(_Anchor(found, "stated_receipt"), ctx, trace)
     if ctx.received_confirmed and ctx.received_date:
         if spec.anchor in _OWN_DATE_ANCHORS and ctx.document_date is None:
             trace.hard(_undated_note(ctx.received_date))
@@ -1776,10 +1885,101 @@ def _court_notes(trace: Trace, spec: DateSpec, ctx: RuleContext) -> None:
         )
 
 
+def _counts_from_delivery(spec: DateSpec, ctx: RuleContext) -> bool:
+    """Whether a period's words count it from the letter's delivery — its notification, service, arrival or receipt
+    (:data:`_FROM_DELIVERY`: "nach Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "after receipt")
+    — and not from its own date (:data:`_FROM_OWN_DATE`: "ab dem Datum dieses Schreibens", "nach Rechnungsdatum"):
+    its ``text`` when that names either, else its item's sentence (``ctx.quote``)."""
+    for words in (spec.text, ctx.quote):
+        own = bool(words and _FROM_OWN_DATE.search(words))
+        delivery = bool(words and _FROM_DELIVERY.search(words))
+        if own or delivery:
+            return delivery and not own
+    return False
+
+
+def _remedy_nature(spec: DateSpec, ctx: RuleContext) -> DateSpec:
+    """A period read as of no particular kind (``nature: other``) whose words name a remedy (:data:`_REMEDY_WORDS`:
+    "Einspruch", "Widerspruch", "Klage", "objection") is the deadline for one: an objection's, which the law moves
+    off a weekend or holiday (§ 193 BGB, § 108 Abs. 3 AO, § 31 Abs. 3 VwVfG, § 26 Abs. 3 SGB X, § 222 Abs. 2 ZPO)
+    and which gets a send-by day. Its spec's ``text``, ``legal_basis`` and its item's sentence (``ctx.quote``) are
+    its words. Anything else is returned unchanged (the same object)."""
+    words = " ".join(text for text in (spec.text, spec.legal_basis, ctx.quote) if text)
+    if spec.nature != "other" or not _REMEDY_WORDS.search(words):
+        return spec
+    return spec.model_copy(update={"nature": "objection"})
+
+
+def _from_service(spec: DateSpec, ctx: RuleContext, trace: Trace) -> DateSpec:
+    """A period of a letter served with a Postzustellungsurkunde (``ctx.formal_service``: the letter says so, or shows
+    the envelope) runs from the day it was served — the date the server wrote on the yellow envelope (§ 3 VwZG with
+    § 180 ZPO) —, never from a delivery fiction. Read as counted from the day it would usually count as delivered (``deemed_delivery``: a
+    notice saying "nach Bekanntgabe" invites it), or from the letter's date while its words count it from delivery
+    (:func:`_counts_from_delivery`), it is counted from its service instead (``receipt``): the day the letter
+    states (:func:`stated_delivery_day`: "Zugestellt am …" on the envelope), the envelope date the person entered,
+    else the letter's date with the question for the envelope date — never later than the law's start. One level
+    lower: the reading said otherwise. A posting day the reading names is no day of service: dropped."""
+    if spec.anchor == "deemed_delivery":
+        how = "from the day it would usually count as delivered"
+    elif spec.anchor == "document_date" and _counts_from_delivery(spec, ctx):
+        how = "from the letter's date"
+    else:
+        return spec
+    trace.soft(
+        f"Read as counted {how}, but the letter is served formally (the yellow envelope): its period runs from the "
+        "day it was served, the date written on the envelope (§ 180 ZPO) — please check that date."
+    )
+    return spec.model_copy(update={"anchor": "receipt", "anchor_date": None, "delivery_rule": "none"})
+
+
+def _law_moves_end(spec: DateSpec, ctx: RuleContext, statute: str | None) -> bool:
+    """Whether the law moves the end of a forward period off a Saturday, Sunday or holiday that its reading says
+    never moves (``shift_rule: none``): a period the law sets (a recognised statute, but a hearing's request, § 55
+    OWiG), a court's, or an authority's objection period — § 193 BGB, § 108 Abs. 3 AO, § 31 Abs. 3 S. 1 VwVfG,
+    § 26 Abs. 3 S. 1 SGB X, § 222 Abs. 2 ZPO and § 43 Abs. 2 StPO move such an end whatever the letter says; only a
+    day the letter names as the end, pointing to the rule, keeps (a fixed date, § 31 Abs. 3 S. 2 VwVfG)."""
+    if spec.nature not in _SHIFTING_NATURES or spec.shift_rule != "none":
+        return False
+    if statute is not None and statute != "owig_55":
+        return True
+    return ctx.court or (ctx.delivery_scope is not None and spec.nature == "objection")
+
+
+def _earliest_counted_back(trace: Trace, end: date, amount: int, unit: PeriodUnit, nationwide: date) -> date:
+    """A period of working days counted back from ``end`` with the Land unknown: a holiday of one Land among the days
+    counted is no working day there, and makes the date earlier there — the date is the earliest any Land gives,
+    never later than the Land's own (``nationwide``: counted over the nationwide holidays only), with a note."""
+    by_land = {land: latest_receipt_for(end, amount, unit, land) for land in calendar_de.REGION_NAMES}
+    earliest = min(by_land.values())
+    if earliest >= nationwide:
+        return nationwide
+    lands = [land for land, day in by_land.items() if day == earliest]
+    # the days counted with nationwide holidays that are a holiday in one of those Länder
+    counts = calendar_de.is_werktag if unit == "werktage" else calendar_de.is_business_day
+    holidays = [
+        day
+        for offset in range(1, (end - earliest).days + 1)
+        for day in (earliest + timedelta(days=offset),)
+        if counts(day) and any(land in calendar_de.regional_holiday_lands(day) for land in lands)
+    ]
+    names = ", ".join(calendar_de.REGION_NAMES[land] for land in lands[:3])
+    days = " and ".join(fmt_date(day) for day in holidays[:2])
+    trace.region_flagged = True
+    trace.soft(
+        f"{REGION_UNKNOWN} — counted back, {days} {'are public holidays' if len(holidays) > 1 else 'is a public holiday'}"
+        f" in some Länder (e.g. {names}), which makes the date earlier there: we show {fmt_date(earliest)}, the "
+        f"earliest any Land gives (with nationwide holidays only, {fmt_date(nationwide)})."
+    )
+    return earliest
+
+
 def _compute_relative(
     spec: DateSpec, ctx: RuleContext, trace: Trace, postal_buffer_days: int
 ) -> ComputationReceipt:
     region = calendar_de.normalize_region(ctx.region)
+    remedy = _remedy_nature(spec, ctx)
+    # read as of no kind though its words name a remedy: the objection's period, moved off a day off by law
+    read_as_other, spec = remedy is not spec, remedy
     place = place_region(spec, ctx)
     found = _period(spec)
     if isinstance(found, str):
@@ -1825,6 +2025,19 @@ def _compute_relative(
     # date the letter's own date is the earliest plausible start (legal research
     # owig_einspruch_bussgeldbescheid_2_wochen); with it, that date, whatever anchor the letter was read with.
     formal = statute in _FORMAL_SERVICE or ctx.court or ctx.formal_service
+    if ctx.formal_service:
+        spec = _from_service(spec, ctx, trace)
+    elif (
+        not formal
+        and spec.anchor == "document_date"
+        and spec.delivery_rule == "none"
+        and _counts_from_delivery(spec, ctx)
+    ):
+        # counted from the letter's date though its words count it from delivery: the earliest start, kept
+        trace.soft(
+            "Read as counted from the letter's date, but its words count the period from its delivery. We keep the "
+            "letter's date, the earliest start — if it arrived later, the deadline is later too. Please check."
+        )
     # ... except a court's own period that the letter counts from its own date ("binnen zwei Wochen ab dem
     # Datum dieses Schreibens"): a court may set another start than delivery (§ 221 ZPO), so the envelope
     # date entered never moves it later. A statute's period (a Mahnbescheid's) always runs from delivery.
@@ -1923,6 +2136,9 @@ def _compute_relative(
     else:
         inclusive_end = event if spec.nature == "notice" else event - timedelta(days=1)
         raw_end = latest_receipt_for(inclusive_end, -amount, unit, place)
+        if unit in ("business_days", "werktage") and place is None:
+            # a regional holiday among the days counted back is no working day where it holds: the earliest Land's
+            raw_end = _earliest_counted_back(trace, inclusive_end, -amount, unit, raw_end)
         if unit in ("business_days", "werktage"):
             counted_back_from = inclusive_end
         relation = f"before {anchor.phrase}"
@@ -1931,11 +2147,6 @@ def _compute_relative(
             raw_end,
             "bgb_188",
         )
-        if unit in ("business_days", "werktage") and place is None:
-            # A regional holiday among the days counted back does not count there: the date is earlier.
-            counts = calendar_de.is_werktag if unit == "werktage" else calendar_de.is_business_day
-            span = (raw_end + timedelta(days=i) for i in range(1, (inclusive_end - raw_end).days + 1))
-            check_regional_holidays(trace, (d for d in span if counts(d)), later=False)
         raw_end = _on_day_of_month(trace, raw_end, day)
     if day is not None:
         relation = f"{relation}, {_month_day_phrase(day)},"
@@ -1962,6 +2173,18 @@ def _compute_relative(
 
     due, safe = raw_end, None
     shift = _shift_applies(spec)
+    moves = not backward and calendar_de.next_business_day(raw_end, place) != raw_end
+    if moves and not shift and _law_moves_end(spec, ctx, statute):
+        shift = True
+        trace.soft(
+            "Read as never moving off a weekend or holiday, but the law moves the end of this period to the next "
+            f"working day ({catalog.citation(_shift_rule_id(ctx, statute))}). We show the law's date — please check."
+        )
+    elif moves and shift and read_as_other:
+        trace.soft(
+            "Read as a date of no particular kind, but its words name a remedy (an objection or a court action), "
+            "whose deadline moves off a weekend or holiday by law: we show the moved date — please check."
+        )
     if shift and not backward:
         due, steps = shift_to_business_day(raw_end, place, _shift_rule_id(ctx, statute))
         trace.extend(steps)

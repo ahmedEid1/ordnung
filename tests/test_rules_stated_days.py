@@ -65,11 +65,21 @@ def test_a_letter_dated_on_the_calendar_s_last_day_has_no_delivery_day_after_it(
     assert stated_delivery_day(_private((date.max,), document_date=date.max)) == date.max
 
 
-def test_the_reading_s_own_day_and_the_person_s_come_first() -> None:
+def test_the_reading_s_own_day_counts_when_the_letter_writes_it() -> None:
     days = (date(2026, 11, 20),)
-    # the day the reading names wins over the one code found
     named = TWO_WEEKS.model_copy(update={"anchor_date": "2026-11-19"})
-    assert compute_due(named, _private(days), postal_buffer_days=BUFFER).due_date == "2026-12-03"
+    # the day the reading names, written beside a delivery word, counts when code found none of its own
+    written = _private((), delivery_word_days=frozenset({date(2026, 11, 19)}))
+    receipt = compute_due(named, written, postal_buffer_days=BUFFER)
+    assert receipt.due_date == "2026-12-03" and receipt.confidence == "high"
+    # another day than the one code found: the letter's own day counts, "please check"
+    other = compute_due(named, _private(days), postal_buffer_days=BUFFER)
+    assert other.due_date == "2026-12-04" and other.confidence == "medium"
+    assert any("the letter states Fri 20 Nov 2026" in w for w in other.warnings)
+
+
+def test_the_person_s_earlier_day_comes_first() -> None:
+    days = (date(2026, 11, 20),)
     # an earlier arrival the person entered counts: the earlier of the two
     entered = _private(days, received_date=date(2026, 11, 19), received_confirmed=True)
     assert compute_due(TWO_WEEKS, entered, postal_buffer_days=BUFFER).due_date == "2026-12-03"

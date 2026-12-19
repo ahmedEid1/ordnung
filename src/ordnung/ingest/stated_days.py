@@ -90,9 +90,11 @@ adds when code found none (:func:`ordnung.rules.deadlines.grounded_delivery_day`
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Callable, Sequence
 from datetime import date
+from typing import Any
 
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
 from ordnung.ingest.verify import PageInput
@@ -103,6 +105,12 @@ _WEEKDAY = (
     r"(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday"
     r"|friday|saturday|sunday|(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun)\.),?\s*)?"
 )
+#: What may stand between "am" or a weekday and its date: a form's filler ("Zugestellt am (Datum) 18.12.2026"),
+#: then "den" or "dem" ("am Donnerstag, dem 17.12.2026"), or "der" in a label's value ("Tag der Absendung: Donnerstag,
+#: der 17.12.2026"). ``_DAY_ARTICLE`` stays on its line; ``_DAY_ARTICLE_S`` may cross one.
+_FILLER = r"(?:\((?:datum|tag)\)[ \t]*)?"
+_DAY_ARTICLE = r"(?:de[mnr][ \t]+)?"
+_DAY_ARTICLE_S = r"(?:de[mnr]\s+)?"
 #: Verbs that say the letter was sent off — handed to the post, sent, mailed: the date may stand before them
 #: ("wurde am 21.11.2026 abgeschickt") or after them ("Abgesendet am 21.11.2026"). Participles only: an attributive
 #: form ("Ihr am 15.11.2026 abgesandtes Schreiben") is another document's. "sent" only before "on": "Sent:" heads an
@@ -114,21 +122,25 @@ _SENT = (
     r"|posted|mailed|dispatched|sent(?=\s+on\b)"
 )
 #: Labels and nouns for the same: the date stands after them ("Datum der Absendung: 21.11.2026", "Postausgang:
-#: 21.11.2026", "Der Versand erfolgte am 21.11.2026").
+#: 21.11.2026", "Der Versand erfolgte am 21.11.2026") — also an office's dispatch note ("Ab-Vermerk: 17.12.2026",
+#: "Absendevermerk", "Abgangsvermerk", "Postabgang: …").
 _SENDING = (
     r"(?:tag|datum)\s+(?:der|des)\s+(?:absendung|versendung|versands?|einlieferung|postaufgabe|aufgabe\s+zur\s+post"
     r"|(?:post)?ausgangs?|poststempels?)"
     r"|aufgabe\s+zur\s+post|postaufgabe"
     r"|(?:absende|absendungs|versand|versendungs|(?:post)?ausgangs?|aufgabe|einlieferungs|abgangs)(?:tag|datum)"
-    r"|absendung|versendung|versand|postausgang|postauslieferung|einlieferung|poststempel"
+    r"|absendung|versendung|versand|postausgang|postabgang|postauslieferung|einlieferung|poststempel"
+    r"|(?:absende|absendungs|abgangs|versand|ab)-?vermerk"
     r"|date\s+of\s+(?:posting|dispatch|mailing|sending)|(?:posting|dispatch|mailing)\s+date"
     r"|date\s+(?:posted|sent|mailed|dispatched)"
 )
 #: Words that name the day a letter was sent off: a verb (``sent``), a label or noun (``label``), or the outgoing
-#: mail's stamp, "Ausgang" (``stamp``), which counts only as a label right before its date ("Ausgang: 21.11.2026"):
-#: elsewhere it is an outcome or an exit ("der Ausgang des Verfahrens"). "Eingang" is the incoming mail's stamp, a
-#: day the letter was received, never posted.
-_CUE = re.compile(rf"\b(?:(?P<sent>{_SENT})|(?P<label>{_SENDING})|(?P<stamp>ausgang))\b", re.IGNORECASE)
+#: mail's stamp, "Ausgang" or "Abgang" (``stamp``), which counts only as a label right before its date ("Ausgang:
+#: 21.11.2026"): elsewhere it is an outcome, an exit or a loss ("der Ausgang des Verfahrens", "Abgang von
+#: Vermögen"). "Eingang" is the incoming mail's stamp, a day the letter was received, never posted.
+_CUE = re.compile(
+    rf"\b(?:(?P<sent>{_SENT})|(?P<label>{_SENDING})|(?P<stamp>ausgang|abgang))\b", re.IGNORECASE
+)
 #: A verb that links a sending word to the date after it: "Der Versand erfolgte am …", "ist am … erfolgt". Never
 #: "erfolgt" alone, which may be a sending yet to come ("Der Versand erfolgt am …").
 _VERB = r"(?:ist|wurde|war)(?:\s+erfolgt)?|erfolgte"
@@ -139,13 +151,14 @@ _HOW = r"an\s+sie|an\s+ihre\s+anschrift|per\s+post|per\s+einschreiben|(?:mit|dur
 #: break (an info block's label over its value).
 _BETWEEN_AFTER = re.compile(
     rf"^[ \t]*(?:[:\-][ \t]*)?(?:(?:des|der|dieses|dieser)[ \t]+[^\W\d_]+[ \t]+(?=(?:{_VERB})[ \t]))?"
-    rf"(?:(?:{_VERB}|{_HOW})[ \t]+){{0,2}}(?:(?:am|vom|on)[ \t]*)?\n?[ \t]*(?:(?:am|on)[ \t]+)?{_WEEKDAY}(?:den[ \t]+)?$",
+    rf"(?:(?:{_VERB}|{_HOW})[ \t]+){{0,2}}(?:(?:am|vom|on)[ \t]*(?:[:\-][ \t]*)?)?\n?[ \t]*(?:(?:am|on)[ \t]+)?{_FILLER}"
+    rf"{_WEEKDAY}{_DAY_ARTICLE}$",
     re.IGNORECASE,
 )
 #: Between the outgoing mail's stamp and its date: a colon, a dash, "am" or "vom" only ("Ausgang: 21.11.2026").
 _STAMP_BETWEEN = re.compile(rf"^[ \t]*(?::|-|am|vom)?[ \t]*\n?[ \t]*{_WEEKDAY}$", re.IGNORECASE)
 #: Before a sending verb, its date after "am" or "on": "wurde am 02.01.2026 zur Post gegeben".
-_BETWEEN_BEFORE = re.compile(rf"\b(?:am|on)\s+{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
+_BETWEEN_BEFORE = re.compile(rf"\b(?:am|on)\s+{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE)
 #: Between such a date and the verb: a comma, then at most four words ("an Sie", "per Einschreiben") — none that
 #: ties the date to something else ("am 20.11.2026 eingegangen und versandt", "am 20.11.2026 nicht versandt").
 _WORDS_BETWEEN = re.compile(
@@ -186,7 +199,7 @@ _CELLS = re.compile(r"[ \t]{3,}")
 #: What may follow a posting or delivery word that labels its value: nothing, "am", "vom", a colon or a dash.
 _LABEL_TAIL = re.compile(r"^[ \t]*(?::|-|am|vom|on)?[ \t]*:?[ \t]*$", re.IGNORECASE)
 #: What may stand before the one date of a value cell: "am", a weekday, "den".
-_VALUE_HEAD = re.compile(rf"^(?:am|on)?\s*{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
+_VALUE_HEAD = re.compile(rf"^(?:am|on)?\s*{_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE)
 
 #: This letter, as a delivery word may name it ("Zugang der Kündigung", "Diese Kündigung: Übergabe am …").
 _THIS_LETTER = (
@@ -206,10 +219,12 @@ _DELIVERY = re.compile(
     r"|\b(?:\w*briefkasten|bei\s+ihnen)\b[^.\n]{0,40}?\b(?:eingeworfen|eingelegt|gesteckt|abgelegt)\b"
     r"|\b(?:persönlich|eigenhändig)\s+(?:übergeben|ausgehändigt|überreicht|zugestellt|eingeworfen)\b"
     r"|\b(?:durch|per|vom|mit)\s+(?:einen\s+|den\s+)?boten?\b|\bboten(?:zustellung|einwurf)\b"
-    r"|(?P<handed>\b(?:übergeben|ausgehändigt|überreicht|eingeworfen)(?=\s+am\b)|\bübergabe(?=\s+am\b))"
+    r"|(?P<handed>\b(?:übergeben|ausgehändigt|überreicht|eingeworfen)(?=\s+am\b)|\bübergabe(?=\s+am\b)"
+    r"|\bdelivered(?=\s+on\b))"
     r"|(?P<arrived>\bzugegangen\b)"
     rf"|(?P<access>\bzugang(?:\s+(?:der|des|dieses|dieser)\s+{_THIS_LETTER})?(?=\s*(?:[:\-]|am\b)))"
-    r"|(?P<ack>\berhalten\b|\bempfangen\b|\bempfang\b|\bempfangs(?:bestätigung|bekenntnis)\b)"
+    r"|(?P<ack>\berhalten\b|\bempfangen\b|\bempfang\b|\bempfangs(?:bestätigung|bekenntnis)\b"
+    r"|\breceived(?=\s+on\b))"
     r"|\b(?:hand-delivered|delivered\s+(?:by\s+hand|personally|in\s+person|by\s+(?:a\s+)?messenger))\b"
     r"|\bhanded\s+(?:over|to\s+you)\b|\bserved\s+on\b|\bdate\s+of\s+service\b",
     re.IGNORECASE,
@@ -237,7 +252,7 @@ _WEAK = ("served", "handed", "access")
 #: reached the person ("Diese Kündigung: Übergabe am …", "Das Schreiben wurde Ihnen übergeben am …").
 _WEAK_HEAD = re.compile(
     rf"^(?:[\s:\-,(]|\b(?:die|der|das|des|dem|den|diese[mnrs]?|ihre?[mnrs]?|ihnen|{_THIS_LETTER}|original|wurde|ist"
-    r"|war|hat|erfolgte)\b)*$",
+    r"|war|hat|erfolgte|this|the|letter|notice|it|was|has|been|to\s+you)\b)*$",
     re.IGNORECASE,
 )
 #: What may follow the day of a weak delivery word in its clause: nothing, who handed the letter over or saw it
@@ -248,36 +263,45 @@ _WEAK_TAIL = re.compile(
     r"|\(?unterschrift)\b|_{2,})",
     re.IGNORECASE,
 )
+#: A handover written as done (a participle, not the noun "Übergabe"), and who saw it done: a witness.
+_DONE = re.compile(r"übergeben|ausgehändigt|überreicht|eingeworfen", re.IGNORECASE)
+_WITNESS = re.compile(
+    r"\b(?:in\s+anwesenheit|im\s+beisein|in\s+gegenwart|zeugen?|zeugin|witness(?:ed)?)\b", re.IGNORECASE
+)
 #: Between a weak delivery word and its day: "am" (a weekday, "den"), a colon or a dash only.
-_WEAK_BETWEEN = re.compile(rf"^\s*(?:am\b\s*)?(?:[:\-]\s*)?{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
+_WEAK_BETWEEN = re.compile(
+    rf"^\s*(?:(?:am|on)\b\s*)?(?:[:\-]\s*)?{_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE
+)
 #: A time of day: an appointment's ("um 10:00 Uhr", "10 Uhr", "10.30 Uhr", "14:00").
 _CLOCK = re.compile(r"\b\d{1,2}(?:[:.]\d{2})?\s*uhr\b|\b\d{1,2}:\d{2}\b", re.IGNORECASE)
 #: "übergeben am" after the post is a posting day ("der Post übergeben am …"), not a delivery day.
 _TO_THE_POST = re.compile(r"\bpost\s*$", re.IGNORECASE)
 #: The sender's own receipt of something, in the clause of an arrival or acknowledgement word: "Ihr Schreiben ist
 #: uns am … zugegangen", "Wir haben Ihre Unterlagen am … erhalten" — never this letter's arrival.
-_OURS = re.compile(r"\b(?:wir|uns|unser\w*)\b", re.IGNORECASE)
+_OURS = re.compile(r"\b(?:wir|uns|unser\w*|we|us|our)\b", re.IGNORECASE)
 #: Where a cue's clause starts and ends within its cell (a comma never ends it: "Ich bestätige, die Kündigung am …
 #: erhalten zu haben").
 _CELL_CLAUSE_START = re.compile(r"[!?;]|\.(?=\s+[A-ZÄÖÜ][a-zäöüß])")
 #: An acknowledgement by the recipient in the first person: "Ich habe die Kündigung am … erhalten", "… erhalten
 #: zu haben", "Den Empfang bestätige ich".
-_FIRST_PERSON = re.compile(r"\b(?:ich|mir|mich)\b", re.IGNORECASE)
+_FIRST_PERSON = re.compile(r"\b(?:ich|mir|mich|me)\b|(?-i:\bI\b)", re.IGNORECASE)
 _HAVING = re.compile(r"^\s*zu\s+haben\b", re.IGNORECASE)
 #: "Sie erhalten am …", "erhalten Sie am …": something the person will get, never an acknowledgement.
-_YOU_GET = re.compile(r"\bsie\s*$", re.IGNORECASE)
+_YOU_GET = re.compile(r"\b(?:sie|you)\s*$", re.IGNORECASE)
 _GET_YOU = re.compile(r"^\s*sie\b", re.IGNORECASE)
 #: A date that names a document ("die Kündigung vom 18.11.2026"), not the day it was received.
 _DOCUMENT_DATE_BEFORE = re.compile(r"\b(?:vom|from|dated)\s+$", re.IGNORECASE)
 #: Right before a delivery day: "am" or "on" (a weekday, "den"), a colon or a dash — or nothing.
-_DELIVERY_DAY_HEAD = re.compile(rf"(?:\b(?:am|on)\s+|[:\-]\s*|^\s*){_WEEKDAY}(?:den\s+)?$", re.IGNORECASE)
+_DELIVERY_DAY_HEAD = re.compile(
+    rf"(?:\b(?:am|on)\s+|[:\-]\s*|^\s*){_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE
+)
 
 #: A day the letter was received, written before its date: the incoming mail's stamp or a word for receiving it
 #: ("Eingang: 20.11.2026", "Posteingang 20.11.2026", "Eingegangen am 20.11.2026", "Received: 20 November 2026"),
 #: on its line or as a label over it.
 _RECEIVED_BEFORE = re.compile(
     r"\b(?:(?:post)?eingang(?:s(?:datum|stempel|vermerk|tag))?|eingegangen|erhalten|zugegangen|received"
-    rf"|date\s+received)[ \t]*(?::|-|am|vom|on)?[ \t]*\n?[ \t]*{_WEEKDAY}(?:den[ \t]+)?$",
+    rf"|date\s+received)[ \t]*(?::|-|am|vom|on)?[ \t]*:?[ \t]*\n?[ \t]*{_WEEKDAY}{_DAY_ARTICLE}$",
     re.IGNORECASE,
 )
 #: … or after it: "am 20.11.2026 bei uns eingegangen", "on 20 November 2026 received".
@@ -294,14 +318,15 @@ _SENTENCE_END = re.compile(r"[.!?;](?=\s)|\n[ \t]*\n|[ \t]{3,}")
 #: "ab", "gültig ab").
 _OTHER_BEFORE = re.compile(
     r"\b(?:bis|spätestens|fällig\w*|zahlbar|frist\w*|termin\w*|vom|ab|gültig\w*|seit|nach|vor|zum|until|by|due"
-    r"|from|dated|since|after|before)\b[^\d\n]{0,10}$",
+    r"|from|dated|since|after|before|abbuchung\w*|lastschrift\w*|einzug\w*|überweisung\w*|debit\w*)\b[^\d\n]{0,10}$",
     re.IGNORECASE,
 )
 #: … or by one right after it, which no date of its own follows: "also am 22.11.2026, als bekannt gegeben", "am
 #: 01.12.2026 fällig" (not "am 21.11.2026, fällig am 01.12.2026": that is the second date's) — and, for a posting
 #: day, the day it was delivered or received ("am 24.11.2026 zugestellt").
 _OTHER_AFTER = re.compile(
-    r"^[^\d.;!?\n]{0,30}?\b(?:bekannt\s*gegeben|bekanntgegeben|fällig|zahlbar|zu\s+zahlen|einzureichen|due)\b"
+    r"^[^\d.;!?\n]{0,30}?\b(?:bekannt\s*gegeben|bekanntgegeben|fällig|zahlbar|zu\s+zahlen|einzureichen|due"
+    r"|ab(?:zu)?buchen|abgebucht|eingezogen|einziehen|überwiesen|debited|collected)\b"
     r"(?![^\d.;!?\n]{0,12}\d)",
     re.IGNORECASE,
 )
@@ -447,14 +472,17 @@ def _weak_day(cell: str, cues: Sequence[re.Match[str]], start: int, end: int) ->
     """Whether the day at ``cell[start:end]`` is the one a weak delivery word states as this letter's delivery: right
     after it (:data:`_WEAK_BETWEEN`: "Übergabe am …", "Zugang: …"), with no time of day in the cell (an appointment's:
     "Übergabe am 25.11.2026 um 10:00 Uhr") and nothing after it in its clause but who handed it over or saw it done
-    (:data:`_WEAK_TAIL`) — never "Zugang am … nur nach Voranmeldung", "Übergabe am … in der Zentrale"."""
+    (:data:`_WEAK_TAIL`) — never "Zugang am … nur nach Voranmeldung", "Übergabe am … in der Zentrale". A handover
+    written as done ("Übergeben am …", "Ausgehändigt am …": :data:`_DONE`) may name where too, when its clause names
+    who saw it (:data:`_WITNESS`: "Übergeben am 18.11.2026 im Büro in Anwesenheit von Herrn Krause (Zeuge)")."""
     if _CLOCK.search(cell):
         return False
     tail = cell[end:]
     stop = _CELL_CLAUSE_START.search(tail)
-    if not _WEAK_TAIL.match(tail[: stop.start() if stop else None]):
-        return False
-    return any(cue.end() <= start and _WEAK_BETWEEN.match(cell[cue.end() : start]) for cue in cues)
+    clause = tail[: stop.start() if stop else None]
+    right = [cue for cue in cues if cue.end() <= start and _WEAK_BETWEEN.match(cell[cue.end() : start])]
+    witnessed = any(_DONE.fullmatch(cue.group()) for cue in right) and bool(_WITNESS.search(clause))
+    return bool(right) and (bool(_WEAK_TAIL.match(clause)) or witnessed)
 
 
 def _delivery_label(cell: str) -> bool:
@@ -517,6 +545,132 @@ def _delivered(text: str) -> list[date]:
     ]
 
 
+#: A page that shows the envelope of a formal service (the yellow Zustellungsumschlag of a Postzustellungsurkunde):
+#: its name, the server's instructions ("Vom Zusteller auszufüllen", "Bei der Zustellung ist auf der Sendung das Datum
+#: der Zustellung zu vermerken"), or its order to the postal service ("Zustellungsauftrag") beside its heading
+#: ("Förmliche Zustellung", "Postzustellung") — never a "Zustellungsauftrag" alone, which may be the person's own
+#: order to a bailiff.
+SERVICE_ENVELOPE = re.compile(
+    r"\bzustellungsumschlag\b|\bvom\s+zusteller\s+auszufüllen\b"
+    r"|\bdatum\s+der\s+zustellung\s+(?:ist\s+)?(?:auf\s+der\s+sendung\s+)?zu\s+vermerken\b"
+    r"|\bzustellungsauftrag\b.{0,80}?\b(?:förmliche\s+zustellung|postzustellung)\b"
+    r"|\b(?:förmliche\s+zustellung|postzustellung)\b.{0,80}?\bzustellungsauftrag\b",
+    re.IGNORECASE,
+)
+#: The server's note on such an envelope, beside the date written by hand: "Zugestellt am", "zugest.", "Zust.",
+#: "Zustellung" — also with its first letter split off by the page's text layer ("ugestellt am" under a lone "Z"), or
+#: its last ("zugestell" beside "t").
+_STAMP_WORD = r"(?:z?ugestellt|zugestell|zugest\.?|zust\.?|zustellung|zustell(?:ungs)?datum)"
+#: A cell that holds the note and its one date, in either order ("Zugestellt am 21.11.2026", "am 04.11.2026
+#: zugestellt", "zugest. 21.11.2026"): what remains once the date is taken out.
+_STAMP_REST = re.compile(rf"(?:am\s+)?{_STAMP_WORD}(?:\s+am)?|am\s+{_STAMP_WORD}", re.IGNORECASE)
+#: A line that holds the note alone, its date on the line above or below ("21.11.2026" over "ugestellt am").
+_STAMP_LABEL = re.compile(rf"\s*{_STAMP_WORD}(?:\s+am)?\s*:?\s*", re.IGNORECASE)
+#: Such a date line: the date alone, after "am", a colon or a stray letter of the note ("t 24.11.2026").
+_STAMP_VALUE_HEAD = re.compile(r"\s*(?:am|[^\w\s]|[^\W\d_])?\s*", re.IGNORECASE)
+#: How far apart (a share of the page's width) two pieces of a line are another cell of it: an envelope's address
+#: field and its server's note share their lines.
+_CELL_GAP = 0.03
+
+
+def shows_service_envelope(page: PageInput) -> bool:
+    """Whether the page shows the envelope of a formal service (:data:`SERVICE_ENVELOPE`) in its visible text."""
+    return bool(SERVICE_ENVELOPE.search(" ".join(_text(page).split())))
+
+
+def _stamp_day(cell: str) -> date | None:
+    """The day a cell of an envelope gives as the server's note and its date (:data:`_STAMP_REST`), else ``None``."""
+    spans = date_spans(cell)
+    days = {day for _, _, mention in spans if (day := mention.as_date())}
+    if len(days) != 1 or len({(start, end) for start, end, _ in spans}) != 1:
+        return None
+    start, end, _ = spans[0]
+    rest = " ".join(f"{cell[:start]} {cell[end:]}".replace(":", " ").replace("-", " ").split())
+    return days.pop() if _STAMP_REST.fullmatch(rest) else None
+
+
+def _stamp_value(line: str) -> date | None:
+    """The one date a line of an envelope holds alone (:data:`_STAMP_VALUE_HEAD`), else ``None``."""
+    spans = date_spans(line)
+    days = {day for _, _, mention in spans if (day := mention.as_date())}
+    if len(days) != 1 or len({(start, end) for start, end, _ in spans}) != 1:
+        return None
+    start, end, _ = spans[0]
+    return days.pop() if _STAMP_VALUE_HEAD.fullmatch(line[:start]) and not line[end:].strip(" .") else None
+
+
+def _page_words(page: PageInput) -> list[tuple[str, float, float, float, float]]:
+    """The page's word boxes ``(text, x0, y0, x1, y1)``, relative to the page (none for a photo's transcript)."""
+    if isinstance(page, tuple):
+        rows: Sequence[Any] = page[2]
+    else:
+        rows = page.words
+    words = []
+    for row in rows:
+        text, x0, y0, x1, y1 = (row.text, row.x0, row.y0, row.x1, row.y1) if hasattr(row, "x0") else row
+        words.append((fold_punctuation(str(text)), float(x0), float(y0), float(x1), float(y1)))
+    return words
+
+
+def _visual_cells(words: Sequence[tuple[str, float, float, float, float]]) -> list[str]:
+    """The page's lines as they are seen, from its word boxes: words whose boxes share most of their height stand on
+    one line, read left to right; pieces whose boxes touch or overlap are one word ("17.04.20" and "25" of a date
+    written by hand, "Z" and "ugestellt"), and a wide gap starts another cell (:data:`_CELL_GAP`). A text layer may
+    put a hand-written note's pieces on lines of their own, out of order."""
+    lines: list[list[tuple[str, float, float, float, float]]] = []
+    for word in sorted(words, key=lambda word: (word[2] + word[4]) / 2):
+        for line in lines:
+            top, bottom = min(other[2] for other in line), max(other[4] for other in line)
+            overlap = min(bottom, word[4]) - max(top, word[2])
+            if overlap >= 0.5 * min(bottom - top, word[4] - word[2]):
+                line.append(word)
+                break
+        else:
+            lines.append([word])
+    cells: list[str] = []
+    for line in lines:
+        cell, right = "", None
+        for text, x0, _, x1, _ in sorted(line, key=lambda word: word[1]):
+            if right is None:
+                cell = text
+            elif x0 - right > _CELL_GAP:
+                cells.append(cell)
+                cell = text
+            else:
+                cell += text if x0 <= right else f" {text}"
+            right = x1 if right is None else max(right, x1)
+        cells.append(cell)
+    return cells
+
+
+def _envelope_days(page: PageInput) -> list[date]:
+    """The day the server wrote on the envelope of a formal service a page shows (:func:`shows_service_envelope`):
+    a cell with the note and its date (:func:`_stamp_day`) — in the page's lines as they are seen, rebuilt from its
+    word boxes (:func:`_visual_cells`), or in its text —, or a line with the note alone and the date alone on the line
+    right above or below it, as a text layer may give a note written by hand ("21.11.2026" over "ugestellt am").
+    § 180 S. 3 ZPO: the server notes the day of service on the envelope."""
+    if not shows_service_envelope(page):
+        return []
+    text = _text(page)
+    lines = text.split("\n")
+    cells = [cell for line in lines for cell in _CELLS.split(line.strip())] + _visual_cells(_page_words(page))
+    found = [day for cell in cells if (day := _stamp_day(cell)) is not None]
+    for index, line in enumerate(lines):
+        if not _STAMP_LABEL.fullmatch(line):
+            continue
+        beside = {
+            day
+            for other in (
+                lines[index - 1] if index else "",
+                lines[index + 1] if index + 1 < len(lines) else "",
+            )
+            if (day := _stamp_value(other)) is not None
+        }
+        if len(beside) == 1:
+            found.append(beside.pop())
+    return found
+
+
 def _unique(found: Sequence[date]) -> tuple[date, ...]:
     return tuple(dict.fromkeys(found))
 
@@ -536,7 +690,7 @@ def stated_delivery_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
     found: list[date] = []
     for page in pages:
         text = _text(page)
-        found += [*_delivered(text), *_in_info_block(text, _delivery_label)]
+        found += [*_delivered(text), *_in_info_block(text, _delivery_label), *_envelope_days(page)]
     return _unique(found)
 
 
@@ -577,7 +731,10 @@ def _beside_sending(text: str) -> set[date]:
     """The days written in the sentence of a word for sending the letter off, at most two reaches from it — a
     sending word that isn't the rule a notice explains nor a sending yet to come (as :func:`_in_sentences`), and a
     day no word ties to another event or to its delivery (:data:`_OTHER_BEFORE`, :data:`_OTHER_AFTER`,
-    :data:`_DELIVERED_BEFORE`, :data:`_DELIVERED_AFTER`) nor writes as received (:func:`_received`)."""
+    :data:`_DELIVERED_BEFORE`, :data:`_DELIVERED_AFTER`: a due day, a debit, an appointment) nor writes as received
+    (:func:`_received`), and no other date of the sentence nearer the word: the sending word's own date is the nearest
+    one ("Versand: 16.12.2026, Abbuchung am 21.12.2026", "am 16.12.2026 versandt und buchen den Betrag am 21.12.2026
+    ab" — the second is the debit's)."""
     spans = [(start, end, day) for start, end, mention in date_spans(text) if (day := mention.as_date())]
     masked = _masked(text, spans)
     found: set[date] = set()
@@ -591,12 +748,20 @@ def _beside_sending(text: str) -> set[date]:
         low = max((end.end() for end in _SENTENCE_END.finditer(masked, 0, cue.start())), default=0)
         stop = _SENTENCE_END.search(masked, cue.end())
         high = stop.start() if stop else len(text)
+        nearest = min(
+            (
+                max(start - cue.end(), cue.start() - end)
+                for start, end, _ in spans
+                if low <= start and end <= high
+            ),
+            default=0,
+        )
         found |= {
             day
             for start, end, day in spans
             if low <= start
             and end <= high
-            and max(start - cue.end(), cue.start() - end) <= 2 * _REACH
+            and max(start - cue.end(), cue.start() - end) <= min(2 * _REACH, nearest)
             and not _OTHER_BEFORE.search(text[low:start])
             and not _DELIVERED_BEFORE.search(text[low:start])
             and not _OTHER_AFTER.match(text[end:high])
@@ -636,19 +801,74 @@ def _beside_delivery(cell: str) -> set[date]:
     }
 
 
+#: Goods delivered, in the past ("Unser Auslieferungsteam hat Ihnen heute, am 18.11.2026, den Tisch geliefert", "Die
+#: Ware wurde am … ausgeliefert"): the day a withdrawal period runs from (§ 356 Abs. 2 Nr. 1 BGB), which a delivery
+#: note handed over with the goods writes as its own.
+_GOODS_DELIVERED = re.compile(r"\b(?:geliefert|ausgeliefert|angeliefert|delivered)\b", re.IGNORECASE)
+_DONE_TENSE = re.compile(
+    r"\b(?:hat|haben|hatte|hatten|wurde|wurden|ist|sind|war|waren|has|have|had|was|were)\b", re.IGNORECASE
+)
+#: Right before a day a sentence names as the day it happened: "am", "on", "heute, am".
+_ON_DAY = re.compile(rf"\b(?:am|on)\s+{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE)
+
+
+def _beside_delivery_in_sentence(sentence: str) -> set[date]:
+    """The days one sentence of the running text (its lines joined) writes as the day of a delivery that happened:
+    a delivery word that isn't weak (:func:`_delivery_cues`) or goods delivered in the past (:data:`_GOODS_DELIVERED`
+    with :data:`_DONE_TENSE`), no delivery yet to come, planned or conditional in it (:data:`_DELIVERY_PENDING`,
+    :data:`_DELIVERY_CONDITION`, :data:`_PENDING`), and the day after "am" or "on" (:data:`_ON_DAY`) with no word
+    tying it to another event or document (:data:`_OTHER_BEFORE`, :data:`_OTHER_AFTER`) — and whose nearest delivery
+    word is such a one: never a day the sender's own receipt names ("Wir haben Ihre Bestellung am … erhalten und am …
+    geliefert": only the second)."""
+    cues = [cue for cue in _delivery_cues(sentence) if not _weak(cue)]
+    goods = list(_GOODS_DELIVERED.finditer(sentence)) if _DONE_TENSE.search(sentence) else []
+    if not (cues or goods) or any(
+        pattern.search(sentence) for pattern in (_DELIVERY_PENDING, _DELIVERY_CONDITION, _PENDING)
+    ):
+        return set()
+    counted = {(word.start(), word.end()) for word in [*cues, *goods]}
+    words = [(word.start(), word.end()) for word in [*_DELIVERY.finditer(sentence), *goods]]
+    found = set()
+    for start, end, mention in date_spans(sentence):
+        day = mention.as_date()
+        if (
+            day is None
+            or not _ON_DAY.search(sentence[:start])
+            or _OTHER_BEFORE.search(sentence[:start])
+            or _OTHER_AFTER.match(sentence[end:])
+        ):
+            continue
+        nearest = min(words, key=lambda word: max(word[0] - end, start - word[1]))
+        if nearest in counted:
+            found.add(day)
+    return found
+
+
+def _sentences(text: str) -> list[str]:
+    """The sentences of a page's running text, each with its lines joined (:data:`_SENTENCE_END`; a date's own dots
+    end none)."""
+    masked = _masked(text, [(start, end, date.min) for start, end, _ in date_spans(text)])
+    bounds = [0, *(match.end() for match in _SENTENCE_END.finditer(masked)), len(text)]
+    return [" ".join(text[low:high].split()) for low, high in itertools.pairwise(bounds) if high > low]
+
+
 def delivery_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
     """Every day the letter's visible text writes as the day it was delivered: the days :func:`stated_delivery_days`
     finds, and — a looser reading — any day in a cell with a delivery word that isn't weak (:func:`_beside_delivery`:
-    "Die Kündigung vom 18.11.2026 wurde Ihnen am 19.11.2026 durch Boten überbracht"). A delivery day the reading
-    names for a deadline the law adds counts only when it is one of them (``RuleContext.delivery_word_days``,
+    "Die Kündigung vom 18.11.2026 wurde Ihnen am 19.11.2026 durch Boten überbracht"), or after "am" in a sentence of
+    a delivery that happened, the goods' too (:func:`_beside_delivery_in_sentence`: "Unser Auslieferungsteam hat
+    Ihnen heute, am 18.11.2026, den Esstisch geliefert"). A delivery day the reading names counts only when it is one
+    of them (``RuleContext.delivery_word_days``: :func:`ordnung.rules.deadlines.read_delivery_day`,
     :func:`ordnung.rules.deadlines.grounded_delivery_day`): never a day something else is handed over or sent
     ("Ihre Arbeitspapiere erhalten Sie am 10.12.2026 per Post", "Übergabe am … um 10 Uhr")."""
     found = set(stated_delivery_days(pages))
     for page in pages:
+        text = _text(page)
         found |= {
             day
-            for line in _text(page).split("\n")
+            for line in text.split("\n")
             for cell in _CELLS.split(line.strip())
             for day in _beside_delivery(cell)
         }
+        found |= {day for sentence in _sentences(text) for day in _beside_delivery_in_sentence(sentence)}
     return frozenset(found)

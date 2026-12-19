@@ -73,6 +73,7 @@ from ordnung.ingest.verify import (
     DATE_WITHOUT_YEAR,
     DAY_OF_MONTH_NOT_IN_QUOTE,
     END_DAY_NOT_IN_QUOTE,
+    UNIT_PHRASES,
     WORKING_DAY_NOT_IN_QUOTE,
     DateMention,
     DueDay,
@@ -90,6 +91,7 @@ from ordnung.ingest.verify import (
     parse_amounts,
     parse_dates,
     payment_day_sentence,
+    quote_unit,
     spec_consistency,
     working_day_consistency,
 )
@@ -920,11 +922,14 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     move it later, and a note when the letter's own date is earlier than the one stored.
 
     A period its words count back that the reading counts forward is counted back
-    (:func:`~ordnung.ingest.verify.counted_back`: the stored reading stays as read, so a recompute does the same);
+    (:func:`~ordnung.ingest.verify.counted_back`: the stored reading stays as read, so a recompute does the same),
+    and one its quote counts in another kind of day (Werktage, Arbeitstage, calendar days) in the quote's
+    (:func:`~ordnung.ingest.verify.quote_unit`, with a note);
     a day of the month the period ends on that its quote doesn't name (``END_DAY_NOT_IN_QUOTE``) never makes the
     date later than the period's own end (:func:`_without_unnamed_day`).
     """
-    spec = counted_back(verified.item.date, verified.item.quote)
+    read = counted_back(verified.item.date, verified.item.quote)
+    spec = quote_unit(read, verified.item.quote)
     if spec.type == "none":
         return ComputedDate(receipt=None, due_date=None, send_by=None, source="none")
     ctx = replace(ctx, quote=verified.item.quote)
@@ -932,6 +937,12 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
         receipt = _check_receipt(verified, ctx, postal_buffer_days=postal_buffer_days)
     else:
         receipt = grade_receipt(compute_due(spec, ctx, postal_buffer_days=postal_buffer_days), verified)
+        if spec.unit != read.unit and spec.unit is not None and read.unit is not None:
+            note = (
+                f"Counted in {UNIT_PHRASES[spec.unit]}, as the letter's sentence says — it was read as "
+                f"{UNIT_PHRASES[read.unit]}."
+            )
+            receipt = receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
         if END_DAY_NOT_IN_QUOTE in verified.reasons:
             receipt = _without_unnamed_day(
                 receipt, spec, verified, ctx, postal_buffer_days=postal_buffer_days

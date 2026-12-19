@@ -614,7 +614,9 @@ def _due_no_later(
         return True  # dated by its recurrence alone: held to the same recurrence
 
     def dues(item: ExtractedItem, reading: DocumentExtraction, region: str | None) -> list[date | None]:
-        ctx = replace(_context(reading, today, region), quote=item.quote)
+        # each reading's dates as it reads them: a delivery day it names counts (the page's check is the plan's)
+        told = _iso_day(item.date.anchor_date) if item.date.anchor == "receipt" else None
+        ctx = replace(_context(reading, today, region), quote=item.quote, told_delivery_day=told)
         return [
             _iso_day(
                 compute_due(

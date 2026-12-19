@@ -23,6 +23,7 @@ from ordnung.ingest.verify import (
     grade_reading,
     month_ends_named,
     period_directions,
+    quote_unit,
     spec_consistency,
 )
 from ordnung.models import ComputationReceipt, DateSpec, DocumentExtraction, ExtractedItem, PeriodUnit
@@ -540,3 +541,48 @@ def test_a_spec_without_a_day_of_the_month_serialises_as_before_it_existed() -> 
     month_end = spec.model_copy(update={"day_of_month": 31})
     assert DateSpec.model_validate_json(month_end.model_dump_json()) == month_end
     assert DateSpec.model_validate_json(spec.model_dump_json()).day_of_month is None
+
+
+# --------------------------------------------------------------------------------------------------
+# The kind of day a period counts: the quote's, when the reading names another
+# --------------------------------------------------------------------------------------------------
+
+
+def test_a_period_counted_in_another_kind_of_day_than_the_quote_s_is_counted_in_the_quote_s() -> None:
+    """ "innerhalb von 5 Werktagen" read as 5 working days (Monday to Friday): Werktage count Saturdays, so the
+    letter's period ends earlier — the quote's kind of day counts, "Please check", with a word on the reading's.
+    From Fri 20 Nov 2026: 5 Werktage → Thu 26 Nov; 5 Arbeitstage → Fri 27 Nov."""
+    werktage = "Bitte zahlen Sie innerhalb von 5 Werktagen nach dem Datum dieses Schreibens."
+    spec = relative(5, "business_days", anchor="document_date", anchor_date=None)
+    verified, result = computed(spec, werktage)
+    assert verified.reasons == (PERIOD_NOT_IN_QUOTE,)
+    assert (result.due_date, result.receipt.confidence) == ("2026-11-26", "medium")
+    assert result.receipt.warnings[-1] == (
+        "Counted in Werktage (Monday to Saturday), as the letter's sentence says — it was read as working days "
+        "(Monday to Friday)."
+    )
+    # read as calendar days though the letter counts Arbeitstage: the letter's later end is its own, grounded
+    arbeitstage = werktage.replace("Werktagen", "Arbeitstagen")
+    _, calendar = computed(spec.model_copy(update={"unit": "days"}), arbeitstage)
+    assert (calendar.due_date, calendar.receipt.confidence) == ("2026-11-27", "medium")
+    # read in the quote's kind: as read, nothing said
+    agreed, same = computed(spec, arbeitstage)
+    assert agreed.reasons == () and (same.due_date, same.receipt.confidence) == ("2026-11-27", "high")
+    # a quote with that number in two other kinds, or in none, settles nothing: as read
+    both = (
+        "Bitte zahlen Sie innerhalb von 5 Werktagen, spätestens aber 5 Tage nach dem Datum dieses Schreibens."
+    )
+    _, open_ = computed(spec, both)
+    assert open_.due_date == "2026-11-27"
+
+
+def test_quote_unit_keeps_what_it_cannot_settle() -> None:
+    assert quote_unit(relative(5, "business_days"), "innerhalb von 5 Werktagen").unit == "werktage"
+    assert quote_unit(relative(-5, "werktage"), "5 Arbeitstage vor dem Termin").unit == "business_days"
+    for spec, quote in (
+        (relative(2, "weeks"), "innerhalb von 14 Tagen"),
+        (relative(5, "days"), "innerhalb von 6 Werktagen"),
+        (relative(5, "days"), "innerhalb von 5 Tagen"),
+        (DateSpec(type="fixed", date="2026-12-01"), "5 Werktage"),
+    ):
+        assert quote_unit(spec, quote) is spec, quote
