@@ -30,7 +30,8 @@ ACCURACY RULES:
     states the day it was posted ("zur Post gegeben am", "Tag der Aufgabe zur Post", "Absendedatum",
     a dispatch date), put that day in `anchor_date`.
   - "zahlbar innerhalb von 14 Tagen nach Rechnungsdatum" / "within 14 days of the invoice date" →
-    `type: "relative"`, `anchor: "document_date"`, `amount: 14`, `unit: "days"`.
+    `type: "relative"`, `anchor: "document_date"`, `amount: 14`, `unit: "days"`; the same for a period
+    from the letter's own date ("nach dem Briefdatum", "ab dem Datum dieses Schreibens", "ab heute").
   - "innerhalb von zwei Wochen nach Zugang/Zustellung/Erhalt" → `anchor: "receipt"`; when the
     document shows the day it was received or delivered (a date stamped "zugestellt am", on the letter
     or its envelope), put that day in `anchor_date`, and leave it empty only when none is shown.
@@ -39,7 +40,11 @@ ACCURACY RULES:
     NEGATIVE `amount` (`-2`, unit `weeks`, `anchor_date` the course start).
   - A period that ends on a day of a month: the months, then `day_of_month` (31 = the month's last
     day): "bis zum Ende des auf den Zugang folgenden Monats" → `anchor: "receipt"`, `amount: 1`,
-    `unit: "months"`, `day_of_month: 31`; "am 15. des Folgemonats" → `day_of_month: 15`.
+    `unit: "months"`, `day_of_month: 31`; "am 15. des Folgemonats" → `day_of_month: 15`; "bis zum
+    Ablauf des zweiten Kalendermonats nach dem Zugang" → `amount: 2`, `day_of_month: 31`. Counted back
+    from an event: "bis zum Ende des Vormonats" / "zum Monatsende vor Kursbeginn" → `amount: -1`,
+    `day_of_month: 31`, `anchor_date` the event. "bis zum Ablauf des zwölften Monats nach Zugang" is a
+    period of 12 months (`amount: 12`, no `day_of_month`).
   - Periods in "Werktage" use unit `werktage`; "Arbeitstage"/"business days" use `business_days`.
   - A letter delivered with a Postzustellungsurkunde (yellow envelope, "Zustellung") counts from
     the actual delivery date → `anchor: "receipt"`, `delivery_rule: "none"`.

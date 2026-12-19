@@ -49,11 +49,18 @@ from ordnung.rules.explain import (
     end_clause,
     fmt_date,
     fmt_period,
+    month_name,
     notice_phrase,
     ordinal,
     reason_phrase,
 )
-from ordnung.rules.periods import add_period, days_in_month, latest_receipt_for, shift_to_business_day
+from ordnung.rules.periods import (
+    add_months,
+    add_period,
+    days_in_month,
+    latest_receipt_for,
+    shift_to_business_day,
+)
 
 #: Default business days allowed for a letter to arrive (SPEC § 21).
 POSTAL_BUFFER_DAYS: Final = 4
@@ -1902,6 +1909,17 @@ def _compute_relative(
             check_regional_holidays(
                 trace, (event + timedelta(days=i) for i in range(1, (raw_end - event).days + 1))
             )
+    elif day is not None and unit in ("months", "years"):
+        # "bis zum Ende des Vormonats", "am 15. des Monats vor Kursbeginn": the month so many months before the
+        # event's own month, then that day of it — whatever day of its month the event falls on (on the 1st too)
+        month = add_months(event.replace(day=1), amount * (12 if unit == "years" else 1))
+        relation = f"before {anchor.phrase}"
+        trace.step(
+            capitalize_first(f"{period} before {fmt_date(event)}: {month_name(month)} {month.year}"),
+            month,
+            "bgb_192",
+        )
+        raw_end = _on_day_of_month(trace, month, day)
     else:
         inclusive_end = event if spec.nature == "notice" else event - timedelta(days=1)
         raw_end = latest_receipt_for(inclusive_end, -amount, unit, place)

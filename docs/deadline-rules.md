@@ -96,6 +96,7 @@ below). Concretely:
 | Period counted backwards ("one month before …") on a weekend/holiday | Never moves to a later day + a `safe_date` on the working day before. |
 | Reading counts a period forward that the letter counts back ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as two weeks *after* 14.01.2027) | Counts it back from that date, the earlier day, when a word that counts back follows the period itself ("vor", "vorher", "zuvor", "before", "prior to", "in advance"); `medium`, "please check" (`period_counted_back`). Words that leave the direction open, or a period counted back with no date to count back from, keep the reading's date at `low` (`period_direction_unclear`). Section 3. |
 | Reading ends a period on a day of its month ("bis zum Ende des Folgemonats") that the item's sentence doesn't name | Keeps the earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Section 3. |
+| Reading counts a period from a day its own sentence doesn't write ("14 Tage nach Rechnungsdatum", "zwei Wochen vor Kursbeginn", "ab dem Tag der Lieferung") | Counts it as the letter's day when the letter writes it for that event elsewhere: the invoice's or the letter's own date (beside its label, or the letter's date as read when the letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside its words — the only such day, or the one the words pick ("die letzte Ware": the latest). Any other day — one the letter doesn't write, writes for something else or as yet to come, or one of two the words don't choose between — `medium`, "please check" (`date_not_in_quote`). |
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
@@ -250,20 +251,28 @@ Monats", "Ende des Folgemonats", "am 15. des Folgemonats" — is read as its mon
 end to that day of the month it fell in: "the end of a month" is its last day, "the middle" its 15th (§ 192 BGB,
 `bgb_192`), and a day the month lacks is its last day. Only then does a payment's, a declaration's or an
 objection's end move off a weekend or holiday (§ 193 BGB and its siblings); a notice's never does. Counted
-back the same: "bis zum Ende des Monats vor Kursbeginn" (−1 month, day 31) from Thu 14 Jan 2027 is Thu 31 Dec
-2026.
+back, the months count from the event's own month, whatever day of it the event falls on: "bis zum Ende des
+Monats vor Kursbeginn", "bis zum Ende des Vormonats", "zum Monatsende vor dem Umzug" (−1 month, day 31) from Thu
+14 Jan 2027 is Thu 31 Dec 2026, and from Mon 1 Mar 2027 Sun 28 Feb 2027 — the month before March, never January
+(a day before the event, then a month back, would land there). It never moves.
 
 | Start | Period | Day of the month | Last day |
 |---|---|---|---|
 | Fri 20 Nov 2026 (letter's date) | 1 month | 31 ("Ende des Folgemonats") | Thu 31 Dec 2026 |
 | Fri 20 Nov 2026 | 1 month | 15 ("am 15. des Folgemonats") | Tue 15 Dec 2026 |
 | Sat 31 Jan 2026 | 1 month | 31 | Sat 28 Feb 2026 → Mon 2 Mar 2026 for a payment |
+| Mon 1 Mar 2027 (course start) | −1 month | 31 ("Ende des Vormonats") | Sun 28 Feb 2027 (not moved) |
 
 The item's quote must name that day with its months (`verify.month_ends_named`: "Ende des auf den Zugang folgenden
 Monats" and "Ende des Folgemonats" are one month and the 31st, "Ende des dritten auf die Bekanntgabe folgenden
-Kalendermonats" three, "bis zum Ende des Monats" and "zum Monatsende" none, "by the end of the month following
-receipt" one; "Ende des Monats nach Zugang" doesn't say which month), or name the period and the day apart
-("innerhalb eines Monats zum Monatsende"). Otherwise the day is the reading's, not the letter's: the date is the
+Kalendermonats", "Ablauf des dritten Kalendermonats" three, "zum Ende des übernächsten Monats" two, "bis zum
+Ende des Monats" and "zum Monatsende" none, "by the end of the month following receipt" one; counted back, "Ende
+des Vormonats", "Ende des Monats vor Kursbeginn", "zum Monatsende vor dem Umzug", "by the end of the month before
+the move" one; "Ende des Monats nach Zugang" doesn't say which month), or name the period and the day apart
+("innerhalb eines Monats zum Monatsende"). "Bis zum Ablauf des zwölften Monats nach Zugang" names no month's end:
+a plain "Monat" counted to its "Ablauf" is a period of twelve months that ends on the day of the event's number
+(§ 188 Abs. 2 BGB), the earlier date — only a *Kalendermonat*, the "übernächste" or the "folgende" month ends
+with its last day. Otherwise the day is the reading's, not the letter's: the date is the
 earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Where a statute
 sets the period (a tax objection's month), a later day of the month in the letter doesn't lengthen it: the law's
 end counts, with a warning (`medium`), as for any letter whose period differs from the statute's.

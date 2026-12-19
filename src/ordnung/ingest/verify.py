@@ -33,7 +33,7 @@ from ordnung.ingest.amounts import AmountMatch as AmountMatch
 from ordnung.ingest.amounts import amount_matches as amount_matches
 from ordnung.ingest.amounts import amount_mentions as amount_mentions
 from ordnung.ingest.amounts import parse_amounts as parse_amounts
-from ordnung.ingest.normalize import digit_tokens, fold_punctuation, normalise_with_map
+from ordnung.ingest.normalize import digit_tokens, fold_punctuation, join_hyphenated, normalise_with_map
 from ordnung.ingest.text import PageText, Word
 from ordnung.ingest.written_dates import MONTH_NUMBERS as MONTH_NUMBERS
 from ordnung.ingest.written_dates import DateMention as DateMention
@@ -289,9 +289,17 @@ _NUMBER_LOOKBACK = 3
 
 def parse_periods(text: str) -> list[tuple[int, PeriodUnit]]:
     """``(amount, unit)`` periods stated in ``text`` with digits or number words
-    ("innerhalb eines Monats" → ``(1, "months")``, "within 5 business days" → ``(5, "business_days")``)."""
-    tokens = re.findall(r"[^\W_]+", fold_punctuation(text).casefold())
-    periods: list[tuple[int, PeriodUnit]] = []
+    ("innerhalb eines Monats" → ``(1, "months")``, "within 5 business days" → ``(5, "business_days")``), and as
+    the end of the n-th month, year or week (:data:`_ORDINAL_PERIOD`: "bis zum Ablauf des zwölften Monats nach
+    Zugang" → ``(12, "months")``, as "des 12. Monats" is) — never of a calendar month ("des zweiten
+    Kalendermonats" ends on that month's last day: :func:`month_ends_named`)."""
+    folded = fold_punctuation(text)
+    tokens = re.findall(r"[^\W_]+", folded.casefold())
+    periods: list[tuple[int, PeriodUnit]] = [
+        (_ORDINAL_WORDS[(match["nth"] or match["e_nth"]).casefold()], _ORDINAL_UNITS[unit.casefold()])
+        for match in _ORDINAL_PERIOD.finditer(folded)
+        for unit in (match["unit"] or match["e_unit"],)
+    ]
     for index, token in enumerate(tokens):
         unit = _UNITS.get(token)
         if unit is None:
@@ -328,9 +336,30 @@ _ORDINAL_WORDS: dict[str, int] = {
     **dict.fromkeys(("acht", "eighth"), 8),
     **dict.fromkeys(("neunt", "ninth"), 9),
     **dict.fromkeys(("zehnt", "tenth"), 10),
+    **dict.fromkeys(("elft", "eleventh"), 11),
+    **dict.fromkeys(("zwölft", "zwoelft", "twelfth"), 12),
 }
 _GERMAN_ORDINAL = "erst|zweit|dritt|viert|fünft|fuenft|sechst|siebent|siebt|acht|neunt|zehnt"
 _ENGLISH_ORDINAL = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth"
+# The n-th month a period ends in: up to the twelfth ("bis zum Ablauf des zwölften Monats nach Zugang").
+_MONTH_ORDINAL = f"{_GERMAN_ORDINAL}|elft|zwölft|zwoelft"
+_ENGLISH_MONTH_ORDINAL = f"{_ENGLISH_ORDINAL}|eleventh|twelfth"
+_ORDINAL_UNITS: dict[str, PeriodUnit] = {
+    "monats": "months",
+    "jahres": "years",
+    "woche": "weeks",
+    "month": "months",
+    "year": "years",
+    "week": "weeks",
+}
+# A period stated as the end of its n-th month, year or week: "bis zum Ablauf des zwölften Monats nach Zugang"
+# (§ 556 Abs. 3 S. 5 BGB), "zum Ende der zweiten Woche", "by the end of the twelfth month after receipt" — the
+# same period as "zwölf Monate" (§ 188 Abs. 2 BGB). Never a calendar month's ("des zweiten Kalendermonats").
+_ORDINAL_PERIOD = re.compile(
+    rf"""\b(?:ablauf|ende|schluss)\s+(?:des|der)\s+(?P<nth>{_MONTH_ORDINAL})e[mnrs]?\s+(?P<unit>monats|jahres|woche)\b
+      | \b(?:end|expiry)\s+of\s+the\s+(?P<e_nth>{_ENGLISH_MONTH_ORDINAL})\s+(?P<e_unit>month|year|week)\b""",
+    re.IGNORECASE | re.VERBOSE,
+)
 _WORKING_DAY_PHRASE = re.compile(
     rf"""(?<![\w.,])
     (?: (?P<digits>10|[1-9])(?:\.|st|nd|rd|th)
@@ -978,7 +1007,10 @@ def _direction(spec: DateSpec, quote: str) -> Literal["flip", "unclear"] | None:
     reading, and turns a notice read forward from the date it names; other dates "zum" an end are left as read."""
     if spec.type != "relative" or spec.amount is None or spec.unit is None or spec.amount == 0:
         return None
-    found = period_directions(f"{spec.text}\n{quote}", spec.amount, spec.unit)
+    words = f"{spec.text}\n{quote}"
+    found = period_directions(words, spec.amount, spec.unit)
+    if spec.day_of_month is not None and _ends_back(words, spec.amount, spec.unit):
+        found.add("back")  # "bis zum Ende des Vormonats": the month before the event, counted back
     if "to_end" in found and "on" not in found and not found & {"back", "nearby"}:
         if spec.amount < 0:
             return None
@@ -991,6 +1023,14 @@ def _direction(spec: DateSpec, quote: str) -> Literal["flip", "unclear"] | None:
         return "flip" if spec.anchor == "explicit_date" else "unclear"
     # both ways at once, or only a word a few words on: open (a word right after the period decides alone)
     return "unclear" if "back" in found or found == {"nearby"} else None
+
+
+def _ends_back(text: str, amount: int, unit: PeriodUnit) -> bool:
+    """Whether ``text`` names the end of a month so many months (``abs(amount)`` ``unit``) back from the event the
+    period comes before (:func:`month_ends_named`: "bis zum Ende des Vormonats", "zum Monatsende vor Kursbeginn",
+    "bis zum 15. des vorangehenden Monats")."""
+    months, counted = _canonical_period(abs(amount), unit)
+    return counted == "months" and any(named == -months for named, _ in month_ends_named(text))
 
 
 def counted_back(spec: DateSpec, quote: str) -> DateSpec:
@@ -1015,32 +1055,45 @@ def direction_reasons(quote: str, spec: DateSpec) -> list[str]:
 
 
 _DAY_IN_A_MONTH = (
-    r"(?:(?P<end>ende|ablauf|schluss|ultimo|letzten\s+tag)|(?P<middle>mitte)|(?P<start>anfang|beginn|ersten\s+tag)"
+    r"(?:(?P<end>ende|schluss|ultimo|letzten\s+tag)|(?P<lapse>ablauf)|(?P<middle>mitte)"
+    r"|(?P<start>anfang|beginn|ersten\s+tag)"
     rf"|(?P<digits>{_DAY_NUMBER})\.(?:\s*tag)?|(?P<word>{_GERMAN_ORDINAL})e[mnrs]?\s+tag)"
+)
+# "vor" after a month that names the event it comes before ("bis zum Ende des Monats vor Kursbeginn"): not a separable
+# verb's particle at a clause's end ("legen Sie es bis Ende des Monats vor."), "vor Ort", "vor allem", nor the court
+# or authority something is lodged with (as :data:`_BACK_WORD`).
+_BEFORE_EVENT = (
+    r"\s+vor\b(?!\s*(?:[.;:!?,)]|$)|\s+(?:allem|ort)\b"
+    r"|\s+(?:(?:dem|der|einem|einer)\s+)?\w*(?:gericht|behörde|kammer|amt)\b)"
 )
 _MONTH_END_PHRASE = re.compile(
     rf"""(?<![\w.])
     (?: {_DAY_IN_A_MONTH}\s+(?:des|eines|dieses)\s+
-        (?:(?P<nth>{_GERMAN_ORDINAL})e[mnrs]?\s+|(?P<nth_digits>\d{{1,2}})\.\s*)?
+        (?:(?P<nth>{_MONTH_ORDINAL})e[mnrs]?\s+|(?P<nth_digits>\d{{1,2}})\.\s*)?
         (?:auf\s+(?:[^\W\d_]+\s+){{1,4}}?)?
         (?:(?P<next>folgenden|nächsten|naechsten|kommenden)|(?P<after_next>übernächsten|uebernaechsten)
+          |(?P<prev>vorangegangenen|vorangehenden|vorhergehenden|vorherigen|vorigen)
           |laufenden|jeweiligen|gleichen|selben|betreffenden)?\s*
-        (?:(?P<following>folgemonats)|(?:kalender)?monats)\b
+        (?:(?P<following>folgemonats)|(?P<previous>vormonats)|(?P<calendar>kalender)?monats)\b
         (?P<follows>,?\s+(?:der|welcher)\s+auf\s+(?:[^\W\d_]+\s+){{1,4}}?folgt)?
-        (?P<open>\s+(?:nach|ab|seit)\b)?
+        (?:(?P<open>\s+(?:nach|ab|seit)\b)|(?P<before>{_BEFORE_EVENT}))?
       | (?P<english>(?P<e_end>end|last\s+day)|(?P<e_middle>middle)|(?P<e_start>beginning|start|first\s+day)
           |(?P<e_digits>{_DAY_NUMBER})(?:st|nd|rd|th))
-        \s+of\s+(?:the\s+)?(?:(?P<e_nth>{_ENGLISH_ORDINAL})\s+)?
-        (?:(?P<e_next>following|next|subsequent)|current|same)?\s*(?:calendar\s+)?month\b
-        (?P<e_after>\s+(?:following|after)\b)?
-      | (?P<monatsende>monatsende|monatsletzten)
+        \s+of\s+(?:the\s+)?(?:(?P<e_nth>{_ENGLISH_MONTH_ORDINAL})\s+)?
+        (?:(?P<e_next>following|next|subsequent)|(?P<e_prev>previous|preceding|prior)|current|same)?\s*
+        (?:calendar\s+)?month\b
+        (?:(?P<e_after>\s+(?:following|after)\b)|(?P<e_before>\s+(?:before|preceding|prior\s+to)\b))?
+      | (?P<monatsende>monatsende|monatsletzten)(?P<m_before>{_BEFORE_EVENT})?
     )""",
     re.IGNORECASE | re.VERBOSE,
 )
+# The words that count a month end on from the period's start, or back from the event it comes before.
+_MONTHS_ON = ("next", "following", "follows", "e_next", "e_after")
+_MONTHS_BACK = ("prev", "previous", "before", "e_prev", "e_before", "m_before")
 
 
 def _named_day(match: re.Match[str]) -> int:
-    if match.group("end") or match.group("e_end") or match.group("monatsende"):
+    if match.group("end") or match.group("lapse") or match.group("e_end") or match.group("monatsende"):
         return _MONTH_END
     if match.group("middle") or match.group("e_middle"):
         return _MONTH_MIDDLE
@@ -1051,15 +1104,29 @@ def _named_day(match: re.Match[str]) -> int:
 
 
 def _months_on(match: re.Match[str]) -> int | None:
+    """How many months on the month a period ends in is (negative: back, before the event it comes before);
+    ``None`` when the words don't say which month, or name a period rather than a month's end: "bis zum Ablauf
+    des zwölften Monats nach Zugang" (a plain month, no calendar month and no following one) is twelve months,
+    ending on the day of the same number (§ 188 Abs. 2 BGB: :func:`parse_periods`), not on the twelfth month's
+    last day — the earlier day the law counts."""
+    back = any(match.group(name) for name in _MONTHS_BACK)
     nth = match.group("nth") or match.group("e_nth")
-    if nth:
-        return _ORDINAL_WORDS[nth.casefold()]
-    if match.group("nth_digits"):
-        return int(match.group("nth_digits"))
+    count = _ORDINAL_WORDS[nth.casefold()] if nth else None
+    if count is None and match.group("nth_digits"):
+        count = int(match.group("nth_digits"))
+    if count is not None:
+        named_month = match.group("calendar") or any(
+            match.group(name) for name in ("next", "after_next", "following", "follows", "prev", "previous")
+        )
+        if match.group("lapse") and not named_month:
+            return None
+        return -count if back else count
     if match.group("after_next"):
         return 2
-    if any(match.group(name) for name in ("next", "following", "follows", "e_next", "e_after")):
+    if any(match.group(name) for name in _MONTHS_ON):
         return 1
+    if back:
+        return -1
     return None if match.group("open") else 0
 
 
@@ -1067,9 +1134,14 @@ def month_ends_named(text: str) -> set[tuple[int, int]]:
     """The ``(months, day)`` ``text`` names as the end of a period: so many months on from its start, then that day
     of the month (a month's end is 31, its last day; its middle 15, its start 1: § 192 BGB) — "bis zum Ende des auf
     den Zugang folgenden Monats" and "Ende des Folgemonats" are ``(1, 31)``, "am 15. des Folgemonats" ``(1, 15)``,
-    "zum Ende des dritten auf die Bekanntgabe folgenden Kalendermonats" ``(3, 31)``, "bis zum Ende des Monats" and
-    "zum Monatsende" ``(0, 31)``, "by the end of the month following receipt" ``(1, 31)``. "Ende des Monats nach
-    Zugang" names none: it doesn't say which month."""
+    "zum Ende des dritten auf die Bekanntgabe folgenden Kalendermonats" ``(3, 31)``, "bis zum Ablauf des zweiten
+    Kalendermonats nach dem Zugang" and "bis zum Ablauf des übernächsten Monats" ``(2, 31)``, "bis zum Ende des
+    Monats" and "zum Monatsende" ``(0, 31)``, "by the end of the month following receipt" ``(1, 31)``. Months
+    counted back from the event the period comes before are negative: "bis zum Ende des Vormonats", "zum
+    Monatsende vor Kursbeginn" and "bis zum Ende des Monats vor dem Umzug" are ``(-1, 31)``, "am 15. des
+    vorangehenden Monats" ``(-1, 15)``, "by the end of the previous month" ``(-1, 31)``. "Ende des Monats nach
+    Zugang" names none: it doesn't say which month; nor does "bis zum Ablauf des zwölften Monats nach Zugang",
+    a period of twelve months (:func:`_months_on`)."""
     named: set[tuple[int, int]] = set()
     for match in _MONTH_END_PHRASE.finditer(fold_punctuation(text)):
         months = _months_on(match)
@@ -1079,20 +1151,264 @@ def month_ends_named(text: str) -> set[tuple[int, int]]:
 
 
 def _end_day_reasons(
-    quote: str, period: tuple[int, PeriodUnit], day: int, stated: set[tuple[int, PeriodUnit]]
+    quote: str, signed: tuple[int, PeriodUnit], day: int, stated: set[tuple[int, PeriodUnit]]
 ) -> list[str]:
-    """The reasons for a relative spec's ``period`` (canonical: :func:`_canonical_period`) that ends on ``day`` of its
-    month (``DateSpec.day_of_month``): none when its quote names its months and that day together
-    (:func:`month_ends_named`); else the period must be stated as any other (``stated``: the quote's periods) or by
-    those words, and the day named (:func:`month_ends_named`, :func:`days_of_month_named`)."""
+    """The reasons for a relative spec's period (``signed``, canonical: :func:`_canonical_period`, negative when
+    counted back) that ends on ``day`` of its month (``DateSpec.day_of_month``): none when its quote names its months
+    and that day together, the same way (:func:`month_ends_named`: "bis zum Ende des Vormonats" is one month back,
+    day 31); else the period's length must be stated as any other (``stated``: the quote's periods) or by those
+    words — which way it runs is :func:`direction_reasons`' — and the day named (:func:`month_ends_named`,
+    :func:`days_of_month_named`)."""
     named = month_ends_named(quote)
-    if period[1] == "months" and (period[0], day) in named:
+    if signed[1] == "months" and (signed[0], day) in named:
         return []
-    months = {(count, "months") for count, _ in named}
+    months = {(abs(count), "months") for count, _ in named}
+    period = (abs(signed[0]), signed[1])
     reasons = [] if period in stated | months else [PERIOD_NOT_IN_QUOTE]
     if day not in {named_day for _, named_day in named} | days_of_month_named(quote):
         reasons.append(END_DAY_NOT_IN_QUOTE)
     return reasons
+
+
+# --------------------------------------------------------------------------------------------------
+# The day a period counts from, written elsewhere in the letter
+# --------------------------------------------------------------------------------------------------
+
+# The events a period counts from, as an item's words name them after the word that counts from them ("vierzehn
+# Tage ab dem Tag der Lieferung", "zwei Wochen vor Kursbeginn") and as a letter writes them beside the day they
+# happened ("mit der Lieferung am 17.12.2026", "Kursbeginn: 14.01.2027", "Das Mietverhältnis endet am 30.06.2027").
+_EVENT_WORDS: dict[str, str] = {
+    "delivery": (
+        r"\w*lieferung|geliefert|liefertag|lieferdatum|zugestellt|\w*zustell\w*|zugang|zugegangen|erhalt|erhalts"
+        r"|erhalten|empfang|empfangen|ankunft|angekommen|eingetroffen|eintreffen|übergabe|übergeben|ausgehändigt"
+        r"|aushändigung|einwurf|eingeworfen|eingelegt|(?<!post\s)gebracht|delivery|delivered|receipt|received"
+        r"|arrival|arrived"
+    ),
+    # the contract's conclusion: "ab Vertragsschluss", "mit dem Tag, an dem der Vertrag geschlossen wurde"
+    "conclusion": (
+        r"\w*vertragsschlus\w*|\w*vertragsabschlus\w*|abschluss|abgeschlossen|geschlossen|unterschrieben|unterzeichnet"
+        r"|unterschrift|unterzeichnung|vertragsdatum|conclu\w*|signed|signing"
+    ),
+    "order": r"bestell\w*|kaufdatum|auftragsdatum|order|ordered|orders|purchased?",
+    "start": (
+        r"\w*beginn|beginnt|begonnen|beginnend|\w*start|startet|anfang|\w*antritt|einzug|inkrafttreten|in\s+kraft"
+        r"|begins?|beginning|starts?|commence\w*"
+    ),
+    "end": (
+        r"ende|(?:vertrags|miet|arbeits|beschäftigungs|dienst|laufzeit|kurs|leasing|versicherungs|ausbildungs)ende"
+        r"|endet|enden|beendet|beendigung|\w*ablauf|ausläuft|auszug|kündig\w*|gekündigt|ends?|ending|expires?|expiry"
+        r"|terminat\w*"
+    ),
+    "appointment": (
+        r"termin|termine|termins|(?:gerichts|verhandlungs|untersuchungs|behandlungs|besichtigungs|beratungs|gesprächs"
+        r"|anhörungs|impf|arzt|vorstellungs|abhol|übergabe)termin\w*|veranstaltung\w*|sitzung\w*|verhandlung\w*"
+        r"|untersuchung\w*|besichtigung\w*|umzug\w*|appointment\w*|meeting\w*|hearing\w*"
+    ),
+    # the letter's own date ("nach dem Briefdatum", "ab heute", "within 14 days of the date of this letter")
+    "letter": (
+        r"briefdatum|ausstellungsdatum|datum\s+(?:dieses|des|unseres)\s+(?:schreibens|briefes|bescheides?)"
+        r"|heute|heutigen\s+(?:tag|datum)|date\s+of\s+(?:this|the|our)\s+(?:letter|notice)|letter\s+date|today"
+    ),
+    # an invoice's date ("14 Tage nach Rechnungsdatum", "within 14 days of the invoice date")
+    "invoice": (
+        r"rechnungsdatum|rechnungsstellung|datum\s+(?:dieser|der|unserer)\s+rechnung|invoice\s+date"
+        r"|date\s+of\s+(?:this|the|our)\s+invoice"
+    ),
+}
+_EVENTS = {
+    event: re.compile(rf"(?<![^\W\d_])(?:{words})(?![^\W\d_])", re.IGNORECASE)
+    for event, words in _EVENT_WORDS.items()
+}
+# Events that have happened when a period starts from them: a delivery, conclusion or order the letter writes as yet
+# to come or planned ("wird am 20.01.2027 geliefert", "Lieferung voraussichtlich am …") is no day it happened.
+_HAPPENED = frozenset({"delivery", "conclusion", "order"})
+_PENDING_EVENT = re.compile(
+    r"\b(?:wird|werden|würde|würden|soll|sollen|voraussichtlich|geplant\w*|erwartet\w*|will|shall|expected"
+    r"|planned|scheduled)\b",
+    re.IGNORECASE,
+)
+# The day of another document, not the day an end comes ("Ihre Kündigung vom 15.11.2026"): never the end's day.
+_DOCUMENT_DAY = re.compile(r"\b(?:vom|from|dated|seit|ab)\s*$", re.IGNORECASE)
+# A day that belongs to the word right before it ("Ihre Bestellung vom 26.11.2026", "Der Mahnbescheid vom
+# 16.10.2026 ist Ihnen zugestellt worden", "your order dated 26 November 2026"): that word's event, no other.
+_OWNED = re.compile(r"(?<![^\W\d_])([^\W\d_]+)\s+(?:vom|dated)\s*$", re.IGNORECASE)
+# The labels beside a letter's or invoice's own date on its page: "Datum: 18.12.2026", "Rechnungsdatum 10.12.2026".
+_DATE_LABELS = {
+    "letter": re.compile(r"(?<![^\W\d_])(?:datum|briefdatum|ausstellungsdatum|date)\s*:?\s*$", re.IGNORECASE),
+    "invoice": re.compile(
+        r"(?<![^\W\d_])(?:rechnungsdatum|datum\s+der\s+rechnung|invoice\s+date)\s*:?\s*$", re.IGNORECASE
+    ),
+}
+# A word that counts a period from an event, which its next words name ("ab dem Tag der Sofalieferung", "Die Frist
+# beginnt an dem Tag, an dem Sie die letzte Ware erhalten haben").
+_COUNTED_FROM = re.compile(
+    r"\b(?:nach|ab|seit|vor|mit|beginnt|beginnen|läuft|laufen|from|after|before|following|since|of|begins|runs)\b",
+    re.IGNORECASE,
+)
+_COUNTED_FROM_REACH = 80  # the characters after it looked at for the event's word, within its sentence
+# The words that pick one of several such days: "ab dem Tag, an dem die letzte Ware … angekommen ist".
+_PICK_LAST = re.compile(r"\b(?:letzte[mnrs]?|last|final)\b", re.IGNORECASE)
+_PICK_FIRST = re.compile(r"\b(?:erste[mnrs]?|first)\b", re.IGNORECASE)
+_BESIDE = 40  # the characters that may stand between an event's word and the day the letter writes beside it
+_WORDS_END = re.compile(r"[.;:!?](?=\s|$)")
+# Where a letter's text breaks: a column gap or a blank line (a cell barrier); a sentence's end before the next
+# sentence's capital (not "Nr. 4", "z. B. die"); a short line that ends no sentence (a heading, a subject line:
+# "Kündigung des Mietverhältnisses"), never one that runs on (",", ":", "-").
+_GAP = re.compile(r"[ \t]{3,}|\n[ \t]*\n")
+_BREAK = re.compile(r"\||[.;!?](?=\s+[\"„(]?[A-ZÄÖÜ]|\s*\||\s*$)|(?<=[^\n,:;-])\n")
+_SHORT_LINE = 60
+# A day written in a sentence's words, not as a line's date ("Berlin, 05.01.2027"): "am 20.11.2026", "Ihre
+# Bestellung vom 26.11.2026", "am Freitag, dem 18.12.2026", "on 5 December 2026".
+_IN_WORDS = re.compile(r"\b(?:am|vom|zum|on)\s+(?:[^\W\d_]+,?\s+){0,2}$", re.IGNORECASE)
+
+
+@dataclass(frozen=True, slots=True)
+class _Counted:
+    """An event an item's words count a period from, and which of several days of it they pick, if any."""
+
+    event: str
+    pick: Literal["last", "first"] | None
+
+
+@dataclass(frozen=True, slots=True)
+class _Written:
+    """A day a letter writes with a year, the words right before and after it (:func:`_written`), its sentence, and
+    whether it is the only day that sentence writes, in its words (:data:`_IN_WORDS`)."""
+
+    day: date
+    before: str
+    after: str
+    sentence: str
+    alone: bool
+
+
+def _events_counted_from(words: Sequence[str]) -> set[_Counted]:
+    """The events ``words`` (an item's quote, its spec's words the letter writes) count a period from: an event's word
+    in the sentence a few words after a word that counts from it ("nach dem Briefdatum", "ab dem Tag der
+    Sofalieferung", "vor Kursbeginn", "of the invoice date")."""
+    found: set[_Counted] = set()
+    for text in words:
+        folded = fold_punctuation(text)
+        for counted in _COUNTED_FROM.finditer(folded):
+            window = folded[counted.end() : counted.end() + _COUNTED_FROM_REACH]
+            stop = _WORDS_END.search(window)
+            window = window[: stop.start()] if stop else window
+            pick: Literal["last", "first"] | None = (
+                "last" if _PICK_LAST.search(window) else "first" if _PICK_FIRST.search(window) else None
+            )
+            found |= {_Counted(event, pick) for event, pattern in _EVENTS.items() if pattern.search(window)}
+    return found
+
+
+def _flow(text: str) -> str:
+    """A page's text with a column gap or a blank line as a barrier ("|"), its lines kept."""
+    return _GAP.sub(" | ", fold_punctuation(join_hyphenated(text).replace("\r\n", "\n").replace("\r", "\n")))
+
+
+def _written(texts: Sequence[str]) -> list[_Written]:
+    """Every day the letter's ``texts`` write with a year (not an ambiguous "03/05/2026"): the words right before it
+    and right after it on its line — at most :data:`_BESIDE` characters, within its cell and sentence, never past
+    another date — and its sentence (within its cell), and whether it is that sentence's only day, written in its
+    words (:data:`_IN_WORDS`: never a line's own date, "Berlin, 05.01.2027", before the next line's words)."""
+    found: list[_Written] = []
+    for text in texts:
+        flow = _flow(text)
+        spans = [span for span in date_spans(flow) if not span[2].ambiguous and span[2].year is not None]
+        masked = list(flow)
+        for span_start, span_end, _ in spans:
+            masked[span_start:span_end] = "0" * (span_end - span_start)
+        plain = "".join(masked)  # a date's own dots end no sentence
+        breaks = [
+            stop
+            for stop in _BREAK.finditer(plain)
+            if stop.group() != "\n" or _short_line(plain, stop.start())
+        ]
+        for index, (start, end, mention) in enumerate(spans):
+            day = mention.as_date()
+            if day is None:
+                continue
+            opens = max((stop.end() for stop in breaks if stop.end() <= start), default=0)
+            closes = next((stop.start() for stop in breaks if stop.start() >= end), len(flow))
+            sentence = (opens, closes)
+            alone = sum(sentence[0] <= other < sentence[1] for other, _, _ in spans) == 1
+            low = max(start - _BESIDE, opens, spans[index - 1][1] if index else 0)
+            line_end = flow.find("\n", end)
+            high = min(
+                end + _BESIDE,
+                sentence[1],
+                spans[index + 1][0] if index + 1 < len(spans) else len(flow),
+                line_end if line_end >= 0 else len(flow),
+            )
+            before = flow[low:start]
+            alone = alone and bool(_IN_WORDS.search(before))
+            found.append(_Written(day, before, flow[end:high], flow[sentence[0] : sentence[1]], alone))
+    return found
+
+
+def _short_line(text: str, newline: int) -> bool:
+    """Whether the line that ends at ``newline`` is short: a heading or a subject line, no wrapped sentence's."""
+    return newline - (text.rfind("\n", 0, newline) + 1) < _SHORT_LINE
+
+
+def _for_event(event: str, written: _Written) -> bool:
+    """Whether the letter writes ``written`` as the day of ``event``: an event's word right beside it, or anywhere in
+    its sentence when it is the only day there ("Sie haben heute, am 20.11.2026, … den Wartungsvertrag
+    unterschrieben"); a day that belongs to the word before it only for that word's event (:data:`_OWNED`: "Der
+    Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden" is no delivery day); never a day yet to come of an
+    event that must have happened (:data:`_HAPPENED`), nor an end's day written as another document's ("Ihre
+    Kündigung vom 15.11.2026")."""
+    pattern = _EVENTS[event]
+    if event in _HAPPENED and _PENDING_EVENT.search(written.sentence):
+        return False
+    if event == "end" and _DOCUMENT_DAY.search(written.before):
+        return False
+    owner = _OWNED.search(written.before)
+    if owner is not None:
+        return bool(pattern.search(owner.group(1)))
+    beside = bool(pattern.search(written.before) or pattern.search(written.after))
+    return beside or (written.alone and bool(pattern.search(written.sentence)))
+
+
+def _event_days(event: str, texts: Sequence[str], letter_date: date | None) -> set[date]:
+    """The days the letter writes for ``event`` (:func:`_for_event`), or — for the letter's own date or its
+    invoice's — beside its label, else the letter's date (``letter_date``, as read) when the letter writes it."""
+    written = _written(texts)
+    if event not in ("letter", "invoice"):
+        return {found.day for found in written if _for_event(event, found)}
+    own = (
+        {letter_date}
+        if letter_date is not None and letter_date in {found.day for found in written}
+        else set()
+    )
+    labelled = {found.day for found in written if _DATE_LABELS[event].search(found.before)}
+    return (labelled or own) if event == "invoice" else (own or labelled)
+
+
+def anchor_written_for(
+    words: Sequence[str], anchor: date, texts: Sequence[str], letter_date: date | None
+) -> bool:
+    """Whether the day a period counts from (an ``explicit_date`` anchor its item's sentence doesn't write) is the day
+    the letter writes for the event its words count from — ``words``: the item's quote and its spec's words the letter
+    writes; ``texts``: the letter's visible text; ``letter_date``: the letter's own date as read.
+
+    The words name the event after a word that counts from it (:func:`_events_counted_from`): a delivery ("ab dem
+    Tag der Sofalieferung", "nach Erhalt der Ware"), the contract's conclusion ("ab Vertragsschluss"), an order, a
+    start ("vor Kursbeginn"), an end ("vor dem Ende des Mietverhältnisses"), an appointment ("vor dem Termin"), or the
+    letter's own date ("nach dem Briefdatum", "nach Rechnungsdatum"). The letter must write the day for that event
+    (:func:`_for_event`: "mit der heutigen Lieferung am 17.12.2026", "Der Kurs beginnt am 14.01.2027"), or — the
+    letter's own date — as its date ("Musterauenhof, 18.12.2026" read as the letter's date) or beside its label
+    ("Rechnungsdatum: 10.12.2026"). It must be the only day the letter writes for that event, or the one the words
+    pick ("die letzte Ware": the latest of two deliveries, "the first": the earliest). Any other day — one the letter
+    doesn't write, writes for something else, or writes for the same event beside another the words don't choose
+    between — stays unconfirmed (``DATE_NOT_IN_QUOTE``)."""
+    for counted in _events_counted_from(words):
+        days = _event_days(counted.event, texts, letter_date)
+        if anchor not in days:
+            continue
+        picked = max(days) if counted.pick == "last" else min(days) if counted.pick == "first" else None
+        if len(days) == 1 or anchor == picked:
+            return True
+    return False
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1145,7 +1461,9 @@ def _relative_reasons(quote: str, spec: DateSpec, mentions: list[DateMention]) -
     # a period counted back is stated by its length ("zwei Wochen vor …" for -2 weeks)
     period = _canonical_period(abs(spec.amount), spec.unit)
     if spec.day_of_month is not None:
-        reasons = _end_day_reasons(quote, period, spec.day_of_month, stated)
+        reasons = _end_day_reasons(
+            quote, _canonical_period(spec.amount, spec.unit), spec.day_of_month, stated
+        )
     else:
         reasons = [] if period in stated else [PERIOD_NOT_IN_QUOTE]
     if spec.anchor == "explicit_date":

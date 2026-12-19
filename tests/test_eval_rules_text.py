@@ -221,6 +221,22 @@ EXAMPLES: list[tuple[str, date, str]] = [
         ),
         '"Ende des Folgemonats" → {full}',
     ),
+    (
+        "Ende des Vormonats",
+        _due(
+            {
+                "type": "relative",
+                "anchor": "explicit_date",
+                "anchor_date": "2027-03-01",
+                "amount": -1,
+                "unit": "months",
+                "day_of_month": 31,
+                "nature": "declaration",
+            },
+            region="NW",
+        ),
+        '"Ende des Vormonats" → {full} (not moved)',
+    ),
     ("counted back two weeks", latest_receipt_for(D("2027-01-13"), 2, "weeks"), "Thu 14 Jan 2027 → {full}"),
     ("counted back one month", latest_receipt_for(D("2026-10-05"), 1, "months"), "Tue 6 Oct 2026 → {full}"),
     ("notice to a term's end", latest_receipt_for(D("2027-06-30"), 3, "months"), "months' notice → {date}"),

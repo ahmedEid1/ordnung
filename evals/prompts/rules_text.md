@@ -1,4 +1,4 @@
-<!-- version: 4 -->
+<!-- version: 5 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -90,6 +90,10 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   Notice to the end of a term may end on the term's last day: term ends 30 Jun 2027 with three
   months' notice → 31 Mar 2027; ends 28 Feb 2027 → 30 Nov 2026. A backward deadline never moves to a
   later day.
+- Counted back to a day of a month ("bis zum Ende des Vormonats", "zum Monatsende vor Kursbeginn", "am
+  15. des Monats vor dem Umzug"): the month that many months before the event's own month, then its last
+  day (or its 15th), whatever day of its month the event falls on. Before Mon 1 Mar 2027:
+  "Ende des Vormonats" → Sun 28 Feb 2027 (not moved).
 
 3. When the last day is a Saturday, Sunday or public holiday
 - Objections (Einspruch, Widerspruch), court actions (Klage), payments, declarations and responses:

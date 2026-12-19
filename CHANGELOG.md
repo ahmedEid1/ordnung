@@ -124,6 +124,23 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   keeps its own wording and says its own date. A to-do you changed or closed keeps its date, and the law's is filed
   next to it. A dismissal's own court action in three weeks follows § 4 KSchG, as a court deadline (never `high`).
   The reading's trace says when the letter's to-do took the law's date.
+- **A correct date counted from a day the letter writes elsewhere no longer says "Please check".** A period
+  "14 Tage nach Rechnungsdatum", "innerhalb von sieben Werktagen nach dem Briefdatum" or "zehn Tage ab heute" read
+  from the date printed on the letter, a right to withdraw counted from the delivery day two paragraphs up ("ab dem
+  Tag, an dem Sie die letzte Ware erhalten haben"), a fee "zwei Wochen vor Kursbeginn" from the course start in
+  the sentence before: each was flagged because its own sentence doesn't write the day. The day now counts when the
+  letter writes it for that event — beside the event's words, its label or as the letter's date — and it is the only
+  such day or the one the words pick (the last delivery). A day the letter doesn't write, writes for something else
+  ("Der Mahnbescheid vom …"), plans, or writes beside another of the same event still says "Please check".
+- **"Bis zum Ablauf des zweiten Kalendermonats", "Ende des übernächsten Monats" and "bis zum Ende des Vormonats"
+  are understood.** A month's end named by its number or counted back before an event ("zum Monatsende vor
+  Kursbeginn") no longer says "Please check" when read right, and one read the wrong way still does. "Bis zum Ablauf
+  des zwölften Monats nach Zugang" counts twelve months to the day (§ 188 Abs. 2 BGB): a reading that takes the
+  later month's end says "Please check" and keeps the earlier date.
+- **The end of the month before an event on the 1st is that month's last day.** "Bis zum Ende des Vormonats"
+  before a course starting Mon 1 Mar 2027 was dated Sun 31 Jan 2027, a month early; it is now Sun 28 Feb 2027. The
+  letter reading is told how to read these month ends and a period from the letter's own date (extraction prompt
+  version 14), and the benchmark's rules-text baseline the backward month end (`rules_text.md` version 5).
 - **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
   on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
   characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the

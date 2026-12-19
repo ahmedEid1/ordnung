@@ -191,6 +191,50 @@ DIRECTION_REASONS: list[Any] = [
         id="no period",
     ),
     pytest.param(DateSpec(type="fixed", date="2027-01-14"), BACK, [], None, id="a fixed date"),
+    # a month's end counted back from the event ("bis zum Ende des Vormonats"): read back it agrees, read forward
+    # from the event it is counted back; read back to no day of the month, the words say nothing back
+    pytest.param(
+        relative(-1, "months", day_of_month=31, anchor_date="2027-03-01"),
+        "Die Abmeldung muss bis zum Ende des Vormonats vorliegen.",
+        [],
+        -1,
+        id="Vormonat, read back",
+    ),
+    pytest.param(
+        relative(1, "months", day_of_month=31, anchor_date="2027-03-01"),
+        "Die Abmeldung muss bis zum Ende des Vormonats vorliegen.",
+        [PERIOD_COUNTED_BACK],
+        -1,
+        id="Vormonat, read forward from the event",
+    ),
+    pytest.param(
+        relative(1, "months", day_of_month=31, anchor="receipt", anchor_date=None),
+        "Die Abmeldung muss bis zum Ende des Vormonats vorliegen.",
+        [PERIOD_DIRECTION_UNCLEAR],
+        1,
+        id="Vormonat, read forward from the arrival",
+    ),
+    pytest.param(
+        relative(-1, "months", anchor_date="2027-03-01"),
+        "Die Abmeldung muss bis zum Ende des Vormonats vorliegen.",
+        [PERIOD_DIRECTION_UNCLEAR],
+        -1,
+        id="Vormonat, read back to no day",
+    ),
+    pytest.param(
+        relative(-2, "months", day_of_month=31, anchor_date="2027-03-01"),
+        "zum Ende des zweiten Monats vor Vertragsbeginn",
+        [],
+        -2,
+        id="the second month before",
+    ),
+    pytest.param(
+        relative(-1, "months", day_of_month=31, anchor_date="2027-03-01"),
+        "Bitte zahlen Sie bis zum Ende des Folgemonats.",
+        [PERIOD_DIRECTION_UNCLEAR],
+        -1,
+        id="read back, the following month",
+    ),
     # a notice period to an end (§§ 573c, 622 BGB): read back, it agrees; a notice read forward from the end it
     # names is counted back; another date "zum" an end is left as read
     pytest.param(
@@ -264,6 +308,34 @@ MONTH_ENDS: list[Any] = [
     ("by the end of the month following receipt", {(1, 31)}),
     ("by the 15th of the following month", {(1, 15)}),
     ("at the end of the month", {(0, 31)}),
+    # the n-th month: a calendar month, a following one, or "Ende" — up to the twelfth
+    ("bis zum Ablauf des zweiten Kalendermonats nach dem Zugang", {(2, 31)}),
+    ("zum Ende des übernächsten Monats", {(2, 31)}),
+    ("bis zum Ende des zwölften Monats nach Zugang", {(12, 31)}),
+    ("spätestens zum Schluss des elften Kalendermonats", {(11, 31)}),
+    ("am 15. des zweiten Monats nach Rechnungsstellung", {(2, 15)}),
+    ("by the end of the twelfth month after receipt", {(12, 31)}),
+    # "Ablauf" of a plain n-th month is a period of n months (§ 188 Abs. 2 BGB), not that month's last day
+    ("bis zum Ablauf des zwölften Monats, nachdem Ihnen diese Abrechnung zugegangen ist", set()),
+    ("bis zum Ablauf des 12. Monats nach Zugang", set()),
+    ("mit Ablauf des dritten Monats ab Vertragsbeginn", set()),
+    # counted back from the event the period comes before
+    ("bis zum Ende des Vormonats", {(-1, 31)}),
+    ("Die Abmeldung muss bis zum 15. des Vormonats vorliegen.", {(-1, 15)}),
+    ("bis zum letzten Tag des Vormonats", {(-1, 31)}),
+    ("bis Ende des vorangehenden Monats", {(-1, 31)}),
+    ("spätestens zum Ende des vorhergehenden Kalendermonats", {(-1, 31)}),
+    ("zum Monatsende vor Kursbeginn", {(-1, 31)}),
+    ("bis zum Ende des Monats vor dem Umzug", {(-1, 31)}),
+    ("am 15. des Monats vor Mietbeginn", {(-1, 15)}),
+    ("zum Ende des zweiten Monats vor Vertragsende", {(-2, 31)}),
+    ("by the end of the previous month", {(-1, 31)}),
+    ("on the 15th of the month before the course starts", {(-1, 15)}),
+    ("by the end of the month preceding the move", {(-1, 31)}),
+    # "vor" that names no event: a separable verb's particle, "vor Ort", a court
+    ("Legen Sie die Belege bitte bis zum Ende des Monats vor.", {(0, 31)}),
+    ("bis zum Monatsende vor Ort abholen", {(0, 31)}),
+    ("bis zum Ende des Monats vor dem Amtsgericht", {(0, 31)}),
     # which month isn't said, or no month at all
     ("bis zum Ende des Monats nach Zugang", set()),
     ("zum Quartalsende", set()),
@@ -280,6 +352,12 @@ def assert_equal(found: object, expected: object) -> None:
     assert found == expected
 
 
+ZUSTIMMUNG = "Für Ihre Entscheidung haben Sie bis zum Ablauf des zweiten Kalendermonats nach dem Zugang Zeit."
+EINWENDUNGEN = (
+    "Einwände gegen die Abrechnung sind bis zum Ablauf des 12. Monats nach ihrem Zugang zu erheben."
+)
+VORMONAT = "Die Kündigung des Kurses muss bis zum Ende des Vormonats schriftlich bei uns eingehen."
+
 END_DAYS: list[Any] = [
     pytest.param(
         1, 31, "Zahlbar bis zum Ende des auf den Zugang folgenden Monats.", [], id="months and day together"
@@ -291,11 +369,52 @@ END_DAYS: list[Any] = [
     ),
     pytest.param(2, 31, "Zahlbar bis Ende des Folgemonats.", [PERIOD_NOT_IN_QUOTE], id="other months"),
     pytest.param(1, 15, "Zahlbar bis Ende des Folgemonats.", [END_DAY_NOT_IN_QUOTE], id="other day"),
+    # ordinal months (§ 558b Abs. 2 BGB: the second calendar month, to its end)
+    pytest.param(2, 31, ZUSTIMMUNG, [], id="the second calendar month, to its end"),
+    pytest.param(
+        2, None, ZUSTIMMUNG, [PERIOD_NOT_IN_QUOTE], id="the second calendar month read as two months"
+    ),
+    pytest.param(3, 31, ZUSTIMMUNG, [PERIOD_NOT_IN_QUOTE], id="the third"),
+    pytest.param(
+        2, 31, "Sie haben Zeit bis zum Ende des übernächsten Monats.", [], id="übernächsten, to its end"
+    ),
+    pytest.param(
+        2,
+        None,
+        "Sie haben Zeit bis zum Ende des übernächsten Monats.",
+        [PERIOD_NOT_IN_QUOTE],
+        id="übernächsten",
+    ),
+    # "bis zum Ablauf des zwölften Monats nach Zugang" (§ 556 Abs. 3 S. 5 BGB): twelve months, day for day
+    pytest.param(12, None, EINWENDUNGEN, [], id="the twelfth month: twelve months"),
+    pytest.param(1, None, EINWENDUNGEN.replace("12.", "zwölften"), [PERIOD_NOT_IN_QUOTE], id="not one month"),
+    pytest.param(11, None, EINWENDUNGEN, [PERIOD_NOT_IN_QUOTE], id="not eleven months"),
+    pytest.param(12, 31, EINWENDUNGEN, [END_DAY_NOT_IN_QUOTE], id="the twelfth month's end is the reading's"),
+    pytest.param(
+        12,
+        None,
+        "Einwände teilen Sie uns bis zum Ablauf des zwölften Monats nach Zugang der Abrechnung mit.",
+        [],
+        id="in words",
+    ),
+    pytest.param(2, None, "bis zum Ende der zweiten Woche nach Zugang", [PERIOD_NOT_IN_QUOTE], id="weeks"),
+    pytest.param(
+        36, None, "mit Ablauf des dritten Jahres nach Vertragsschluss", [], id="three years: 36 months"
+    ),
+    pytest.param(12, None, "by the end of the twelfth month after receipt", [], id="English"),
+    # counted back from the event: "bis zum Ende des Vormonats" is one month back, day 31
+    pytest.param(-1, 31, VORMONAT, [], id="the month before, to its end"),
+    pytest.param(-1, 15, VORMONAT, [END_DAY_NOT_IN_QUOTE], id="the month before, another day"),
+    pytest.param(-2, 31, VORMONAT, [PERIOD_NOT_IN_QUOTE], id="two months before"),
+    pytest.param(-1, None, VORMONAT, [PERIOD_NOT_IN_QUOTE], id="no day: not the month's end"),
+    pytest.param(-1, 15, "Die Abmeldung muss bis zum 15. des Vormonats vorliegen.", [], id="the 15th"),
+    pytest.param(-1, 31, "Die Kaution ist zum Monatsende vor Mietbeginn fällig.", [], id="Monatsende vor"),
+    pytest.param(-1, 31, "Zahlbar bis Ende des Folgemonats.", [], id="read back: the direction decides"),
 ]
 
 
 def test_a_day_of_the_month_must_be_named_by_the_quote() -> None:
-    def check(months: int, day: int, quote: str, reasons: list[str]) -> None:
+    def check(months: int, day: int | None, quote: str, reasons: list[str]) -> None:
         spec = relative(months, "months", anchor="receipt", anchor_date=None, day_of_month=day)
         assert spec_consistency(quote, spec, None) == (not reasons, reasons)
 
@@ -375,6 +494,42 @@ def test_a_day_of_the_month_the_quote_does_not_name_never_makes_the_date_later()
     earlier = spec.model_copy(update={"day_of_month": 15})
     _, kept = computed(earlier, quote)
     assert (kept.due_date, kept.receipt.confidence) == ("2026-12-15", "medium")
+
+
+def test_the_end_of_the_month_before_an_event_is_grounded_and_dated_in_that_month() -> None:
+    """ "bis zum Ende des Vormonats" before a course that starts Mon 1 Mar 2027, read as one month back to the
+    month's end: the quote names both, so nothing is flagged, and the date is February's last day — Sun 28 Feb
+    2027, kept (a period counted back never ends later) — never January's, a month early."""
+    quote = "Ihre Abmeldung vom Kurs, der am 01.03.2027 beginnt, muss bis zum Ende des Vormonats bei uns eingehen."
+    spec = relative(-1, "months", day_of_month=31, anchor_date="2027-03-01", nature="declaration")
+    verified, result = computed(spec, quote)
+    assert verified.reasons == () and not verified.needs_check
+    assert (result.due_date, result.receipt.confidence) == ("2027-02-28", "high")
+    # read forward from the course start: counted back to the same day, one level lower
+    forward, again = computed(spec.model_copy(update={"amount": 1}), quote)
+    assert forward.reasons == (PERIOD_COUNTED_BACK,)
+    assert (again.due_date, again.receipt.confidence) == ("2027-02-28", "medium")
+    # the 15th of the month before
+    fifteenth = quote.replace("Ende des Vormonats", "15. des Vormonats")
+    _, mid = computed(spec.model_copy(update={"day_of_month": 15}), fifteenth)
+    assert (mid.due_date, mid.receipt.confidence) == ("2027-02-15", "high")
+
+
+def test_the_end_of_the_twelfth_month_is_twelve_months_never_a_later_month_end() -> None:
+    """ "bis zum Ablauf des zwölften Monats nach Zugang" (§ 556 Abs. 3 S. 5 BGB) read as twelve months from the day
+    the letter states it was delivered: stated, so ``high`` — Sat 20 Nov 2027, moved to Mon 22 Nov. Read to the
+    twelfth month's last day (Tue 30 Nov 2027), that day is the reading's: the earlier day-for-day end counts,
+    "Please check"."""
+    quote = (
+        "Einwände teilen Sie uns bitte bis zum Ablauf des zwölften Monats nach Zugang dieser Abrechnung mit."
+    )
+    spec = relative(12, "months", anchor="explicit_date", anchor_date="2026-11-20", nature="objection")
+    page = f"Zugestellt am 20.11.2026.\n{quote}"
+    verified, result = computed(spec, quote, page)
+    assert verified.reasons == () and (result.due_date, result.receipt.confidence) == ("2027-11-22", "high")
+    month_end, later = computed(spec.model_copy(update={"day_of_month": 31}), quote, page)
+    assert month_end.reasons == (END_DAY_NOT_IN_QUOTE,) and month_end.needs_check
+    assert (later.due_date, later.receipt.confidence) == ("2027-11-22", "medium")
 
 
 def test_a_spec_without_a_day_of_the_month_serialises_as_before_it_existed() -> None:

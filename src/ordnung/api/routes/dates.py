@@ -88,7 +88,11 @@ def _extracted(item: Item, spec: DateSpec) -> ExtractedItem:
 
 
 def _verified(
-    item: Item, spec: DateSpec, pages: Sequence[Page], others: Sequence[ExtractedItem] = ()
+    item: Item,
+    spec: DateSpec,
+    pages: Sequence[Page],
+    others: Sequence[ExtractedItem] = (),
+    letter_date: date | None = None,
 ) -> VerifiedItem:
     """The stored item in the shape the pipeline grades: its evidence and quote problems (graded as
     when the letter was read, so values written elsewhere in the letter still count), and the letter's
@@ -97,13 +101,15 @@ def _verified(
     keeps the earlier one they confirmed (no reasons then: nothing is flagged again). The to-do code
     filed for an incomplete reading stays graded as Ordnung's own date (``READING_INCOMPLETE``: ``low`` and
     "Please check") until the person confirms it. The period the letter's own notice gives is set beside a
-    to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`)."""
+    to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`).
+    ``letter_date``: the letter's own date as stored, for a period counted from it ("nach dem Briefdatum":
+    :func:`~ordnung.ingest.plan.consistency_reasons`)."""
     evidence = item.evidence[0] if item.evidence else None
     extracted = _extracted(item, spec)
     reasons: tuple[str, ...] = ()
     rivals: tuple[Rival, ...] = ()
     if evidence is not None and item.grounding != "user":
-        reasons = consistency_reasons(extracted, pages)
+        reasons = consistency_reasons(extracted, pages, letter_date=letter_date)
         if is_check_slot(item.slot_key):
             reasons = check_reasons(reasons, item.slot_key or "")
     if evidence is not None:
@@ -175,7 +181,10 @@ def recompute_document_items(
             others = [extracted for other_id, extracted in read.items() if other_id != item.id]
             # a reading's objection date weeks after the letter's own notice: that notice beside it, as when read
             [verified] = with_notice(
-                [_verified(item, item.date_spec, pages, others)], extraction, pages, notices
+                [_verified(item, item.date_spec, pages, others, ctx.document_date)],
+                extraction,
+                pages,
+                notices,
             )
             result = with_payment_note(
                 compute_item(verified, item_ctx, postal_buffer_days=buffer), item, note

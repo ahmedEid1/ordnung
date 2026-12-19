@@ -309,7 +309,8 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   (`docs/deadline-rules.md` § 4).
 - **relative**: anchor → optional deemed delivery → period arithmetic (a negative `amount` counts back) → the
   day of the month the letter names (`day_of_month`: 31 for "bis zum Ende des Folgemonats", a month's last day,
-  § 192 BGB) → § 193 BGB-type shift to the
+  § 192 BGB; counted back from the event's own month: "Ende des Vormonats" before 1 March is 28 February) → § 193
+  BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
   `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift. A period read forward that its words
   count back from the date it names is counted back (`docs/deadline-rules.md` § 3).
@@ -2658,9 +2659,18 @@ handwritten signature → "print, sign, send by Einwurf-Einschreiben"). No brand
 **Verification.** `spec_consistency`: numbers (digits and German/English number words), units
 (Tag/Woche/Monat/Werktag/day/week/month) and explicit dates parsed from the quote must match the
 DateSpec (a period counted back by its length; one that ends on a day of its month by its months and that day,
-"Ende des auf den Zugang folgenden Monats", else `end_day_not_in_quote`); a relative period must run the way its
+"Ende des auf den Zugang folgenden Monats", "Ablauf des zweiten Kalendermonats", "Ende des übernächsten Monats",
+counted back "Ende des Vormonats" or "Monatsende vor Kursbeginn", else `end_day_not_in_quote`; "bis zum Ablauf des
+zwölften Monats" is twelve months, § 188 Abs. 2 BGB, no month's end); a relative period must run the way its
 words say (`direction_reasons`: read forward but counted back by the words → counted back, `period_counted_back`;
-the direction left open → `period_direction_unclear`, `low`); fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
+the direction left open → `period_direction_unclear`, `low`); a relative period's date to count from
+(`explicit_date`) its quote doesn't write is stated when the letter writes it for the event the item's words count
+from (`verify.anchor_written_for`, `plan._stated_in_document`): the invoice's or the letter's own date ("14 Tage
+nach Rechnungsdatum", "nach dem Briefdatum", "ab heute": beside its label, or the letter's date as read when the
+letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside
+its words ("mit der Lieferung am …", "Kursbeginn: …"; never a day another noun owns, "Der Mahnbescheid vom …",
+nor one yet to come of an event that must have happened), the only such day or the one the words pick ("die letzte
+Ware": the latest), else `date_not_in_quote`; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
 item's date may be an occurrence of the schedule from a date its quote writes — "fällig am 15.11.2026"
 every 3 months covers 15.02.2027, never 15.12.2026 — or any date when its quote writes none:
 `plan._stated_in_document`); ambiguous numeric dates (e.g. 03/05/2026 in English) → `low` confidence. A

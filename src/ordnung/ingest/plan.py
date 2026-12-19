@@ -78,12 +78,14 @@ from ordnung.ingest.verify import (
     DueDay,
     PageInput,
     _iso_date,
+    anchor_written_for,
     check_quote,
     counted_back,
     day_of_month_consistency,
     direction_reasons,
     grade_reading,
     ground_evidence,
+    locate_quote,
     on_month_end,
     parse_amounts,
     parse_dates,
@@ -262,13 +264,18 @@ def _page_text(page: PageInput) -> str:
     return page.text
 
 
-def _stated_in_document(item: ExtractedItem, reason: str, pages: Sequence[PageInput]) -> bool:
+def _stated_in_document(
+    item: ExtractedItem, reason: str, pages: Sequence[PageInput], letter_date: date | None = None
+) -> bool:
     """Whether a value missing from the item's own sentence is written elsewhere in the letter
     (e.g. the invoice total two lines above "payable within 14 days", a monthly debit's day in the letter's
-    payment terms: :func:`day_evidence`), or is an occurrence of a schedule rather than a single stated date:
+    payment terms: :func:`day_evidence`, the day a period counts from: :func:`_anchor_written`), or is an
+    occurrence of a schedule rather than a single stated date:
     of one its quote dates (:func:`_on_schedule`: "fällig am 15.11.2026" every 3 months is 15.02.2027, never
     15.12.2026), or any one when the quote dates none ("Abbuchung zum Monatsanfang": the month is the reading's,
     its day is checked as the recurrence's day of the month)."""
+    if reason == DATE_NOT_IN_QUOTE and item.date.type == "relative":
+        return _anchor_written(item, pages, letter_date)
     if reason in (WORKING_DAY_NOT_IN_QUOTE, DAY_OF_MONTH_NOT_IN_QUOTE):
         return day_evidence("", item, pages) is not None
     if reason == AMOUNT_NOT_IN_QUOTE and item.amount is not None:
@@ -290,6 +297,27 @@ def _stated_in_document(item: ExtractedItem, reason: str, pages: Sequence[PageIn
                 if mention.as_date() == target:
                     return True
     return False
+
+
+_ELLIPSIS = re.compile(r"\s*(?:\.\.\.|…)\s*")
+
+
+def _anchor_written(item: ExtractedItem, pages: Sequence[PageInput], letter_date: date | None) -> bool:
+    """Whether the day a relative reading counts from (its ``explicit_date`` anchor), which its sentence doesn't
+    write, is the day the letter writes for the event the item's words count from
+    (:func:`~ordnung.ingest.verify.anchor_written_for`): "senden Sie es innerhalb von sieben Werktagen nach dem
+    Briefdatum zurück" from the letter's date (``letter_date``, as read, when the letter writes it), "läuft die Frist
+    ab dem Tag der Sofalieferung" from "mit der heutigen Lieferung am 17.12.2026" two paragraphs up. The item's
+    words are its quote and the parts of its spec's words the letter writes (a reading's paraphrase names no
+    event)."""
+    anchor = _iso_date(item.date.anchor_date) if item.date.anchor == "explicit_date" else None
+    if anchor is None:
+        return False
+    written = [
+        piece for piece in _ELLIPSIS.split(item.date.text) if piece.strip() and locate_quote(piece, pages)
+    ]
+    texts = [_page_text(page) for page in pages]
+    return anchor_written_for([item.quote, *written], anchor, texts, letter_date)
 
 
 def _on_schedule(target: date, anchor: DateMention, rule: Recurrence) -> bool:
@@ -368,10 +396,13 @@ def day_evidence(doc_id: str, item: ExtractedItem, pages: Sequence[PageInput]) -
     return None if evidence.grounding == "unverified" else evidence
 
 
-def consistency_reasons(item: ExtractedItem, pages: Sequence[PageInput]) -> tuple[str, ...]:
+def consistency_reasons(
+    item: ExtractedItem, pages: Sequence[PageInput], *, letter_date: date | None = None
+) -> tuple[str, ...]:
     """Why the item's quote doesn't state its DateSpec, amount, working day or day of the month — a date or
     amount written elsewhere in the letter excepted (the same grading when a letter is read and when its
-    dates are recomputed).
+    dates are recomputed), and the day a period counts from when the letter writes it for the event the item's
+    words count from (:func:`_anchor_written`; ``letter_date``: the letter's own date, for "nach dem Briefdatum").
 
     A working day (``recurrence.working_day``) counts only when the quote names that ordinal
     (:func:`~ordnung.ingest.verify.working_day_consistency`); otherwise the reason is
@@ -405,7 +436,7 @@ def consistency_reasons(item: ExtractedItem, pages: Sequence[PageInput]) -> tupl
     found += day_of_month_consistency(
         item.quote, rule_day_of_month(item.recurrence), item.recurrence, first_date_written(item, pages)
     )
-    return tuple(reason for reason in found if not _stated_in_document(item, reason, pages))
+    return tuple(reason for reason in found if not _stated_in_document(item, reason, pages, letter_date))
 
 
 def _verify_item(
@@ -417,10 +448,11 @@ def _verify_item(
     others: Sequence[ExtractedItem],
     index: int,
     trace: Span,
+    letter_date: date | None = None,
 ) -> VerifiedItem:
     with trace.span("verify", "Quote", key=f"item:{key}") as step:
         evidence, check = check_quote(doc_id, item.quote, pages)
-        reasons = consistency_reasons(item, pages)
+        reasons = consistency_reasons(item, pages, letter_date=letter_date)
         if is_check_slot(key):  # Ordnung's own to-do: graded as such (ordnung.ingest.gaps.check_reasons)
             reasons = check_reasons(reasons, key)
         evidence = evidence.model_copy(update={"value_consistent": not reasons})
@@ -483,9 +515,19 @@ def verify_extraction(
     ``trace`` gets a ``verify`` step with one step per quote (:func:`ordnung.trace.facts.quote`); a reading
     found incomplete adds what was wrong and which to-do it got (:func:`ordnung.trace.facts.reading_check`).
     """
+    letter_date = _iso_date(extraction.document_date)
     with trace.span("verify", "Check quotes", key="quotes", stage="verify") as step:
         items = [
-            _verify_item(doc_id, item, key, pages, others=extraction.items, index=index, trace=step)
+            _verify_item(
+                doc_id,
+                item,
+                key,
+                pages,
+                others=extraction.items,
+                index=index,
+                trace=step,
+                letter_date=letter_date,
+            )
             for index, (item, key) in enumerate(
                 zip(extraction.items, slot_keys(extraction.items), strict=True)
             )
@@ -526,7 +568,16 @@ def verify_extraction(
         dropped = deadline_items(extraction, pages, today=today) if check_reading else []
         for key, item in zip(deadline_slots(dropped), dropped, strict=True):
             items.append(
-                _verify_item(doc_id, item, key, pages, others=extraction.items, index=len(items), trace=step)
+                _verify_item(
+                    doc_id,
+                    item,
+                    key,
+                    pages,
+                    others=extraction.items,
+                    index=len(items),
+                    trace=step,
+                    letter_date=letter_date,
+                )
             )
         filed = found or (cross_check if check_reading else None)
         if filed is not None:
@@ -539,6 +590,7 @@ def verify_extraction(
                     others=extraction.items,
                     index=len(items),
                     trace=step,
+                    letter_date=letter_date,
                 )
             )
         if found is not None:

@@ -539,6 +539,18 @@ PARSE_PERIODS = [
     ("for one year", [(1, "years")]),
     ("eine 30-Tage-Frist", [(30, "days")]),
     ("Tage und Wochen", []),
+    # the end of the n-th month, year or week: that many (§ 188 Abs. 2 BGB), as "des 12. Monats" is
+    ("bis zum Ablauf des zwölften Monats nach Zugang", [(12, "months")]),
+    ("bis zum Ablauf des 12. Monats nach Zugang", [(12, "months")]),
+    ("bis zum Ende des elften Monats", [(11, "months")]),
+    ("bis zum Schluss des ersten Monats nach Beginn", [(1, "months")]),
+    ("zum Ende der zweiten Woche nach Zugang", [(2, "weeks")]),
+    ("mit Ablauf des dritten Jahres nach Vertragsschluss", [(3, "years")]),
+    ("by the end of the twelfth month after receipt", [(12, "months")]),
+    # never a calendar month (its last day: month_ends_named), nor a month that isn't a period's end
+    ("bis zum Ablauf des zweiten Kalendermonats nach dem Zugang", []),
+    ("im zweiten Monat nach Vertragsbeginn", []),
+    ("ab dem dritten Monat", []),
 ]
 
 
