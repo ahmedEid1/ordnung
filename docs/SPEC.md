@@ -485,7 +485,7 @@ claude -p --input-format stream-json --output-format stream-json --verbose
   cmd-shim writes (versions 2.0 to 8 checked), and which starts one program inside that package with its
   own arguments and nothing else, is looked through; any other launcher, a wrapper of the person's own that
   sets a variable included, runs as it is.
-- The system prompt (about 12,700 characters) is written, as UTF-8 bytes, to `system-prompt.md` in the
+- The system prompt (about 16,000 characters) is written, as UTF-8 bytes, to `system-prompt.md` in the
   call's own temporary folder, which is the CLI's working directory (`write_call_files`), so what stays
   on the command line is the flags, the schema and Ask's `--mcp-config`. A command line Windows still
   wouldn't start is refused with what to do before anything starts (`command_line_problem`).
@@ -609,6 +609,21 @@ Stages (jobs table is the queue of record; CPU work in `asyncio.to_thread`):
    a new amount on a letter that states a rent contract) become the payment every month from that day
    that the prompt asks for and `recurrence.py` point 9 needs, quoting the change's sentence — never for
    a rent increase that needs consent (§ 558b BGB) or beside a recurring payment that holds the amount.
+   An early-payment discount is filed as the chance it is (`with_discount_chances`): a one-off payment (or a
+   to-do dated as one) whose own sentence offers a discount for paying early — *Skonto* by name, never inside
+   "Vertragskonto", nor one the sentence refuses ("ohne Skonto"); or a *Rabatt*, *Nachlass* or discount with a
+   percentage and the condition of paying early ("3 % Rabatt bei Zahlung bis zum …", "if paid within 10 days")
+   — becomes a `reminder` of `low` priority when the reading has the full price beside it (a one-off payment of
+   a larger amount, or, an amount unread, one whose sentence offers no discount). Its date, amount and words
+   stay as read; as a reminder it is never overdue, never counted in the month's payments, and its date passes
+   like an event's ("2 days ago", never red), while the full price stays the payment owed. A discount with no
+   full price beside it stays as read (prompt version 14 asks for this filing). The prompt also defines each
+   document kind in a line (a payment reminder is `dunning` and a price increase `price_increase` whoever
+   sends it; otherwise an authority's or a landlord's letter takes its sender's kind — a garage or parking
+   space's lease or offer is `rent_lease`, a delivery note with withdrawal information `contract`), fills
+   `contract` only for a contract that exists — an offer the person has yet to accept or sign fills none, so
+   no active contract with costs and cancellation dates is stored for it; accepting it is a `declaration`
+   to-do — and lists a vehicle's *Kennzeichen* and a meter's *Zählernummer* among the references.
    **Completeness re-ask** (`extract.read_document`, ADR 0016): a valid answer that the reading check
    (**Incomplete reading** below: `gaps.reading_gap` on the same pages, computed as the check computes it)
    finds almost blank or without the objection deadline the letter's notice states is asked for **once**

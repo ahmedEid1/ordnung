@@ -172,6 +172,22 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   Anwesenheit von … (Zeuge)") now count; never "Gegeben am …" (the day a decision is issued), an appointment, the
   sender's own receipt or a delivery to come. A debit or payment day in the sentence of a sending word ("Versand:
   16.12.2026, Abbuchung am 21.12.2026") no longer grounds a later posting day the reading names.
+- **An early-payment discount is a chance, not a payment that goes overdue.** A bill's *Skonto* ("Wer innerhalb von
+  8 Tagen überweist, darf 2 % Skonto abziehen") was left out, or read as a second payment that would show as overdue
+  on a bill still within its terms. It is now filed as a reminder of low priority with the discounted amount and its
+  date — never overdue, never counted in the month's payments, its date passing quietly — beside the full price,
+  which stays the payment owed with its own date. Ordnung files it so whichever way the reading put it, when the
+  letter's own sentence offers the discount for paying early and the full price is beside it ("ohne Skonto" and a
+  discount already taken off are none); a discount read as the letter's only payment stays as read.
+- **An offer you haven't accepted is no contract.** A parking space or another contract a letter only offers ("senden
+  Sie uns ein unterschriebenes Exemplar zurück") was stored as an active contract, its price among your costs and a
+  cancellation date in the calendar. The letter reading now leaves the contract empty for an offer: accepting it by
+  its date is a to-do, its price a key fact, and the contract is filed from its confirmation.
+- **Letters are filed under the kind they are, and number plates are kept.** The letter reading is told what each
+  kind of letter is — a Jobcenter's, Familienkasse's or Elterngeld office's letter is social insurance, anything about
+  renting a flat, garage or parking space is rent, a payment reminder is one whoever sends it, a delivery note with
+  withdrawal information is a contract's — and keeps a vehicle's *Kennzeichen* and a meter number among the letter's
+  numbers (extraction prompt version 14, with a little less text elsewhere).
 - **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
   on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
   characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the

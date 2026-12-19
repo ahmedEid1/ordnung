@@ -307,10 +307,11 @@ def validation_problems(exc: ValidationError) -> str:
 
 def parse_extraction(data: dict[str, Any] | None, text: str) -> DocumentExtraction:
     """Validate a model answer (structured ``data`` or JSON inside ``text``), its free-text fields made
-    plain (:func:`clean_reading`), completed by :func:`with_rent_series`."""
+    plain (:func:`clean_reading`), completed by :func:`with_rent_series`, an early-payment discount filed as
+    the chance it is (:func:`with_discount_chances`)."""
     payload = data if data is not None else extract_json(text)
     reading = DocumentExtraction.model_validate(payload if payload is not None else {})
-    return with_rent_series(clean_reading(reading))
+    return with_discount_chances(with_rent_series(clean_reading(reading)))
 
 
 def clean_reading(reading: DocumentExtraction) -> DocumentExtraction:
@@ -392,6 +393,100 @@ def with_rent_series(extraction: DocumentExtraction) -> DocumentExtraction:
         quote=change.quote,
     )
     return extraction.model_copy(update={"items": [*extraction.items, series]})
+
+
+#: *Skonto* by name ("2 % Skonto", "Skontofrist", "skontiert" — never inside "Vertragskonto" or "Beitragskonto"),
+#: or an early-payment discount in English: a discount only for paying early, whatever the sentence says beside it.
+_SKONTO = re.compile(
+    r"\bskont\w*|\bfrühzahl\w*|\b(?:early|prompt)[-\s]payment\s+discount|\bcash\s+discount", re.IGNORECASE
+)
+#: A discount the sentence refuses ("ohne Skonto", "kein Skontoabzug", "Skonto wird nicht gewährt", "no early
+#: payment discount"): the full price's words, taken out before looking for an offer.
+_NO_SKONTO = re.compile(
+    r"\b(?:ohne|kein\w*)\s+(?:\S+\s+)?skont\w*|\bskont\w*\s+(?:\S+\s+){0,3}?(?:nicht|ausgeschlossen)\b"
+    r"|\b(?:without|no)\s+(?:\S+\s+)?(?:early[-\s]payment\s+|cash\s+)?discount",
+    re.IGNORECASE,
+)
+#: Another word for a discount ("3 % Rabatt", "2 % Preisnachlass", "a 2 % discount"): an early-payment discount
+#: only with a percentage and the condition of paying early (:data:`_PAID_EARLY`) — "abzüglich 10 % Rabatt" alone
+#: was taken off the price already, and a *Nachlass* without one is an estate.
+_DISCOUNT_WORD = re.compile(r"rabatt|\b(?:preis)?nachlass\b|\bdiscount", re.IGNORECASE)
+_PERCENT = re.compile(r"\d\s*(?:%|prozent\b|per\s*cent\b)", re.IGNORECASE)
+#: The condition of paying early: "bei Zahlung(seingang) bis / innerhalb …", "wenn Sie bis … überweisen", "wer
+#: innerhalb von … zahlt", "if paid within / by …", "for payment within …".
+_PAID_EARLY = re.compile(
+    r"\bbei\s+(?:zahlung|zahlungseingang|überweisung|begleichung)\b(?:\s+\S+){0,4}?\s+(?:bis|innerhalb|binnen|vor)\b"
+    r"|\b(?:wenn|falls|sofern|wer)\b(?:[^.;]|\.(?=\d)){0,80}?\b(?:bis|innerhalb|binnen)\b(?:[^.;]|\.(?=\d)){0,80}?"
+    r"\b(?:zahl|überweis|begleich|bezahl)\w*"
+    r"|\b(?:if|when)\s+(?:you\s+pay|paid|payment\s+is\s+(?:made|received))\b[^.;]{0,40}?\b(?:within|by|before)\b"
+    r"|\bfor\s+payment\s+(?:within|by|before)\b",
+    re.IGNORECASE,
+)
+
+
+def offers_early_discount(quote: str) -> bool:
+    """Whether a to-do's sentence offers a discount for paying early (*Skonto*, "3 % Rabatt bei Zahlung bis zum
+    …", "a 2 % discount if paid within 10 days") — a chance the person may take, never what they owe. A sentence
+    that only refuses one ("Zahlbar bis 31.10.2026 ohne Skonto") offers none."""
+    offered = _NO_SKONTO.sub(" ", quote)
+    if _SKONTO.search(offered):
+        return True
+    return bool(_DISCOUNT_WORD.search(offered) and _PERCENT.search(offered) and _PAID_EARLY.search(offered))
+
+
+def _paying_once(item: ExtractedItem) -> bool:
+    """A one-off amount the person pays (a payment, or another to-do whose date is a payment's)."""
+    return (
+        (
+            item.kind == "payment"
+            or (item.kind in ("deadline", "task", "reminder") and item.date.nature == "payment")
+        )
+        and item.direction != "in"
+        and item.recurrence is None
+    )
+
+
+def _full_price(other: ExtractedItem, discount: ExtractedItem) -> bool:
+    """Whether ``other`` is the full price beside a ``discount``: a one-off payment of a larger amount — or, where
+    either amount wasn't read, one whose own sentence offers no discount (of two to-dos quoting the same sentence
+    for both prices, which is which only the amounts tell)."""
+    if other is discount or other.kind != "payment" or not _paying_once(other):
+        return False
+    if discount.amount is not None and other.amount is not None:
+        return discount.amount < other.amount
+    return not offers_early_discount(other.quote)
+
+
+def _discount_chance(item: ExtractedItem, items: Sequence[ExtractedItem]) -> bool:
+    """Whether ``item`` is the discounted price of another of the reading's payments: its own sentence offers an
+    early-payment discount (:func:`offers_early_discount`) and the full price is beside it (:func:`_full_price`),
+    which stays the obligation. A discount with no full price beside it stays as read: the only payment of a letter
+    is never made optional."""
+    if not _paying_once(item) or not offers_early_discount(item.quote):
+        return False
+    return any(_full_price(other, item) for other in items)
+
+
+def with_discount_chances(extraction: DocumentExtraction) -> DocumentExtraction:
+    """The reading with an early-payment discount (*Skonto*) filed as the chance it is: a ``reminder`` of ``low``
+    priority, as the prompt asks — never overdue, never counted in the month's payments, its date shown as an
+    event's that passes ("2 days ago"), never red — while the full price beside it stays the ``payment`` the person
+    owes. Paying after the discount's day is not late — only the full price is owed by a date —, so a discount read
+    as a payment of its own would turn overdue on a bill that isn't. Only a discount with its full price beside it
+    (:func:`_discount_chance`); its date, amount and words stay as read."""
+    chances = {
+        index for index, item in enumerate(extraction.items) if _discount_chance(item, extraction.items)
+    }
+    if not chances or all(
+        extraction.items[index].kind == "reminder" and extraction.items[index].priority == "low"
+        for index in chances
+    ):
+        return extraction
+    items = [
+        item.model_copy(update={"kind": "reminder", "priority": "low"}) if index in chances else item
+        for index, item in enumerate(extraction.items)
+    ]
+    return extraction.model_copy(update={"items": items})
 
 
 def _parse_answer(response: LLMResponse) -> DocumentExtraction:
