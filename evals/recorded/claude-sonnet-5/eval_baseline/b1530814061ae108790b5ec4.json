@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"2403009304d4c281f72adee3d75bdd8d716b53905771890dcca6bc36cd8b9a8f\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-municipal_decision-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T22:38:30+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[300],\"contract\":null,\"document_date\":\"2026-12-16\",\"items\":[{\"kind\":\"task\",\"title\":\"Cut back the hedge to the property line\",\"quote\":\"Sie schneiden die Hecke bis zum 26.02.2027 auf die Grundstücksgrenze zurück und\",\"computation\":\"The order gives an explicit calendar date for completing the hedge trim: 26.02.2027 (a Friday, no weekend/holiday adjustment needed).\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the order\",\"quote\":\"Gegen diese Verfügung können Sie innerhalb eines Monats nach ihrer Bekanntgabe Widerspruch erheben.\",\"computation\":\"Letter dated 16.12.2026 (Wed), sent by regular mail. Per § 41 Abs. 2 HVwVfG a letter sent by simple post is deemed delivered on the 3rd day after posting, i.e. 19.12.2026 (Saturday). Since that day is a Saturday, established practice shifts the Bekanntgabefiktion to the next business day: Monday 21.12.2026. Under § 187 Abs. 1 BGB the day of the triggering event (21.12.2026) is excluded, the one-month period then runs and ends, per § 188 Abs. 2 BGB, on the day of the following month bearing the same number as the triggering day, i.e. 21.01.2027 (a Thursday, no further holiday adjustment needed in Hessen).\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Zwangsgeld (300 €) becomes due if hedge is not cut in time\",\"quote\":\"Erfüllen Sie Nr. 1 nicht rechtzeitig, setzen wir ein Zwangsgeld von 300 € fest; die Stadt\",\"computation\":\"This Zwangsgeld is contingent on non-compliance with item 1 (hedge cutting) and is only triggered if that obligation is not met by its deadline of 26.02.2027; no independent due date is stated beyond that trigger date.\",\"due_date\":\"2027-02-26\",\"confidence\":\"medium\",\"amount\":300}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-SA-0917/26\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Magistrat der Stadt Beispieldoline – Ordnungsamt, Straßenaufsicht\",\"warnings\":[\"The exact delivery (Bekanntgabe) date for the Widerspruch period was computed by assuming the posting date equals the letter's printed date (16.12.2026) and by applying the common-practice weekend-shift of the 3rd-day delivery fiction (§ 41 Abs. 2 HVwVfG) to the next business day when it falls on a Saturday; this assumption should be verified against the actual postmark/receipt if the deadline is close.\",\"The order references an earlier letter dated 01.12.2026 giving the person a chance to comment, which was not provided for review; it is only mentioned, not attached.\"]}",
+    "data": {
+      "amounts": [
+        300
+      ],
+      "contract": null,
+      "document_date": "2026-12-16",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Cut back the hedge to the property line",
+          "quote": "Sie schneiden die Hecke bis zum 26.02.2027 auf die Grundstücksgrenze zurück und",
+          "computation": "The order gives an explicit calendar date for completing the hedge trim: 26.02.2027 (a Friday, no weekend/holiday adjustment needed).",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the order",
+          "quote": "Gegen diese Verfügung können Sie innerhalb eines Monats nach ihrer Bekanntgabe Widerspruch erheben.",
+          "computation": "Letter dated 16.12.2026 (Wed), sent by regular mail. Per § 41 Abs. 2 HVwVfG a letter sent by simple post is deemed delivered on the 3rd day after posting, i.e. 19.12.2026 (Saturday). Since that day is a Saturday, established practice shifts the Bekanntgabefiktion to the next business day: Monday 21.12.2026. Under § 187 Abs. 1 BGB the day of the triggering event (21.12.2026) is excluded, the one-month period then runs and ends, per § 188 Abs. 2 BGB, on the day of the following month bearing the same number as the triggering day, i.e. 21.01.2027 (a Thursday, no further holiday adjustment needed in Hessen).",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Zwangsgeld (300 €) becomes due if hedge is not cut in time",
+          "quote": "Erfüllen Sie Nr. 1 nicht rechtzeitig, setzen wir ein Zwangsgeld von 300 € fest; die Stadt",
+          "computation": "This Zwangsgeld is contingent on non-compliance with item 1 (hedge cutting) and is only triggered if that obligation is not met by its deadline of 26.02.2027; no independent due date is stated beyond that trigger date.",
+          "due_date": "2027-02-26",
+          "confidence": "medium",
+          "amount": 300
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-SA-0917/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Magistrat der Stadt Beispieldoline – Ordnungsamt, Straßenaufsicht",
+      "warnings": [
+        "The exact delivery (Bekanntgabe) date for the Widerspruch period was computed by assuming the posting date equals the letter's printed date (16.12.2026) and by applying the common-practice weekend-shift of the 3rd-day delivery fiction (§ 41 Abs. 2 HVwVfG) to the next business day when it falls on a Saturday; this assumption should be verified against the actual postmark/receipt if the deadline is close.",
+        "The order references an earlier letter dated 01.12.2026 giving the person a chance to comment, which was not provided for review; it is only mentioned, not attached."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4287,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2409,
+      "cost_usd": 0.05325559999999999,
+      "duration_ms": 45205,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

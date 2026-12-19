@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ac2e28eb65cdc1afab316ed002884556f6d4cd55d511c82c400d2e70d86ab0f9\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-widerruf-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-19T22:50:24+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Wohnwerk Rosmarin GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Bestellnummer\",\"value\":\"WR-26-118734\"},{\"label\":\"Lieferschein\",\"value\":\"LS-2-118734\"}],\"amounts\":[2238],\"items\":[{\"kind\":\"deadline\",\"title\":\"Withdraw from the sofa and table purchase (Widerruf)\",\"quote\":\"Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.\",\"computation\":\"Order of 26.11.2026 was delivered in two parts: the coffee table arrived 09.12.2026 and the sofa arrived 17.12.2026 (the day of this letter). Per the letter's own explanation and § 356 Abs. 2 Nr. 1 BGB, the 14-day withdrawal period for the whole order starts on the day the last item (the sofa) arrived, i.e. 17.12.2026 (Thursday). This day is not counted (§ 187 Abs. 1 BGB), so the 14 days run from 18.12.2026 through 31.12.2026. 31.12.2026 is a Thursday and not a public holiday, so no weekend/holiday shift (§ 193 BGB) is needed. Sending the withdrawal before this date is sufficient ('Rechtzeitig ist Ihr Widerruf, wenn Sie ihn vor dem Ende der Frist abschicken').\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Wohnwerk Rosmarin GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Bestellnummer",
+          "value": "WR-26-118734"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-2-118734"
+        }
+      ],
+      "amounts": [
+        2238
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Withdraw from the sofa and table purchase (Widerruf)",
+          "quote": "Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.",
+          "computation": "Order of 26.11.2026 was delivered in two parts: the coffee table arrived 09.12.2026 and the sofa arrived 17.12.2026 (the day of this letter). Per the letter's own explanation and § 356 Abs. 2 Nr. 1 BGB, the 14-day withdrawal period for the whole order starts on the day the last item (the sofa) arrived, i.e. 17.12.2026 (Thursday). This day is not counted (§ 187 Abs. 1 BGB), so the 14 days run from 18.12.2026 through 31.12.2026. 31.12.2026 is a Thursday and not a public holiday, so no weekend/holiday shift (§ 193 BGB) is needed. Sending the withdrawal before this date is sufficient ('Rechtzeitig ist Ihr Widerruf, wenn Sie ihn vor dem Ende der Frist abschicken').",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3710,
+      "cache_read_tokens": 29355,
+      "cache_creation_tokens": 5160,
+      "cost_usd": 0.063619,
+      "duration_ms": 35067,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

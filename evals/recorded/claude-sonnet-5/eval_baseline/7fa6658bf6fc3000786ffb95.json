@@ -1,0 +1,106 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"5ea05633715f3ed8aa14b5e15cc22ff6b4fa0311500bb485b7b98c03dded67c1\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-tax_assessment-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:47:46+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispieltobel\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"222/104/58830\"}],\"amounts\":[669.26],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax, solidarity surcharge and church tax\",\"quote\":\"Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster)\",\"computation\":\"The letter prints a fixed calendar date for payment: 'bis zum 21.01.2027'. 21.01.2027 is a Thursday, a normal business day, so no weekend/holiday shift is needed. The letter also states 'Ein Einspruch ändert an diesem Zahlungstermin nichts', so filing an objection does not move this date.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":669.26},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the tax assessment\",\"quote\":\"Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.\",\"computation\":\"Document date 15.12.2026 (Tuesday). Under § 122 Abs. 2 Nr. 1 AO a letter posted by the tax office counts as delivered on the 4th day after posting: 15.12.2026 + 4 days = 19.12.2026 (Saturday). Since a tax-law deadline cannot start/count from a Saturday, § 108 Abs. 3 AO shifts the deemed-delivery day to the next business day, Monday 21.12.2026. Per § 187 Abs. 1 BGB the day of delivery itself is not counted; the one-month Einspruch period (§ 355 Abs. 1 AO) therefore runs from 22.12.2026 and ends, per § 188 Abs. 2 BGB, on the day in the following month bearing the same number as the delivery day, i.e. 21.01.2027. 21.01.2027 is a Thursday (not a Saturday, Sunday or holiday in Sachsen), so no further shift applies. Final deadline: 21.01.2027 (confirmed by the deadline tool).\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The Einspruch deadline (21.01.2027) and the separate payment due date (also 21.01.2027) happen to fall on the same day, but the letter explicitly states the payment is due regardless of any objection ('Ein Einspruch ändert an diesem Zahlungstermin nichts') — filing an objection in time does not postpone payment.\",\"The letter's own stated delivery rule ('als am vierten Tag nach seiner Aufgabe zur Post bekannt gegeben') matches the calculation used, but if the letter actually reached you later than that, the Einspruch period would instead run from the real day of receipt.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispieltobel",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "222/104/58830"
+        }
+      ],
+      "amounts": [
+        669.26
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax, solidarity surcharge and church tax",
+          "quote": "Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster)",
+          "computation": "The letter prints a fixed calendar date for payment: 'bis zum 21.01.2027'. 21.01.2027 is a Thursday, a normal business day, so no weekend/holiday shift is needed. The letter also states 'Ein Einspruch ändert an diesem Zahlungstermin nichts', so filing an objection does not move this date.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 669.26
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the tax assessment",
+          "quote": "Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.",
+          "computation": "Document date 15.12.2026 (Tuesday). Under § 122 Abs. 2 Nr. 1 AO a letter posted by the tax office counts as delivered on the 4th day after posting: 15.12.2026 + 4 days = 19.12.2026 (Saturday). Since a tax-law deadline cannot start/count from a Saturday, § 108 Abs. 3 AO shifts the deemed-delivery day to the next business day, Monday 21.12.2026. Per § 187 Abs. 1 BGB the day of delivery itself is not counted; the one-month Einspruch period (§ 355 Abs. 1 AO) therefore runs from 22.12.2026 and ends, per § 188 Abs. 2 BGB, on the day in the following month bearing the same number as the delivery day, i.e. 21.01.2027. 21.01.2027 is a Thursday (not a Saturday, Sunday or holiday in Sachsen), so no further shift applies. Final deadline: 21.01.2027 (confirmed by the deadline tool).",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The Einspruch deadline (21.01.2027) and the separate payment due date (also 21.01.2027) happen to fall on the same day, but the letter explicitly states the payment is due regardless of any objection ('Ein Einspruch ändert an diesem Zahlungstermin nichts') — filing an objection in time does not postpone payment.",
+        "The letter's own stated delivery rule ('als am vierten Tag nach seiner Aufgabe zur Post bekannt gegeben') matches the calculation used, but if the letter actually reached you later than that, the Einspruch period would instead run from the real day of receipt."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3268,
+      "cache_read_tokens": 30308,
+      "cache_creation_tokens": 7655,
+      "cost_usd": 0.06937360000000001,
+      "duration_ms": 25972,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "anchor_date": "2026-12-15",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 355 AO, § 122 Abs. 2 AO",
+            "text": "Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen"
+          },
+          "document_date": "2026-12-15",
+          "sender_kind": "tax_office",
+          "sender_name": "Finanzamt Beispieltobel",
+          "region": "SN",
+          "recipient_region": "SN",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-21\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-15\",\"summary\":\"Letter dated Tue 15 Dec 2026 counts as delivered on Sat 19 Dec, moved to Mon 21 Dec; one month later is Thu 21 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Tue 15 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-15\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"ao_122_2_1\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\"},{\"label\":\"Sat 19 Dec 2026 is a Saturday, so delivery moves to Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"ao_fiction_shift\",\"citation\":\"BFH IX R 68/98; § 108 Abs. 3 AO; AEAO zu § 108 Nr. 2\"},{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Thu 21 Jan 2027\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 21 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-21\",\"rule_id\":\"ao_108_3\",\"citation\":\"§ 108 Abs. 3 AO\"},{\"label\":\"Send by Fri 15 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"ao_122_2_1\",\"title\":\"Tax letters: delivered on the 4th day after posting\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"ao_fiction_shift\",\"title\":\"Tax delivery day moves off weekends and holidays\",\"citation\":\"BFH IX R 68/98; § 108 Abs. 3 AO; AEAO zu § 108 Nr. 2\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BFH&Datum=14.10.2003&Aktenzeichen=IX+R+68/98\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"ao_355\",\"title\":\"Tax objection (Einspruch): one month\",\"citation\":\"§ 355 Abs. 1 AO; § 357 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__355.html\"},{\"id\":\"ao_108_3\",\"title\":\"Weekend and holiday shift (tax)\",\"citation\":\"§ 108 Abs. 3 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__108.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-15\",\"delivery_law\":\"tax law (§ 122 AO)\",\"holiday_calendar\":\"Sachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE33 8700 0000 0002 1403 00"
+        },
+        "result": "{\"iban\":\"DE33 8700 0000 0002 1403 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"87000000\"},\"account_number\":\"0002140300\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

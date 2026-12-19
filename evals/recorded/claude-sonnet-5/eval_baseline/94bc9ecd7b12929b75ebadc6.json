@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d94a4dd0b0967175cd561b655d00395b3ced90e26079612c4ff2bcaaa0c81a30\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-municipal_decision-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T22:39:40+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Musterfirnach – Bauamt, Untere Bauaufsichtsbehörde\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Az.\",\"value\":\"B-41-2026-0388\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File lawsuit (Klage) against rejection of building permit\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Klage erhoben werden beim Bayerischen Verwaltungsgericht Musterinnstadt, Justizplatz 1, 83022 Musterinnstadt, schriftlich, zur Niederschrift des Urkundsbeamten der Geschäftsstelle oder elektronisch in einer dafür zugelassenen Form.\",\"computation\":\"Letter dated Thu 17.12.2026; no separate, later posting day is stated, so posting day = letter date. The letter itself confirms the applicable rule: Art. 41 Abs. 2 Satz 1 BayVwVfG, Bavaria being among the Länder applying the 4th-day-after-posting rule since 1 Jan 2025. Counting the day after posting: 18.12 (day1, Fri), 19.12 (day2, Sat), 20.12 (day3, Sun), 21.12 (day4, Mon) -> deemed delivery (Bekanntgabe) = Mon 21.12.2026. For a general administrative authority (not tax, not social law) this deemed-delivery day is not shifted off a weekend/holiday - but it already falls on a working Monday. The one-month Klage period under VwGO then runs from this Bekanntgabe day, not counting it (§187 Abs.1 BGB analog via §57 VwGO/§222 ZPO), ending on the day with the same number in the following month: 21.01.2027 (Thursday), a normal working day in Bayern, so no further shift needed under §193 BGB. Court deadlines are capped at medium confidence per the applicable rule.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The building-permit application was rejected and no Widerspruch (objection) is available in this area of building law - only a direct lawsuit (Klage) to the Verwaltungsgericht Musterinnstadt within one month of deemed delivery (computed here as 2027-01-21); an email filing is explicitly stated to be legally invalid, so the lawsuit must be filed in writing, to the court's Geschäftsstelle, or via an approved electronic channel.\",\"A separate fee notice (Kostenbescheid) for the procedure's costs will follow later and currently states no amount; no payment is due from this letter itself.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Musterfirnach – Bauamt, Untere Bauaufsichtsbehörde",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Az.",
+          "value": "B-41-2026-0388"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File lawsuit (Klage) against rejection of building permit",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Klage erhoben werden beim Bayerischen Verwaltungsgericht Musterinnstadt, Justizplatz 1, 83022 Musterinnstadt, schriftlich, zur Niederschrift des Urkundsbeamten der Geschäftsstelle oder elektronisch in einer dafür zugelassenen Form.",
+          "computation": "Letter dated Thu 17.12.2026; no separate, later posting day is stated, so posting day = letter date. The letter itself confirms the applicable rule: Art. 41 Abs. 2 Satz 1 BayVwVfG, Bavaria being among the Länder applying the 4th-day-after-posting rule since 1 Jan 2025. Counting the day after posting: 18.12 (day1, Fri), 19.12 (day2, Sat), 20.12 (day3, Sun), 21.12 (day4, Mon) -> deemed delivery (Bekanntgabe) = Mon 21.12.2026. For a general administrative authority (not tax, not social law) this deemed-delivery day is not shifted off a weekend/holiday - but it already falls on a working Monday. The one-month Klage period under VwGO then runs from this Bekanntgabe day, not counting it (§187 Abs.1 BGB analog via §57 VwGO/§222 ZPO), ending on the day with the same number in the following month: 21.01.2027 (Thursday), a normal working day in Bayern, so no further shift needed under §193 BGB. Court deadlines are capped at medium confidence per the applicable rule.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The building-permit application was rejected and no Widerspruch (objection) is available in this area of building law - only a direct lawsuit (Klage) to the Verwaltungsgericht Musterinnstadt within one month of deemed delivery (computed here as 2027-01-21); an email filing is explicitly stated to be legally invalid, so the lawsuit must be filed in writing, to the court's Geschäftsstelle, or via an approved electronic channel.",
+        "A separate fee notice (Kostenbescheid) for the procedure's costs will follow later and currently states no amount; no payment is due from this letter itself."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3405,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2649,
+      "cost_usd": 0.04735299999999999,
+      "duration_ms": 35272,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
