@@ -1,0 +1,97 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"7fc19fea3f4de6a07a6641d667f5ec834b7478bcc413127775cb6cc0a8534291\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-09\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-relative_business_days-D1"
+    ],
+    "prompt_head": "Today is Saturday, 2026-05-09 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T00:08:56+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Beispiel Versicherung AG\",\"document_date\":\"2026-05-06\",\"items\":[{\"kind\":\"task\",\"title\":\"Return completed accident questionnaire\",\"quote\":\"Bitte senden Sie uns den ausgefüllten Fragebogen innerhalb von 10 Arbeitstagen (Montag bis Freitag, ohne Feiertage) nach dem Briefdatum zurück.\",\"computation\":\"Start: letter date 06.05.2026 (Wednesday). The period of 10 Arbeitstage (business days, Mon-Fri, excluding public holidays) begins the day after the letter's date per § 187 Abs. 1 BGB. Counting business days from 07.05.2026, skipping Sat 09.05, Sun 10.05, the public holiday Christi Himmelfahrt on 14.05 (Ascension Day, nationwide), Sat 16.05 and Sun 17.05: the 10th business day lands on Thursday 21.05.2026. No further weekend/holiday shift needed since that day is itself a business day.\",\"due_date\":\"2026-05-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Schaden-Nr.\",\"value\":\"KH-26-0428-112\"},{\"label\":\"Kennzeichen\",\"value\":\"MS-MB 77\"}],\"amounts\":[],\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Beispiel Versicherung AG",
+      "document_date": "2026-05-06",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return completed accident questionnaire",
+          "quote": "Bitte senden Sie uns den ausgefüllten Fragebogen innerhalb von 10 Arbeitstagen (Montag bis Freitag, ohne Feiertage) nach dem Briefdatum zurück.",
+          "computation": "Start: letter date 06.05.2026 (Wednesday). The period of 10 Arbeitstage (business days, Mon-Fri, excluding public holidays) begins the day after the letter's date per § 187 Abs. 1 BGB. Counting business days from 07.05.2026, skipping Sat 09.05, Sun 10.05, the public holiday Christi Himmelfahrt on 14.05 (Ascension Day, nationwide), Sat 16.05 and Sun 17.05: the 10th business day lands on Thursday 21.05.2026. No further weekend/holiday shift needed since that day is itself a business day.",
+          "due_date": "2026-05-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Schaden-Nr.",
+          "value": "KH-26-0428-112"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "MS-MB 77"
+        }
+      ],
+      "amounts": [],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1221,
+      "cache_read_tokens": 16078,
+      "cache_creation_tokens": 3720,
+      "cost_usd": 0.0303136,
+      "duration_ms": 10434,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 10,
+            "unit": "business_days",
+            "anchor": "document_date",
+            "anchor_date": "2026-05-06",
+            "nature": "other",
+            "shift_rule": "auto",
+            "legal_basis": "none",
+            "text": "Bitte senden Sie uns den ausgefüllten Fragebogen innerhalb von 10 Arbeitstagen (Montag bis Freitag, ohne Feiertage) nach dem Briefdatum zurück."
+          },
+          "document_date": "2026-05-06",
+          "sender_kind": "insurer",
+          "sender_name": "Beispiel Versicherung AG",
+          "region": "NW",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2026-05-21\",\"weekday\":\"Thursday\",\"summary\":\"10 business days after the letter's date (Wed 6 May 2026) is Thu 21 May 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Wed 6 May 2026\",\"date\":\"2026-05-06\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"10 business days later: Thu 21 May 2026\",\"date\":\"2026-05-21\",\"rule_id\":\"unit_business_days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_business_days\",\"title\":\"Counting business days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"}],\"assumed\":{\"today\":\"2026-05-09\",\"letter_date\":\"2026-05-06\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-05-06",
+          "days": 10,
+          "day_type": "business_days",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-05-06\",\"days\":10,\"day_type\":\"business_days\",\"date\":\"2026-05-21\",\"weekday\":\"Thursday\",\"skipped\":[{\"date\":\"2026-05-09\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-05-10\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"reason\":\"Christi Himmelfahrt\"},{\"date\":\"2026-05-16\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-05-17\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Business days: Monday to Friday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      }
+    ]
+  }
+}

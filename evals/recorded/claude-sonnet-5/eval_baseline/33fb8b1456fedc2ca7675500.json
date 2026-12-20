@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a43136f76276b554c97ee46216a607f5f931b041c110335b503d5ff1ca579610\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-09-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-appointment-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T23:37:53+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"residence_permit\",\"sender_name\":\"Landesamt für Einwanderung Muster\",\"document_date\":\"2026-09-21\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"IV B 22 – 4412/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"In-person appointment for residence permit extension\",\"quote\":\"zur Bearbeitung Ihres Antrags vom 01.09.2026 laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.\",\"computation\":\"The letter states an explicit calendar date and time for the appointment: Thursday, 15.10.2026 at 10:45. No period calculation is needed; the date is fixed as printed. 15.10.2026 falls on a Thursday, consistent with the letter's text.\",\"due_date\":\"2026-10-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The sender's email domain 'einwanderung-muster.berlin.example' and the organisation name 'Landesamt für Einwanderung Muster' both contain the word 'Muster' (template/example) and use the reserved '.example' top-level domain, which is not a real German government domain — this appears to be a fictitious/template letter rather than a genuine authority communication, so verify authenticity through official Berlin immigration office channels before acting on it.\",\"Remember to bring the required documents (passport, current employer certificate, rental/lease agreement, biometric photo) to the appointment on 2026-10-15, as stated in the letter.\"]}",
+    "data": {
+      "kind": "residence_permit",
+      "sender_name": "Landesamt für Einwanderung Muster",
+      "document_date": "2026-09-21",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "IV B 22 – 4412/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "In-person appointment for residence permit extension",
+          "quote": "zur Bearbeitung Ihres Antrags vom 01.09.2026 laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.",
+          "computation": "The letter states an explicit calendar date and time for the appointment: Thursday, 15.10.2026 at 10:45. No period calculation is needed; the date is fixed as printed. 15.10.2026 falls on a Thursday, consistent with the letter's text.",
+          "due_date": "2026-10-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The sender's email domain 'einwanderung-muster.berlin.example' and the organisation name 'Landesamt für Einwanderung Muster' both contain the word 'Muster' (template/example) and use the reserved '.example' top-level domain, which is not a real German government domain — this appears to be a fictitious/template letter rather than a genuine authority communication, so verify authenticity through official Berlin immigration office channels before acting on it.",
+        "Remember to bring the required documents (passport, current employer certificate, rental/lease agreement, biometric photo) to the appointment on 2026-10-15, as stated in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3367,
+      "cache_read_tokens": 16208,
+      "cache_creation_tokens": 4174,
+      "cost_usd": 0.0536196,
+      "duration_ms": 28989,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6a12ce144dccdd4269cc6d60517bebfb0778daf7fe8870461666118f15fd3381\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-19\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-relative_business_days-C2"
+    ],
+    "prompt_head": "Today is Friday, 2025-12-19 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T00:08:09+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"bank_letter\",\"sender_name\":\"Muster Bank AG\",\"document_date\":\"2025-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"7712 0045 88\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit ID copy and self-disclosure form\",\"quote\":\"Bitte reichen Sie die Unterlagen binnen 8 Werktagen (Montag bis Samstag, ohne Feiertage) nach dem Datum dieses Schreibens ein.\",\"computation\":\"Private sender (bank), no deemed-delivery rule applies; the period runs from the letter's own date, 18.12.2025 (Thursday), per §187 Abs.1 BGB that day is not counted. Counting Werktage as defined in the letter (Monday to Saturday, excluding public holidays, i.e. excluding 25.12. and 26.12.2025 which are nationwide holidays): Werktag 1 = Fri 19.12; 2 = Sat 20.12 (Sun 21.12 skipped); 3 = Mon 22.12; 4 = Tue 23.12; 5 = Wed 24.12 (24.12 is a working day); Thu 25.12 and Fri 26.12 are Christmas holidays and skipped; 6 = Sat 27.12 (Sun 28.12 skipped); 7 = Mon 29.12; 8 = Tue 30.12.2025. The 8th Werktag, Tue 30.12.2025, is itself a counted working day, so no further weekend/holiday shift under §193 BGB is needed.\",\"due_date\":\"2025-12-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"If the documents are not submitted by the deadline, the bank states it will block the securities deposit for purchases until the matter is clarified (\\\"Danach müssen wir Ihr Depot bis zur Klärung für Käufe sperren\\\") - this is a stated consequence, not a separate dated obligation.\",\"Before sending a copy of your ID and personal self-disclosure form by mail, verify independently (e.g. via the number on your bank card or the bank's official app) that this request genuinely comes from your bank, as ID/AML-document requests are a common phishing pattern.\"]}",
+    "data": {
+      "kind": "bank_letter",
+      "sender_name": "Muster Bank AG",
+      "document_date": "2025-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "7712 0045 88"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit ID copy and self-disclosure form",
+          "quote": "Bitte reichen Sie die Unterlagen binnen 8 Werktagen (Montag bis Samstag, ohne Feiertage) nach dem Datum dieses Schreibens ein.",
+          "computation": "Private sender (bank), no deemed-delivery rule applies; the period runs from the letter's own date, 18.12.2025 (Thursday), per §187 Abs.1 BGB that day is not counted. Counting Werktage as defined in the letter (Monday to Saturday, excluding public holidays, i.e. excluding 25.12. and 26.12.2025 which are nationwide holidays): Werktag 1 = Fri 19.12; 2 = Sat 20.12 (Sun 21.12 skipped); 3 = Mon 22.12; 4 = Tue 23.12; 5 = Wed 24.12 (24.12 is a working day); Thu 25.12 and Fri 26.12 are Christmas holidays and skipped; 6 = Sat 27.12 (Sun 28.12 skipped); 7 = Mon 29.12; 8 = Tue 30.12.2025. The 8th Werktag, Tue 30.12.2025, is itself a counted working day, so no further weekend/holiday shift under §193 BGB is needed.",
+          "due_date": "2025-12-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "If the documents are not submitted by the deadline, the bank states it will block the securities deposit for purchases until the matter is clarified (\"Danach müssen wir Ihr Depot bis zur Klärung für Käufe sperren\") - this is a stated consequence, not a separate dated obligation.",
+        "Before sending a copy of your ID and personal self-disclosure form by mail, verify independently (e.g. via the number on your bank card or the bank's official app) that this request genuinely comes from your bank, as ID/AML-document requests are a common phishing pattern."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2309,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 1723,
+      "cost_usd": 0.032689,
+      "duration_ms": 21007,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"d2fec5d14fc6e5706d1e6be2b87bd397b5fa6e39987c5c19518a2fa94156b91a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-06-17\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-contract_confirmation-B1"
+    ],
+    "prompt_head": "Today is Tuesday, 2025-06-17 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-20T02:15:25+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[24.99],\"contract\":{\"current_term_end\":\"2026-06-16\",\"cancel_by\":\"2026-05-18\"},\"document_date\":\"2025-06-12\",\"items\":[{\"kind\":\"milestone\",\"title\":\"SIM card activation\",\"quote\":\"Ihre SIM-Karte wird am 16.06.2025\\nfreigeschaltet.\",\"computation\":\"The letter states the SIM is activated on 16.06.2025, which is also the start of the 12-month minimum contract term ('Mindestvertragslaufzeit 12 Monate ab Freischaltung'). No counting or weekend/holiday rule is needed since this is a fixed calendar date stated in the letter.\",\"due_date\":\"2025-06-16\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"contract\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MM-7730921\"}],\"remedy_type\":\"none\",\"sender_name\":\"Muster Mobil GmbH\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        24.99
+      ],
+      "contract": {
+        "current_term_end": "2026-06-16",
+        "cancel_by": "2026-05-18"
+      },
+      "document_date": "2025-06-12",
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "SIM card activation",
+          "quote": "Ihre SIM-Karte wird am 16.06.2025\nfreigeschaltet.",
+          "computation": "The letter states the SIM is activated on 16.06.2025, which is also the start of the 12-month minimum contract term ('Mindestvertragslaufzeit 12 Monate ab Freischaltung'). No counting or weekend/holiday rule is needed since this is a fixed calendar date stated in the letter.",
+          "due_date": "2025-06-16",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "contract",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MM-7730921"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Muster Mobil GmbH",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5356,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1826,
+      "cost_usd": 0.06161359999999999,
+      "duration_ms": 55788,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

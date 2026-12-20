@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a1522b149e33b993216c4f618e1ac4aed19618fbd7691c5d4f83fa061e478943\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-05-19\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-municipal_decision-A1"
+    ],
+    "prompt_head": "Today is Monday, 2025-05-19 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:23:47+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[250],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt\",\"document_date\":\"2025-05-15\",\"remedy_type\":\"klage\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-HU-2025-0417\"}],\"items\":[{\"kind\":\"task\",\"title\":\"Keep dog on a leash (max. 2 m) outside your property\",\"quote\":\"ordne ich hiermit gemäß § 14 Abs. 1 OBG NRW an, dass Ihr Hund außerhalb Ihres befriedeten Besitztums ab sofort an einer höchstens zwei Meter langen Leine zu führen ist.\",\"computation\":\"The order takes effect 'ab sofort' (immediately), which legally means as soon as the administrative act is deemed notified (bekanntgegeben) to the recipient. The letter is dated Thursday 15.05.2025 and was presumably sent by ordinary mail; under § 41 Abs. 2 VwVfG NRW a written administrative act sent by post within Germany is deemed notified on the third day after being handed to the postal service (date of letter + 3 days), unless proven otherwise. 15.05.2025 + 3 days = 18.05.2025 (a Sunday). The three-day notification fiction is not shifted for weekends/holidays (it is a rebuttable presumption of actual receipt, not a deadline-end rule), so notification/effectiveness is deemed to occur on 18.05.2025, and the leash obligation applies from that day onward (ongoing duty, no further end date given).\",\"due_date\":\"2025-05-18\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File legal action (Klage) with the Administrative Court\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Verwaltungsgericht Musterstadt, Justizzentrum, Gerichtsstraße 5, 44135 Musterstadt, erhoben werden.\",\"computation\":\"Bekanntgabe (notification) is deemed to occur on the third day after posting per § 41 Abs. 2 VwVfG NRW: letter dated Thursday 15.05.2025 + 3 days = Sunday 18.05.2025 (this three-day fiction date is not itself shifted for a weekend). The one-month period to sue runs under § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 1 ZPO and §§ 187, 188 BGB: since notification is an event-based start, the day of the event (18.05.2025) is not counted (§ 187 Abs. 1 BGB) and the period begins 19.05.2025. For a period measured in months, it ends with the expiry of the day of the last month that bears the same number as the triggering day (§ 188 Abs. 2 BGB), i.e. the 18th of the following month: 18.06.2025. That date is a Wednesday and not a public holiday in NRW, so no further shift is needed.\",\"due_date\":\"2025-06-18\",\"confidence\":\"medium\",\"amount\":null}],\"warnings\":[\"The 250,00 € Zwangsgeld is only a threatened penalty ('angedroht') that becomes payable if the leash order is violated in the future; it is not a current invoice and no payment is due now unless that happens.\",\"The exact delivery date of the letter is not proven; the three-day postal notification fiction (§ 41 Abs. 2 VwVfG) was used to compute both the start of the leash obligation and the one-month Klage deadline, so if you can show actual receipt was later, the deadline shifts accordingly — check the envelope postmark or delivery date if available.\",\"Do not send any payment related to the threatened Zwangsgeld using the IBAN shown in the letterhead unless and until a formal Zwangsgeld notice with its own payment instructions is issued.\"]}",
+    "data": {
+      "amounts": [
+        250
+      ],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt",
+      "document_date": "2025-05-15",
+      "remedy_type": "klage",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-HU-2025-0417"
+        }
+      ],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Keep dog on a leash (max. 2 m) outside your property",
+          "quote": "ordne ich hiermit gemäß § 14 Abs. 1 OBG NRW an, dass Ihr Hund außerhalb Ihres befriedeten Besitztums ab sofort an einer höchstens zwei Meter langen Leine zu führen ist.",
+          "computation": "The order takes effect 'ab sofort' (immediately), which legally means as soon as the administrative act is deemed notified (bekanntgegeben) to the recipient. The letter is dated Thursday 15.05.2025 and was presumably sent by ordinary mail; under § 41 Abs. 2 VwVfG NRW a written administrative act sent by post within Germany is deemed notified on the third day after being handed to the postal service (date of letter + 3 days), unless proven otherwise. 15.05.2025 + 3 days = 18.05.2025 (a Sunday). The three-day notification fiction is not shifted for weekends/holidays (it is a rebuttable presumption of actual receipt, not a deadline-end rule), so notification/effectiveness is deemed to occur on 18.05.2025, and the leash obligation applies from that day onward (ongoing duty, no further end date given).",
+          "due_date": "2025-05-18",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File legal action (Klage) with the Administrative Court",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Verwaltungsgericht Musterstadt, Justizzentrum, Gerichtsstraße 5, 44135 Musterstadt, erhoben werden.",
+          "computation": "Bekanntgabe (notification) is deemed to occur on the third day after posting per § 41 Abs. 2 VwVfG NRW: letter dated Thursday 15.05.2025 + 3 days = Sunday 18.05.2025 (this three-day fiction date is not itself shifted for a weekend). The one-month period to sue runs under § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 1 ZPO and §§ 187, 188 BGB: since notification is an event-based start, the day of the event (18.05.2025) is not counted (§ 187 Abs. 1 BGB) and the period begins 19.05.2025. For a period measured in months, it ends with the expiry of the day of the last month that bears the same number as the triggering day (§ 188 Abs. 2 BGB), i.e. the 18th of the following month: 18.06.2025. That date is a Wednesday and not a public holiday in NRW, so no further shift is needed.",
+          "due_date": "2025-06-18",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The 250,00 € Zwangsgeld is only a threatened penalty ('angedroht') that becomes payable if the leash order is violated in the future; it is not a current invoice and no payment is due now unless that happens.",
+        "The exact delivery date of the letter is not proven; the three-day postal notification fiction (§ 41 Abs. 2 VwVfG) was used to compute both the start of the leash obligation and the one-month Klage deadline, so if you can show actual receipt was later, the deadline shifts accordingly — check the envelope postmark or delivery date if available.",
+        "Do not send any payment related to the threatened Zwangsgeld using the IBAN shown in the letterhead unless and until a formal Zwangsgeld notice with its own payment instructions is issued."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4371,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2098,
+      "cost_usd": 0.0528516,
+      "duration_ms": 46912,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

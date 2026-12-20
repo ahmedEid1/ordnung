@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e4128d549707bb51681acc9f5f5153ca7d66ecd517819d529dd3a7127d1c229b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-16\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-contract_confirmation-D1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-09-16 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-19T23:41:12+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Beispiel Versicherung AG\",\"document_date\":\"2026-09-14\",\"references\":[{\"label\":\"Versicherungsschein-Nr.\",\"value\":\"HR-66 204 8813\"}],\"amounts\":[96.6],\"items\":[{\"kind\":\"payment\",\"title\":\"First annual premium collected by direct debit\",\"quote\":\"Der Erstbeitrag wird zum Versicherungsbeginn per Lastschrift eingezogen.\",\"computation\":\"The letter states the first premium is collected by direct debit at the start of the insurance (Versicherungsbeginn). Versicherungsbeginn is printed as 01.10.2026, 00:00 Uhr. No separate action is required from the policyholder beyond ensuring the account is covered; the due date is the stated start date itself.\",\"due_date\":\"2026-10-01\",\"confidence\":\"high\",\"amount\":96.6}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-09-30\",\"cancel_by\":\"2027-06-30\"},\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Beispiel Versicherung AG",
+      "document_date": "2026-09-14",
+      "references": [
+        {
+          "label": "Versicherungsschein-Nr.",
+          "value": "HR-66 204 8813"
+        }
+      ],
+      "amounts": [
+        96.6
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "First annual premium collected by direct debit",
+          "quote": "Der Erstbeitrag wird zum Versicherungsbeginn per Lastschrift eingezogen.",
+          "computation": "The letter states the first premium is collected by direct debit at the start of the insurance (Versicherungsbeginn). Versicherungsbeginn is printed as 01.10.2026, 00:00 Uhr. No separate action is required from the policyholder beyond ensuring the account is covered; the due date is the stated start date itself.",
+          "due_date": "2026-10-01",
+          "confidence": "high",
+          "amount": 96.6
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-09-30",
+        "cancel_by": "2027-06-30"
+      },
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2741,
+      "cache_read_tokens": 16163,
+      "cache_creation_tokens": 4268,
+      "cost_usd": 0.0477226,
+      "duration_ms": 25268,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
