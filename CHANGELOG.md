@@ -248,6 +248,11 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   operating-cost statement's card needs the day — it says what the letter states. The card of a court order or a
   dismissal then doesn't ask for the day either, and *Why this date?* of a rent increase and of the registration as
   job-seeking names the stated day too. No date changes.
+- **A reading Claude Code gave up on is asked for once more.** When Claude's tries at the form Ordnung asks for run
+  out, Claude Code ends the call with an error of its own, and the letter failed at once with
+  "structured_output_retry_exhausted". Ordnung now asks once more, as for any answer it can't use, and says so in
+  plain words if that fails too. What the first call cost is counted, in *Settings → Privacy* and in the
+  benchmark's cost per letter.
 - **An objection to a fine is sent under the law on fines.** *How to send it* cited § 70 VwGO for a
   Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
   offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine

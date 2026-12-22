@@ -73,6 +73,9 @@ class Usage(BaseModel):
     duration_ms: int = 0
     turns: int = 0
 
+    def __add__(self, other: Usage) -> Usage:
+        return Usage(**{name: getattr(self, name) + getattr(other, name) for name in Usage.model_fields})
+
 
 class ToolCall(BaseModel):
     """One tool call the model made while answering: the tool, its arguments and the result text."""
@@ -134,7 +137,12 @@ class ClaudeTimeout(LLMError):
 
 
 class ClaudeBadOutput(LLMError):
-    pass
+    """Claude gave no answer in the form asked for. ``usage``: what the attempts used all the same (empty when the
+    backend doesn't say)."""
+
+    def __init__(self, message: str, usage: Usage | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage or Usage()
 
 
 #: What to do when the ``claude`` program ended without an answer (:class:`ClaudeExited`): the end of the letter's

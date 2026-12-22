@@ -25,7 +25,7 @@ from evals.records import Entry
 
 from helpers_tables import check_rows
 from ordnung.llm import replay as replay_module
-from ordnung.llm.base import ClaudeRateLimited, LLMRequest, LLMResponse, StreamEvent, Usage
+from ordnung.llm.base import ClaudeBadOutput, ClaudeRateLimited, LLMRequest, LLMResponse, StreamEvent, Usage
 from ordnung.llm.fake import FakeBackend
 from ordnung.llm.replay import RecordingBackend, ReplayBackend, fixture_path
 from test_evals_run import IDS, Responder, make_config
@@ -599,6 +599,26 @@ async def test_a_streamed_call_stops_at_the_budget() -> None:
     assert live.unasked == {
         harness.UNASKED_BUDGET: 1
     }  # what a runner reads to tell a run it cut from a whole one
+
+
+async def test_a_call_without_a_usable_answer_counts_what_it_cost(tmp_path: Path) -> None:
+    """An answer without the form asked for is paid for too: the ledger and the cap count it."""
+
+    class NoForm(Streaming):
+        async def complete(self, req: LLMRequest) -> LLMResponse:
+            raise ClaudeBadOutput("no form", Usage(cost_usd=0.1, duration_ms=9))
+
+    budget = harness.Budget(0.1)
+    ledger = harness.Ledger(tmp_path / harness.LEDGER_FILE)
+    live = harness.LiveCalls(NoForm(), budget=budget, ledger=ledger)
+    with pytest.raises(ClaudeBadOutput):
+        await live.complete(LLMRequest(purpose="test", prompt="p", system="s", doc_ids=["d"]))
+    [line] = [json.loads(line) for line in ledger.path.read_text(encoding="utf-8").splitlines()]
+    assert (line["outcome"], line["cost_usd"], line["duration_ms"]) == ("bad_output", 0.1, 9)
+    assert line["served_model"] is None and harness.ledger_spent([ledger.path], docs=["d"], repeat=1) == 0.1
+    assert budget.reached
+    with pytest.raises(harness.BudgetReached):
+        await live.complete(LLMRequest(purpose="test", prompt="p", system="s", doc_ids=["d"]))
 
 
 async def test_the_budget_counts_the_calls_it_refuses() -> None:
