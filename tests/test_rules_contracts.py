@@ -2156,6 +2156,31 @@ def test_a_business_year_nobody_dates_on_a_contract_without_a_term_is_a_guess_th
     assert any("We counted with the calendar year" in warning for warning in plan.warnings)
 
 
+def test_a_day_beside_the_year_s_end_that_may_be_the_notice_day_is_planned_both_ways() -> None:
+    """Four weeks before 31 December is 3 December: "(30.11.)" beside the club year's end may be that day, rounded, or
+    the year's own end: on 20 November that one is a year off, this one two weeks. The earlier last day counts; a day
+    that can't be it, or one the words call the end, is alone."""
+
+    def check(month: int, unsure: bool, by: str, end: str, confidence: str) -> None:
+        club = {"category": "membership", "association": True, "notice_value": 4, "notice_unit": "weeks"}
+        year = {"notice_to": "business_year", "notice_to_month": month, "notice_to_month_unsure": unsure}
+        plan = compute_contract(terms(**club, **year, start_date="2021-05-01"), ctx("2026-11-20"))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, confidence)
+        assert any("may be the last day to give notice" in warning for warning in plan.warnings) is (
+            confidence == "low"
+        )
+
+    check_rows(
+        [
+            (11, True, "2026-12-03", "2026-12-31", "low"),
+            (11, False, "2027-11-02", "2027-11-30", "medium"),
+            (6, True, "2027-06-02", "2027-06-30", "medium"),
+            (12, True, "2026-12-03", "2026-12-31", "medium"),
+        ],
+        check,
+    )
+
+
 def test_notice_to_a_year_s_end_that_may_be_the_contract_s_own_takes_the_earlier_day() -> None:
     def check(own: dict[str, Any], by: str, end: str, confidence: str) -> None:
         club = {"category": "membership", "association": True, "notice_value": 3, "notice_unit": "months"}
