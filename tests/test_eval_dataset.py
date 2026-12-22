@@ -168,10 +168,10 @@ def _scored(entries: list[dict[str, Any]]) -> int:
 FINAL_COMPOSITION: dict[str, dict[str, int | None]] = {
     "holdout4": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 112},
     "newkinds": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 28},
-    # as holdout4: 84 template letters (O–R), 20 adversarial letters (four of each kind), 22 photos
-    "holdout5": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 112},
-    # as newkinds: four one-page letters of each of its seven families, 4 photos
-    "newkinds2": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 28},
+    # as holdout4: 84 template letters (O–R), 20 adversarial ones, 22 photos; 11 dates more, as more letters ask for two
+    "holdout5": {"entries": 126, "photos": 22, "adversarial": 24, "scored": 123},
+    # as newkinds: four one-page letters of each family, 4 photos; one date more, the payment of betriebskosten-1
+    "newkinds2": {"entries": 32, "photos": 4, "adversarial": 0, "scored": 29},
     # 24 template letters (S, T), 7 newkinds letters, 5 adversarial ones, 6 photos (one adversarial): 39 dates
     "dev2": {"entries": 42, "photos": 6, "adversarial": 6, "scored": 39},
 }

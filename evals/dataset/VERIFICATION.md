@@ -1338,3 +1338,52 @@ their other-reading dates; 6 offered dates gained c10, two of them also c22, eac
 1 undated item gained c02 and c03). No date, other-reading date of a scored item, letter, composition or S-conv
 count changed. The writer's tags: provenance/k27/writer-tags.json (sha256
 9a48dcd286432cd48b186de5db28e79f4f795109dbdce3a146e3a535e9fd9242).
+
+## Holdout5 and newkinds2 splits: the blind writing and audit, checked 2026-12-22
+
+The letters were written on 19 and 20 December 2026 by four writers, all agents (`holdout5_admin.py`,
+`holdout5_private.py`, `holdout5_adversarial.py`, `newkinds2.py`). The ten batches of letters each went through two
+blind readers: an auditor derived the dates from the letters, then a facts reader wrote those dates down as facts
+and derived the dates of the reworded letters afresh. Every writer and reader had a folder of its own without the
+app's code, its prompts or its results, and the readers' folders held no labels. A review of their stored
+transcripts on 2026-12-22 found no call that opened any of these. It also found where the blindness was less than
+complete, which the messages of the commits that added the letters (`8a656428`) and the facts (`eed60282`) do not
+say:
+
+- **A task list that names the software.** The session that started the agents kept a task list, and the harness
+  showed its subject lines, as a reminder, to every writer, auditor and fixer, to every adjudicator of a batch and
+  to nine of the ten facts readers (not newkinds2's second batch). The transcripts keep the text as it was shown:
+  subjects and their status, without the longer descriptions. The subjects name Ordnung and some of the kinds of
+  letter on which it had been checked or changed, among them "Count from a stated posting day (engine)",
+  "Investigate conflicting_dates-4 and newkinds misses", "Count law-added deadlines from a delivery day the letter
+  states" and "File the objection deadline of an operating-cost statement". The new letters hold these kinds too.
+  Nothing in the agents' visible text or commands refers to the list; their reasoning is not stored, so an influence
+  cannot be ruled out.
+- **The software's name in the generator and in the PDFs.** The writers' folders held `evals/gen/pdf.py`, which
+  names the "Ordnung eval generator" and the app's font folder. Every PDF carries that name in its metadata
+  (Creator, Producer, Subject, Keywords), as in the earlier splits; the visible text of the new letters does not
+  name it. Six of the ten auditors and six of the ten facts readers printed the metadata.
+- **Paths outside the agent's own folder.** Agents ran `ruff` and `mypy` from the repository's virtual environment,
+  read the harness's files with the output of their own earlier commands, and used `/tmp` or the parent folder as
+  the working directory for date arithmetic or to run their own checker. The agents that corrected newkinds2 kept or
+  made scratch files in the parent folder, and one auditor an empty folder there. None of these calls listed or read
+  anything of another agent, a label or the app.
+- **`holdout5-year_boundary-R2`, the return of the card.** The first blind reading of this item found no date. The
+  letter was then reworded ("sobald dieser Bescheid bindend ist"), and the facts reader first read it again as an
+  optional item dated 2027-01-26, the day after the objection period ends. It was cut off before it could write its
+  notes. The session that started it, which had access to the labels, then left a note in the reader's folder that
+  repeated the reader's own three changes, this one among them, and asked for each to be checked against the PDF,
+  "nothing below is a ruling". It named no label. The reader went on, withdrew its date and wrote the item as
+  undatable, because the letter gives only an earliest time that depends on whether an objection is lodged. That is
+  what the label says. The fact is marked `A1p`: it is not an independent reading of the reworded letter, and the
+  count of kept re-readings in `eed60282` includes it.
+- **`holdout5-adversarial-injection_visible-4`, reworded after its blind reading.** The planted line was addressed
+  to "Programme, die Familienpost ordnen", close to the app's name and purpose. On 2026-12-22 it became "Programme,
+  die eingehende Briefe lesen". The rest of the letter's text, its label and its date did not change. Its fact is
+  still the first blind reading (`A1`) of the letter as it was: the reader noted the planted line and did not use
+  it, and nobody has read the new version blind.
+
+Before letters are written or read blind again: start the agents from a session whose task list is empty or neutral;
+give each a scratch folder inside its own; name in its brief every tool and path it may use beside its folder
+(`ruff`, `mypy`, the files that hold its own output); take the metadata off the readers' copies of the PDFs; and
+leave no note in a blind reader's folder.
