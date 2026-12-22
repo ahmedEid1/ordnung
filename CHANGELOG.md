@@ -49,6 +49,13 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
   signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
   the term gives no date instead of "any day".
+- **A club's membership that can be left once a year is on the brief.** "Zum Jahresende", "zum Ende des Vereinsjahres":
+  its last day to send a cancellation now stands in the brief, the calendar and Ideas, as for a contract that renews;
+  before, it was shown on the contract's card alone, as one you can cancel any month. A club's other ways of saying it
+  ("Austritte sind nur zum Jahresende möglich", "wird erst zum Ende des Kalenderjahres wirksam") now count beside your
+  own term's end: the earlier day, with "Please check". A day beside the end of its *Geschäftsjahr* that may be the last
+  one to give notice ("vier Wochen vor Ende des Geschäftsjahres (30.11.)") no longer moves the date up to a year later.
+  A Turkish "ı" or "İ" in such a sentence no longer stops the brief.
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte

@@ -26,9 +26,13 @@ gain them too:
   30. Juni", "vom 1. Juli bis zum 30. Juni"), and the calendar's where it says so ("Das Geschäftsjahr ist das
   Kalenderjahr", "Geschäftsjahres (31.12.)"), never the day to give notice by ("Die Kündigung zum Geschäftsjahresende
   ist zum 30.09. zu erklären") or a fee's. It counts only where no sentence gives the notice another end.
+  ``notice_to_month_unsure`` — only a day beside that end says so ("vier Wochen vor Ende des Geschäftsjahres (30.11.)"):
+  it may be the last day to give notice for 31 December instead, and the engine plans both where that is near.
   ``notice_to_term`` — the end of the contract's own term counts beside it, while notice to that is in time: a sentence
   about notice names it too ("drei Monate zum Ende der Mindestlaufzeit und danach drei Monate zum 31.12."), or the end
-  above may be one cancellation's ("Ihre Kündigung zum Jahresende …", "Der Austritt ist zum 31.12. möglich").
+  above may be one cancellation's ("Ihre Kündigung zum Jahresende …", "Der Austritt ist zum 31.12. möglich") — or a
+  club's sentence on leaving names that end in words the patterns here don't join to leaving ("Austritte nimmt der
+  Vorstand nur zum Jahresende an"): the rules then keep the earlier day and name the other.
 * ``association`` — membership of an association ("e. V.", "Sportverein", "Satzung"): its statutes set how to
   leave (§ 39 BGB); the consumer rules on contract terms don't apply (§ 310 Abs. 4 BGB). Only a membership: a
   service an "e. V." sells (a home emergency call, a course) is an ordinary contract, so the other party's name
@@ -44,6 +48,8 @@ import re
 from collections.abc import Iterable, Iterator
 from typing import Final, Literal, NamedTuple, TypedDict
 
+from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
+
 NoticeTo = Literal["quarter", "half_year", "mid_year", "calendar_year", "year_end", "year", "business_year"]
 
 
@@ -54,6 +60,7 @@ class OwnWords(TypedDict):
     own_let_unsure: bool
     notice_to: NoticeTo | None
     notice_to_month: int | None
+    notice_to_month_unsure: bool
     notice_to_term: bool
     association: bool
     collective_agreement: bool
@@ -249,7 +256,7 @@ _OF_A_YEAR = r"(?:\.?\s?\d{4})?(?:\.?\s+(?:eines|jeden|jedes|des)\s+(?:\w+\s+)?\
 _OFTEN = r"(?:(?:jeweils|immer|stets|jedes\s+jahr|am|zum|mit|dem|den|der)\s+)"
 _THAT_IS = rf"(?:{_OFTEN}|(?:also|somit)\s+)"
 _ITS_END = (
-    r"(?P<ahead>\bvor\s+(?:dem\s+)?(?:jeweiligen\s+)?)?"
+    r"(?<!\bnach\s)(?<!\bnach\sdem\s)"
     rf"(?:\b(?:ende|\w*schluss|ablauf)\s+(?:de[rs]|eines|jede[ns]|unseres)\s+(?:\w+\s+)?{_BUSINESS_YEAR}e?s"
     rf"|{_BUSINESS_YEAR}es(?:ende|schluss)){_WHOSE}"
 )
@@ -258,16 +265,27 @@ _LEAVES_AT = (
     r"(?:möglich|zulässig|kündbar|wirksam|erfolgen|gekündigt\s+werden|kündigen|austreten|ausscheiden)\b(?!\s+zu\b)"
     r"|(?:mit|unter)\s+(?:\w+\s+){1,5}?\w*frist\s*(?:[.,;)]|$)))"
 )
-#: Something else ends then: "Die Frist für das laufende Geschäftsjahr endet am 30.09."
-_FOR_THE = r"(?P<other>\b(?:für|im|in|pro|je)\s+(?:(?:das|dem|ein|jedes)\s+)?(?:\w+\s+)?)?"
-_YEAR_ENDS_ON = tuple(
+#: The year is what the sentence is about: "Das Geschäftsjahr endet …", "Geschäftsjahr: …" — not "Die Frist zum neuen
+#: Geschäftsjahr endet am 30.09.", nor a club's first year, which may be a short one ("Das erste Geschäftsjahr endet …").
+_THE_YEAR = (
+    r"(?:(?:^|(?<=[.:;(]\s)|(?<=\())(?:(?:das|unser)\s+)?"
+    r"|(?<!\bfür\s)(?<!\bauf\s)(?<!\bin\s)(?<!\bum\s)(?<!\büber\s)\b(?:das|unser)\s+)(?:(?:laufende|neue|jeweilige)\s+)?"
+)
+#: A day that stands only beside that year's end: it may be the one to give notice by ("vier Wochen vor Ende des
+#: Geschäftsjahres (30.11.)"), so the rules engine plans both where the two days are near each other.
+_BESIDE_ITS_END = tuple(
     re.compile(words, re.IGNORECASE)
     for words in (
         rf"(?:{_ITS_END}|{_BUSINESS_YEAR}{_WHOSE})\s*\(\s*(?:=\s*)?{_OFTEN}*{_ITS_DAY}{_OF_A_YEAR}\.?\s*\)",
         rf"{_ITS_END}(?:,?\s+|\s*\(\s*){_THAT_IS}+{_ITS_DAY}{_OF_A_YEAR}{_LEAVES_AT}",
-        rf"(?<!\b(?:zum|vor|dem|per)\s){_BUSINESS_YEAR}es(?:ende|schluss){_WHOSE}\s+ist\s+"
+    )
+)
+_YEAR_ENDS_ON = tuple(
+    re.compile(words, re.IGNORECASE)
+    for words in (
+        rf"{_THE_YEAR}{_BUSINESS_YEAR}es(?:ende|schluss){_WHOSE}\s+ist\s+"
         rf"(?:(?:jeweils|immer|stets|am|der)\s+)+{_ITS_DAY}",
-        rf"{_FOR_THE}{_BUSINESS_YEAR}{_WHOSE}(?:\s+\d{{4}}(?:/\d+)?)?\s+endet\s+{_THAT_IS}+{_ITS_DAY}",
+        rf"{_THE_YEAR}{_BUSINESS_YEAR}{_WHOSE}(?:\s+\d{{4}}(?:/\d+)?)?\s+endet\s+{_THAT_IS}+{_ITS_DAY}",
         rf"{_BUSINESS_YEAR}(?:es)?{_WHOSE}[^\w.;!?]*(?:\w+\s+){{0,3}}?(?:(?:vom|am|ab)\s+)?0?1\.\s?"
         rf"(?P<from>\d{{1,2}}\b|{'|'.join(_MONTHS)}){_OF_A_YEAR}\.?"
         rf"\s*(?:bis|und\s+endet|[-–])\s*{_THAT_IS}*{_ITS_DAY}",
@@ -275,7 +293,7 @@ _YEAR_ENDS_ON = tuple(
 )
 #: … or the day before it starts: "Das Geschäftsjahr beginnt am 1. Juli".
 _YEAR_STARTS_ON = re.compile(
-    rf"{_FOR_THE}{_BUSINESS_YEAR}{_WHOSE}\s+(?:beginnt|startet)\s+{_THAT_IS}+{_ITS_DAY}", re.IGNORECASE
+    rf"{_THE_YEAR}{_BUSINESS_YEAR}{_WHOSE}\s+(?:beginnt|startet)\s+{_THAT_IS}+{_ITS_DAY}", re.IGNORECASE
 )
 #: The words that may stand between that period and the end it runs to, in either order.
 _JOIN = re.compile(
@@ -333,6 +351,14 @@ _ALLOWED = re.compile(
 )
 #: What a reading of "any day" may rest on where an end follows: "jederzeit zum Quartalsende kündbar".
 _ANY_TIME = re.compile(r"\bjederzeit\s*$", re.IGNORECASE)
+#: Words of a club's sentence on leaving, whatever their grammar ("Die Mitgliedschaft kann nur zum Jahresende beendet
+#: werden") …
+_ENDING_IT = re.compile(rf"{_NOTICE.pattern}|\bbeend", re.IGNORECASE)
+#: … and what makes the end in it no rule: a letter on this person's own cancellation.
+_ITS_OWN_LETTER = re.compile(
+    r"\b(?:ihre[rn]?|your)\s+(?:\w+\s+)?(?:kündigung|austritt|cancellation)", re.IGNORECASE
+)
+_ONLY = re.compile(r"\b(?:nur|only|ausschließlich|lediglich|erst)\b", re.IGNORECASE)
 #: Where a clause ends: not at the full stop of "zum 15. eines Monats", "Nr. 3" or "e. V.", nor before one more day
 #: ("zum 30.06. bzw. 31.12.").
 _CLAUSE_END = re.compile(
@@ -400,25 +426,24 @@ def _ends_by_day(clause: str) -> Iterator[_End]:
             yield _End(to, match.start(), match.end(), rule=len(days) > 1 or match["yearly"] is not None)
 
 
-def _business_year_ends_in(quotes: Iterable[str], notice: tuple[int, str] | None) -> int | None:
-    """The month at whose end an association's year ends by its own sentences; ``None`` where they don't say, say two,
-    or name a day that is no month's last. A span that is no whole year is none of its own, and "drei Monate vor Ende
-    des Geschäftsjahres (30.09.)" names the day three months before the calendar's end: the notice's, not the year's."""
+def _business_year_ends_in(quotes: Iterable[str]) -> tuple[int | None, bool]:
+    """The month at whose end an association's year ends by its own sentences, and whether only a day beside that end
+    says so (:data:`_BESIDE_ITS_END`); no month where they don't say, say two, or name a day that is no month's last.
+    A span that is no whole year is none of its own."""
     text = " ".join(". ".join(quotes).split())
-    months: set[int | None] = {12} if _IS_CALENDAR_YEAR.search(text) else set()
-    for pattern in _YEAR_ENDS_ON:
-        for match in pattern.finditer(text):
-            said = match.groupdict()
+    stated: set[int | None] = {12} if _IS_CALENDAR_YEAR.search(text) else set()
+    beside: set[int | None] = set()
+    for patterns, months in ((_YEAR_ENDS_ON, stated), (_BESIDE_ITS_END, beside)):
+        for match in (match for pattern in patterns for match in pattern.finditer(text)):
             [(day, month)] = _days_in(match["day"])
-            if said.get("other") or (said.get("ahead") and notice == (12 - month, "months")):
-                continue
-            if said.get("from") and _month(said["from"]) != month % 12 + 1:
-                continue
-            months.add(month if (day, month) in _LAST_DAYS else None)
+            start = match.groupdict().get("from")
+            if start is None or _month(start) == month % 12 + 1:
+                months.add(month if (day, month) in _LAST_DAYS else None)
     for match in _YEAR_STARTS_ON.finditer(text):
-        for day, month in () if match["other"] else _days_in(match["day"]):
-            months.add((month - 2) % 12 + 1 if day == 1 and month in range(1, 13) else None)
-    return months.pop() if len(months) == 1 else None
+        for day, month in _days_in(match["day"]):
+            stated.add((month - 2) % 12 + 1 if day == 1 and month in range(1, 13) else None)
+    months = stated | beside
+    return (months.pop(), not stated) if len(months) == 1 else (None, False)
 
 
 def _joined_to(
@@ -460,19 +485,37 @@ def _may_leave(clause: str, start: int, stop: int) -> bool:
     return bool(_POSSIBLE.match(rest) or _TO_LEAVE.match(rest) or (said and _MAY.search(said.group())))
 
 
+def _may_be_a_rule(clause: str, start: int, stop: int) -> bool:
+    """Whether a club's clause on leaving that names an end at ``clause[start:stop]`` may say when a member can leave,
+    in words :func:`_joined_to` doesn't know: not where something else happens then or on leaving, not one person's own
+    cancellation — nor what is allowed for a reason, without an "only"."""
+    before = clause[:start]
+    leaving = _LEAVING_TO.search(before)
+    if (
+        not _ENDING_IT.search(clause)
+        or _OTHER_EVENT.search(clause)
+        or _ITS_OWN_LETTER.search(clause)
+        or _REFUSED.match(clause[stop:])
+        or (leaving and _ON_LEAVING.search(clause[: leaving.start()]))
+    ):
+        return False
+    return not _FOR_A_REASON.search(before) or bool(_ONLY.search(before))
+
+
 def _notice_to(
-    quotes: Iterable[str], notice: tuple[int, str] | None, *, job: bool, any_day: bool
-) -> tuple[NoticeTo | None, int | None, bool]:
-    """The end the contract's notice runs to, the month a business year ends in, and whether the contract's own term's
-    end counts too (``notice_to``, ``notice_to_month``, ``notice_to_term``); no end when its sentences name none, two, or
-    another period's. An end in words comes first ("zum Quartalsende, erstmals zum 31.12."), then one by its days, then
+    quotes: Iterable[str], notice: tuple[int, str] | None, *, job: bool, club: bool, any_day: bool
+) -> tuple[NoticeTo | None, int | None, bool, bool]:
+    """The end the contract's notice runs to, the month a business year ends in and whether only a day beside that end
+    says so, and whether the contract's own term's end counts too (``notice_to``, ``notice_to_month``,
+    ``notice_to_month_unsure``, ``notice_to_term``); no end when its sentences name none, two, or another period's. An end in words comes first ("zum Quartalsende, erstmals zum 31.12."), then one by its days, then
     a business year's. A ``job``'s one day may be a dismissal's own ("kündigen wir … zum 30.06."): it says nothing, as
     one cancellation's never does, nor does a business year whose end isn't given. Where the reading says ``any_day``,
     an end counts that is joined to the notice's period, that follows "jederzeit" ("jederzeit zum Quartalsende kündbar"),
-    or that the words allow leaving at (:func:`_may_leave`)."""
-    nothing = None, None, False
+    or that the words allow leaving at (:func:`_may_leave`). A ``club``'s one end that no such words join to leaving
+    ("Der Austritt aus dem Verein ist nur zum Jahresende möglich") counts beside its term's (:func:`_may_be_a_rule`)."""
+    nothing = None, None, False, False
     quotes = list(quotes)
-    month = _business_year_ends_in(quotes, notice)
+    month, unsure = _business_year_ends_in(quotes)
     if month == 12:
         quotes = [
             _BUSINESS_YEAR_END.sub(lambda end: f"{end['to'] or ''}Jahresende", quote) for quote in quotes
@@ -490,6 +533,7 @@ def _notice_to(
         for sentence in _NEXT_SENTENCE.split(clause)
     )
     another_s = False
+    perhaps: set[NoticeTo | Literal["month"]] = set()
     for ends in (_ends_in_words, _ends_by_day, _ends_of_business_year):
         if another_s and ends is _ends_by_day:
             continue  # an end in words that isn't the notice's own: no day counts instead of it
@@ -509,6 +553,12 @@ def _notice_to(
                 if own or (about_notice and not _AHEAD_OF.match(clause, start)):
                     named.add(end)
                 found = found or own
+                if (
+                    club
+                    and (to is None or _ONLY.search(clause[:start]))
+                    and _may_be_a_rule(clause, start, stop)
+                ):
+                    perhaps.add(end)
                 to_term = to_term or (
                     own and (to in ("allowed", "cancellation") or (to == "leaving" and not rule))
                 )
@@ -517,10 +567,16 @@ def _notice_to(
             single = ends is _ends_by_day and end in ("mid_year", "calendar_year")
             unread = end == "business_year" and month is None
             if found and not others and end != "month" and not (job and (single or unread)):
-                return end, month if end == "business_year" else None, to_term
+                of_its_own = end == "business_year"
+                return end, month if of_its_own else None, unsure and of_its_own, to_term
             if found:
                 return nothing
             another_s = True
+    if len(perhaps) == 1:
+        [end] = perhaps
+        if end != "month":
+            of_its_own = end == "business_year"
+            return end, month if of_its_own else None, unsure and of_its_own, True
     return nothing
 
 
@@ -543,6 +599,12 @@ _COLLECTIVE = re.compile(
 )
 
 
+def _plain(text: str) -> str:
+    """``text`` as these patterns are written: words a line break splits joined, umlauts in one character, and "ı" and
+    "İ" (a Turkish text, a bad scan) as the "i" that a pattern which ignores case takes them for."""
+    return fold_punctuation(join_hyphenated(text)).replace("ı", "i").replace("İ", "I")
+
+
 def own_words(
     name: str,
     quotes: Iterable[str],
@@ -554,15 +616,17 @@ def own_words(
 ) -> OwnWords:
     """What the contract's ``name`` and ``quotes`` (and the other party's name) say (module docstring); ``category``,
     ``notice`` (its period: amount and unit) and ``basis`` (the day it runs to) are what was read for it."""
-    said = list(quotes)
+    name, said = _plain(name), [_plain(quote) for quote in quotes]
     text = "\n".join((name, *said))
     own, unsure = _let(name, said)
     amount, unit = notice
     member = category in _MEMBER_CATEGORIES or bool(_MEMBERSHIP.search(text))
-    to, month, to_term = _notice_to(
+    association = member and bool(_ASSOCIATION.search(f"{text}\n{party or ''}"))
+    to, month, month_unsure, to_term = _notice_to(
         said,
         (amount, unit) if amount and unit else None,
         job=category == "employment",
+        club=association,
         any_day=basis == "any_time",
     )
     return {
@@ -570,7 +634,8 @@ def own_words(
         "own_let_unsure": unsure,
         "notice_to": to,
         "notice_to_month": month,
+        "notice_to_month_unsure": month_unsure,
         "notice_to_term": to_term,
-        "association": member and bool(_ASSOCIATION.search(f"{text}\n{party or ''}")),
+        "association": association,
         "collective_agreement": bool(_COLLECTIVE.search(text)),
     }
