@@ -1023,7 +1023,8 @@ the file's SHA-256), so adding it again finds the letter already there. The `.ms
   and while letters from the watched folder wait unread it never says "all clear": "Nothing is due in
   the next 7 days from the letters that were read." (the count is not sent to the model). The model is told
   the to-dos of a group (overdue, today, the next 7 days) the most important first — by priority, then by
-  day, a payment by direct debit last — with `priority` and `collected`; the code-written note chooses the
+  day, an appointment tomorrow with the critical ones and another to-do for tomorrow with the high ones, a
+  payment by direct debit last — with `priority` and `collected`; the code-written note chooses the
   three it names in the same order. The model sees
   each to-do's dates labelled — `due`, and `send_by` when a transfer or letter must go out earlier — and
   a note that calls a send-by day "due"/"fällig" for the to-do it names (written out, or as "today",

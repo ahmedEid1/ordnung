@@ -133,6 +133,34 @@ def test_the_note_is_told_what_to_do_first_not_what_is_collected_first(store: St
     assert [entry.date for entry in agenda.next_7_days] == [thursday] * 3 + [friday] * 2
 
 
+def test_the_note_names_tomorrow_s_appointment_beside_what_is_critical(store: Store) -> None:
+    """Three critical to-dos later in the week, and a check-up tomorrow of no special priority: the check-up is named,
+    there is no other day to do it on. An errand for tomorrow stands behind the critical ones, before the rest."""
+    doc = add_doc(store, "week")
+    for title, day in (("Object to the fine", "30"), ("Send the form", "30"), ("Return the keys", "30")):
+        add_item(
+            store, doc_id=doc, title=title, kind="deadline", due_date=f"2026-09-{day}", priority="critical"
+        )
+    add_item(store, doc_id=doc, title="Check-up", kind="appointment", due_date="2026-09-29")
+    add_item(store, doc_id=doc, title="Buy stamps", kind="task", due_date="2026-09-29")
+    add_item(store, doc_id=doc, title="Water the plants", kind="task", due_date="2026-09-30")
+    agenda = build_agenda(store, TODAY)
+    assert (
+        "Next 7 days: Check-up (Tue 29 Sep); Object to the fine (Wed 30 Sep); Return the keys (Wed 30 Sep) and 3 more."
+        in agenda_text(agenda)
+    )
+    prompt = brief_request(agenda, Profile(), AppSettings()).prompt
+    told = json.loads(prompt[prompt.index("{") : prompt.rindex("}") + 1])["next_7_days"]
+    assert [row["title"] for row in told] == [
+        "Check-up",
+        "Object to the fine",
+        "Return the keys",
+        "Send the form",
+        "Buy stamps",
+        "Water the plants",
+    ]
+
+
 def test_agenda_text_is_never_all_clear_while_letters_wait() -> None:
     """Letters from the watched folder that wait unread may ask for anything: only what was read is
     clear (the count stays out of what the model sees and of the facts its note is checked against)."""

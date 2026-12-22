@@ -187,7 +187,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   later date on the same invoice stood alone.
 - **The daily note names what matters before what is collected anyway.** A group's to-dos were told by day alone, so two
   fees by direct debit on Thursday stood before a fine to pay and library books to return by Friday, and the note left
-  those out. The critical ones come first now, and a direct debit, for which there is nothing to do, last.
+  those out. The critical ones and an appointment tomorrow come first now, and a direct debit, for which there is
+  nothing to do, last.
 - **An Idea's sentences are told apart.** A to-do's text without a full stop ran into the next sentence ("… by the
   deadline shown Send it by Thu 1 Oct").
 - **"Sagen Sie den Termin drei Werktage vorher ab" no longer says "Please check".** The appointment it counts back from

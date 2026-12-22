@@ -216,12 +216,18 @@ def _sorted(entries: list[AgendaEntry]) -> list[AgendaEntry]:
     return sorted(entries, key=_entry_key)
 
 
-def _most_important_first(entries: list[AgendaEntry]) -> list[AgendaEntry]:
+def _most_important_first(entries: list[AgendaEntry], today: date) -> list[AgendaEntry]:
     """A group's to-dos as the note is told them: what the person must do by its priority, then by day; a payment
-    collected by direct debit last."""
-    return sorted(
-        entries, key=lambda entry: (entry.collected, priority_rank(entry.priority), _entry_key(entry))
-    )
+    collected by direct debit last. Tomorrow's appointment counts as critical, another to-do for tomorrow as high:
+    there is no later day to name them on."""
+    tomorrow = (today + timedelta(days=1)).isoformat()
+
+    def rank(entry: AgendaEntry) -> int:
+        at_most: Priority = "critical" if entry.kind == "appointment" else "high"
+        ranks = [priority_rank(entry.priority), *([priority_rank(at_most)] if entry.date == tomorrow else [])]
+        return min(ranks)
+
+    return sorted(entries, key=lambda entry: (entry.collected, rank(entry), _entry_key(entry)))
 
 
 def _decisions(ledger: Ledger) -> list[AgendaEntry]:
@@ -325,7 +331,9 @@ def _describe(entry: AgendaEntry, today: date, *, with_date: bool = True) -> str
 
 
 def _listing(entries: list[AgendaEntry], today: date, *, with_date: bool = True) -> str:
-    first = _sorted(_most_important_first(entries)[:MAX_LISTED])  # chosen by what matters, named by day
+    first = _sorted(
+        _most_important_first(entries, today)[:MAX_LISTED]
+    )  # chosen by what matters, named by day
     shown = [_describe(entry, today, with_date=with_date) for entry in first]
     more = len(entries) - len(shown)
     text = "; ".join(shown)
@@ -385,6 +393,8 @@ def _model_payload(agenda: Agenda) -> dict[str, object]:
     ``act_by`` day (the internal ``date`` a to-do is listed by is one of them, or today). A group's to-dos come the
     most important first, a critical or high one with its ``priority``, a direct debit as ``collected``."""
 
+    today = parse_day(agenda.date) or clock.today()
+
     def rows(entries: list[AgendaEntry]) -> list[dict[str, object]]:
         fields = {"id", "title", "kind", "due", "send_by", "amount", "currency", "party"}
         return [
@@ -393,7 +403,7 @@ def _model_payload(agenda: Agenda) -> dict[str, object]:
                 **({"priority": entry.priority} if entry.priority in ("critical", "high") else {}),
                 **({"collected": True} if entry.collected else {}),
             }
-            for entry in _most_important_first(entries)
+            for entry in _most_important_first(entries, today)
             if not entry.private
         ]
 
