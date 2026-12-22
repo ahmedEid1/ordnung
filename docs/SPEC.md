@@ -1021,7 +1021,10 @@ the file's SHA-256), so adding it again finds the letter already there. The `.ms
 - **Brief** — deterministic agenda + optional 2–3 sentence prose (cached per day + agenda hash). The
   code-written note is served as the ledger stands (a stored one only while it still says the same),
   and while letters from the watched folder wait unread it never says "all clear": "Nothing is due in
-  the next 7 days from the letters that were read." (the count is not sent to the model). The model sees
+  the next 7 days from the letters that were read." (the count is not sent to the model). The model is told
+  the to-dos of a group (overdue, today, the next 7 days) the most important first — by priority, then by
+  day, a payment by direct debit last — with `priority` and `collected`; the code-written note chooses the
+  three it names in the same order. The model sees
   each to-do's dates labelled — `due`, and `send_by` when a transfer or letter must go out earlier — and
   a note that calls a send-by day "due"/"fällig" for the to-do it names (written out, or as "today",
   "tomorrow" or a weekday) is rejected for the code-written note, which says "send by …, due …" (a fee
