@@ -61,6 +61,8 @@ LEAVING = [
     "Mit Wirkung {when} kann jedes Mitglied den Austritt erklären.",
     "Der Beitrag ist weiter zu zahlen, wenn der Austritt nicht {when} erklärt wird.",
     "Ein Ausscheiden ist, außer bei Umzug, {when} vorgesehen.",
+    "Der Austritt ist mit {dative} Frist zum Quartalsende möglich. Er muss {when} vorliegen.",
+    "Der Austritt ist mit {dative} Frist zum Quartalsende möglich. Das Schreiben muss {when} bei uns sein.",
     # … three that say it plainly where the time does and nothing else is said about the year
     "Der Austritt ist {when} möglich.",
     "Der Austritt ist mit {dative} Frist {when} zu erklären.",
@@ -81,6 +83,8 @@ WHEN: list[tuple[str, tuple[Day, ...]]] = [
     ("bis zum {day}", ()),
     ("spätestens am {day}", ()),
     ("vor dem {day}", ()),
+    ("bis Ende {month}", ()),
+    ("im {month}", ()),
     ("bis zum {day} für das Folgejahr", ()),
     ("zum {day} oder {day}", ()),
     ("zum Jahresende", (SILVESTER,)),
@@ -158,8 +162,9 @@ def _a_day(pick: random.Random) -> tuple[Day, str]:
     month = pick.randint(1, 12)
     day = pick.choice([calendar.monthrange(2027, month)[1]] * 3 + [15, 1])
     name = MONTHS[month - 1]
+    short = name if len(name) < 5 else f"{name[:3]}."
     return (month, day), pick.choice(
-        [f"{day}.{month:02d}.", f"{day}.{month}.", f"{day}. {name}", f"{day}. {name}"]
+        [f"{day}.{month:02d}.", f"{day}.{month}.", f"{day}. {name}", f"{day}. {short}", f"{day}/{month:02d}"]
     )
 
 
@@ -170,6 +175,10 @@ def _filled(pick: random.Random, text: str, **words: str) -> tuple[str, list[Day
         day, written = _a_day(pick)
         text = text.replace("{day}", written, 1)
         named.append(day)
+    if "{month}" in text:
+        month = pick.randint(1, 12)
+        text = text.replace("{month}", MONTHS[month - 1])
+        named.append((month, calendar.monthrange(2028, month)[1]))  # 29 February in a leap year
     return text.format(**words), named
 
 
@@ -196,7 +205,7 @@ def cases(seed: int, number: int) -> Iterator[Case]:
                 (when in PLAIN_WHEN and (not year or (dated and its == [SILVESTER])))
                 or (when == GESCHAEFTSJAHR and dated)
             )
-            days += [*said, *own, *its]
+            days += [*said, *own, *its, *(QUARTERS if "Quartalsende" in leaving else ())]
             quotes = [text, year, f"Die Kündigungsfrist beträgt {period}."]
             pick.shuffle(quotes)
         quotes = [quote for quote in (*quotes, pick.choice(ELSE)) if quote]

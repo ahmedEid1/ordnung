@@ -566,6 +566,8 @@ _ANY_DAY = re.compile(
     rf"|\b(?P<first>{_MONTH_NAMES})s?\b(?:\s+(?P<its>\d{{1,2}})(?:st|nd|rd|th)?\b)?(?P<of>,?\s+\d{{4}})?",
     re.IGNORECASE,
 )
+#: What only starts on such a day: "ab Januar", "seit dem 1. Mai".
+_STARTS_ON = re.compile(rf"\b(?:ab|seit|from|since)\s+(?:dem\s+)?(?:{_ANY_DAY.pattern})", re.IGNORECASE)
 #: A year or a part of one by its name ("Jahresende", "Vereinsjahr", "Quartal", "Saison") …
 _SOME_YEAR = re.compile(
     r"\b\w*(?:j[aä]hr|quart(?:al|er)|saison|season|spielzeit|semester|trimester|silvester)\w*|\byear\w*",
@@ -693,7 +695,9 @@ def _left_open(
             and re.search(_BUSINESS_YEAR, sentence, re.IGNORECASE)
         ):
             return True
-        return not _ABOUT_ANOTHER.match(sentence) and (year or bool(_BARE_DAY.search(sentence)))
+        return not _ABOUT_ANOTHER.match(sentence) and (
+            year or any(_days_named(_STARTS_ON.sub(" ", sentence)))
+        )
 
     def says_its_year(sentence: str) -> bool:
         if year_ends_in is None or not (to == "business_year" or year_ends_in == 12):

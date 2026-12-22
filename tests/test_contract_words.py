@@ -326,6 +326,11 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
         "Der Austritt ist mit drei Monaten Frist zum Jahresende möglich. Stichtag ist der 30.09.",
         ((9, 30), (12, 31)),
     ),
+    (
+        "Der Austritt ist mit drei Monaten Frist zum Jahresende möglich. Er muss bis Ende August vorliegen.",
+        ((8, 1), (8, 31), (12, 31)),
+    ),
+    ("Der Austritt ist möglich. It has to be with us by 30 June.", ((6, 30), (12, 31))),
     ("Der Austritt ist mit drei Monaten Frist vor dem 30.06. zu erklären.", ((6, 30), (12, 31))),
     ("Der Austritt ist zum Jahresende zu erklären.", ((12, 31),)),
     ("Der Austritt ist mit sechs Monaten Frist zum Jahresende möglich.", ((12, 31),)),
@@ -359,6 +364,11 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
     # another event, and no word of leaving in its sentence
     ("Der Austritt ist möglich. Der Jahresbeitrag ist zum 01.04. fällig.", ()),
     ("Kündigungsfrist: drei Monate. Die Zinsen schreiben wir zum Jahresende gut.", ()),
+    # … nor what only starts on a day
+    (
+        "Kündigungsfrist: drei Monate. Sie trainieren ab Januar für 29 Euro im Monat, ab dem 1. Mai für 25.",
+        (),
+    ),
     ("Den Beitrag, 60 Euro pro Jahr, buchen wir zum Quartalsende ab. Kündigungsfrist: drei Monate.", ()),
 ]
 

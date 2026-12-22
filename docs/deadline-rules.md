@@ -1520,10 +1520,12 @@ Terms a notice period can't say:
   a day of the year or to some year's end ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag
   ist der 30.09.", "bis Ende September") is not guessed at: the plan read from it, the end of the contract's own term,
   the calendar year's end and each day those sentences name are all planned, each day both as the contract's end and as
-  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others: a
-  wording code doesn't know can't move the last day later without saying so. Left out are a sentence that starts with a
+  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others.
+  Left out are a sentence that starts with a
   fee, a price or a statement and has no word of leaving, the contract's own year ("Vertragsjahr"), a number of years,
-  and a date with its year in a sentence that names no year's end.
+  and a date with its year in a sentence that names no year's end. The last of these is a known gap, as is a day named by
+  a feast: "Kündigung spätestens bis 30.09.2026" and "bis Michaeli" are not read, and the plan can be months later than
+  they say, with no warning.
   Read under `as_written`, `bgb309_old` and `vvg11`, whose own year may be the calendar's ("Kündbar mit einem Monat
   Frist zum Ende des Kalenderjahres", "Hauptfälligkeit ist der 1. Januar"); not where the law lets a contract end every
   month or on any day, whatever its words say (a job, a flat, a phone or a newer consumer contract), nor without a known
