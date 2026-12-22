@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"680fe4bc2003490a4b2108c3f16379937e8ed6906dbbee11a63cc466505a7461\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-04-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-social_decision-A1"
+    ],
+    "prompt_head": "Today is Sunday, 2025-04-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:35:12+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Muster BKK – Die Betriebskrankenkasse für Beispiel-Unternehmen\",\"document_date\":\"2025-04-14\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"},{\"label\":\"Unser Zeichen\",\"value\":\"HM-25-044712\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against refusal of orthopedic insole cost coverage\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.\",\"computation\":\"Letter dated Mon 14.04.2025; no separate posting-day note is given, so the posting day is the letter's date. Sender is a statutory health insurer (Krankenkasse), so social law (§ 37 Abs. 2 SGB X) applies: delivery is deemed on the 4th day after posting, and this 4-day point is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R). Mon 14.04.2025 + 4 days = Fri 18.04.2025 (deemed Bekanntgabe). The one-month Widerspruchsfrist runs from this delivery day: Fri 18.04.2025 + 1 month = Sun 18.05.2025 (same day-of-month rule, §§ 187, 188 BGB). Since this is the END of the period, it is moved under § 26 Abs. 3 SGB X / § 193 BGB to the next working day: Monday 19.05.2025.\",\"due_date\":\"2025-05-19\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Muster BKK – Die Betriebskrankenkasse für Beispiel-Unternehmen",
+      "document_date": "2025-04-14",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        },
+        {
+          "label": "Unser Zeichen",
+          "value": "HM-25-044712"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against refusal of orthopedic insole cost coverage",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.",
+          "computation": "Letter dated Mon 14.04.2025; no separate posting-day note is given, so the posting day is the letter's date. Sender is a statutory health insurer (Krankenkasse), so social law (§ 37 Abs. 2 SGB X) applies: delivery is deemed on the 4th day after posting, and this 4-day point is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R). Mon 14.04.2025 + 4 days = Fri 18.04.2025 (deemed Bekanntgabe). The one-month Widerspruchsfrist runs from this delivery day: Fri 18.04.2025 + 1 month = Sun 18.05.2025 (same day-of-month rule, §§ 187, 188 BGB). Since this is the END of the period, it is moved under § 26 Abs. 3 SGB X / § 193 BGB to the next working day: Monday 19.05.2025.",
+          "due_date": "2025-05-19",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2646,
+      "cache_read_tokens": 31409,
+      "cache_creation_tokens": 3856,
+      "cost_usd": 0.0481738,
+      "duration_ms": 22923,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

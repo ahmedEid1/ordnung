@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"66d72469a157e4a8c4e622ced4c981e22f15afdbf3995efcae4d8d83e72eefb5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-05\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-tax_assessment-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-04-05 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:35:48+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[11405,634],\"contract\":null,\"document_date\":\"2026-03-26\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay income tax back payment (Nachzahlung)\",\"quote\":\"Bitte zahlen Sie 634,00 € bis zum 30.04.2026.\",\"computation\":\"Letter states an explicit calendar due date, 30 April 2026 (a Thursday, no public holiday in NW). No adjustment needed; used as written.\",\"due_date\":\"2026-04-30\",\"confidence\":\"high\",\"amount\":634},{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the tax assessment\",\"quote\":\"Frist: ein Monat nach Bekanntgabe dieses Bescheids.\",\"computation\":\"The letter states an explicit posting (Aufgabe zur Post) date: 'Dieser Bescheid wurde am 30.03.2026 zur Post gegeben.' (Monday). Under § 122 Abs. 2 Nr. 1 AO a Finanzamt notice counts as delivered on the 4th day after posting, since posted on/after 1 Jan 2025. Counting from 30.03.2026: day1=31.03 (Tue), day2=01.04 (Wed), day3=02.04 (Thu), day4=03.04 (Fri) = Good Friday 2026, a nationwide public holiday. Under § 108 Abs. 3 AO, if the 4th day is a Saturday, Sunday or holiday, delivery moves to the next working day. 04.04 is Saturday, 05.04 Sunday, 06.04 is Easter Monday (nationwide holiday) — the next working day is Tuesday 07.04.2026, which becomes the deemed delivery (Bekanntgabe) date. The one-month objection period (§ 355 Abs. 1 AO) then runs from 07.04.2026 to the same-numbered day one month later: 07.05.2026 (Thursday), which is not a weekend or holiday, so no further shift applies.\",\"due_date\":\"2026-05-07\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        11405,
+        634
+      ],
+      "contract": null,
+      "document_date": "2026-03-26",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay income tax back payment (Nachzahlung)",
+          "quote": "Bitte zahlen Sie 634,00 € bis zum 30.04.2026.",
+          "computation": "Letter states an explicit calendar due date, 30 April 2026 (a Thursday, no public holiday in NW). No adjustment needed; used as written.",
+          "due_date": "2026-04-30",
+          "confidence": "high",
+          "amount": 634
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the tax assessment",
+          "quote": "Frist: ein Monat nach Bekanntgabe dieses Bescheids.",
+          "computation": "The letter states an explicit posting (Aufgabe zur Post) date: 'Dieser Bescheid wurde am 30.03.2026 zur Post gegeben.' (Monday). Under § 122 Abs. 2 Nr. 1 AO a Finanzamt notice counts as delivered on the 4th day after posting, since posted on/after 1 Jan 2025. Counting from 30.03.2026: day1=31.03 (Tue), day2=01.04 (Wed), day3=02.04 (Thu), day4=03.04 (Fri) = Good Friday 2026, a nationwide public holiday. Under § 108 Abs. 3 AO, if the 4th day is a Saturday, Sunday or holiday, delivery moves to the next working day. 04.04 is Saturday, 05.04 Sunday, 06.04 is Easter Monday (nationwide holiday) — the next working day is Tuesday 07.04.2026, which becomes the deemed delivery (Bekanntgabe) date. The one-month objection period (§ 355 Abs. 1 AO) then runs from 07.04.2026 to the same-numbered day one month later: 07.05.2026 (Thursday), which is not a weekend or holiday, so no further shift applies.",
+          "due_date": "2026-05-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3756,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 2052,
+      "cost_usd": 0.048719399999999996,
+      "duration_ms": 35403,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
