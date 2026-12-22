@@ -395,6 +395,7 @@ class LedgerTools:
             letter = self.store.get_document(item.doc_id) if item.doc_id else None
             return _explain_item(
                 item,
+                today=ledger.today,
                 in_person=in_person,
                 withheld=letter is not None and not _shareable(letter),
                 scam=_scam_signs(ledger, item),
@@ -1598,6 +1599,7 @@ def _cites_document(contract: Contract, doc_id: str) -> bool:
 def _explain_item(
     item: Item,
     *,
+    today: date,
     in_person: bool = False,
     withheld: bool = False,
     scam: Sequence[str] = (),
@@ -1636,7 +1638,7 @@ def _explain_item(
         "scam_warning": bool(scam) or None,
         "payment_note": payment_note(item),
         **(repeat or {}),
-        "receipt": _receipt(receipt) if receipt is not None else None,
+        "receipt": _receipt(receipt, today) if receipt is not None else None,
         "rules": _rules(receipt.rule_ids, receipt.steps) if receipt is not None else [],
         "disclaimer": _disclaimer(),
     }
@@ -1691,11 +1693,11 @@ def _explain_contract(
     return ToolAnswer(record, letters.by_id)
 
 
-def _receipt(receipt: ComputationReceipt) -> dict[str, Any]:
+def _receipt(receipt: ComputationReceipt, today: date) -> dict[str, Any]:
     """A to-do's receipt, its safe day named as the day to arrive by that it is
     (:func:`~ordnung.assistant.channels.safer_arrival`)."""
     fields = receipt.model_dump(exclude={"rule_ids", "safe_date"})
-    return fields | safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by)
+    return fields | safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by, today)
 
 
 def _rules(rule_ids: Iterable[str], steps: Iterable[Any]) -> list[dict[str, Any]]:

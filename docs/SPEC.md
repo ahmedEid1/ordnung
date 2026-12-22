@@ -1165,7 +1165,8 @@ HTML and without remote images.
   `must_arrive_by`, the last day a cancellation may arrive (the engine's `cancel_by`; a to-do's `due_date`);
   and `safer_to_arrive_by`, the engine's `safe_date` where it differs from the last day and `send_by` is
   earlier still — the working day a letter or a payment should have arrived by — with a note that it is never the
-  day to send it (`channels.safer_arrival`; the rules tools' `compute_deadline` too). A bare `safe_date` had been given to people as the day to post by.
+  day to send it, or, once `send_by` is over, to send it today by the fastest way (`channels.safer_arrival`; the rules
+  tools' `compute_deadline` too). A bare `safe_date` had been given to people as the day to post by.
 - **What the record says.** `money_summary` lists open payments with no stored due date and, apart, the
   demands of letters with scam signs (`do_not_pay`, there only when there are any: not to be paid until the person has checked with
   the sender — a real sender whose bank details changed shows the same signs), with `today` and each
@@ -1255,9 +1256,11 @@ HTML and without remote images.
   in the limits).
 - **In words.** A field's name in the answer ("needs_check", "must_arrive_by") is written in plain words, in the
   answer's language, before the check reads it (`support.in_words`). A sentence that states a record's safe day
-  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it — unless the
-  sentence says both itself ("post it by 26 Oct, so that it arrives by 30 Oct") or another record it cites gives the
-  same day.
+  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it (once that is here or
+  over: today, by the fastest way allowed) — unless the sentence calls it a day to arrive and the answer states the day
+  to send it too ("post it by 26 Oct, so that it arrives by 30 Oct"), names a way that arrives at once (an e-mail, in
+  person), or another record it cites gives the same day. A sentence that says to send something on or by its last day
+  to arrive gets the same note.
 - **The note.** What was left out, quoted or cited, the citations removed and the weekday names
   corrected, and why — worded as what is true, for a non-expert ("isn't among the dates and amounts
   Ordnung saved for the linked letter, to-do or contract"; "a letter's text has it") — and, for the records concerned, their own dates or amounts on file (never

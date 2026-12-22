@@ -200,7 +200,7 @@ from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from ordnung.assistant.channels import SAFER_ARRIVAL, parse_tool_result
 from ordnung.assistant.citations import ID_PREFIXES, marker_spans, parse_citations
@@ -2397,8 +2397,9 @@ class TurnEvidence:
     record_index: _Index = field(default_factory=_Index, compare=False)
     suspicious: frozenset[str] = frozenset()
     payment_notes: Mapping[str, frozenset[str]] = field(default_factory=dict)
-    safe_days: Mapping[str, frozenset[tuple[date, date]]] = field(default_factory=dict)
-    """A to-do's, contract's or letter's safe days to *arrive* by, each with the earlier day to post by (rule 6)."""
+    arrivals: Mapping[str, frozenset[Arrival]] = field(default_factory=dict)
+    """A to-do's, contract's or letter's days to *arrive* by, each with the earlier day to post by."""
+    today: date | None = None
     fields: frozenset[str] = frozenset()
     """The tools' own names in this turn's results — fields and kinds with an underscore — which
     :func:`in_words` writes out when the answer repeats one."""
@@ -2467,7 +2468,8 @@ class TurnEvidence:
             suspicious=frozenset(collector.suspicious),
             payment_notes={ref: frozenset(kinds) for ref, kinds in collector.noted.items()},
             noted_values=tuple(collector.noted_values),
-            safe_days={ref: frozenset(days) for ref, days in collector.safe_days.items()},
+            arrivals={ref: frozenset(days) for ref, days in collector.arrivals.items()},
+            today=today,
             fields=frozenset(collector.fields),
         )
 
@@ -2491,31 +2493,39 @@ class TurnEvidence:
 
     def posting_days(
         self, values: Iterable[Value], refs: Collection[str], said: str
-    ) -> Iterator[tuple[date, date]]:
-        """Of the cited records' safe days to arrive by, those a kept sentence (``said``, as read) states, each with
-        the earlier day to post by (policy rule 6) — not a day another cited record gives too, or another to-do of the
-        cited letter has ("Your rent is due on 30 Oct and your electricity contract can be cancelled until 31 Oct"),
-        nor one the sentence calls a day to arrive beside the day to post ("post it by 26 Oct, so that it arrives by
-        30 Oct"): the note would correct what is right."""
-        days = sorted({pair for ref in refs for pair in self.safe_days.get(ref, ())})
-        stated = [value for value in values if value.kind == "date"]
+    ) -> Iterator[tuple[Arrival, bool]]:
+        """Of the cited records' days to arrive by, those a kept sentence (``said``, as read) states and may give as
+        the day to send it: a safe day, and with it whether the sentence calls it one to arrive (then the day to post
+        may stand in another sentence); a last day only where the sentence says to send it then and doesn't give the
+        day to post. Not a day another cited record gives too, or another to-do of the cited letter has ("Your rent is
+        due on 30 Oct and your electricity contract can be cancelled until 31 Oct"), nor what is sent and arrives on
+        one day (an e-mail, in person): the note would correct what is right."""
+        days = sorted({day for ref in refs for day in self.arrivals.get(ref, ())})
+        stated = list(values)
 
         def saying(day: date) -> list[Value]:
-            facts = FactSet()
-            facts.add_date(day)
-            return [value for value in stated if value.dates and value.found_in(facts)]
+            return _dated(stated, day)
 
-        for arrive, post in days:
-            named = saying(arrive)
-            told = saying(post) and all(_called_arrival(said, value) for value in named)
-            others = [ref for ref in refs if (arrive, post) not in self.safe_days.get(ref, ())]
+        same_day = _SAME_DAY_WAY.search(said) and not _BY_POST.search(said)
+        ahead = [day for day in days if not self.today or day.day >= self.today]
+        for arrival in [] if same_day else ahead:
+            named = saying(arrival.day)
+            arrives = all(_called_arrival(said, value) for value in named)
+            others = [ref for ref in refs if arrival not in self.arrivals.get(ref, ())]
             another_s = any(
-                arrive in self.record.get(ref, _EMPTY).dates for ref in others if not ref.startswith("pty_")
+                arrival.day in self.record.get(ref, _EMPTY).dates
+                for ref in others
+                if not ref.startswith("pty_")
             ) or any(
-                own.day == arrive for ref in refs if ref.startswith("doc_") for own in self.own.get(ref, ())
+                own.day == arrival.day
+                for ref in refs
+                if ref.startswith("doc_") and not arrival.last
+                for own in self.own.get(ref, ())
             )
-            if named and not told and not another_s:
-                yield arrive, post
+            if not named or another_s or (arrival.last and saying(arrival.post)):
+                continue
+            if not arrival.last or any(_told_to_send(said, value) for value in named):
+                yield arrival, arrives
 
     def payment_notes_of(self, cited: Iterable[str]) -> list[str]:
         """The payment notes (:data:`_PAYMENT_NOTES`) of the cited records — a to-do the app says to decide
@@ -2595,7 +2605,7 @@ class _Collector:
         self.suspicious: set[str] = set()
         self.noted: dict[str, set[str]] = defaultdict(set)
         self.noted_values: list[tuple[str, frozenset[str], FactSet]] = []
-        self.safe_days: dict[str, set[tuple[date, date]]] = defaultdict(set)
+        self.arrivals: dict[str, set[Arrival]] = defaultdict(set)
         self.fields: set[str] = set()
         self.context = FactSet()
         self.totals = FactSet()
@@ -2646,11 +2656,13 @@ class _Collector:
                 for owner in here:
                     self.own[owner].add(value)
             self.fields.update(_field_names(node))
-            arrive, post = _iso_day(node.get(SAFER_ARRIVAL)), _iso_day(node.get("send_by"))
-            if arrive is not None and post is not None and post < arrive:
-                for owner in here:
-                    if owner.startswith(("itm_", "ctr_", "doc_")):
-                        self.safe_days[owner].add((arrive, post))
+            post = _iso_day(node.get("send_by"))
+            last = node.get("must_arrive_by") or (node.get("kind") == "deadline" and node.get("due_date"))
+            for day, is_last in ((_iso_day(node.get(SAFER_ARRIVAL)), False), (_iso_day(last), True)):
+                if day is not None and post is not None and post < day:
+                    for owner in here:
+                        if owner.startswith(("itm_", "ctr_", "doc_")):
+                            self.arrivals[owner].add(Arrival(day, post, is_last))
             for child_key, value in node.items():
                 self._visit(
                     value,
@@ -3035,27 +3047,105 @@ _PAYMENT_NOTES: Mapping[str, tuple[str, str]] = {
 }
 
 
-_ARRIVES = r"(?:arriv\w*|ankomm\w*|angekommen|eintreff\w*|eintrifft|eingeh\w*|eingegangen)"
+_ARRIVES = (
+    r"(?:arriv\w*|reach\w*|receiv\w*|deliver\w*|(?:get|gets|be|is)\s+there|ankomm\w*|angekommen|eintreff\w*|eintrifft"
+    r"|eingeh\w*|eingegangen|zugeh\w*|zugegangen|vorlieg\w*|da\s+(?:ist|sein))"
+)
+_NO_VERB = r"(?<!\bby\s)(?<!\b(?:the|per|via|der|die)\s)"  # "it must arrive by post by 14 Oct"
 _ARRIVES_OR_SENT = re.compile(
-    rf"\b(?:(?P<arrives>{_ARRIVES})|send\w*|sent|post(?:ed|ing)?|mail(?:ed)?|\w*(?:schick|send)(?:en|e|t)|ab)\b",
+    rf"\b(?:(?P<arrives>{_ARRIVES})|(?P<sends>send|sent|sending|{_NO_VERB}post(?:ed|ing)?|mail(?:ed)?"
+    r"|\w*(?:schick|send)(?:en|e|t))|send\w*|ab)\b",
     re.IGNORECASE,
 )
 _ARRIVES_THEN = re.compile(rf"\s*(?:bei\s+\w+\s+)?{_ARRIVES}\b", re.IGNORECASE)
+_SENDS_THEN = re.compile(
+    r",?\s*(?:post|send|mail|(?:ab|ver)?(?:zu|ge)?(?:schick|send|sand)(?:en|et|e|t))\b",
+    re.IGNORECASE,
+)
+#: Right before a day by which something is to be sent, a weekday aside: "by Wed 14 Oct", "spätestens am Mi 14.10.".
+_BY_THEN = re.compile(
+    r"\b(?:by|before|until|till|on|than|bis|am|zum|spätestens)[:*]*\s+(?:\w{2,10}[.,]{0,2}\s+)?$",
+    re.IGNORECASE,
+)
+#: Ways that arrive on the day they are sent …
+_SAME_DAY_WAY = re.compile(
+    r"\be-?mails?\b|\bfax\w*|\bonline\b|portal\b|\bin\s+person\b|\bpersönlich\b", re.IGNORECASE
+)
+#: … and the one that doesn't, also where a sentence names both.
+_BY_POST = re.compile(r"\bpost|\bletter\b|\bbrief\b", re.IGNORECASE)
+
+
+def _dated(values: Iterable[Value], day: date) -> list[Value]:
+    """Those of ``values`` that are the date ``day``."""
+    facts = FactSet()
+    facts.add_date(day)
+    return [value for value in values if value.kind == "date" and value.dates and value.found_in(facts)]
+
+
+def _moves_before(said: str, value: Value) -> list[re.Match[str]]:
+    """The words on sending and arriving in the 300 characters before ``value`` (a bound, as a sentence may state one
+    day many times)."""
+    return list(_ARRIVES_OR_SENT.finditer(said, max(0, value.start - 300), max(0, value.start)))
 
 
 def _called_arrival(said: str, value: Value) -> bool:
     """Whether the sentence calls ``value`` a day to arrive: the last word on sending or arriving before it says so
     ("so that it arrives by Fri 30 Oct"), or the word right after it ("damit sie am 30.10. ankommt")."""
-    before = list(_ARRIVES_OR_SENT.finditer(said, 0, value.start))
+    before = _moves_before(said, value)
     return bool((before and before[-1]["arrives"]) or _ARRIVES_THEN.match(said, value.end))
 
 
-_ARRIVAL_NOTE = (
-    "{arrive} is the day it should have arrived by, not the day to send it: send it by {post}.",
-    "{arrive} ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden: Senden Sie es bis {post} "
-    "ab.",
+def _told_to_send(said: str, value: Value) -> bool:
+    """Whether the sentence says to send something by or on ``value``: the last word on sending or arriving before it is
+    a sending one, in the same clause ("Post your cancellation by Wed 14 Oct"), or one follows right after it ("muss bis
+    zum 14.10. abgeschickt werden")."""
+    start = max(0, value.start - 40)
+    by = _BY_THEN.search(said[start : max(start, value.start)])
+    if by is None:
+        return False
+    before = _moves_before(said, value)
+    between = said[before[-1].end() : start + by.start()] if before else ""
+    asked = bool(before and before[-1]["sends"]) and not re.search(r"[.;:,()]\s", between)
+    return asked or _SENDS_THEN.match(said, value.end) is not None
+
+
+class Arrival(NamedTuple):
+    """A day something has to arrive by: a safe one, or (``last``) the last one; ``post``, the earlier day to post it."""
+
+    day: date
+    post: date
+    last: bool
+
+    def note(self, style: Style, today: date | None) -> str:
+        """What the note says under a sentence that gives it as the day to send — once the day to post has come or
+        passed, not that day but the fastest way."""
+        which, send = (
+            _ARRIVAL_NOTES[1 if self.last else 0],
+            _SEND_NOTES[1 if today and self.post <= today else 0],
+        )
+        german = 1 if style.german else 0
+        return f"{which[german]} {send[german]}".format(day=style.date(self.day), post=style.date(self.post))
+
+
+_ARRIVAL_NOTES = (
+    (
+        "{day} is the day it should have arrived by, not the day to send it:",
+        "{day} ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden:",
+    ),
+    (
+        "{day} is the last day it may arrive, not the day to send it:",
+        "{day} ist der letzte Tag, an dem es ankommen darf, nicht der Tag zum Absenden:",
+    ),
 )
-"""What the note says under a sentence that states a safe day to arrive by (rule 6)."""
+_SEND_NOTES = (
+    ("send it by {post}.", "Senden Sie es bis {post} ab."),
+    (
+        "the usual day to post it is here or has passed, so send it today by the fastest way allowed (online, e-mail, "
+        "fax or in person).",
+        "Der übliche Tag zum Absenden ist da oder vorbei, senden Sie es also heute auf dem schnellsten erlaubten Weg "
+        "(online, E-Mail, Fax oder persönlich).",
+    ),
+)
 _FIELD_WORDS: Mapping[str, tuple[str, str]] = {
     "must_arrive_by": ("must arrive by", "muss ankommen bis"),
     "cancel_by": ("cancel by", "kündigen bis"),
@@ -3187,7 +3277,7 @@ class CheckedAnswer:
     record_values: tuple[str, ...] = ()
     style: Style = ENGLISH
     payment_notes: tuple[str, ...] = ()
-    arrival_days: tuple[tuple[date, date], ...] = ()
+    arrivals: tuple[str, ...] = ()
 
     @property
     def removed(self) -> list[SentenceCheck]:
@@ -3223,12 +3313,7 @@ class CheckedAnswer:
         # the counts and Ordnung's own values it was the last sentence)
         parts = [
             *(_PAYMENT_NOTES[kind][1 if style.german else 0] for kind in self.payment_notes),
-            *(
-                _ARRIVAL_NOTE[1 if style.german else 0].format(
-                    arrive=style.date(arrive), post=style.date(post)
-                )
-                for arrive, post in self.arrival_days
-            ),
+            *self.arrivals,
             _counted("removed_value", sum(1 for c in self.removed if c.reason == "value"), style),
             _counted("removed_letter", sum(1 for c in self.removed if c.reason == "letter"), style),
             _counted("redacted", sum(len(c.left_out) for c in kept) - in_letter, style),
@@ -3265,7 +3350,8 @@ def check_answer(
     checks: list[SentenceCheck] = []
     forged = 0
     lead: list[str] = []  # the records the line leading a list cites (rule 2)
-    arrivals: dict[tuple[date, date], None] = {}  # the safe days to arrive by the kept sentences state
+    arrivals: dict[Arrival, bool] = {}  # the days to arrive by the kept sentences state, all as such or not
+    stated: list[Value] = []
     noted: dict[str, None] = {}  # the payment notes of the records the kept sentences cite
     for unit in _units(text.splitlines(), german=german):
         line = unit[0]
@@ -3308,7 +3394,9 @@ def check_answer(
                 kept.append(check.result)
                 refs = [*cited, *check.added]
                 noted.update(dict.fromkeys(evidence.notes_for(check.supported, refs)))
-                arrivals.update(dict.fromkeys(evidence.posting_days(check.supported, refs, reading.text)))
+                stated += check.supported
+                for arrival, arrives in evidence.posting_days(check.supported, refs, reading.text):
+                    arrivals[arrival] = arrives and arrivals.get(arrival, True)
         if kept:
             lines.append(start + " ".join(kept).replace("\n", "\n" + continuation))
         line_ids = list(dict.fromkeys(ref for ids in own for ref in ids))
@@ -3320,9 +3408,10 @@ def check_answer(
     # a record's own value the note gives comes with that record's payment note
     noted.update(dict.fromkeys(evidence.payment_notes_of(concerned)))
     kinds = tuple(sorted(noted, key=_NOTE_ORDER.index))
-    return CheckedAnswer(
-        "\n".join(lines), tuple(checks), forged, record_values, style, kinds, tuple(sorted(arrivals))
-    )
+    # "Safer to arrive by: Fri 30 Oct" with "Post it by: Mon 26 Oct" on another line is right
+    right = {arrival for arrival, arrives in arrivals.items() if arrives and _dated(stated, arrival.post)}
+    notes = tuple(day.note(style, evidence.today) for day in sorted(arrivals) if day not in right)
+    return CheckedAnswer("\n".join(lines), tuple(checks), forged, record_values, style, kinds, notes)
 
 
 _LINE_NUMBER = re.compile(r"^\s*(?P<n>\d{1,9})(?P<mark>[.)])\s")

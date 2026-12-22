@@ -36,6 +36,7 @@ from ordnung.assistant.channels import (
     RECORD_CLOSE,
     RECORD_OPEN,
     RESULT_BUDGET,
+    SAFER_ARRIVAL_LATE_NOTE,
     SAFER_ARRIVAL_NOTE,
     ToolAnswer,
     parse_tool_result,
@@ -464,6 +465,13 @@ def test_no_day_to_arrive_by_where_the_day_to_send_is_not_earlier(store: Store, 
     assert safer_arrival("2027-01-02", "2026-12-31", None) == {}
     assert safer_arrival("2027-01-02", "2026-12-31", "2026-12-31") == {}
     assert safer_arrival("2027-01-02", "2026-12-31", "2026-12-29")["safer_to_arrive_by"] == "2026-12-31"
+    # a to-do keeps the day to send it was filed with: once that is over, the note says so instead of pointing at it
+    for today, note in (
+        (date(2026, 12, 29), SAFER_ARRIVAL_NOTE),
+        (date(2026, 12, 30), SAFER_ARRIVAL_LATE_NOTE),
+    ):
+        told = safer_arrival("2027-01-02", "2026-12-31", "2026-12-29", today)
+        assert told["safer_to_arrive_by_note"] == note
 
 
 def test_of_two_price_increases_the_contract_gives_the_window_that_closes_first(
