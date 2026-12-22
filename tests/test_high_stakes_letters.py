@@ -36,6 +36,7 @@ from ordnung.ingest.plan import (
 from ordnung.models import DocumentExtraction, Item, Recurrence
 from ordnung.rules import RuleContext
 from ordnung.rules.advice import LATE_STATEMENT_WARNING, RENT_INCREASE_PAYMENT_WARNING
+from ordnung.rules.deadlines import from_stated_delivery
 from test_api_support import TODAY, Api, ApiRouter, api_for
 
 MB_QUOTE = "Sie können binnen zwei Wochen seit der Zustellung dieses Bescheids Widerspruch erheben."
@@ -1022,6 +1023,38 @@ async def test_a_court_order_that_states_its_service_day_counts_from_it(
         assert (objection.due_date, objection.computation.confidence) == ("2026-10-08", "medium")
         assert "Thu 24 Sep 2026 (as stated on the letter)" in objection.computation.summary
         assert not any("yellow envelope" in warning for warning in objection.computation.warnings)
+        # the card doesn't send the person to a question the page no longer asks
+        card = (await api.client.get(f"/api/documents/{doc_id}")).json()["advice"]
+        assert card["steps"][0].startswith("The period counts from the delivery date the letter states")
+        # a date the person sets is no day the letter states: the card asks for the envelope's again
+        await api.client.patch(f"/api/items/{objection.id}", json={"due_date": "2026-10-07"})
+        card = (await api.client.get(f"/api/documents/{doc_id}")).json()["advice"]
+        assert card["steps"][0].startswith("Find the delivery date on the yellow envelope")
+
+
+DELIVERED_DISMISSAL = replace(
+    DISMISSAL,
+    marker="Durch Boten am 25.09.2026",
+    pages=(
+        (
+            *DISMISSAL.pages[0][:3],
+            "Durch Boten am 25.09.2026 um 10:20 Uhr in Ihren Briefkasten eingeworfen.",
+            *DISMISSAL.pages[0][3:],
+        ),
+    ),
+)
+
+
+async def test_a_dismissal_that_states_its_delivery_day_counts_every_date_from_it(data_dir: Path) -> None:
+    """The three weeks for the court action and the registration as job-seeking alike: both receipts name the day, so
+    the page doesn't say they count from the letter's date, and the card doesn't ask for the day."""
+    async with api_for(data_dir, router=_router_for(DELIVERED_DISMISSAL)) as api:
+        doc_id = await _read(api, DELIVERED_DISMISSAL)
+        items = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.computation is not None]
+        assert {rule for item in items for rule in item.computation.rule_ids} >= {"kschg_4", "sgb3_38"}
+        assert all(from_stated_delivery(item.computation) for item in items)
+        card = (await api.client.get(f"/api/documents/{doc_id}")).json()["advice"]
+        assert card["steps"][0].startswith("The three weeks count from the delivery day the letter states")
 
 
 async def test_a_labour_courts_payment_order_gives_one_week(data_dir: Path) -> None:

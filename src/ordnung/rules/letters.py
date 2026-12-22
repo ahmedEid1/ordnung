@@ -48,7 +48,7 @@ import re
 from collections.abc import Callable
 from datetime import date, timedelta
 
-from ordnung.models import ComputationReceipt, DateSpec, PeriodUnit
+from ordnung.models import ComputationReceipt, ComputationStep, DateSpec, PeriodUnit
 from ordnung.rules import calendar_de, routing
 from ordnung.rules.consumer import WITHDRAWAL_DAYS, withdrawal_end
 from ordnung.rules.deadlines import (
@@ -88,6 +88,9 @@ def _arrival(spec: DateSpec, ctx: RuleContext, trace: Trace) -> date | None:
         update={"anchor": "receipt", "anchor_date": spec.anchor_date if spec.anchor == "receipt" else None}
     )
     anchor = _resolve_anchor(as_receipt, ctx, trace)
+    if anchor and anchor.source == "stated_receipt":
+        label = f"Delivery on {fmt_date(anchor.day)} (as stated on the letter)"
+        trace.steps.append(ComputationStep(label=label, date=anchor.day.isoformat()))
     return anchor.day if anchor else None
 
 

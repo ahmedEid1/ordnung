@@ -22,6 +22,7 @@ from ordnung import clock
 from ordnung.ingest.gaps import DEADLINE_TITLE, deadline_items, formally_served, letter_date, remedy_notices
 from ordnung.ingest.verify import DEADLINE_LEFT_OUT, REASON_TEXT
 from ordnung.models import ExtractedItem
+from ordnung.rules.deadlines import STATED_DELIVERY
 from test_api_support import api_for
 from test_reading_gaps import blank, page
 from test_reading_gaps_dated_notices import check_due
@@ -538,6 +539,8 @@ async def test_a_conflicted_served_letter_still_cites_the_envelope(
         doc_id = str(body["documents"][0]["id"])
         [item] = (await api.client.get(f"/api/documents/{doc_id}")).json()["items"]
         assert "pzu" in item["computation"]["rule_ids"]
+        # the notice's date is kept, counted from the letter's own: nothing says the letter states its delivery
+        assert not STATED_DELIVERY.search(item["computation"]["summary"])
 
 
 # --------------------------------------------------------------------------------------------------

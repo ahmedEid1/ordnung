@@ -62,6 +62,7 @@ import {
   otherLawDeadlines,
   scamSuggestion,
   usesLaw,
+  statedDelivery,
   verdictWords,
   withoutIfYouDisagree,
   waitAgainId,
@@ -536,6 +537,7 @@ export function VerdictCard({ detail, primary, onAskArrival, onAnswered }: Verdi
           debit={debit}
           checkDate={checkDate}
           askArrival={askArrival}
+          stated={statedDelivery(open, doc)}
           served={isServed(doc, [open])}
           onAskArrival={onAskArrival}
         />
@@ -593,6 +595,7 @@ function DateBox({
   debit,
   checkDate,
   askArrival,
+  stated,
   served,
   onAskArrival,
 }: {
@@ -603,6 +606,8 @@ function DateBox({
   debit: boolean;
   checkDate: boolean;
   askArrival: boolean;
+  /** the delivery day the letter states that the date counts from, while the person has entered none */
+  stated: string | null;
   served: boolean;
   onAskArrival?: () => void;
 }) {
@@ -669,6 +674,16 @@ function DateBox({
                 </button>
               ) : null}
             </span>
+          </p>
+        ) : null}
+        {stated ? (
+          <p className="mt-2.5 text-[13px] leading-5 text-muted">
+            Counted from delivery on {stated}, as the letter states.{" "}
+            {onAskArrival ? (
+              <button type="button" onClick={onAskArrival} className="font-semibold underline underline-offset-2 hover:no-underline">
+                Not right? Enter the day
+              </button>
+            ) : null}
           </p>
         ) : null}
         {item.computation ? (
