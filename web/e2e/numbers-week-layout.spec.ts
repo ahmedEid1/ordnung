@@ -128,7 +128,9 @@ for (const [variant, label] of Object.entries(LONG_LABELS)) {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.route("**/api/numbers", async (route) => {
       const numbers = await (await route.fetch()).json();
-      const [first, ...rest] = numbers.organisations;
+      // the first one with a number of the person's (an office's sheet may hold none, only how to reach it)
+      const first = numbers.organisations.find((sheet: { numbers: unknown[] }) => sheet.numbers.length > 0);
+      const rest = numbers.organisations.filter((sheet: unknown) => sheet !== first);
       const [n, ...more] = first.numbers;
       await route.fulfill({ json: { ...numbers, organisations: [{ ...first, numbers: [{ ...n, kind: "other", name: "Your number", label }, ...more] }, ...rest] } });
     });
