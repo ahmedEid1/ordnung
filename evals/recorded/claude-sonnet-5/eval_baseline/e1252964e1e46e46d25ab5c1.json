@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d5fc4acdfb03198101076b1e06b84ef6d05d6c24bfbf9f958692b9610fd328b0\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2025-11-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-C1"
+    ],
+    "prompt_head": "Today is Saturday, 2025-11-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docum",
+    "recorded_at": "2026-12-22T13:19:52+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielhausen\",\"document_date\":\"2025-10-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"31/217/40955\"}],\"amounts\":[7012,767],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against the 2024 income tax assessment\",\"quote\":\"Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids beim Finanzamt Beispielhausen, Am Musterwall 7, 31134 Beispielhausen, schriftlich oder elektronisch einzulegen oder dort zur Niederschrift zu erklären.\",\"computation\":\"Posting day = letter's date, Mon 27.10.2025 (no later stated posting date). Tax law deemed delivery (§122 Abs.2 Nr.1 AO): 4th day after posting = Fri 31.10.2025. 31 October is Reformationstag, a public holiday in Niedersachsen, where both the Finanzamt and the recipient are located, so under §108 Abs.3 AO the delivery day moves to the next working day: Sat 01.11. and Sun 02.11. are non-working, so delivery (Bekanntgabe) = Mon 03.11.2025. One-month Einspruch period (§355 Abs.1 AO, §108 Abs.1 AO with §188 Abs.2 BGB): the day of delivery is not counted; the period ends on the day of the following month bearing the same number, i.e. Wed 03.12.2025. That day is a normal working day (no weekend/holiday adjustment needed).\",\"due_date\":\"2025-12-03\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Expected refund payout from the Finanzamt\",\"quote\":\"Die Auszahlung erfolgt in den nächsten Tagen auf das bekannte Konto.\",\"computation\":\"The letter only states that payout will occur 'in the next few days' without giving an exact date, and this is an action of the Finanzamt, not an obligation of the recipient, so no precise due date can be computed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":767}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The exact refund payout date ('in den nächsten Tagen') is not specified and could not be computed precisely.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielhausen",
+      "document_date": "2025-10-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "31/217/40955"
+        }
+      ],
+      "amounts": [
+        7012,
+        767
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against the 2024 income tax assessment",
+          "quote": "Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids beim Finanzamt Beispielhausen, Am Musterwall 7, 31134 Beispielhausen, schriftlich oder elektronisch einzulegen oder dort zur Niederschrift zu erklären.",
+          "computation": "Posting day = letter's date, Mon 27.10.2025 (no later stated posting date). Tax law deemed delivery (§122 Abs.2 Nr.1 AO): 4th day after posting = Fri 31.10.2025. 31 October is Reformationstag, a public holiday in Niedersachsen, where both the Finanzamt and the recipient are located, so under §108 Abs.3 AO the delivery day moves to the next working day: Sat 01.11. and Sun 02.11. are non-working, so delivery (Bekanntgabe) = Mon 03.11.2025. One-month Einspruch period (§355 Abs.1 AO, §108 Abs.1 AO with §188 Abs.2 BGB): the day of delivery is not counted; the period ends on the day of the following month bearing the same number, i.e. Wed 03.12.2025. That day is a normal working day (no weekend/holiday adjustment needed).",
+          "due_date": "2025-12-03",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Expected refund payout from the Finanzamt",
+          "quote": "Die Auszahlung erfolgt in den nächsten Tagen auf das bekannte Konto.",
+          "computation": "The letter only states that payout will occur 'in the next few days' without giving an exact date, and this is an action of the Finanzamt, not an obligation of the recipient, so no precise due date can be computed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 767
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The exact refund payout date ('in den nächsten Tagen') is not specified and could not be computed precisely."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4188,
+      "cache_read_tokens": 31719,
+      "cache_creation_tokens": 5468,
+      "cost_usd": 0.0701038,
+      "duration_ms": 37727,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

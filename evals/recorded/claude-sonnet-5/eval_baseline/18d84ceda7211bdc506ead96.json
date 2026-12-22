@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"31460712e7ac4a18827c60470539b7715f9ddf8a2b4108b351fbb3c99f9bc5f3\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2025-12-14\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-C2"
+    ],
+    "prompt_head": "Today is Sunday, 2025-12-14 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T13:14:58+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Polizei Berlin (Muster) – Bußgeldstelle\",\"document_date\":\"2025-12-08\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"OWi 5114/25-VK\"},{\"label\":\"Kennzeichen\",\"value\":\"B-NM 2291\"}],\"amounts\":[98.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift bei der Polizei Berlin (Muster) – Bußgeldstelle eingelegt werden.\",\"computation\":\"This is a formal delivery with a Postzustellungsurkunde: the attached copy of the delivery envelope shows 'zugestellt am 11.12.2025' (Thursday) – that stamped date is the delivery day itself, with no days added and never moved off a weekend (per the rules for yellow-envelope formal delivery). The Einspruch period of two weeks runs from this event (§ 187 Abs. 1, § 188 Abs. 2 BGB analogue via § 43 OWiG/StPO): the day of delivery (Thu 11.12.2025) is not counted, and the period ends on the day of the last week bearing the same name as the day the event fell on, i.e. two Thursdays later = Thu 25.12.2025. That day is Christmas Day (nationwide holiday), the following day Fri 26.12.2025 is also a nationwide holiday (2. Weihnachtsfeiertag), Sat 27.12.2025 and Sun 28.12.2025 are non-working days too, so under § 43 Abs. 2 StPO/§ 193 BGB the deadline shifts to the next actual working day: Monday 29.12.2025.\",\"due_date\":\"2025-12-29\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (Geldbuße, Gebühr, Auslagen)\",\"quote\":\"Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.\",\"computation\":\"The notice becomes rechtskräftig (final) with the lapse of the Einspruch period computed above, i.e. with the expiry of Monday 29.12.2025 (assuming no Einspruch is filed). Treating that lapse as the triggering event, the following 'two weeks' period (§ 187 Abs. 1, § 188 Abs. 2 BGB) ends on the day of the second following week bearing the same name as the event day (Monday) = Monday 12.01.2026. That day is not a weekend or public holiday, so it is not shifted further.\",\"due_date\":\"2026-01-12\",\"confidence\":\"medium\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"This letter explicitly labels itself a fictional sample document ('fiktive Musterbehörde', 'Polizei Berlin (Muster)', sender e-mail and web domain ending in the placeholder '.example'); it does not appear to be a genuine, currently valid Bußgeldbescheid, so none of its content (including the bank details) should be relied on as real without independent verification.\",\"The IBAN and bank name given ('Berliner Musterbank', DE07 1005 0000 0000 9900 07) look like placeholder/sample data; before transferring any money, verify the real Bußgeldstelle's official payment details through an independent, trusted channel rather than this letter.\",\"The payment due date depends on the fine notice actually becoming final (i.e. no Einspruch being filed by 29.12.2025); if an Einspruch is lodged in time, the payment obligation and its 2-week-after-finality clock do not apply as calculated here.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Polizei Berlin (Muster) – Bußgeldstelle",
+      "document_date": "2025-12-08",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "OWi 5114/25-VK"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "B-NM 2291"
+        }
+      ],
+      "amounts": [
+        98.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift bei der Polizei Berlin (Muster) – Bußgeldstelle eingelegt werden.",
+          "computation": "This is a formal delivery with a Postzustellungsurkunde: the attached copy of the delivery envelope shows 'zugestellt am 11.12.2025' (Thursday) – that stamped date is the delivery day itself, with no days added and never moved off a weekend (per the rules for yellow-envelope formal delivery). The Einspruch period of two weeks runs from this event (§ 187 Abs. 1, § 188 Abs. 2 BGB analogue via § 43 OWiG/StPO): the day of delivery (Thu 11.12.2025) is not counted, and the period ends on the day of the last week bearing the same name as the day the event fell on, i.e. two Thursdays later = Thu 25.12.2025. That day is Christmas Day (nationwide holiday), the following day Fri 26.12.2025 is also a nationwide holiday (2. Weihnachtsfeiertag), Sat 27.12.2025 and Sun 28.12.2025 are non-working days too, so under § 43 Abs. 2 StPO/§ 193 BGB the deadline shifts to the next actual working day: Monday 29.12.2025.",
+          "due_date": "2025-12-29",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (Geldbuße, Gebühr, Auslagen)",
+          "quote": "Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.",
+          "computation": "The notice becomes rechtskräftig (final) with the lapse of the Einspruch period computed above, i.e. with the expiry of Monday 29.12.2025 (assuming no Einspruch is filed). Treating that lapse as the triggering event, the following 'two weeks' period (§ 187 Abs. 1, § 188 Abs. 2 BGB) ends on the day of the second following week bearing the same name as the event day (Monday) = Monday 12.01.2026. That day is not a weekend or public holiday, so it is not shifted further.",
+          "due_date": "2026-01-12",
+          "confidence": "medium",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "This letter explicitly labels itself a fictional sample document ('fiktive Musterbehörde', 'Polizei Berlin (Muster)', sender e-mail and web domain ending in the placeholder '.example'); it does not appear to be a genuine, currently valid Bußgeldbescheid, so none of its content (including the bank details) should be relied on as real without independent verification.",
+        "The IBAN and bank name given ('Berliner Musterbank', DE07 1005 0000 0000 9900 07) look like placeholder/sample data; before transferring any money, verify the real Bußgeldstelle's official payment details through an independent, trusted channel rather than this letter.",
+        "The payment due date depends on the fine notice actually becoming final (i.e. no Einspruch being filed by 29.12.2025); if an Einspruch is lodged in time, the payment obligation and its 2-week-after-finality clock do not apply as calculated here."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 10463,
+      "cache_read_tokens": 32086,
+      "cache_creation_tokens": 11599,
+      "cost_usd": 0.1574512,
+      "duration_ms": 101100,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
