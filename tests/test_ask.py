@@ -1038,8 +1038,10 @@ def test_the_ledger_fingerprint_reads_only_the_watched_tables(
     assert LEDGER_SUGGESTION_RULES == ("scam_warning",)
 
 
-#: Ask's ledger fingerprint of the demo, without a household or a *For taxes* choice (as at 0.3.0).
-DEMO_FINGERPRINT = "6d63e0d2ead937a6c8e4fd974c537b368c20101035bd70fc8f1038096a550b08"
+#: Ask's ledger fingerprint of the demo, without a household or a *For taxes* choice: the one its answers were
+#: recorded with. It moves only with the demo's recorded readings (the readings before these, under the code
+#: these were recorded with, still gave the fingerprint of 0.3.0).
+DEMO_FINGERPRINT = "c168d1b123da3ade1dbb3d6706012b7ff1117a0b0b1b9c21f7c2d776596b0b56"
 DEMO_DB = Path(__file__).resolve().parents[1] / "src" / "ordnung" / "demo" / "demo_db"
 
 

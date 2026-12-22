@@ -230,8 +230,8 @@ async def test_the_demo_s_review_and_brief_keys_are_unchanged(tmp_path: Path) ->
         assert (brief.source, brief.text) == ("llm", stored.text)
         # the review ran before its own Ideas existed: asked again without them, it replays
         with store.tx() as conn:
-            assert conn.execute("DELETE FROM suggestions WHERE source = 'review'").rowcount == 6
-        assert len(await run_review(store, replay, today)) == 6
+            assert conn.execute("DELETE FROM suggestions WHERE source = 'review'").rowcount == 4
+        assert len(await run_review(store, replay, today)) == 4
     finally:
         store.close()
 

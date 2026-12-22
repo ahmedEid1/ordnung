@@ -325,7 +325,10 @@ check shows in the numbers at once, and costs nothing.
   install -e ".[dev]" -c constraints.txt` in it), never through `PYTHONPATH`: Ask's MCP server is started
   with that environment's Python and runs whatever it has installed. Keep `ORDNUNG_CLAUDE_MODEL` unset, so every
   call runs on the recorded model, and run one recorder at a time. The demo records with
-  `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`; a benchmark run writes its results file and never
+  `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve` and `CLAUDE_CODE_DISABLE_CURRENT_DATE=1` set: its
+  letters are pinned to the sample life's day, and without that setting the claude CLI also tells the model the
+  computer's date, by which many of their dates have passed. (Then rebuild its snapshot from the recordings:
+  `ordnung demo --rebuild --no-serve`.) And a benchmark run writes its results file and never
   `docs/evals.md`, which only `python -m evals.summary --write` renders. A held-out run is recorded only as its
   protocol ([evals/README.md](evals/README.md)) says. Right after, replay what you recorded and check that nothing is stale
   or missing, then say in the pull request what was recorded and what it cost.

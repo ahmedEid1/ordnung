@@ -127,7 +127,9 @@ test("a payment the reminder took over is set apart, not listed as overdue", asy
   const invoice = await letterItem(page, await letterId(page, "08_rechnung_techmarkt.pdf"), "payment");
   await expect(listed).toContainText(shownAs(reminder.title));
   await expect(listed).not.toContainText(shownAs(invoice.title));
-  await expect(todos).not.toContainText("overdue");
+  // beside the titles: the model's own may say it ("Pay the overdue invoice plus reminder fee")
+  const beside = async () => [reminder, invoice].reduce((text, item) => text.replace(shownAs(item.title), ""), (await todos.textContent())!);
+  await expect.poll(beside).not.toContain("overdue");
   await todos.getByText(/Older or replaced · 1/).click();
   const replaced = todos.locator("details").getByRole("listitem");
   await expect(replaced).toHaveCount(1);

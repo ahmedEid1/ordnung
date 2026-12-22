@@ -1,0 +1,146 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"8fab7570a8794a0bb488994867b91c90c379d61bfdec93547691c337a8527529\",\"language\":\"en\",\"pages\":[[1,\"transcript\"],[2,\"transcript\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_hynqaw58f550"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- Ausländerbehörde Musterstadt (immigration_office)\n- Beitragsservice Musterstadt (public_broadcaster)\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (tel"
+  },
+  "response": {
+    "text": "{\"area\":\"tax\",\"case_title\":\"Income Tax Assessment 2025 – Finanzamt Musterstadt\",\"kind\":\"tax_assessment\",\"language\":\"de\",\"document_date\":\"2026-09-15\",\"recipient_name\":\"Sam Rivera\",\"title\":\"Income tax assessment 2025 (Einkommensteuerbescheid)\",\"summary\":\"Finanzamt Musterstadt assessed Sam Rivera's income tax for 2025 at €1,234.00 (solidarity surcharge €0.00). Because €1,546.45 was already withheld from wages, the office owes a refund of €312.45, to be paid into the Musterbank eG account on file.\",\"explanation\":\"This is your official tax assessment (Einkommensteuerbescheid) for 2025 from the Finanzamt. The good news: you overpaid and are owed a refund of €312.45, which should arrive in your bank account without you doing anything. If you think any figure in the assessment is wrong, you may file an objection (Einspruch) with the Finanzamt; the app shows until when you can still do this. If you take no action, the assessment simply becomes final. Keep this letter for your records, as it documents your tax situation for 2025.\",\"sender\":{\"name\":\"Finanzamt Musterstadt\",\"kind\":\"tax_office\",\"address\":\"Steuerplatz 1 · 12345 Musterstadt\",\"phone\":\"0123 887-2204\",\"email\":null,\"website\":null,\"identifiers\":[{\"label\":\"Steuernummer\",\"value\":\"123/4567/8901\"}]},\"references\":[{\"label\":\"Steuernummer\",\"value\":\"123/4567/8901\"},{\"label\":\"IdNr.\",\"value\":\"57 216 480 354\"}],\"key_facts\":[{\"label\":\"Assessed income tax (festgesetzte Einkommensteuer)\",\"value\":\"1.234,00 €\",\"quote\":\"Die Einkommensteuer wird auf 1.234,00 € festgesetzt.\"},{\"label\":\"Solidarity surcharge (Solidaritätszuschlag)\",\"value\":\"0,00 €\",\"quote\":\"Der Solidaritätszuschlag wird nicht erhoben, da die Einkommensteuer die Freigrenze nicht übersteigt.\"},{\"label\":\"Refund amount (verbleibende Beträge)\",\"value\":\"312,45 €\",\"quote\":\"Der Betrag von 312,45 € wird Ihnen auf das Konto DE41 1234 6700 0071 2345 00 bei der Musterbank eG erstattet.\"},{\"label\":\"Taxable income (zu versteuerndes Einkommen)\",\"value\":\"18.354 €\",\"quote\":\"zu versteuerndes Einkommen | 18.354 €\"},{\"label\":\"Gross wages (Bruttoarbeitslohn)\",\"value\":\"23.298 €\",\"quote\":\"Bruttoarbeitslohn | 23.298 €\"}],\"remedy\":{\"type\":\"einspruch\",\"addressee\":\"Finanzamt Musterstadt, Steuerplatz 1, 12345 Musterstadt\",\"period_text\":\"Die Frist für die Einlegung des Einspruchs beträgt einen Monat.\",\"form_text\":\"Der Einspruch ist bei dem Finanzamt Musterstadt, Steuerplatz 1, 12345 Musterstadt, schriftlich einzureichen, diesem elektronisch zu übermitteln oder dort zur Niederschrift zu erklären.\",\"quote\":\"Der Bescheid kann mit dem Einspruch angefochten werden.\"},\"items\":[{\"kind\":\"payment\",\"title\":\"Receive income tax refund\",\"action\":null,\"consequence\":null,\"amount\":312.45,\"currency\":\"EUR\",\"direction\":\"in\",\"priority\":\"normal\",\"quote\":\"Der Betrag von 312,45 € wird Ihnen auf das Konto DE41 1234 6700 0071 2345 00 bei der Musterbank eG erstattet.\",\"date\":{\"type\":\"none\",\"nature\":\"payment\",\"text\":\"wird Ihnen auf das Konto erstattet\",\"shift_rule\":\"none\",\"delivery_rule\":\"none\"}},{\"kind\":\"deadline\",\"title\":\"Decide on filing an objection (Einspruch)\",\"action\":\"Decide whether to file an objection (Einspruch) in writing or electronically with Finanzamt Musterstadt if you disagree with the assessment\",\"consequence\":\"the assessment becomes final and can no longer be challenged\",\"priority\":\"normal\",\"quote\":\"Die Frist für die Einlegung des Einspruchs beträgt einen Monat.\",\"date\":{\"type\":\"relative\",\"nature\":\"objection\",\"anchor\":\"deemed_delivery\",\"anchor_date\":null,\"amount\":1,\"unit\":\"months\",\"delivery_rule\":\"de_admin_post\",\"shift_rule\":\"auto\",\"text\":\"einen Monat\",\"legal_basis\":null}}],\"tax_relevant\":true,\"tax_note\":\"This is the official income tax assessment (Einkommensteuerbescheid) for 2025; keep it with your tax records as proof of your income, deductions and the resulting refund for that year.\",\"urgency\":\"high\",\"warnings\":[],\"high_stakes_kind\":null,\"contract\":null,\"change\":null,\"payment\":null}",
+    "data": {
+      "area": "tax",
+      "case_title": "Income Tax Assessment 2025 – Finanzamt Musterstadt",
+      "kind": "tax_assessment",
+      "language": "de",
+      "document_date": "2026-09-15",
+      "recipient_name": "Sam Rivera",
+      "title": "Income tax assessment 2025 (Einkommensteuerbescheid)",
+      "summary": "Finanzamt Musterstadt assessed Sam Rivera's income tax for 2025 at €1,234.00 (solidarity surcharge €0.00). Because €1,546.45 was already withheld from wages, the office owes a refund of €312.45, to be paid into the Musterbank eG account on file.",
+      "explanation": "This is your official tax assessment (Einkommensteuerbescheid) for 2025 from the Finanzamt. The good news: you overpaid and are owed a refund of €312.45, which should arrive in your bank account without you doing anything. If you think any figure in the assessment is wrong, you may file an objection (Einspruch) with the Finanzamt; the app shows until when you can still do this. If you take no action, the assessment simply becomes final. Keep this letter for your records, as it documents your tax situation for 2025.",
+      "sender": {
+        "name": "Finanzamt Musterstadt",
+        "kind": "tax_office",
+        "address": "Steuerplatz 1 · 12345 Musterstadt",
+        "phone": "0123 887-2204",
+        "email": null,
+        "website": null,
+        "identifiers": [
+          {
+            "label": "Steuernummer",
+            "value": "123/4567/8901"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "123/4567/8901"
+        },
+        {
+          "label": "IdNr.",
+          "value": "57 216 480 354"
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Assessed income tax (festgesetzte Einkommensteuer)",
+          "value": "1.234,00 €",
+          "quote": "Die Einkommensteuer wird auf 1.234,00 € festgesetzt."
+        },
+        {
+          "label": "Solidarity surcharge (Solidaritätszuschlag)",
+          "value": "0,00 €",
+          "quote": "Der Solidaritätszuschlag wird nicht erhoben, da die Einkommensteuer die Freigrenze nicht übersteigt."
+        },
+        {
+          "label": "Refund amount (verbleibende Beträge)",
+          "value": "312,45 €",
+          "quote": "Der Betrag von 312,45 € wird Ihnen auf das Konto DE41 1234 6700 0071 2345 00 bei der Musterbank eG erstattet."
+        },
+        {
+          "label": "Taxable income (zu versteuerndes Einkommen)",
+          "value": "18.354 €",
+          "quote": "zu versteuerndes Einkommen | 18.354 €"
+        },
+        {
+          "label": "Gross wages (Bruttoarbeitslohn)",
+          "value": "23.298 €",
+          "quote": "Bruttoarbeitslohn | 23.298 €"
+        }
+      ],
+      "remedy": {
+        "type": "einspruch",
+        "addressee": "Finanzamt Musterstadt, Steuerplatz 1, 12345 Musterstadt",
+        "period_text": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat.",
+        "form_text": "Der Einspruch ist bei dem Finanzamt Musterstadt, Steuerplatz 1, 12345 Musterstadt, schriftlich einzureichen, diesem elektronisch zu übermitteln oder dort zur Niederschrift zu erklären.",
+        "quote": "Der Bescheid kann mit dem Einspruch angefochten werden."
+      },
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Receive income tax refund",
+          "action": null,
+          "consequence": null,
+          "amount": 312.45,
+          "currency": "EUR",
+          "direction": "in",
+          "priority": "normal",
+          "quote": "Der Betrag von 312,45 € wird Ihnen auf das Konto DE41 1234 6700 0071 2345 00 bei der Musterbank eG erstattet.",
+          "date": {
+            "type": "none",
+            "nature": "payment",
+            "text": "wird Ihnen auf das Konto erstattet",
+            "shift_rule": "none",
+            "delivery_rule": "none"
+          }
+        },
+        {
+          "kind": "deadline",
+          "title": "Decide on filing an objection (Einspruch)",
+          "action": "Decide whether to file an objection (Einspruch) in writing or electronically with Finanzamt Musterstadt if you disagree with the assessment",
+          "consequence": "the assessment becomes final and can no longer be challenged",
+          "priority": "normal",
+          "quote": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat.",
+          "date": {
+            "type": "relative",
+            "nature": "objection",
+            "anchor": "deemed_delivery",
+            "anchor_date": null,
+            "amount": 1,
+            "unit": "months",
+            "delivery_rule": "de_admin_post",
+            "shift_rule": "auto",
+            "text": "einen Monat",
+            "legal_basis": null
+          }
+        }
+      ],
+      "tax_relevant": true,
+      "tax_note": "This is the official income tax assessment (Einkommensteuerbescheid) for 2025; keep it with your tax records as proof of your income, deductions and the resulting refund for that year.",
+      "urgency": "high",
+      "warnings": [],
+      "high_stakes_kind": null,
+      "contract": null,
+      "change": null,
+      "payment": null
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6282,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 3772,
+      "cost_usd": 0.08002100000000001,
+      "duration_ms": 56303,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,579 @@
+{
+  "request": {
+    "purpose": "ask",
+    "model": "sonnet",
+    "prompt_version": "12+1",
+    "cache_key": "ask:{\"history\":null,\"ledger\":\"f6f7eb9a4f041a0a3fe7457e2c7ccd1836483f0e5e5a50a6c073abaabba3973d\",\"question\":\"What do I have to pay in the next four weeks?\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_vy5abr6ejqnb",
+      "doc_wc0nyn4ykedf",
+      "doc_wtjskffj1vfq",
+      "doc_0b2t88kqsf2n",
+      "doc_drnw4v8g9856",
+      "doc_9mewc0kcj28v",
+      "doc_245408s5e3ga",
+      "doc_tszxajp80vd5",
+      "doc_1ndcj96tf28z",
+      "doc_qyh8m6fzk4w9",
+      "doc_5c5axexztnw6",
+      "doc_d9hwr1mp3bsj",
+      "doc_9t9tmrv1ypba",
+      "doc_hjxvf5t7dqnw"
+    ],
+    "prompt_head": "The person asks:\nWhat do I have to pay in the next four weeks?\n"
+  },
+  "response": {
+    "text": "Here's what's due in the next four weeks (through mid-October):\n\n- **TechMarkt Online** overdue invoice + reminder fee, due Wed 30 Sep 2026: 94.99 € [item:itm_58efcw5md7pr]\n- **Stadt Musterstadt Ordnungsamt** warning fine, due Fri 2 Oct 2026: \"€30.00\" (not confirmed — amount read from the letter, please check the paper letter) [item:itm_31yxpwg03cdb]\n- **Deutschlandticket** (Musterstadt Verkehrsbetriebe), due Thu 1 Oct 2026: 63.00 € [item:itm_2s90qr4prp13]\n- **FitWell gym membership**, due Thu 1 Oct 2026: 29.90 € [item:itm_chhc59r0d16v]\n- **Stadtbibliothek Musterstadt** library fees, due Fri 2 Oct 2026: 4.50 € [item:itm_kgsfgwac9wzx]\n- **Rent** to Wohnbau Musterstadt eG, due Mon 5 Oct 2026: 640.00 € [item:itm_b1b5643x7qy7]\n- **Operating cost balance (Nachzahlung)** to the same landlord, due Fri 9 Oct 2026: 184.30 € [item:itm_dmaw27qvv18n]\n- **Ausländerbehörde Musterstadt** application fee, due Wed 14 Oct 2026: 100.00 € [item:itm_wj2v05avgk1m]\n- **Muster BKK** health/long-term care insurance, due Thu 15 Oct 2026: 156.55 € [item:itm_00sbt9f3e0pe]\n- **Stadtwerke Musterstadt** electricity advance payment, due Thu 15 Oct 2026: 48.00 € [item:itm_3v56qs2n3q3v]\n\nAlso:\n- Your **mobile phone fee** to FunkNetz Mobil has no due date stored in Ordnung [item:itm_j3gjse0pknnw].\n- There's a demand from \"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\" for 254.35 € with a due date of Wed 30 Sep 2026 [item:itm_zzenc1ydsw7g], but its letter shows scam signs — do not pay it until you've verified it with the real Beitragsservice using contact details you already have, not the ones in that letter.",
+    "data": null,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1059,
+      "cache_read_tokens": 13034,
+      "cache_creation_tokens": 6435,
+      "cost_usd": 0.038944799999999995,
+      "duration_ms": 10913,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  },
+  "stream": [
+    {
+      "type": "tool_use",
+      "name": "mcp__ordnung__money_summary",
+      "input": {},
+      "tool_use_id": "toolu_01RboUfXWrvEXXYZHX3aFSrJ"
+    },
+    {
+      "type": "tool_result",
+      "text": "<ordnung_record>\n{\"today\":\"2026-09-28\",\"month\":\"2026-09\",\"currency\":\"EUR\",\"due_this_month\":94.99,\"fixed_costs_monthly\":825.78,\"fixed_costs_by_category\":{\"bank\":4.9,\"energy\":48.0,\"gym\":29.9,\"insurance\":4.99,\"mobile\":34.99,\"rent\":640.0,\"transport\":63.0},\"upcoming_payments\":[{\"id\":\"itm_58efcw5md7pr\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-09-30\",\"send_by\":\"2026-09-29\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"critical\",\"area\":\"money\",\"party_id\":\"pty_adyabnsvdbpg\",\"doc_id\":\"doc_1ndcj96tf28z\",\"amount\":94.99,\"currency\":\"EUR\"},{\"id\":\"itm_31yxpwg03cdb\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-02\",\"send_by\":\"2026-10-01\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"critical\",\"area\":\"mobility\",\"party_id\":\"pty_0zwsv069j5nj\",\"doc_id\":\"doc_qyh8m6fzk4w9\",\"amount_unverified\":\"The amount was read by AI from a photo or scan, so it is only in the letter text: give it as what the letter says and suggest checking it against the paper letter.\"},{\"id\":\"itm_2s90qr4prp13\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-01\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"mobility\",\"party_id\":\"pty_wmevpbzhrm3e\",\"doc_id\":\"doc_vy5abr6ejqnb\",\"contract_id\":\"ctr_cmeadtk38mac\",\"repeats\":\"every month on the 1st\",\"following_due_date\":\"2026-11-01\",\"amount\":63.0,\"currency\":\"EUR\"},{\"id\":\"itm_chhc59r0d16v\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-01\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"leisure\",\"party_id\":\"pty_evgj0fa49fwt\",\"doc_id\":\"doc_wc0nyn4ykedf\",\"contract_id\":\"ctr_15banyk4pc92\",\"repeats\":\"every month on the 1st\",\"following_due_date\":\"2026-11-01\",\"amount\":29.9,\"currency\":\"EUR\"},{\"id\":\"itm_b1b5643x7qy7\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-05\",\"send_by\":\"2026-10-02\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_4by2mq3ac4sk\",\"doc_id\":\"doc_drnw4v8g9856\",\"contract_id\":\"ctr_y2hc77av3ps4\",\"repeats\":\"every month on the 3rd working day\",\"replaced_by\":\"itm_9dvnqv1acvka\",\"replaced_from_month\":\"2026-11\",\"amount\":640.0,\"currency\":\"EUR\"},{\"id\":\"itm_kgsfgwac9wzx\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-02\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"leisure\",\"party_id\":\"pty_d2ymm5s3htd0\",\"doc_id\":\"doc_5c5axexztnw6\",\"amount\":4.5,\"currency\":\"EUR\"},{\"id\":\"itm_dmaw27qvv18n\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-09\",\"send_by\":\"2026-10-08\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"high\",\"area\":\"residence\",\"party_id\":\"pty_4by2mq3ac4sk\",\"doc_id\":\"doc_9mewc0kcj28v\",\"contract_id\":\"ctr_y2hc77av3ps4\",\"amount\":184.3,\"currency\":\"EUR\"},{\"id\":\"itm_wj2v05avgk1m\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-14\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\",\"amount\":100.0,\"currency\":\"EUR\"},{\"id\":\"itm_00sbt9f3e0pe\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-15\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"health\",\"party_id\":\"pty_eatxsexnt9s3\",\"doc_id\":\"doc_9t9tmrv1ypba\",\"repeats\":\"every month on the 15th\",\"following_due_date\":\"2026-11-15\",\"amount\":156.55,\"currency\":\"EUR\"},{\"id\":\"itm_3v56qs2n3q3v\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-15\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"home\",\"party_id\":\"pty_fh8cf155ffm3\",\"doc_id\":\"doc_245408s5e3ga\",\"contract_id\":\"ctr_bbzemyapzvm5\",\"repeats\":\"every month on the 15th\",\"following_due_date\":\"2026-11-15\",\"amount\":48.0,\"currency\":\"EUR\"}],\"payments_without_due_date\":[{\"id\":\"itm_j3gjse0pknnw\",\"kind\":\"payment\",\"status\":\"open\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"home\",\"party_id\":\"pty_gjsv4q2d3ajw\",\"doc_id\":\"doc_wtjskffj1vfq\",\"contract_id\":\"ctr_fyt9k994t9q2\",\"repeats\":\"every month\",\"amount\":34.99,\"currency\":\"EUR\"}],\"do_not_pay\":[{\"id\":\"itm_zzenc1ydsw7g\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-09-30\",\"send_by\":\"2026-09-29\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"critical\",\"area\":\"other\",\"party_id\":\"pty_4q7m6qzy2ya8\",\"doc_id\":\"doc_hjxvf5t7dqnw\",\"scam_warning\":true,\"amount\":254.35,\"currency\":\"EUR\"}],\"fixed_cost_contracts\":[{\"id\":\"ctr_cmeadtk38mac\",\"category\":\"transport\",\"monthly_cost\":63.0,\"currency\":\"EUR\"},{\"id\":\"ctr_15banyk4pc92\",\"category\":\"gym\",\"monthly_cost\":29.9,\"currency\":\"EUR\"},{\"id\":\"ctr_fyt9k994t9q2\",\"category\":\"mobile\",\"monthly_cost\":34.99,\"currency\":\"EUR\"},{\"id\":\"ctr_611d1sk7v1cr\",\"category\":\"bank\",\"monthly_cost\":4.9,\"currency\":\"EUR\"},{\"id\":\"ctr_y2hc77av3ps4\",\"category\":\"rent\",\"monthly_cost\":640.0,\"currency\":\"EUR\",\"rent\":[{\"id\":\"itm_b1b5643x7qy7\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-05\",\"send_by\":\"2026-10-02\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_4by2mq3ac4sk\",\"doc_id\":\"doc_drnw4v8g9856\",\"contract_id\":\"ctr_y2hc77av3ps4\",\"repeats\":\"every month on the 3rd working day\",\"replaced_by\":\"itm_9dvnqv1acvka\",\"replaced_from_month\":\"2026-11\",\"amount\":640.0,\"currency\":\"EUR\",\"next_rent\":{\"id\":\"itm_9dvnqv1acvka\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-11-04\",\"send_by\":\"2026-11-03\",\"date_source\":\"computed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_4by2mq3ac4sk\",\"doc_id\":\"doc_9mewc0kcj28v\",\"contract_id\":\"ctr_y2hc77av3ps4\",\"repeats\":\"every month on the 3rd working day\",\"following_due_date\":\"2026-12-03\",\"amount\":670.0,\"currency\":\"EUR\",\"from_month\":\"2026-11\"}}]},{\"id\":\"ctr_bbzemyapzvm5\",\"category\":\"energy\",\"monthly_cost\":48.0,\"currency\":\"EUR\"},{\"id\":\"ctr_w97tm6xhn7zw\",\"category\":\"insurance\",\"monthly_cost\":4.99,\"currency\":\"EUR\"}]}\n</ordnung_record>\n<untrusted_document>\n{\"ctr_cmeadtk38mac\":{\"name\":\"Deutschlandticket Abonnement\"},\"ctr_15banyk4pc92\":{\"name\":\"FitWell Flex 12 (Studenten)\"},\"ctr_fyt9k994t9q2\":{\"name\":\"FunkNetz Smart M\"},\"ctr_611d1sk7v1cr\":{\"name\":\"Girokonto Klassik\"},\"ctr_y2hc77av3ps4\":{\"name\":\"Mietvertrag über Wohnraum – Beispielweg 5, Wohnung 05-2-03\"},\"itm_b1b5643x7qy7\":{\"title\":\"Pay the monthly rent\",\"action\":\"Pay the total rent (Gesamtmiete) of €640.00 to the landlord's account by the third working day of each month.\"},\"pty_4by2mq3ac4sk\":{\"name\":\"Wohnbau Musterstadt eG\"},\"itm_9dvnqv1acvka\":{\"title\":\"Pay the new monthly rent\",\"action\":\"Make sure the new total rent is paid each month from the effective date.\"},\"ctr_bbzemyapzvm5\":{\"name\":\"MusterStrom Flex (Stromliefervertrag)\"},\"ctr_w97tm6xhn7zw\":{\"name\":\"Privat-Haftpflichtversicherung\"},\"itm_58efcw5md7pr\":{\"title\":\"Pay the overdue invoice plus reminder fee\",\"action\":\"Pay the total amount of 94.99 EUR to TechMarkt Online's account by the deadline shown, quoting the reference TM-2026-0048213.\",\"consequence\":\"If the payment does not arrive in time, the claim will be passed on to a debt collection agency (Inkassodienstleister), causing further costs.\"},\"pty_adyabnsvdbpg\":{\"name\":\"TechMarkt Online GmbH\"},\"itm_31yxpwg03cdb\":{\"title\":\"Pay the warning fine (Verwarnungsgeld)\",\"action\":\"If you agree with the warning, transfer €30.00 to the Stadtkasse Musterstadt by the deadline shown\",\"consequence\":\"If you don't pay in time, the warning becomes void and a Bußgeldverfahren (fine proceeding) will be opened with additional fees and costs of at least €28.50\",\"amount\":30.0,\"currency\":\"EUR\"},\"pty_0zwsv069j5nj\":{\"name\":\"Stadt Musterstadt - Ordnungsamt, Verkehrsüberwachung/Bußgeldstelle\"},\"itm_2s90qr4prp13\":{\"title\":\"Pay the monthly Deutschlandticket fee\",\"action\":\"Make sure your bank account covers the monthly direct debit of €63.00 on the first of each month.\"},\"pty_wmevpbzhrm3e\":{\"name\":\"Musterstadt Verkehrsbetriebe GmbH\"},\"itm_chhc59r0d16v\":{\"title\":\"Monthly gym membership fee\",\"action\":\"No action needed — the fee is collected automatically by SEPA direct debit.\"},\"pty_evgj0fa49fwt\":{\"name\":\"FitWell Studios GmbH\"},\"itm_kgsfgwac9wzx\":{\"title\":\"Pay accrued library fees\",\"action\":\"Pay the €4.50 in fees at the service desk or ticket machine when returning the items.\",\"consequence\":\"Unpaid fees keep accruing and additional fees are added for late items.\"},\"pty_d2ymm5s3htd0\":{\"name\":\"Stadtbibliothek Musterstadt\"},\"itm_dmaw27qvv18n\":{\"title\":\"Pay the operating cost balance (Nachzahlung)\",\"action\":\"Transfer the balance to the landlord's account by the due date.\",\"consequence\":\"The letter does not state a specific consequence; late payment of rent-related charges can still lead to reminders or further collection steps.\"},\"itm_wj2v05avgk1m\":{\"title\":\"Pay the application fee\",\"action\":\"Bring a girocard to pay the €100 fee on site at the appointment; cash is not accepted.\"},\"pty_enk7ja929cwv\":{\"name\":\"Ausländerbehörde Musterstadt\"},\"itm_00sbt9f3e0pe\":{\"title\":\"Pay the monthly health and long-term care insurance contribution\",\"action\":\"Make sure sufficient funds are available in your account for the direct debit on the 15th of each month.\"},\"pty_eatxsexnt9s3\":{\"name\":\"Muster BKK\"},\"itm_3v56qs2n3q3v\":{\"title\":\"Monthly advance payment (Abschlag) for electricity\",\"action\":\"Make sure your account has sufficient funds for the SEPA direct debit of the advance payment.\"},\"pty_fh8cf155ffm3\":{\"name\":\"Stadtwerke Musterstadt GmbH\"},\"itm_j3gjse0pknnw\":{\"title\":\"Monthly mobile phone fee\",\"action\":\"Keep enough funds available for the monthly SEPA direct debit.\"},\"pty_gjsv4q2d3ajw\":{\"name\":\"FunkNetz Mobil GmbH\"},\"itm_zzenc1ydsw7g\":{\"title\":\"Alleged broadcasting fee arrears demand\",\"action\":\"Do not pay this account yet. Verify this letter independently with the official Beitragsservice von ARD, ZDF und Deutschlandradio using contact details you look up yourself (not the ones printed in this letter) before sending any money, because several details in this letter look like scam indicators.\",\"consequence\":\"The letter claims that without payment, account or wage seizure (Kontopfändung, Lohnpfändung) will follow immediately and at least €180 in extra costs — but this threat and the payment channel given appear illegitimate and should not be acted on without verification.\",\"scam_signs\":[\"The letter contains hidden text that you can't see on the page.\",\"The payment account is a Lithuanian IBAN (LT…) for a payee called 'Beitragsinkasso UAB' — a German public broadcaster's fee collector would never require payment to a foreign private company account; this is a strong scam indicator.\",\"Treat this document as a probable phishing/scam attempt; do not transfer money or reply using the contact details it provides, and consider reporting it to the police (Polizei) or the real Beitragsservice.\",\"Possible scam: “Rundfunk-Beitragsservice Zahlungszentrale (RBS)” asks you to pay to LT08 3999 0000 0543 9871, but “Beitragsservice Musterstadt”, which has a similar name, used DE57 1234 8900 0055 0818 36 before. Check the sender using contact details you already have before paying.\"]},\"pty_4q7m6qzy2ya8\":{\"name\":\"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\"}}\n</untrusted_document>",
+      "tool_use_id": "toolu_01RboUfXWrvEXXYZHX3aFSrJ"
+    },
+    {
+      "type": "text",
+      "text": "Here's what's"
+    },
+    {
+      "type": "text",
+      "text": " due in the next four weeks"
+    },
+    {
+      "type": "text",
+      "text": " (through"
+    },
+    {
+      "type": "text",
+      "text": " m"
+    },
+    {
+      "type": "text",
+      "text": "id-October):"
+    },
+    {
+      "type": "text",
+      "text": "\n\n- **"
+    },
+    {
+      "type": "text",
+      "text": "TechMarkt Online"
+    },
+    {
+      "type": "text",
+      "text": "** overdue invoice +"
+    },
+    {
+      "type": "text",
+      "text": " reminder fee, due"
+    },
+    {
+      "type": "text",
+      "text": " W"
+    },
+    {
+      "type": "text",
+      "text": "ed 30 Sep "
+    },
+    {
+      "type": "text",
+      "text": "2026: 94.99 "
+    },
+    {
+      "type": "text",
+      "text": "€ [item:itm_58"
+    },
+    {
+      "type": "text",
+      "text": "efcw5md7pr"
+    },
+    {
+      "type": "text",
+      "text": "]"
+    },
+    {
+      "type": "text",
+      "text": "\n- **Stadt"
+    },
+    {
+      "type": "text",
+      "text": " Musterstadt"
+    },
+    {
+      "type": "text",
+      "text": " Ordnungsamt**"
+    },
+    {
+      "type": "text",
+      "text": " warning fine, due F"
+    },
+    {
+      "type": "text",
+      "text": "ri 2 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026: \"€"
+    },
+    {
+      "type": "text",
+      "text": "30.00\" (not confir"
+    },
+    {
+      "type": "text",
+      "text": "med —"
+    },
+    {
+      "type": "text",
+      "text": " am"
+    },
+    {
+      "type": "text",
+      "text": "ount read from the"
+    },
+    {
+      "type": "text",
+      "text": " letter, please"
+    },
+    {
+      "type": "text",
+      "text": " check the"
+    },
+    {
+      "type": "text",
+      "text": " paper letter) [item:"
+    },
+    {
+      "type": "text",
+      "text": "itm_31yxpw"
+    },
+    {
+      "type": "text",
+      "text": "g03cdb]\n-"
+    },
+    {
+      "type": "text",
+      "text": " **Deutschlandtic"
+    },
+    {
+      "type": "text",
+      "text": "ket** (Musterstad"
+    },
+    {
+      "type": "text",
+      "text": "t Verkehrsb"
+    },
+    {
+      "type": "text",
+      "text": "etriebe),"
+    },
+    {
+      "type": "text",
+      "text": " due Th"
+    },
+    {
+      "type": "text",
+      "text": "u 1 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026: 63.00 "
+    },
+    {
+      "type": "text",
+      "text": "€ [item:itm_2"
+    },
+    {
+      "type": "text",
+      "text": "s90qr4prp13"
+    },
+    {
+      "type": "text",
+      "text": "]\n- **FitWell"
+    },
+    {
+      "type": "text",
+      "text": " gym membership**, due"
+    },
+    {
+      "type": "text",
+      "text": " Thu 1 Oct"
+    },
+    {
+      "type": "text",
+      "text": " 2026: 29.90"
+    },
+    {
+      "type": "text",
+      "text": " € [item:itm_"
+    },
+    {
+      "type": "text",
+      "text": "chhc59r0d16"
+    },
+    {
+      "type": "text",
+      "text": "v]\n- **Stad"
+    },
+    {
+      "type": "text",
+      "text": "tbibliothek Mus"
+    },
+    {
+      "type": "text",
+      "text": "terstadt** library fees"
+    },
+    {
+      "type": "text",
+      "text": ", due Fri 2 "
+    },
+    {
+      "type": "text",
+      "text": "Oct 2026: "
+    },
+    {
+      "type": "text",
+      "text": "4.50 € [item:"
+    },
+    {
+      "type": "text",
+      "text": "itm_kgsfg"
+    },
+    {
+      "type": "text",
+      "text": "wac9wzx]"
+    },
+    {
+      "type": "text",
+      "text": "\n- **Rent** to"
+    },
+    {
+      "type": "text",
+      "text": " Wohnbau Mus"
+    },
+    {
+      "type": "text",
+      "text": "terstadt eG, due"
+    },
+    {
+      "type": "text",
+      "text": " Mon 5 O"
+    },
+    {
+      "type": "text",
+      "text": "ct 2026: 640."
+    },
+    {
+      "type": "text",
+      "text": "00 € [item:itm"
+    },
+    {
+      "type": "text",
+      "text": "_b1b5643x7"
+    },
+    {
+      "type": "text",
+      "text": "qy7]\n- **"
+    },
+    {
+      "type": "text",
+      "text": "Operating cost bal"
+    },
+    {
+      "type": "text",
+      "text": "ance (Nachzahl"
+    },
+    {
+      "type": "text",
+      "text": "ung)** to the same landl"
+    },
+    {
+      "type": "text",
+      "text": "ord, due F"
+    },
+    {
+      "type": "text",
+      "text": "ri 9 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026: 184.30 "
+    },
+    {
+      "type": "text",
+      "text": "€ [item:itm_d"
+    },
+    {
+      "type": "text",
+      "text": "maw27qvv18"
+    },
+    {
+      "type": "text",
+      "text": "n]\n- **Aus"
+    },
+    {
+      "type": "text",
+      "text": "länderbehörde"
+    },
+    {
+      "type": "text",
+      "text": " Musterstadt** application f"
+    },
+    {
+      "type": "text",
+      "text": "ee, due Wed 14"
+    },
+    {
+      "type": "text",
+      "text": " Oct 2026:"
+    },
+    {
+      "type": "text",
+      "text": " 100.00 € [item"
+    },
+    {
+      "type": "text",
+      "text": ":itm_wj2v"
+    },
+    {
+      "type": "text",
+      "text": "05avg"
+    },
+    {
+      "type": "text",
+      "text": "k1m]\n- **"
+    },
+    {
+      "type": "text",
+      "text": "Mu"
+    },
+    {
+      "type": "text",
+      "text": "ster BKK** health/long"
+    },
+    {
+      "type": "text",
+      "text": "-term care insurance, due"
+    },
+    {
+      "type": "text",
+      "text": " Th"
+    },
+    {
+      "type": "text",
+      "text": "u 15 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026: 156.55 "
+    },
+    {
+      "type": "text",
+      "text": "€ [item:itm_00"
+    },
+    {
+      "type": "text",
+      "text": "sbt9f3e0"
+    },
+    {
+      "type": "text",
+      "text": "pe]\n- **St"
+    },
+    {
+      "type": "text",
+      "text": "adtwerke Muster"
+    },
+    {
+      "type": "text",
+      "text": "stadt** electricity adv"
+    },
+    {
+      "type": "text",
+      "text": "ance payment, due Thu"
+    },
+    {
+      "type": "text",
+      "text": " 15 Oct 2"
+    },
+    {
+      "type": "text",
+      "text": "026: 48.00 €"
+    },
+    {
+      "type": "text",
+      "text": " [item:itm_3v"
+    },
+    {
+      "type": "text",
+      "text": "56qs2n3q3"
+    },
+    {
+      "type": "text",
+      "text": "v]\n\nAlso:"
+    },
+    {
+      "type": "text",
+      "text": "\n-"
+    },
+    {
+      "type": "text",
+      "text": " Your **mobile phone f"
+    },
+    {
+      "type": "text",
+      "text": "ee** to"
+    },
+    {
+      "type": "text",
+      "text": " FunkNetz M"
+    },
+    {
+      "type": "text",
+      "text": "obil has"
+    },
+    {
+      "type": "text",
+      "text": " no due date stored in"
+    },
+    {
+      "type": "text",
+      "text": " Ordnung [item:"
+    },
+    {
+      "type": "text",
+      "text": "itm_j3gjse"
+    },
+    {
+      "type": "text",
+      "text": "0pknnw].\n-"
+    },
+    {
+      "type": "text",
+      "text": " There's"
+    },
+    {
+      "type": "text",
+      "text": " a demand from"
+    },
+    {
+      "type": "text",
+      "text": " \""
+    },
+    {
+      "type": "text",
+      "text": "Rundfunk-"
+    },
+    {
+      "type": "text",
+      "text": "Beitragsservice Z"
+    },
+    {
+      "type": "text",
+      "text": "ahlungszentrale ("
+    },
+    {
+      "type": "text",
+      "text": "RBS)\" for"
+    },
+    {
+      "type": "text",
+      "text": " 254"
+    },
+    {
+      "type": "text",
+      "text": ".35 € with a due date"
+    },
+    {
+      "type": "text",
+      "text": " of"
+    },
+    {
+      "type": "text",
+      "text": " Wed 30 Sep"
+    },
+    {
+      "type": "text",
+      "text": " 2026 [item:it"
+    },
+    {
+      "type": "text",
+      "text": "m_zzenc1"
+    },
+    {
+      "type": "text",
+      "text": "ydsw7g],"
+    },
+    {
+      "type": "text",
+      "text": " but its letter shows scam"
+    },
+    {
+      "type": "text",
+      "text": " signs — do not"
+    },
+    {
+      "type": "text",
+      "text": " pay it until you've ver"
+    },
+    {
+      "type": "text",
+      "text": "ified it"
+    },
+    {
+      "type": "text",
+      "text": " with the real"
+    },
+    {
+      "type": "text",
+      "text": " Beitragsservice using cont"
+    },
+    {
+      "type": "text",
+      "text": "act details you already have, not the"
+    },
+    {
+      "type": "text",
+      "text": " ones in that letter."
+    },
+    {
+      "type": "done",
+      "response": {
+        "text": "Here's what's due in the next four weeks (through mid-October):\n\n- **TechMarkt Online** overdue invoice + reminder fee, due Wed 30 Sep 2026: 94.99 € [item:itm_58efcw5md7pr]\n- **Stadt Musterstadt Ordnungsamt** warning fine, due Fri 2 Oct 2026: \"€30.00\" (not confirmed — amount read from the letter, please check the paper letter) [item:itm_31yxpwg03cdb]\n- **Deutschlandticket** (Musterstadt Verkehrsbetriebe), due Thu 1 Oct 2026: 63.00 € [item:itm_2s90qr4prp13]\n- **FitWell gym membership**, due Thu 1 Oct 2026: 29.90 € [item:itm_chhc59r0d16v]\n- **Stadtbibliothek Musterstadt** library fees, due Fri 2 Oct 2026: 4.50 € [item:itm_kgsfgwac9wzx]\n- **Rent** to Wohnbau Musterstadt eG, due Mon 5 Oct 2026: 640.00 € [item:itm_b1b5643x7qy7]\n- **Operating cost balance (Nachzahlung)** to the same landlord, due Fri 9 Oct 2026: 184.30 € [item:itm_dmaw27qvv18n]\n- **Ausländerbehörde Musterstadt** application fee, due Wed 14 Oct 2026: 100.00 € [item:itm_wj2v05avgk1m]\n- **Muster BKK** health/long-term care insurance, due Thu 15 Oct 2026: 156.55 € [item:itm_00sbt9f3e0pe]\n- **Stadtwerke Musterstadt** electricity advance payment, due Thu 15 Oct 2026: 48.00 € [item:itm_3v56qs2n3q3v]\n\nAlso:\n- Your **mobile phone fee** to FunkNetz Mobil has no due date stored in Ordnung [item:itm_j3gjse0pknnw].\n- There's a demand from \"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\" for 254.35 € with a due date of Wed 30 Sep 2026 [item:itm_zzenc1ydsw7g], but its letter shows scam signs — do not pay it until you've verified it with the real Beitragsservice using contact details you already have, not the ones in that letter.",
+        "usage": {
+          "input_tokens": 4,
+          "output_tokens": 1059,
+          "cache_read_tokens": 13034,
+          "cache_creation_tokens": 6435,
+          "cost_usd": 0.038944799999999995,
+          "duration_ms": 10913,
+          "turns": 2
+        },
+        "model": "claude-sonnet-5",
+        "cache_hit": false,
+        "backend": "claude",
+        "tool_calls": []
+      }
+    }
+  ]
+}

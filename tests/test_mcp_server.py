@@ -1883,7 +1883,9 @@ def test_get_my_numbers_gives_no_transfer_day_for_a_fee_paid_at_the_appointment(
 #: The digest of every answer :func:`demo_tool_texts` gives on a copy of the demo's ledger, taken at the
 #: commit before the household and the *For taxes* choices reached Ask: without a household or a choice,
 #: Ask's tools answer exactly that (the repeat fields aside, which are new for every repeating to-do). Take
-#: them again only for a change meant to move a tool's answer, and record again the Ask answers it makes stale.
+#: them again only for a change meant to move a tool's answer, and record again the Ask answers it makes stale —
+#: or when the demo's letters are read again: first check that the demo as it was still gives the digests stored
+#: here, so the new ones differ by the readings alone (it did when these were taken).
 BASE_TOOL_TEXTS = Path(__file__).resolve().parent / "data" / "ask_tools_at_e2_base.json"
 
 
