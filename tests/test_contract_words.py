@@ -305,16 +305,45 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
     ("Der Austritt aus dem Schwimmclub wird erst zum Quartalsende wirksam.", QUARTERS),
     ("Der Austritt ist einmal im Jahr möglich.", ((12, 31),)),
     ("Eine Kündigung ist nur einmal jährlich möglich.", ((12, 31),)),
+    ("You can leave once a year.", ((12, 31),)),
     (
         "Der Austritt ist möglich. Er wird zum 30.06. wirksam, bis dahin ist der Beitrag zu zahlen.",
         ((6, 30), (12, 31)),
     ),
     ("Kündigungen gelten zum Halbjahr.", ((6, 30), (12, 31))),
+    # … also by a word for it that no list has, or a year that isn't the calendar's
+    (
+        "Die Mitgliedschaft kann mit einer Frist von drei Monaten zum Jahresultimo gekündigt werden.",
+        ((12, 31),),
+    ),
+    ("Der Austritt ist mit einer Frist von drei Monaten zur Jahreswende möglich.", ((12, 31),)),
+    ("Austritt mit drei Monaten Frist zum Ende d. Kj.", ((12, 31),)),
+    ("Kündigungen sind mit drei Monaten Frist zum Ende jeder Jahreshälfte möglich.", ((6, 30), (12, 31))),
+    ("Abmeldungen sind nur zum Ende des Schuljahres möglich.", ((1, 31), (7, 31), (12, 31))),
+    # … in a sentence that starts with a fee or a change but speaks of the contract's end too
+    ("Beitragsfälligkeit und Vertragsablauf: jeweils 1. Januar", ((1, 1), (12, 31))),
+    ("Änderungen und Abbestellungen bearbeiten wir zum Quartalsende.", QUARTERS),
+    ("Beiträge und Mitgliedschaft laufen immer bis zum Jahresende.", ((12, 31),)),
+    ("Ein Mitglied bleibt bis zum Ende des laufenden Jahres beitragspflichtig.", ((12, 31),)),
+    ("Zahlbar jährlich zum 1. Juli, dann beginnt auch das neue Versicherungsjahr.", ((7, 1), (12, 31))),
     # … a day in any form, or a month
+    ("Der Unterricht ist zum 31.1./31.7. kündbar.", ((1, 31), (7, 31), (12, 31))),
+    ("Kündigungen müssen bis Mitte August beim Vorstand liegen.", ((8, 15), (12, 31))),
+    ("Kündigungen müssen bis zum letzten Septembertag im Büro sein.", ((9, 1), (9, 30), (12, 31))),
+    ("Ihre Kündigung muss vor dem 1. Dezember bei uns eingehen.", ((11, 30), (12, 1), (12, 31))),
+    ("Mit Wirkung zum 30. Sept. kann jedes Mitglied den Austritt erklären.", ((9, 30), (12, 31))),
+    # … by a feast or the holidays: the earliest day they fall on
+    ("Kündigungen nehmen wir bis Michaeli entgegen.", ((9, 29), (12, 31))),
+    ("Abmeldungen bitte vor den Sommerferien.", ((6, 19), (6, 20), (12, 31))),
+    ("Das Abo geht weiter, wenn bis Pfingsten keine Kündigung kommt.", ((5, 10), (12, 31))),
+    # … with its year too, where it is the last one to give notice by
+    ("Kündigung spätestens bis 30.09.2026", ((9, 30), (12, 31))),
+    ("Kündigung: spätestens sechs Wochen vor dem 30.06.2027", ((6, 30), (12, 31))),
+    ("Die Kündigung muss uns bis zum 30. September 2026 erreichen.", ((9, 30), (12, 31))),
     ("Der Austritt ist nur zum Ende des Geschäftsjahres (31.03.) möglich.", ((3, 31), (12, 31))),
     ("Austritt: 30/09", ((9, 30), (12, 31))),
     ("Letzter Termin für eine Kündigung: 30. Sept.", ((9, 30), (12, 31))),
-    ("Notice has to reach us before September 30th.", ((9, 30), (12, 31))),
+    ("Notice has to reach us before September 30th.", ((9, 29), (9, 30), (12, 31))),
     ("Der Austritt muss bis Ende September vorliegen.", ((9, 1), (9, 30), (12, 31))),
     ("Kündbar zum 31.02.", ((2, 29), (12, 31))),
     (
@@ -331,7 +360,9 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
         ((8, 1), (8, 31), (12, 31)),
     ),
     ("Der Austritt ist möglich. It has to be with us by 30 June.", ((6, 30), (12, 31))),
-    ("Der Austritt ist mit drei Monaten Frist vor dem 30.06. zu erklären.", ((6, 30), (12, 31))),
+    ("Abgang zum 30.09. jeden Jahres.", ((9, 30), (12, 31))),
+    ("Austritt mit drei Monaten Frist. Den Brief schicken Sie bis zum 30.09. ab.", ((9, 30), (12, 31))),
+    ("Der Austritt ist mit drei Monaten Frist vor dem 30.06. zu erklären.", ((6, 29), (6, 30), (12, 31))),
     ("Der Austritt ist zum Jahresende zu erklären.", ((12, 31),)),
     ("Der Austritt ist mit sechs Monaten Frist zum Jahresende möglich.", ((12, 31),)),
     ("Kündigung zum Jahresende. Das Geschäftsjahr endet am 30.06.", ((6, 30), (12, 31))),
@@ -349,6 +380,18 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
         "Der Vertrag verlängert sich um ein Jahr, wenn er nicht mit drei Monaten Frist zum Jahresende gekündigt wird.",
         (),
     ),
+    ("Der Mietvertrag ist mit einer Frist von drei Monaten zum Quartalsende kündbar.", ()),
+    ("Kündigungen richten Sie bitte mit drei Monaten Frist zum Quartalsende an unseren Leserservice.", ()),
+    (
+        "Der Austritt ist gegenüber dem Vorstand zu erklären. Er ist mit drei Monaten Frist zum Ende eines Kalenderjahres "
+        "zulässig.",
+        (),
+    ),
+    (
+        "Die Mitgliedschaft gilt für das Kalenderjahr und verlängert sich um ein weiteres Kalenderjahr, wenn sie nicht mit "
+        "einer Frist von drei Monaten zum Jahresende gekündigt wird.",
+        (),
+    ),
     # no year's end and no day of the year: a contract's own term, how long it lasts, what a year of it costs, a date
     (
         "Der Vertrag verlängert sich um ein weiteres Jahr, wenn er nicht drei Monate vor Ablauf gekündigt wird.",
@@ -361,7 +404,27 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
     ),
     ("Die Jahresmitgliedschaft ist mit drei Monaten Frist kündbar. Ihr Vertrag endet am 31.12.2027.", ()),
     ("Der Austritt aus dem Schwimmclub wirkt zum Monatsende.", ()),
+    (
+        "Der Vertrag verlängert sich von Jahr zu Jahr, wenn er nicht drei Monate vor Ablauf gekündigt wird.",
+        (),
+    ),
+    ("Der Vertrag ist für die Dauer eines Jahres geschlossen und mit drei Monaten Frist kündbar.", ()),
+    ("Der Vertrag läuft bis zum 31.12.2026, danach ist er mit drei Monaten Frist kündbar.", ()),
+    ("Eine ordentliche Kündigung ist bis zum 31.12.2026 ausgeschlossen.", ()),
+    ("Verträge, die vor dem 01.03.2022 geschlossen wurden, sind mit drei Monaten Frist kündbar.", ()),
+    ("Sie können bis zum 30.11.2026 wegen der Preiserhöhung kündigen.", ()),
+    ("Austritt jederzeit. Bei Austritt im laufenden Jahr wird der Beitrag anteilig erstattet.", ()),
     # another event, and no word of leaving in its sentence
+    ("Kündigungsfrist: drei Monate. Im Dezember erscheint unser Jahresrückblick.", ()),
+    ("Kündigungsfrist: drei Monate. Das Training entfällt vom 23. Dezember bis 6. Januar.", ()),
+    ("Kündigungsfrist: drei Monate. In den Sommerferien ruht der Betrieb, an Weihnachten auch.", ()),
+    ("Kündigungsfrist: drei Monate. Der Kurs läuft vom 1. September bis 30. Juni.", ()),
+    ("Kündigungsfrist: drei Monate. Das Studio ist am 24., 25. und 31. Dezember geschlossen.", ()),
+    ("Kündigungsfrist: drei Monate. Der Vertrag kann einmal im Jahr für bis zu drei Monate ruhen.", ()),
+    ("Kündigungsfrist: drei Monate. Sie erhalten Ihre Jahresrechnung im Januar.", ()),
+    ("Kündigungsfrist: drei Monate. Der Vorstand wird alle zwei Jahre im Frühjahr gewählt.", ()),
+    ("Kündigungsfrist: drei Monate. Im ersten Kalenderjahr erstatten wir höchstens 250 Euro.", ()),
+    ("Kündigungsfrist: drei Monate. Wir passen zum 01.01. jeden Jahres alles an die Inflation an.", ()),
     ("Der Austritt ist möglich. Der Jahresbeitrag ist zum 01.04. fällig.", ()),
     ("Kündigungsfrist: drei Monate. Die Zinsen schreiben wir zum Jahresende gut.", ()),
     # … nor what only starts on a day
@@ -412,6 +475,71 @@ def test_the_earliest_day_the_words_leave_open_counts_and_the_others_are_named()
         assert terms.notice_left_open
         plan = compute_contract(terms, RuleContext(today=date(2026, 8, 3)))
         assert not any("more than one way" in said for said in plan.warnings)
+
+
+def test_words_that_only_repeat_what_was_read_leave_the_plan_as_it_was() -> None:
+    """The contract's own year's end by its day, a contract that ends by its date, and a right to leave any day: no
+    invented last day, and the confidence stays."""
+    home = {
+        "name": "Hausratversicherung",
+        "category": "insurance",
+        "start_date": "2024-04-10",
+        "initial_term_months": 12,
+        "renewal_term_months": 12,
+        "notice_value": 3,
+        "notice_unit": "months",
+    }
+    for quote in (
+        "Hauptfälligkeit: 10.04.",
+        "Hauptfälligkeit jeweils am 10. April eines Jahres",
+        "Versicherungsjahr: 10. April bis 10. April",
+        "Laufzeit vom 10. April bis 9. April des Folgejahres",
+    ):
+        plan = compute_contract(_contract(quote, **home).terms(), RuleContext(today=date(2026, 6, 10)))
+        assert (plan.cancel_by, plan.confidence) == ("2027-01-09", "high"), quote
+    # … but not a last day to give notice, another day, a term of no whole years, or a date that can't be right
+    for quote, own in (
+        ("Die Laufzeit endet, wenn die Kündigung bis zum 10. April vorliegt.", {}),
+        ("Hauptfälligkeit: 01.07.", {}),
+        ("Hauptfälligkeit: 10.04.", {"initial_term_months": 18}),
+        ("Hauptfälligkeit: 10.04.", {"initial_term_months": None, "renewal_term_months": None}),
+        ("Hauptfälligkeit: 31.12.", {"end_date": "9999-12-31"}),
+    ):
+        assert _contract(quote, **{**home, **own}).terms().notice_left_open, quote
+    moped = {"name": "Mopedversicherung", "category": "insurance", "start_date": "2026-03-01"}
+    ends = "Der Vertrag gilt für ein Verkehrsjahr und endet am letzten Tag im Februar, ohne dass Sie kündigen müssen."
+    terms = _contract(ends, **moped, end_date="2027-02-28").terms()
+    plan = compute_contract(terms, RuleContext(today=date(2027, 2, 5)))
+    assert (plan.cancel_by, plan.next_renewal, plan.confidence) == (None, None, "high")
+    assert "ends by itself" in plan.summary
+    for quote in (
+        "Der Vertrag endet am 28. Februar und verlängert sich ohne Kündigung bis zum 30. November.",
+        "Der Vertrag endet am 28. Februar, wenn Sie bis zum 30. November kündigen.",
+    ):
+        assert _contract(quote, **moped, end_date="2027-02-28").terms().notice_left_open, quote
+    paper = {"name": "Onlinezugang Musterbote", "category": "other", "start_date": "2019-08-15"}
+    any_day = {**paper, "notice_value": 1, "notice_unit": "months", "notice_basis": "any_time"}
+    rule = "Das Abonnement kann jederzeit mit einer Frist von einem Monat gekündigt werden."
+    for more, confidence in (
+        ("Im Dezember erscheint unser Jahresrückblick.", "medium"),
+        ("Austritt: 30.11.", "low"),
+    ):
+        plan = compute_contract(
+            _contract(f"{rule} {more}", **any_day).terms(), RuleContext(today=date(2027, 2, 5))
+        )
+        assert (plan.cancel_by is None, plan.confidence) == (confidence == "medium", confidence), more
+        assert plan.cancel_by or "any time" in plan.summary
+    # where a day may bind it after all, the warning says that any day may do
+    assert "you can leave on any day with notice, the first being Thu 11 Mar 2027" in plan.warnings[-1]
+
+
+def test_notice_by_a_day_within_a_first_term_counts_for_its_end() -> None:
+    """A car insurance from 1 April that says "bis zum 30. September": the first one is due this year, for 31 March."""
+    quote = "Der Vertrag läuft bis zum 31. März und verlängert sich, wenn er nicht bis zum 30. September gekündigt wird."
+    car = {"name": "Kfz-Versicherung", "category": "insurance", "start_date": "2026-04-01"}
+    terms = _contract(quote, **car, initial_term_months=12, renewal_term_months=12).terms()
+    plan = compute_contract(terms, RuleContext(today=date(2026, 6, 10)))
+    assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == ("2026-09-30", "2027-03-31", "low")
 
 
 def test_an_insurance_whose_year_is_the_calendar_s_by_its_words_shows_the_earlier_day() -> None:

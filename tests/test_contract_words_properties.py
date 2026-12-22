@@ -92,6 +92,11 @@ WHEN: list[tuple[str, tuple[Day, ...]]] = [
     ("zum Ende des Kalenderjahres (Eingang bis {day})", (SILVESTER,)),
     ("zum Quartalsende", QUARTERS),
     ("nur einmal im Jahr, und zwar zum {day},", ()),
+    ("zum {day} / {day}", ()),
+    ("zum Jahresultimo", (SILVESTER,)),
+    ("zur Jahreswende", (SILVESTER,)),
+    ("zum Ende d. Kj.", (SILVESTER,)),
+    ("zum Ende jeder Jahreshälfte", ((6, 30), SILVESTER)),
 ]
 #: … what they may say about the year, and what has nothing to do with leaving.
 ITS_YEAR = "Das Geschäftsjahr endet am {day}."
@@ -103,7 +108,14 @@ YEAR = [
     "Geschäftsjahr ist nicht das Kalenderjahr; es endet am {day}.",
     "Unser Sportjahr geht bis zum {day}.",
 ]
-ELSE = ["", "", "Der Beitrag ist zum 15.02. fällig.", "Der Jahresbeitrag beträgt 60 Euro."]
+ELSE = [
+    "",
+    "",
+    "Der Beitrag ist zum 15.02. fällig.",
+    "Der Jahresbeitrag beträgt 60 Euro.",
+    "Im Dezember erscheint unser Jahresrückblick.",
+    "Das Training entfällt vom 23. Dezember bis 6. Januar.",
+]
 
 
 class Case(NamedTuple):

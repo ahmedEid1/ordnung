@@ -11,7 +11,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from ordnung.contract_words import NoticeTo, own_words
+from ordnung.contract_words import NoticeTo, OwnTerm, own_words
 from ordnung.llm.base import DEFAULT_MODEL
 
 # --------------------------------------------------------------------------------------------------
@@ -541,6 +541,12 @@ class Contract(_Model):
             category=self.category,
             notice=(self.notice_value, self.notice_unit),
             basis=self.notice_basis,
+            term=OwnTerm(
+                self.start_date or self.concluded_date,
+                self.end_date,
+                self.initial_term_months,
+                self.renewal_term_months,
+            ),
         )
         if any(evidence.grounding == "user" for evidence in self.evidence):
             # the person entered the notice terms on the card: theirs count

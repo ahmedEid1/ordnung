@@ -30,7 +30,7 @@ a year's end that may be the contract's own or an association's "Geschäftsjahr"
 computed, and the one whose notice must arrive first counts, with a warning that names the other's days
 (:func:`_two_readings`, :func:`_compute_readings`, :func:`_plan_either_notice`). Where they tie leaving to a day of the
 year or some year's end in words code doesn't understand in full (``notice_left_open``), every day they may mean is
-planned (:func:`_earliest_left_open`): no wording makes the last day later without a word.
+planned (:func:`_earliest_left_open`), so a wording code doesn't know isn't taken for a later day.
 
 Notice deadlines never move off weekends or holidays (BGH III ZR 172/04); ``safe_date`` is the last
 business day on or before ``cancel_by``. ``cancel_by`` is the last day the cancellation must arrive
@@ -86,7 +86,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
-from itertools import count
+from itertools import chain, count
 from typing import Final, Literal
 
 from ordnung.contract_words import NoticeTo
@@ -623,8 +623,9 @@ def _plan_calendar_ends(
 def _plan_day_of_year(
     trace: Trace, inp: _Inputs, notice: Notice, named: _DayOfYear, first_end: date | None
 ) -> _Plan:
-    """One reading of a day the contract's words leave open: every year the contract can end on it, or notice counts
-    until it, for the first 31 December that leaves the notice period. Never before a first term ends."""
+    """One reading of a day the contract's words leave open: every year the contract can end on it (or the day before,
+    where it is a month's first), or notice counts until it, for the first 31 December that leaves the notice period.
+    Never before a first term ends: until then, notice counts until the last such day before its end."""
     earliest = max(day for day in (inp.today, inp.start, first_end) if day is not None)
 
     def candidates() -> Iterator[tuple[date, date]]:
@@ -632,12 +633,18 @@ def _plan_day_of_year(
         while True:
             day = named.on(year)
             if named.ends:
-                yield day, notice.deadline(day)
+                before = day - timedelta(days=1)
+                yield from ((end, notice.deadline(end)) for end in ([before, day] if day.day == 1 else [day]))
             else:
                 yield next(end for y in count(year) if notice.deadline(end := date(y, 12, 31)) >= day), day
             year += 1
 
-    exit_day, deadline = _first_reachable((pair for pair in candidates() if pair[0] >= earliest), inp.today)
+    pairs: Iterator[tuple[date, date]] = (pair for pair in candidates() if pair[0] >= earliest)
+    if first_end is not None and not named.ends:
+        last = notice.deadline(first_end)
+        by = max(day for year in (last.year - 1, last.year) if (day := named.on(year)) <= last)
+        pairs = chain([(first_end, by)], pairs)
+    exit_day, deadline = _first_reachable(pairs, inp.today)
     if named.ends:
         _deadline_step(trace, exit_day, notice, deadline)
     else:
@@ -1460,8 +1467,8 @@ def _earliest_left_open(
     """The safety rule for words on leaving that name a day of the year or some year's end and aren't one of the few
     sentences code understands in full (``notice_left_open``): every day they may mean is planned — ``plan``, the end of
     the contract's own term, the calendar year's end and each day they name, both as the day the contract ends and as the
-    last one to give notice by. The earliest still ahead counts, at ``low``, and a warning names the others: whatever the
-    sentence says, no later day is shown alone."""
+    last one to give notice by. The earliest still ahead counts, at ``low``, and a warning names the others — also that
+    the contract can be left on any day, where that was read."""
     regime = regime_for(terms)
     if (
         not terms.notice_left_open
@@ -1492,11 +1499,15 @@ def _earliest_left_open(
         for by, other in ((fmt_date(date.fromisoformat(day)), days[day]) for day in sorted(days))
         if other.earliest_exit is not None and f"arrive by {by}" not in said
     ]
+    ways = [f"notice must arrive {', or '.join(others)}"] if others else []
+    if plan.cancel_by is None and plan.earliest_exit is not None:
+        exit_day = fmt_date(date.fromisoformat(plan.earliest_exit))
+        ways.append(f"you can leave on any day with notice, the first being {exit_day}")
     note = (
         "The contract's words on when you can leave can be read in more than one way. We used the earliest day; read other "
-        f"ways, notice must arrive {', or '.join(others)} — please check your contract."
+        f"ways, {', or '.join(ways)} — please check your contract."
     )
-    return _with_warnings(first, [note] if others else [], "low")
+    return _with_warnings(first, [note] if ways else [], "low")
 
 
 _LEVELS: Final[tuple[Confidence, ...]] = ("low", "medium", "high")

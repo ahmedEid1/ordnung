@@ -60,8 +60,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   and the end of your own term. You see the earliest that is still ahead, "Please check", and the others by name. Before,
   one of them could stand alone, months too late. A contract with its own term and no such words keeps its date. So for
   an insurance: "zum Ende des Kalenderjahres" and "Hauptfälligkeit ist der 1. Januar" were not read, and a car insurance
-  from 15 March showed 14 February as its last day instead of 30 November. Still not read, and so without a warning: a
-  last day printed with its year ("Kündigung spätestens bis 30.09.2026") or by a feast ("bis Michaeli").
+  from 15 March showed 14 February as its last day instead of 30 November. Another word for the year's end
+  ("Jahresultimo", "Jahreswende"), a school year's, "bis Mitte August" and a last day printed with its year ("Kündigung
+  spätestens bis 30.09.2026") count too. A contract that ends by itself still says so, and so does one you can leave on
+  any day; a sentence on something else ("Im Dezember erscheint unser Jahresrückblick") changes nothing. A feast or the
+  holidays ("bis Michaeli", "vor den Sommerferien") count from the earliest day they can fall on. Still not read, and so
+  without a warning: a last day in words that name no day at all ("bis zum Trainingsbeginn").
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte

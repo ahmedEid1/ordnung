@@ -1520,12 +1520,26 @@ Terms a notice period can't say:
   a day of the year or to some year's end ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag
   ist der 30.09.", "bis Ende September") is not guessed at: the plan read from it, the end of the contract's own term,
   the calendar year's end and each day those sentences name are all planned, each day both as the contract's end and as
-  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others.
-  Left out are a sentence that starts with a
-  fee, a price or a statement and has no word of leaving, the contract's own year ("Vertragsjahr"), a number of years,
-  and a date with its year in a sentence that names no year's end. The last of these is a known gap, as is a day named by
-  a feast: "Kündigung spätestens bis 30.09.2026" and "bis Michaeli" are not read, and the plan can be months later than
-  they say, with no warning.
+  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others, also that
+  the contract can be left on any day, where that was read. A year that begins on a day ends the day before; a day to give
+  notice by counts for the end of a first term too, from the last such day before it.
+  - *A year's end* is any word with a year in it that isn't on the short list of others ("Jahresbeitrag", "pro Kalenderjahr",
+    "von Jahr zu Jahr", "für die Dauer eines Jahres"), so "Jahresultimo" and "Jahreswende" are one. A school year, a
+    semester or a season without a day of its own may end on the days most of them do (`_ENDS_OF_OTHERS`).
+  - *A sentence without a word of leaving* counts where it leans on one that has it ("Er muss bis Ende August vorliegen"),
+    says what may be or has to be done by then, or speaks of the contract or a year (`_LEANS`), not where something of its
+    own happens then ("Das Studio ist am 31. Dezember geschlossen"). One that starts with a fee, a price or a statement
+    needs a word of leaving or of the contract's end ("Beitragsfälligkeit und Vertragsablauf: 1. Januar").
+  - *Nothing new* is a sentence that only gives the end of the contract's own year as it was read ("Hauptfälligkeit:
+    10.04." on an insurance from 10 April), and any day on a contract that was read to end by its date, unless its words
+    say that it goes on or ask for a notice: it ends by itself.
+  - *A date with its year* counts as a last day to give notice right after "bis" or "spätestens" ("Kündigung spätestens bis
+    30.09.2026"), not as how long the contract runs or can't be left, nor for a price rise's one-off right.
+  - *A feast or the holidays* that name a last day ("bis Michaeli", "bis Pfingsten", "vor den Sommerferien") count by the
+    earliest day they can fall on (`_FEASTS`), so a year's own day may be some weeks later than shown.
+  - *Known gaps:* a day in words that name no day, month or year at all ("bis zum Trainingsbeginn") is not read, and the
+    plan can be months later than it says, with no warning.
+
   Read under `as_written`, `bgb309_old` and `vvg11`, whose own year may be the calendar's ("Kündbar mit einem Monat
   Frist zum Ende des Kalenderjahres", "Hauptfälligkeit ist der 1. Januar"); not where the law lets a contract end every
   month or on any day, whatever its words say (a job, a flat, a phone or a newer consumer contract), nor without a known

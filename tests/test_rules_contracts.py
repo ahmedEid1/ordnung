@@ -2176,14 +2176,17 @@ def test_every_day_the_words_leave_open_is_planned_and_the_earliest_counts() -> 
             (both, "2026-12-04", {}, "2026-12-31", "2027-12-31"),
             # the contract's own term: 30 April
             (both, "2027-01-10", {"initial_term_months": 12}, "2027-04-02", "2027-04-30"),
-            # a first term until 30 April 2028: no day that would end it sooner
+            # a first term until 30 April 2028: no day that would end it sooner, and the last 30 November before its end
             (
                 both,
                 "2027-01-10",
                 {"start_date": "2026-05-01", "initial_term_months": 24, "renewal_term_months": 12},
-                "2027-12-31",
-                "2028-12-31",
+                "2027-11-30",
+                "2028-04-30",
             ),
+            # a year that begins on 1 October ends the day before: four weeks to 30 September, not to 1 October
+            (((10, 1),), "2026-08-01", {}, "2026-09-02", "2026-09-30"),
+            (((10, 1),), "2026-09-03", {}, "2026-09-03", "2026-10-01"),
         ],
         check,
     )
