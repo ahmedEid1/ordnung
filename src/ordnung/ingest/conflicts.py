@@ -96,6 +96,7 @@ from ordnung.models import (
 )
 from ordnung.rules import RuleContext, catalog, compute_due
 from ordnung.rules.deadlines import parse_date
+from ordnung.rules.delivery import SALUTATION
 from ordnung.rules.explain import fmt_date
 
 #: The rule a receipt cites when the letter gives two dates for the to-do (and the reason its evidence
@@ -439,8 +440,6 @@ _BLOCK_BELOW = re.compile(
     r"^\s*(?:uhrzeit|time|beginn)\b|^\s*(?:(?:zeit|um)\s*:?\s*)?\d{1,2}[:.]\d{2}\s*uhr\b",
     re.IGNORECASE,
 )
-#: Where a letter's body starts.
-_SALUTATION = re.compile(r"(?:sehr\s+geehrte|guten\s+tag|hallo\b|liebe[rs]?\b|dear\b|hello\b)", re.IGNORECASE)
 
 Nature = Literal["payment", "objection", "notice", "declaration"]
 _NEW_NATURES = ("notice", "declaration")
@@ -774,7 +773,7 @@ def _header(lines: list[str]) -> list[str]:
     """The lines of a letter's header: those before its salutation ("Sehr geehrte …", "Dear …") — without
     one, those before its first sentence or its first table (a row of cells: an invoice's number and date)."""
     for index, line in enumerate(lines):
-        if _SALUTATION.match(line.strip()):
+        if SALUTATION.match(line.strip()):
             return lines[:index]
     for index, line in enumerate(lines):
         if (

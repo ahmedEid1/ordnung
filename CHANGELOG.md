@@ -173,6 +173,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   late. It now comes under a name and with a note that say what it is, and an answer that states it gets the earlier day
   to send it by from Ordnung itself. Ordnung's internal words ("needs_check", "cancel_by", "do_not_pay") no longer
   reach an answer: they are written out in its language.
+- **A tax letter to a man abroad counts the longer period too.** The address block of a letter that starts "Sehr geehrter
+  Herr" was read on into its text, so an office in Germany the text names hid the address abroad (§ 122 Abs. 2 Nr. 2 AO).
 - **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after

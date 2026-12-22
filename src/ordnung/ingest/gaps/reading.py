@@ -13,7 +13,6 @@ from ordnung.ingest.conflicts import (
     _BLOCK_ABOVE,
     _BLOCK_BELOW,
     _EVENT,
-    _SALUTATION,
     _SENTENCE_END,
     Rival,
     header,
@@ -44,7 +43,7 @@ from ordnung.models import (
 )
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
-from ordnung.rules.delivery import scope_for_party_kind, shows_administrative_act
+from ordnung.rules.delivery import SALUTATION, scope_for_party_kind, shows_administrative_act
 from ordnung.rules.routing import letter_kind, special_rule
 
 #: Slot of the to-do code files for an incomplete reading (one per letter).
@@ -602,7 +601,7 @@ def _address_field_end(lines: list[str], rows: int) -> int:
     for index, line in enumerate(lines):
         stripped = line.strip()
         if (
-            _SALUTATION.match(stripped)
+            SALUTATION.match(stripped)
             or _SENTENCE_END.search(line)
             or (stripped.endswith(".") and len(stripped.split()) >= 4)
             # a notice's line ("Widerspruchsstelle" alone is none)
@@ -1459,7 +1458,7 @@ def _header_dates(page: PageInput, *, first: bool = True) -> list[_Dated]:
     after the first (``first`` false) every date is weak."""
     lines = fold_punctuation(join_hyphenated(_visible(page))).splitlines()
     rows = len(header(_unabbreviated(lines)))  # "Dr. Max Probe" ends no header
-    greeting = next((at for at, line in enumerate(lines) if _SALUTATION.match(line.strip())), len(lines))
+    greeting = next((at for at, line in enumerate(lines) if SALUTATION.match(line.strip())), len(lines))
     top = next((at for at, line in enumerate(lines) if line.strip()), -1)  # the page's first line
     towns = _towns("\n".join(lines))
     # the address field's lines: the recipient's postcode line and the (at most three) lines above it, the blank

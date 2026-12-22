@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any, Literal, NamedTuple
 
 from ordnung import clock
-from ordnung.ingest.conflicts import _SALUTATION, _clauses, find_rivals, sentences
+from ordnung.ingest.conflicts import _clauses, find_rivals, sentences
 from ordnung.ingest.gaps.reading import (
     _REMEDY,
     DEADLINE_SLOT,
@@ -27,6 +27,7 @@ from ordnung.ingest.verify import PageInput, date_spans
 from ordnung.models import DateSpec, DocumentExtraction, ExtractedItem
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
+from ordnung.rules.delivery import SALUTATION
 
 # --------------------------------------------------------------------------------------------------
 # An explicit date the letter sets that the reading left out (check:deadline)
@@ -840,7 +841,7 @@ _RANGE_START = re.compile(
 )
 #: A greeting's line ("Sehr geehrte Frau Probe,", "Dear Ms Probe,"): the letterhead and the address before it are no
 #: words of the sentence after it.
-_SALUTATION_LINE = re.compile(rf"^[^\S\n]*{_SALUTATION.pattern}[^\n]*", re.IGNORECASE | re.MULTILINE)
+_SALUTATION_LINE = re.compile(rf"^[^\S\n]*{SALUTATION.pattern}[^\n]*", re.IGNORECASE | re.MULTILINE)
 
 
 def _offers_option(asked: str) -> bool:

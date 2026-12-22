@@ -103,6 +103,7 @@ from typing import Any
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
 from ordnung.ingest.verify import PageInput
 from ordnung.ingest.written_dates import date_spans
+from ordnung.rules.delivery import SALUTATION
 from ordnung.rules.postcodes import foreign_country
 
 #: A weekday before a date, written out or cut short with a full stop ("Samstag, 21.11.2026", "Sa., 21.11.2026").
@@ -959,8 +960,6 @@ def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
     return _unique(found)
 
 
-#: Where the letter's own text starts: its salutation. The address block stands above it.
-_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
 #: An address in Germany by its five-digit postcode and town, wherever it stands in a line: "50667 Köln",
 #: "D-50667 Köln", "DE 50667 Köln", "Postfach 11 20, 50667 Köln".
 _GERMAN_TOWN = re.compile(r"(?<![\w/.-])(?:DE?[ -]{0,3})?\d{5} +(?=[^\W\d_]{2})")
@@ -996,7 +995,7 @@ def addressed_abroad(pages: Sequence[PageInput], sender: str | None = None) -> s
     if not pages:
         return None
     lines = [line.strip() for line in _text(pages[0]).split("\n")[:_HEAD_LINES]]
-    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), len(lines))
+    top = next((at for at, line in enumerate(lines) if SALUTATION.match(line)), len(lines))
     blocks = [list(rows) for filled, rows in itertools.groupby(lines[:top], key=bool) if filled]
     countries: list[str] = []
     before = ""
