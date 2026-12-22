@@ -161,6 +161,17 @@ def test_the_note_names_tomorrow_s_appointment_beside_what_is_critical(store: St
     ]
 
 
+def test_the_note_names_today_s_appointment_beside_what_is_due_today(store: Store) -> None:
+    """A dentist at 9:15 and three things to pay or send, all today: the visit is no less for having no priority."""
+    doc = add_doc(store, "today")
+    for title, priority in (("Pay the fine", "critical"), ("Pay the costs", "high"), ("Reply", "high")):
+        add_item(store, doc_id=doc, title=title, kind="payment", due_date="2026-09-28", priority=priority)
+    add_item(store, doc_id=doc, title="Dentist", kind="appointment", due_date="2026-09-28", due_time="09:15")
+    add_item(store, doc_id=doc, title="Buy stamps", kind="task", due_date="2026-09-28")
+    due = agenda_text(build_agenda(store, TODAY))
+    assert "Dentist" in due and "Pay the fine" in due and "2 more" in due, due
+
+
 def test_agenda_text_is_never_all_clear_while_letters_wait() -> None:
     """Letters from the watched folder that wait unread may ask for anything: only what was read is
     clear (the count stays out of what the model sees and of the facts its note is checked against)."""

@@ -178,6 +178,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
   by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has
   both days right, or hands the letter over in person, none.
+- **The daily note names today's appointment too.** Beside three urgent to-dos for the same day, a visit without a
+  priority stood last and was only counted ("and 1 more"); tomorrow's already came first.
 - **Ask tells the day to post a letter from the day it should arrive.** Its tools gave the working day a cancellation
   should have *arrived* by as a bare "safe date", and some answers offered it as a day to post, which can be days too
   late. It now comes under a name and with a note that say what it is, and an answer that states it gets the earlier day

@@ -218,13 +218,13 @@ def _sorted(entries: list[AgendaEntry]) -> list[AgendaEntry]:
 
 def _most_important_first(entries: list[AgendaEntry], today: date) -> list[AgendaEntry]:
     """A group's to-dos as the note is told them: what the person must do by its priority, then by day; a payment
-    collected by direct debit last. Tomorrow's appointment counts as critical, another to-do for tomorrow as high:
-    there is no later day to name them on."""
-    tomorrow = (today + timedelta(days=1)).isoformat()
+    collected by direct debit last. An appointment today or tomorrow counts as critical, another to-do for these days as
+    high: there is no later day to name them on."""
+    now = (today.isoformat(), (today + timedelta(days=1)).isoformat())
 
     def rank(entry: AgendaEntry) -> int:
         at_most: Priority = "critical" if entry.kind == "appointment" else "high"
-        ranks = [priority_rank(entry.priority), *([priority_rank(at_most)] if entry.date == tomorrow else [])]
+        ranks = [priority_rank(entry.priority), *([priority_rank(at_most)] if entry.date in now else [])]
         return min(ranks)
 
     return sorted(entries, key=lambda entry: (entry.collected, rank(entry), _entry_key(entry)))
