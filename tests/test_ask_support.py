@@ -1254,11 +1254,16 @@ def test_an_answer_that_says_to_post_on_the_last_day_gets_the_day_to_post_by() -
             (f"Post it by Fri 30 Oct 2026: the last day is Mon 2 Nov 2026 {appeal}.", ""),
             (f"Allow time for the post, since Mon 2 Nov 2026 is the last day {appeal}.", ""),
             (f"Send your objection by e-mail by Mon 2 Nov 2026 {appeal}.", ""),
-            # a payment's day is no letter's
-            ("Send the money by Fri 30 Oct 2026 [item:itm_nursery00001].", ""),
         ],
         lambda answer, note: _equal(_arrival_note(answer), note),
     )
+    # a to-do to cancel something is one to send too; the day of a payment is told by what it is
+    for kind, noted in (("task", True), ("payment", False), ("appointment", False)):
+        row = {"id": "itm_other0000001", "kind": kind, "due_date": "2026-11-30", "send_by": "2026-11-25"}
+        evidence = TurnEvidence.from_results([render_result(ToolAnswer({"items": [row]}))], today=TODAY)
+        answer = "Send it by Mon 30 Nov 2026 [item:itm_other0000001]."
+        note = check_answer(answer, evidence, citable=evidence.seen_ids).note() or ""
+        assert ("send it by Wed 25 Nov 2026" in note) is noted, (kind, note)
 
 
 def test_once_the_day_to_post_has_passed_the_note_says_today_and_the_fastest_way() -> None:

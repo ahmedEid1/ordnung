@@ -2657,7 +2657,8 @@ class _Collector:
                     self.own[owner].add(value)
             self.fields.update(_field_names(node))
             post = _iso_day(node.get("send_by"))
-            last = node.get("must_arrive_by") or (node.get("kind") == "deadline" and node.get("due_date"))
+            to_send = node.get("kind") in ("deadline", "task")  # a payment's day is told by what it is
+            last = node.get("must_arrive_by") or (to_send and node.get("due_date"))
             for day, is_last in ((_iso_day(node.get(SAFER_ARRIVAL)), False), (_iso_day(last), True)):
                 if day is not None and post is not None and post < day:
                     for owner in here:
