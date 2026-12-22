@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"42a428fdfb830e21e39606a753d7476ae619055a5f74b8e2989d3e20d085d298\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-C1"
+    ],
+    "prompt_head": "Today is Saturday, 2026-04-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T17:44:07+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"university\",\"sender_name\":\"University of Beispielstadt\",\"document_date\":\"2026-04-20\",\"references\":[{\"label\":\"Our ref.\",\"value\":\"IO-OUT-26-0415\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Submit signed Learning Agreement via Mobility-Online portal\",\"quote\":\"Please submit your signed Learning Agreement by 15 May 2026 via the Mobility-Online portal.\",\"computation\":\"The letter states an explicit calendar date for the submission: 15 May 2026. This is a private/university obligation stated as a fixed calendar date, so it is used as written. 15 May 2026 falls on a Friday (Jan 1, 2026 is a Thursday; 15 May is the 135th day of the year, (135-1) mod 7 = 1 day after Thursday = Friday), so no weekend/holiday adjustment is needed.\",\"due_date\":\"2026-05-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "university",
+      "sender_name": "University of Beispielstadt",
+      "document_date": "2026-04-20",
+      "references": [
+        {
+          "label": "Our ref.",
+          "value": "IO-OUT-26-0415"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit signed Learning Agreement via Mobility-Online portal",
+          "quote": "Please submit your signed Learning Agreement by 15 May 2026 via the Mobility-Online portal.",
+          "computation": "The letter states an explicit calendar date for the submission: 15 May 2026. This is a private/university obligation stated as a fixed calendar date, so it is used as written. 15 May 2026 falls on a Friday (Jan 1, 2026 is a Thursday; 15 May is the 135th day of the year, (135-1) mod 7 = 1 day after Thursday = Friday), so no weekend/holiday adjustment is needed.",
+          "due_date": "2026-05-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2152,
+      "cache_read_tokens": 33149,
+      "cache_creation_tokens": 3015,
+      "cost_usd": 0.0402178,
+      "duration_ms": 20424,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

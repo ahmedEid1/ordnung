@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f5a19d1dff4c82fd1767cac6d4bd495db37c2c075dcdc6e76f0b4d2f9c79a5fb\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-fine_bussgeld-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T18:02:18+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[192],\"contract\":null,\"kind\":\"fine\",\"sender_name\":\"Kreis Beispielhalde – Straßenverkehrsamt, Bußgeldstelle\",\"document_date\":\"2026-12-15\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"61.2-OWi-26/118 402\"},{\"label\":\"Kennzeichen\",\"value\":\"BHL-BF 512\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the fine notice\",\"quote\":\"Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.\",\"computation\":\"This is a formal delivery via Postzustellungsurkunde (Zustellungsumschlag). The attached envelope scan shows 'Zugestellt am 17.12.2026' (a Thursday) - for a yellow-envelope formal delivery, this stated date is the delivery day itself, with no days added and never the 4th-day rule, even though the remedy notice speaks of 'Zustellung'. The two-week Einspruch period under § 67 OWiG runs from this delivery day under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of delivery (17.12.2026) is not counted; the period ends two weeks later on the day with the same name, i.e. Thursday 31.12.2026. 31.12.2026 is a working Thursday in NRW (not a Sunday/holiday and not moved), so no shift under § 193 BGB is needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine (if the notice becomes final)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is expressly conditional on the notice becoming rechtskräftig, i.e. on no Einspruch being filed within the two-week period ending 31.12.2026 (see previous item). If no Einspruch is filed, the notice becomes final at the close of that day. Taking the earliest plausible reading (final as of 31.12.2026, § 187 Abs. 1 BGB not counting that day), the further two-week payment period counted the same way (Thursday to Thursday) ends on Thursday 14.01.2027, a normal NRW working day requiring no § 193 BGB shift. A one-day-later reading (final only as of 01.01.2027) would instead give 15.01.2027; this whole item is void if an Einspruch is timely filed by 31.12.2026.\",\"due_date\":\"2027-01-14\",\"confidence\":\"low\",\"amount\":192}],\"warnings\":[\"This fine notice (Bußgeldbescheid) was formally delivered via Postzustellungsurkunde; the Einspruch deadline is fixed by the envelope's stamped date (17.12.2026), not by the letter's own date (15.12.2026) or any 3rd/4th-day deemed-delivery rule.\",\"The payment deadline is conditional on the notice becoming final (no Einspruch filed) and its exact start day is slightly ambiguous: depending on whether finality is counted from 31.12.2026 or 01.01.2027, the two-week payment period could end on 14.01.2027 (used here, earliest reading) or 15.01.2027.\",\"Do not pay before the notice is final and do not file the Einspruch late relying on the payment clause — these are two separate, independent deadlines.\"]}",
+    "data": {
+      "amounts": [
+        192
+      ],
+      "contract": null,
+      "kind": "fine",
+      "sender_name": "Kreis Beispielhalde – Straßenverkehrsamt, Bußgeldstelle",
+      "document_date": "2026-12-15",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "61.2-OWi-26/118 402"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BHL-BF 512"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the fine notice",
+          "quote": "Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.",
+          "computation": "This is a formal delivery via Postzustellungsurkunde (Zustellungsumschlag). The attached envelope scan shows 'Zugestellt am 17.12.2026' (a Thursday) - for a yellow-envelope formal delivery, this stated date is the delivery day itself, with no days added and never the 4th-day rule, even though the remedy notice speaks of 'Zustellung'. The two-week Einspruch period under § 67 OWiG runs from this delivery day under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of delivery (17.12.2026) is not counted; the period ends two weeks later on the day with the same name, i.e. Thursday 31.12.2026. 31.12.2026 is a working Thursday in NRW (not a Sunday/holiday and not moved), so no shift under § 193 BGB is needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine (if the notice becomes final)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.",
+          "computation": "Payment is expressly conditional on the notice becoming rechtskräftig, i.e. on no Einspruch being filed within the two-week period ending 31.12.2026 (see previous item). If no Einspruch is filed, the notice becomes final at the close of that day. Taking the earliest plausible reading (final as of 31.12.2026, § 187 Abs. 1 BGB not counting that day), the further two-week payment period counted the same way (Thursday to Thursday) ends on Thursday 14.01.2027, a normal NRW working day requiring no § 193 BGB shift. A one-day-later reading (final only as of 01.01.2027) would instead give 15.01.2027; this whole item is void if an Einspruch is timely filed by 31.12.2026.",
+          "due_date": "2027-01-14",
+          "confidence": "low",
+          "amount": 192
+        }
+      ],
+      "warnings": [
+        "This fine notice (Bußgeldbescheid) was formally delivered via Postzustellungsurkunde; the Einspruch deadline is fixed by the envelope's stamped date (17.12.2026), not by the letter's own date (15.12.2026) or any 3rd/4th-day deemed-delivery rule.",
+        "The payment deadline is conditional on the notice becoming final (no Einspruch filed) and its exact start day is slightly ambiguous: depending on whether finality is counted from 31.12.2026 or 01.01.2027, the two-week payment period could end on 14.01.2027 (used here, earliest reading) or 15.01.2027.",
+        "Do not pay before the notice is final and do not file the Einspruch late relying on the payment clause — these are two separate, independent deadlines."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4684,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2669,
+      "cost_usd": 0.06067379999999999,
+      "duration_ms": 45084,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

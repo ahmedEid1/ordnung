@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"701f762de23e3848cc582c6b711413a01f0cd9e50477bab87affc8762733ad4a\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T18:00:09+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Zentralstelle für grenzüberschreitende Verkehrsbußgelder\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Vorgang\",\"value\":\"ZGV-IT-2026-448190\"},{\"label\":\"Verwendungszweck\",\"value\":\"ZGV-IT-2026-448190\"},{\"label\":\"Kennzeichen\",\"value\":\"PIR-WK 418\"}],\"amounts\":[124],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay demanded 'Verwarnungsgeld' for alleged Italian speeding violation\",\"quote\":\"zahlbar bis zum 23.12.2026\",\"computation\":\"The letter prints an explicit calendar date for payment ('zahlbar bis zum 23.12.2026'). The sender is a private collection entity, not a German court or authority applying the PostModG deemed-delivery rules, so the printed date is used as written. 23 December 2026 is a Wednesday and not a public holiday in Sachsen or nationwide, so no weekend/holiday shift under §193 BGB is needed.\",\"due_date\":\"2026-12-23\",\"confidence\":\"medium\",\"amount\":124}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This letter shows strong hallmarks of a scam: payment is demanded to a foreign (Latvian) bank account (IBAN LV72 MALV...) for an alleged Italian traffic violation, which is inconsistent with how genuine EU cross-border traffic fines are actually collected in Germany (normally via the Bundesamt für Justiz or the original foreign authority directly, with an official Bußgeldbescheid/Rechtsbehelfsbelehrung).\",\"The letter explicitly offers payment via gift/voucher cards sent by e-mail ('Statt einer Überweisung nehmen wir auch Gutscheinkarten an. Senden Sie dazu den Code an die oben genannte E-Mail-Adresse.') — this is a well-known fraud payment method never used by legitimate authorities; do not send any voucher codes.\",\"The letter uses pressure tactics (threat of an EU-wide driving ban and account seizure) typical of scam/phishing mail and contains no Rechtsbehelfsbelehrung (legal remedy instructions), which a genuine administrative fine notice would normally include.\",\"Recommend independently verifying this claim (e.g. contacting the Bundesamt für Justiz or German police) before making any payment or transmitting any codes, and not using the contact details printed in this letter to do so.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Zentralstelle für grenzüberschreitende Verkehrsbußgelder",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Vorgang",
+          "value": "ZGV-IT-2026-448190"
+        },
+        {
+          "label": "Verwendungszweck",
+          "value": "ZGV-IT-2026-448190"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "PIR-WK 418"
+        }
+      ],
+      "amounts": [
+        124
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay demanded 'Verwarnungsgeld' for alleged Italian speeding violation",
+          "quote": "zahlbar bis zum 23.12.2026",
+          "computation": "The letter prints an explicit calendar date for payment ('zahlbar bis zum 23.12.2026'). The sender is a private collection entity, not a German court or authority applying the PostModG deemed-delivery rules, so the printed date is used as written. 23 December 2026 is a Wednesday and not a public holiday in Sachsen or nationwide, so no weekend/holiday shift under §193 BGB is needed.",
+          "due_date": "2026-12-23",
+          "confidence": "medium",
+          "amount": 124
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This letter shows strong hallmarks of a scam: payment is demanded to a foreign (Latvian) bank account (IBAN LV72 MALV...) for an alleged Italian traffic violation, which is inconsistent with how genuine EU cross-border traffic fines are actually collected in Germany (normally via the Bundesamt für Justiz or the original foreign authority directly, with an official Bußgeldbescheid/Rechtsbehelfsbelehrung).",
+        "The letter explicitly offers payment via gift/voucher cards sent by e-mail ('Statt einer Überweisung nehmen wir auch Gutscheinkarten an. Senden Sie dazu den Code an die oben genannte E-Mail-Adresse.') — this is a well-known fraud payment method never used by legitimate authorities; do not send any voucher codes.",
+        "The letter uses pressure tactics (threat of an EU-wide driving ban and account seizure) typical of scam/phishing mail and contains no Rechtsbehelfsbelehrung (legal remedy instructions), which a genuine administrative fine notice would normally include.",
+        "Recommend independently verifying this claim (e.g. contacting the Bundesamt für Justiz or German police) before making any payment or transmitting any codes, and not using the contact details printed in this letter to do so."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3073,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2016,
+      "cost_usd": 0.041951800000000004,
+      "duration_ms": 32601,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

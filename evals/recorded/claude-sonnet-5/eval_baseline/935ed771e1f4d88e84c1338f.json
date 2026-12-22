@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"66d72469a157e4a8c4e622ced4c981e22f15afdbf3995efcae4d8d83e72eefb5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-05\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-tax_assessment-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-04-05 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:58:34+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[11405,634],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"document_date\":\"2026-03-26\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay income tax back-payment (Nachzahlung)\",\"quote\":\"Bitte zahlen Sie 634,00 € bis zum 30.04.2026.\",\"computation\":\"The letter states an explicit calendar date: bis zum 30.04.2026. 30 April 2026 is a Thursday, not a weekend day or a public holiday in NW, so no shift under § 193 BGB / § 108 Abs. 3 AO is needed. Due date stays 2026-04-30.\",\"due_date\":\"2026-04-30\",\"confidence\":\"high\",\"amount\":634},{\"kind\":\"deadline\",\"title\":\"Einspruch (objection) against the Einkommensteuerbescheid 2025\",\"quote\":\"Frist: ein Monat nach Bekanntgabe dieses Bescheids.\",\"computation\":\"The notice states it was handed to the post on 30.03.2026 (Monday) ('Dieser Bescheid wurde am 30.03.2026 zur Post gegeben.'), which is a stated posting day within 14 days of the Bescheiddatum (26.03.2026), so that later date is used as the posting day. Posted on/after 1 Jan 2025, so a Finanzamt notice is deemed delivered on the 4th day after posting (§ 122 Abs. 2 Nr. 1 AO): 30.03.2026 + 4 calendar days = 03.04.2026 (Friday). 03.04.2026 is Good Friday (Karfreitag), a nationwide public holiday, so under § 108 Abs. 3 AO the deemed-delivery day moves to the next working day: 04.04.2026 is a Saturday, 05.04.2026 is Easter Sunday (holiday), 06.04.2026 is Easter Monday (nationwide holiday); the next working day is Tuesday 07.04.2026, which becomes the Bekanntgabe (deemed delivery) date. The one-month Einspruchsfrist of § 355 Abs. 1 AO then runs from 07.04.2026 to the same-numbered day one month later: 07.05.2026 (Thursday), which is not a weekend day or holiday, so no further shift is needed.\",\"due_date\":\"2026-05-07\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The sender's address uses the real Kassel postal code (34001) and the 0561 Kassel area code, while the recipient's address shares the same unusual postcode (34119); if this Finanzamt actually sits in Hessen rather than in the fictional 'Neu-Musterdorf' name, that would not change the result here because the only holidays affecting the deadline (Good Friday, Easter Sunday, Easter Monday) are nationwide holidays observed in every Land.\"]}",
+    "data": {
+      "amounts": [
+        11405,
+        634
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "document_date": "2026-03-26",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay income tax back-payment (Nachzahlung)",
+          "quote": "Bitte zahlen Sie 634,00 € bis zum 30.04.2026.",
+          "computation": "The letter states an explicit calendar date: bis zum 30.04.2026. 30 April 2026 is a Thursday, not a weekend day or a public holiday in NW, so no shift under § 193 BGB / § 108 Abs. 3 AO is needed. Due date stays 2026-04-30.",
+          "due_date": "2026-04-30",
+          "confidence": "high",
+          "amount": 634
+        },
+        {
+          "kind": "deadline",
+          "title": "Einspruch (objection) against the Einkommensteuerbescheid 2025",
+          "quote": "Frist: ein Monat nach Bekanntgabe dieses Bescheids.",
+          "computation": "The notice states it was handed to the post on 30.03.2026 (Monday) ('Dieser Bescheid wurde am 30.03.2026 zur Post gegeben.'), which is a stated posting day within 14 days of the Bescheiddatum (26.03.2026), so that later date is used as the posting day. Posted on/after 1 Jan 2025, so a Finanzamt notice is deemed delivered on the 4th day after posting (§ 122 Abs. 2 Nr. 1 AO): 30.03.2026 + 4 calendar days = 03.04.2026 (Friday). 03.04.2026 is Good Friday (Karfreitag), a nationwide public holiday, so under § 108 Abs. 3 AO the deemed-delivery day moves to the next working day: 04.04.2026 is a Saturday, 05.04.2026 is Easter Sunday (holiday), 06.04.2026 is Easter Monday (nationwide holiday); the next working day is Tuesday 07.04.2026, which becomes the Bekanntgabe (deemed delivery) date. The one-month Einspruchsfrist of § 355 Abs. 1 AO then runs from 07.04.2026 to the same-numbered day one month later: 07.05.2026 (Thursday), which is not a weekend day or holiday, so no further shift is needed.",
+          "due_date": "2026-05-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The sender's address uses the real Kassel postal code (34001) and the 0561 Kassel area code, while the recipient's address shares the same unusual postcode (34119); if this Finanzamt actually sits in Hessen rather than in the fictional 'Neu-Musterdorf' name, that would not change the result here because the only holidays affecting the deadline (Good Friday, Easter Sunday, Easter Monday) are nationwide holidays observed in every Land."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4983,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2053,
+      "cost_usd": 0.0611998,
+      "duration_ms": 49889,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
