@@ -1,4 +1,4 @@
-<!-- version: 10 -->
+<!-- version: 11 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -267,9 +267,15 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   second month after the month of notice (§ 175 SGB V). Basic energy supply (Grundversorgung): two
   weeks' notice any day (§ 20 StromGVV). Tenant: notice by the 3rd Werktag of a month (Saturday
   counts and is kept) ends the lease at the end of the month after next (§ 573c BGB). Employee: four
-  weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB); a fixed-term job
-  ends by itself unless the contract allows ordinary notice before. Current account "jederzeit
-  kündbar": any time, an agreed notice at most one month (§ 675h BGB). Anything else: as written — also
+  weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB); a shorter written
+  one counts only for a notice that arrives in the job's first six months (§ 622 Abs. 3 BGB), after
+  them the four weeks do — unless the contract names a collective agreement (Abs. 4) or the start isn't
+  known (none given, or only a signing day six months to two years old): then count both, answer the
+  day on which notice must arrive first and name the other in `warnings` (two weeks to a month's end,
+  no start, on 10 Dec 2026: by Thu 17 Dec 2026 for 31 Dec 2026; with four weeks by Fri 18 Dec 2026 for
+  15 Jan 2027). A fixed-term job ends by itself unless the contract allows ordinary notice before (then
+  always at least four weeks). Current account "jederzeit kündbar": any time, an agreed notice at most
+  one month (§ 675h BGB). Anything else: as written — also
   a parking space or garage let on its own (no home: its contract's notice counts, not § 573c BGB;
   without a stated notice a flat's dates, § 580a Abs. 1 Nr. 3 BGB; a notice period that names no end it
   runs to: the earlier of a month's end and a flat's dates; perhaps let with a home: the earlier of both

@@ -417,11 +417,11 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
     assert written in " ".join(prompt.split())
 
 
-def _contract(**terms: object) -> ContractComputation:
-    """The engine's dates on 22 Dec 2026 for a contract as written, from 1 May 2021, with three months' notice."""
+def _contract(today: str = "2026-12-22", **terms: object) -> ContractComputation:
+    """The engine's dates on ``today`` for a contract as written, from 1 May 2021, with three months' notice."""
     base: dict[str, object] = {"category": "other", "is_consumer": False, "notice_unit": "months"}
     base |= {"start_date": "2021-05-01", "notice_value": 3}
-    return compute_contract(ContractTerms.model_validate(base | terms), RuleContext(today=D("2026-12-22")))
+    return compute_contract(ContractTerms.model_validate(base | terms), RuleContext(today=D(today)))
 
 
 def test_the_prompt_says_which_ends_may_be_the_contract_s_own(prompt: str) -> None:
@@ -449,6 +449,28 @@ def test_the_prompt_says_which_ends_may_be_the_contract_s_own(prompt: str) -> No
     first = {"notice_to": "calendar_year", "notice_to_term": True, "initial_term_months": 24}
     assert open_between_two(**first, start_date="2025-09-01")
     assert not open_between_two(**first)  # over since 2023
+
+
+def _job(today: str = "2026-12-22", **terms: object) -> str | None:
+    """The engine's last day for notice on ``today`` in a job whose contract says two weeks to a month's end."""
+    two_weeks = {"notice_value": 2, "notice_unit": "weeks", "notice_basis": "end_of_month"}
+    return _contract(today, **{"category": "employment", "start_date": None, **two_weeks, **terms}).cancel_by
+
+
+def test_the_prompt_says_when_a_job_s_notice_under_four_weeks_counts(prompt: str) -> None:
+    assert "counts only for a notice that arrives in the job's first six months (§ 622 Abs. 3 BGB)" in prompt
+    assert _job(start_date="2026-08-01") == "2027-01-17"  # until 31 Jan 2027: two weeks to that day
+    assert "after them the four weeks do" in prompt
+    assert _job(start_date="2026-07-01") == "2027-01-03"  # until 31 Dec 2026: four weeks to 31 Jan
+    assert _job(start_date="2021-05-01") == "2027-01-03"
+    # where that is open, both: the prompt's own example, and the two other cases it names
+    assert "on 10 Dec 2026: by Thu 17 Dec 2026 for 31 Dec 2026" in prompt
+    assert "with four weeks by Fri 18 Dec 2026 for 15 Jan 2027" in prompt
+    assert "a signing day six months to two years old" in prompt and "(Abs. 4)" in prompt
+    tenth = "2026-12-10"
+    assert _job(tenth) == _job(tenth, concluded_date="2026-05-20") == "2026-12-17"
+    assert _job(tenth, start_date="2021-05-01", collective_agreement=True) == "2026-12-17"
+    assert _job(tenth, start_date="2021-05-01") == _job(tenth, concluded_date="2024-12-10") == "2026-12-18"
 
 
 @pytest.mark.parametrize(

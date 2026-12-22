@@ -57,7 +57,7 @@ from ordnung.models import (
     Recurrence,
     Remedy,
 )
-from ordnung.rules import RuleContext, routing
+from ordnung.rules import RuleContext, compute_due, routing
 from ordnung.rules.advice import RENT_INCREASE_PAYMENT_WARNING
 from ordnung.secretary.scam import invalid_iban_message
 
@@ -1922,3 +1922,62 @@ def test_rule_context_reads_what_the_letter_says_of_its_law_matter_and_address(s
         assert ctx.sent_abroad == "Austria"
     plain = rule_context(None, document, reading, date(2028, 1, 17), pages=[(1, "Bescheid", [], "text")])
     assert (plain.delivery_scope, plain.matter_days, plain.sent_abroad) == ("vwvfg", (), None)
+
+
+def test_a_municipal_notice_of_the_grundsteuer_with_fees_counts_the_earlier_day(store: Store) -> None:
+    """A yearly notice whose remedy section names the Grundsteuer alone. Posted Tue 11 Jan 2028, its 4th day is Sat 15
+    Jan: under the AO delivery moves to Mon 17 Jan, and the objection's month ends on Thu 17 Feb. With a waste fee
+    decided beside the tax, the Saturday counts: Tue 15 Feb."""
+    from evals.conditions import ordnung_rule_context
+    from evals.records import Entry
+
+    def notice(rows: str) -> list[PageInput]:
+        text = (
+            "Stadt Beispielau\nFachbereich Finanzen – Steuern und Abgaben\n\nJahresbescheid 2028\n\n"
+            f"Sehr geehrter Herr Muster,\n\nfür Ihr Grundstück setzen wir fest:\n{rows}\n\n"
+            "Rechtsbehelfsbelehrung\nGegen diesen Grundsteuerbescheid können Sie innerhalb eines Monats nach "
+            "Bekanntgabe Widerspruch erheben."
+        )
+        return [(1, text, [], "text")]
+
+    reading = extraction(
+        [],
+        document_date="2028-01-11",
+        sender={"name": "Stadt Beispielau", "kind": "authority"},
+        remedy={
+            "type": "widerspruch",
+            "quote": "Gegen diesen Grundsteuerbescheid können Sie innerhalb eines Monats nach Bekanntgabe "
+            "Widerspruch erheben.",
+        },
+    )
+    objection = DateSpec(
+        type="relative",
+        anchor="deemed_delivery",
+        delivery_rule="de_admin_post",
+        amount=1,
+        unit="months",
+        nature="objection",
+        text="innerhalb eines Monats nach Bekanntgabe",
+    )
+    document = store.add_document(sha256="d" * 64, filename="x", mime="application/pdf", file_path="x")
+    entry = Entry(
+        id="x",
+        split="dev",
+        family="f",
+        file="f.pdf",
+        sha256="0" * 64,
+        today="2028-01-17",
+        authority_region="NW",
+        truth={"kind": "tax_assessment"},
+    )
+    party = store.add_party(name="Stadt Beispielau", kind="authority", region="NW")
+    for rows, scope, due in (
+        ("Grundsteuer B 412,60 €", "ao", "2028-02-17"),
+        ("Grundsteuer B 412,60 €\nAbfallgebühren 187,20 €", "vwvfg", "2028-02-15"),
+    ):
+        for ctx in (
+            rule_context(party, document, reading, date(2028, 1, 17), pages=notice(rows)),
+            ordnung_rule_context(entry, reading, notice(rows)),
+        ):
+            assert ctx.delivery_scope == scope
+            assert compute_due(objection, ctx).due_date == due

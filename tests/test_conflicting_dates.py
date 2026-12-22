@@ -1484,6 +1484,32 @@ def test_a_total_with_its_tax_does_not_hide_the_payment_period_below_it() -> Non
     check_rows(list(product(above, totals, payable)), check)
 
 
+def test_a_payment_asked_for_with_its_tax_keeps_the_period_after_it() -> None:
+    """ "inkl. MwSt." ends no sentence in a request to pay, however it is worded: the 12 March after it counts before the
+    slip's 23 March, and both are named."""
+    requests = (
+        "Wir bitten um Zahlung des Betrags von 119,00 € inkl. MwSt. {}.",
+        "Wir bitten um Überweisung von 119,00 € (inkl. MwSt.) {}.",
+        "Wir erwarten Ihre Zahlung von 119,00 € inkl. MwSt. {}.",
+        "Zu zahlen sind 119,00 € zzgl. Versand {}.",
+        "Der Betrag von 119,00 € inkl. MwSt. ist {} zu überweisen.",
+        "Please pay EUR 119.00 inkl. MwSt. {}.",
+    )
+
+    def check(request: str, period: str) -> None:
+        text = (
+            f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{request.format(period)}\nFällig am: 23.03.2026\n"
+        )
+        [verified] = read(text, fixed("Fällig am: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == ("2026-03-12", True)
+
+    check_rows(
+        list(product(requests, ("innerhalb von 10 Tagen nach Rechnungsdatum", "bis zum 12.03.2026"))), check
+    )
+
+
 NO_PAYMENT_DATES = [
     # the sender pays
     "Wir werden den Betrag bis zum 12.03.2026 auf Ihr Konto überweisen.",

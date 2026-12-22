@@ -23,9 +23,10 @@ the delivery day, which callers pass as an explicit anchor date.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import Final, Literal
 
 from ordnung.models import ComputationStep
@@ -225,16 +226,20 @@ _REALSTEUER_HEADING = re.compile(
 _ANOTHER_NOTICE = re.compile(
     r"\bvom\s+\d{1,2}\.\s*(?:\d{1,2}\.|[^\W\d_]+)\s*(?:\d{4})?(?!\s*(?:bis|-|–|\d))", re.IGNORECASE
 )
-_SENTENCE = re.compile(
-    r"\b(?:Sie|Ihnen|wir|wird|wurden?|werden|ist|sind|haben|hat|erfolgt|liegt|fehlt|beträgt)\b|[.,;:]\s*$"
+_VERB = re.compile(
+    r"\b(?:Sie|Ihnen|wir|wird|wurden?|werden|ist|sind|haben|hat|erfolgt|liegt|fehlt|beträgt)\b"
+)
+_SENTENCE = re.compile(rf"{_VERB.pattern}|[.,;:]\s*$")
+#: What a municipality charges a fee for, by the service's name.
+_SERVICES = (
+    r"abfall|stra(?:ß|ss)enreinig|winterdienst|(?:ab|schmutz|niederschlags|regen)wasser|entwässer|kanalbenutz"
 )
 #: Fees, dues and other local taxes, which follow a Land's KAG, also by the service's name ("Müllabfuhr",
 #: "Straßenreinigung") — named in the heading or decided beside the tax ("Abfallgebühren 148,60 €", "Hundesteuer
 #: 96 €"), not a reminder's fee; and another decision's heading ("Hundesteuerbescheid …", "Bescheid über …"; a
 #: letterhead's row "Bescheid vom" is none).
 _FEES = re.compile(
-    r"gebühr|abgabe|beitr[aä]g|\b(?!grund|gewerbe|real|jahres|gesamt)\w+steuer\b|müll(?!er)|abfall|stra(?:ß|ss)enreinig"
-    r"|winterdienst|(?:ab|schmutz|niederschlags|regen)wasser",
+    r"gebühr|abgabe|beitr[aä]g|\b(?!grund|gewerbe|real|jahres|gesamt)\w+steuer\b|müll(?!er)|" + _SERVICES,
     re.IGNORECASE,
 )
 _REMINDER_FEE = re.compile(r"mahn|säumnis|rücklast", re.IGNORECASE)
@@ -243,9 +248,67 @@ _DECISION_HEADING = re.compile(
     r"^\s*(?!bescheid\s*(?:$|:|vom\b|-?\s*nr\b|-?\s*nummer|-?\s*datum))\w*(?:bescheid|festsetzung|heranziehung|veranlagung)\b",
     re.IGNORECASE,
 )
+#: A fee, a due or another local tax by its own name ("Abfallgebühren", "Grundbesitzabgaben", "Hundesteuerbescheid",
+#: "Winterdienst", "Grundsteuer und Gebühren") — not the general words every notice of the Grundsteuer may hold: the
+#: "öffentliche Abgaben" whose payment an objection doesn't stop, the "Abgabenordnung", an office for "Steuern und
+#: Abgaben", the costs of an objection or a reminder, or a tax the tax office decides.
+_OTHER_DUE = re.compile(
+    r"\b(?!widerspruch|verfahren|mahn|säumnis|rücklast|zustell)\w+(?:gebühr(?:en)?|abgaben?|beitr(?:ag|ags|äge|ägen))\b"
+    r"|(?:gebühren|abgaben|beitrags)-?bescheid"
+    r"|\b(?!grund|gewerbe|real|jahres|gesamt|einkommen|körperschaft|umsatz|mehrwert|lohn)\w+steuer(?:bescheid\w*)?\b"
+    r"|müll(?:abfuhr|entsorgung|beseitigung)?\b|"
+    + _SERVICES
+    + r"|(?:grund|gewerbe)steuer(?:\s+[ab])?(?:\s*[,/]|\s+und|\s+sowie)\s+(?:\w+\s+){0,2}(?:gebühr|abgabe|beitr[aä]g)",
+    re.IGNORECASE,
+)
+_FEE_ROW = re.compile(r"^\s*gebühr(?:en)?\b", re.IGNORECASE)
+#: What a notice sets in one sentence, up to its "fest": "setzen wir die Grundsteuer B und die Abfallgebühren wie folgt
+#: fest", "die Grundsteuer B und die Abfallgebühren werden wie folgt festgesetzt".
+_SETS = re.compile(
+    r"(?:\bsetz(?:en\s+wir|e\s+ich)\b|(?:grund|gewerbe)steuer(?:\s+[ab])?(?:\s*,|\s+und|\s+sowie)\s)"
+    r"(?:[^.;!?]|\.(?!\s+(?-i:[A-ZÄÖÜ]))){0,300}?\bfest(?:gesetzt)?\b",
+    re.IGNORECASE,
+)
 #: Where a letter's own text starts, and how many lines its head takes at most without that.
-_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
+_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte[nrs]?|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
 _HEAD_LINES = 40
+
+
+def _head(lines: list[str]) -> list[str]:
+    """The letter's lines above its salutation (:data:`_SALUTATION`, :data:`_HEAD_LINES`)."""
+    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), min(len(lines), _HEAD_LINES))
+    return lines[:top]
+
+
+def _decides(text: str, due: Callable[[str], object]) -> bool:
+    """Whether a letter decides a ``due`` (a line's test): it gives one with its amount, on its line or the next one
+    ("Hundesteuer für einen Hund", then "96,00 €" — not the Grundsteuer's, nor below a whole sentence), or sets one
+    (:data:`_SETS`)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not _REMINDER_FEE.search(line)]
+    return any(
+        due(line)
+        and (
+            _AMOUNT.search(line)
+            or (
+                _AMOUNT.search(below)
+                and not _REALSTEUER.search(below)
+                and not (line.endswith(".") and _VERB.search(line))
+            )
+        )
+        for line, below in pairwise([*lines, ""])
+    ) or any(due(said) for said in _SETS.findall(text))
+
+
+def decides_other_dues(text: str) -> bool:
+    """Whether a letter decides a fee, a due or another local tax by its own name (:data:`_OTHER_DUE`), alone or
+    beside a Grundsteuer or Gewerbesteuer: its head names one, not in a sentence ("Bescheid über Grundbesitzabgaben",
+    "Grundsteuer und Müllabfuhr 2027"), or it gives one with its amount ("Straßenreinigungsgebühr 41,60 €") or sets one
+    (:func:`_decides`). Such dues follow the Land's KAG, so the earlier date counts for them
+    (:func:`scope_for_party_kind`)."""
+    lines = [line for line in text.splitlines() if not _REMINDER_FEE.search(line)]
+    return any(_OTHER_DUE.search(line) and not _VERB.search(line) for line in _head(lines)) or _decides(
+        text, lambda line: _OTHER_DUE.search(line) or _FEE_ROW.match(line)
+    )
 
 
 def _decides_realsteuer(text: str) -> bool:
@@ -255,11 +318,10 @@ def _decides_realsteuer(text: str) -> bool:
     The heading starts a block of the letter's head, above the salutation: never a line inside a paragraph, where a
     sentence was wrapped ("… außerdem der⏎Grundsteuerbescheid 2027 zu") or a list goes on, nor one that a list's
     "Es fehlen:" leads to. A fee, a due, another local tax or another decision named in the head from there on, another
-    decision's heading above it, or such a due with its amount anywhere in the letter: the Land's KAG may count, so
-    the earlier date does."""
+    decision's heading above it, or such a due decided anywhere in the letter (:func:`_decides`): the Land's KAG may
+    count, so the earlier date does."""
     lines = text.splitlines()
-    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), min(len(lines), _HEAD_LINES))
-    head = lines[:top]
+    head = _head(lines)
     for at, line in enumerate(head):
         if not _REALSTEUER_HEADING.match(line) or (at and head[at - 1].strip()):
             continue
@@ -276,10 +338,7 @@ def _decides_realsteuer(text: str) -> bool:
                 _DECISION_HEADING.match(other) and not _REALSTEUER_HEADING.match(other)
                 for other in (*above, *rest)
             )
-            or any(
-                _FEES.search(other) and _AMOUNT.search(other) and not _REMINDER_FEE.search(other)
-                for other in lines
-            )
+            or _decides(text, _FEES.search)
         )
     return False
 
@@ -289,14 +348,15 @@ def _decides_realsteuer(text: str) -> bool:
 _AO_NOTIFICATION = re.compile(r"§+\s*122a?\b[^§;!?]{0,40}?(?:(?-i:\bAO\b)|\babgabenordnung\b)", re.IGNORECASE)
 
 
-def notified_under_ao(text: str, legal_bases: Iterable[str] = ()) -> bool:
+def notified_under_ao(text: str, legal_bases: Iterable[str] = (), *, remedy_text: str = "") -> bool:
     """Whether an authority's letter itself says that the AO governs its notification, whatever part of its remedy
     section the reading quotes: its ``text`` names § 122 or § 122a AO (:data:`_AO_NOTIFICATION`) or its heading decides
-    a Realsteuer (:func:`_decides_realsteuer`; § 1 Abs. 2 Nr. 3 AO), or the law the reading names for an
-    objection's period (``legal_bases``) is the AO's (:func:`_under_ao`)."""
+    a Realsteuer (:func:`_decides_realsteuer`; § 1 Abs. 2 Nr. 3 AO) and its remedy notice (``remedy_text``) names no
+    other due (:data:`_OTHER_DUE`), or the law the reading names for an objection's period (``legal_bases``) is the
+    AO's (:func:`_under_ao`)."""
     return (
         bool(_AO_NOTIFICATION.search(text))
-        or _decides_realsteuer(text)
+        or (_decides_realsteuer(text) and not _OTHER_DUE.search(remedy_text))
         or any(_under_ao(basis) for basis in legal_bases)
     )
 
@@ -383,7 +443,7 @@ def scope_for_party_kind(
     name: str | None = None,
     remedy_type: str | None = None,
     remedy_text: str | None = None,
-    under_ao: bool = False,
+    under_ao: bool | None = None,
 ) -> DeliveryScope | None:
     """Delivery scope for a sender (``Party.kind``, ``Party.name``), or ``None`` if not an authority.
 
@@ -401,7 +461,11 @@ def scope_for_party_kind(
     ``other`` sender only one the notice decides, :data:`_REALSTEUER_DECIDED` — a Hausverwaltung passes the
     Grundsteuer on), a notice under the AO (§ 347 or § 355 AO or of the Abgabenordnung, the Abgabenordnung as the
     remedy's law, the finance court: :func:`_under_ao`), an ``authority``'s letter that itself puts its notification
-    under the AO (``under_ao``: :func:`notified_under_ao`) or an *Einspruch* to a tax authority → ``ao``; a federal authority (:data:`_FEDERAL_AUTHORITY`) → ``vwvfg``.
+    under the AO (``under_ao``: :func:`notified_under_ao`) or an *Einspruch* to a tax authority → ``ao``; a federal
+    authority (:data:`_FEDERAL_AUTHORITY`) → ``vwvfg``.
+    A Grundsteuer or Gewerbesteuer in the name or the notice doesn't count where a fee, a due or another local tax is
+    decided beside it — the notice names one (:data:`_OTHER_DUE`), or the letter decides one (``under_ao`` is ``False``,
+    not ``None``: :func:`decides_other_dues`): the Land's KAG may govern, so the earlier date of a general authority does.
     A sender filed as an ``insurer`` or a ``company`` is not made an authority by a notice it quotes (a tax
     adviser's letter naming the Einspruch to the Finanzamt), a Grundsteuer in its name (a firm that files
     Grundsteuer returns) nor a federal name (the Bundesanstalt für Immobilienaufgaben letting a flat under
@@ -417,9 +481,11 @@ def scope_for_party_kind(
         if _TAX_AUTHORITY.search(sender):
             return "ao"
         if kind not in PRIVATE_KINDS:
+            realsteuer = _REALSTEUER.search(sender) or (
+                _REALSTEUER if kind in ("authority", None) else _REALSTEUER_DECIDED
+            ).search(notice)
             if (
-                _REALSTEUER.search(sender)
-                or (_REALSTEUER if kind in ("authority", None) else _REALSTEUER_DECIDED).search(notice)
+                (realsteuer and under_ao is not False and not _OTHER_DUE.search(notice))
                 or _under_ao(notice)
                 or (under_ao and kind == "authority")
                 or (remedy_type == "einspruch" and _TAX_AUTHORITY.search(notice))

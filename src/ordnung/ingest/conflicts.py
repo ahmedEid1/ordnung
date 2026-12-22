@@ -339,9 +339,12 @@ _OWN_DECISION_AFTER = re.compile(
 #: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote …
 _SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-ZÄÖÜ\"(])")
 #: … also after "inkl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.", then "MwSt.) innerhalb
-#: von 10 Tagen."): the line is read whole too (:func:`letter_statements`).
+#: von 10 Tagen.", "Wir bitten um Zahlung von …", "Zu zahlen sind …"): the line is read whole too (:func:`letter_statements`).
 _ASKED_INCLUDING = re.compile(
-    r"\b(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie\b[^\n]*\b(?:inkl|zzgl)\.$", re.IGNORECASE
+    r"\b(?:(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie|please\s+pay|zahlbar"
+    r"|zu\s+(?:(?:be)?zahlen|überweisen|begleichen|entrichten)"
+    r"|(?:um|erwarten|erbitten)\s+(?:\w+\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich))\b[^\n]*\b(?:inkl|zzgl)\.$",
+    re.IGNORECASE,
 )
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
 _LABEL_COLON = re.compile(r":(?=\s|$)")

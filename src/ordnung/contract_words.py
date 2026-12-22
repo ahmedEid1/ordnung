@@ -13,12 +13,14 @@ gain them too:
   Jahresende", or by its days ("zum 31.12. eines jeden Jahres", "zum 30.06. oder 31.12."). Only where a sentence
   joins it to the notice's own period ("drei Monate zum Quartalsende") or to leaving ("Der Austritt ist nur zum
   Jahresende möglich"), never "bis zum Jahresende" and nothing else that happens then ("Die Sonderzahlung wird zum
-  Jahresende gezahlt"). One cancellation's day ("Ihre Kündigung zum 31.12. haben wir erhalten") doesn't count, nor any
-  end but one joined to the period where the reading says "any day". None where the sentences about notice name two
+  Jahresende gezahlt"). One cancellation's day ("Ihre Kündigung zum 31.12. haben wir erhalten") doesn't count, nor,
+  where the reading says "any day", any end but one joined to the period or to "jederzeit" ("jederzeit zum
+  Quartalsende kündbar"). None where the sentences about notice name two
   ends, a month's end or a 15th, or where that period isn't the one the reading gives ("vier Wochen; nach fünf Jahren
   zwei Monate zum Quartalsende"). A year may be the calendar's ("Kalenderjahr", "31.12.": ``calendar_year``; "30.06."
   alone: ``mid_year``), most often is ("Jahresende": ``year_end``) or may well be the contract's own ("zum Ablauf
-  eines Jahres": ``year``); an association's "Geschäftsjahr" may end on any day.
+  eines Jahres": ``year``); an association's "Geschäftsjahr" may end on any day, unless a sentence says it is the
+  calendar's ("Das Geschäftsjahr ist das Kalenderjahr", "Geschäftsjahres (31.12.)").
   ``notice_to_term`` — the end of the contract's own term counts beside it, while notice to that is in time: a sentence
   about notice names it too ("drei Monate zum Ende der Mindestlaufzeit und danach drei Monate zum 31.12."), or the end
   above may be one cancellation's ("Ihre Kündigung zum Jahresende …", "Der Austritt ist zum 31.12. möglich").
@@ -26,6 +28,8 @@ gain them too:
   leave (§ 39 BGB); the consumer rules on contract terms don't apply (§ 310 Abs. 4 BGB). Only a membership: a
   service an "e. V." sells (a home emergency call, a course) is an ordinary contract, so the other party's name
   counts only where the contract is read as a membership or its own words speak of one.
+* ``collective_agreement`` — its sentences name one ("Manteltarifvertrag", "tarifliche Kündigungsfrist", "TVöD"): it may
+  allow a job's notice of less than four weeks (§ 622 Abs. 4 BGB).
 """
 
 from __future__ import annotations
@@ -45,6 +49,7 @@ class OwnWords(TypedDict):
     notice_to: NoticeTo | None
     notice_to_term: bool
     association: bool
+    collective_agreement: bool
 
 
 # ------------------------------------------------------------------------------- a parking space let on its own
@@ -215,6 +220,18 @@ _PERIOD = re.compile(
     r"|(?:halbe[ns]\s+jahr\b|halbjähr(?:ig|lich)\w*(?=\s+(?:kündigungs)?frist))))",
     re.IGNORECASE,
 )
+#: An association's year, which is the calendar's only where the contract says so: "Das Geschäftsjahr ist das
+#: Kalenderjahr", "zum Ende des Geschäftsjahres (31.12.)", "vom 01.01. bis 31.12.".
+_BUSINESS_YEAR_END = re.compile(
+    rf"{_OF}geschäftsjahre?s\b|\bgeschäftsjahres(?:ende|schluss)\b", re.IGNORECASE
+)
+_IS_CALENDAR_YEAR = re.compile(
+    r"geschäftsjahr(?:e?s(?:ende|schluss)?)?(?:\s+(?:de[rs]|unsere[rs])\s+\w+)?(?:\s*\((?:\s*=)?\s*(?:kalenderjahr\b|31\.\s?(?:12\b|dezember\b))"
+    r"|\s*(?:=|(?:ist|entspricht)\s+(?:das|dem))\s*kalenderjahr\b"
+    r"|\W*(?:\w+\s+)?(?:(?:vom|am)\s+)?0?1\.\s?(?:0?1\.|januar)\s*(?:bis|und\s+endet|[-–])\s*(?:(?:zum|am)\s+)?"
+    r"31\.\s?(?:12\b|dezember\b))",
+    re.IGNORECASE,
+)
 #: The words that may stand between that period and the end it runs to, in either order.
 _JOIN = re.compile(
     r"(?:[\s,:()'’]|\b(?:frist|kündigungsfrist|notice|written|schriftlich\w*|in|textform|jeweils|stets|immer|nur|only|und"
@@ -251,6 +268,16 @@ _TO_LEAVE = re.compile(
     r"(?:kündbar|gekündigt\s+werden|(?P<one>kündigen)|austreten|aus(?:zu)?scheiden)\b",
     re.IGNORECASE,
 )
+#: … unless the words before it make it a rule: "nur zum … kündigen", "Sie können Ihre Mitgliedschaft zum … kündigen",
+#: "Mitglieder können zum … kündigen" ("jeweils" belongs to the end itself: :data:`_TO_THE`).
+_ALLOWED = re.compile(
+    r"\b(?<!nicht\s)(?:nur|stets)\s*$"
+    r"|^\s*(?:sie\s+können|(?:(?:das|ein|jedes|alle|die)\s+)?mitglied(?:er)?\s+(?:können|kann))\s+"
+    r"(?:(?:ihren?|seine|die|den|diesen)\s+(?:\w*mitgliedschaft|vertrag)\s+)?(?:(?:schriftlich|ordentlich|jederzeit)\s+)*$",
+    re.IGNORECASE,
+)
+#: What a reading of "any day" may rest on where an end follows: "jederzeit zum Quartalsende kündbar".
+_ANY_TIME = re.compile(r"\bjederzeit\s*$", re.IGNORECASE)
 #: Where a clause ends: not at the full stop of "zum 15. eines Monats", "Nr. 3" or "e. V.", nor before one more day
 #: ("zum 30.06. bzw. 31.12.").
 _CLAUSE_END = re.compile(
@@ -312,10 +339,11 @@ def _ends_by_day(clause: str) -> Iterator[_End]:
 
 def _joined_to(
     clause: str, start: int, end: int, notice: tuple[int, str] | None
-) -> Literal["period", "leaving", "cancellation", "another"] | None:
+) -> Literal["period", "leaving", "allowed", "cancellation", "another"] | None:
     """What the end named at ``clause[start:end]`` is joined to: the notice's ``period``, one that isn't the contract's
-    (``another``: "nach fünf Jahren zwei Monate zum …"), ``leaving`` itself, maybe only one ``cancellation`` ("Ihre
-    Kündigung zum …") — or none of them (``None``), as "vor …" is but right after a period."""
+    (``another``: "nach fünf Jahren zwei Monate zum …"), ``leaving`` itself, also as what a member is ``allowed`` ("nur
+    zum … kündigen"), maybe only one ``cancellation`` ("Ihre Kündigung zum …") — or none of them (``None``), as "vor …"
+    is but right after a period."""
     ahead = bool(_AHEAD_OF.match(clause, start))
     for period in _PERIOD.finditer(clause):
         before, after = period.end() <= start, period.start() >= end and not ahead
@@ -327,7 +355,10 @@ def _joined_to(
     leaving, rest = _LEAVING_TO.search(clause[:start]), clause[end:]
     if leaving is None:
         to_leave = _TO_LEAVE.match(rest)
-        return None if to_leave is None else "cancellation" if to_leave["one"] else "leaving"
+        if to_leave is None or not to_leave["one"]:
+            return None if to_leave is None else "leaving"
+        allowed = _ALLOWED.search(clause[:start]) or clause.casefold().startswith("jeweils", start)
+        return "allowed" if allowed else "cancellation"
     said = clause[: leaving.start()]
     if _ON_LEAVING.search(said):
         return None
@@ -342,7 +373,11 @@ def _notice_to(
     ``notice_to_term``); ``None`` when its sentences name none, two, or another period's. An end in words comes first
     ("zum Quartalsende, erstmals zum 31.12."); by days only where no sentence has one. A ``job``'s one day may be a
     dismissal's own ("kündigen wir … zum 30.06."): it says nothing, as one cancellation's never does. Where the reading
-    says ``any_day``, only an end joined to the notice's period counts."""
+    says ``any_day``, only an end joined to the notice's period counts, or one right after "jederzeit" ("jederzeit zum
+    Quartalsende kündbar")."""
+    quotes = list(quotes)
+    if _IS_CALENDAR_YEAR.search(" ".join(" ".join(quotes).split())):
+        quotes = [_BUSINESS_YEAR_END.sub("Jahresende", quote) for quote in quotes]
     about = [
         clause
         for quote in quotes
@@ -364,11 +399,14 @@ def _notice_to(
                 to = _joined_to(clause, start, stop, notice)
                 if to == "another" and about_notice:
                     return None, False
-                own = to == "period" or (not any_day and (to == "leaving" or (to == "cancellation" and rule)))
+                leaving = to in ("leaving", "allowed") or (to == "cancellation" and rule)
+                own = to == "period" or (leaving and (not any_day or bool(_ANY_TIME.search(clause[:start]))))
                 if own or (about_notice and not _AHEAD_OF.match(clause, start)):
                     named.add(end)
                 found = found or own
-                to_term = to_term or (own and (to == "cancellation" or (to == "leaving" and not rule)))
+                to_term = to_term or (
+                    own and (to in ("allowed", "cancellation") or (to == "leaving" and not rule))
+                )
         if named:
             [end, *others] = named
             single = ends is _ends_by_day and end in ("mid_year", "calendar_year")
@@ -391,6 +429,10 @@ _MEMBERSHIP = re.compile(
     re.IGNORECASE,
 )
 _MEMBER_CATEGORIES = ("membership", "gym")
+_COLLECTIVE = re.compile(
+    r"tarif(?:vertr|lich|werk)|\bcollective\s+(?:\w+\s+)?agreement|(?-i:\b(?:TVöD|TV-[A-ZL]|[BMR]R?TV\b))",
+    re.IGNORECASE,
+)
 
 
 def own_words(
@@ -421,4 +463,5 @@ def own_words(
         "notice_to": to,
         "notice_to_term": to_term,
         "association": member and bool(_ASSOCIATION.search(f"{text}\n{party or ''}")),
+        "collective_agreement": bool(_COLLECTIVE.search(text)),
     }
