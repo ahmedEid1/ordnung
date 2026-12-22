@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"c0446fd52a4cf077781be192d661ab60610d09bbaf4d11ce4ec062346985b7f1\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-07-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-07-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T11:13:34+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt\",\"document_date\":null,\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-SN-2026-0311\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File lawsuit (Klage) against rejection of special-use permit\",\"quote\":\"Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.\",\"computation\":\"The one-month Klage period under § 74 VwGO runs from Bekanntgabe (deemed delivery) of this Bescheid. As a general municipal authority in NRW, delivery of a posted letter is deemed to occur on the 4th day after posting (§ 41 Abs. 2 VwVfG NRW, 4-day rule applicable in NW since 1 Jan 2025), and this deemed-delivery day is not itself moved for weekends/holidays. However, the letter carries no date of its own and states no separate posting day ('zur Post gegeben am …' or similar), so there is no anchor date from which to count either the 4-day delivery period or the subsequent one-month Klage period. Without a known posting/delivery date, the exact due date cannot be computed; the person must check the postmark or envelope, or when the letter actually arrived, to establish the start of the period.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The letter has no printed date of issue and no stated posting/mailing day, so the start of the one-month Klage period cannot be reliably determined; check the envelope postmark or note the actual day of receipt to fix the deadline.\",\"The Rechtsbehelfsbelehrung states that no preliminary objection (Widerspruch) is required and that Klage must be filed directly with the Verwaltungsgericht; this is unusual and should be verified, e.g. with legal advice, before acting.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-SN-2026-0311"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File lawsuit (Klage) against rejection of special-use permit",
+          "quote": "Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.",
+          "computation": "The one-month Klage period under § 74 VwGO runs from Bekanntgabe (deemed delivery) of this Bescheid. As a general municipal authority in NRW, delivery of a posted letter is deemed to occur on the 4th day after posting (§ 41 Abs. 2 VwVfG NRW, 4-day rule applicable in NW since 1 Jan 2025), and this deemed-delivery day is not itself moved for weekends/holidays. However, the letter carries no date of its own and states no separate posting day ('zur Post gegeben am …' or similar), so there is no anchor date from which to count either the 4-day delivery period or the subsequent one-month Klage period. Without a known posting/delivery date, the exact due date cannot be computed; the person must check the postmark or envelope, or when the letter actually arrived, to establish the start of the period.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The letter has no printed date of issue and no stated posting/mailing day, so the start of the one-month Klage period cannot be reliably determined; check the envelope postmark or note the actual day of receipt to fix the deadline.",
+        "The Rechtsbehelfsbelehrung states that no preliminary objection (Widerspruch) is required and that Klage must be filed directly with the Verwaltungsgericht; this is unusual and should be verified, e.g. with legal advice, before acting."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3892,
+      "cache_read_tokens": 30608,
+      "cache_creation_tokens": 4873,
+      "cost_usd": 0.0645416,
+      "duration_ms": 37178,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

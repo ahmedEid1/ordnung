@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ac2e28eb65cdc1afab316ed002884556f6d4cd55d511c82c400d2e70d86ab0f9\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-widerruf-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-22T11:10:58+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Wohnwerk Rosmarin GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Bestellnummer\",\"value\":\"WR-26-118734\"},{\"label\":\"Lieferschein\",\"value\":\"LS-2-118734\"}],\"amounts\":[2238],\"items\":[{\"kind\":\"expiry\",\"title\":\"Deadline to withdraw from the furniture purchase (Widerruf)\",\"quote\":\"Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.\",\"computation\":\"The order (sofa + coffee table) was delivered in two partial shipments: the coffee table on 09.12.2026 and the sofa (with this letter) on 17.12.2026. Under §356 Abs.2 BGB, for goods delivered in several separate shipments the 14-day withdrawal period only begins when the last item is received, i.e. 17.12.2026 (the sofa delivery, same day as this letter). Per §187 Abs.1 BGB the day of delivery itself does not count, so day 1 is 18.12.2026 and day 14 is 31.12.2026. 31.12.2026 is a Thursday (ordinary working day, not a Sunday/holiday, and 31 December is explicitly a working day for this rule), so no shift under §193 BGB is needed. It suffices that the withdrawal declaration is sent off before the end of this date.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The purchase price of EUR 2,238.00 has already been paid by credit card, so no further payment is currently due; a refund of this amount (within 14 days of the withdrawal declaration reaching the seller) would only become due if Ms. Kornblum actually exercises her withdrawal right, which has not happened yet.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Wohnwerk Rosmarin GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Bestellnummer",
+          "value": "WR-26-118734"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-2-118734"
+        }
+      ],
+      "amounts": [
+        2238
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Deadline to withdraw from the furniture purchase (Widerruf)",
+          "quote": "Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.",
+          "computation": "The order (sofa + coffee table) was delivered in two partial shipments: the coffee table on 09.12.2026 and the sofa (with this letter) on 17.12.2026. Under §356 Abs.2 BGB, for goods delivered in several separate shipments the 14-day withdrawal period only begins when the last item is received, i.e. 17.12.2026 (the sofa delivery, same day as this letter). Per §187 Abs.1 BGB the day of delivery itself does not count, so day 1 is 18.12.2026 and day 14 is 31.12.2026. 31.12.2026 is a Thursday (ordinary working day, not a Sunday/holiday, and 31 December is explicitly a working day for this rule), so no shift under §193 BGB is needed. It suffices that the withdrawal declaration is sent off before the end of this date.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The purchase price of EUR 2,238.00 has already been paid by credit card, so no further payment is currently due; a refund of this amount (within 14 days of the withdrawal declaration reaching the seller) would only become due if Ms. Kornblum actually exercises her withdrawal right, which has not happened yet."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4279,
+      "cache_read_tokens": 30995,
+      "cache_creation_tokens": 5618,
+      "cost_usd": 0.071469,
+      "duration_ms": 40738,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

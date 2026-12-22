@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"756cf967cf223aec0abbb1ae5d3f003eeed09021fd1088064f39c701b6e512d0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-09\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-invoice_relative-D2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-09-09 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-22T11:17:56+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1718.36],\"contract\":null,\"document_date\":\"2026-09-07\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay moving invoice\",\"quote\":\"Der Rechnungsbetrag ist innerhalb von 14 Tagen nach dem Rechnungsdatum ohne Abzug zur Zahlung fällig.\",\"computation\":\"Private sender (moving company), so no deemed-delivery rule applies; the period runs from the invoice date itself (07.09.2026, Monday) under §§ 187, 188 BGB. The day of the event (07.09.2026) is not counted, so counting starts 08.09.2026; 14 days later the period ends on 21.09.2026 (Monday). 21.09.2026 is a Monday, not a weekend or public holiday in NRW, so the due date is not shifted under § 193 BGB.\",\"due_date\":\"2026-09-21\",\"confidence\":\"high\",\"amount\":1718.36}],\"kind\":\"invoice\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"UM-2026-311\"},{\"label\":\"Kundennummer\",\"value\":\"U-7730\"}],\"remedy_type\":\"none\",\"sender_name\":\"Umzüge Muster KG\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        1718.36
+      ],
+      "contract": null,
+      "document_date": "2026-09-07",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay moving invoice",
+          "quote": "Der Rechnungsbetrag ist innerhalb von 14 Tagen nach dem Rechnungsdatum ohne Abzug zur Zahlung fällig.",
+          "computation": "Private sender (moving company), so no deemed-delivery rule applies; the period runs from the invoice date itself (07.09.2026, Monday) under §§ 187, 188 BGB. The day of the event (07.09.2026) is not counted, so counting starts 08.09.2026; 14 days later the period ends on 21.09.2026 (Monday). 21.09.2026 is a Monday, not a weekend or public holiday in NRW, so the due date is not shifted under § 193 BGB.",
+          "due_date": "2026-09-21",
+          "confidence": "high",
+          "amount": 1718.36
+        }
+      ],
+      "kind": "invoice",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "UM-2026-311"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "U-7730"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Umzüge Muster KG",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1450,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 1791,
+      "cost_usd": 0.024535,
+      "duration_ms": 14150,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

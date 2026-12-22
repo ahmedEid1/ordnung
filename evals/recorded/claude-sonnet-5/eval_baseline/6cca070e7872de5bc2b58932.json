@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"da43ad7623fb3ee1ad20a5845d3ed6d31f55d685b0db03eabb62c72fdbd23082\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-05-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-D1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-05-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ta",
+    "recorded_at": "2026-12-22T11:16:56+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Stadt Musterau – Bußgeldstelle\",\"document_date\":\"2026-05-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG-2026-052877\"},{\"label\":\"Kennzeichen\",\"value\":\"RO-JM 318\"}],\"amounts\":[70,25,3.5,98.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Frist: zwei Wochen nach dem Tag der Zustellung.\",\"computation\":\"This is a formal delivery (Postzustellungsurkunde); the attached envelope scan shows 'zugestellt am 21.05.2026' (Thursday). For formal delivery the date on the envelope is the delivery day itself, with no days added for postage and never the 4th-day rule. The two-week objection period for a Bußgeldbescheid (§ 67 OWiG) runs from that delivery day under §§ 187, 188 BGB: the delivery day itself (21.05.2026) is not counted, so the 14-day period would end Thursday 04.06.2026. However, 04.06.2026 is Fronleichnam (Corpus Christi), a public holiday in Bayern (Easter Sunday 05.04.2026 + 60 days). Since the last day of an Einspruch period falls on a public holiday, it moves to the next working day, Friday 05.06.2026.\",\"due_date\":\"2026-06-05\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine, fee and expenses (Gesamtbetrag)\",\"quote\":\"Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).\",\"computation\":\"The decision becomes legally final (Rechtskraft) the day after the Einspruch period expires without an objection being filed, i.e. Saturday 06.06.2026 (the day after the 05.06.2026 Einspruch deadline). Payment is due two weeks from Rechtskraft under §§ 187, 188 BGB: the Rechtskraft day itself is not counted, so 14 days from 06.06.2026 fall on Saturday 20.06.2026. As a payment deadline, this is moved to the next working day under § 193 BGB, giving Monday 22.06.2026. This computation assumes no Einspruch was filed; if one was filed, Rechtskraft and this payment deadline do not (yet) apply.\",\"due_date\":\"2026-06-22\",\"confidence\":\"low\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"Both computed deadlines (Einspruch by 2026-06-05 and payment by 2026-06-22) already lie well in the past relative to today's date (2026-12-22); it should be checked whether an objection was actually filed, whether payment was already made, and whether enforcement measures have since been initiated.\",\"The payment deadline is calculated on the assumption that no Einspruch was filed within the two-week period; if one was filed, the decision's legal force (Rechtskraft) and the resulting payment due date would be different or not yet fixed.\",\"The delivery date used (21.05.2026) comes from a scan of the delivery envelope (Postzustellungsurkunde) attached to the letter rather than from the main text; this should be verified against the original document if possible.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Stadt Musterau – Bußgeldstelle",
+      "document_date": "2026-05-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG-2026-052877"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RO-JM 318"
+        }
+      ],
+      "amounts": [
+        70,
+        25,
+        3.5,
+        98.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Frist: zwei Wochen nach dem Tag der Zustellung.",
+          "computation": "This is a formal delivery (Postzustellungsurkunde); the attached envelope scan shows 'zugestellt am 21.05.2026' (Thursday). For formal delivery the date on the envelope is the delivery day itself, with no days added for postage and never the 4th-day rule. The two-week objection period for a Bußgeldbescheid (§ 67 OWiG) runs from that delivery day under §§ 187, 188 BGB: the delivery day itself (21.05.2026) is not counted, so the 14-day period would end Thursday 04.06.2026. However, 04.06.2026 is Fronleichnam (Corpus Christi), a public holiday in Bayern (Easter Sunday 05.04.2026 + 60 days). Since the last day of an Einspruch period falls on a public holiday, it moves to the next working day, Friday 05.06.2026.",
+          "due_date": "2026-06-05",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine, fee and expenses (Gesamtbetrag)",
+          "quote": "Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).",
+          "computation": "The decision becomes legally final (Rechtskraft) the day after the Einspruch period expires without an objection being filed, i.e. Saturday 06.06.2026 (the day after the 05.06.2026 Einspruch deadline). Payment is due two weeks from Rechtskraft under §§ 187, 188 BGB: the Rechtskraft day itself is not counted, so 14 days from 06.06.2026 fall on Saturday 20.06.2026. As a payment deadline, this is moved to the next working day under § 193 BGB, giving Monday 22.06.2026. This computation assumes no Einspruch was filed; if one was filed, Rechtskraft and this payment deadline do not (yet) apply.",
+          "due_date": "2026-06-22",
+          "confidence": "low",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "Both computed deadlines (Einspruch by 2026-06-05 and payment by 2026-06-22) already lie well in the past relative to today's date (2026-12-22); it should be checked whether an objection was actually filed, whether payment was already made, and whether enforcement measures have since been initiated.",
+        "The payment deadline is calculated on the assumption that no Einspruch was filed within the two-week period; if one was filed, the decision's legal force (Rechtskraft) and the resulting payment due date would be different or not yet fixed.",
+        "The delivery date used (21.05.2026) comes from a scan of the delivery envelope (Postzustellungsurkunde) attached to the letter rather than from the main text; this should be verified against the original document if possible."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6469,
+      "cache_read_tokens": 31196,
+      "cache_creation_tokens": 7767,
+      "cost_usd": 0.1020052,
+      "duration_ms": 58349,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

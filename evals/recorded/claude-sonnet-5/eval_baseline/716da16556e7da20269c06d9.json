@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ab6ff2ff934dc90f122f4b7caf5e9f4db755b1a8fc9600252417d9d433708bd9\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-07\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-english_letter-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-05-07 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T10:58:09+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-05-05\",\"items\":[{\"kind\":\"task\",\"title\":\"Return signed participation form\",\"quote\":\"Please return the signed participation form by 07/08/2026.\",\"computation\":\"Private sender (research institute), letter gives a fixed calendar date for the deadline rather than a period to count. The date is printed in day/month/year order (consistent with the document date '05/05/2026' and the institute's German address), so '07/08/2026' reads as 7 August 2026. As a private sender's stated deadline it is used as written (no statutory deemed-delivery rule applies); it is not an objection/payment/declaration date, so no weekend/holiday shift applies even though 7 August 2026 is a Friday (a working day) anyway.\",\"due_date\":\"2026-08-07\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"university\",\"references\":[{\"label\":\"Reference\",\"value\":\"GMRI/ST/2026/118\"}],\"remedy_type\":\"none\",\"sender_name\":\"Global Muster Research Institute\",\"warnings\":[\"The deadline date '07/08/2026' is ambiguous between day/month (7 August) and month/day (8 July) format; it has been read as 7 August 2026 based on the German day/month convention used elsewhere in the letter, but the person should double-check with the sender if unsure.\",\"The recipient's address is Berlin, but the public holiday rules of NRW were used per the task instructions even though the stated deadline (a private sender's fixed date) is not affected by regional holidays anyway.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-05-05",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed participation form",
+          "quote": "Please return the signed participation form by 07/08/2026.",
+          "computation": "Private sender (research institute), letter gives a fixed calendar date for the deadline rather than a period to count. The date is printed in day/month/year order (consistent with the document date '05/05/2026' and the institute's German address), so '07/08/2026' reads as 7 August 2026. As a private sender's stated deadline it is used as written (no statutory deemed-delivery rule applies); it is not an objection/payment/declaration date, so no weekend/holiday shift applies even though 7 August 2026 is a Friday (a working day) anyway.",
+          "due_date": "2026-08-07",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "university",
+      "references": [
+        {
+          "label": "Reference",
+          "value": "GMRI/ST/2026/118"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Global Muster Research Institute",
+      "warnings": [
+        "The deadline date '07/08/2026' is ambiguous between day/month (7 August) and month/day (8 July) format; it has been read as 7 August 2026 based on the German day/month convention used elsewhere in the letter, but the person should double-check with the sender if unsure.",
+        "The recipient's address is Berlin, but the public holiday rules of NRW were used per the task instructions even though the stated deadline (a private sender's fixed date) is not affected by regional holidays anyway."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1311,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 1560,
+      "cost_usd": 0.022221,
+      "duration_ms": 13026,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

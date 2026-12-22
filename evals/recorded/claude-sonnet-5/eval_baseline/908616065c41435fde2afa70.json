@@ -1,0 +1,55 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d2fec5d14fc6e5706d1e6be2b87bd397b5fa6e39987c5c19518a2fa94156b91a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-06-17\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-contract_confirmation-B1"
+    ],
+    "prompt_head": "Today is Tuesday, 2025-06-17 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T10:57:57+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Muster Mobil GmbH\",\"document_date\":\"2025-06-12\",\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2026-06-15\",\"cancel_by\":\"2026-05-15\"},\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MM-7730921\"}],\"amounts\":[24.99],\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Muster Mobil GmbH",
+      "document_date": "2025-06-12",
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2026-06-15",
+        "cancel_by": "2026-05-15"
+      },
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MM-7730921"
+        }
+      ],
+      "amounts": [
+        24.99
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3401,
+      "cache_read_tokens": 30496,
+      "cache_creation_tokens": 4786,
+      "cost_usd": 0.0592612,
+      "duration_ms": 33790,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

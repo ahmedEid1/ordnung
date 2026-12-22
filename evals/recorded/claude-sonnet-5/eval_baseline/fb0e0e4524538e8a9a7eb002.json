@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ba2f13d82f9eba87ffdd2bba55c639dd7f6fa9c615c54a37a00f27ff572fa454\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-price_increase-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:09:12+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Breitband Musterkerbtal GmbH\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"BK-662 0418\"}],\"amounts\":[39.99,42.99],\"items\":[{\"kind\":\"expiry\",\"title\":\"Special right to cancel DSL contract due to price increase\",\"quote\":\"Das Kündigungsrecht besteht drei Monate lang ab dem Zeitpunkt, zu dem Ihnen diese Mitteilung zugeht.\",\"computation\":\"Sender is a private company (no statutory deemed-delivery rule); the period runs from actual receipt (§ 130 BGB). The letter does not state when it was delivered to the customer, so the earliest plausible start is the letter's own date, 2026-12-16 (Wed). The letter itself grants a special right to cancel of three months from receipt, matching the statutory right for telecoms price increases under § 57 TKG (three months after being informed). Counting three months from 2026-12-16 under § 188 Abs. 2 BGB (same day-of-month, 3 months later) gives 2027-03-16. That day is a Tuesday with no public holiday in NW, so no § 193 BGB adjustment is needed. (Actual delivery could have been a few days later, which would extend this date slightly; using the letter's date gives the earliest, i.e. safest, due date.)\",\"due_date\":\"2027-03-16\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter does not state the actual date the notice reached the customer (Zugang); the three-month special cancellation period was computed from the letter's printed date (2026-12-16) as the earliest plausible start, but if it actually arrived later the true deadline would be correspondingly later.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Breitband Musterkerbtal GmbH",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "BK-662 0418"
+        }
+      ],
+      "amounts": [
+        39.99,
+        42.99
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Special right to cancel DSL contract due to price increase",
+          "quote": "Das Kündigungsrecht besteht drei Monate lang ab dem Zeitpunkt, zu dem Ihnen diese Mitteilung zugeht.",
+          "computation": "Sender is a private company (no statutory deemed-delivery rule); the period runs from actual receipt (§ 130 BGB). The letter does not state when it was delivered to the customer, so the earliest plausible start is the letter's own date, 2026-12-16 (Wed). The letter itself grants a special right to cancel of three months from receipt, matching the statutory right for telecoms price increases under § 57 TKG (three months after being informed). Counting three months from 2026-12-16 under § 188 Abs. 2 BGB (same day-of-month, 3 months later) gives 2027-03-16. That day is a Tuesday with no public holiday in NW, so no § 193 BGB adjustment is needed. (Actual delivery could have been a few days later, which would extend this date slightly; using the letter's date gives the earliest, i.e. safest, due date.)",
+          "due_date": "2027-03-16",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter does not state the actual date the notice reached the customer (Zugang); the three-month special cancellation period was computed from the letter's printed date (2026-12-16) as the earliest plausible start, but if it actually arrived later the true deadline would be correspondingly later."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4184,
+      "cache_read_tokens": 30610,
+      "cache_creation_tokens": 5456,
+      "cost_usd": 0.06979400000000001,
+      "duration_ms": 41090,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
