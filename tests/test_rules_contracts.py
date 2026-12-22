@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -331,7 +332,8 @@ EMPLOYMENT_NOTICE_EXAMPLES = [
         "2026-09-30",
         "2026-10-31",
     ),
-    ({"notice_value": 2, "notice_unit": "weeks", "notice_basis": "any_time"}, None, "2026-10-15"),
+    # shorter than the law's four weeks, with no sign of a probation period that still runs
+    ({"notice_value": 2, "notice_unit": "weeks", "notice_basis": "any_time"}, "2026-10-03", "2026-10-31"),
 ]
 
 
@@ -685,10 +687,105 @@ def test_a_job_left_before_its_end_gets_at_least_the_statutory_notice() -> None:
         ctx(today=SAM_TODAY),
     )
     assert (longer.cancel_by, longer.earliest_exit) == ("2026-09-30", "2026-12-31")
-    # an open-ended job keeps its terms as read
+    # the same job without an end date: a letter posted now arrives on Fri 2 Oct, after its first six months
     open_ended = {**WERKSTUDENT, "end_date": None, "notice_value": 2, "notice_unit": "weeks"}
-    as_read = compute_contract(terms(**open_ended, notice_basis="any_time"), ctx(today=SAM_TODAY))
-    assert (as_read.cancel_by, as_read.earliest_exit) == (None, "2026-10-16")
+    lasting = compute_contract(terms(**open_ended, notice_basis="any_time"), ctx(today=SAM_TODAY))
+    assert (lasting.cancel_by, lasting.earliest_exit) == ("2026-10-03", "2026-10-31")
+    assert lasting.confidence == probation.confidence == "high"
+
+
+SHORT_NOTICE_IN_A_LASTING_JOB: list[tuple[dict[str, Any], str, str, str]] = [
+    # (the open-ended job, today, notice must arrive by, the job ends): four weeks to the 15th or a month's end
+    ({}, "2026-12-02", "2026-12-03", "2026-12-31"),
+    ({"start_date": "2021-05-01"}, "2026-12-02", "2026-12-03", "2026-12-31"),
+    ({"start_date": "2021-05-01", "notice_basis": "end_of_month"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    ({"start_date": "2021-05-01", "notice_basis": "any_time"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    ({"concluded_date": "2021-04-12"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    (
+        {"start_date": "2021-05-01", "notice_value": 27, "notice_unit": "days"},
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-31",
+    ),
+    # to the quarter's end the contract names
+    ({"start_date": "2021-05-01", "notice_to": "quarter"}, "2026-10-05", "2026-12-03", "2026-12-31"),
+    # to any day: its first six months end on Tue 6 Oct, a letter posted on Thu 1 Oct arrives a day later
+    ({"start_date": "2026-04-07", "notice_basis": "any_time"}, "2026-10-01", "2026-10-03", "2026-10-31"),
+]
+
+
+def test_a_lasting_job_gets_at_least_the_statutory_notice() -> None:
+    """ "Die Kündigungsfrist beträgt zwei Wochen" in a contract with no end date: after a probation period of six months
+    at most (§ 622 Abs. 3 BGB) the law asks four weeks (Abs. 1), and a contract can rarely agree less (Abs. 4, 5).
+    Counted as written, the last day for Thu 31 Dec was Thu 17 Dec, two weeks late."""
+
+    def check(own: dict[str, Any], today: str, by: str, end: str) -> None:
+        job = {"category": "employment", "notice_value": 2, "notice_unit": "weeks", **own}
+        plan = compute_contract(terms(**job), ctx(today=today))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, "high")
+        (said,) = [w for w in plan.warnings if "§ 622 Abs. 3 BGB" in w]
+        assert said.startswith("We used four weeks' notice (§ 622 Abs. 1 BGB), not the contract's ")
+        # without a start, the letter can't show that the probation period is over: the other reading is named
+        unknown = "start_date" not in own and "concluded_date" not in own
+        assert ("started less than six months ago, the two weeks may still count" in said) is unknown
+
+    check_rows(SHORT_NOTICE_IN_A_LASTING_JOB, check)
+    # four weeks, a month or more are the contract's own: nothing to say
+    for value, unit in ((28, "days"), (4, "weeks"), (1, "months"), (6, "weeks")):
+        job = terms(category="employment", start_date="2021-05-01", notice_value=value, notice_unit=unit)
+        assert not any("§ 622 Abs. 3 BGB" in w for w in compute_contract(job, ctx()).warnings)
+
+
+IN_ITS_FIRST_SIX_MONTHS: list[tuple[dict[str, Any], str, str | None, str]] = [
+    # (the job, today, notice must arrive by, the job ends): the written two weeks
+    ({"start_date": "2026-09-01"}, "2026-10-05", "2026-10-17", "2026-10-31"),
+    ({"start_date": "2026-09-01", "notice_basis": "end_of_month"}, "2026-10-19", "2026-11-16", "2026-11-30"),
+    ({"start_date": "2026-09-01", "notice_basis": "any_time"}, "2026-10-05", None, "2026-10-23"),
+    ({"start_date": "2027-01-01"}, "2026-10-05", "2026-10-17", "2026-10-31"),
+    # the first six months end on Wed 14 Oct: a notice that arrives on Sat 17 Oct is too late for the end of October
+    ({"start_date": "2026-04-15"}, "2026-10-05", "2026-10-14", "2026-10-31"),
+    ({"start_date": "2026-04-10"}, "2026-10-05", "2026-10-09", "2026-10-31"),
+    # … on Fri 2 Oct: a letter posted now comes too late, but one handed over today ends the job in mid-October
+    ({"start_date": "2026-04-03"}, "2026-10-01", "2026-10-01", "2026-10-15"),
+    # … where four weeks before the end come after them, those four weeks count
+    ({"start_date": "2026-04-03"}, "2026-10-02", "2026-10-03", "2026-10-31"),
+    ({"start_date": "2026-04-15", "notice_to": "quarter"}, "2026-10-05", "2026-12-03", "2026-12-31"),
+]
+
+
+def test_a_short_notice_counts_while_the_probation_period_may_run() -> None:
+    def check(own: dict[str, Any], today: str, by: str | None, end: str) -> None:
+        job = {"category": "employment", "notice_value": 2, "notice_unit": "weeks", **own}
+        plan = compute_contract(terms(**job), ctx(today=today))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, "high")
+        assert any(w.startswith("We used the contract's two weeks: ") for w in plan.warnings)
+
+    check_rows(IN_ITS_FIRST_SIX_MONTHS, check)
+    ending = compute_contract(
+        terms(category="employment", start_date="2026-04-15", notice_value=2, notice_unit="weeks"),
+        ctx(today="2026-10-05"),
+    )
+    assert "here until Wed 14 Oct 2026" in ending.warnings[0]
+    assert any(
+        "two weeks' notice (four weeks if it arrives after Wed 14 Oct 2026)" in s.label for s in ending.steps
+    )
+
+
+def test_a_job_s_last_day_for_notice_is_never_later_than_the_law_s() -> None:
+    """Each day of a year, for a job of five months and one of years: notice that arrives on the day shown ends the
+    job on the day shown, by § 622 Abs. 1 BGB or, in its first six months, by the contract's shorter period."""
+    for back, length in product((150, 175, 2000), (6, 14, 27)):
+        for step in range(0, 366, 5):
+            today = D("2026-01-02") + timedelta(days=step)
+            start = today - timedelta(days=back)
+            job = terms(
+                category="employment", start_date=start.isoformat(), notice_value=length, notice_unit="days"
+            )
+            plan = compute_contract(job, ctx(today=today))
+            assert plan.cancel_by is not None and plan.earliest_exit is not None
+            by, end = D(plan.cancel_by), D(plan.earliest_exit)
+            needed = length if by <= term_end(start, 6) else 28
+            assert today <= by <= end - timedelta(days=needed)
 
 
 def test_a_job_notice_cant_end_sooner_than_its_end_date() -> None:

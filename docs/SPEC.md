@@ -2560,9 +2560,9 @@ digits, the Land's name or a larger town of it) or the
 person's own Land shows a sign of Hessen or the Saarland (`rules.postcodes.land_signs`; a sign never sets the Land,
 ADR 0019), for a period counted back from delivery, and before Hamburg's switch (14 May 2025). A federal authority,
 known by its name (`rules.delivery.is_federal_authority`), counts the federal 4th day wherever it sits. A tax
-authority by its name, a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 AO) and a notice naming the AO
-are tax law (`rules.delivery.scope_for_party_kind`). In Baden-Württemberg, Bavaria and
-Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
+authority by its name, a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 AO) that decides no fee or other
+local tax beside it, and a notice naming the AO are tax law (`rules.delivery.scope_for_party_kind`). In
+Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
 (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 3rd day is counted when the letter gives a day before the switch for the matter's start
 (`ingest.stated_days.matter_begun_days`: the application, the objection, the hearing), with a warning that names the
 later deadline; otherwise the 4th day is counted and a warning names the deadline from
@@ -2606,8 +2606,8 @@ it indefinite, notice ≤ 1 month at any time), `bgb309_old` (as written, renewa
 renewal, notice as written 1–3 months before end of insurance year), `sgbv175` (statutory health
 insurance: 12-month lock-in, effective end of the second following month), `stromgvv20`
 (Grundversorgung: 2 weeks any time), `rent573c` (tenant: notice by 3rd Werktag of month → end of the
-month after next), `employment622` (as written / statutory), `bgb675h` (a consumer's current account
-its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
+month after next), `employment622` (statutory, or as written: a period shorter than four weeks only in
+the first six months of a job with no end date), `bgb675h` (a consumer's current account its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
 Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence; a parking space or garage let on its own with a
 stated notice, and an association's membership → their contract's or statutes' terms, `medium`). Where a contract's
 words leave two plans open (a garage beside a home, a year's end that may be the contract's own), both are computed and

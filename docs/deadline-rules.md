@@ -70,11 +70,10 @@ The benchmark's *LLM + rules text* baseline is given these rules condensed into 
 [`evals/prompts/rules_text.md`](../evals/prompts/rules_text.md), so it is told every rule the engine applies.
 A rule changed here is changed there too, with the prompt's `version` bumped
 (`tests/test_eval_rules_text.py` checks that it names every statute, law-added deadline, Land and regional
-holiday the engine knows, and recomputes its examples with the engine). Two differences are known and kept, because
+holiday the engine knows, and recomputes its examples with the engine). One difference is known and kept, because
 the prompt gives the earlier day: a job's written notice shorter than four weeks counts there as the four weeks of
-§ 622 Abs. 1 BGB (the engine takes the contract's own), and a municipal notice that decides fees beside the Grundsteuer
-counts there without moving the delivery day, also when its remedy notice names the Grundsteuer (the engine then
-counts under the AO).
+§ 622 Abs. 1 BGB also in the first six months of a job with no end date, where the engine takes the contract's own
+(§ 622 Abs. 3 BGB).
 
 ---
 
@@ -380,8 +379,10 @@ is tax law whatever it was filed as; and a sender that may be an authority (file
 kind — never a firm, an insurer or a landlord) is tax law when its name or remedy notice names the Grundsteuer or the
 Gewerbesteuer (§ 1 Abs. 2 Nr. 3 AO; not the tax office's *Gewerbesteuermessbescheid* an IHK's dues are measured by,
 and for a sender of the unknown kind `other` only a notice that decides it — "Grundsteuerbescheid", "Festsetzung der
-Grundsteuer" — never a Hausverwaltung passing it on), or its notice names the AO's provisions on notification or the
-Einspruch (§ 122, § 347, § 355 AO …, also "§ 347 der Abgabenordnung"), the *Abgabenordnung* as the remedy's law
+Grundsteuer" — never a Hausverwaltung passing it on), unless a fee, a due or another local tax is decided beside it
+(`delivery.decides_other_dues`: its remedy notice or the head of the letter names one, "Grundsteuer und
+Abfallgebühren", or a line gives one with its amount, "Straßenreinigungsgebühr 41,60 €"), whose earlier date then
+counts; or its notice names the AO's provisions on notification or the Einspruch (§ 122, § 347, § 355 AO …, also "§ 347 der Abgabenordnung"), the *Abgabenordnung* as the remedy's law
 ("Einspruch gemäß der Abgabenordnung" — not as the law of another provision, "Säumniszuschläge nach § 240 der
 Abgabenordnung") or the finance court, or an *Einspruch* to a tax authority; so is an authority's
 letter that says so outside its remedy notice (`delivery.notified_under_ao`): § 122 or § 122a AO anywhere in it, or
@@ -1474,14 +1475,21 @@ Terms a notice period can't say:
   clause that says the job may be ended after probation, so a reading may leave the flag unset for one
   that only gives the period; the card's notice edit sets it. Without the flag a job with an end date
   simply ends then. With it, and while the end date is ahead, the
-  job is planned like an open-ended one (four weeks to the 15th or the end of a month, or the written
-  period), with § 622 Abs. 1 BGB as the floor: a shorter period or notice to any day is usually the
-  probation clause's (§ 622 Abs. 3 BGB), and after probation a contract can rarely agree less (§ 622 Abs.
-  4, 5 BGB), so the dates use at least four weeks to the 15th or the end of a month, with a warning. If
+  job is planned like an open-ended one (four weeks to the 15th or the end of a month, or the longer written
+  period), with § 622 Abs. 1 BGB as the floor (below), also in its first six months and for notice to any day: the
+  dates use at least four weeks to the 15th or the end of a month, with a warning. If
   that notice ends it before the end date, those are its dates and `current_term_end` is the end date it
   otherwise ends on by itself; if not, the end date decides, explained by the fixed term alone. Read for a
   job only: a flat let's fixed term is § 575 BGB's question (above). A misreading either way is corrected
   on the card's notice edit ("Can be ended early by notice").
+- **A job's notice of less than four weeks** ("Die Kündigungsfrist beträgt zwei Wochen") is usually the probation
+  clause's (§ 622 Abs. 3 BGB: six months at most), and after probation a contract can rarely agree less than the four
+  weeks of § 622 Abs. 1 BGB (Abs. 4, 5: a collective agreement, temporary help for up to three months). So in a job with
+  no end date it counts only while the letter shows that the probation period may still run: the job's start (else the
+  day the contract was concluded) is known, and the last day for the notice is within six months of it — a later one
+  is the four weeks' day. Otherwise the dates use four weeks to the 15th or the end of a month (or to the quarter's or
+  year's end the contract names). A warning says which was used and why, and, without a start, that the shorter one may
+  still count. The confidence stays: the four weeks are the law's.
 - **The end of a calendar quarter, half-year or year** (`notice_to`: "sechs Wochen zum Quartalsende", "drei Monate zum
   Ende eines Kalenderhalbjahres", "zum Jahresende", also by its days without a year: "zum 31.12. eines jeden Jahres",
   "zum 30.06. bzw. 31.12.", "zum 30.06."). The extraction schema has no field for it, so code reads it from
@@ -1525,7 +1533,7 @@ Terms a notice period can't say:
 | `sgbv175` | statutory health insurance | 12-month lock-in, then to the end of the second month after the month of notice — always a month end, so a lock-in ending mid-month is left at the end of that month; switching = just join the new insurer (§ 175 SGB V) |
 | `stromgvv20` | basic energy supply (*Grundversorgung*) | two weeks' notice any day, text form (§ 20 StromGVV/GasGVV) |
 | `rent573c` | tenant of a flat | notice by the 3rd *Werktag* of a month → end of the month after next (§ 573c BGB); hand-signed letter (§ 568 BGB); a fixed-term lease ends by itself only with a written reason (§ 575 BGB), and one lived in past its end may continue (§ 545 BGB) |
-| `employment622` | employee | four weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB) — also when the contract names the statutory periods (`notice_statutory`); hand-signed letter (§ 623 BGB); fixed-term contracts simply end — unless the contract allows ordinary notice before the end (§ 15 Abs. 4 TzBfG, `notice_before_end`: that notice while it ends the job sooner) — and one worked on past its end with the employer's knowledge may continue (§ 15 Abs. 6 TzBfG) |
+| `employment622` | employee | four weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB; a shorter one only in a job's first six months, above) — also when the contract names the statutory periods (`notice_statutory`); hand-signed letter (§ 623 BGB); fixed-term contracts simply end — unless the contract allows ordinary notice before the end (§ 15 Abs. 4 TzBfG, `notice_before_end`: that notice while it ends the job sooner) — and one worked on past its end with the employer's knowledge may continue (§ 15 Abs. 6 TzBfG) |
 | `bgb675h` | a consumer's current account its terms say can be ended any time (*jederzeit kündigen*) | any time, without notice unless one was agreed; an agreed notice counts for at most one month (§ 675h Abs. 1 BGB) |
 | `as_written` | other bank contracts, business contracts, anything unknown | the contract's own terms, `low` confidence |
 | `as_written` | a parking space or garage let on its own whose contract states a notice; the membership of an association (*e. V.*, its *Satzung*) — not a service an *e. V.* sells, such as a home emergency call | the contract's or the statutes' own terms, `medium`: § 573c BGB protects tenants of a home (without a stated notice § 580a Abs. 1 Nr. 3 BGB gives a flat's dates; a notice that names no end it runs to takes the earlier of a month's end and those dates, once no first term holds the contract; let with a home, or perhaps so — "Haus mit Garage" —, the earlier of both rules, `low`), and § 309 Nr. 9 BGB doesn't bind an association's statutes (§ 39 BGB, § 310 Abs. 4 BGB) |
@@ -1609,6 +1617,8 @@ Worked examples (demo persona Sam, today = Fri 25 Sep 2026, region NW, letter by
 | Werkstudent job ending 31 Mar 2027, no notice clause | `employment622` | ends by itself — no cancellation needed |
 | Same, "nach Ablauf der Probezeit … ordentlich gekündigt werden" (no period of its own) | `employment622` | four weeks to the end of October: **arrive by Sat 3 Oct 2026** (German Unity Day, kept; safe date Fri 2 Oct; post the signed letter by Mon 28 Sep) → ends Sat 31 Oct 2026; otherwise it ends by itself on Wed 31 Mar 2027 (`medium`: the statutory four weeks) |
 | Same, "… unter Einhaltung der gesetzlichen Kündigungsfristen (§ 622 BGB) …" (`notice_statutory`) | `employment622` | the same dates, `high`: the contract names the four weeks |
+| Job since 1 May 2021 with no end date, "zwei Wochen" (today 2 Dec 2026) | `employment622` | four weeks, not two: **arrive by Thu 3 Dec 2026** → ends Thu 31 Dec 2026 |
+| Job since 1 Sep 2026 with no end date, "zwei Wochen" (today 5 Oct 2026) | `employment622` | its first six months: arrive by Sat 17 Oct 2026 → ends Sat 31 Oct 2026 |
 | Deutschlandticket from 1 Jan 2026, "bis zum 10. eines Monats zum Ende dieses Monats" | `bgb309_new` | 10 Sep has passed: **arrive by Sat 10 Oct 2026** (safe date Fri 9 Oct; post by Mon 5 Oct) → ends Sat 31 Oct 2026; arriving on the 11th, it ends Mon 30 Nov |
 | Current account, "jederzeit kündigen", no notice period | `bgb675h` | a letter posted today arrives Thu 1 Oct → the account ends then |
 | Magazine from 1 Jan 2021, yearly renewal, 3 months | `bgb309_old` | cancel by Wed 30 Sep 2026 for 31 Dec 2026, else Fri 31 Dec 2027 |
@@ -1704,11 +1714,12 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Several formal deliveries (e.g. to you and your lawyer, § 51 Abs. 4 OWiG, § 37 Abs. 2 StPO) | Ordnung uses the delivery you know about — the earlier, safe date. |
 | Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day in words Ordnung knows (its application, objection or hearing: the 3rd day, § 5); otherwise the 4th day is counted and the earlier deadline named. |
 | The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. A last change of the amount ("letztmals zum 01.01.2027 angepasst"), a payment already made ("Ihre letzte Zahlung") or the last one of an old amount or from an old account ("letztmals am 01.12.2026, ab Januar 2027 buchen wir 36,00 € ab") ends nothing. |
-| Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date. Only the Realsteuern (Grundsteuer, Gewerbesteuer), whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
+| Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date, also for fees decided beside a Grundsteuer. Only the Realsteuern (Grundsteuer, Gewerbesteuer) alone, whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
 | Late-payment surcharges (§ 240 AO, 3-day grace period), default interest (§ 288 BGB) | Money consequences, not deadlines; the grace period is never used for planning. |
 | Energy move-out cancellation (§ 41b Abs. 5 EnWG), early telecom extensions (BGH III ZR 61/24), missing cancellation buttons (§ 312k Abs. 6) | Need facts a letter rarely contains; flagged for review instead. |
 | District heating and water supply (AVBFernwärmeV/AVBWasserV: up to 10-year terms, 9 months' notice, written form) | Not a contract category in Ordnung. Filed as an energy contract, the consumer caps would not hold — the receipt's notes say so; check the contract. |
-| Landlord notice periods, probation periods, collective agreements | Not in the persona's scope; the contract's written terms apply. |
+| Landlord notice periods, collective agreements | Not in the persona's scope; the contract's written terms apply. |
+| How long a probation period really lasts | Not read from the contract: a job's notice shorter than four weeks counts in its first six months, the longest the law allows (§ 622 Abs. 3 BGB), and a warning says so (§ 8). |
 | Foreign law | German rules only; other countries get `low` confidence. |
 
 ---

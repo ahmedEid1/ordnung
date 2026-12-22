@@ -169,6 +169,16 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after
   posting (§ 122 Abs. 2 Nr. 2 AO) and says "Please check".
+- **A yearly municipal notice with fees counts the earlier day, whatever its remedy section calls it.** A notice that
+  decides waste, street-cleaning or other fees or a dog or second-home tax beside the Grundsteuer or Gewerbesteuer moved
+  its delivery day off a weekend or holiday when the remedy section said "gegen diesen Grundsteuerbescheid", so the
+  objection's date could be up to a few days late. Its 4th day now stays, as it already did when the heading named the
+  fees. A letter that starts "Sehr geehrter Herr" is now read as one to "Sehr geehrte Frau" is: a paper its text lists is
+  not its heading.
+- **Leaving a job takes at least four weeks' notice.** A contract without an end date that says "zwei Wochen" gave Thu 17
+  Dec 2026 as the last day to leave on Thu 31 Dec; it is Thu 3 Dec (§ 622 Abs. 1 BGB). A shorter notice is usually the
+  probation period's and counts now only in the job's first six months, when the contract says when it began; *Why these
+  dates?* says which notice was used. A fixed-term job already worked this way.
 - **A letter without its own date counts from the delivery day it states.** A judgment marked "zugestellt am …" whose own
   date wasn't found had no deadline.
 - **No date for "frühestens".** A milestone that only says when something becomes possible ("frühestens nach Ablauf von

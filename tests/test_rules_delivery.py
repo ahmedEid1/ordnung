@@ -30,6 +30,7 @@ from ordnung.rules.delivery import (
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     VWVFG_THREE_DAYS,
+    decides_other_dues,
     deemed_delivery,
     fiction_days,
     is_federal_authority,
@@ -389,6 +390,61 @@ TAX_SCOPE = [
     ),
     ("other", "Hausverwaltung Schmidt", "widerspruch", "Die Grundsteuer wird anteilig umgelegt.", None),
     ("authority", "IHK Köln", "widerspruch", "Beitrag nach dem Gewerbesteuermessbescheid bemessen", "vwvfg"),
+    # the Grundsteuer or Gewerbesteuer beside a fee or another local tax: the earlier date of a general authority
+    (
+        "authority",
+        "Gemeinde Beispielheim",
+        "widerspruch",
+        "Gegen die Festsetzung der Grundsteuer B und der Straßenreinigungsgebühr können Sie Widerspruch einlegen",
+        "vwvfg",
+    ),
+    ("authority", "Stadt Beispielau", "widerspruch", "gegen den Grundsteuer- und Gebührenbescheid", "vwvfg"),
+    ("authority", "Stadt Beispielau", "klage", "Klage gegen Grundsteuer und Gebühren 2028", "vwvfg"),
+    (
+        "authority",
+        "Stadt Beispielau, Gewerbesteuerstelle",
+        "widerspruch",
+        "gegen die Vergnügungssteuer",
+        "vwvfg",
+    ),
+    (
+        None,
+        "Stadt Beispielau",
+        "widerspruch",
+        "gegen den Grundsteuerbescheid und den Hundesteuerbescheid",
+        None,
+    ),
+    ("other", "Stadtkasse Beispielau", "widerspruch", "Grundsteuerbescheid mit Abfallgebühren", None),
+    # … not where the notice itself follows the AO, nor for the words any notice of the tax holds
+    (
+        "authority",
+        "Stadt Beispielau",
+        "einspruch",
+        "Einspruch gegen Grundsteuer und Abfallgebühren (§ 347 AO)",
+        "ao",
+    ),
+    (
+        "authority",
+        "Gemeinde Beispielheim, Steuern und Abgaben",
+        "widerspruch",
+        "Widerspruch gegen den Grundsteuerbescheid; die Zahlung öffentlicher Abgaben hält er nicht auf (§ 80 VwGO). "
+        "Säumniszuschläge nach § 240 der Abgabenordnung, Mahngebühren nach der Satzung.",
+        "ao",
+    ),
+    (
+        "authority",
+        "Stadt Müllheim",
+        "widerspruch",
+        "Widerspruch gegen die Grundsteuer bei der Stadt Müllheim",
+        "ao",
+    ),
+    (
+        "authority",
+        "Stadt Beispielau",
+        "widerspruch",
+        "Widerspruch gegen den Gewerbesteuerbescheid; gegen den Körperschaftsteuer- oder Messbescheid beim Finanzamt",
+        "ao",
+    ),
 ]
 
 
@@ -971,8 +1027,68 @@ def test_an_authority_s_letter_that_names_the_aos_delivery_rule_follows_it() -> 
 
     check_rows(LETTERS_UNDER_THE_AO, check)
     # below the salutation it is the letter's text, however it stands there
-    body = "Bauamt\n\nAblehnung\n\nSehr geehrte Frau Muster,\n\nbeigefügt war\n\nGrundsteuerbescheid 2028\n\nIm Auftrag"
-    assert not notified_under_ao(body)
+    for greeting in (
+        "Sehr geehrte Frau Muster,",
+        "Sehr geehrter Herr Muster,",
+        "Sehr geehrtes Ehepaar Muster,",
+    ):
+        body = f"Bauamt\n\nAblehnung\n\n{greeting}\n\nbeigefügt war\n\nGrundsteuerbescheid 2028\n\nIm Auftrag"
+        assert not notified_under_ao(body)
+
+
+OTHER_DUES = [
+    # (lines of a municipal notice below its letterhead, it decides a fee or another local tax)
+    ("Bescheid über Grundbesitzabgaben 2028\n\nSehr geehrter Herr Muster,", True),
+    ("Grundsteuer B und Müllabfuhr 2028\n\nSehr geehrter Herr Muster,", True),
+    ("Jahresbescheid 2028\nGrundsteuer,\nHundesteuer\n\nSehr geehrter Herr Muster,", True),
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nWinterdienst 37,40 €",
+        True,
+    ),
+    ("Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nGebühren 91,20 €", True),
+    ("Jahresbescheid 2028\n\nGrundsteuer B 288,00 €\nZweitwohnungsteuer EUR 410", True),
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nEntwässerung 64,90 €",
+        True,
+    ),
+    # the tax alone: its amount, an office's name, a reminder's costs, a service another notice charges
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nJahressteuer 288,00 €",
+        False,
+    ),
+    ("Abgabenkonto 4711\nMüllheim, 14.01.2028\nJahresbescheid 2028\n\nSehr geehrter Herr Muster,", False),
+    ("Jahresbescheid 2028\n\nGrundsteuer B 288,00 €\nMahngebühren zur Abfallgebühr 2027 5,00 €", False),
+    ("Jahresbescheid 2028\n\nDie Abfallgebühren werden mit eigenem Bescheid festgesetzt.", False),
+    ("Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nanbei auch der\nPlan der Müllabfuhr.", False),
+]
+
+
+def test_a_letter_that_decides_a_fee_or_another_local_tax() -> None:
+    def check(lines: str, others: bool) -> None:
+        letter = f"Gemeinde Beispielheim\nFachbereich Finanzen – Steuern und Abgaben\n\n{lines}"
+        assert decides_other_dues(letter) is others
+
+    check_rows(OTHER_DUES, check)
+
+
+def test_a_grundsteuer_in_the_remedy_notice_counts_only_alone() -> None:
+    """The same words in the remedy section: under the AO (its 4th day moves off a weekend), or with the earlier date of
+    a general authority once the letter decides other dues too."""
+
+    def scope(
+        kind: str | None, under_ao: bool | None, notice: str = "gegen den Grundsteuerbescheid"
+    ) -> str | None:
+        return scope_for_party_kind(
+            kind, name="Stadt Beispielau", remedy_type="widerspruch", remedy_text=notice, under_ao=under_ao
+        )
+
+    assert (scope("authority", None), scope("authority", False)) == ("ao", "vwvfg")
+    assert (scope("other", None), scope("other", False)) == ("ao", None)
+    assert scope("authority", False, "Einspruch nach § 347 AO gegen den Grundsteuerbescheid") == "ao"
+    # a heading of the tax alone, whose remedy section names a fee with it
+    heading = "Gemeinde Beispielheim\n\nGrundsteuerbescheid 2028\n\nSehr geehrter Herr Muster,"
+    assert notified_under_ao(heading, remedy_text="gegen den Grundsteuerbescheid")
+    assert not notified_under_ao(heading, remedy_text="gegen die Grundsteuer und die Kanalgebühren")
 
 
 def test_only_an_authority_s_own_letter_is_put_under_the_ao() -> None:

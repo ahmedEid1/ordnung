@@ -142,7 +142,7 @@ from ordnung.rules.advice import (
     statement_late,
 )
 from ordnung.rules.deadlines import grounded_delivery_day, parse_date, stated_delivery_day
-from ordnung.rules.delivery import is_federal_authority, notified_under_ao
+from ordnung.rules.delivery import decides_other_dues, is_federal_authority, notified_under_ao
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
 from ordnung.rules.routing import (
@@ -691,17 +691,20 @@ def remedy_text(remedy: Remedy | None) -> str:
     return " ".join(part for part in parts if part)
 
 
-def letter_under_ao(extraction: DocumentExtraction, pages: Sequence[PageInput]) -> bool:
+def letter_under_ao(extraction: DocumentExtraction, pages: Sequence[PageInput]) -> bool | None:
     """Whether the letter's own words, or the law the reading names for an objection's period, put its notification
-    under the AO (:func:`ordnung.rules.delivery.notified_under_ao`)."""
-    return notified_under_ao(
-        "\n".join(_page_text(page) for page in pages),
-        [
-            item.date.legal_basis
-            for item in extraction.items
-            if item.date.nature == "objection" and item.date.legal_basis
-        ],
-    )
+    under the AO (:func:`ordnung.rules.delivery.notified_under_ao`). ``False`` when they don't and the letter decides a
+    fee or another local tax (:func:`ordnung.rules.delivery.decides_other_dues`): then a Grundsteuer its remedy notice
+    names doesn't either. ``None`` when its words leave that open."""
+    text = "\n".join(_page_text(page) for page in pages)
+    bases = [
+        item.date.legal_basis
+        for item in extraction.items
+        if item.date.nature == "objection" and item.date.legal_basis
+    ]
+    if notified_under_ao(text, bases, remedy_text=remedy_text(extraction.remedy)):
+        return True
+    return False if decides_other_dues(text) else None
 
 
 def end_date_grounding(

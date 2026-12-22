@@ -191,12 +191,32 @@ class Notice:
         return add_period(arrival, self.amount, self.unit)[0]
 
 
+@dataclass(frozen=True)
+class _ProbationNotice(Notice):
+    """A job's written notice of less than four weeks while its probation period may still run (``until``, § 622
+    Abs. 3 BGB): it counts for a notice that arrives by then, a later one needs four weeks (§ 622 Abs. 1 BGB)."""
+
+    until: date
+
+    @property
+    def phrase(self) -> str:
+        """``two weeks' notice (four weeks if it arrives after Wed 30 Sep 2026)``"""
+        return f"{super().phrase} (four weeks if it arrives after {fmt_date(self.until)})"
+
+    def deadline(self, end: date) -> date:
+        """Last day notice can arrive: the written period's, or — after ``until`` — the four weeks', at least
+        ``until`` itself."""
+        return min(super().deadline(end), max(self.until, FOUR_WEEKS.deadline(end)))
+
+
 #: No notice at all: a current account (§ 675h Abs. 1 BGB, :func:`_plan_payment_account`).
 NO_NOTICE: Final = Notice(0, "days")
 ONE_MONTH: Final = Notice(1, "months")
 THREE_MONTHS: Final = Notice(3, "months")
 TWO_WEEKS: Final = Notice(2, "weeks")
 FOUR_WEEKS: Final = Notice(4, "weeks")
+#: The longest probation period in which a job may be left with less than four weeks' notice (§ 622 Abs. 3 BGB).
+PROBATION_MONTHS: Final = 6
 
 
 @dataclass(frozen=True)
@@ -885,12 +905,16 @@ def _plan_rent(trace: Trace, inp: _Inputs) -> _Plan:
 
 
 def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
-    """``employment622``: four weeks to the 15th or the end of a month, or the written period.
+    """``employment622``: four weeks to the 15th or the end of a month, or the longer written period.
 
-    Before a fixed term's end (``notice_before_end``, :func:`_ends_by_itself`), § 622 Abs. 1 BGB is the floor:
-    a notice period shorter than four weeks, or notice to any day, is usually the probation period's (§ 622
-    Abs. 3 BGB), and after it a contract can rarely agree less (§ 622 Abs. 4, 5 BGB). So the notice is then at
-    least four weeks, to the 15th or the end of a month (only the end of a month when the contract says so).
+    § 622 Abs. 1 BGB is the floor: a notice period shorter than four weeks is usually the probation period's
+    (§ 622 Abs. 3 BGB), and after it a contract can rarely agree less (§ 622 Abs. 4, 5 BGB). So the notice is then
+    four weeks, to the 15th or the end of a month (or to the quarter's, half-year's or year's end the contract
+    names) — with a warning. The written period counts only in the first six months of an open-ended job whose start is
+    known, for a notice that arrives in them (:class:`_ProbationNotice`). Before a fixed term's
+    end (``notice_before_end``, :func:`_ends_by_itself`) the floor always counts, and notice to any day is taken for
+    the probation clause's too: a longer period then runs to the 15th or the end of a month (only the end of a month
+    when the contract says so).
     A contract that names the statutory periods (``notice_statutory``) states those four weeks: no warning —
     unless the job has lasted two years when notice sent today arrives: the longer periods of § 622 Abs. 2 BGB
     then bind the employer, and bind the employee too if the contract extends them (§ 622 Abs. 6 BGB allows
@@ -910,8 +934,10 @@ def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
             )
         notice = FOUR_WEEKS
     basis = inp.terms.notice_basis
+    reference = inp.end or inp.today
+    shorter = notice.deadline(reference) > FOUR_WEEKS.deadline(reference)
+    probation = term_end(inp.start, PROBATION_MONTHS) if shorter and inp.start is not None else None
     if inp.end is not None:  # before a fixed term's end: § 622 Abs. 1 BGB at least
-        shorter = notice.deadline(inp.end) > FOUR_WEEKS.deadline(inp.end)
         if shorter or basis == "any_time":
             trace.warnings.append(
                 "Before the fixed term's end we used at least four weeks' notice to the 15th or the end of a "
@@ -919,6 +945,26 @@ def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
                 "period's (§ 622 Abs. 3 BGB), and after it a contract can rarely agree less (§ 622 Abs. 4, 5 BGB)."
             )
             notice, basis = (FOUR_WEEKS if shorter else notice), None
+    # notice to any day is counted from its arrival; to a set day, the deadline itself heeds the probation's end
+    elif probation is not None and (inp.arrival if basis == "any_time" else inp.today) <= probation:
+        trace.warnings.append(
+            f"We used the contract's {notice.text}: less than four weeks' notice is allowed in an agreed probation "
+            f"period, for six months at most (§ 622 Abs. 3 BGB), here until {fmt_date(probation)}. If yours ends "
+            "sooner, a later notice takes at least four weeks (§ 622 Abs. 1 BGB)."
+        )
+        notice = _ProbationNotice(notice.amount, notice.unit, probation)
+    elif shorter:
+        recent = (
+            f" If the job started less than six months ago, the {notice.text} may still count."
+            if inp.start is None
+            else ""
+        )
+        trace.warnings.append(
+            f"We used four weeks' notice (§ 622 Abs. 1 BGB), not the contract's {notice.text}: a shorter notice is "
+            "usually the probation period's, six months at most (§ 622 Abs. 3 BGB), and after it a contract can "
+            f"rarely agree less (§ 622 Abs. 4, 5 BGB).{recent}"
+        )
+        notice, basis = FOUR_WEEKS, None
     to = _notice_end(inp.terms)
     if to is not None and _written_notice(inp.terms) is not None and inp.end is None:
         return _plan_calendar_ends(trace, inp, notice, to)
