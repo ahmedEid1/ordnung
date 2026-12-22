@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f3cd471b1eaf68281be70b33652650bc34202c62263f8dc694f149367ba3fcfe\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-10-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-10-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-22T17:47:51+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-09-29\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Fahrtenbuchauflage\",\"quote\":\"Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.\",\"computation\":\"Letter dated and (presumed) posted 29.09.2026 (Tuesday) by a Kreis (Landkreis) in Schleswig-Holstein, a 'general authority' under § 41 Abs. 2 VwVfG. SH is among the Länder applying the 4th-day deemed-delivery rule since 1 Jan 2025, and for this category of authority the deemed delivery day is NOT moved off a weekend or holiday. 29.09.2026 + 4 calendar days = 03.10.2026 (Saturday, also the nationwide holiday Tag der Deutschen Einheit) → this stands as the Bekanntgabe (deemed delivery) date, unmoved. The one-month Widerspruch period (§ 70 VwGO analog / general administrative law) runs from that event day under § 188 Abs. 2 BGB: it ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 03.11.2026 (Tuesday). That day is a normal working day in SH (not a Saturday, Sunday or holiday), so § 31 Abs. 3 VwVfG requires no further shift.\",\"due_date\":\"2026-11-03\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Start keeping the vehicle logbook (Fahrtenbuch) for six months\",\"quote\":\"Ich ordne daher an, dass Sie für dieses Fahrzeug für die Dauer von sechs Monaten ein Fahrtenbuch zu führen haben. Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.\",\"computation\":\"The six-month logbook obligation does not start on a fixed calendar date but only once the order becomes final (Bestandskraft). If no Widerspruch is filed, Bestandskraft is reached the day after the one-month Widerspruch deadline expires unused, i.e. the day after 03.11.2026 → earliest plausible start 04.11.2026. If a Widerspruch is filed, Bestandskraft (and thus the start of the six months) is postponed until that remedy is finally decided, a date that cannot be determined from this letter. The earliest plausible date is given with low confidence.\",\"due_date\":\"2026-11-04\",\"confidence\":\"low\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FD 3.40-FB-2026-0093\"},{\"label\":\"amtliches Kennzeichen\",\"value\":\"BF-MU 412\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Kreis Beispielförde – Der Landrat, Fachdienst Straßenverkehr – Fahrerlaubnisse\",\"warnings\":[\"The deemed delivery (Bekanntgabe) date, 03.10.2026, falls on a Saturday that is also a public holiday (Tag der Deutschen Einheit); per the applicable rule for this type of authority the deemed-delivery day itself is not shifted off a weekend/holiday, only the final deadline would be if it landed on one (it did not here, 03.11.2026 is a Tuesday).\",\"The six-month Fahrtenbuch obligation's actual start date depends on whether a Widerspruch is filed and how it is resolved; the date given (04.11.2026) is only the earliest possible start if no objection is raised and should be verified with the Kreis if an objection is or was filed.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-09-29",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Fahrtenbuchauflage",
+          "quote": "Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.",
+          "computation": "Letter dated and (presumed) posted 29.09.2026 (Tuesday) by a Kreis (Landkreis) in Schleswig-Holstein, a 'general authority' under § 41 Abs. 2 VwVfG. SH is among the Länder applying the 4th-day deemed-delivery rule since 1 Jan 2025, and for this category of authority the deemed delivery day is NOT moved off a weekend or holiday. 29.09.2026 + 4 calendar days = 03.10.2026 (Saturday, also the nationwide holiday Tag der Deutschen Einheit) → this stands as the Bekanntgabe (deemed delivery) date, unmoved. The one-month Widerspruch period (§ 70 VwGO analog / general administrative law) runs from that event day under § 188 Abs. 2 BGB: it ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 03.11.2026 (Tuesday). That day is a normal working day in SH (not a Saturday, Sunday or holiday), so § 31 Abs. 3 VwVfG requires no further shift.",
+          "due_date": "2026-11-03",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Start keeping the vehicle logbook (Fahrtenbuch) for six months",
+          "quote": "Ich ordne daher an, dass Sie für dieses Fahrzeug für die Dauer von sechs Monaten ein Fahrtenbuch zu führen haben. Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.",
+          "computation": "The six-month logbook obligation does not start on a fixed calendar date but only once the order becomes final (Bestandskraft). If no Widerspruch is filed, Bestandskraft is reached the day after the one-month Widerspruch deadline expires unused, i.e. the day after 03.11.2026 → earliest plausible start 04.11.2026. If a Widerspruch is filed, Bestandskraft (and thus the start of the six months) is postponed until that remedy is finally decided, a date that cannot be determined from this letter. The earliest plausible date is given with low confidence.",
+          "due_date": "2026-11-04",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FD 3.40-FB-2026-0093"
+        },
+        {
+          "label": "amtliches Kennzeichen",
+          "value": "BF-MU 412"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Kreis Beispielförde – Der Landrat, Fachdienst Straßenverkehr – Fahrerlaubnisse",
+      "warnings": [
+        "The deemed delivery (Bekanntgabe) date, 03.10.2026, falls on a Saturday that is also a public holiday (Tag der Deutschen Einheit); per the applicable rule for this type of authority the deemed-delivery day itself is not shifted off a weekend/holiday, only the final deadline would be if it landed on one (it did not here, 03.11.2026 is a Tuesday).",
+        "The six-month Fahrtenbuch obligation's actual start date depends on whether a Widerspruch is filed and how it is resolved; the date given (04.11.2026) is only the earliest possible start if no objection is raised and should be verified with the Kreis if an objection is or was filed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7046,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1977,
+      "cost_usd": 0.0815258,
+      "duration_ms": 72213,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

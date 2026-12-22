@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"7d82c0991f7abf23830c9c78bda98fa25db7b835dee25bb6f5fe0d773c7b0340\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mieterhoehung-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document>",
+    "recorded_at": "2026-12-22T18:04:31+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Malwine und Gero Sanddorn\",\"document_date\":\"2026-12-15\",\"references\":[],\"amounts\":[504,576,72],\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to rent increase (§ 558 BGB)\",\"quote\":\"Ihre Zustimmung können Sie bis zum Ende des zweiten Kalendermonats erklären, der auf den Monat folgt, in dem Sie dieses Schreiben bekommen haben.\",\"computation\":\"Letter was personally handed over on Tuesday 15.12.2026 with confirmed receipt, so that is the arrival day (month of receipt = December 2026). Per § 558b Abs. 2 BGB, consent is due by the end of the second calendar month after the month following receipt: month following receipt = January 2027; second calendar month after that = February 2027; its last day is Sunday 28.02.2027. As this is a declaration deadline, § 193 BGB moves it to the next working day: Monday 01.03.2027.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New (higher) rent takes effect, if consent is given\",\"quote\":\"Wir bitten Sie daher, einer Erhöhung der Nettokaltmiete auf 576,00 € (8,00 € je m²) ab dem 01.03.2027 zuzustimmen.\",\"computation\":\"The letter itself states the proposed start date for the increased rent as 01.03.2027, which coincides with the start of the third calendar month after the month of receipt (Dec 2026 -> Jan 2027 -> Feb 2027 -> Mar 2027), matching § 558b Abs. 1 BGB. This date only becomes effective if the tenant consents by the deadline above.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":576}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Malwine und Gero Sanddorn",
+      "document_date": "2026-12-15",
+      "references": [],
+      "amounts": [
+        504,
+        576,
+        72
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to rent increase (§ 558 BGB)",
+          "quote": "Ihre Zustimmung können Sie bis zum Ende des zweiten Kalendermonats erklären, der auf den Monat folgt, in dem Sie dieses Schreiben bekommen haben.",
+          "computation": "Letter was personally handed over on Tuesday 15.12.2026 with confirmed receipt, so that is the arrival day (month of receipt = December 2026). Per § 558b Abs. 2 BGB, consent is due by the end of the second calendar month after the month following receipt: month following receipt = January 2027; second calendar month after that = February 2027; its last day is Sunday 28.02.2027. As this is a declaration deadline, § 193 BGB moves it to the next working day: Monday 01.03.2027.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New (higher) rent takes effect, if consent is given",
+          "quote": "Wir bitten Sie daher, einer Erhöhung der Nettokaltmiete auf 576,00 € (8,00 € je m²) ab dem 01.03.2027 zuzustimmen.",
+          "computation": "The letter itself states the proposed start date for the increased rent as 01.03.2027, which coincides with the start of the third calendar month after the month of receipt (Dec 2026 -> Jan 2027 -> Feb 2027 -> Mar 2027), matching § 558b Abs. 1 BGB. This date only becomes effective if the tenant consents by the deadline above.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 576
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5623,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2187,
+      "cost_usd": 0.0681358,
+      "duration_ms": 52342,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

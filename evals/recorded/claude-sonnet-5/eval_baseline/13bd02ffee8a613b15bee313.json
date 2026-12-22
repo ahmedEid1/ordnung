@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a21c9d197eb07823480c0326787f70bb2307de2091a64acbc8e3bdbf2a197aaa\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-03-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-D2"
+    ],
+    "prompt_head": "Today is Sunday, 2026-03-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T17:51:58+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[8990,0,550],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielstadt\",\"document_date\":\"2026-02-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"007 842 51206\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against the 2025 income tax assessment\",\"quote\":\"Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.\",\"computation\":\"Letter states it was posted on 27.02.2026 ('Dieser Bescheid wurde am 27.02.2026 zur Post gegeben'), the same day as its own date. Under § 122 Abs. 2 Nr. 1 AO (posting on/after 1 Jan 2025), delivery is deemed on the 4th calendar day after posting: Fri 27.02.2026 + 4 days -> Sat 28.02 (1), Sun 01.03 (2), Mon 02.03 (3), Tue 03.03.2026 (4). 03.03.2026 is a Tuesday, not a weekend or holiday, so no § 108 Abs. 3 AO shift applies to the delivery day. The one-month Einspruch period of § 355 Abs. 1 AO then runs from this Bekanntgabe date (03.03.2026) and ends, per § 188 Abs. 2 BGB (via § 108 Abs. 1 AO), on the day in the following month bearing the same number: 03.04.2026 (Friday). This day is not a Saturday, Sunday or public holiday (in Hessen or nationwide), so no shift under § 108 Abs. 3 AO is needed.\",\"due_date\":\"2026-04-03\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        8990,
+        0,
+        550
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielstadt",
+      "document_date": "2026-02-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "007 842 51206"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against the 2025 income tax assessment",
+          "quote": "Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.",
+          "computation": "Letter states it was posted on 27.02.2026 ('Dieser Bescheid wurde am 27.02.2026 zur Post gegeben'), the same day as its own date. Under § 122 Abs. 2 Nr. 1 AO (posting on/after 1 Jan 2025), delivery is deemed on the 4th calendar day after posting: Fri 27.02.2026 + 4 days -> Sat 28.02 (1), Sun 01.03 (2), Mon 02.03 (3), Tue 03.03.2026 (4). 03.03.2026 is a Tuesday, not a weekend or holiday, so no § 108 Abs. 3 AO shift applies to the delivery day. The one-month Einspruch period of § 355 Abs. 1 AO then runs from this Bekanntgabe date (03.03.2026) and ends, per § 188 Abs. 2 BGB (via § 108 Abs. 1 AO), on the day in the following month bearing the same number: 03.04.2026 (Friday). This day is not a Saturday, Sunday or public holiday (in Hessen or nationwide), so no shift under § 108 Abs. 3 AO is needed.",
+          "due_date": "2026-04-03",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3075,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2161,
+      "cost_usd": 0.0425518,
+      "duration_ms": 29525,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

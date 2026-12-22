@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"7e43ee26bb18e2aa77b1fdff8c603c7342b65a1f7e83597310d53ad5453cdee9\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-01-05\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-D1"
+    ],
+    "prompt_head": "Today is Monday, 2026-01-05 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T17:52:00+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[15130,1236],\"contract\":null,\"document_date\":\"2025-12-31\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay income tax back-payment (Nachzahlung)\",\"quote\":\"Zu zahlen: 1.236,00 € – fällig am 05.02.2026\",\"computation\":\"The assessment states the payment amount and its due date explicitly: '1.236,00 € – fällig am 05.02.2026'. 2026-02-05 is a Thursday, not a weekend or Bavarian public holiday, so the printed date stands as the due date.\",\"due_date\":\"2026-02-05\",\"confidence\":\"high\",\"amount\":1236},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the tax assessment\",\"quote\":\"Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.\",\"computation\":\"The letter states it was 'zur Post gegeben am 02.01.2026' (Friday). As this is a Finanzamt letter (§ 122 Abs. 2 Nr. 1 AO) posted on/after 1 Jan 2025, delivery is deemed on the 4th day after posting: 02.01.2026 + 4 days = 06.01.2026 (Tuesday). 06.01. (Epiphany) is a public holiday in Bavaria, where both the Finanzamt and the recipient are located, so under § 108 Abs. 3 AO the deemed delivery moves to the next working day: 07.01.2026 (Wednesday). The one-month Einspruch period of § 355 Abs. 1 AO runs from that deemed delivery day to the same day-number of the following month: 07.02.2026 (Saturday). Because that falls on a Saturday, § 108 Abs. 3 AO moves the deadline to the next working day: Monday 09.02.2026.\",\"due_date\":\"2026-02-09\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"156/274/61023\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Musterbach\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        15130,
+        1236
+      ],
+      "contract": null,
+      "document_date": "2025-12-31",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay income tax back-payment (Nachzahlung)",
+          "quote": "Zu zahlen: 1.236,00 € – fällig am 05.02.2026",
+          "computation": "The assessment states the payment amount and its due date explicitly: '1.236,00 € – fällig am 05.02.2026'. 2026-02-05 is a Thursday, not a weekend or Bavarian public holiday, so the printed date stands as the due date.",
+          "due_date": "2026-02-05",
+          "confidence": "high",
+          "amount": 1236
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the tax assessment",
+          "quote": "Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.",
+          "computation": "The letter states it was 'zur Post gegeben am 02.01.2026' (Friday). As this is a Finanzamt letter (§ 122 Abs. 2 Nr. 1 AO) posted on/after 1 Jan 2025, delivery is deemed on the 4th day after posting: 02.01.2026 + 4 days = 06.01.2026 (Tuesday). 06.01. (Epiphany) is a public holiday in Bavaria, where both the Finanzamt and the recipient are located, so under § 108 Abs. 3 AO the deemed delivery moves to the next working day: 07.01.2026 (Wednesday). The one-month Einspruch period of § 355 Abs. 1 AO runs from that deemed delivery day to the same day-number of the following month: 07.02.2026 (Saturday). Because that falls on a Saturday, § 108 Abs. 3 AO moves the deadline to the next working day: Monday 09.02.2026.",
+          "due_date": "2026-02-09",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "156/274/61023"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Musterbach",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5937,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2256,
+      "cost_usd": 0.0715518,
+      "duration_ms": 56514,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
