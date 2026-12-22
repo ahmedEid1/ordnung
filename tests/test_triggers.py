@@ -998,7 +998,7 @@ def test_without_a_household_every_title_is_as_before(tmp_path: Path) -> None:
     store = Store.open(Paths(tmp_path / "demo"))
     try:
         stored = {s.fingerprint: (s.title, s.body, s.rationale, s.status) for s in store.list_suggestions()}
-        assert len(stored) == 16
+        assert len(stored) == 17
         run = run_and_reconcile(store, local_today(store))
         assert (run.new, run.expired) == (0, 0)
         assert {

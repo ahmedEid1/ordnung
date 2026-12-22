@@ -1045,9 +1045,9 @@ def test_the_ledger_fingerprint_reads_only_the_watched_tables(
 
 
 #: Ask's ledger fingerprint of the demo, without a household or a *For taxes* choice: the one its answers were
-#: recorded with. It moves only with the demo's recorded readings (the readings before these, under the code
-#: these were recorded with, still gave the fingerprint of 0.3.0).
-DEMO_FINGERPRINT = "c168d1b123da3ade1dbb3d6706012b7ff1117a0b0b1b9c21f7c2d776596b0b56"
+#: recorded with. It moves only with what the demo's records say: last when cancelling the appointment "three
+#: working days before" lost its "Please check" (with that letter's old rows put back it is the one before).
+DEMO_FINGERPRINT = "66dba63a60401c008b7f91d8c1bec4227a63b528682ad86e2bfba5ab8e39f031"
 DEMO_DB = Path(__file__).resolve().parents[1] / "src" / "ordnung" / "demo" / "demo_db"
 
 
