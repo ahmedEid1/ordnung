@@ -326,6 +326,8 @@ def test_the_protocol_block_parses_with_comments_and_prose_after_it() -> None:
         (protocol_text({"secondary": "alpha"}), "are the same"),
         (protocol_text({"fingerprint ordnung": "XYZ"}), "fingerprint ordnung must be 16"),
         (protocol_text().replace("reads: 3", "reads: 3\nreads: 2"), "reads is given twice"),
+        (protocol_text({"set_aside": "alpha-L1 alpha-L1"}), "set_aside must be letter ids, each once"),
+        (protocol_text({"set_aside": "alpha-L1, alpha-L2"}), "set_aside must be letter ids, each once"),
     ],
 )
 def test_a_malformed_protocol_block_is_refused(
@@ -656,6 +658,54 @@ def test_the_numbers_of_the_primary_split_counted_by_hand(world: World) -> None:
     assert [c.verdict for c in alpha.comparisons] == ["none", "none", "none"]
     assert all(c.method == "exact" for c in alpha.comparisons)
     assert built.differences == ()
+
+
+def _drop_l3(data: dict[str, Any]) -> None:
+    data["entries"] = [entry for entry in data["entries"] if entry["id"] != "alpha-L3"]
+
+
+def test_a_letter_set_aside_is_in_no_number_and_reported_apart(tmp_path: Path) -> None:
+    """The numbers are those of a split that never held the letter; what each condition made of it is on the page."""
+    (tmp_path / "with").mkdir()
+    (tmp_path / "without").mkdir()
+    world = World(tmp_path / "with").standard()
+    world.write_protocol({"set_aside": "alpha-L3"})
+    never = World(tmp_path / "without").standard()
+    for read in (1, 2, 3):
+        never.edit("alpha", read, _drop_l3)
+    built, bare = world.build(), never.build()
+    for field in ("letters", "photos", "items", "clusters", "families", "conditions", "comparisons"):
+        assert getattr(built.primary, field) == getattr(bare.primary, field), field
+    assert built.primary.letters == 5 and built.primary.conditions["ordnung"].exact.value == 1.0
+    assert built.secondary.conditions == bare.secondary.conditions
+    assert built.differences == ()  # the letter was read as the protocol says: no difference
+    [aside] = built.aside
+    assert (aside.entry_id, aside.split) == ("alpha-L3", "alpha")
+    assert aside.right == {"ordnung": (2, 3), **dict.fromkeys(summary.BASELINES, (3, 3))}
+    page = world.render()[summary.PAGE]
+    assert (
+        page is not None and "`alpha-L3` of `alpha` is read like the others but counted in no number" in page
+    )
+    assert "Ordnung 2/3, LLM only 3/3" in page
+    bare_page = never.render()[summary.PAGE]
+    assert bare_page is not None and "Set aside" not in bare_page
+
+
+@pytest.mark.parametrize(
+    ("aside", "message"),
+    [
+        ("alpha-L9", "set_aside names alpha-L9, which no read holds"),
+        ("alpha-L5", "set_aside names a letter but not alpha-L6, of the same cluster"),
+    ],
+)
+def test_a_letter_set_aside_must_exist_and_take_its_photo_along(
+    world: World, aside: str, message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world.write_protocol({"set_aside": aside})
+    assert world.main("--write") == 2
+    assert message in capsys.readouterr().err
+    world.write_protocol({"set_aside": "alpha-L5 alpha-L6"})
+    assert (world.build().primary.letters, world.build().primary.photos) == (4, 0)
 
 
 def test_the_secondary_split_is_reported_apart_and_never_tested(world: World) -> None:

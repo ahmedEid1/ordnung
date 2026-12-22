@@ -61,7 +61,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from html import escape as attribute
 from pathlib import Path
@@ -160,8 +160,11 @@ class SummaryError(ValueError):
 _FENCE = re.compile(r"^```protocol[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 _REQUIRED = ("primary", "secondary", "reads", "model", "claude", "window", "manifest_sha256")
 #: ``secondary_reads``: how often the secondary split is read, when not ``reads`` times (0.4.0 read it once).
-_OPTIONAL = ("secondary_reads",)
+#: ``set_aside``: ids of letters that are read like the others but counted in no number (a letter and its photo are
+#: named each); the protocol's text says why, the page gives their results apart.
+_OPTIONAL = ("secondary_reads", "set_aside")
 _SPLIT_NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
+_ENTRY_ID = re.compile(r"[a-z0-9][A-Za-z0-9_-]*")
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _VERSION = re.compile(r"\d+(?:\.\d+)+")
 
@@ -179,6 +182,7 @@ class Protocol:
     window: tuple[str, str]
     manifest_sha256: str
     fingerprints: Mapping[str, str]
+    set_aside: tuple[str, ...] = ()
 
     @property
     def splits(self) -> tuple[str, str]:
@@ -244,6 +248,11 @@ def parse_protocol(text: str) -> Protocol:
         if not re.fullmatch(r"[0-9a-f]{16}", values[key]):
             raise SummaryError(f"protocol block: {key} must be 16 lowercase hex digits")
     reads = _count("reads", values["reads"])
+    aside = values["set_aside"].split() if "set_aside" in values else []
+    if len(set(aside)) != len(aside) or not all(_ENTRY_ID.fullmatch(entry_id) for entry_id in aside):
+        raise SummaryError(
+            f"protocol block: set_aside must be letter ids, each once, not {' '.join(aside)!r}"
+        )
     return Protocol(
         primary=values["primary"],
         secondary=values["secondary"],
@@ -256,6 +265,7 @@ def parse_protocol(text: str) -> Protocol:
         window=(days[0], days[1]),
         manifest_sha256=values["manifest_sha256"],
         fingerprints={condition: values[key] for key, condition in fingerprint_keys.items()},
+        set_aside=tuple(aside),
     )
 
 
@@ -633,11 +643,22 @@ class Difference:
 
 
 @dataclass(frozen=True)
+class Aside:
+    """A letter the protocol sets aside: in no number of its split, its results apart."""
+
+    entry_id: str
+    split: str
+    #: Per condition: scored deadline-reads dated exactly right, and all of them.
+    right: Mapping[str, tuple[int, int]]
+
+
+@dataclass(frozen=True)
 class Summary:
     protocol: Protocol
     primary: Split
     secondary: Split
     differences: tuple[Difference, ...]
+    aside: tuple[Aside, ...] = ()
 
 
 def _rows(reads: Sequence[Read], condition: str) -> dict[tuple[str, int], list[Item]]:
@@ -893,13 +914,53 @@ def differences(protocol: Protocol, reads: Sequence[Read]) -> list[Difference]:
     return found
 
 
+def _without(read: Read, aside: frozenset[str]) -> Read:
+    """The read without the letters set aside. A cluster goes whole: a letter's photo left behind would still be
+    counted."""
+    gone = {item.cluster for item in read.items[REFERENCE] if item.entry_id in aside}
+    left = [
+        item.entry_id for item in read.items[REFERENCE] if item.entry_id not in aside and item.cluster in gone
+    ]
+    if left:
+        raise SummaryError(f"protocol block: set_aside names a letter but not {left[0]}, of the same cluster")
+    return replace(
+        read,
+        entries=tuple(entry for entry in read.entries if entry[0] not in aside),
+        items={
+            c: tuple(item for item in items if item.entry_id not in aside) for c, items in read.items.items()
+        },
+        letters={
+            c: tuple(letter for letter in letters if letter.entry_id not in aside)
+            for c, letters in read.letters.items()
+        },
+    )
+
+
+def _asides(protocol: Protocol, reads: Mapping[str, Sequence[Read]]) -> tuple[Aside, ...]:
+    found = []
+    for entry_id in protocol.set_aside:
+        splits = [
+            split for split in protocol.splits if entry_id in {e for e, _, _ in reads[split][0].entries}
+        ]
+        if not splits:
+            raise SummaryError(f"protocol block: set_aside names {entry_id}, which no read holds")
+        right: dict[str, tuple[int, int]] = {}
+        for condition in CONDITIONS:
+            items = [i for read in reads[splits[0]] for i in read.items[condition] if i.entry_id == entry_id]
+            right[condition] = (sum(1 for item in items if item.right), len(items))
+        found.append(Aside(entry_id, splits[0], right))
+    return tuple(found)
+
+
 def summarise(protocol: Protocol, reads: Mapping[str, Sequence[Read]]) -> Summary:
-    primary, secondary = reads[protocol.primary], reads[protocol.secondary]
+    aside, gone = _asides(protocol, reads), frozenset(protocol.set_aside)
+    primary, secondary = ([_without(read, gone) for read in reads[split]] for split in protocol.splits)
     return Summary(
         protocol=protocol,
         primary=split_numbers(primary, paired=True),
         secondary=split_numbers(secondary, paired=False),
-        differences=tuple(differences(protocol, [*primary, *secondary])),
+        differences=tuple(differences(protocol, [*reads[protocol.primary], *reads[protocol.secondary]])),
+        aside=aside,
     )
 
 
@@ -1197,7 +1258,7 @@ def _difference_lines(summary: Summary) -> list[str]:
         "",
     ]
     for read in _all_reads(summary):
-        found = [d.what for d in summary.differences if d.read is read]
+        found = [d.what for d in summary.differences if d.read.name == read.name]
         if found:
             lines.append(f"- `{read.split}` read {read.repeat} (`{read.name}`):")
             lines += [f"  - {what};" for what in found[:-1]] + [f"  - {found[-1]}."]
@@ -1275,6 +1336,17 @@ def _reproduce(reads: Sequence[Read], protocol: bool) -> list[str]:
     return lines
 
 
+def _aside_lines(summary: Summary) -> list[str]:
+    """One line per letter set aside, with what each condition made of it."""
+    return [
+        f"- **Set aside.** `{aside.entry_id}` of `{aside.split}` is read like the others but counted in no number "
+        "on this page or in the README; [the protocol](../evals/PROTOCOL.md) says why. Its deadlines dated exactly "
+        "right, over deadline-reads: "
+        f"{', '.join(f'{LABELS[c]} {k}/{n}' for c, (k, n) in aside.right.items())}."
+        for aside in summary.aside
+    ]
+
+
 def page(summary: Summary) -> str:
     protocol, primary, secondary = summary.protocol, summary.primary, summary.secondary
     reads = _all_reads(summary)
@@ -1297,6 +1369,7 @@ def page(summary: Summary) -> str:
         f"`{secondary.name}`, the secondary split: {secondary.letters} letters ({secondary.photos} of them photos), "
         f"{len(secondary.families)} families, {secondary.items} scored deadlines, reported apart in [New kinds of "
         "letters](#new-kinds-of-letters) and never pooled.",
+        *_aside_lines(summary),
         "- **Conditions.** The same model reads every letter in four conditions:",
         "",
         *_table(["Condition", "What it is"], [[LABELS[c], DESCRIPTIONS[c]] for c in CONDITIONS]),

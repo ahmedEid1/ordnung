@@ -149,6 +149,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   recording; `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from that
   protocol and the results files alone, and says the run is pending until it is recorded.
   `python -m evals.run --check` still compares a replay with its results file.
+  A letter the protocol sets aside (`set_aside`) is read like the others, counted in no number and reported apart.
 - **The splits earlier runs held out can be recorded again.** holdout to holdout4 and newkinds have a role of their
   own in `evals/splits.py`, *retired*: development material, recorded again in the open on their letters' own days
   as dev and test are (`python -m evals.run --live --split holdout3 --conditions ordnung --allow-another-today`),
