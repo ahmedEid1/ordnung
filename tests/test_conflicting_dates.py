@@ -1494,6 +1494,11 @@ def test_a_payment_asked_for_with_its_tax_keeps_the_period_after_it() -> None:
         "Zu zahlen sind 119,00 € zzgl. Versand {}.",
         "Der Betrag von 119,00 € inkl. MwSt. ist {} zu überweisen.",
         "Please pay EUR 119.00 inkl. MwSt. {}.",
+        # the tax by its rate or its sum, in words, or with the postage
+        "Bitte überweisen Sie 119,00 € inkl. 19 % USt. {}.",
+        "Wir bitten um Zahlung von 119,00 € inkl. 19 % MwSt. (19,00 €) {}.",
+        "Wir bitten um Zahlung von 119,00 € inklusive der gesetzlichen Mehrwertsteuer {}.",
+        "Zahlbar sind 119,00 € zzgl. Versandkosten und MwSt. {}.",
     )
 
     def check(request: str, period: str) -> None:
@@ -1506,7 +1511,18 @@ def test_a_payment_asked_for_with_its_tax_keeps_the_period_after_it() -> None:
         assert (result.due_date, result.conflict) == ("2026-03-12", True)
 
     check_rows(
-        list(product(requests, ("innerhalb von 10 Tagen nach Rechnungsdatum", "bis zum 12.03.2026"))), check
+        list(
+            product(
+                requests,
+                (
+                    "innerhalb von 10 Tagen nach Rechnungsdatum",
+                    "bis zum 12.03.2026",
+                    "innerhalb von 10 Tagen",
+                    "binnen zehn Tagen",
+                ),
+            )
+        ),
+        check,
     )
 
 
@@ -1528,6 +1544,9 @@ NO_PAYMENT_DATES = [
     "Nach Zahlung von 87,30 € versenden wir die Teile innerhalb von 5 Tagen.",
     "Bitte überweisen Sie den Betrag von 87,30 € (Versand innerhalb von 5 Tagen).",
     "Please pay in advance and the parts are delivered within 10 days of the invoice date.",
+    "Wir bitten um Zahlung von 87,30 € inkl. 19 % MwSt. Die Teile versenden wir innerhalb von 5 Tagen.",
+    "Wir bitten um Zahlung von 87,30 € inkl. MwSt., Versand innerhalb von 5 Tagen.",
+    "Bitte überweisen Sie 87,30 € inkl. 19 % MwSt., innerhalb von 10 Tagen abzüglich 2 %.",
     "Die Teile werden nach Zahlung verschickt, spätestens innerhalb von 10 Tagen.",
     "Beanstandungen teilen Sie uns bitte innerhalb von 7 Tagen mit, Zahlungsziel siehe unten.",
     "Der Monteur kommt innerhalb von 5 Tagen, die Zahlung ist danach zu leisten.",
