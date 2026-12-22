@@ -177,9 +177,11 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A club whose year may end on any day gets the earlier last day.** Rules that let a member leave "zum Ende des
   Geschäftsjahres" were planned to the end of the member's own term, which can be months too late. The year's end the
   words give counts ("Geschäftsjahres (30.06.)", "Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
-  plans the calendar year and the member's own term, keeps the earlier day and names the other.
+  plans the calendar year and the member's own term, keeps the earlier day and names the other. The day to give notice
+  by ("Die Kündigung zum Geschäftsjahresende ist zum 30.09. zu erklären") or a fee's day is not taken for the year's end.
 - **"Der Austritt ist zum 31.12. möglich" has a last day, also where the reading says "any day".** So has "nur zum 31.12.
-  kündigen"; no last day was shown before.
+  kündigen"; no last day was shown before. A right to leave for a reason ("Bei Umzug … zum Jahresende möglich") is no
+  such day.
 - **An invoice's own payment period counts also after an amount with its tax.** "Wir bitten um Zahlung von 119,00 € inkl.
   MwSt. innerhalb von 10 Tagen" was not read as a period, so a later date on the same invoice stood alone.
 - **The daily note names what matters before what is collected anyway.** A group's to-dos were told by day alone, so two

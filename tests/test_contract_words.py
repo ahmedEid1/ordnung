@@ -158,6 +158,17 @@ BUSINESS_YEARS: list[tuple[str, int | None]] = [
     ("Unser Geschäftsjahr läuft vom 1. April eines Jahres bis zum 31. März des Folgejahres.", 3),
     ("Das Geschäftsjahr beginnt am 1. September.", 8),
     ("Das Geschäftsjahr beginnt am 1. Juli und endet am 30. Juni.", 6),
+    ("Das Vereinsjahr ist der Zeitraum vom 1. Oktober bis 30. September.", 9),
+    ("Unser Geschäftsjahr umfasst die Monate vom 01.05. eines Jahres bis zum 30.04. des Folgejahres.", 4),
+    ("Austreten kann man nur zum Schluss des Vereinsjahres, also zum 31. Mai, mit acht Wochen Frist.", 5),
+    ("Der Austritt kann nur zum Schluss des Vereinsjahres, also zum 31. Mai, erfolgen.", 5),
+    (
+        "Der Austritt ist zum Ende eines Vereinsjahres, jeweils zum 31.05., mit einer Frist von drei Monaten möglich.",
+        5,
+    ),
+    ("Der Vertrag kann zum Geschäftsjahresende (somit zum 31.05.) gekündigt werden.", 5),
+    ("Der Austritt ist zum Ende eines jeden Vereinsjahres (31.05. eines jeden Jahres) zu erklären.", 5),
+    ("Der Austritt muss drei Monate vor Ende des Vereinsjahres (31.05.) erklärt sein.", 5),
     # the day by which to give notice, a day that is no month's last, or two years: not known
     ("Die Kündigung ist bis zum 30.09. zu erklären.", None),
     ("Der Austritt ist zum Ende des Geschäftsjahres möglich, spätestens am 30.09. zu erklären.", None),
@@ -169,6 +180,20 @@ BUSINESS_YEARS: list[tuple[str, int | None]] = [
         None,
     ),
     ("Der Austritt ist zum Ende des Geschäftsjahres (30.06.) schriftlich zu erklären.", 6),
+    # … whatever the words for giving it, also in a bracket, or with the day the notice for 31 Dec has to be there
+    ("Die Austrittserklärung zum Geschäftsjahresende ist zum 30.09. beim Vorstand abzugeben.", None),
+    ("Der Austritt ist zum Ende des Vereinsjahres, somit zum 30.09. der Geschäftsstelle zu melden.", None),
+    ("Der Brief muss zum Ende des Vereinsjahres (also am 30.09.) im Vereinsheim liegen.", None),
+    ("Der Austritt muss drei Monate vor Ende des Vereinsjahres (30.09.) erklärt sein.", None),
+    ("Letzter Tag für den Austritt zum Geschäftsjahresende ist der 30.09.", None),
+    ("Die Frist zum Austritt für das laufende Geschäftsjahr endet am 30.09.", None),
+    # a fee's day, a span that is no whole year, and another year than the club's
+    ("Der Beitrag wird zur Mitte des Geschäftsjahres, jeweils am 30.06., abgebucht.", None),
+    ("Der Beitrag wird in der Mitte des Geschäftsjahres (30.06.) abgebucht.", None),
+    ("Beitrag für das Geschäftsjahr (31.03. fällig): 60 Euro.", None),
+    ("Im Geschäftsjahr gilt die Sommerzeit vom 1. April bis 30. September.", None),
+    ("Beitrag je Geschäftsjahr. Das Kursjahr läuft vom 1. September bis 31. August.", None),
+    ("Der Austritt ist zum Ende des Geschäftsjahres (30.06./31.12.) zu erklären.", None),
     ("Das Geschäftsjahr endet am 15. Juli.", None),
     ("Das Geschäftsjahr beginnt am 15. Juli.", None),
     ("Das Geschäftsjahr endet am 30.00.", None),
@@ -229,6 +254,22 @@ def test_a_club_s_year_whose_end_isn_t_given_plans_the_calendar_year_and_the_mem
     dated = plan(f"{rule[:-9]} (30.06.) möglich.")
     assert (dated.cancel_by, dated.earliest_exit, dated.confidence) == ("2027-03-31", "2027-06-30", "medium")
     assert not any("Geschäftsjahr" in warning for warning in dated.warnings)
+    # the day to give notice by is no year's end: both are planned, never 30 Jun 2027 for 30 Sep 2027 alone
+    told = plan(f"{rule} Die Erklärung zum Geschäftsjahresende ist zum 30.09. abzugeben.", today="2026-08-10")
+    assert (told.cancel_by, told.earliest_exit, told.confidence) == ("2026-09-30", "2026-12-31", "low")
+    # a membership from 1 January that renews by the month, and a parking space: the own term's end stays beside it
+    for own, by, leaving, other in (
+        ({"start_date": "2020-01-01", "renewal_term_months": 1}, "2026-12-31", "2027-03-31", "30 Sep 2027"),
+        (
+            {"name": "Stellplatz 7", "category": "rent", "start_date": "2026-05-01"},
+            "2027-01-31",
+            "2027-04-30",
+            "30 Sep 2027",
+        ),
+    ):
+        both = plan(rule, today="2026-12-20", **own)
+        assert (both.cancel_by, both.earliest_exit, both.confidence) == (by, leaving, "low")
+        assert any(other in warning for warning in both.warnings), both.warnings
     # no term of its own is known: the calendar year, and that this is a guess
     for own in ({"initial_term_months": None, "renewal_term_months": None}, {"start_date": "2022-01-01"}):
         guess = plan(rule, **own)
@@ -324,6 +365,12 @@ def test_where_the_reading_says_any_day_an_end_the_words_allow_leaving_at_counts
         ("Ihre Kündigung wird zum Jahresende wirksam.", None),
         ("Eine Kündigung zum Quartalsende ist leider nicht möglich.", None),
         ("Aufgrund der Beitragserhöhung können Sie zum 31.12. kündigen.", None),
+        # what a reason of its own allows is not the rule
+        ("Im Falle eines Wegzugs ist der Austritt zum Quartalsende möglich.", None),
+        ("Der Austritt ist bei längerer Krankheit zum Jahresende möglich.", None),
+        ("Nach einer Beitragserhöhung kann die Mitgliedschaft zum 31.12. gekündigt werden.", None),
+        ("Bei Einhaltung der Frist ist der Austritt zum Quartalsende möglich.", "quarter"),
+        ("Nach der Mindestlaufzeit ist der Austritt zum Quartalsende möglich.", "quarter"),
         ("Der Austritt ist zum Quartalsende möglich.", "quarter"),
         ("Der Austritt ist zum 31.12. möglich.", "calendar_year"),
         ("Austritt nur zum 30.06.", "mid_year"),

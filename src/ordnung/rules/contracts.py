@@ -1303,12 +1303,13 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
     if to is None or terms.category == "employment":
         return None
     named = terms.notice_to_term and _term_in_reach(terms, notice, today)
-    if terms.category == "rent" and not named:
-        return None
     undated = to == "business_year" and terms.notice_to_month is None
+    if terms.category == "rent" and not (named or undated):
+        return None
     years = undated or to in ("year_end", "year")
     first_end = _own_year_end(terms, always=to == "year") if years else None
-    if years and (first_end is None or (first_end.month, first_end.day) == (12, 31)):
+    whole_years = not (terms.renewal_term_months or 12) % 12
+    if years and (first_end is None or ((first_end.month, first_end.day) == (12, 31) and whole_years)):
         return None
     one_day = to in ("mid_year", "calendar_year", "business_year")
     if not (years or named) and (one_day or not terms.renewal_term_months):
