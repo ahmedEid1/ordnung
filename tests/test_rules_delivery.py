@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -1051,6 +1052,22 @@ OTHER_DUES = [
         "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nEntwässerung 64,90 €",
         True,
     ),
+    # an amount on the line below its due's; what one sentence sets, with a single total or none
+    (
+        "Jahresbescheid 2028\n\nSehr geehrte Frau Muster,\n\nGrundsteuer B 288,00 €\nHundesteuer, ein Hund\n\n84,00 €",
+        True,
+    ),
+    ("Jahresbescheid 2028\n\nWir setzen die Grundsteuer B und die\nAbwassergebühren wie folgt\nfest:", True),
+    ("Jahresbescheid 2028\n\nDie Grundsteuer B und die Müllgebühren werden auf 379,20 € festgesetzt.", True),
+    # … not the Grundsteuer's own amount, nor one below a sentence about another notice
+    (
+        "Jahresbescheid 2028\n\nSehr geehrte Frau Muster,\n\nAbfallgebühren: siehe Rückseite\nGrundsteuer B 288,00 €",
+        False,
+    ),
+    (
+        "Jahresbescheid 2028\n\nÜber die Abfallgebühren erhalten Sie einen eigenen Bescheid.\n288,00 € sind zu zahlen.",
+        False,
+    ),
     # the tax alone: its amount, an office's name, a reminder's costs, a service another notice charges
     (
         "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nJahressteuer 288,00 €",
@@ -1069,6 +1086,23 @@ def test_a_letter_that_decides_a_fee_or_another_local_tax() -> None:
         assert decides_other_dues(letter) is others
 
     check_rows(OTHER_DUES, check)
+
+
+def test_fees_set_below_a_grundsteuer_heading_count_for_every_salutation() -> None:
+    """A "Grundsteuerbescheid" that sets a fee too, its amount on the next line or in one total: no longer the AO's
+    letter, whether it greets a "Herr" or a "Frau"."""
+    alone = "Grundsteuer B\n288,00 €"
+    for greeting, (body, tax_only) in product(
+        ("Sehr geehrter Herr Muster,", "Sehr geehrte Frau Muster,", "Sehr geehrte Damen und Herren,"),
+        (
+            (alone, True),
+            (f"{alone}\nStraßenreinigung, 14 m Straßenfront\nJahresbetrag: 39,20 €", False),
+            (f"{alone}\nHundesteuer, ein Hund\n84,00 €", False),
+            ("hiermit setzen wir die Grundsteuer B und die Kanalgebühren fest.\nSumme 402,10 €", False),
+        ),
+    ):
+        letter = f"Gemeinde Beispielheim\n\nGrundsteuerbescheid 2028\n\n{greeting}\n\n{body}"
+        assert notified_under_ao(letter) is tax_only, (greeting, body)
 
 
 def test_a_grundsteuer_in_the_remedy_notice_counts_only_alone() -> None:

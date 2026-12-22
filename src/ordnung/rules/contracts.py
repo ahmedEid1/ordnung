@@ -26,8 +26,9 @@
   membership (``association``: its statutes count, § 39 BGB; § 309 BGB doesn't apply, § 310 Abs. 4 BGB).
 
 Where a contract's own words leave two plans open — a garage that may be let with a home, a notice that names no end or
-a year's end that may be the contract's own — both are computed, and the one whose notice must arrive first counts, with
-a warning that names the other's days (:func:`_two_readings`, :func:`_compute_readings`).
+a year's end that may be the contract's own, a job's notice of less than four weeks that may no longer count — both are
+computed, and the one whose notice must arrive first counts, with a warning that names the other's days
+(:func:`_two_readings`, :func:`_compute_readings`, :func:`_plan_either_notice`).
 
 Notice deadlines never move off weekends or holidays (BGH III ZR 172/04); ``safe_date`` is the last
 business day on or before ``cancel_by``. ``cancel_by`` is the last day the cancellation must arrive
@@ -92,6 +93,7 @@ from ordnung.models import (
     ContractComputation,
     ContractRegime,
     ContractTerms,
+    NoticeBasis,
     NoticeUnit,
 )
 from ordnung.rules import calendar_de, catalog
@@ -910,8 +912,10 @@ def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
     § 622 Abs. 1 BGB is the floor: a notice period shorter than four weeks is usually the probation period's
     (§ 622 Abs. 3 BGB), and after it a contract can rarely agree less (§ 622 Abs. 4, 5 BGB). So the notice is then
     four weeks, to the 15th or the end of a month (or to the quarter's, half-year's or year's end the contract
-    names) — with a warning. The written period counts only in the first six months of an open-ended job whose start is
-    known, for a notice that arrives in them (:class:`_ProbationNotice`). Before a fixed term's
+    names) — with a warning. In an open-ended job the written period counts for a notice that arrives in the first six
+    months (:class:`_ProbationNotice`), counted from the start, else from the day of signing. Later, where neither a
+    start nor a signing two years ago says that they are over, or the contract names a collective agreement (§ 622
+    Abs. 4 BGB), both are planned (:func:`_plan_either_notice`). Before a fixed term's
     end (``notice_before_end``, :func:`_ends_by_itself`) the floor always counts, and notice to any day is taken for
     the probation clause's too: a longer period then runs to the 15th or the end of a month (only the end of a month
     when the contract says so).
@@ -947,24 +951,56 @@ def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
             notice, basis = (FOUR_WEEKS if shorter else notice), None
     # notice to any day is counted from its arrival; to a set day, the deadline itself heeds the probation's end
     elif probation is not None and (inp.arrival if basis == "any_time" else inp.today) <= probation:
-        trace.warnings.append(
-            f"We used the contract's {notice.text}: less than four weeks' notice is allowed in an agreed probation "
-            f"period, for six months at most (§ 622 Abs. 3 BGB), here until {fmt_date(probation)}. If yours ends "
-            "sooner, a later notice takes at least four weeks (§ 622 Abs. 1 BGB)."
-        )
-        notice = _ProbationNotice(notice.amount, notice.unit, probation)
+        plan = _employment_days(trace, inp, _ProbationNotice(notice.amount, notice.unit, probation), basis)
+        if plan.cancel_by is not None and plan.cancel_by > probation:
+            trace.warnings.append(
+                f"We used four weeks' notice (§ 622 Abs. 1 BGB): the contract's notice of {notice.text} counts only if "
+                f"it arrives in the job's first six months (§ 622 Abs. 3 BGB), here until {fmt_date(probation)}."
+            )
+        else:
+            trace.warnings.append(
+                f"We used the contract's {notice.text}: less than four weeks' notice is allowed in an agreed "
+                f"probation period, for six months at most (§ 622 Abs. 3 BGB), here until {fmt_date(probation)}. If "
+                "yours ends sooner, a later notice takes at least four weeks (§ 622 Abs. 1 BGB)."
+            )
+        return plan
     elif shorter:
-        recent = (
-            f" If the job started less than six months ago, the {notice.text} may still count."
-            if inp.start is None
-            else ""
+        started = parse_date(inp.terms.start_date) is not None or (
+            inp.start is not None and add_months(inp.start, 24) <= inp.today
         )
+        if not started or inp.terms.collective_agreement:
+            return _plan_either_notice(trace, inp, notice, basis)
         trace.warnings.append(
             f"We used four weeks' notice (§ 622 Abs. 1 BGB), not the contract's {notice.text}: a shorter notice is "
             "usually the probation period's, six months at most (§ 622 Abs. 3 BGB), and after it a contract can "
-            f"rarely agree less (§ 622 Abs. 4, 5 BGB).{recent}"
+            "rarely agree less (§ 622 Abs. 4, 5 BGB)."
         )
         notice, basis = FOUR_WEEKS, None
+    return _employment_days(trace, inp, notice, basis)
+
+
+def _plan_either_notice(trace: Trace, inp: _Inputs, notice: Notice, basis: NoticeBasis | None) -> _Plan:
+    """A job whose letter leaves open whether the contract's ``notice`` of less than four weeks counts: planned with it
+    and with four weeks, the one that must arrive first counts (four weeks, where the contract's runs to any day and has
+    no last day), and a warning names the other's day."""
+    own = _employment_days(Trace(), inp, notice, basis)
+    four = _employment_days(Trace(), inp, FOUR_WEEKS, None)
+    if own.cancel_by is not None and four.cancel_by is not None and own.cancel_by < four.cancel_by:
+        used, unused, other = notice, FOUR_WEEKS, four
+    else:
+        used, unused, other, basis = FOUR_WEEKS, notice, own, None
+    by = other.cancel_by or inp.arrival
+    trace.soft(
+        f"We used {used.phrase} to be on the safe side: less than four weeks' notice counts only in a job's first six "
+        "months, or where a collective agreement allows it (§ 622 Abs. 1, 3, 4 BGB), and we can't tell whether it does "
+        "here. With "
+        f"{unused.text}, notice that arrives by {fmt_date(by)} ends the job on {fmt_date(other.earliest_exit or by)}."
+    )
+    return _employment_days(trace, inp, used, basis)
+
+
+def _employment_days(trace: Trace, inp: _Inputs, notice: Notice, basis: NoticeBasis | None) -> _Plan:
+    """A job's days with ``notice``: to the end the contract names, else to the 15th or the end of a month."""
     to = _notice_end(inp.terms)
     if to is not None and _written_notice(inp.terms) is not None and inp.end is None:
         return _plan_calendar_ends(trace, inp, notice, to)

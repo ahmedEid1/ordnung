@@ -41,7 +41,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" and
   "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
-  late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day.
+  late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day; "Mitglieder
+  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* that is "das
+  Kalenderjahr" are.
   Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
   der Mindestlaufzeit und danach zum 31.12." —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
@@ -106,7 +108,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
-  still held the rules of September 2026; at version 10 it condenses every rule the engine applies — the stated
+  still held the rules of September 2026; at version 11 it condenses every rule the engine applies — the stated
   posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
   month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
   contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
@@ -173,12 +175,13 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   decides waste, street-cleaning or other fees or a dog or second-home tax beside the Grundsteuer or Gewerbesteuer moved
   its delivery day off a weekend or holiday when the remedy section said "gegen diesen Grundsteuerbescheid", so the
   objection's date could be up to a few days late. Its 4th day now stays, as it already did when the heading named the
-  fees. A letter that starts "Sehr geehrter Herr" is now read as one to "Sehr geehrte Frau" is: a paper its text lists is
-  not its heading.
+  fees, also when a fee's amount stands on the next line or one sentence sets it with the Grundsteuer. A letter that
+  starts "Sehr geehrter Herr" is now read as one to "Sehr geehrte Frau" is: a paper its text lists is not its heading.
 - **Leaving a job takes at least four weeks' notice.** A contract without an end date that says "zwei Wochen" gave Thu 17
   Dec 2026 as the last day to leave on Thu 31 Dec; it is Thu 3 Dec (§ 622 Abs. 1 BGB). A shorter notice is usually the
-  probation period's and counts now only in the job's first six months, when the contract says when it began; *Why these
-  dates?* says which notice was used. A fixed-term job already worked this way.
+  probation period's and counts now only in the job's first six months. Where the letter doesn't say when the job began,
+  or names a collective agreement, Ordnung works out both notices, keeps the one that must arrive first and names the
+  other's day. *Why these dates?* says which notice was used. A fixed-term job already worked this way.
 - **A letter without its own date counts from the delivery day it states.** A judgment marked "zugestellt am …" whose own
   date wasn't found had no deadline.
 - **No date for "frühestens".** A milestone that only says when something becomes possible ("frühestens nach Ablauf von
@@ -187,7 +190,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   zugestimmt haben, gilt der Bescheid … als bekannt gegeben" set an earlier second date beside a right one.
 - **Two payment dates in more wordings are seen.** "Innerhalb von 10 Tagen ab Ausstellung bezahlen", "bis zum … auf
   unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" or "Bitte überweisen Sie 87,30 € innerhalb von 10
-  Tagen" beside a later date in the payment box now keeps the earlier and names both; the later stood at `high`.
+  Tagen" beside a later date in the payment box now keeps the earlier and names both, also after "inkl. MwSt."; the later
+  stood at `high`.
 - **No operating-cost objection for a statement only announced.** "Die Nebenkostenabrechnung erhalten Sie Ende 2028" or a
   meter reading brought the twelve months' to-do.
 - **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed", "you don't

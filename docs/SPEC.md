@@ -2607,10 +2607,11 @@ renewal, notice as written 1–3 months before end of insurance year), `sgbv175`
 insurance: 12-month lock-in, effective end of the second following month), `stromgvv20`
 (Grundversorgung: 2 weeks any time), `rent573c` (tenant: notice by 3rd Werktag of month → end of the
 month after next), `employment622` (statutory, or as written: a period shorter than four weeks only in
-the first six months of a job with no end date), `bgb675h` (a consumer's current account its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
+the first six months of a job with no end date, and beside the four weeks where that is open), `bgb675h` (a consumer's current account its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
 Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence; a parking space or garage let on its own with a
 stated notice, and an association's membership → their contract's or statutes' terms, `medium`). Where a contract's
-words leave two plans open (a garage beside a home, a year's end that may be the contract's own), both are computed and
+words leave two plans open (a garage beside a home, a year's end that may be the contract's own, a job's notice under
+four weeks with no known start or a collective agreement), both are computed and
 the one whose notice must arrive first counts, with a warning that names the other. Notice = min(written notice,
 statutory cap) where a cap exists. A contract whose notice period the letter doesn't give gets the
 longest the law allows, with a warning; the card then asks "Please check" and offers "Add notice period".
