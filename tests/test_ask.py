@@ -876,6 +876,7 @@ async def test_request_uses_only_the_read_only_mcp_tools(
     assert "never use it to decide whether something has passed" in words
     # prompt 13: the safe day is one to arrive by, and the tools' field names are not words for the person
     assert "It is never the day to post it" in words
+    assert "please_check means the date or amount is not confirmed against the letter's own text" in words
     assert (
         "Field names (must_arrive_by, please_check, do_not_pay …) are for you, never for the person" in words
     )

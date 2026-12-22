@@ -40,6 +40,7 @@ from ordnung.assistant.channels import (
     ToolAnswer,
     parse_tool_result,
     render_tool_result,
+    safer_arrival,
 )
 from ordnung.assistant.mcp_server import (
     AMOUNT_NOT_FOUND,
@@ -406,7 +407,9 @@ def test_every_tool_names_the_safe_day_as_a_day_to_arrive(
     ):
         assert days["send_by"] < days["safer_to_arrive_by"] < days["must_arrive_by"], days
         assert days["safer_to_arrive_by_note"] == SAFER_ARRIVAL_NOTE
-    assert "never the day to post it" in SAFER_ARRIVAL_NOTE
+    # … in words that hold for a letter and a transfer alike
+    assert "never the day to send it" in SAFER_ARRIVAL_NOTE
+    assert not re.search(r"\b(?:letter|post)\b", SAFER_ARRIVAL_NOTE)
     # a last day that is a working day needs no second name
     assert "safer_to_arrive_by" not in listed[ids["phone"]]["dates"]
     texts = [
@@ -446,6 +449,21 @@ def test_a_to_dos_receipt_names_its_safe_day_as_a_day_to_arrive(store: Store, to
     shown = tools.explain_date(item.id).record["receipt"]
     assert (shown["due_date"], shown["safer_to_arrive_by"]) == ("2026-11-15", "2026-11-13")
     assert shown["safer_to_arrive_by_note"] == SAFER_ARRIVAL_NOTE and "safe_date" not in shown
+
+
+def test_no_day_to_arrive_by_where_the_day_to_send_is_not_earlier(store: Store, ids: dict[str, str]) -> None:
+    """The job's notice has to be there by Sat 3 Oct 2026. On Fri 2 Oct the engine says to send it today: with that
+    same Friday given beside it as "never the day to send it", the record would contradict itself, and on the Saturday
+    it is over. A payment nobody sends — a direct debit — has no such day either."""
+    store.update_contract(ids["job"], notice_before_end=True, notice_statutory=True)
+    for today, arrive in (("2026-09-28", "2026-10-02"), ("2026-10-02", None), ("2026-10-03", None)):
+        rows = LedgerTools(store, today=date.fromisoformat(today)).list_contracts().record["contracts"]
+        dates = next(row["dates"] for row in rows if row["id"] == ids["job"])
+        assert (dates["must_arrive_by"], dates.get("safer_to_arrive_by")) == ("2026-10-03", arrive), today
+        assert dates["send_by"] == today
+    assert safer_arrival("2027-01-02", "2026-12-31", None) == {}
+    assert safer_arrival("2027-01-02", "2026-12-31", "2026-12-31") == {}
+    assert safer_arrival("2027-01-02", "2026-12-31", "2026-12-29")["safer_to_arrive_by"] == "2026-12-31"
 
 
 def test_of_two_price_increases_the_contract_gives_the_window_that_closes_first(
@@ -1873,6 +1891,8 @@ def test_get_my_numbers_flags_dates_nobody_confirmed(
     record = tools.get_my_numbers().record
     (passport,) = [doc for doc in record["documents"] if doc["document"] == "passport"]
     assert passport["please_check"] == PLEASE_CHECK
+    # read from the photo and not confirmed by its text: never that it isn't there
+    assert "Not confirmed" in PLEASE_CHECK and "Not found" not in PLEASE_CHECK
     (case,) = record["open_cases"]
     assert (
         case["next_item"]["id"] == ids["parking_payment"]

@@ -2398,7 +2398,7 @@ class TurnEvidence:
     suspicious: frozenset[str] = frozenset()
     payment_notes: Mapping[str, frozenset[str]] = field(default_factory=dict)
     safe_days: Mapping[str, frozenset[tuple[date, date]]] = field(default_factory=dict)
-    """A to-do's or contract's safe days to *arrive* by, each with the earlier day to post by (rule 6)."""
+    """A to-do's, contract's or letter's safe days to *arrive* by, each with the earlier day to post by (rule 6)."""
     fields: frozenset[str] = frozenset()
     """The tools' own names in this turn's results — fields and kinds with an underscore — which
     :func:`in_words` writes out when the answer repeats one."""
@@ -2491,13 +2491,20 @@ class TurnEvidence:
 
     def posting_days(self, values: Iterable[Value], refs: Collection[str]) -> Iterator[tuple[date, date]]:
         """Of the cited records' safe days to arrive by, those a kept sentence states, each with the earlier day
-        to post by (policy rule 6)."""
+        to post by (policy rule 6) — not a day another cited record gives too, or another to-do of the cited letter
+        has ("Your rent is due on 30 Oct and your electricity contract can be cancelled until 31 Oct")."""
         days = sorted({pair for ref in refs for pair in self.safe_days.get(ref, ())})
         stated = [value for value in values if value.kind == "date"]
         for arrive, post in days:
             facts = FactSet()
             facts.add_date(arrive)
-            if any(value.dates and value.found_in(facts) for value in stated):
+            others = [ref for ref in refs if (arrive, post) not in self.safe_days.get(ref, ())]
+            another_s = any(
+                arrive in self.record.get(ref, _EMPTY).dates for ref in others if not ref.startswith("pty_")
+            ) or any(
+                own.day == arrive for ref in refs if ref.startswith("doc_") for own in self.own.get(ref, ())
+            )
+            if not another_s and any(value.dates and value.found_in(facts) for value in stated):
                 yield arrive, post
 
     def payment_notes_of(self, cited: Iterable[str]) -> list[str]:
@@ -2632,7 +2639,7 @@ class _Collector:
             arrive, post = _iso_day(node.get(SAFER_ARRIVAL)), _iso_day(node.get("send_by"))
             if arrive is not None and post is not None and post < arrive:
                 for owner in here:
-                    if owner.startswith(("itm_", "ctr_")):
+                    if owner.startswith(("itm_", "ctr_", "doc_")):
                         self.safe_days[owner].add((arrive, post))
             for child_key, value in node.items():
                 self._visit(
@@ -3062,7 +3069,9 @@ def in_words(text: str, fields: Collection[str], style: Style) -> str:
         both = _FIELD_WORDS.get(name) or (name.replace("_", " "),) * 2
         return both[1 if style.german else 0]
 
-    return re.sub(rf"(?<![\w:@./\\-])(?P<tick>`?)(?P<name>{pattern})(?P=tick)(?![\w@-])", words, text)
+    return re.sub(
+        rf"(?<![\w:@./\\?&#=-])(?P<tick>`?)(?P<name>{pattern})(?P=tick)(?![\w@=-]|\.[a-z])", words, text
+    )
 
 
 SCAM_NOTE = "scam"

@@ -476,7 +476,7 @@ class RulesTools:
             "due_date": receipt.due_date,
             "weekday": _weekday(receipt.due_date),
             "send_by": receipt.send_by,
-            **safer_arrival(receipt.due_date, receipt.safe_date),
+            **safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by),
             "summary": receipt.summary,
             "confidence": receipt.confidence,
             "warnings": receipt.warnings,

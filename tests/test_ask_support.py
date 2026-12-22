@@ -1103,9 +1103,24 @@ SAFE_DAY_RESULT = render_result(
                         "must_arrive_by": "2026-10-31",
                         "safer_to_arrive_by": "2026-10-30",
                         "send_by": "2026-10-26",
-                        "please_check": "Not found in the letter's text.",
+                        "please_check": "Not confirmed against the letter's own text.",
                     },
                 }
+            ],
+            "items": [
+                {
+                    "id": "itm_nursery00001",
+                    "doc_id": "doc_nursery00001",
+                    "kind": "payment",
+                    "due_date": "2026-10-30",
+                },
+                {
+                    "id": "itm_appeal000001",
+                    "doc_id": "doc_appeal000001",
+                    "kind": "deadline",
+                    "due_date": "2026-11-02",
+                    "send_by": "2026-10-30",
+                },
             ],
         }
     )
@@ -1139,6 +1154,19 @@ def test_an_answer_that_states_the_safe_day_gets_the_day_to_post_by() -> None:
                 "Sie es bis Mo. 26.10.2026 ab.",
             ),
             ("Post it by 26 Oct 2026, so that it arrives by 31 Oct 2026 [contract:ctr_power0000001].", None),
+            # the price letter's record gives the same days as the contract's
+            ("Send the letter to end it by Fri 30 Oct 2026 [doc:doc_power0000001].", posting),
+            # a day another cited to-do has of its own, as its last day or the day to send it
+            (
+                "The nursery fee is due on Fri 30 Oct 2026 [item:itm_nursery00001], and the power contract can be "
+                "cancelled until Sat 31 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Send your objection by Fri 30 Oct 2026 [item:itm_appeal000001]; the cancellation has to be there by "
+                "Sat 31 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
         ],
         check,
     )
@@ -1171,6 +1199,10 @@ def test_the_tools_own_field_names_never_reach_the_person() -> None:
             (
                 "Write to send_by@example.org about send_by_plan.",
                 "Write to send_by@example.org about send_by_plan.",
+            ),
+            (
+                "Open https://example.org/plan?due_date=1&send_by=2#send_by and due_date.pdf; mind the due_date.",
+                "Open https://example.org/plan?due_date=1&send_by=2#send_by and due_date.pdf; mind the due date.",
             ),
             ("See the letter [doc:doc_power0000001].", "See the letter [doc:doc_power0000001]."),
         ],

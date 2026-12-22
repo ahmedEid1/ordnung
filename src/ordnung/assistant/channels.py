@@ -48,23 +48,24 @@ VERIFIED_GROUNDING = frozenset({"verified", "user"})
 with matching digits, or confirmed by the person)."""
 
 
-PLEASE_CHECK = "Not found in the letter's text as Ordnung read it: say it should be checked in the letter."
-"""What a record's ``please_check`` says: a date or amount the letter's text does not confirm. Words the answer
-can use — as a bare flag, ``needs_check`` was once quoted to the person."""
+PLEASE_CHECK = "Not confirmed against the letter's own text: say it should be compared with the letter."
+"""What a record's ``please_check`` says: a date or amount the letter's text does not confirm — not found in it, or
+read from a photo alone. Words the answer can use — as a bare flag, ``needs_check`` was once quoted to the person."""
 SAFER_ARRIVAL = "safer_to_arrive_by"
 """The key of the engine's safe day (its receipts' ``safe_date``) in every tool result."""
 SAFER_ARRIVAL_NOTE = (
-    "The working day before the last day: a day for the letter to have arrived by, never the day to post it. "
-    "The day to post it is the send-by day."
+    "The working day before the last day: it should have arrived by then. This is never the day to send it: "
+    "that is send_by, which is earlier."
 )
 
 
-def safer_arrival(last_day: str | None, safe_day: str | None) -> dict[str, str]:
-    """The engine's safe day as a tool result gives it: the working day a letter should have *arrived* by when its
-    last day (``last_day``) is a weekend or holiday, under a name and with a note that say so. As a bare
+def safer_arrival(last_day: str | None, safe_day: str | None, send_by: str | None) -> dict[str, str]:
+    """The engine's safe day as a tool result gives it: the working day a letter or a payment should have *arrived*
+    by when its last day (``last_day``) is a weekend or holiday, under a name and with a note that say so. As a bare
     ``safe_date`` it was read as the day to post by — which is the ``send_by`` day, earlier by the post's days.
-    Nothing when it is the last day itself: a second name for one day says nothing new."""
-    if safe_day is None or safe_day == last_day:
+    Nothing when it is the last day itself (a second name for one day says nothing new), nor where ``send_by`` isn't
+    earlier: with a day left, "send it today" is all there is to say, and a direct debit is sent by nobody."""
+    if safe_day is None or safe_day == last_day or send_by is None or send_by >= safe_day:
         return {}
     return {SAFER_ARRIVAL: safe_day, f"{SAFER_ARRIVAL}_note": SAFER_ARRIVAL_NOTE}
 

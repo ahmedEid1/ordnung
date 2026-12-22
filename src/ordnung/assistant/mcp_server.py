@@ -1409,7 +1409,7 @@ def _special_cancellation(
         "contract_id": window.contract.id,
         "effective_date": window.effective.isoformat(),
         "must_arrive_by": receipt.due_date,
-        **safer_arrival(receipt.due_date, receipt.safe_date),
+        **safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by),
         "send_by": receipt.send_by,
         "confidence": receipt.confidence,
         "please_check": PLEASE_CHECK if _window_needs_check(ledger, window) else None,
@@ -1428,7 +1428,7 @@ def _contract_days(comp: ContractComputation) -> dict[str, Any]:
     (:func:`~ordnung.assistant.channels.safer_arrival`) and the day to post it."""
     return {
         "must_arrive_by": comp.cancel_by,
-        **safer_arrival(comp.cancel_by, comp.safe_date),
+        **safer_arrival(comp.cancel_by, comp.safe_date, comp.send_by),
         "send_by": comp.send_by,
     }
 
@@ -1695,7 +1695,7 @@ def _receipt(receipt: ComputationReceipt) -> dict[str, Any]:
     """A to-do's receipt, its safe day named as the day to arrive by that it is
     (:func:`~ordnung.assistant.channels.safer_arrival`)."""
     fields = receipt.model_dump(exclude={"rule_ids", "safe_date"})
-    return fields | safer_arrival(receipt.due_date, receipt.safe_date)
+    return fields | safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by)
 
 
 def _rules(rule_ids: Iterable[str], steps: Iterable[Any]) -> list[dict[str, Any]]:
