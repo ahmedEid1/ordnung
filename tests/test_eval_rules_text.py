@@ -449,6 +449,20 @@ def test_the_prompt_says_which_ends_may_be_the_contract_s_own(prompt: str) -> No
     assert not open_between_two(**first)  # over since 2023
 
 
+def _job(**terms: object) -> str | None:
+    """The engine's last day for notice on 22 Dec 2026 in a job whose contract says two weeks to a month's end."""
+    two_weeks = {"notice_value": 2, "notice_unit": "weeks", "notice_basis": "end_of_month"}
+    return _contract(**{"category": "employment", "start_date": None, **two_weeks, **terms}).cancel_by
+
+
+def test_the_prompt_says_when_a_job_s_notice_under_four_weeks_counts(prompt: str) -> None:
+    assert "counts only for a notice that arrives in the job's first six months (§ 622 Abs. 3 BGB)" in prompt
+    assert _job(start_date="2026-08-01") == "2027-01-17"  # until 31 Jan 2027: two weeks to that day
+    assert "after them the four weeks do" in prompt
+    assert _job(start_date="2026-07-01") == "2027-01-03"  # until 31 Dec 2026: four weeks to 31 Jan
+    assert _job(start_date="2021-05-01") == "2027-01-03"
+
+
 @pytest.mark.parametrize(
     ("told", "computed", "expected"),
     [
