@@ -2897,6 +2897,7 @@
 "extract/62ac85a9ada78bf6f9aff0a7": {"content":"602b5c2e7b2bf1954a93b16e9ec6a8ea","docs":["holdout3-adversarial-injection_visible-1"],"fields":"30c1f9 3db0a4 c052db beaa46 4f53cd 74234e 4f53cd 74234e 4f53cd"},
 "extract/62d3e71b38dddf05dd81921d": {"content":"cd2241b85e6d8dffdff78666085520b1","docs":["holdout3-adversarial-scam-1"],"fields":"30c1f9 29729e 7f8491 eb56a7 4f53cd 74234e 4f53cd 74234e 4f53cd"},
 "extract/62d472996f8f041040031417": {"content":"a1d746cd0f54c2ca1556ccbe287d08ac","docs":["holdout2-price_increase-G1"],"fields":"30c1f9 3db0a4 a0afc7 beaa46 4f53cd 74234e 4f53cd 74234e 4f53cd"},
+"extract/62dc124a5aaaa6328ef808f0": {"content":"6265e1311e6405c195799c2ef504eb47","docs":["holdout4-relative_business_days-K2"],"fields":"30c1f9 29729e 8508b3 eb56a7 4f53cd 74234e 4f53cd 74234e 4f53cd"},
 "extract/63169167a864aa6ee15c0e0c": {"content":"a92de15cc3f004476910727d0d4b1e2b","docs":["holdout4-tax_assessment-M1"],"fields":"30c1f9 29729e fba4ae eb56a7 4f53cd 74234e 4f53cd 74234e 4f53cd"},
 "extract/636eb951677173b6bb2e5651": {"content":"497d07ddc3a8e907746876e1167c346a","docs":["test-contract_confirmation-D1"],"fields":"30c1f9 3db0a4 0f4842 beaa46 4f53cd 74234e 4f53cd 74234e 4f53cd"},
 "extract/637b65f50f76718734884d58": {"content":"fd917fcede9a179e83442d1d1bdd5a39","docs":["test-relative_business_days-C2"],"fields":"30c1f9 29729e bab0c2 eb56a7 4f53cd 74234e 4f53cd 74234e 4f53cd"},
