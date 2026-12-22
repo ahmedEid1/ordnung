@@ -5,6 +5,8 @@ its label, and a fee paid in person. The web app mirrors the same cases (``web/s
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 from helpers_tables import check_rows
@@ -376,26 +378,16 @@ def test_nothing_else_is_paid_on_site() -> None:
     assert is_direct_debit(debit) and is_collected_or_incoming(debit) and not pays_on_site(debit)
 
 
-TRANSFERS_WAVED_OFF = [
-    (
-        "Direct debit for the garden fees",
-        "Keep enough money in your account; no separate transfer is needed.",
-    ),
-    ("Jahresbeitrag per Lastschrift", "Bitte überweisen Sie nichts."),
-    ("Monthly tariff", "Make sure funds are available for the automatic monthly debit."),
-    ("Kfz-Steuer (Lastschrift)", "Eine Überweisung ist nicht nötig."),
-]
-TRANSFERS_STILL_ASKED_FOR = [
-    ("Gym fee (direct debit ended)", "Don't forget to transfer 29.90 € by 1 May."),
-    ("Gym fee (direct debit)", "Transfer 29.90 € if it was not debited by 1 May."),
-    ("Gym fee (direct debit)", "Transfer 29.90 € no later than 1 May."),
-    ("Beitrag (Lastschrift)", "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."),
-]
+#: A to-do's title and action, by whether the action waves its transfer off or asks for it: the same rows as
+#: ``web/src/lib/payments.test.ts``.
+PAYMENT_ACTIONS = json.loads(
+    (Path(__file__).parent / "data" / "payment_actions.json").read_text(encoding="utf-8")
+)
 
 
 def test_a_transfer_the_action_waves_off_is_none() -> None:
     """ "No separate transfer is needed" on a direct debit named a transfer, so the to-do got a "send by" day. A
-    transfer asked for with a negation about something else stays one."""
+    transfer asked for with a negation about something else — the debit there is none of — stays one."""
 
     def off(title: str, action: str) -> None:
         assert not asks_for_transfer(action)
@@ -405,5 +397,5 @@ def test_a_transfer_the_action_waves_off_is_none() -> None:
         assert asks_for_transfer(action)
         assert not is_direct_debit(todo(title, action))
 
-    check_rows(TRANSFERS_WAVED_OFF, off)
-    check_rows(TRANSFERS_STILL_ASKED_FOR, asked)
+    check_rows([tuple(row) for row in PAYMENT_ACTIONS["waved_off"]], off)
+    check_rows([tuple(row) for row in PAYMENT_ACTIONS["asked_for"]], asked)

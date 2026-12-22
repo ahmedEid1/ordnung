@@ -452,7 +452,13 @@ def contract_terms(extraction: DocumentExtraction) -> ContractTerms | None:
         is_consumer=contract.is_consumer,
         is_basic_supply=contract.is_basic_supply,
         paid_once=contract.cost_interval == "once",
-        **own_words(contract.name, contract.quotes, extraction.sender.name if extraction.sender else None),
+        **own_words(
+            contract.name,
+            contract.quotes,
+            extraction.sender.name if extraction.sender else None,
+            category=contract.category,
+            notice=(contract.notice_value, contract.notice_unit),
+        ),
     )
 
 

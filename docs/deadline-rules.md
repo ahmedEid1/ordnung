@@ -105,9 +105,9 @@ below). Concretely:
 | Land of a general authority (or of a sender of unknown kind) unknown | The **4th day**, the rule of federal law and of every Land but Hessen (§ 41 Abs. 2 HVwVfG: the 3rd) and the Saarland (not confirmed: the 3rd); when the 3rd day gives an earlier deadline, a warning names it with its own send-by date (`medium`, `vwvfg_land_days`). The **3rd day** itself (`medium`) when the letter shows a sign of Hessen or the Saarland — a postcode of theirs in the sender's address or after a town in the letter's text, their name, adjective, web domain or procedure act — or the person lives there; for a period counted backwards from the delivery day; and for a letter posted before 14 May 2025, when Hamburg, the last Land, switched. A sign never sets the sender's Land (ADR 0019). A federal authority by its name (*Bundesamt*, *Bundesanstalt*, a federal ministry …) counts the federal 4th day wherever it sits, with no doubt (§ 1 Abs. 1 Nr. 1 VwVfG). |
 | A Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern authority's letter after the switch (7 Feb / 1 Jan / 1 Jan 2025) | 4th day; under the Land's own procedure law (an authority of the Land or a municipality there) a matter begun before the switch keeps the 3rd (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V), which a letter rarely shows: when the 3rd day gives an earlier deadline, a warning names it and its own send-by date (`medium`, `vwvfg_land_old_procedures`). |
 | … when the letter itself gives a day before the switch for the start of its matter ("Ihr Antrag vom …", "Ihr Widerspruch vom …", "… haben Sie … beantragt", "mit Schreiben vom … angehört") | The **3rd day**; a warning names the day found and the deadline a newer matter's 4th day would give (`medium`, "please check"; nothing to check when both give the same deadline). |
-| Tax letter whose own address block names a country other than Germany | One month after posting (§ 122 Abs. 2 Nr. 2 AO), and a warning names the deadline of a letter posted in Germany (`medium`, "please check"). A country named anywhere else in the letter changes nothing. |
+| Tax letter whose own address block names a country other than Germany | One month after posting (§ 122 Abs. 2 Nr. 2 AO), and a warning names the deadline of a letter posted in Germany (`medium`, "please check"). A country named anywhere else in the letter changes nothing, nor does one in the address block when a second address in Germany stands beside the sender's (an adviser's, the person's own). For a person whose profile names a German Land the domestic day counts, the earlier one, and the warning names the later deadline. |
 | Letter without its own date that states one day it was delivered | A period from its arrival counts from that day (`medium`, "please check"); from none when it states two, or one still to come. |
-| A milestone that only says when something becomes possible ("frühestens nach Ablauf von drei Monaten", § 75 S. 2 VwGO) | No date: it is a time to wait, and the earliest plausible end of it would tell the person to act too early. |
+| A milestone that only says when something becomes possible ("frühestens nach Ablauf von drei Monaten", § 75 S. 2 VwGO) | No date: it is a time to wait, and the earliest plausible end of it would tell the person to act too early. The first day the other side may act ("die Sperrung erfolgt frühestens vier Wochen nach …", an eviction, an enforcement) keeps its date: the person has to act before it. |
 | Letter from a company, landlord, bank, employer or other private sender | No deemed delivery — it is a rule for authorities' letters: a period from delivery runs from the day the letter arrived (§ 130 Abs. 1 BGB), the letter's date until the person says when (`low`); a period the letter counts from its own date or another date it names runs from that date, with no delivery days added and no question about the arrival day (`private_sender_no_delivery`). Whether the sender is an authority is read, not known (a municipal utility's Gebührenbescheid, a statutory health insurer filed as a company), so for a kind a public body may be filed as (company, insurer, utility, employer), and for any sender whose period names an administrative act in its own words (a *Bescheid*, its *Bekanntgabe* — in the spec's text or legal basis, or the item's quote), an arrival day after the day a letter usually counts as delivered never moves the date later: it runs from that earlier day (`medium`; from the arrival when both days give the same date), and a note says the date from arrival holds once the arrival is shown — for an authority's letter too (§ 41 Abs. 2 S. 3 VwVfG) — and that the deadline may still be open when only the earlier date has passed (`private_sender_late_arrival`). A gym's, landlord's or bank's letter whose words name no administrative act counts from the day it arrived. Words alone never bring deemed delivery back (a gym, too, writes "nach Bekanntgabe der Preiserhöhung"). A sender filed as private keeps the deemed delivery only when its letter names a remedy statute, or its *Einspruch*, *Widerspruch* or *Klage* notice names an administrative route (a *Bescheid* as the decision — "diesen Bescheid", a *Gebührenbescheid*, "Bescheid vom …", not "Bescheid geben" (let us know) —, its *Bekanntgabe*, an administrative, social or finance court); a Kündigungsschutzklage (§ 4 KSchG), a Widerspruch under the BGB or VVG, or a firm's own "Einspruch" window (a private parking operator's, say) does not. An unknown sender (kind `other`) keeps the deemed delivery. |
 | A date counted back over a holiday of only part of a Land (15 August in Bavaria, Augsburg's 8 August, Fronleichnam in parts of Saxony and Thuringia) | The calendar never counts it (the community is unknown), so where it holds a send-by or safe date is a working day late: the warning names the holiday and where it holds (confidence unchanged). |
 | Letter states the day it was delivered ("Zugestellt am …", the server's note; "am … in Ihren Briefkasten eingeworfen", a messenger's line) | A period from its arrival that the reading gives no day for — the deadlines the law adds always — counts from that day, found in code on the letter's own visible text: on its date or at most 14 days later, and the only such day. No question about the arrival day is left; a day the person enters that is earlier counts instead. |
@@ -379,9 +379,11 @@ and for a sender of the unknown kind `other` only a notice that decides it — "
 Grundsteuer" — never a Hausverwaltung passing it on), or its notice names the AO's provisions on notification or the
 Einspruch (§ 122, § 347, § 355 AO …, also "§ 347 der Abgabenordnung"), the *Abgabenordnung* as the remedy's law
 ("Einspruch gemäß der Abgabenordnung" — not as the law of another provision, "Säumniszuschläge nach § 240 der
-Abgabenordnung") or the finance court, or an *Einspruch* to a tax authority; so is an authority's letter that says so outside its remedy notice: a heading
-that names the Grundsteuer or Gewerbesteuer ("Bescheid über die Grundsteuer B", no fee or due beside it) or § 122 or
-§ 122a AO anywhere in it (`delivery.notified_under_ao`); a federal authority by its name keeps
+Abgabenordnung") or the finance court, or an *Einspruch* to a tax authority; so is an authority's
+letter that says so outside its remedy notice (`delivery.notified_under_ao`): § 122 or § 122a AO anywhere in it, or
+its own heading, above the salutation, naming the Grundsteuer or Gewerbesteuer ("Bescheid über die Grundsteuer B") —
+not a list's entry, a line inside a sentence or another notice "vom 12.01.2026", and never when the letter also
+decides a fee or a due (waste, street cleaning), whose earlier date then counts; a federal authority by its name keeps
 the general scope but the federal 4th day, below):
 
 | Scope | Senders | Rule | Weekend/holiday? |
@@ -461,11 +463,13 @@ old law's 3rd day (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) — for 
 procedure law, by an authority of the Land or a municipality there — which a letter rarely shows: Ordnung counts
 the 4th day and, when the 3rd gives an earlier deadline, a warning names that deadline and its own send-by date,
 counted as the receipt counts one (`medium`, `vwvfg_land_old_procedures`); the date itself doesn't move, so whoever
-files on the date shown rather than posting by its send-by date can be a day late in an older matter the letter says
-nothing of. When the letter gives a day before the switch for its matter's start — the application, the objection, the
-hearing (`stated_days.matter_begun_days`) — Ordnung counts the **3rd day** itself, and the warning names the day it
+files on the date shown rather than posting by its send-by date can be late in an older matter Ordnung doesn't
+recognise: by a day, or by more where a weekend follows. When the letter gives a day before the switch for its
+matter's start — the application, the objection, the hearing — in words Ordnung knows (`stated_days.matter_begun_days`:
+"Ihr Antrag vom …", "Sie haben am … einen Antrag auf … gestellt", "Ihr am … eingegangener Bauantrag", "legten Sie am …
+Widerspruch ein") — it counts the **3rd day** itself, and the warning names the day it
 found and a newer matter's deadline (`medium`): posted Wed 4 Nov 2026 in Bavaria on an application of 12 Aug 2024 →
-Sat 7 Nov → Mon 7 Dec 2026 (a newer matter: Tue 8 Dec). Where the
+Sat 7 Nov → Mon 7 Dec 2026 (a newer matter: Tue 8 Dec). Other wordings keep the 4th day and the note. Where the
 person acts on the 4th day's date, the earlier deadline is said too: the calendar event repeats the warning under when to post, the morning
 notification adds "(earlier for a matter begun before 1 January 2025)" and Today says "Worth a second look" beside
 the date, as the letter's page does; their reminders still follow the 4th day's send-by date. A Brandenburg
@@ -1272,8 +1276,9 @@ unless the landlord was not responsible for the delay (a credit stays the tenant
 objections are due twelve months after it arrived (§ 556 Abs. 3 S. 5 BGB; later ones are excluded unless the
 delay wasn't the tenant's fault, S. 6), and the tenant may inspect the receipts. Ordnung files that deadline as
 a to-do the law adds (`bgb_556_3`, "Check the operating-cost statement (objections)") on every letter it
-recognises as a statement (one the letter only announces — "erhalten Sie spätestens Ende 2028", a meter reading for it
-— is none: the twelve months start with the statement): twelve months from the delivery day the letter states, else from its date (`low`,
+recognises as a statement (one the letter only announces — "erhalten Sie spätestens Ende 2028", a meter read for it
+— is none: the twelve months start with the statement; a sentence that asks for money or names a sum of it is about one
+that came): twelve months from the delivery day the letter states, else from its date (`low`,
 until the person enters the arrival day), and from the statement's own date when a later letter about it
 dates it with its year (the arrival rule below). A to-do of the letter's own that names § 556 Abs. 3 BGB or
 the objections stands in for it. The card's check is written so that it never wrongly says
@@ -1474,9 +1479,15 @@ Terms a notice period can't say:
   on the card's notice edit ("Can be ended early by notice").
 - **The end of a calendar quarter, half-year or year** (`notice_to`: "sechs Wochen zum Quartalsende", "drei Monate zum
   Ende eines Kalenderhalbjahres", "zum Jahresende"). The extraction schema has no field for it, so code reads it from
-  the contract's quoted notice sentence (`contract_words.own_words`), only when it names one such end; a notice the
-  person entered on the card wins. The contract then ends on the first such day whose notice can still arrive, never
+  the contract's quoted notice sentence (`contract_words.own_words`), only when it names one such end and joins it to
+  the notice's own period or to leaving — not the end of a holiday, a bonus or a price, nor the longer period of a later
+  year ("nach fünf Jahren zwei Monate zum Ende eines Kalendervierteljahres"); a reading that says any day or a month's
+  end wins, and so does a notice the
+  person entered on the card. The contract then ends on the first such day whose notice can still arrive, never
   before its first term ends. Read under `as_written`, `bgb309_old` and `employment622`, where a contract may ask that.
+- **An end that may be the contract's own.** "Zum Ablauf eines Jahres", or "zum Jahresende" or "zum Quartalsende" on a
+  contract whose terms end on another day, may mean the calendar's end or its own term's: both are planned, the one
+  whose notice must arrive first counts, at `low`, and a warning gives the other's days.
 - **The statutory notice periods the contract names** (`notice_statutory`: "unter Einhaltung der
   gesetzlichen Kündigungsfristen (§ 622 BGB)", "Es gelten die gesetzlichen Kündigungsfristen"; migration
   0005). Where a statute gives the person's period, that is the contract's period, as if it were stated:
@@ -1504,12 +1515,12 @@ Terms a notice period can't say:
 | `employment622` | employee | four weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB) — also when the contract names the statutory periods (`notice_statutory`); hand-signed letter (§ 623 BGB); fixed-term contracts simply end — unless the contract allows ordinary notice before the end (§ 15 Abs. 4 TzBfG, `notice_before_end`: that notice while it ends the job sooner) — and one worked on past its end with the employer's knowledge may continue (§ 15 Abs. 6 TzBfG) |
 | `bgb675h` | a consumer's current account its terms say can be ended any time (*jederzeit kündigen*) | any time, without notice unless one was agreed; an agreed notice counts for at most one month (§ 675h Abs. 1 BGB) |
 | `as_written` | other bank contracts, business contracts, anything unknown | the contract's own terms, `low` confidence |
-| `as_written` | a parking space or garage let on its own whose contract states a notice; the membership of an association (*e. V.*, its *Satzung*) | the contract's or the statutes' own terms, `medium`: § 573c BGB protects tenants of a home (without a stated notice § 580a Abs. 1 Nr. 3 BGB gives a flat's dates), and § 309 Nr. 9 BGB doesn't bind an association's statutes (§ 39 BGB, § 310 Abs. 4 BGB) |
+| `as_written` | a parking space or garage let on its own whose contract states a notice; the membership of an association (*e. V.*, its *Satzung*) — not a service an *e. V.* sells, such as a home emergency call | the contract's or the statutes' own terms, `medium`: § 573c BGB protects tenants of a home (without a stated notice § 580a Abs. 1 Nr. 3 BGB gives a flat's dates; a notice that names no end it runs to takes the earlier of a month's end and those dates; let with a home, or perhaps so — "Haus mit Garage" —, the earlier of both rules, `low`), and § 309 Nr. 9 BGB doesn't bind an association's statutes (§ 39 BGB, § 310 Abs. 4 BGB) |
 
 What is missing or ends by itself:
 
 - **The day of signing.** Without it a consumer contract is dated by its start. One that started from 1 March to
-  31 August 2022 and renews for months may have been signed before the law changed: the older rules (`bgb309_old`) then
+  31 August 2022 and renews for months — by the month only when its notice is longer than one — may have been signed before the law changed: the older rules (`bgb309_old`) then
   give the earlier date, at `low`, asking when it was signed.
 - **The term a notice runs to the end of.** "Einen Monat zum Ende der Laufzeit" without the term gives no date while a
   first term may still run (two years from the start, or no start known): the card asks for the term.
@@ -1591,6 +1602,7 @@ Worked examples (demo persona Sam, today = Fri 25 Sep 2026, region NW, letter by
 | Gym from 1 Jun 2021, 24 months then yearly, 3 months | `bgb309_old` | term ends Mon 31 May 2027; cancel by **Sun 28 Feb 2027** (no shift); safe Fri 26 Feb; post by Mon 22 Feb |
 | Garage let on its own, "sechs Wochen zum Ende eines Quartals" | `as_written` | cancel by **Thu 19 Nov 2026** to leave Thu 31 Dec 2026 (`medium`) |
 | Sports club (*e. V.*), "drei Monate zum Jahresende" | `as_written` | cancel by **Wed 30 Sep 2026** to leave Thu 31 Dec 2026 (`medium`) |
+| Business contract from 1 May 2021, yearly renewal, "drei Monate zum Ablauf eines Jahres" | `as_written` | cancel by **Wed 30 Sep 2026** to leave Thu 31 Dec 2026 (`low`: by the contract's own year, Sun 31 Jan 2027 for Fri 30 Apr 2027) |
 | Gym from 1 May 2022, yearly renewal, 3 months, day of signing unknown | `bgb309_old` | cancel by **Sun 31 Jan 2027** to leave Fri 30 Apr 2027 (`low`: signed from 1 Mar 2022, any day with a month's notice) |
 | Streaming, first term ends Tue 1 Dec 2026, 1 month | `bgb309_new` | cancel by Sun 1 Nov 2026 — button until Sunday midnight, letter by Mon 26 Oct |
 | DSL from 2019, cancellation arrives Mon 5 Oct 2026 | `tkg56` | ends Thu 5 Nov 2026 |
@@ -1677,8 +1689,8 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Work-day limits for students (§ 16b Abs. 3 AufenthG: 140 days, weekly counting) | Needs complete work records and lecture periods; replaced by a static info card with links (SPEC § 21). |
 | Residence permit extension deadlines beyond "apply before the expiry date" (§ 81 Abs. 4 AufenthG) | The expiry date is used as written; how early to apply is office practice, shown as reminders. |
 | Several formal deliveries (e.g. to you and your lawyer, § 51 Abs. 4 OWiG, § 37 Abs. 2 StPO) | Ordnung uses the delivery you know about — the earlier, safe date. |
-| Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day (its application, objection or hearing: the 3rd day, § 5); otherwise the 4th day is counted and the earlier deadline named. |
-| The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. |
+| Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day in words Ordnung knows (its application, objection or hearing: the 3rd day, § 5); otherwise the 4th day is counted and the earlier deadline named. |
+| The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. A last change of the amount ("letztmals zum 01.01.2027 angepasst") or a payment already made ("Ihre letzte Zahlung") ends nothing. |
 | Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date. Only the Realsteuern (Grundsteuer, Gewerbesteuer), whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
 | Late-payment surcharges (§ 240 AO, 3-day grace period), default interest (§ 288 BGB) | Money consequences, not deadlines; the grace period is never used for planning. |
 | Energy move-out cancellation (§ 41b Abs. 5 EnWG), early telecom extensions (BGH III ZR 61/24), missing cancellation buttons (§ 312k Abs. 6) | Need facts a letter rarely contains; flagged for review instead. |

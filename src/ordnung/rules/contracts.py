@@ -25,6 +25,10 @@
   without a stated notice § 580a Abs. 1 Nr. 3 BGB gives the same dates as ``rent573c``) and an association's
   membership (``association``: its statutes count, § 39 BGB; § 309 BGB doesn't apply, § 310 Abs. 4 BGB).
 
+Where a contract's own words leave two plans open — a garage that may be let with a home, a notice that names no end or
+a year's end that may be the contract's own — both are computed, and the one whose notice must arrive first counts, with
+a warning that names the other's days (:func:`_two_readings`, :func:`_compute_readings`).
+
 Notice deadlines never move off weekends or holidays (BGH III ZR 172/04); ``safe_date`` is the last
 business day on or before ``cancel_by``. ``cancel_by`` is the last day the cancellation must arrive
 to reach ``earliest_exit``; it is ``None`` when the contract can be ended any day with a fixed notice
@@ -57,7 +61,8 @@ Four terms a notice period can't say (policies in :func:`_notice_day`, :func:`_e
   Read for a job only.
 * ``notice_to`` — the notice runs to the end of a calendar quarter, half-year or year ("drei Monate zum Ende eines
   Kalendervierteljahres"): the contract ends on the first such day whose notice is still in time, never before a
-  first term ends (:func:`_plan_calendar_ends`). Read for ``as_written``, ``bgb309_old`` and ``employment622``, where a
+  first term ends (:func:`_plan_calendar_ends`); a month's end, any day or a ``notice_day`` the reading gives wins
+  (:func:`_notice_end`). Read for ``as_written``, ``bgb309_old`` and ``employment622``, where a
   contract may ask that; the newer consumer rules allow a month's notice any day.
 * ``notice_statutory`` — the contract names the statutory notice periods ("unter Einhaltung der gesetzlichen
   Kündigungsfristen (§ 622 BGB)", "Es gelten die gesetzlichen Kündigungsfristen"). Where a statute gives the
@@ -82,6 +87,7 @@ from typing import Final, Literal
 from ordnung.contract_words import NoticeTo
 from ordnung.models import (
     ComputationReceipt,
+    Confidence,
     ContractCategory,
     ContractComputation,
     ContractRegime,
@@ -288,14 +294,24 @@ def regime_for(terms: ContractTerms) -> ContractRegime:
 
 def _maybe_old(terms: ContractTerms) -> bool:
     """A contract that started in the first half-year of the new law, whose conclusion date is missing and whose terms
-    renew it for months: it may well have been concluded before 1 March 2022, when those terms are valid."""
+    renew it for months, or renew it with a notice of more than a month: it may well have been concluded before
+    1 March 2022, when those terms are valid. One that renews by the month with a month's notice asks nothing the new
+    law forbids."""
     start = parse_date(terms.start_date)
+    renewal = terms.renewal_term_months or 0
+    written = _written_notice(terms)
     return (
         parse_date(terms.concluded_date) is None
-        and bool(terms.renewal_term_months)
+        and renewal >= 1
+        and (renewal > 1 or (written is not None and _longer_than_a_month(written)))
         and start is not None
         and NEW_CONSUMER_LAW_FROM <= start < add_months(NEW_CONSUMER_LAW_FROM, 6)
     )
+
+
+def _longer_than_a_month(notice: Notice) -> bool:
+    """More than a month whatever month it is counted in (31 days are none)."""
+    return notice.amount > {"months": 1, "weeks": 4}.get(notice.unit, 31)
 
 
 def term_end(start: date, months: int) -> date:
@@ -329,6 +345,14 @@ def _notice_day(terms: ContractTerms) -> DayOfMonth | None:
     if terms.notice_day is None or terms.notice_basis != "end_of_month":
         return None
     return DayOfMonth(terms.notice_day, _written_notice(terms))
+
+
+def _notice_end(terms: ContractTerms) -> NoticeTo | None:
+    """The calendar end the contract's notice runs to, unless the reading itself gives another basis (any day, a
+    month's end, a day of the month): the words were found by code, and the reading's basis is never the later one."""
+    if terms.notice_basis in ("any_time", "end_of_month") or terms.notice_day is not None:
+        return None
+    return terms.notice_to
 
 
 def _shorter(a: Notice, b: Notice, reference: date) -> Notice:
@@ -499,11 +523,12 @@ def _plan_month_ends(trace: Trace, inp: _Inputs, notice: Notice | DayOfMonth) ->
     return _Plan("exit", earliest_exit=exit_day, cancel_by=deadline, detail=detail)
 
 
-_CALENDAR_MONTHS: Final[dict[NoticeTo, int]] = {"quarter": 3, "half_year": 6, "year": 12}
-_CALENDAR_ENDS: Final[dict[NoticeTo, str]] = {
-    "quarter": "calendar quarter",
-    "half_year": "calendar half-year",
-    "year": "calendar year",
+_CALENDAR_ENDS: Final[dict[NoticeTo, tuple[int, str]]] = {
+    "quarter": (3, "calendar quarter"),
+    "half_year": (6, "calendar half-year"),
+    "calendar_year": (12, "calendar year"),
+    "year_end": (12, "calendar year"),
+    "year": (12, "calendar year"),
 }
 
 
@@ -512,7 +537,7 @@ def _plan_calendar_ends(
 ) -> _Plan:
     """Contracts whose notice runs to the end of a calendar quarter, half-year or year (``notice_to``): the first
     such day whose notice can still arrive, none before the contract starts or its first term ends."""
-    months = _CALENDAR_MONTHS[to]
+    months, whose = _CALENDAR_ENDS[to]
     earliest = max(day for day in (inp.today, inp.start, first_end) if day is not None)
 
     def candidates() -> Iterator[tuple[date, date]]:
@@ -524,7 +549,7 @@ def _plan_calendar_ends(
 
     exit_day, deadline = _first_reachable(candidates(), inp.today)
     trace.step(
-        f"The contract can be ended at the end of a {_CALENDAR_ENDS[to]}, with {notice.phrase}",
+        f"The contract can be ended at the end of a {whose}, with {notice.phrase}",
         None,
         "contract_as_written",
     )
@@ -727,11 +752,12 @@ def _plan_renewing_by_day(trace: Trace, inp: _Inputs, regime: ContractRegime, da
 def _plan_renewing(trace: Trace, inp: _Inputs, regime: ContractRegime) -> _Plan:
     """``bgb309_old``, ``vvg11`` and ``as_written``: fixed terms that renew."""
     terms = inp.terms
-    if terms.notice_to is not None and regime != "vvg11":
+    to = _notice_end(terms)
+    if to is not None and regime != "vvg11":
         notice = _renewing_notice(trace, inp, regime, inp.today)
         if notice is not None:
             first_end = _initial_end(trace, inp, 24 if regime == "bgb309_old" else None)
-            return _plan_calendar_ends(trace, inp, notice, terms.notice_to, first_end)
+            return _plan_calendar_ends(trace, inp, notice, to, first_end)
     if terms.notice_basis in ("any_time", "end_of_month") and regime != "vvg11":
         day = _notice_day(terms)
         if day is not None:
@@ -890,8 +916,9 @@ def _plan_employment(trace: Trace, inp: _Inputs) -> _Plan:
                 "period's (§ 622 Abs. 3 BGB), and after it a contract can rarely agree less (§ 622 Abs. 4, 5 BGB)."
             )
             notice, basis = (FOUR_WEEKS if shorter else notice), None
-    if inp.terms.notice_to is not None and _written_notice(inp.terms) is not None and inp.end is None:
-        return _plan_calendar_ends(trace, inp, notice, inp.terms.notice_to)
+    to = _notice_end(inp.terms)
+    if to is not None and _written_notice(inp.terms) is not None and inp.end is None:
+        return _plan_calendar_ends(trace, inp, notice, to)
     if basis == "any_time":
         return _plan_open(trace, inp, notice)
     if basis == "end_of_month":
@@ -1100,7 +1127,7 @@ def compute_contract(
     Misread numbers or dates never raise: the result then has no dates and ``low`` confidence.
     """
     try:
-        return _compute_contract(terms, ctx, postal_buffer_days, channel)
+        return _compute_readings(terms, ctx, postal_buffer_days, channel)
     except (OverflowError, ValueError):  # dates near the ends of the calendar
         reason = "The contract's dates are out of range — please check them."
         return ContractComputation(
@@ -1109,6 +1136,127 @@ def compute_contract(
             warnings=[reason],
             confidence="low",
         )
+
+
+@dataclass(frozen=True)
+class _TwoReadings:
+    """Two ways to read a contract whose own words leave it open (:func:`_two_readings`)."""
+
+    one: ContractTerms
+    other: ContractTerms
+    why: str
+    confidence: Confidence = "low"
+
+
+def _two_readings(terms: ContractTerms) -> _TwoReadings | None:
+    """What code found in the contract's words (:mod:`ordnung.contract_words`) and where they leave two plans open:
+
+    * a parking space or garage named with something else, or beside a home (``own_let_unsure``): its own notice, or a
+      flat's (§ 573c BGB);
+    * a garage's notice period without the end it runs to ("Die Kündigungsfrist beträgt drei Monate"), nor a term:
+      to a month's end, or on the law's days (§ 580a Abs. 1 Nr. 3 BGB, the same as a flat's);
+    * notice to a year's end that isn't called the calendar year's, on a contract whose own years end on another day:
+      the calendar year's end, or the contract year's — and to a quarter's or a half-year's end on one that renews
+      for months: that day, or the end of the term it renewed for."""
+    if terms.category == "rent":
+        if _written_notice(terms) is None:
+            return None
+        flat = terms.model_copy(update={"own_let": False, "own_let_unsure": False})
+        if terms.own_let_unsure:
+            return _TwoReadings(
+                terms.model_copy(update={"own_let": True, "own_let_unsure": False}),
+                flat,
+                "We couldn't tell whether this parking space or garage is let on its own (then its contract's notice "
+                "counts) or with a home (then the law's for flats does)",
+            )
+        placed = (
+            terms.notice_basis is not None or _notice_end(terms) is not None or terms.end_date is not None
+        )
+        if terms.own_let and not placed and not (terms.initial_term_months or terms.renewal_term_months):
+            return _TwoReadings(
+                terms.model_copy(update={"notice_basis": "end_of_month"}),
+                flat.model_copy(update={"notice_value": None, "notice_unit": None}),
+                "The contract states a notice period but not the day it runs to: the end of a month, or the law's days "
+                "(§ 580a Abs. 1 Nr. 3 BGB)",
+                "medium",
+            )
+        return None
+    to = _notice_end(terms)
+    if to is None or _written_notice(terms) is None or regime_for(terms) not in ("as_written", "bgb309_old"):
+        return None
+    years = to in ("year_end", "year")
+    first_end = _own_year_end(terms, always=to == "year") if years else None
+    if years and (first_end is None or (first_end.month, first_end.day) == (12, 31)):
+        return None
+    if not years and (to == "calendar_year" or not terms.renewal_term_months):
+        return None
+    own_terms: dict[str, object] = {"notice_to": None, "notice_basis": "end_of_term"}
+    if years:
+        own_terms["renewal_term_months"] = terms.renewal_term_months or 12
+        if terms.end_date is None:
+            own_terms["initial_term_months"] = terms.initial_term_months or 12
+    whose = _CALENDAR_ENDS[to][1]
+    return _TwoReadings(
+        terms.model_copy(update={"notice_to": "calendar_year"} if years else {"renewal_term_months": 0}),
+        terms.model_copy(update=own_terms),
+        f"The contract's notice may run to the end of a {whose} or to the end of its own term",
+    )
+
+
+def _own_year_end(terms: ContractTerms, *, always: bool) -> date | None:
+    """The day a contract's own year or first term ends: its end date, else counted from its start by its first term
+    (a year when only its renewal is stated, or, with ``always``, when nothing is). ``None`` when nothing gives one."""
+    end = parse_date(terms.end_date)
+    start = parse_date(terms.start_date) or parse_date(terms.concluded_date)
+    if end is not None:
+        return end
+    if start is None or not (always or terms.initial_term_months or terms.renewal_term_months):
+        return None
+    return term_end(start, terms.initial_term_months or 12)
+
+
+def _compute_readings(
+    terms: ContractTerms, ctx: RuleContext, postal_buffer_days: int, channel: SendChannelKind
+) -> ContractComputation:
+    """The contract's dates — by both plans where its words leave two open (:func:`_two_readings`): the one whose
+    notice must arrive first counts, less sure, and a warning names the other's day."""
+    misread = Trace()
+    readings = _two_readings(_without_implausible_numbers(misread, terms))
+    if readings is None:
+        return _compute_contract(terms, ctx, postal_buffer_days, channel)
+    one, other = (
+        _compute_readings(reading, ctx, postal_buffer_days, channel)
+        for reading in (readings.one, readings.other)
+    )
+    first, second = sorted((one, other), key=lambda plan: plan.cancel_by or "9999")
+    if first.cancel_by is None or (first.cancel_by, first.earliest_exit) == (
+        second.cancel_by,
+        second.earliest_exit,
+    ):
+        return _with_warnings(first, misread.warnings, misread.confidence)
+    note = f"{readings.why}. We used the earlier day — please check your contract."
+    if second.cancel_by is not None and second.earliest_exit is not None:
+        by, leaving = date.fromisoformat(second.cancel_by), date.fromisoformat(second.earliest_exit)
+        note = (
+            f"{readings.why}. We used the earlier day; read the other way, notice must arrive by {fmt_date(by)} to "
+            f"leave on {fmt_date(leaving)} — please check your contract."
+        )
+    level = min(readings.confidence, misread.confidence, key=_LEVELS.index)
+    return _with_warnings(first, [*misread.warnings, note], level)
+
+
+_LEVELS: Final[tuple[Confidence, ...]] = ("low", "medium", "high")
+
+
+def _with_warnings(
+    plan: ContractComputation, warnings: list[str], at_most: Confidence
+) -> ContractComputation:
+    return plan.model_copy(
+        update={
+            "warnings": [*plan.warnings, *warnings],
+            "confidence": min(plan.confidence, at_most, key=_LEVELS.index),
+        }
+    )
 
 
 def _compute_contract(
@@ -1131,7 +1279,7 @@ def _compute_contract(
     if _maybe_old(terms) and regime == "bgb309_old":
         trace.hard(
             "The day you signed the contract is missing. It started soon after the law changed on 1 March 2022; signed "
-            "before that day, its yearly renewal and longer notice are valid. We used those older rules, which give the "
+            "before that day, its longer renewals and notice are valid. We used those older rules, which give the "
             "earlier date — tell us when you signed."
         )
     if regime == "as_written":

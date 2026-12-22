@@ -1829,6 +1829,41 @@ def test_a_milestone_that_only_opens_something_has_no_day() -> None:
     assert compute_item(verified_item(after), ctx, postal_buffer_days=4).due_date == "2026-12-15"
     owed = wait.model_copy(update={"kind": "task"})
     assert compute_item(verified_item(owed), ctx, postal_buffer_days=4).due_date == "2026-12-15"
+    # what the reading files as an objection, a payment or a notice is one, whatever its words
+    for nature in ("objection", "payment", "notice"):
+        dated = wait.model_copy(update={"date": wait.date.model_copy(update={"nature": nature})})
+        assert compute_item(verified_item(dated), ctx, postal_buffer_days=4).due_date is not None
+
+
+THEIR_FIRST_DAYS = [
+    # from this day the other side may act: the person has until then
+    "Die Unterbrechung der Stromversorgung erfolgt frühestens vier Wochen nach dem Datum dieses Schreibens.",
+    "Eine Sperrung des Anschlusses ist frühestens vier Wochen nach diesem Schreiben möglich.",
+    "Die Räumung wird frühestens vier Wochen nach Zustellung durchgeführt.",
+    "Vor der Vollstreckung, die frühestens vier Wochen nach diesem Schreiben zulässig ist, können Sie zahlen.",
+    "The supply will be cut off no earlier than four weeks after this letter.",
+    # no right named: the day stays, to be checked
+    "Der Abtransport geschieht frühestens vier Wochen nach dem Datum dieses Schreibens.",
+]
+
+
+def test_the_first_day_the_other_side_may_act_is_kept() -> None:
+    """§ 41f Abs. 1 EnWG and the like: "frühestens" bounds the power cut, and the person has to pay or object before
+    it — the day from which something is done to them is one to know."""
+    ctx = RuleContext(today=date(2026, 9, 25), document_date=date(2026, 9, 15))
+
+    def check(sentence: str) -> None:
+        spec = {
+            "type": "relative",
+            "anchor": "document_date",
+            "amount": 4,
+            "unit": "weeks",
+            "nature": "other",
+        }
+        acts = item(sentence, kind="milestone", text=sentence, **spec)
+        assert compute_item(verified_item(acts), ctx, postal_buffer_days=4).due_date == "2026-10-13"
+
+    check_rows(THEIR_FIRST_DAYS, check)
 
 
 def test_rule_context_reads_what_the_letter_says_of_its_law_matter_and_address(store: Store) -> None:

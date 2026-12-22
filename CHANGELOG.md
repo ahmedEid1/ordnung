@@ -24,19 +24,32 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 ### Changed
 
 - **An older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern counts the 3rd day.** Those Länder keep
-  the old rule for a matter begun before their switch in 2025. When the letter gives that day ("Ihr Antrag vom
-  12.08.2024", an objection, a hearing), Ordnung now counts the 3rd day and names a newer matter's later deadline;
-  before, it counted the 4th and only warned, so the date shown could be a day late.
+  the old rule for a matter begun before their switch in 2025. When the letter gives that day in words Ordnung knows
+  ("Ihr Antrag vom 12.08.2024", "Sie haben am … einen Antrag auf … gestellt", an objection, a hearing), it now counts
+  the 3rd day and names a newer matter's later deadline; before, it counted the 4th and only warned, so the date shown
+  could be a day or more late. With other wordings it still counts the 4th and names the earlier deadline.
+- **A letter's own page decides two more things about a tax notice.** A heading that names only the Grundsteuer or
+  Gewerbesteuer puts the notice under tax law (§ 1 Abs. 2 Nr. 3 AO) — the letter's own heading, not a line of its text
+  or a list of enclosures, and never a notice that also decides a fee. A tax letter whose address block names another
+  country counts one month after posting (§ 122 Abs. 2 Nr. 2 AO) — not when another address in Germany stands there,
+  and not for you if your profile says you live in Germany: then the earlier, domestic date stays and the later one is
+  named.
+- **"Frühestens" is a time to wait only for what you may do.** The day a court action becomes possible gives no
+  deadline; the first day a supplier may cut off the power, or an eviction may start, keeps its date.
 - **A contract's own words count where the law lets them.** A garage or parking space let on its own follows the notice
   in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres" and "zum Jahresende"
-  are planned to that day; an association's membership follows its statutes (§ 39 BGB), not the month's notice of
-  consumer contracts, which could come months too late. A consumer contract that started in the half-year after 1 March
-  2022, renews for months and has no day of signing gets the older rules' earlier date and asks when it was signed.
-  A notice "to the end of the term" without the term gives no date instead of "any day".
+  are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
+  sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
+  late. Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own —
+  Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
+  after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
+  signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
+  the term gives no date instead of "any day".
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
-  im November 2026") is done once that one is paid, instead of asking for another every month.
+  im November 2026") is done once that one is paid, instead of asking for another every month; a rent "letztmals zum
+  01.01.2027 angepasst" goes on.
 - **An insurer's premium increase counts from the day its letter arrived** once you confirm it (§ 40 VVG); before, always
   from the letter's date.
 - **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
@@ -89,7 +102,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
-  still held the rules of September 2026; at version 8 it condenses every rule the engine applies — the stated
+  still held the rules of September 2026; at version 9 it condenses every rule the engine applies — the stated
   posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
   month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
   contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and

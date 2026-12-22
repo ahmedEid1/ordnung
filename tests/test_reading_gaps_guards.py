@@ -1001,11 +1001,19 @@ def test_the_notice_s_two_dates_say_which_is_the_reading_s() -> None:
 # What a notice counts from, when it also speaks of a service
 # --------------------------------------------------------------------------------------------------
 
-CONSENTED = (
+WITHIN_A_MONTH = (
     "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben "
-    "werden. Da Sie der elektronischen Zustellung zugestimmt haben, gilt der Bescheid am vierten Tag nach der Absendung "
-    "als bekannt gegeben."
+    "werden."
 )
+#: The fiction written out beside a word for service, in several orders.
+DEEMED = [
+    "Wird er Ihnen über das Postfach zugestellt, gilt er am vierten Tag nach dem Bereitstellen als bekannt gegeben.",
+    "Bei Zustellung durch einfachen Brief gilt dieser Bescheid als am vierten Tag nach Aufgabe zur Post bekannt gegeben.",
+    "Auch ohne Nachweis des Zugangs gilt der Brief als am 4. Tag nach seiner Absendung bekanntgegeben.",
+    "Bei elektronischer Zustellung gilt die Bekanntgabe als am vierten Tag nach der Absendung bewirkt.",
+    "Mit der Zustellung per E-Mail sind Sie einverstanden; sie gilt daher mit dem vierten Tag nach dem Versand als "
+    "bekannt gegeben.",
+]
 STARTS_AFTER = (
     "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.",
     "Die Frist beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
@@ -1019,7 +1027,8 @@ AFTER_SERVICE = (
 def test_a_notice_that_writes_out_deemed_delivery_counts_from_it() -> None:
     """A consent to electronic service, or the start of the period in the sentence after, leaves the notice's month
     counted from notification (the 4th day); its own "nach Zustellung" counts from the letter's date, the safe start."""
-    for body, notified in (((CONSENTED,), True), (STARTS_AFTER, True), ((AFTER_SERVICE,), False)):
+    written_out = [((f"{WITHIN_A_MONTH} {fiction}",), True) for fiction in DEEMED]
+    for body, notified in (*written_out, (STARTS_AFTER, True), ((AFTER_SERVICE,), False)):
         pages = [page(*TOP, "Datum: 06.11.2026", *BODY, *body)]
         [notice] = remedy_notices(pages)[:1]
         assert notice.notified is notified, body

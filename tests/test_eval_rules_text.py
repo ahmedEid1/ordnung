@@ -398,6 +398,22 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
     end = D(result.earliest_exit)
     written = f"cancel by {fmt_date(D(result.cancel_by))} for {end.day} {end:%b} {end.year}"
     assert written in " ".join(prompt.split())
+    # a year's end that may be the contract's own: the earlier of both
+    yearly = ContractTerms(
+        category="other",
+        is_consumer=False,
+        start_date="2021-05-01",
+        initial_term_months=12,
+        renewal_term_months=12,
+        notice_value=3,
+        notice_unit="months",
+        notice_to="year",
+    )
+    result = compute_contract(yearly, RuleContext(today=D("2026-12-22")))
+    assert result.cancel_by is not None and result.earliest_exit is not None and result.confidence == "low"
+    end = D(result.earliest_exit)
+    written = f"on 22 Dec 2026: cancel by {fmt_date(D(result.cancel_by))} for {end.day} {end:%b} {end.year}"
+    assert written in " ".join(prompt.split())
 
 
 @pytest.mark.parametrize(
@@ -406,11 +422,17 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
         # each stands for one rule of the engine a letter's words switch on, so the baseline must be told it
         "count the 3rd day and name the 4th day's later deadline",  # Delivery.newer_matter
         "the letter's own address block names another country",  # RuleContext.sent_abroad
+        "lives in a German Land, count the 4th day and name the later deadline",  # deadlines._lives_in_germany
+        "when it names only the Grundsteuer or Gewerbesteuer and no fee is decided",  # delivery._decides_realsteuer
         "§ 122 AO anywhere in an authority's letter",  # delivery.notified_under_ao
         "On a letter without a date of its own, the one delivery day it states counts too",  # stated_delivery_day
         "is a time to wait, not a deadline",  # plan.only_opens
+        "the first day the other side may act",  # plan._THEIR_ACT
         "nor for one the letter only announces",  # routing.names_statement
         "a parking space or garage let on its own",  # ContractTerms.own_let
+        "without a stated notice a flat's dates",  # contracts.regime_for
+        "names no end it runs to: the earlier of a month's end and a flat's dates",  # contracts._two_readings
+        "perhaps let with a home: the earlier of both rules",  # ContractTerms.own_let_unsure
         "association's membership (its statutes count",  # ContractTerms.association
         "31 Aug 2022 and renews for months",  # contracts._maybe_old
         'Notice "zum Ende der Laufzeit" while the term isn\'t stated',  # contracts._term_unread

@@ -630,19 +630,55 @@ _MONTH_YEAR = re.compile(
 )
 
 
+#: What says that the last one is a payment to come: "fällig", "zu zahlen", "is due", "abgebucht" …
+_FALLS_DUE = r"(?:fällig|zahlbar|(?:zu\s+)?(?:zahlen|leisten|entrichten|überweisen)|abgebucht|eingezogen|due|payable|to\s+be\s+paid)\b"
+#: … after its date, with nothing between but an amount or small words; or the clause ends there. Any other word is
+#: about something else: "letztmals zum 01.01.2027 angepasst", "letzte Zahlung im Dezember 2026 haben wir erhalten".
+_AFTER_LAST = re.compile(
+    r"\s*(?:(?:ist|sind|wird|werden|is|are|mit|über|in\s+höhe\s+von|von|of|je|noch|dann|eur|euro)\b\s*|[\d.,]*\d\s*|€\s*)*"
+    rf"(?:(?P<due>{_FALLS_DUE})|(?=[,;:!?()\n]|\.(?:\s|$)|$))",
+    re.IGNORECASE,
+)
+#: Before it: "wurde letztmals …", "haben … die letzte": over. "Ihre letzte Zahlung" is the one made, unless its words
+#: say that it falls due.
+_OVER = re.compile(r"\b(?:wurden?|war(?:en)?|hat|haben|was|were|has|have)\b[^,;:.!?()\n]*$", re.IGNORECASE)
+_THE_ONE_MADE = re.compile(r"\b(?:ihre?|unsere?|your|our)\s*$", re.IGNORECASE)
+_DUE_WORD = re.compile(_FALLS_DUE, re.IGNORECASE)
+#: What the sentence must speak of: a payment.
+_PAYMENT_WORD = re.compile(
+    rf"\w*rate(?:n)?\b|zahl|abschlag|abschläge|beitr[aä]g|miete|gebühr|instal+ment|payment|\brent\b|\bfee\b|{_FALLS_DUE}",
+    re.IGNORECASE,
+)
+_SENTENCE_BREAK = re.compile(r"[;!?\n]|(?<!\d)\.\s")
+
+
 def last_month_named(text: str) -> date | None:
-    """The last day of the month ``text`` names as a series' last (point 11); ``None`` when it names none with its
-    year, or two."""
+    """The last day of the month ``text`` names as the last of a series' payments (point 11); ``None`` when it names
+    none with its year, or two — nor when the last of something else is dated: the last time a rent was changed, a
+    payment that was received. A series that isn't ended goes on, which costs a glance; one ended wrongly hides
+    payments."""
     folded = fold_punctuation(text)
     named = set()
     for last in _LAST.finditer(folded):
         rest = folded[last.end() :]
         month = _MONTH_YEAR.match(rest)
-        written = next((mention.as_date() for start, _, mention in date_spans(rest) if start == 0), None)
+        written = next(
+            ((end, mention.as_date()) for start, end, mention in date_spans(rest) if start == 0), None
+        )
         if month is not None:
-            named.add((int(month["year"]), MONTH_NUMBERS[month["month"].casefold()]))
-        elif written is not None:
-            named.add((written.year, written.month))
+            end, day = month.end(), (int(month["year"]), MONTH_NUMBERS[month["month"].casefold()])
+        elif written is not None and written[1] is not None:
+            end, day = written[0], (written[1].year, written[1].month)
+        else:
+            continue
+        after = _AFTER_LAST.match(rest, end)
+        before = _SENTENCE_BREAK.split(folded[: last.start()])[-1]
+        sentence = before + last.group() + rest[:end] + _SENTENCE_BREAK.split(rest[end:])[0]
+        if after is None or _OVER.search(before) or not _PAYMENT_WORD.search(sentence):
+            continue
+        if _THE_ONE_MADE.search(before) and not (after["due"] or _DUE_WORD.search(last.group())):
+            continue
+        named.add(day)
     if len(named) != 1:
         return None
     year, number = named.pop()

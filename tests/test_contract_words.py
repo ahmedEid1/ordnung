@@ -16,8 +16,18 @@ NOTICE_ENDS = [
         "Der Austritt ist mit einer Frist von einem Monat zum Ende des Kalenderhalbjahres möglich.",
         "half_year",
     ),
-    ("Der Austritt ist zum Jahresende mit einer Frist von drei Monaten zu erklären.", "year"),
-    ("Eine Kündigung ist zum Schluss eines Kalenderjahres möglich.", "year"),
+    ("Der Austritt ist zum Jahresende mit einer Frist von drei Monaten zu erklären.", "year_end"),
+    ("Eine Kündigung ist zum Schluss eines Kalenderjahres möglich.", "calendar_year"),
+    ("Kündigungsfrist: drei Monate zum Quartalsende", "quarter"),
+    ("mit dreimonatiger Frist zum Ende eines Quartals kündbar", "quarter"),
+    ("nur zum nächsten Quartalsende kündbar", "quarter"),
+    # a year that isn't called the calendar year: the contract's own may be meant (the rules plan both)
+    (
+        "Das Abonnement verlängert sich um ein weiteres Jahr, wenn es nicht mit einer Frist von drei Monaten zum "
+        "Ablauf eines Jahres gekündigt wird.",
+        "year",
+    ),
+    ("Notice: three months to the end of the year", "year"),
     # a contract's own year, a month's end, a date, no notice at all
     ("Kündbar mit einem Monat Frist zum Ende des Vertragsjahres.", None),
     ("Kündbar mit einem Monat Frist zum Monatsende.", None),
@@ -25,6 +35,23 @@ NOTICE_ENDS = [
     ("Die Rechnung kommt zum Ende eines Quartals.", None),
     # two ends in the sentences: neither
     ("Kündigung zum Quartalsende, für Schüler zum Jahresende.", None),
+    # another thing's end beside the notice: leave, a price, a bonus, a payment
+    (
+        "Der Vertrag ist mit drei Monaten Frist zum Monatsende kündbar; Resturlaub ist bis zum Jahresende zu nehmen.",
+        None,
+    ),
+    (
+        "Kündigung jederzeit mit einer Frist von drei Monaten möglich. Der Aktionspreis gilt bis zum Jahresende.",
+        None,
+    ),
+    ("Kündbar mit drei Monaten Frist, Preisgarantie bis Ende des Kalenderjahres.", None),
+    ("Bei einer Kündigung zum Jahresende entfällt der Bonus.", None),
+    ("Der Beitrag wird zum Quartalsende abgebucht, die Kündigungsfrist beträgt drei Monate.", None),
+    ("Die Jahresprämie wird zum Jahresende gezahlt und entfällt bei Kündigung.", None),
+    (
+        "Preise ändern wir mit einer Frist von drei Monaten zum Quartalsende. Die Kündigungsfrist beträgt drei Monate.",
+        None,
+    ),
 ]
 
 
@@ -35,39 +62,76 @@ def test_the_end_a_notice_runs_to() -> None:
     check_rows(NOTICE_ENDS, check)
 
 
+def test_the_end_of_another_period_than_the_contract_s_is_not_its_notice_s() -> None:
+    """A longer period "nach fünf Jahren" runs to a quarter's end; the one that applies runs to the 15th or a month's."""
+    longer = "Nach fünf Jahren beträgt die Kündigungsfrist zwei Monate zum Ende eines Kalendervierteljahres."
+    for quotes in (
+        ["Die Kündigungsfrist beträgt vier Wochen.", longer],
+        ["Die Kündigungsfrist beträgt vier Wochen zum 15. oder zum Ende eines Kalendermonats.", longer],
+        [longer],
+    ):
+        assert own_words("Arbeitsvertrag", quotes, notice=(4, "weeks"))["notice_to"] is None
+    assert own_words("Arbeitsvertrag", [longer], notice=(2, "months"))["notice_to"] == "quarter"
+
+
 LETS = [
-    ("Mietvertrag Garage Nr. 12", ["Die Garage wird ab 1. Mai 2027 vermietet."], True),
-    ("Tiefgaragenstellplatz 4", [], True),
-    ("Underground parking space", [], True),
-    # with a home: a flat's lease
-    ("Mietvertrag Wohnung mit Stellplatz", [], False),
-    ("Garage und Stellplatz", ["Sie gehören zur Mietwohnung im 2. Stock."], False),
+    ("Mietvertrag Garage Nr. 12", ["Die Garage wird ab 1. Mai 2027 vermietet."], "own"),
+    ("Tiefgaragenstellplatz 4", [], "own"),
+    ("Underground parking space", [], "own"),
+    ("Stellplatz im 2. UG, Parkhaus Mitte", [], "own"),
+    # with a home: a flat's or a house's lease
+    ("Mietvertrag Wohnung mit Stellplatz", [], "home"),
+    ("Mietvertrag Haus mit Garage, Lindenweg 4", [], "home"),
+    ("Einfamilienhaus mit Garage", [], "home"),
+    ("Rental agreement: house with garage", [], "home"),
+    # a street's name is no parking space
+    ("Mietvertrag Garagenstraße 12, 2. OG links", [], "home"),
+    ("Mietvertrag Am Parkplatz 3", [], "home"),
+    # named with an address, with something else or beside a home: not sure (the rules plan both)
+    ("Garage hinter dem Haus Lindenweg 4", [], "unsure"),
+    ("Garage, Lindenweg 4", [], "unsure"),
+    ("Lindenstr. 4 incl. garage", [], "unsure"),
+    ("Garage und Stellplatz", ["Sie gehören zur Mietwohnung im 2. Stock."], "unsure"),
+    ("Stellplatz 7", ["Der Stellplatz ist Bestandteil des Mietvertrags vom 1. Mai 2024."], "unsure"),
     # named only in a sentence: it may be the flat's
-    ("Mietvertrag Musterweg 3", ["Für den Stellplatz zahlen Sie 40 Euro."], False),
-    ("Mietvertrag Musterweg 3", [], False),
+    ("Mietvertrag Musterweg 3", ["Für den Stellplatz zahlen Sie 40 Euro."], "home"),
+    ("Mietvertrag Musterweg 3", [], "home"),
 ]
 
 
 def test_a_parking_space_let_on_its_own() -> None:
-    def check(name: str, quotes: list[str], own: bool) -> None:
-        assert own_words(name, quotes)["own_let"] is own
+    def check(name: str, quotes: list[str], let: str) -> None:
+        words = own_words(name, quotes)
+        assert (words["own_let"], words["own_let_unsure"]) == (let == "own", let == "unsure")
 
     check_rows(LETS, check)
 
 
 ASSOCIATIONS = [
-    ("Mitgliedschaft Turnverein Musterstadt", [], None, True),
-    ("Mitgliedschaft", ["Der Austritt richtet sich nach § 6 der Satzung."], None, True),
-    ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e. V.", True),
-    ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e.V.", True),
-    ("Mitgliedschaft Fitness", ["Wie vereinbart beginnt der Vertrag am 1. Mai."], "FitMuster GmbH", False),
-    ("Servicevereinbarung", [], "Ev. Klinik Musterstadt", False),
+    # (name, sentences, the other side, the contract's category, an association's membership)
+    ("Mitgliedschaft Turnverein Musterstadt", [], None, None, True),
+    ("Mitgliedschaft", ["Der Austritt richtet sich nach § 6 der Satzung."], None, None, True),
+    ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e. V.", None, True),
+    ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e.V.", None, True),
+    ("Rudern", [], "Ruderclub Musterstadt e. V.", "membership", True),
+    ("Rudern", [], "Ruderclub Musterstadt e. V.", "gym", True),
+    (
+        "Mitgliedschaft Fitness",
+        ["Wie vereinbart beginnt der Vertrag am 1. Mai."],
+        "FitMuster GmbH",
+        "gym",
+        False,
+    ),
+    ("Servicevereinbarung", [], "Ev. Klinik Musterstadt", None, False),
+    # a service an association sells is no membership: the consumer rules count
+    ("Hausnotruf Basis", [], "Hilfsdienst Musterstadt e. V.", "other", False),
+    ("Hausnotruf Basis", ["Kündbar mit drei Monaten Frist."], "Hilfsdienst Musterstadt e. V.", None, False),
 ]
 
 
 def test_an_association_s_membership() -> None:
-    def check(name: str, quotes: list[str], party: str | None, found: bool) -> None:
-        assert own_words(name, quotes, party)["association"] is found
+    def check(name: str, quotes: list[str], party: str | None, category: str | None, found: bool) -> None:
+        assert own_words(name, quotes, party, category=category)["association"] is found
 
     check_rows(ASSOCIATIONS, check)
 
@@ -94,6 +158,11 @@ def test_a_stored_contract_gives_its_words_to_the_rules() -> None:
     assert terms.own_let and terms.notice_to == "quarter" and terms.paid_once and not terms.association
     entered = _contract(quote, grounding="user", cost_interval="monthly").terms()
     assert entered.own_let and entered.notice_to is None and not entered.paid_once
+    # the period it was filed with tells its own notice from the longer one after years
+    longer = "Nach fünf Jahren beträgt die Kündigungsfrist zwei Monate zum Ende eines Kalendervierteljahres."
+    job = {"name": "Arbeitsvertrag", "category": "employment"}
+    assert _contract(longer, notice_value=4, notice_unit="weeks", **job).terms().notice_to is None
+    assert _contract(longer, notice_value=2, notice_unit="months", **job).terms().notice_to == "quarter"
 
 
 def test_the_benchmark_builds_a_reading_s_terms_as_the_app_does() -> None:
@@ -114,4 +183,4 @@ def test_the_benchmark_builds_a_reading_s_terms_as_the_app_does() -> None:
     stored = _contract(quote, name="Mitgliedschaft Rudern", **{**fields, "category": "membership"})
     built = contract_terms(reading)
     assert built == stored.terms("other", "Ruderclub Musterstadt e. V.")
-    assert built is not None and built.association and built.notice_to == "year"
+    assert built is not None and built.association and built.notice_to == "year_end"

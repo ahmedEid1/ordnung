@@ -294,14 +294,38 @@ _SAYS_PASSED = re.compile(
 )
 
 
+#: Whose day that is, right before it ("The payment deadline (", "The deadline stated in this letter of ") …
+_DAY_NAMED = re.compile(
+    r"\b(?:deadline|due\s+date|date|day|time\s+limit|period|appointment|hearing)"
+    r"(?:\s+(?:stated|given|named|set|printed|mentioned|in|by|the|this|your|letter|notice|for|payment|objection|reply)){0,6}"
+    r"\s*(?:\(|(?:of|on|until|by)\s+)?(?:the\s+)?$",
+    re.IGNORECASE,
+)
+#: … and what may stand between it and the words that call it over ("3 May 2027) stated in the letter appears to have").
+_TO_THE_VERB = re.compile(
+    r"\)?\s+(?:(?:stated|given|named|set|printed|mentioned|in|by|the|this|letter|notice|appears?|seems?|to|likely)\s+){0,6}",
+    re.IGNORECASE,
+)
+
+
 def wrongly_passed(warning: str, today: date) -> bool:
-    """Whether the model's warning says a day has passed although every day it writes (with its year) is today or
-    later: comparing days is code's to do, and the to-do's own date says what is left. A warning that names no day,
-    or one that is over, stays."""
-    if not _SAYS_PASSED.search(warning):
+    """Whether the model's warning says of a day that it has passed although it is today or later ("The payment deadline
+    (3 May 2027) has already passed", read on 20 April): comparing days is code's to do, and the to-do's own date says
+    what is left.
+
+    Only when that day is what the words call over (:data:`_DAY_NAMED`, right before the verb), and every other day the
+    warning writes is still to come: something else that is over stays said, whatever day stands beside it ("The
+    discount period has passed, so pay by 15 January 2027"), as does a warning that names no day."""
+    days = date_spans(warning)
+    if any((day := mention.as_date()) is None or day < today for _, _, mention in days):
         return False
-    days = [mention.as_date() for mention in parse_dates(warning)]
-    return bool(days) and all(day is not None and day >= today for day in days)
+    verbs = [match.start() for match in _SAYS_PASSED.finditer(warning)]
+    return any(
+        _DAY_NAMED.search(warning[:start]) and _TO_THE_VERB.fullmatch(warning, end, verb)
+        for start, end, _ in days
+        for verb in verbs
+        if verb > end
+    ) and not re.search(r"\b(?:whether|if)\b", warning[: verbs[-1]], re.IGNORECASE)
 
 
 def parse_periods(text: str) -> list[tuple[int, PeriodUnit]]:

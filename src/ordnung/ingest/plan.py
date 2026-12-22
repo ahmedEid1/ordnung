@@ -941,20 +941,38 @@ _EARLIEST = re.compile(
     r"|\bno[t]?\s+(?:before|earlier\s+than|sooner\s+than)\b",
     re.IGNORECASE,
 )
+#: … for a right or a remedy of the person's, open from that day on …
+_OWN_RIGHT = re.compile(
+    r"klage|\bklagen\b|antrag|anträge|beantrag|zulässig|möglich|\baction\b|application|\bapply\b|admissible|possible|\bpermitted\b",
+    re.IGNORECASE,
+)
+#: … never what the other side may do from then: cut off, enforce, evict, tow away, end the contract. The person has
+#: to act before that day.
+_THEIR_ACT = re.compile(
+    r"sperr|unterbrech|unterbroch|abschalt|abgeschalt|abstell|abgestell|einstell|eingestell|vollstreck|pfänd|räum|abschlepp"
+    r"|kündig|beitreib|verwert|versteiger|entzieh|entzug|ersatzvornahme|zwangs|disconnect|cut\s+off|power\s+cut|suspen[ds]"
+    r"|enforc|evict|tow(?:ed|ing)?\b|terminat|seiz|repossess",
+    re.IGNORECASE,
+)
 
 
 def only_opens(item: ExtractedItem) -> bool:
-    """Whether a to-do is a milestone whose period only says from when something becomes possible ("Eine
-    Untätigkeitsklage wäre frühestens nach Ablauf von drei Monaten seit Einlegung zulässig", § 75 S. 2 VwGO): its words
-    call it the earliest day (:data:`_EARLIEST`). Nothing is due on that day, so it gets none — the engine's date, the
-    earliest plausible end of a period to act in, would be too early for it. Only a milestone's: a payment or a
-    declaration keeps its date."""
+    """Whether a to-do is a milestone whose period only says from when a right or a remedy of the person's opens
+    ("Eine Untätigkeitsklage wäre frühestens nach Ablauf von drei Monaten seit Einlegung zulässig", § 75 S. 2 VwGO):
+    its words call it the earliest day (:data:`_EARLIEST`) and name such a right (:data:`_OWN_RIGHT`). Nothing is due on
+    that day, so it gets none — the engine's date, the earliest plausible end of a period to act in, would be too
+    early for it. Only a milestone's: a payment or a declaration keeps its date — and so does the day from which the
+    other side may act ("Die Unterbrechung erfolgt frühestens vier Wochen nach …", :data:`_THEIR_ACT`): the person has
+    until then."""
     spec = item.date
+    words = " ".join((item.title, spec.text or "", item.quote))
     return (
         item.kind == "milestone"
         and spec.type == "relative"
         and spec.nature == "other"
         and bool(_EARLIEST.search(spec.text or ""))
+        and bool(_OWN_RIGHT.search(words))
+        and not _THEIR_ACT.search(words)
     )
 
 

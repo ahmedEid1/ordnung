@@ -4,8 +4,16 @@
  * naming a direct debit in German or English — unless its debit failed or its action asks for a transfer
  * (a standing order to set up or change) — and the reference to type without its label.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { asksForTransfer, isDirectDebit, isTransfer, paymentReference } from "./payments";
+
+/** The same rows as tests/test_payments.py: a to-do's title and action. */
+const ACTIONS = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/data/payment_actions.json"), "utf8")) as Record<
+  "waved_off" | "asked_for",
+  [string, string][]
+>;
 
 const todo = (title: string, action: string | null = null) => ({ kind: "payment" as const, title, action, description: null });
 
@@ -87,23 +95,12 @@ describe("isDirectDebit", () => {
     expect(isDirectDebit(todo(title, action))).toBe(true);
   });
 
-  // the same rows as tests/test_payments.py
-  it.each([
-    ["Direct debit for the garden fees", "Keep enough money in your account; no separate transfer is needed."],
-    ["Jahresbeitrag per Lastschrift", "Bitte überweisen Sie nichts."],
-    ["Monthly tariff", "Make sure funds are available for the automatic monthly debit."],
-    ["Kfz-Steuer (Lastschrift)", "Eine Überweisung ist nicht nötig."],
-  ])("%s / %s waves the transfer off", (title, action) => {
+  it.each(ACTIONS.waved_off)("%s / %s waves the transfer off", (title, action) => {
     expect(asksForTransfer(action)).toBe(false);
     expect(isDirectDebit(todo(title, action))).toBe(true);
   });
 
-  it.each([
-    ["Gym fee (direct debit ended)", "Don't forget to transfer 29.90 € by 1 May."],
-    ["Gym fee (direct debit)", "Transfer 29.90 € if it was not debited by 1 May."],
-    ["Gym fee (direct debit)", "Transfer 29.90 € no later than 1 May."],
-    ["Beitrag (Lastschrift)", "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."],
-  ])("%s / %s still asks for a transfer", (title, action) => {
+  it.each(ACTIONS.asked_for)("%s / %s asks for a transfer all the same", (title, action) => {
     expect(asksForTransfer(action)).toBe(true);
     expect(isDirectDebit(todo(title, action))).toBe(false);
   });

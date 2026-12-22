@@ -438,10 +438,15 @@ _ARRIVAL = re.compile(
     r"zustell\w*|zugestellt|\bzugang\b|zugegangen|\berhalt\b|\breceipt\b|\bservice\b|\bserved\b",
     re.IGNORECASE,
 )
-#: The rule of deemed delivery written out ("gilt der Bescheid am vierten Tag nach … als bekannt gegeben"): the period
-#: counts from notification whatever else the notice says of a service ("Da Sie der elektronischen Zustellung
+#: The rule of deemed delivery written out, in either order ("gilt der Bescheid am vierten Tag nach … als bekannt
+#: gegeben", "gilt … als am vierten Tag nach … bekannt gegeben", "gilt die Bekanntgabe als am 4. Tag … bewirkt"): the
+#: period counts from notification whatever else the notice says of a service ("Da Sie der elektronischen Zustellung
 #: zugestimmt haben, gilt …") — unless its own sentence counts from one ("innerhalb eines Monats nach Zustellung").
-_DEEMED = re.compile(r"\bgilt\b[^;!?]{0,240}?\bals\s+bekannt\s*gegeben\b", re.IGNORECASE)
+_DEEMED = re.compile(
+    r"\bgilt\b(?:[^;!?]{0,240}?\bals\b(?:[^.;!?]|(?<=\d)\.){0,120}?\bbekannt\s*gegeben\b"
+    r"|[^.;!?]{0,40}?\bbekanntgabe\b[^;!?]{0,120}?\b(?:bewirkt|erfolgt)\b)",
+    re.IGNORECASE,
+)
 #: A sentence that says when the period just named starts ("Sie beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid
 #: bekannt gegeben worden ist").
 _STARTS = re.compile(r"^\W*(?:sie|diese(?:\s+frist)?|die\s+\w*frist)\s+(?:beginnt|läuft)\b", re.IGNORECASE)

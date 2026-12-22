@@ -12,8 +12,9 @@ second statement:
   Sie … bis zum", "wir bitten um Zahlung bis", "bis … bezahlen", "Zahlungsziel:" (or before "… fällig",
   "… zu zahlen", "… auf unserem Konto") — never where the sender pays —, and a period after the
   invoice's date or its arrival ("binnen 14 Tagen nach Rechnungsdatum", "ab Ausstellung"), or on an invoice one
-  without a start ("Zahlbar innerhalb von 14 Tagen"), counted from its date and only where that is earlier; for an
-  objection, a date
+  without a start ("Zahlbar innerhalb von 14 Tagen": only with a word that asks for the payment at the period itself,
+  :func:`_pays_within`, never the days for sending goods, booking a payment or a complaint), counted from its date and
+  only where that is earlier; for an objection, a date
   after "Widerspruch / Einspruch / Klage … bis"; for a notice (a cancellation that must arrive) or a
   declaration (a form, documents, a statement or a consent to send), a date after a deadline word —
   "bis (zum)", "spätestens", "by", "no later than", "is due on", never a bare "zum" or "am" (a notice
@@ -138,7 +139,7 @@ _PAYMENT_CUE_MORE = re.compile(
 #: … and after the last day to: "bis zum 19.02.2027 bezahlen", "… auf unserem Konto" (:data:`_UNTIL`).
 _PAYMENT_CUE_AFTER_MORE = re.compile(
     r"^\W*(?:\S+\s+){0,6}?(?:(?:zu\s+)?entrichten|auszugleichen|(?:(?:be)?zahlen|überweisen|begleichen|ausgleichen)"
-    r"(?!\s+sie\b)|auf\s+unser(?:em|er)?\s+\w*konto)\b",
+    r"(?!\s+sie\b)|auf\s+unser(?:em|er)?\s+\w*konto\b(?!\s+einge(?:hend|gangen)e))\b",
     re.IGNORECASE,
 )
 _UNTIL = re.compile(
@@ -264,9 +265,37 @@ _BARE_PAYMENT = re.compile(
 )
 #: … in a sentence that asks for the payment outright: no condition, no discount in other words, no failure to pay.
 _CONDITION = re.compile(
-    r"\b(?:wenn|falls|sofern|sollten?|bei|nicht|andernfalls|if|unless|not)\b|%|\babzieh\w*|\babzuzieh\w*",
+    r"\b(?:wenn|falls|sofern|sollten?|bei|nicht|andernfalls|if|unless|not|spar(?:en|st|t))\b|%|\babzieh\w*|\babzuzieh\w*",
     re.IGNORECASE,
 )
+#: … and only with the words that ask for it right at the period, in its own part of the sentence: before it ("Zahlbar
+#: innerhalb …", "Bitte überweisen Sie den Betrag innerhalb …", "um Zahlung binnen …") …
+_ASKS_BEFORE = re.compile(
+    r"\b(?:(?:zahlbar|fällig|payable|due|zu\s+(?:(?:be)?zahlen|überweisen|begleichen|entrichten))"
+    r"(?:\s+(?:ist|sind|is|sofort|rein|netto|ohne\s+abzug|jeweils|spätestens|bitte)){0,3}"
+    r"|(?:(?:be)?zahlen|überweisen|begleichen|gleichen|entrichten)\s+Sie\b(?:\s+\S+){0,8}|(?:please|must|to)\s+pay\b(?:\s+\S+){0,8}"
+    r"|(?:um|erwarten|erbitten)\s+(?:(?:Ihre|die|den|vollständige)\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich)"
+    r"(?:\s+(?:des|der)\s+\w+)?(?:\s+auf\s+\w+\s+\w*konto)?)\s*:?\s*$"
+    r"|^\W*(?:ihre\s+)?(?:zahlung|überweisung|payment)(?:\s+bitte)?\s*:?\s*$",
+    re.IGNORECASE,
+)
+#: … or after it ("innerhalb von 14 Tagen zu zahlen", "… auf unser Konto überweisen", "… netto").
+_ASKS_AFTER = re.compile(
+    r"^(?:\s+\S+){0,6}?\s+(?:zu\s+)?(?:(?:be)?zahlen|überweisen|begleichen|ausgleichen|auszugleichen|entrichten|zahlbar"
+    r"|fällig|netto|payable|due)\b",
+    re.IGNORECASE,
+)
+#: Something else done within the period: goods sent, a payment booked, a complaint made. After the last word of the
+#: payment only: "Bitte prüfen Sie die Rechnung und zahlen Sie innerhalb …" asks for it.
+_OTHER_ACT = re.compile(
+    r"\b(?:(?:ver|zu(?:rück)?|ab)?send(?:en|et)|(?:ver)?schick(?:en|t)|(?:aus)?liefer(?:n|t)|(?:aus)?geliefert"
+    r"|(?:lieferung|versand|zustellung|buchung)\s+erfolgt|verbuch(?:en|t)|buchen|gebucht|gutgeschrieben|mitteilen|mitzuteilen"
+    r"|teilen\s+sie|meld(?:en|et)|beantrag(?:en|t)|widerrufen|reklam\w*|beanstand\w*|umtausch\w*|rücksend\w*|prüfen"
+    r"|ships?|shipped|delivers?|delivered|sends?|sent|returns?|returned)\b",
+    re.IGNORECASE,
+)
+_PAYS = re.compile(r"\b\w*(?:zahl|überweis|begleich|fällig|entricht|pay|due)\w*", re.IGNORECASE)
+_PART_END = re.compile(r"[,;()]|\s[–—-]+\s")
 _ARRIVAL_ANCHORS = ("rechnungseingang", "rechnungserhalt", "erhalt", "zugang", "receipt")
 #: A notice's or a declaration's period counted from this letter's date or its arrival ("binnen 14 Tagen
 #: nach Zugang dieses Schreibens", "within 10 business days of the date of this letter") — never from
@@ -608,6 +637,24 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
     return found
 
 
+def _pays_within(clause: str, period: re.Match[str], *, bare: bool) -> bool:
+    """Whether the payment is what happens within ``period``, by its own part of the sentence (up to a comma or a
+    dash): nothing else is done in it before the period ("Nach Zahlungseingang versenden wir die Ware innerhalb von 3
+    Werktagen") — and a period without a start (``bare``) stands right at the words that ask for the payment."""
+    ends = [(0, 0), *(cut.span() for cut in _PART_END.finditer(clause)), (len(clause), len(clause))]
+    before = clause[max(end for _, end in ends if end <= period.start()) : period.start()]
+    after = clause[period.end() : min(start for start, _ in ends if start >= period.end())]
+    paid = [match.end() for match in _PAYS.finditer(before)]
+    if _OTHER_ACT.search(before, paid[-1] if paid else 0):
+        return False
+    if not bare:
+        return True
+    if period.group().casefold().startswith("zahlung") or _ASKS_BEFORE.search(before):
+        return True
+    asked = _ASKS_AFTER.search(after)
+    return asked is not None and not _OTHER_ACT.search(asked.group())
+
+
 def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
     """Payment periods the clause counts from the invoice's date or its arrival ("binnen 14 Tagen nach
     dem Rechnungsdatum", "Zahlungsziel: 7 Tage nach Rechnungsdatum") — and those it counts from nothing it names
@@ -624,6 +671,8 @@ def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
     if not _CONDITION.search(clause) and not _SENDER_PAYS.search(clause):
         matches += [(match, "") for match in _BARE_PAYMENT.finditer(clause)]
     for match, anchor in matches:
+        if not _pays_within(clause, match, bare=not anchor):
+            continue
         periods = parse_periods(match.group("period"))
         if len(periods) != 1:
             continue

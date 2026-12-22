@@ -4719,6 +4719,10 @@ STATEMENTS_ANNOUNCED_OR_SENT = [
     ),
     ("Wir lesen am 11.01.2028 die Zähler für die Heizkostenabrechnung ab, Abrechnungsjahr 2027.", False),
     ("You will receive the service charge statement by December 2028.", False),
+    ("Bis zum Jahresende bekommen Sie die Nebenkostenabrechnung für 2027.", False),
+    ("Die Betriebskostenabrechnung 2027 folgt.", False),
+    ("Die Betriebskostenabrechnung 2027 wird Ihnen im Herbst zugesandt.", False),
+    ("Für die Heizkostenabrechnung 2027 lesen wir am 11.01.2028 die Zähler ab.", False),
     # sent with the letter, or its result: a statement
     ("Anbei erhalten Sie die Nebenkostenabrechnung 2027; zahlen Sie bis zum 01.03.2029.", True),
     (
@@ -4726,6 +4730,29 @@ STATEMENTS_ANNOUNCED_OR_SENT = [
         True,
     ),
     ("Einwendungen gegen die Heizkostenabrechnung 2027 richten Sie bitte schriftlich an uns.", True),
+    # a day to pay or to object by is not the day it comes
+    (
+        "Wir übersenden Ihnen die Betriebskostenabrechnung 2027 mit der Bitte um Zahlung bis zum 01.03.2029.",
+        True,
+    ),
+    (
+        "Betriebskostenabrechnung 2027: Bitte überweisen Sie bis 01.03.2029, damit wir den Betrag pünktlich erhalten.",
+        True,
+    ),
+    (
+        "Nach der Betriebskostenabrechnung 2027 wird ein Betrag von 84,10 € fällig, den wir bis 01.03.2029 erhalten.",
+        True,
+    ),
+    ("Sie erhalten die Nebenkostenabrechnung 2027, aus der sich 84,10 EUR ergeben, bis 01.03.2029.", True),
+    (
+        "Sie erhalten die Betriebskostenabrechnung für 2027, Einwendungen nehmen wir bis zum 31.12.2029 entgegen.",
+        True,
+    ),
+    ("You receive the operating cost statement for 2027 and must pay €84.10 by 1 March 2029.", True),
+    # read meters, or a law, named in one that was sent
+    ("In der Betriebskostenabrechnung 2027 sind die Zählerstände vom 31.12.2027 aufgeführt.", True),
+    ("Die Ablesung vom 11.01.2028 ist in der Heizkostenabrechnung 2027 berücksichtigt.", True),
+    ("Die Betriebskostenabrechnung 2027 folgt den Vorgaben der Betriebskostenverordnung.", True),
 ]
 
 

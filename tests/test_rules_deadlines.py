@@ -2684,6 +2684,21 @@ def test_a_tax_letter_addressed_abroad_counts_a_month_after_posting() -> None:
     [note] = [warning for warning in abroad.warnings if "addressed to Austria" in warning]
     assert "Thu 15 Apr 2027" in note and "please check the address" in note
     assert compute_due(spec, ctx(**base, delivery_scope="ao")).due_date == "2027-04-15"
+    # a person who lives in a German Land by their profile: the domestic day counts, the note names the later one
+    for land in ("NW", "BY"):
+        home = compute_due(
+            spec, ctx(**base, delivery_scope="ao", sent_abroad="Austria", recipient_region=land)
+        )
+        assert (home.due_date, home.confidence) == ("2027-04-15", "medium")
+        [note] = [warning for warning in home.warnings if "addressed to Austria" in warning]
+        assert "Mon 10 May 2027" in note and "We kept the earlier date" in note
+    moved = ctx(**base, delivery_scope="ao", sent_abroad="Austria", recipient_region="NW", country="AT")
+    assert compute_due(spec, moved).due_date == "2027-05-10"
+    # counted back from the delivery day, the domestic day is the earlier one: nothing to say
+    before = notice_spec(amount=-3, unit="days", nature="other")
+    counted_back = compute_due(before, ctx(**base, delivery_scope="ao", sent_abroad="Austria"))
+    assert counted_back.due_date == "2027-03-11"
+    assert counted_back == compute_due(before, ctx(**base, delivery_scope="ao"))
     # only a letter by post, and only under the AO (§ 41 Abs. 2 VwVfG has no other rule for it here)
     online = spec.model_copy(update={"delivery_rule": "de_admin_portal"})
     for other in (

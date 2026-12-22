@@ -35,7 +35,8 @@ Policy (ADR 0007):
   zurückgegeben" still names a debit, and no GiroCode is the safe side. A transfer its own clause
   waves off ("eine Überweisung ist nicht nötig", "überweisen Sie nicht") asks for none.
 * **A clause** ends at a comma, a full stop, ``;``, ``:``, ``!`` or ``?`` — not at the marks inside
-  a number or a date ("29,90 €", "am 15.10. von Ihrem Konto").
+  a number or a date ("29,90 €", "am 15.10. von Ihrem Konto"). An action's transfer is read up to a spaced dash
+  too, and a negation about the debit waves off no transfer: "No direct debit – transfer €120" asks for one.
 * **The reference to type** into a transfer (:func:`payment_reference`) is the letter's reference
   without a leading label word such as "Kassenzeichen": the payee's bookkeeping matches the number,
   and the label only takes room in the 140 characters.
@@ -115,6 +116,8 @@ _WARNING = re.compile(
 )
 #: Where a clause ends (module policy): not at a comma or full stop inside a number or a date.
 _CLAUSE_END = re.compile(r"[;:!?]|(?<!\d),|,(?!\d)|(?<!\d)\.(?!\d)")
+#: … and in an action the dash between two of them ("Not debited – transfer €120"), for its transfer.
+_DASH = re.compile(r"\s[–—-]+\s")
 _NEGATION = r"(?:nicht|nichts|kein\w*|not|no|never|\w+n['’]t)"
 _TRANSFER = r"(?:überweis\w*|transfer\w*)"
 #: A transfer its clause waves off: a negation up to three words before it or four after it.
@@ -123,9 +126,11 @@ _NO_TRANSFER = re.compile(
     re.I,
 )
 #: The same in an action, more strictly (there it decides that nothing is to pay): right before the transfer, or as
-#: "a transfer isn't needed" — never "don't forget to transfer" …
+#: "a transfer isn't needed" — never "don't forget to transfer", nor over a word of the debit, which it is then about
+#: ("no direct debit yet so transfer €120") …
+_DEBIT_WORD = r"(?:direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)"
 _TRANSFER_WAVED_OFF = re.compile(
-    rf"\b{_NEGATION}\b(?!\W+(?:forget|vergess\w*|later|später)\b)(?:\W+\w+){{0,2}}?\W+{_TRANSFER}"
+    rf"\b{_NEGATION}\b(?!\W+(?:forget|vergess\w*|later|später)\b)(?:\W+(?!{_DEBIT_WORD})\w+){{0,2}}?\W+{_TRANSFER}"
     rf"|überweis\w*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein\w*)\b"
     rf"|{_TRANSFER}\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)\b",
     re.I,
@@ -198,7 +203,7 @@ def asks_for_transfer(action: str | None) -> bool:
     ("no separate transfer is needed"), or a standing order they set up or change — not one its clause tells
     them to end (policy)."""
     return any(
-        (_TRANSFER_WORDS.search(clause) and not _transfer_waved_off(clause))
+        any(_TRANSFER_WORDS.search(part) and not _transfer_waved_off(part) for part in _DASH.split(clause))
         or (_STANDING_ORDER.search(clause) and not _order_ended(clause))
         for clause in _clauses(action or "")
     )

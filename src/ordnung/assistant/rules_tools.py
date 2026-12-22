@@ -37,7 +37,9 @@ Policies:
   court's order gives one week; a court order is recognised from the remedy and the period's own words
   by the app's policy (:func:`court_order_kind`). Missing facts are
   never guessed: the engine uses the earliest plausible date and says so, and ``hints`` name the
-  argument that would settle it (and never one that was given).
+  argument that would settle it (and never one that was given). What the app reads on the letter's
+  page and no argument carries — an address abroad, a Grundsteuer heading, a matter begun before its
+  Land's switch — a hint names too, with the date it would give (:func:`letter_words_hints`).
 * **Formal service.** A letter served in a yellow envelope has no deemed delivery; the spec help
   says how to pass its date, and a result that applied deemed delivery to a posted letter says so.
 * **A model's arrival day is checked.** In the app a person enters ``received_date``; here a model
@@ -113,6 +115,7 @@ if TYPE_CHECKING:
     from mcp.server.mcpserver.tools import Tool
 
     from ordnung.models import ComputationReceipt, Confidence
+    from ordnung.rules import RuleContext
 
 SERVER_NAME = "ordnung_rules"
 INSTRUCTIONS = (
@@ -200,6 +203,21 @@ FORMAL_SERVICE_WARNING = (
 FORMAL_SERVICE_HINT = (
     "If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt "
     "with the envelope's date as spec.anchor_date and spec.delivery_rule none."
+)
+#: What only the letter's page says (:func:`letter_words_hints`).
+ABROAD_HINT = (
+    "Look at the letter's address block: a tax letter posted to an address in another country counts as delivered "
+    "one month after posting (§ 122 Abs. 2 Nr. 2 AO), and the deadline is {due}. For a person who lives in Germany "
+    "keep the date given here, the earlier one, and name that one."
+)
+REALSTEUER_HINT = (
+    "If the letter's own heading names only the Grundsteuer or Gewerbesteuer (no fee with it), or the letter names "
+    "§ 122 AO, pass sender_kind tax_office: tax law then counts the 4th day, moved off a weekend or holiday, and the "
+    "deadline is {due}."
+)
+OLDER_MATTER_HINT = (
+    "If the letter gives a day before {switched} on which its matter began (the application, the objection, the "
+    "hearing), the deadline is {due}, the earlier one the warning names."
 )
 UNCHECKED_DAY_HINT = (
     "Pass document_date: the engine checks a stated posting or delivery day against the letter's date "
@@ -496,7 +514,8 @@ class RulesTools:
                 formally_served_may_apply=bool(formal),
                 period_unreadable=unreadable,
                 served_by_court=served,
-            ),
+            )
+            + letter_words_hints(parsed, context, receipt),
             "for_today_given": for_other_day(other, receipt, other_day),
             "disclaimer": disclaimer(),
         }
@@ -1184,6 +1203,41 @@ def deadline_hints(
                 )
                 + f". A regional holiday may make this date {way}."
             )
+    return hints
+
+
+def letter_words_hints(spec: DateSpec, context: RuleContext, receipt: ComputationReceipt) -> list[str]:
+    """What only the letter's own page says and no argument carries: the app reads it there, the tool never sees it.
+
+    A country other than Germany in the address block, a heading that names only the Grundsteuer or Gewerbesteuer
+    (or § 122 AO in the letter), and a matter begun before its Land's switch each change the day an authority's posted
+    letter counts as delivered (:func:`ordnung.ingest.plan.rule_context` finds them). Each is named only where it
+    would change this date, with the date it gives."""
+    from ordnung.rules import compute_due
+    from ordnung.rules.delivery import VWVFG_FOUR_DAY_FROM
+    from ordnung.rules.explain import fmt_date
+
+    if receipt.due_date is None or DEEMED_DELIVERY_STEP not in receipt.rule_ids:
+        return []
+
+    def otherwise(**words: Any) -> str | None:
+        """The deadline had the letter said so, or ``None`` when it stays the same."""
+        due = compute_due(spec, replace(context, **words)).due_date
+        return fmt_date(date.fromisoformat(due)) if due not in (None, receipt.due_date) else None
+
+    hints: list[str] = []
+    if context.delivery_scope == "ao":
+        if abroad := otherwise(sent_abroad="another country", recipient_region=None):
+            hints.append(ABROAD_HINT.format(due=abroad))
+        return hints
+    if context.delivery_scope != "vwvfg":
+        return hints
+    town = context.sender_kind in ("authority", "other") and not context.federal_authority
+    if town and (tax := otherwise(delivery_scope="ao")):
+        hints.append(REALSTEUER_HINT.format(due=tax))
+    switched = VWVFG_FOUR_DAY_FROM.get(context.region or "")
+    if switched and (older := otherwise(matter_days=(switched - timedelta(days=1),))):
+        hints.append(OLDER_MATTER_HINT.format(switched=fmt_date(switched), due=older))
     return hints
 
 

@@ -1276,7 +1276,9 @@ the extractor's `DateSpec` (validated strictly: unknown keys are refused, every 
 `YYYY-MM-DD`, `true` is no number) → the rules engine's date with steps, rule ids, citations,
 warnings, confidence and hints naming a missing argument (never one that was given; for a holiday
 region the one the engine reads: `recipient_region` for a payment to a company or person, else
-`region`), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
+`region`) or what only the letter's page says and no argument carries (an address abroad, a heading that names the
+Grundsteuer, a matter begun before its Land's switch: `letter_words_hints`, each with the date it would give, only where
+that changes the date), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
 when it did not run from one — an arrival day given but not used, the delivery law, the holiday
 calendar and which argument's Land it follows). The day a period runs
 from is checked: when it runs from arrival, the day used — a delivery day the letter states
@@ -2484,7 +2486,8 @@ architecture, deadline-rules (with citations), privacy (data-flow table), evals,
 **earliest plausible date**, lower `confidence` and list the reasons. A rule that turns on a fact the person
 knows and a letter rarely shows keeps the usual case's date and names the earlier date in a warning (a holiday
 of only part of a Land, confidence unchanged; an older matter in Baden-Württemberg, Bavaria or
-Mecklenburg-Vorpommern, one confidence level lower). No LLM classification or
+Mecklenburg-Vorpommern the letter gives no day for, one confidence level lower — with a day the 3rd day itself is
+counted: the delivery rules below). No LLM classification or
 document may close, cancel, dismiss, mark missed, or delete an obligation without an explicit user
 click. Overdue is computed on read (the tick never changes item status); recurring items are never
 overdue. **Recurring obligations** follow the policy in `recurrence.py` (ADR 0007): Ordnung cannot see
@@ -2560,8 +2563,12 @@ known by its name (`rules.delivery.is_federal_authority`), counts the federal 4t
 authority by its name, a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 AO) and a notice naming the AO
 are tax law (`rules.delivery.scope_for_party_kind`). In Baden-Württemberg, Bavaria and
 Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
-(§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 4th day is counted and a warning names the deadline from
-the 3rd, with its own send-by date, when it is earlier. A Brandenburg authority's e-mailed decision counts from
+(§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 3rd day is counted when the letter gives a day before the switch for the matter's start
+(`ingest.stated_days.matter_begun_days`: the application, the objection, the hearing), with a warning that names the
+later deadline; otherwise the 4th day is counted and a warning names the deadline from
+the 3rd, with its own send-by date, when it is earlier. A tax letter whose address block names another country
+counts one month after posting (§ 122 Abs. 2 Nr. 2 AO), unless the profile names a German Land: then the domestic day,
+and a warning names the later deadline. A Brandenburg authority's e-mailed decision counts from
 the day it arrived when that can be shown (§ 7 VwVfGBbg); elsewhere it counts as delivered on the 3rd or 4th
 day. Ordnung counts such a decision, and one of an authority whose Land is unknown, from the day it was sent,
 the earliest it can have arrived, or from the arrival day the person confirmed when that is before the day it
@@ -2601,7 +2608,10 @@ insurance: 12-month lock-in, effective end of the second following month), `stro
 (Grundversorgung: 2 weeks any time), `rent573c` (tenant: notice by 3rd Werktag of month → end of the
 month after next), `employment622` (as written / statutory), `bgb675h` (a consumer's current account
 its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
-Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence). Notice = min(written notice,
+Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence; a parking space or garage let on its own with a
+stated notice, and an association's membership → their contract's or statutes' terms, `medium`). Where a contract's
+words leave two plans open (a garage beside a home, a year's end that may be the contract's own), both are computed and
+the one whose notice must arrive first counts, with a warning that names the other. Notice = min(written notice,
 statutory cap) where a cap exists. A contract whose notice period the letter doesn't give gets the
 longest the law allows, with a warning; the card then asks "Please check" and offers "Add notice period".
 Two terms a notice period can't say (migration 0004): `notice_day`, the contract's own month-end rule

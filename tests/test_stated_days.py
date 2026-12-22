@@ -572,6 +572,14 @@ def test_a_letter_whose_envelope_is_shown_is_formally_served() -> None:
         "Auf Ihren Widerspruch vom 12.08.2024 entscheiden wir wie folgt.",
         "Mit Schreiben vom 12.08.2024 wurden Sie zu der beabsichtigten Rückforderung angehört.",
         "Antragseingang: 12.08.2024",
+        "Sie haben am 12.08.2024 einen Antrag auf Erteilung einer Fahrerlaubnis gestellt.",
+        "Ihr am 12.08.2024 gestellter Antrag auf Wohngeld wird abgelehnt.",
+        "Ihr am 12.08.2024 eingegangener Bauantrag wird abgelehnt.",
+        "Ihren am 12.08.2024 bei uns schriftlich eingelegten Widerspruch weisen wir zurück.",
+        "Mit Schreiben vom 12.08.2024 stellten Sie den Antrag auf eine Sondernutzungserlaubnis.",
+        "Mit Schreiben vom 12.08.2024 legten Sie Widerspruch ein.",
+        "Gegen unseren Bescheid vom 02.08.2024 legten Sie am 12.08.2024 Widerspruch ein.",
+        "Sie beantragten bei der Gemeinde am 12.08.2024 einen Stellplatz für Ihr Boot.",
         "Ihr Antrag vom   Unser Zeichen   Datum\n12.08.2024   32-114   04.11.2026",
     ],
 )
@@ -589,6 +597,10 @@ def test_a_day_the_letter_gives_for_the_start_of_its_matter_is_found(text: str) 
         "Die Rechnung vom 12.08.2024 ist noch offen.",
         "Der Vertrag beginnt am 12.08.2024.",
         "Bitte stellen Sie Ihren Antrag bis 12.08.2024.",
+        "Sie haben am 12.08.2024 bei uns vorgesprochen. Ein Antrag wurde nicht gestellt.",
+        "Am 12.08.2024 ging der Widerspruch des Nachbarn ein Stück weiter.",
+        "Der am 12.08.2024 erlassene Bescheid wird aufgehoben.",
+        "Die am 12.08.2024 gestellte Rechnung ist noch offen.",
     ],
 )
 def test_no_other_day_is_the_start_of_the_matter(text: str) -> None:
@@ -617,8 +629,49 @@ def test_an_address_block_abroad_names_its_country() -> None:
         "Mira Muster\nBeispielgasse 7\n54321 Beispielstadt\n\nSehr geehrte Frau Muster,\nIhre Einkünfte aus\n1010 "
         "Wien\nÖsterreich",
         "Einkünfte aus\nÖsterreich\n\nSehr geehrte Frau Muster,",
+        # an adviser's or a relative's address in Germany, however its postcode is written
+        *(
+            f"Kanzlei Beispiel\n{town}\n\nMira Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\nSehr geehrte Damen,"
+            for town in (
+                "Markt 2\nD 54321 Beispielstadt",
+                "Markt 2\nD-54321 Beispielstadt",
+                "Markt 2\nDE-54321 Beispielstadt",
+                "Markt 2, 54321 Beispielstadt",
+                "Postfach 11 20, 54321 Beispielstadt",
+            )
+        ),
+        # a line that says whose address it is: a client's, a child's
+        *(
+            f"{label}\nMira Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\nSehr geehrte Damen und Herren,"
+            for label in ("Ihr Mandant:", "Kind:\n", "für", "Wohnsitz")
+        ),
+        # a table's country
+        "Anzurechnende Steuern\nJahr 2025   Einkünfte   Steuer\nÖsterreich   1.240 EUR   186 EUR\n\nSehr geehrte Frau Muster,",
     ],
 )
 def test_no_letter_goes_abroad_by_a_country_elsewhere(text: str) -> None:
     assert addressed_abroad([_page(ABROAD_HEAD + text)], "Finanzamt Musterstadt") is None
     assert addressed_abroad([]) is None
+
+
+def test_only_the_sender_s_own_town_in_germany_is_left_out() -> None:
+    """The sender's town stands by its name; a recipient's in the same block, under the return address or after a
+    person's line, is another one."""
+    abroad = "\n\nMira Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\nSehr geehrte Frau Muster,"
+    name = "Finanzamt Musterstadt"
+    back = f"{name} · Steuerstraße 1 · 12345 Musterstadt"
+    for head in (
+        back,
+        f"{name}\n\n{back}",
+        f"{ABROAD_HEAD}{back}",
+        f"{name}\nAn der Mühle 1\n12345 Musterstadt",
+    ):
+        assert addressed_abroad([_page(head + abroad)], name) == "Austria"
+    for head in (
+        f"{back}\nErika Beispiel\nMarkt 2\n54321 Beispielstadt",
+        f"{name}\nFrau\nErika Beispiel\nMarkt 2\n54321 Beispielstadt",
+        f"{back}\n\nErika Beispiel, Markt 2, 54321 Beispielstadt",
+    ):
+        assert addressed_abroad([_page(head + abroad)], name) is None
+    # without the sender's name none is the sender's
+    assert addressed_abroad([_page(back + abroad)]) is None

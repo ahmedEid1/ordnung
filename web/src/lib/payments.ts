@@ -14,10 +14,11 @@ const DEBIT_WORDS = /direct debit|automatic(?:\s+[\p{L}\p{N}_]+)?\s+debit|debite
 const TRANSFER_WORDS = /\btransfer|überweis/i;
 /**
  * A transfer its clause waves off outright: a negation right before it, or "a transfer isn't needed" — never "don't
- * forget to transfer", nor in a clause with a condition ("transfer it if it was not debited").
+ * forget to transfer", nor over a word of the debit, which it is then about ("no direct debit yet so transfer €120"),
+ * nor in a clause with a condition ("transfer it if it was not debited").
  */
 const TRANSFER_WAVED_OFF =
-  /(?<![\p{L}\p{N}_])(?:nicht|nichts|kein[\p{L}\p{N}_]*|not|no|never|[\p{L}\p{N}_]+n['’]t)(?![\p{L}\p{N}_])(?![^\p{L}\p{N}_]+(?:forget|vergess[\p{L}\p{N}_]*|later|später)(?![\p{L}\p{N}_]))(?:[^\p{L}\p{N}_]+[\p{L}\p{N}_]+){0,2}?[^\p{L}\p{N}_]+(?:überweis|transfer)|überweis[\p{L}\p{N}_]*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein[\p{L}\p{N}_]*)(?![\p{L}\p{N}_])|(?:überweis|transfer)[\p{L}\p{N}_]*\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)(?![\p{L}\p{N}_])/iu;
+  /(?<![\p{L}\p{N}_])(?:nicht|nichts|kein[\p{L}\p{N}_]*|not|no|never|[\p{L}\p{N}_]+n['’]t)(?![\p{L}\p{N}_])(?![^\p{L}\p{N}_]+(?:forget|vergess[\p{L}\p{N}_]*|later|später)(?![\p{L}\p{N}_]))(?:[^\p{L}\p{N}_]+(?!direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)[\p{L}\p{N}_]+){0,2}?[^\p{L}\p{N}_]+(?:überweis|transfer)|überweis[\p{L}\p{N}_]*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein[\p{L}\p{N}_]*)(?![\p{L}\p{N}_])|(?:überweis|transfer)[\p{L}\p{N}_]*\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)(?![\p{L}\p{N}_])/iu;
 const ONLY_THEN =
   /(?<![\p{L}\p{N}_])(?:if|unless|until|before|once|except|falls|wenn|sofern|sollten?|bevor|vor|erst|solange|außer)(?![\p{L}\p{N}_])/iu;
 /** A standing order (Dauerauftrag): the person's own transfer, every period. */
@@ -60,6 +61,8 @@ const WARNING =
   /^\s*bei(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])(?:falls|sollten?|wenn|sofern|im\s+falle?|für\s+jede[\p{L}]*|if|in\s+case|should|each|every)(?![\p{L}\p{N}_])|kost(?:et|en)(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])costs?(?![\p{L}\p{N}_])/iu;
 /** Where a clause ends: not at a comma or full stop inside a number or a date ("29,90", "15.10."). */
 const CLAUSE_END = /[;:!?]|(?<!\d),|,(?!\d)|(?<!\d)\.(?!\d)/;
+/** … and in an action the dash between two of them ("Not debited – transfer €120"), for its transfer. */
+const DASH = /\s[–—-]+\s/;
 /** A label a letter prints before its reference ("Kassenzeichen: …"), followed by a colon or a space. */
 const REFERENCE_LABEL =
   /^(?:kassenzeichen|aktenzeichen|az\.?|buchungszeichen|verwendungszweck|zahlungsreferenz|referenz(?:nummer)?|reference|ref\.?|vorgang(?:snummer)?|beitragsnummer|(?:rechnungs|kunden|vertrags|mitglieds|vorgangs)-?(?:nummer|nr\.?)|rechnung(?:\s+nr\.?)?|(?:invoice|customer)(?:\s+(?:no\.?|number))?)(?:\s*[:#]\s*|\s+)/i;
@@ -116,7 +119,9 @@ export function asksForTransfer(action: string | null | undefined): boolean {
     .split(CLAUSE_END)
     .some(
       (clause) =>
-        (TRANSFER_WORDS.test(clause) && !(TRANSFER_WAVED_OFF.test(clause) && !ONLY_THEN.test(clause))) ||
+        clause
+          .split(DASH)
+          .some((part) => TRANSFER_WORDS.test(part) && !(TRANSFER_WAVED_OFF.test(part) && !ONLY_THEN.test(part))) ||
         (STANDING_ORDER.test(clause) && !orderEnded(clause)),
     );
 }

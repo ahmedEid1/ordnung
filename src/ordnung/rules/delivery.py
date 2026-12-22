@@ -212,15 +212,70 @@ def _under_ao(notice: str) -> bool:
     )
 
 
-#: A letter's heading that decides a Realsteuer: "Bescheid über die Grundsteuer B für das Kalenderjahr 2027",
-#: "Grundsteuerbescheid 2027", "Gewerbesteuerbescheid für 2026", "Festsetzung der Grundsteuer 2027" — at the start of its
-#: line, and never with a fee or other dues decided beside it ("Bescheid über Grundsteuer und Abfallgebühren"), which
-#: follow a Land's KAG: the earlier date then.
+#: How a letter's heading decides a Realsteuer: "Bescheid über die Grundsteuer B für das Kalenderjahr 2027",
+#: "Grundsteuerbescheid 2027", "Gewerbesteuerbescheid für 2026", "Festsetzung der Grundsteuer 2027" — from the start of
+#: its line: a list's "- Grundsteuerbescheid 2026" is a paper the person sent.
 _REALSTEUER_HEADING = re.compile(
-    r"^\W*(?:\w*bescheid\s+über\s+(?:die\s+)?(?:festsetzung\s+der\s+)?(?:grund|gewerbe)steuer\b"
-    r"|festsetzung\s+der\s+(?:grund|gewerbe)steuer\b|(?:grund|gewerbe)steuer-?bescheid\b)(?!.*(?:gebühr|abgabe|beitr[aä]g))",
+    r"^\s*(?:\w*bescheid\s+über\s+(?:die\s+)?(?:festsetzung\s+der\s+)?(?:grund|gewerbe)steuer\b"
+    r"|festsetzung\s+der\s+(?:grund|gewerbe)steuer\b|(?:grund|gewerbe)steuer-?bescheid\b)",
     re.IGNORECASE,
 )
+#: … not where it is another notice, by its day ("Grundsteuerbescheid vom 12.01.2026" — "vom 01.01. bis 31.12.2026" is
+#: the tax's period), or a sentence ("Festsetzung der Grundsteuer erfolgt jährlich").
+_ANOTHER_NOTICE = re.compile(
+    r"\bvom\s+\d{1,2}\.\s*(?:\d{1,2}\.|[^\W\d_]+)\s*(?:\d{4})?(?!\s*(?:bis|-|–|\d))", re.IGNORECASE
+)
+_SENTENCE = re.compile(
+    r"\b(?:Sie|Ihnen|wir|wird|wurden?|werden|ist|sind|haben|hat|erfolgt|liegt|fehlt|beträgt)\b|[.,;:]\s*$"
+)
+#: Fees and dues, which follow a Land's KAG — named in the heading or decided beside the tax ("Abfallgebühren
+#: 148,60 €"), not a reminder's fee; and another decision's heading ("Hundesteuerbescheid …",
+#: "Bescheid über …"; a letterhead's row "Bescheid vom" is none).
+_FEES = re.compile(r"gebühr|abgabe|beitr[aä]g", re.IGNORECASE)
+_FEE_DECIDED = re.compile(
+    r"^(?!.*(?:mahn|säumnis|rücklast)).*(?:gebühr|abgabe|beitr[aä]g).*\d,\d{2}\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+_DECISION_HEADING = re.compile(
+    r"^\s*(?!bescheid\s*(?:$|:|vom\b|-?\s*nr\b|-?\s*nummer|-?\s*datum))\w*(?:bescheid|festsetzung|heranziehung|veranlagung)\b",
+    re.IGNORECASE,
+)
+#: Where a letter's own text starts, and how many lines its head takes at most without that.
+_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
+_HEAD_LINES = 40
+
+
+def _decides_realsteuer(text: str) -> bool:
+    """Whether the letter's own heading decides a Grundsteuer or Gewerbesteuer (:data:`_REALSTEUER_HEADING`), and
+    nothing else is decided with it.
+
+    The heading starts a block of the letter's head, above the salutation: never a line inside a paragraph, where a
+    sentence was wrapped ("… außerdem der⏎Grundsteuerbescheid 2027 zu") or a list goes on, nor one that a list's
+    "Es fehlen:" leads to. A fee, a due or another decision named in the head from there on, another decision's
+    heading above it, or a fee with its amount anywhere in the letter: the Land's KAG may count, so the earlier date
+    does."""
+    lines = text.splitlines()
+    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), min(len(lines), _HEAD_LINES))
+    head = lines[:top]
+    for at, line in enumerate(head):
+        if not _REALSTEUER_HEADING.match(line) or (at and head[at - 1].strip()):
+            continue
+        above = [before for before in head[:at] if before.strip()]
+        if above and above[-1].rstrip().endswith((":", ",")):
+            continue
+        rest = head[at + 1 :]
+        if _ANOTHER_NOTICE.search(" ".join((line, *rest[:1]))) or _SENTENCE.search(line):
+            continue
+        return not (
+            _FEES.search(line)
+            or any(_FEES.search(other) for other in rest)
+            or any(
+                _DECISION_HEADING.match(other) and not _REALSTEUER_HEADING.match(other)
+                for other in (*above, *rest)
+            )
+            or _FEE_DECIDED.search(text)
+        )
+    return False
 
 
 #: The AO's provisions on notification named anywhere in a letter: "Maßgeblich für die Bekanntgabe ist § 122 Abs. 2 Nr. 1
@@ -230,12 +285,12 @@ _AO_NOTIFICATION = re.compile(r"§+\s*122a?\b[^§;!?]{0,40}?(?:(?-i:\bAO\b)|\bab
 
 def notified_under_ao(text: str, legal_bases: Iterable[str] = ()) -> bool:
     """Whether an authority's letter itself says that the AO governs its notification, whatever part of its remedy
-    section the reading quotes: its ``text`` names § 122 or § 122a AO (:data:`_AO_NOTIFICATION`) or has the heading of a
-    Realsteuer decision (:data:`_REALSTEUER_HEADING`; § 1 Abs. 2 Nr. 3 AO), or the law the reading names for an
+    section the reading quotes: its ``text`` names § 122 or § 122a AO (:data:`_AO_NOTIFICATION`) or its heading decides
+    a Realsteuer (:func:`_decides_realsteuer`; § 1 Abs. 2 Nr. 3 AO), or the law the reading names for an
     objection's period (``legal_bases``) is the AO's (:func:`_under_ao`)."""
     return (
         bool(_AO_NOTIFICATION.search(text))
-        or any(_REALSTEUER_HEADING.search(line) for line in text.splitlines())
+        or _decides_realsteuer(text)
         or any(_under_ao(basis) for basis in legal_bases)
     )
 

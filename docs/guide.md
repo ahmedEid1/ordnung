@@ -441,7 +441,9 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   parliament adopted): the 4th day in most states, the 3rd in Hessen. For the Saarland, whose law Ordnung could not
   read, it keeps the 3rd day at lower confidence. In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a matter
   begun before their switch to the 4th day (7 February 2025 in Baden-Württemberg, 1 January 2025 in the other two)
-  keeps the 3rd day, which a letter rarely shows: Ordnung counts the 4th, and the date says "Worth a second look" (on
+  keeps the 3rd day. When the letter gives that day in words Ordnung knows ("Ihr Antrag vom 12.08.2024", an objection, a
+  hearing), it counts the 3rd day and says what a newer matter's deadline would be. A letter rarely does: Ordnung then
+  counts the 4th, and the date says "Worth a second look" (on
   Today and on the letter's page) and names the earlier deadline with its own send-by date ("Why this date?", and the
   calendar event; the morning notification says it is earlier) — if your matter with an authority of that state or one
   of its towns began before then, go by those: the reminders follow the later date. An e-mailed decision from a

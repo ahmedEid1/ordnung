@@ -912,10 +912,34 @@ LETTERS_UNDER_THE_AO = [
     ("Die Bekanntgabe richtet sich nach § 122 Abs. 2 Nr. 1 der Abgabenordnung.", (), True),
     ("Der Bescheid gilt als bekannt gegeben (§ 122a Abs. 4 AO).", (), True),
     ("Bescheid", ("§ 355 Abs. 1 AO",), True),
+    ("Grundsteuerbescheid 2028\nFestsetzung der Grundsteuer B", (), True),
+    (
+        "Bescheid vom\n12.01.2028\n\nGrundsteuerbescheid für den Zeitraum vom 01.01.2028 bis 31.12.2028",
+        (),
+        True,
+    ),
     # fees and dues decided with it follow the Land's KAG: the earlier date
     ("Bescheid über Grundsteuer und Abfallgebühren 2028", (), False),
     ("Grundsteuerbescheid 2028 mit Straßenreinigungsgebühr", (), False),
     ("Bescheid über Hundesteuer 2028", (), False),
+    ("Bescheid über die Grundsteuer B\nund die Entwässerungsgebühren 2028", (), False),
+    ("Grundsteuerbescheid 2028\nKanalgebührenbescheid 2028", (), False),
+    ("Grundsteuerbescheid 2028\n\nHundesteuerbescheid 2028", (), False),
+    ("Bescheid über Hundesteuer 2028\n\nGrundsteuerbescheid 2028", (), False),
+    (
+        "Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nGrundsteuer B 310,00 €\nWinterdienstgebühr 41,00 €",
+        (),
+        False,
+    ),
+    # a line of a paragraph, a list or a table, another notice by its day, a sentence: no heading of this letter
+    ("Abfallbescheid 2028\n\nMit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028 zu.", (), False),
+    ("Mit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028\nzu", (), False),
+    ("Ablehnung Ihres Antrags\n\nEs fehlen noch:\n\nGrundsteuerbescheid 2028", (), False),
+    ("Ablehnung Ihres Antrags\n\n- Grundsteuerbescheid 2028\n- Mietvertrag", (), False),
+    ("Ablehnung Ihres Antrags\n\n2. Grundsteuerbescheid 2028", (), False),
+    ("Grundsteuerbescheid vom 14.01.2028", (), False),
+    ("Grundsteuerbescheid 2028 liegt nicht vor", (), False),
+    ("Unterlage: Grundsteuerbescheid 2028", (), False),
     # named in a sentence, not the letter's heading; another paragraph of the AO; another law's § 122
     ("Ihre Anfrage zum Grundsteuerbescheid 2028 beantworten wir gern.", (), False),
     ("Säumniszuschläge nach § 240 AO", (), False),
@@ -933,6 +957,9 @@ def test_an_authority_s_letter_that_names_the_aos_delivery_rule_follows_it() -> 
         assert notified_under_ao(text, laws) is under
 
     check_rows(LETTERS_UNDER_THE_AO, check)
+    # below the salutation it is the letter's text, however it stands there
+    body = "Bauamt\n\nAblehnung\n\nSehr geehrte Frau Muster,\n\nbeigefügt war\n\nGrundsteuerbescheid 2028\n\nIm Auftrag"
+    assert not notified_under_ao(body)
 
 
 def test_only_an_authority_s_own_letter_is_put_under_the_ao() -> None:

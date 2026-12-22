@@ -1420,6 +1420,14 @@ PAYMENT_WORDINGS = [
     ("Bitte zahlen Sie binnen zehn Arbeitstagen nach Rechnungsdatum.", "2026-03-16"),
     ("Zahlbar innerhalb von 10 Tagen.", "2026-03-12"),
     ("Zahlungsziel: 10 Tage netto", "2026-03-12"),
+    ("Der Betrag ist innerhalb von 10 Tagen auf unser Konto zu überweisen.", "2026-03-12"),
+    ("Wir bitten Sie, die Rechnung innerhalb von 10 Tagen zu bezahlen.", "2026-03-12"),
+    ("Bitte prüfen Sie die Rechnung und zahlen Sie den Betrag innerhalb von 10 Tagen.", "2026-03-12"),
+    (
+        "Bitte überweisen Sie das Geld für die Lieferung innerhalb von 10 Tagen und senden Sie uns den Beleg.",
+        "2026-03-12",
+    ),
+    ("Payment is due within 10 days.", "2026-03-12"),
     ("Bezahlen Sie bitte bis zum 12.03.2026.", "2026-03-12"),
     ("Wir bitten um Zahlung bis zum 12.03.2026.", "2026-03-12"),
     ("Wir erwarten Ihre Überweisung bis zum 12.03.2026.", "2026-03-12"),
@@ -1452,6 +1460,17 @@ NO_PAYMENT_DATES = [
     "Zahlbar innerhalb von 10 Tagen mit 2 % Skonto.",
     "Zahlbar innerhalb von 10 Tagen nach Lieferung der Ware.",
     "Datum: 12.03.2026 Bitte zahlen Sie den Betrag.",
+    "Zahlen Sie innerhalb von 10 Tagen, sparen Sie 3 EUR.",
+    # something else is done within the period: goods sent, a payment booked, a complaint, a visit
+    "Nach Zahlungseingang versenden wir die Ware innerhalb von 3 Werktagen.",
+    "Nach Eingang Ihrer Zahlung liefern wir innerhalb von 5 Tagen nach Rechnungsdatum.",
+    "Zahlen Sie bequem per Karte und wir liefern innerhalb von 5 Tagen.",
+    "Zahlungen werden innerhalb von 2 Tagen verbucht.",
+    "Beanstandungen teilen Sie uns bitte innerhalb von 7 Tagen mit, Zahlungsziel siehe unten.",
+    "Der Monteur kommt innerhalb von 5 Tagen, die Zahlung ist danach zu leisten.",
+    "Die Zahlung per Rechnung ist innerhalb von 10 Tagen möglich, die Rücksendung innerhalb von 5 Tagen.",
+    "Einwände gegen die Zahlung innerhalb von 8 Tagen.",
+    "Die Übersicht nennt alle bis 12.03.2026 auf unserem Konto eingegangenen Zahlungen.",
 ]
 
 

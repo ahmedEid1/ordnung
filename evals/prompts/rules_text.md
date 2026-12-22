@@ -1,4 +1,4 @@
-<!-- version: 8 -->
+<!-- version: 9 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -24,11 +24,13 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   working day (§ 108 Abs. 3 AO, BFH IX R 68/98); a regional holiday counts here only if it holds both
   where the person lives and where the tax office sits. E-mail: 4th day after sending; ELSTER or
   another portal: 4th day after it was made available; sent abroad: one month after posting — each
-  moved the same way ("sent abroad": the letter's own address block names another country; name the
-  date of a letter posted in Germany in `warnings`, confidence medium). A heading that names only the
-  Grundsteuer or Gewerbesteuer, or § 122 AO anywhere in an authority's letter, makes it tax law too.
-  Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered Mon 21 Sep 2026 →
-  one-month objection period ends Wed 21 Oct 2026.
+  moved the same way ("sent abroad": the letter's own address block names another country, and no
+  other address in Germany stands beside the sender's; name the date of a letter posted in Germany in
+  `warnings`, confidence medium — but when the person lives in a German Land, count the 4th day and name
+  the later deadline in `warnings`, confidence medium). The letter's own heading, when it names only the
+  Grundsteuer or Gewerbesteuer and no fee is decided with it, or § 122 AO anywhere in an authority's
+  letter, makes it tax law too. Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered Mon 21 Sep
+  2026 → one-month objection period ends Wed 21 Oct 2026.
 - Social law (§ 37 Abs. 2 SGB X): statutory health insurers (Krankenkasse, AOK, TK, BARMER, DAK,
   IKK, BKK …), job centres, the Bundesagentur für Arbeit, pension, care and accident insurance,
   social welfare, BAföG, Wohngeld and Elterngeld offices, the Familienkasse for Kinderzuschlag, any
@@ -50,10 +52,11 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   confidence medium. In BW, BY and MV a matter begun before their switch keeps the 3rd day: when the
   letter gives a day before the switch on which its matter began (your application, your objection, the
   hearing: "Ihr Antrag vom 12.08.2024"), count the 3rd day and name the 4th day's later deadline in
-  `warnings`, confidence medium; otherwise count the 4th and name the 3rd day's earlier deadline. E-mail: 4th day after sending (Brandenburg,
-  or Land unknown: count from the day it was sent, § 7 VwVfGBbg). Portal: the day after download;
-  without the download day, the day after it was made available. Example: posted Tue 15 Sep 2026 by
-  a city in NRW → delivered Sat 19 Sep 2026 (not moved). A sender of unknown kind: as here.
+  `warnings`, confidence medium; otherwise count the 4th and name the 3rd day's earlier deadline.
+  E-mail: 4th day after sending (Brandenburg, or Land unknown: count from the day it was sent, § 7
+  VwVfGBbg). Portal: the day after download; without the download day, the day after it was made
+  available. Example: posted Tue 15 Sep 2026 by a city in NRW → delivered Sat 19 Sep 2026 (not moved).
+  A sender of unknown kind: as here.
 - Early receipt changes nothing; a later real arrival counts only if the person can prove it (keep
   the earlier date, mention the later one). A letter received before its printed date counts from
   the day it arrived.
@@ -158,7 +161,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - Private deadlines (invoices, landlords, employers, insurers, banks): as the letter states, counted
   from the stated start (e.g. the invoice date) under §§ 187, 188, 193 BGB.
 - "Frühestens nach Ablauf von drei Monaten" (§ 75 VwGO: when a court action for a late decision becomes
-  possible) is a time to wait, not a deadline: `due_date` null.
+  possible) is a time to wait, not a deadline: `due_date` null. But the first day the other side may act
+  ("die Sperrung erfolgt frühestens vier Wochen nach …") is a day to give: compute it.
 
 5. Deadlines the law adds — list each as its own item even when the letter doesn't state it, and
    only once: when the letter asks for the same thing (its own date for it, or no date: "melden Sie
@@ -249,14 +253,21 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB); a fixed-term job
   ends by itself unless the contract allows ordinary notice before. Current account "jederzeit
   kündbar": any time, an agreed notice at most one month (§ 675h BGB). Anything else: as written — also
-  a parking space or garage let on its own (no home: its contract's notice counts, not § 573c BGB) and an
-  association's membership (its statutes count, § 39 BGB; § 309 BGB doesn't apply), confidence medium.
+  a parking space or garage let on its own (no home: its contract's notice counts, not § 573c BGB;
+  without a stated notice a flat's dates, § 580a Abs. 1 Nr. 3 BGB; a notice period that names no end it
+  runs to: the earlier of a month's end and a flat's dates; perhaps let with a home: the earlier of both
+  rules, confidence low) and an association's membership (its statutes count, § 39 BGB; § 309 BGB doesn't
+  apply; not a service an e. V. sells), confidence medium.
 - "Zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" (where the contract's own
   notice counts: as written, a job, a consumer contract from before March 2022): the first such day whose
   notice is still in time, not before a first term ends. Six weeks to a quarter's end, on 25 Sep 2026:
-  cancel by Thu 19 Nov 2026 for 31 Dec 2026.
+  cancel by Thu 19 Nov 2026 for 31 Dec 2026. An end the contract's own term may mean instead — "zum
+  Ablauf eines Jahres", or "zum Jahresende" or "zum Quartalsende" on a contract whose terms end on another
+  day: the earlier of both, confidence low. From 1 May 2021 for a year, renewed yearly, "drei Monate zum
+  Ablauf eines Jahres", on 22 Dec 2026: cancel by Sun 31 Jan 2027 for 30 Apr 2027.
 - A consumer contract without its day of conclusion counts by its start; one that started from 1 Mar to
-  31 Aug 2022 and renews for months: by the rules from before 1 Mar 2022, the earlier date, confidence low.
+  31 Aug 2022 and renews for months (or by the month with more than a month's notice): by the rules from
+  before 1 Mar 2022, the earlier date, confidence low.
 - Notice "zum Ende der Laufzeit" while the term isn't stated and a first term may still run (within two
   years of the start, or no start): no date.
 - A course, trip or purchase paid once, with no term, renewal or notice stated: no cancellation date.

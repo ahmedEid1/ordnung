@@ -426,7 +426,8 @@ class RuleContext:
     Mecklenburg-Vorpommern one before the Land's switch keeps the 3rd day (:func:`_newer_matter_note`).
     ``sent_abroad``: the letter's own address block names a country other than Germany
     (:func:`ordnung.ingest.stated_days.addressed_abroad`): a tax letter counts as delivered one month after posting
-    (§ 122 Abs. 2 Nr. 2 AO).
+    (§ 122 Abs. 2 Nr. 2 AO) — unless the person lives in a German Land by their own profile (``recipient_region``):
+    then the domestic day, the earlier one, counts and a note names the later (:func:`_abroad_note`).
     """
 
     today: date
@@ -485,9 +486,9 @@ class Trace:
     #: … and when that day was counted, for a matter the letter dates before the switch: the Land and the 4th day
     #: (:attr:`ordnung.rules.delivery.Delivery.newer_matter`), for :func:`_newer_matter_note`.
     newer_matter: tuple[str, date] | None = None
-    #: A tax letter sent abroad: the day it would count as delivered had it been posted to an address in Germany,
-    #: for :func:`_abroad_note`.
-    at_home: date | None = None
+    #: A tax letter addressed abroad: the other day it may count as delivered (posted to an address in Germany, or
+    #: abroad for a person who lives in a German Land), for :func:`_abroad_note`.
+    other_place: date | None = None
     #: An authority whose Land isn't known, counted with the 4th day: the 3rd, which counts in Hessen and the Saarland
     #: (:attr:`ordnung.rules.delivery.Delivery.third_day`), for :func:`_third_day_note`.
     third_day: date | None = None
@@ -1407,6 +1408,11 @@ def _land_signs(ctx: RuleContext, *, backward: bool = False) -> frozenset[str]:
     return signs | MAY_COUNT_THREE_DAYS if backward else signs
 
 
+def _lives_in_germany(ctx: RuleContext) -> bool:
+    """The person's own profile names a German Land they live in (none chosen, or another country: no)."""
+    return ctx.country == "DE" and calendar_de.normalize_region(ctx.recipient_region) is not None
+
+
 def _apply_delivery(
     spec: DateSpec,
     ctx: RuleContext,
@@ -1437,9 +1443,10 @@ def _apply_delivery(
     if scope == "ao" and calendar_de.normalize_region(ctx.recipient_region) != region:
         delivery_region = None  # regional holidays only count when they apply at both places
     arrived = ctx.received_date if ctx.received_confirmed else None
-    # a month instead of four days only for a letter posted to an address abroad; counted back from the delivery day,
-    # the domestic day is the earlier one
-    abroad = scope == "ao" and channel == "post" and ctx.sent_abroad is not None and not backward
+    # a month instead of four days only for a letter posted to an address abroad, never for a person who lives in a
+    # German Land; counted back from the delivery day, the domestic day is the earlier one
+    addressed_abroad = scope == "ao" and channel == "post" and ctx.sent_abroad is not None and not backward
+    abroad = addressed_abroad and not _lives_in_germany(ctx)
     delivery = resolve_delivery(
         anchor.day,
         scope=scope,
@@ -1451,8 +1458,10 @@ def _apply_delivery(
         may_be_in=_land_signs(ctx, backward=backward),
         begun=min(ctx.matter_days, default=None),
     )
-    if abroad:
-        trace.at_home = resolve_delivery(anchor.day, scope=scope, region=delivery_region).day
+    if addressed_abroad:
+        trace.other_place = resolve_delivery(
+            anchor.day, scope=scope, region=delivery_region, abroad=not abroad
+        ).day
     trace.older_matter = delivery.older_matter
     trace.newer_matter = delivery.newer_matter
     trace.third_day = delivery.third_day
@@ -1688,13 +1697,21 @@ def _abroad_note(
 ) -> None:
     """A tax letter whose address block names another country counts as delivered one month after posting
     (§ 122 Abs. 2 Nr. 2 AO), weeks after the 4th day of a letter posted in Germany. Code read the country in the
-    address block: the note names the earlier deadline, one level less confident — please check."""
-    if trace.at_home is None:
+    address block, so the note names the deadline by the other day, one level less confident — please check: the
+    domestic one, or, for a person whose profile names a German Land (the domestic day counted), the later one."""
+    if trace.other_place is None:
         return
-    earlier = min(_date_from(trace.at_home, period, region, shift) for period in periods)
+    other = fmt_date(min(_date_from(trace.other_place, period, region, shift) for period in periods))
+    if not _lives_in_germany(ctx):
+        trace.soft(
+            f"The letter is addressed to {ctx.sent_abroad}, so we counted one month after posting. If it was posted "
+            f"to an address in Germany, the deadline is {other} — please check the address on the letter."
+        )
+        return
     trace.soft(
-        f"The letter is addressed to {ctx.sent_abroad}, so we counted one month after posting. If it was posted to "
-        f"an address in Germany, the deadline is {fmt_date(earlier)} — please check the address on the letter."
+        f"The letter seems to be addressed to {ctx.sent_abroad}, but you live in Germany, so we counted it as posted "
+        "here. A tax letter posted to an address abroad counts as delivered one month after posting: then the "
+        f"deadline is {other}. We kept the earlier date — please check the address on the letter."
     )
 
 

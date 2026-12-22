@@ -889,14 +889,19 @@ _MATTER_BEFORE = re.compile(
     rf"\b(?:{_MATTER}(?:\s+(?!(?:gegen|vom|bis)\b)(?!\w*(?:bescheid|rechnung|vertrag|beschluss|urteil))[\w.,§/-]+){{0,8}}?"
     r",?\s+(?:vom|(?:(?:ist|wurde|hier|bei\s+uns)\s+)*(?:eingegangen\s+)?am)"
     rf"|eingang\s+(?:ihres|des)\s+{_MATTER}\s*(?:am|vom|:)"
-    r"|antrags?(?:eingang|datum|stellung)\s*(?:am|vom|:))\s*$",
+    r"|antrags?(?:eingang|datum|stellung)\s*(?:am|vom|:)"
+    r"|(?:Sie\s+beantragten|beantragten\s+Sie)(?:\s+(?!bis\b)[^\W\d]+){0,6}?\s+am)\s*$",
     re.IGNORECASE,
 )
-#: … and after it, for a day after "am" or "Schreiben vom": "Am 14.09.2024 haben Sie … beantragt", "Mit Schreiben vom
-#: 02.10.2024 wurden Sie … angehört", "am 02.12.2024 Widerspruch eingelegt".
+#: … and after it, for a day after "am" or "Schreiben vom": "Am 14.09.2024 haben Sie … beantragt", "Sie haben am
+#: 14.09.2024 einen Antrag auf … gestellt", "Ihr am 14.09.2024 gestellter Antrag", "Mit Schreiben vom 02.10.2024 wurden
+#: Sie … angehört", "… legten Sie Widerspruch ein", "am 02.12.2024 Widerspruch eingelegt".
 _MATTER_AFTER = re.compile(
-    r"^[^.!?;]{0,160}?\b(?:beantragt(?:en)?|antrag\s+gestellt|angehört|gelegenheit\s+zur\s+(?:stellungnahme|äußerung)"
-    r"|widerspruch\s+(?:eingelegt|erhoben))\b",
+    r"^(?:[^.!?;]{0,160}?\b(?:beantragt(?:en)?|(?:antrag|anträge)\b[^.!?;]{0,160}?\b(?:gestellt|eingereicht)|stellten\s+Sie\b"
+    r"[^.!?;]{0,80}?\bantrag|angehört|gelegenheit\s+zur\s+(?:stellungnahme|äußerung)"
+    r"|widerspruch\s+(?:[^\W\d]+\s+){0,4}?(?:eingelegt|erhoben|ein(?=\s*(?:[.!?;,]|und\b|$))))\b"
+    r"|\s*(?:bei\s+uns\s+|hier\s+)?(?:schriftlich\s+|elektronisch\s+)?(?:ein)?(?:gestellt|gegangen|gereicht|gelegt|erhoben)e[nrms]?\s+"
+    rf"(?:[^\W\d]+\s+){{0,2}}?{_MATTER}\b)",
     re.IGNORECASE,
 )
 _MATTER_DAY = re.compile(r"\b(?:am|(?:schreiben|e-mail|mail)\s+vom)\s+$", re.IGNORECASE)
@@ -943,10 +948,23 @@ def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
 
 #: Where the letter's own text starts: its salutation. The address block stands above it.
 _SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
-#: The last line of an address in Germany: a five-digit postcode, then its town.
-_GERMAN_TOWN = re.compile(r"(?:D-)?\d{5}\s+[^\W\d_]")
+#: An address in Germany by its five-digit postcode and town, wherever it stands in a line: "50667 Köln",
+#: "D-50667 Köln", "DE 50667 Köln", "Postfach 11 20, 50667 Köln".
+_GERMAN_TOWN = re.compile(r"(?<![\w/.-])(?:DE?[ -]{0,3})?\d{5} +(?=[^\W\d_]{2})")
 #: A line of an address abroad that holds a postcode ("28013 Madrid", "1012 AB Amsterdam", "London SW1A 1AA").
 _FOREIGN_TOWN = re.compile(r"(?=.*\d)(?=.*[^\W\d_]{2})")
+#: A person's line under a letterhead's name: what follows is the recipient's address, not the sender's.
+_PERSON_LINE = re.compile(
+    r"^(?:herrn?|frau|familie|firma|an\s+(?:herrn?|frau|familie|die\s+firma)|c/o|z\.\s?hd\.?|zu\s+händen)\b",
+    re.IGNORECASE,
+)
+#: A line that says whose address follows, never the letter's own address block: "Kind:", "Wohnsitz:", "für",
+#: "betrifft", "Ihr Mandant".
+_ADDRESS_LABEL = re.compile(
+    r":\s*$|^(?:für|for|betrifft|betreff|betr\.?|wegen|gegen|mandant\w*|ihre?\s+mandant\w*|steuerpflichtige\w*|kind"
+    r"|wohnsitz|wohnhaft\b.*|zustellungsbevollmächtigte\w*)$",
+    re.IGNORECASE,
+)
 #: How many lines from the top an address block and the letterhead take at most, when no salutation ends them.
 _HEAD_LINES = 40
 
@@ -955,32 +973,50 @@ def addressed_abroad(pages: Sequence[PageInput], sender: str | None = None) -> s
     """The country other than Germany the letter's own address block names (its English name), else ``None``.
 
     The block stands on the first page above the salutation: at least three lines without a blank one between them,
-    the last a country alone ("SPANIEN"), the one before it a town with its postcode. Only when no address in Germany
-    stands there beside the sender's own letterhead (the lines around ``sender``, its name): a letter that names a
-    person abroad but goes to an adviser or a relative in Germany is not sent abroad, and the shorter domestic period
-    is the earlier one."""
+    the last a country alone on its line ("SPANIEN"; never a table's "Österreich   1.240 EUR"), the one before it a town
+    with its postcode, and no line that says whose address it is ("Kind:", "für": :data:`_ADDRESS_LABEL`). Only when no
+    address in Germany stands there but the sender's own (:func:`_own_town`): a letter that names a person abroad but
+    goes to an adviser or a relative in Germany is not sent abroad, and the shorter domestic period is the earlier one.
+    """
     if not pages:
         return None
-    lines = _text(pages[0]).split("\n")[:_HEAD_LINES]
+    lines = [line.strip() for line in _text(pages[0]).split("\n")[:_HEAD_LINES]]
     top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), len(lines))
-    blocks: list[list[list[str]]] = [[]]
-    for line in lines[:top]:
-        if line.strip():
-            blocks[-1].append(_CELLS.split(line.strip()))
-        elif blocks[-1]:
-            blocks.append([])
+    blocks = [list(rows) for filled, rows in itertools.groupby(lines[:top], key=bool) if filled]
     countries: list[str] = []
+    before = ""
     for block in blocks:
-        towns = 0
-        for at, cells in enumerate(block):
-            country = next((name for cell in cells if (name := foreign_country(cell))), None)
-            if country and at >= 2 and any(_FOREIGN_TOWN.match(cell) for cell in block[at - 1]):
-                countries.append(country)
-                towns = max(0, towns - 1)  # "28013 Madrid" above it is no town in Germany
-            towns += any(_GERMAN_TOWN.match(cell) for cell in cells)
-        letterhead = (
-            bool(sender) and str(sender).casefold() in " ".join(" ".join(cells) for cells in block).casefold()
-        )
-        if towns > (1 if letterhead else 0):
-            return None
+        abroad: set[int] = set()
+        for at, line in enumerate(block):
+            country = foreign_country(line)
+            if country is None or at < 2 or not _FOREIGN_TOWN.match(block[at - 1]):
+                continue
+            abroad.add(at - 1)  # "28013 Madrid" is no town in Germany
+            if any(_ADDRESS_LABEL.search(label) for label in (before, *block[:at])):
+                return None
+            countries.append(country)
+        own = _own_town(block, sender)
+        for at, line in enumerate(block):
+            towns = 0 if at in abroad else len(_GERMAN_TOWN.findall(line))
+            if towns > (at == own):
+                return None
+        before = block[-1]
     return countries[0] if len(countries) == 1 else None
+
+
+def _own_town(block: list[str], sender: str | None) -> int | None:
+    """The line of a block with the sender's own town: the first with a German postcode from the line that names the
+    ``sender`` on ("Finanzamt Musterstadt⏎Steuerstraße 1⏎12345 Musterstadt", a return address on one line), unless a
+    person's line stands between ("Finanzamt Musterstadt⏎Frau Mira Muster⏎Hauptstr. 5⏎12345 Musterstadt")."""
+    name = " ".join((sender or "").casefold().split())
+    if not name:
+        return None
+    start = next((at for at, line in enumerate(block) if name in " ".join(line.casefold().split())), None)
+    if start is None:
+        return None
+    for at in range(start, len(block)):
+        if at > start and _PERSON_LINE.match(block[at]):
+            return None
+        if _GERMAN_TOWN.search(block[at]):
+            return at
+    return None

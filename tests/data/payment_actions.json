@@ -1,0 +1,114 @@
+{
+  "waved_off": [
+    [
+      "Direct debit for the garden fees",
+      "Keep enough money in your account; no separate transfer is needed."
+    ],
+    [
+      "Jahresbeitrag per Lastschrift",
+      "Bitte überweisen Sie nichts."
+    ],
+    [
+      "Monthly tariff",
+      "Make sure funds are available for the automatic monthly debit."
+    ],
+    [
+      "Kfz-Steuer (Lastschrift)",
+      "Eine Überweisung ist nicht nötig."
+    ],
+    [
+      "Kfz-Steuer",
+      "Wird abgebucht – bitte nicht überweisen."
+    ],
+    [
+      "Garden fees",
+      "Collected by direct debit - no transfer needed."
+    ],
+    [
+      "Garden fees",
+      "No transfer – the fee is collected by direct debit."
+    ],
+    [
+      "Garden fees (direct debit)",
+      "Don't transfer anything."
+    ]
+  ],
+  "asked_for": [
+    [
+      "Gym fee (direct debit ended)",
+      "Don't forget to transfer 29.90 € by 1 May."
+    ],
+    [
+      "Gym fee (direct debit)",
+      "Transfer 29.90 € if it was not debited by 1 May."
+    ],
+    [
+      "Gym fee (direct debit)",
+      "Transfer 29.90 € no later than 1 May."
+    ],
+    [
+      "Beitrag (Lastschrift)",
+      "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."
+    ],
+    [
+      "Pay the bill",
+      "No direct debit – transfer €120 to the account below."
+    ],
+    [
+      "Pay the bill",
+      "No direct debit — transfer €120 to the account below."
+    ],
+    [
+      "Pay the bill",
+      "No direct debit yet so transfer €120 yourself."
+    ],
+    [
+      "Pay the bill",
+      "The amount is not debited automatically – transfer it by 15 January."
+    ],
+    [
+      "Pay the bill",
+      "Not collected by direct debit - transfer €120."
+    ],
+    [
+      "Pay the bill",
+      "No automatic debit: transfer €120."
+    ],
+    [
+      "Pay the bill",
+      "No direct debit is set up, transfer €120 yourself."
+    ],
+    [
+      "Pay the bill",
+      "Do not wait for the direct debit and transfer €120 by 15 January."
+    ],
+    [
+      "Rechnung bezahlen",
+      "Keine Lastschrift – bitte 120 EUR überweisen."
+    ],
+    [
+      "Rechnung bezahlen",
+      "Kein Bankeinzug möglich, daher Überweisung bis 15.01.2027."
+    ],
+    [
+      "Rechnung bezahlen",
+      "Nicht per Lastschrift sondern per Überweisung bis 15.01.2027."
+    ],
+    [
+      "Rechnung bezahlen",
+      "Es wird nicht abgebucht - überweisen Sie 120 EUR."
+    ],
+    [
+      "Pay the bill",
+      "Not urgent – transfer €120 by 15 January."
+    ],
+    [
+      "Pay the bill",
+      "Not debited so transfer €120 yourself."
+    ],
+    [
+      "Rechnung bezahlen",
+      "Kein Bankeinzug bitte überweisen"
+    ]
+  ]
+}

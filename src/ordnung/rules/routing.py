@@ -312,20 +312,37 @@ _OPERATING_COSTS = re.compile(
     re.I,
 )
 _BILLING_PERIOD = re.compile(r"abrechnungs(?:zeitraum|periode|jahr)|billing (?:period|year)", re.I)
-#: A statement still to come ("Die Nebenkostenabrechnung für 2026 bekommen Sie bis zum Jahresende", "Expect the heating
-#: cost statement"), or named as what a meter reading is for ("Wir lesen für die Heizkostenabrechnung ab") …
+_RECEIVE = (
+    r"(?:bekommen|erhalten|kommen|kommt|folgen|zugehen|senden|schicken|übersenden|zusenden|zugesandt|zugeschickt|versandt"
+    r"|erstellen|erstellt|receive|send|sent|follow|get|issued?)"
+)
+#: A statement still to come: "wird … zugesandt", "will receive", "folgt", "sobald …", "in Kürze", "Expect …" — or received
+#: by a day ("erhalten Sie spätestens Ende 2028", "bis zum Jahresende bekommen Sie"; the day of anything else, a payment
+#: or an objection, says nothing of it) …
 _ANNOUNCED = re.compile(
-    r"\b(?:bekommen|erhalten|folgt|folgen|kommt|senden|schicken|übersenden|zusenden|erstell(?:en|t)|receive|send|follows?)\b"
-    r"(?=.*\b(?:bis|spätestens|sobald|demnächst|später|nach|im\s+(?:laufe|kommenden|nächsten)|wird|werden|by|later|once"
-    r"|will)\b)|\b(?:bis|sobald|demnächst|später|wird|werden|im\s+(?:laufe|kommenden|nächsten)|will)\b.*"
-    r"\b(?:bekommen|erhalten|folgen|kommen|senden|schicken|übersenden|zusenden|zugehen|erstell(?:en|t)|receive|send|follow)\b"
-    r"|\bexpect(?:ed)?\b|\bupcoming\b|\blesen\b.*\bab\b|\bables(?:en|ung)\w*|\bzählerst[aä]nd\w*|\bmeter\s+readings?\b",
+    rf"\b(?:wird|werden|will)\b.*\b{_RECEIVE}\b|\b{_RECEIVE}\b.*\bwerden\b"
+    r"|\bfolgt\b(?!\s+(?:aus|den|dem|der)\b)|\bfollows\b(?!\s+(?:the|from|your)\b)|\bexpect(?:ed)?\b|\bupcoming\b"
+    rf"|\b(?:sobald|demnächst|in\s+kürze|im\s+(?:laufe|kommenden|nächsten)|as\s+soon\s+as|once)\b.*\b{_RECEIVE}\b"
+    rf"|\b{_RECEIVE}\b.*\b(?:sobald|demnächst|später|in\s+kürze|im\s+(?:laufe|kommenden|nächsten)|as\s+soon\s+as|once|later)\b"
+    rf"|\b{_RECEIVE}\b(?:\s+(?!(?:um|zur|und|mit|and|with|to)\b)[^\s,;:]+){{0,8}}?\s+(?:bis|spätestens|by)\b"
+    rf"|\b(?:bis|spätestens|by)\b(?:\s+[^\s,;:]+){{1,5}}?\s+{_RECEIVE}\b",
     re.I,
 )
-#: … and never one that comes with the letter or gives its result.
+#: … or named as what a meter reading is for ("Wir lesen für die Heizkostenabrechnung ab", "Ablesung für die …").
+_READ_FOR = r"(?:für|for)\s+(?:die|ihre|eine|the|your|an?)\s+(?:[^\s,;:.]+\s+){0,3}?"
+_METERS_READ = re.compile(
+    rf"(?:\blesen\b|\bables(?:en|ung)|\bzählerst|\bmeter\s+reading|\bread\b).*\b{_READ_FOR}{{costs}}"
+    rf"|\b{_READ_FOR}{{costs}}.*(?:\blesen\b.*\bab\b|\bables(?:en|ung)|\bmeter\s+reading|\bread\b)".replace(
+        "{costs}", f"(?:{_OPERATING_COSTS.pattern})"
+    ),
+    re.I,
+)
+#: … and never one that comes with the letter, gives its result, or is to be paid: an amount or a payment beside it.
 _ENCLOSED = re.compile(
     r"\banbei\b|\bbeigefügt|\banliegend|\bbeiliegend|\bhiermit\b|\bheute\b|\benclosed\b|\battached\b|nachzahl|nachforder"
-    r"|guthaben|\bsaldo\b|\bbalance\b|back[- ]payment|\bcredit\b",
+    r"|guthaben|\bsaldo\b|\bbalance\b|back[- ]payment|\bcredit\b"
+    r"|\d\s*(?:€|eur\b|euro\b)|(?:€|\beur)\s*\d|(?<!voraus)zahl(?:en|ung|bar)|überweis|fällig|begleich|\bbetrag\b"
+    r"|\bpay(?:ment|able)?\b|\btransfer|\bowe",
     re.I,
 )
 #: Senders that may ask for a statement but never send one (the Jobcenter wants to see it).
@@ -831,9 +848,13 @@ def names_statement(extraction: DocumentExtraction) -> bool:
 def _only_announced(text: str) -> bool:
     """Whether a reading names an operating-cost statement only as one still to come, or as what a meter reading is for
     — in a letter that ends the tenancy, or announces the reading: its sentences say so each time (a to-do's title
-    says it by its own words: "Expect …"), and none says the statement comes with the letter or gives a result."""
+    says it by its own words: "Expect …"), and none says the statement comes with the letter, gives a result or asks for
+    its payment."""
     sentences = [_sentence(text, match) for match in _OPERATING_COSTS.finditer(text)]
-    return all(_ANNOUNCED.search(sentence) and not _ENCLOSED.search(sentence) for sentence in sentences)
+    return all(
+        (_ANNOUNCED.search(sentence) or _METERS_READ.search(sentence)) and not _ENCLOSED.search(sentence)
+        for sentence in sentences
+    )
 
 
 def _sentence(text: str, match: re.Match[str]) -> str:

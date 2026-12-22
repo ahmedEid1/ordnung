@@ -454,8 +454,9 @@ class ContractTerms(_Model):
     ``notice_before_end``: a contract with an end date whose own clause lets it be ended earlier by
     ordinary notice (read for a job, § 15 Abs. 4 TzBfG). ``notice_statutory``: the contract names the
     statutory notice periods ("unter Einhaltung der gesetzlichen Kündigungsfristen"), which count as its
-    period where a statute gives the person's. ``own_let``, ``notice_to`` and ``association`` are read by
-    code from the contract's own words (:mod:`ordnung.contract_words`); ``paid_once``: its price is paid once.
+    period where a statute gives the person's. ``own_let``, ``own_let_unsure``, ``notice_to`` and
+    ``association`` are read by code from the contract's own words (:mod:`ordnung.contract_words`);
+    ``paid_once``: its price is paid once.
     The rules engine's docstrings hold the policies."""
 
     category: ContractCategory = "other"
@@ -475,6 +476,7 @@ class ContractTerms(_Model):
     is_basic_supply: bool = False
     paid_once: bool = False
     own_let: bool = False
+    own_let_unsure: bool = False
     notice_to: NoticeTo | None = None
     association: bool = False
     status: Literal["active", "cancelled", "ended"] = "active"
@@ -528,7 +530,13 @@ class Contract(_Model):
     cancellation_sent: CancellationSent | None = None
 
     def terms(self, party_kind: str | None = None, party_name: str | None = None) -> ContractTerms:
-        words = own_words(self.name, [evidence.quote for evidence in self.evidence], party_name)
+        words = own_words(
+            self.name,
+            [evidence.quote for evidence in self.evidence],
+            party_name,
+            category=self.category,
+            notice=(self.notice_value, self.notice_unit),
+        )
         if any(evidence.grounding == "user" for evidence in self.evidence):
             words["notice_to"] = None  # the person entered the notice terms on the card: theirs count
         return ContractTerms(
