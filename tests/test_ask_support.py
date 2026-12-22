@@ -1134,8 +1134,8 @@ def _checked_safe_day(answer: str) -> CheckedAnswer:
 
 def test_an_answer_that_states_the_safe_day_gets_the_day_to_post_by() -> None:
     """The safe day is one to arrive by: a sentence that states it — recorded answers gave it as "safe by" and as
-    the day to post — gets a note with the earlier day to post by, whatever the sentence calls it. An answer that
-    gives the last day and the day to post alone needs none."""
+    the day to post — gets a note with the earlier day to post by, unless it gives that day itself and calls the safe
+    day one to arrive by. An answer that gives the last day and the day to post alone needs none."""
 
     def check(answer: str, note: str | None) -> None:
         shown = _checked_safe_day(answer).note()
@@ -1154,6 +1154,28 @@ def test_an_answer_that_states_the_safe_day_gets_the_day_to_post_by() -> None:
                 "Sie es bis Mo. 26.10.2026 ab.",
             ),
             ("Post it by 26 Oct 2026, so that it arrives by 31 Oct 2026 [contract:ctr_power0000001].", None),
+            # a sentence that has both days right, in either language and order, is not corrected …
+            (
+                "The cancellation must arrive by Sat 31 Oct 2026 (better if it arrives by Fri 30 Oct 2026), so post it "
+                "by Mon 26 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Post it by 26 Oct 2026; it should have arrived by 30 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Schicken Sie die Kündigung bis 26.10.2026 ab, damit sie am 30.10.2026 ankommt "
+                "[contract:ctr_power0000001].",
+                None,
+            ),
+            # … one that says it arrives in time when sent that day is, and so is one without the day to post
+            (
+                "It arrives by 31 Oct 2026 if you send it by 30 Oct 2026, or better by 26 Oct 2026 "
+                "[contract:ctr_power0000001].",
+                posting,
+            ),
+            ("Your cancellation should arrive by 30 Oct 2026 [contract:ctr_power0000001].", posting),
             # the price letter's record gives the same days as the contract's
             ("Send the letter to end it by Fri 30 Oct 2026 [doc:doc_power0000001].", posting),
             # a day another cited to-do has of its own, as its last day or the day to send it

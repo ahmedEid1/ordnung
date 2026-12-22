@@ -2489,22 +2489,32 @@ class TurnEvidence:
             kinds.add(SCAM_NOTE)
         return sorted(kinds, key=_NOTE_ORDER.index)
 
-    def posting_days(self, values: Iterable[Value], refs: Collection[str]) -> Iterator[tuple[date, date]]:
-        """Of the cited records' safe days to arrive by, those a kept sentence states, each with the earlier day
-        to post by (policy rule 6) — not a day another cited record gives too, or another to-do of the cited letter
-        has ("Your rent is due on 30 Oct and your electricity contract can be cancelled until 31 Oct")."""
+    def posting_days(
+        self, values: Iterable[Value], refs: Collection[str], said: str
+    ) -> Iterator[tuple[date, date]]:
+        """Of the cited records' safe days to arrive by, those a kept sentence (``said``, as read) states, each with
+        the earlier day to post by (policy rule 6) — not a day another cited record gives too, or another to-do of the
+        cited letter has ("Your rent is due on 30 Oct and your electricity contract can be cancelled until 31 Oct"),
+        nor one the sentence calls a day to arrive beside the day to post ("post it by 26 Oct, so that it arrives by
+        30 Oct"): the note would correct what is right."""
         days = sorted({pair for ref in refs for pair in self.safe_days.get(ref, ())})
         stated = [value for value in values if value.kind == "date"]
-        for arrive, post in days:
+
+        def saying(day: date) -> list[Value]:
             facts = FactSet()
-            facts.add_date(arrive)
+            facts.add_date(day)
+            return [value for value in stated if value.dates and value.found_in(facts)]
+
+        for arrive, post in days:
+            named = saying(arrive)
+            told = saying(post) and all(_called_arrival(said, value) for value in named)
             others = [ref for ref in refs if (arrive, post) not in self.safe_days.get(ref, ())]
             another_s = any(
                 arrive in self.record.get(ref, _EMPTY).dates for ref in others if not ref.startswith("pty_")
             ) or any(
                 own.day == arrive for ref in refs if ref.startswith("doc_") for own in self.own.get(ref, ())
             )
-            if not another_s and any(value.dates and value.found_in(facts) for value in stated):
+            if named and not told and not another_s:
                 yield arrive, post
 
     def payment_notes_of(self, cited: Iterable[str]) -> list[str]:
@@ -3025,6 +3035,21 @@ _PAYMENT_NOTES: Mapping[str, tuple[str, str]] = {
 }
 
 
+_ARRIVES = r"(?:arriv\w*|ankomm\w*|angekommen|eintreff\w*|eintrifft|eingeh\w*|eingegangen)"
+_ARRIVES_OR_SENT = re.compile(
+    rf"\b(?:(?P<arrives>{_ARRIVES})|send\w*|sent|post(?:ed|ing)?|mail(?:ed)?|\w*(?:schick|send)(?:en|e|t)|ab)\b",
+    re.IGNORECASE,
+)
+_ARRIVES_THEN = re.compile(rf"\s*(?:bei\s+\w+\s+)?{_ARRIVES}\b", re.IGNORECASE)
+
+
+def _called_arrival(said: str, value: Value) -> bool:
+    """Whether the sentence calls ``value`` a day to arrive: the last word on sending or arriving before it says so
+    ("so that it arrives by Fri 30 Oct"), or the word right after it ("damit sie am 30.10. ankommt")."""
+    before = list(_ARRIVES_OR_SENT.finditer(said, 0, value.start))
+    return bool((before and before[-1]["arrives"]) or _ARRIVES_THEN.match(said, value.end))
+
+
 _ARRIVAL_NOTE = (
     "{arrive} is the day it should have arrived by, not the day to send it: send it by {post}.",
     "{arrive} ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden: Senden Sie es bis {post} "
@@ -3283,7 +3308,7 @@ def check_answer(
                 kept.append(check.result)
                 refs = [*cited, *check.added]
                 noted.update(dict.fromkeys(evidence.notes_for(check.supported, refs)))
-                arrivals.update(dict.fromkeys(evidence.posting_days(check.supported, refs)))
+                arrivals.update(dict.fromkeys(evidence.posting_days(check.supported, refs, reading.text)))
         if kept:
             lines.append(start + " ".join(kept).replace("\n", "\n" + continuation))
         line_ids = list(dict.fromkeys(ref for ids in own for ref in ids))

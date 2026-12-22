@@ -1255,8 +1255,9 @@ HTML and without remote images.
   in the limits).
 - **In words.** A field's name in the answer ("needs_check", "must_arrive_by") is written in plain words, in the
   answer's language, before the check reads it (`support.in_words`). A sentence that states a record's safe day
-  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it — whatever the
-  sentence calls it, unless another record it cites gives the same day.
+  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it — unless the
+  sentence says both itself ("post it by 26 Oct, so that it arrives by 30 Oct") or another record it cites gives the
+  same day.
 - **The note.** What was left out, quoted or cited, the citations removed and the weekday names
   corrected, and why — worded as what is true, for a non-expert ("isn't among the dates and amounts
   Ordnung saved for the linked letter, to-do or contract"; "a letter's text has it") — and, for the records concerned, their own dates or amounts on file (never
