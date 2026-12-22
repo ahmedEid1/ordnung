@@ -71,6 +71,7 @@ from ordnung.llm.base import (
     LLMResponse,
     ReplayMiss,
     StreamEvent,
+    Usage,
 )
 from ordnung.llm.replay import fixture_path, write_atomic
 from ordnung.llm.runtime import request_key
@@ -898,9 +899,16 @@ class Ledger:
         self.cli_version: str | None = None
 
     def write(
-        self, req: LLMRequest, *, outcome: str, started: float, response: LLMResponse | None = None
+        self,
+        req: LLMRequest,
+        *,
+        outcome: str,
+        started: float,
+        response: LLMResponse | None = None,
+        spent: Usage | None = None,
     ) -> None:
-        usage = response.usage if response is not None else None
+        """``spent``: what a call without an answer used all the same (:class:`ClaudeBadOutput`)."""
+        usage = response.usage if response is not None else spent
         line = {
             "at": _now().replace(microsecond=0).isoformat(),
             "purpose": req.purpose,
@@ -994,10 +1002,15 @@ class LiveCalls:
         )
 
     def _log(
-        self, req: LLMRequest, outcome: str, started: float, response: LLMResponse | None = None
+        self,
+        req: LLMRequest,
+        outcome: str,
+        started: float,
+        response: LLMResponse | None = None,
+        spent: Usage | None = None,
     ) -> None:
         if self.ledger is not None:
-            self.ledger.write(req, outcome=outcome, started=started, response=response)
+            self.ledger.write(req, outcome=outcome, started=started, response=response, spent=spent)
 
     async def complete(self, req: LLMRequest) -> LLMResponse:
         if (refused := self._refused(req)) is not None:
@@ -1022,7 +1035,10 @@ class LiveCalls:
                 self.unasked[UNASKED_LIMIT] += 1
                 raise
             except LLMError as exc:
-                self._log(req, outcome_of(exc), started)
+                spent = exc.usage if isinstance(exc, ClaudeBadOutput) else None
+                if self.budget is not None and spent is not None:
+                    self.budget.add(spent.cost_usd)
+                self._log(req, outcome_of(exc), started, spent=spent)
                 raise
             if self.budget is not None:
                 self.budget.add(response.usage.cost_usd)

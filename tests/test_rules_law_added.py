@@ -528,7 +528,8 @@ def test_the_renunciation_is_due_six_weeks_after_the_letter_arrived() -> None:
     by_will = _heir(delivery_days=(D("2026-11-20"),), heir_by_will=True)
     stated = compute_due(_renounce(), by_will, postal_buffer_days=BUFFER)
     assert stated.due_date == "2027-01-04" and stated.confidence == "medium"  # a court's letter: never high
-    assert stated.steps[0].label.startswith("The probate court announced the will in its letter")
+    assert stated.steps[0].label == "Delivery on Fri 20 Nov 2026 (as stated on the letter)"
+    assert stated.steps[1].label.startswith("The probate court announced the will in its letter")
     assert LEARNED_EARLIER_NOTE not in stated.warnings
     # counted by the BGB, not the ZPO
     assert any(step.citation == "§ 187 Abs. 1 BGB" for step in stated.steps)
@@ -544,9 +545,10 @@ def test_a_statutory_heir_may_have_learned_of_the_inheritance_before_the_court_s
     receipt = compute_due(_renounce(), _heir(delivery_days=(D("2026-11-20"),)), postal_buffer_days=BUFFER)
     assert receipt.due_date == "2027-01-04" and receipt.confidence == "low"
     assert LEARNED_EARLIER_NOTE in receipt.warnings
-    assert (
-        receipt.steps[0].label == "Counted from the probate court's letter, which arrived on Fri 20 Nov 2026"
-    )
+    assert [step.label for step in receipt.steps[:2]] == [
+        "Delivery on Fri 20 Nov 2026 (as stated on the letter)",
+        "Counted from the probate court's letter, which arrived on Fri 20 Nov 2026",
+    ]
     assert not any("You learned of the inheritance" in step.label for step in receipt.steps)
 
 

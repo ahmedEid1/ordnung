@@ -35,6 +35,7 @@ from typing import Literal
 from ordnung.models import ContractCategory, DraftKind, SendChannel, SendGuidance
 from ordnung.rules import calendar_de, catalog
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
+from ordnung.rules.delivery import PRIVATE_KINDS
 from ordnung.rules.explain import fmt_date
 
 GuidanceKind = DraftKind
@@ -53,6 +54,7 @@ def _channel(
     *,
     allowed: bool = True,
     recommended: bool = False,
+    citation: str | None = None,
 ) -> SendChannel:
     return SendChannel(
         channel=channel,
@@ -60,7 +62,7 @@ def _channel(
         allowed=allowed,
         recommended=recommended,
         note=note,
-        citation=catalog.citation(rule_id) if rule_id else None,
+        citation=citation or (catalog.citation(rule_id) if rule_id else None),
     )
 
 
@@ -163,8 +165,23 @@ def _cancellation(contract_category: ContractCategory | None, party_kind: str | 
     )
 
 
-def _objection(party_kind: str | None) -> SendGuidance:
-    if party_kind == "tax_office":
+def _is_fine(party_kind: str | None, letter_kind: str | None) -> bool:
+    """A fine of an authority or a court: a company's "fine" (an increased fare) has no Einspruch under the OWiG."""
+    return letter_kind == "fine" and party_kind not in PRIVATE_KINDS
+
+
+def _objection_rule(party_kind: str | None, letter_kind: str | None, *, court: bool) -> str:
+    """The rule that says how an objection is filed: an authority's fine follows the OWiG — a tax office's too —, a
+    court's penal order (Strafbefehl) the StPO; any other decision the law of its sender."""
+    if _is_fine(party_kind, letter_kind):
+        return "stpo_410" if court else "owig_67"
+    return "sgg_84" if party_kind == "health_insurer" else "vwgo_70"
+
+
+def _objection(
+    party_kind: str | None, letter_kind: str | None = None, *, court: bool = False
+) -> SendGuidance:
+    if party_kind == "tax_office" and not _is_fine(party_kind, letter_kind):
         return SendGuidance(
             form="text_form",
             form_note="In writing or electronically — ELSTER, email or fax are fine — or in person for the "
@@ -189,7 +206,9 @@ def _objection(party_kind: str | None) -> SendGuidance:
                 ),
             ],
         )
-    rule_id = "sgg_84" if party_kind == "health_insurer" else "vwgo_70"
+    rule_id = _objection_rule(party_kind, letter_kind, court=court)
+    # a rule's first section says how to object; the ones after it (§ 43 StPO) count its period
+    law = catalog.citation(rule_id).split("; ")[0]
     extra = (
         " Any German authority or social insurer also accepts it in time (§ 84 Abs. 2 SGG)."
         if rule_id == "sgg_84"
@@ -198,27 +217,34 @@ def _objection(party_kind: str | None) -> SendGuidance:
     return SendGuidance(
         form="written_form",
         form_note="In writing and signed, or in person for the record; a plain email is not enough "
-        f"({catalog.citation(rule_id)}).{extra}",
+        f"({law}).{extra}",
         channels=[
             _channel(
                 "registered_letter",
                 "Signed letter by Einwurf-Einschreiben",
                 _EINSCHREIBEN,
-                rule_id,
+                citation=law,
                 recommended=True,
             ),
             _channel(
-                "fax", "Fax of the signed letter", "Counts as written; keep the transmission report.", rule_id
+                "fax",
+                "Fax of the signed letter",
+                "Counts as written; keep the transmission report.",
+                citation=law,
             ),
-            _channel("in_person", "In person", "They write it down for you (zur Niederschrift).", rule_id),
-            _channel("letter", "Signed letter by post", "Works, but you can't prove it arrived.", rule_id),
+            _channel(
+                "in_person", "In person", "They write it down for you (zur Niederschrift).", citation=law
+            ),
+            _channel(
+                "letter", "Signed letter by post", "Works, but you can't prove it arrived.", citation=law
+            ),
             _channel(
                 "portal",
                 "The authority's online form",
                 "Only if the letter offers one with ID login (BundID/eID).",
-                rule_id,
+                citation=law,
             ),
-            _channel("email", "Plain email", "Not enough for an objection.", rule_id, allowed=False),
+            _channel("email", "Plain email", "Not enough for an objection.", allowed=False, citation=law),
         ],
         tips=[
             "Use exactly the remedy and addressee named in the letter's instructions (Rechtsbehelfsbelehrung)."
@@ -513,9 +539,9 @@ def send_guidance(
 ) -> SendGuidance:
     """Ranked channels, form requirement and dates for sending a letter of ``kind``.
 
-    ``letter_kind`` is the kind of the letter being answered: an objection to a court order or to a
-    landlord's notice has its own form. ``court``: the letter goes to a court, which takes it only in
-    writing — never by plain email; ``labour_court``: it is a labour court, whose orders are answered
+    ``letter_kind`` is the kind of the letter being answered: an objection to a court order, to a
+    landlord's notice or to a fine has its own form or its own law. ``court``: the letter goes to a court,
+    which takes it only in writing — never by plain email; ``labour_court``: it is a labour court, whose orders are answered
     there within one week; ``court_unsure``: the recipient's name only may be a court's (a name typed in,
     :func:`~ordnung.rules.routing.may_be_court`): a letter people send to a court (an objection, a reply,
     a request for more time) then gets the court's channels, a signed letter first, with email last and
@@ -532,7 +558,7 @@ def send_guidance(
     elif kind == "objection" and letter_kind == "landlord_notice":
         guidance = _tenancy_objection()
     elif kind == "objection":
-        guidance = _objection(party_kind)
+        guidance = _objection(party_kind, letter_kind, court=court)
     elif kind == "general_reply" and letter_kind == "rent_increase":
         guidance = _rent_increase_reply()
     elif kind == "general_reply" and letter_kind == "operating_costs":

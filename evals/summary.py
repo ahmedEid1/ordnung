@@ -1215,8 +1215,11 @@ def _limitations(model: str | None, cli: str) -> list[str]:
         "measured: such letters may be easier for it to read than real mail, so every condition's absolute accuracy "
         "may be higher than on real letters. The labels are code; no lawyer reviewed the rules.",
         "- Every condition is told the sender's Land from the letterhead; the app counts without it until the person "
-        "sets or confirms it, which makes some dates early, never late "
-        f"([measured on 0.4.0's reads]({EARLIER_PAGE}#64-the-app-as-it-ships-without-the-senders-land)).",
+        "sets or confirms it. Some dates of a Land's authority then come out early; one of Hessen or the Saarland, "
+        "which count the 3rd delivery day, can come out late, with a warning that names the earlier date. "
+        f"([0.4.0's code]({EARLIER_PAGE}#64-the-app-as-it-ships-without-the-senders-land), which counted the 3rd "
+        "day for every one of them, was measured without the Land on five splits: each date it then missed was 1 to 3 "
+        "days early.)",
         "- Ordnung got more tuning than the baselines: its prompts and code were tuned on the development splits, "
         "which now include every earlier held-out split; the baselines' prompts on the dev split.",
     ]

@@ -355,6 +355,47 @@ async def test_an_answer_without_structured_output_is_retried_once(
     assert len(fake.calls) == 2
 
 
+#: What Claude Code 2.1.355 ends with when its own tries at the form ran out (exit code 1; no ``result`` text).
+FORM_GIVEN_UP = {
+    "type": "result",
+    "subtype": "error_max_structured_output_retries",
+    "is_error": True,
+    "num_turns": 6,
+    "duration_ms": 9000,
+    "total_cost_usd": 0.05,
+    "usage": {"input_tokens": 10, "output_tokens": 565},
+    "terminal_reason": "structured_output_retry_exhausted",
+    "errors": [
+        "Failed to provide valid structured output after 5 attempts — last StructuredOutput error: Output does "
+        "not match required schema: /amount: must be number"
+    ],
+}
+
+
+async def test_a_form_the_cli_gave_up_on_is_asked_for_once_more(fake: FakeClaude, letter: LLMRequest) -> None:
+    """Claude Code's own tries at the form can run out: no answer in the form asked for, like an answer without one,
+    so it is asked for once more, and the answer counts what both calls used."""
+    given_up = {"lines": [json.dumps(FORM_GIVEN_UP)], "exit": 1}
+    fake.play(given_up, {"transcript": "extract_structured.jsonl"})
+    response = await ClaudeCLIBackend(max_retries=0).complete(letter)
+    assert response.data == ANSWER and len(fake.calls) == 2
+    assert response.usage.cost_usd == pytest.approx(0.05 + 0.01234)
+    assert (response.usage.duration_ms, response.usage.turns) == (9000 + 5123, 6 + 2)
+    assert (response.usage.input_tokens, response.usage.output_tokens) == (10 + 6, 565 + 70)
+
+
+async def test_a_form_given_up_on_twice_fails_in_words_for_people(
+    fake: FakeClaude, letter: LLMRequest
+) -> None:
+    fake.play({"lines": [json.dumps(FORM_GIVEN_UP)], "exit": 1})
+    with pytest.raises(ClaudeBadOutput) as caught:
+        await ClaudeCLIBackend(max_retries=2).complete(letter)
+    assert len(fake.calls) == 2  # once more, whatever the retries of a failing API
+    # never the CLI's code for it, nor its schema error, which may quote the letter
+    assert str(caught.value) == "Claude's answer wasn't in the form Ordnung asked for. Please try again."
+    assert caught.value.usage.cost_usd == pytest.approx(0.10) and caught.value.usage.turns == 12
+
+
 # --------------------------------------------------------------------------------------------------
 # errors (classified from the result event, not the exit code)
 # --------------------------------------------------------------------------------------------------

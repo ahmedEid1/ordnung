@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import { renderWithProviders, makeTestQueryClient } from "@/test/render";
 import { qk } from "@/api/hooks";
 import { DocumentWarnings } from "./Warnings";
+import { VerdictCard } from "./VerdictCard";
 import { makeDetail, makeDoc, makeItem, makeReceipt, makeSuggestion } from "./fixtures";
 
 function client() {
@@ -24,6 +25,41 @@ describe("warnings about a letter's dates", () => {
     const item = makeItem({ id: "itm_c", due_date: "2026-10-06", date_spec: spec, computation: makeReceipt({ rule_ids: ["zpo_180"] }) });
     renderWithProviders(<DocumentWarnings detail={makeDetail({ document: doc, items: [item] })} />, { client: client() });
     expect(screen.getByText(/the court's letter was delivered/)).toBeInTheDocument();
+  });
+
+  describe("a fine whose envelope states its delivery day", () => {
+    const doc = makeDoc({ id: "doc_f", kind: "fine", area: "mobility", title: "Bußgeldbescheid", received_date: null, doc_date: "2026-12-16" });
+    const spec = { type: "relative" as const, anchor: "receipt" as const, amount: 2, unit: "weeks" as const, nature: "objection" as const, text: "", anchor_date: "2026-12-18", date: null, time: null, legal_basis: null, delivery_rule: "none" as const, shift_rule: "auto" as const };
+    const summary = "Two weeks after delivery on Fri 18 Dec 2026 (as stated on the letter) is Fri 1 Jan 2027, a public holiday, Neujahr, so the deadline moves to Mon 4 Jan 2027.";
+    const item = makeItem({ id: "itm_f", title: "Object to the fine", due_date: "2027-01-04", date_spec: spec, computation: makeReceipt({ due_date: "2027-01-04", summary }) });
+
+    it("says what the date counts from, never the letter's date, and asks nothing", () => {
+      const detail = makeDetail({ document: doc, items: [item] });
+      renderWithProviders(
+        <>
+          <VerdictCard detail={detail} primary={item} onAskArrival={() => {}} />
+          <DocumentWarnings detail={detail} />
+        </>,
+        { client: client() },
+      );
+      expect(screen.getByText(/Counted from delivery on Fri 18 Dec 2026, as the letter states\./)).toBeInTheDocument();
+      expect(screen.queryByText(/Counted from the letter date/)).toBeNull();
+      expect(screen.queryByText("When did this letter arrive?")).toBeNull();
+    });
+
+    it("takes another day when the person says it isn't right, with nothing filled in", async () => {
+      renderWithProviders(<DocumentWarnings detail={makeDetail({ document: doc, items: [item] })} askStated />, { client: client() });
+      expect(screen.getByText(/The letter says Fri 18 Dec 2026, so we count from that day\. If that isn't right, enter the day here\./)).toBeInTheDocument();
+      expect(screen.queryByText(/we count from the letter date/)).toBeNull();
+      expect(screen.getByLabelText("Arrival date")).toHaveValue("");
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    });
+
+    it("never claims the letter's date was used when only some dates count from the stated day", () => {
+      const other = makeItem({ id: "itm_o", title: "Reply", date_spec: { ...spec, anchor_date: null }, computation: makeReceipt({ summary: "Two weeks after the letter's date (Wed 16 Dec 2026) is Wed 30 Dec 2026." }) });
+      renderWithProviders(<DocumentWarnings detail={makeDetail({ document: doc, items: [item, other] })} />, { client: client() });
+      expect(screen.getByText(/The letter says Fri 18 Dec 2026\. Until you tell us, we count from that day or from the letter's own date/)).toBeInTheDocument();
+    });
   });
 
   it("knows a dropped date's to-do by its slot's prefix and keeps its warning", () => {

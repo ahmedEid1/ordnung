@@ -23,6 +23,7 @@ import {
   mayNotBeOwed,
   notOwedReason,
   needsArrivalDate,
+  statedDelivery,
   needsCheck,
   openItemCounts,
   otherLawDeadlines,
@@ -231,6 +232,56 @@ describe("what needs the person's eyes", () => {
     const confirmed = { ...it1, computation: makeReceipt({ rule_ids: ["receipt_user", "bgb188_weeks"] }) };
     expect(needsArrivalDate(confirmed, { received_date: "2026-09-25" })).toBe(false);
     expect(needsArrivalDate(makeItem(), { received_date: null })).toBe(false);
+  });
+
+  describe("a letter that states its delivery day", () => {
+    const spec = { type: "relative" as const, date: null, time: null, anchor: "receipt" as const, anchor_date: "2026-12-18", amount: 2, unit: "weeks" as const, delivery_rule: "none" as const, shift_rule: "auto" as const, nature: "objection" as const, legal_basis: null, text: "" };
+    const summary = "Two weeks after delivery on Fri 18 Dec 2026 (as stated on the letter) is Fri 1 Jan 2027, a public holiday, Neujahr, so the deadline moves to Mon 4 Jan 2027.";
+    const fine = makeItem({ date_spec: spec, due_date: "2027-01-04", computation: makeReceipt({ due_date: "2027-01-04", summary }) });
+    const unknown = { received_date: null };
+
+    it("is not asked when it arrived, and the day is named in the engine's words", () => {
+      // a fine's yellow envelope says "zugestellt am 18.12.2026": the page said "Counted from the letter date" and asked
+      expect(statedDelivery(fine, unknown)).toBe("Fri 18 Dec 2026");
+      expect(needsArrivalDate(fine, unknown)).toBe(false);
+      // found by code in the letter's own text, a company's letter, a court order: the same words, the same answer
+      const byCode = { ...fine, date_spec: { ...spec, anchor_date: null } };
+      const company = { ...byCode, date_spec: { ...spec, anchor: "deemed_delivery" as const, anchor_date: null }, computation: makeReceipt({ rule_ids: ["private_sender_arrival"], summary }) };
+      const order = { ...byCode, computation: makeReceipt({ rule_ids: ["zpo_692", "zpo_180"], confidence: "medium", summary }) };
+      // a rent increase's or a job registration's receipt names the day in a step, not in its summary
+      const step = { label: "Delivery on Thu 1 Oct 2026 (as stated on the letter)", date: "2026-10-01", rule_id: null, citation: null };
+      const rent = { ...byCode, computation: makeReceipt({ summary: "You have until Thu 31 Dec 2026 to decide.", steps: [step] }) };
+      for (const i of [byCode, company, order, rent]) expect(needsArrivalDate(i, unknown)).toBe(false);
+      expect(statedDelivery(rent, unknown)).toBe("Thu 1 Oct 2026");
+      // the raised rent itself is due month by month from a date of its own: nothing is said or asked, as before
+      const monthly = { ...rent, kind: "payment" as const, date_spec: { ...spec, type: "fixed" as const, anchor: null, anchor_date: null, date: "2027-03-01", nature: "payment" as const }, computation: makeReceipt({ summary: "Repeats every month since Mon 1 Mar 2027; next on Sat 1 May 2027.", rule_ids: ["bgb_558b"], steps: [step] }) };
+      expect(statedDelivery(monthly, unknown)).toBeNull();
+      expect(needsArrivalDate(monthly, unknown)).toBe(false);
+      // once the person entered a day, or dealt with it, nothing is said about the letter's
+      expect(statedDelivery(fine, { received_date: "2026-12-17" })).toBeNull();
+      expect(statedDelivery({ ...fine, status: "done" }, unknown)).toBeNull();
+    });
+
+    it("is still asked wherever the engine doesn't say it counted from that day", () => {
+      const counted = (c: Parameters<typeof makeReceipt>[0]) => ({ ...fine, computation: makeReceipt(c) });
+      const asks = [
+        // the arrival assumed
+        counted({ summary: "Two weeks after the letter's date (Wed 16 Dec 2026) is Wed 30 Dec 2026.", confidence: "low" }),
+        // the letter's own notice, counted from its date, kept over the reading's: no word of an assumed arrival
+        counted({ summary: "Two weeks after Wed 16 Dec 2026 is Wed 30 Dec 2026.", rule_ids: ["conflicting_dates", "pzu"] }),
+        // a later month of a repeating payment
+        counted({ summary: "Repeats every month since Wed 30 Sep 2026.", rule_ids: ["recurrence"] }),
+        // a date the person set
+        counted({ summary: "You set this date yourself." }),
+        // a stated posting day is no delivery day
+        counted({ summary: "Letter sent Wed 16 Dec 2026: posting on Wed 16 Dec 2026 (as stated on the letter)." }),
+        { ...fine, computation: null },
+      ];
+      for (const i of asks) {
+        expect(statedDelivery(i, unknown)).toBeNull();
+        expect(needsArrivalDate(i, unknown)).toBe(true);
+      }
+    });
   });
 
   it("asks for the arrival date when the engine counted a private sender's letter from its arrival", () => {

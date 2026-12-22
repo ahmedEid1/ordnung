@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ordnung.llm.base import (
+    ClaudeBadOutput,
     ClaudeNotInstalled,
     LLMBackend,
     LLMError,
@@ -171,10 +172,11 @@ class LLMService:
         trace: Span = NO_SPAN,
         repair_of: int | None = None,
         sent: bool = True,
+        spent: Usage | None = None,
     ) -> int | None:
         """Write the usage-log row of a call; returns its id (``None`` without a log, or when writing
         failed — accounting never breaks a call). ``sent=False``: the call never started, so it carried
-        no letter and no bytes."""
+        no letter and no bytes. ``spent``: what a call without an answer used all the same."""
         if self.sink is None:
             return None
         carried = sent and not (resp and resp.cache_hit)
@@ -183,7 +185,7 @@ class LLMService:
                 purpose=req.purpose,
                 model=(resp.model if resp else req.model) or req.model,
                 backend=(resp.backend if resp else self.backend.name) or self.backend.name,
-                usage=(resp.usage if resp and not resp.cache_hit else Usage()),
+                usage=(resp.usage if resp and not resp.cache_hit else spent or Usage()),
                 ok=error is None,
                 error=error,
                 cache_hit=bool(resp and resp.cache_hit),
@@ -278,6 +280,7 @@ class LLMService:
                 trace=trace,
                 repair_of=repair_of,
                 sent=not isinstance(exc, ClaudeNotInstalled),
+                spent=exc.usage if isinstance(exc, ClaudeBadOutput) else None,
             )
             self._describe(trace, req, None, call_id=call_id, outcome="failed", repair_of=repair_of)
             raise

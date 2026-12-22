@@ -72,17 +72,16 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A head of an authority's own decision is a date the letter gives for itself.** "Mit Bescheid vom … ordne ich
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
-- **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`,
-  version 3) still held the rules of September 2026; it now condenses every rule the engine applies — the
-  stated posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and
-  to a month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter,
-  and the contract rules — so the comparison can't win by withholding one. Its recorded answers miss until
-  recorded again.
+- **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
+  still held the rules of September 2026; at version 7 it condenses every rule the engine applies — the stated
+  posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
+  month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
+  contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
+  dev2.
 - **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
   them (`ingest.plan.law_dates`, shared by both) and counted apart in the results (`law_deadlines`: filed, and
-  unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
-  scored date of every split right (the published 0.4.0 run and its numbers are unchanged, at the commit linked
-  below).
+  unmatched by any label), never in the reading's extraction metrics. The published 0.4.0 run and its numbers are
+  unchanged, at the commit linked below.
 - **The benchmark scores what the app files, not the reading's raw fields.** Ordnung's condition was scored on the
   model's `kind`, on every amount among a letter's key facts, and without the special cancellation window a price
   increase opens. It now scores the kind the app files and shows the letter as (a high-stakes kind as the document
@@ -97,8 +96,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   and three windows matched to their letters' special cancellation labels. The baselines are scored as before; no
   date of a required label moves. Since the kind is scored for every condition, the baselines' system prompt
   (`evals/prompts/llm_only_system.md`, version 4, sent by all three) now defines every kind in the words of
-  Ordnung's extraction prompt, where it named the allowed list only; their recorded answers no longer replay and
-  must be recorded again.
+  Ordnung's extraction prompt, where it named the allowed list only; their answers on test, dev and dev2 are
+  recorded again.
 - **0.4.0's evaluation stays where it was published, and the next one starts afresh.** 0.4.0's pre-registered
   final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) gave
   Ordnung 92.9 % of its dates exactly right, against 97.9 % for the model with the rules pasted in, 98.8 % for the
@@ -241,6 +240,23 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   script), under Windows' own limit of 32,766 characters, and the instructions go in a file in the call's own temporary
   folder (`--system-prompt-file`), so only the flags, the answer's form and Ask's tool list stay on the
   command line. One Windows still wouldn't start is refused with what to do.
+
+- **A letter that states its delivery day is no longer said to count from its date.** A fine with "zugestellt am
+  18.12.2026" on its yellow envelope was counted from that day, but its page still said "Counted from the letter
+  date" and asked when it arrived. The page now names the day it counts from, with *Not right? Enter the day* to
+  correct it. Where the question stays — another to-do leads the page, some dates count from the letter's date, or an
+  operating-cost statement's card needs the day — it says what the letter states. The card of a court order or a
+  dismissal then doesn't ask for the day either, and *Why this date?* of a rent increase and of the registration as
+  job-seeking names the stated day too. No date changes.
+- **A reading Claude Code gave up on is asked for once more.** When Claude's tries at the form Ordnung asks for run
+  out, Claude Code ends the call with an error of its own, and the letter failed at once with
+  "structured_output_retry_exhausted". Ordnung now asks once more, as for any answer it can't use, and says so in
+  plain words if that fails too. What the first call cost is counted, in *Settings → Privacy* and in the
+  benchmark's cost per letter.
+- **An objection to a fine is sent under the law on fines.** *How to send it* cited § 70 VwGO for a
+  Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
+  offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine
+  (Zwangsgeld) — its objection is a Widerspruch, runs for months or names another law — keeps its sender's law.
 
 ### Security
 

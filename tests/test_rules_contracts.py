@@ -1373,6 +1373,38 @@ def test_price_window_already_closed() -> None:
 # ---------------------------------------------------------------------------------- send guidance
 
 
+def test_an_objection_to_a_fine_is_sent_under_the_law_on_fines() -> None:
+    """A Bußgeldbescheid's Einspruch is the OWiG's, whoever sent the fine; a court's penal order is the StPO's."""
+
+    def check(party_kind: str | None, court: bool, cited: str) -> None:
+        guidance = send_guidance(
+            "objection", party_kind=party_kind, letter_kind="fine", court=court, today=TODAY
+        )
+        assert guidance.form == "written_form" and cited in guidance.form_note
+        cited_by = {channel.citation for channel in guidance.channels if channel.citation}
+        everything = " ".join([guidance.form_note, *cited_by])
+        assert not any(other in everything for other in ("VwGO", "SGG", "AO)"))
+        if not court:
+            assert cited_by == {cited}
+        assert next(c for c in guidance.channels if c.channel == "email").allowed is False
+
+    check_rows(
+        [
+            ("authority", False, "§ 67 Abs. 1 OWiG"),
+            (None, False, "§ 67 Abs. 1 OWiG"),
+            ("tax_office", False, "§ 67 Abs. 1 OWiG"),
+            ("authority", True, "§ 410 Abs. 1 StPO"),
+        ],
+        check,
+    )
+    # any other decision keeps its sender's law, and a company's "fine" is none under the OWiG
+    for party_kind, letter_kind in (("authority", "authority_letter"), ("transport", "fine")):
+        other = send_guidance("objection", party_kind=party_kind, letter_kind=letter_kind, today=TODAY)
+        assert "OWiG" not in other.form_note
+    tax = send_guidance("objection", party_kind="tax_office", letter_kind="tax_assessment", today=TODAY)
+    assert tax.form == "text_form"
+
+
 def test_send_guidance_rent_needs_signature() -> None:
     guidance = send_guidance(
         "cancellation", contract_category="rent", due=D("2026-10-05"), today=TODAY, region="NW"

@@ -72,7 +72,7 @@ from ordnung.models import (
 from ordnung.rules import LAST_CHECKED, RuleContext, compute_due, send_guidance
 from ordnung.rules.advice import ARREARS_CURE, HARDSHIP_EXCLUDED, billing_period_text
 from ordnung.rules.consumer import long_withdrawal_end
-from ordnung.rules.deadlines import postal_buffer
+from ordnung.rules.deadlines import postal_buffer, statute_rule
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.routing import (
     extraordinary_notice,
@@ -793,6 +793,36 @@ def translation_language(profile: Profile, letter_language: str) -> str | None:
     return None if user_language == letter_language else user_language
 
 
+#: Statutes whose decisions are no fine of the OWiG, whatever kind the letter was filed as: a tax office's or an
+#: authority's coercive fine (Zwangsgeld) has its own remedy.
+_OTHER_REMEDIES = frozenset({"ao_355", "vwgo_70", "sgg_84"})
+_FINE_REMEDIES = frozenset({"owig_67", "stpo_410"})
+
+
+def _answered_kind(store: Store, document: Document | None) -> str | None:
+    """The kind of the letter being answered, as the send guidance goes by it.
+
+    A coercive fine (Zwangsgeld) may be filed as a ``fine`` too, but its objection follows its sender's law: one whose
+    remedy is a Widerspruch, or whose objection names another law or runs for months — the OWiG and the StPO know only an
+    Einspruch within two weeks. Read from the to-dos' stored readings, which a date the person changes leaves alone."""
+    if document is None or document.kind != "fine":
+        return document.kind if document else None
+    objections = [
+        item.date_spec
+        for item in store.list_items(doc_id=document.id)
+        if item.date_spec is not None and item.date_spec.nature == "objection"
+    ]
+    laws = {statute_rule(spec) for spec in objections}
+    if laws & _FINE_REMEDIES:
+        return document.kind
+    coercive = (
+        (document.remedy is not None and document.remedy.type == "widerspruch")
+        or bool(laws & _OTHER_REMEDIES)
+        or any(spec.unit in ("months", "years") for spec in objections)
+    )
+    return None if coercive else document.kind
+
+
 def plan_letter(
     store: Store,
     kind: DraftKind,
@@ -846,7 +876,7 @@ def plan_letter(
         kind,
         contract_category=sources.contract.category if sources.contract else None,
         party_kind=party.kind if party else None,
-        letter_kind=sources.document.kind if sources.document else None,
+        letter_kind=_answered_kind(store, sources.document),
         due=due,
         region=party.region if party else None,
         today=today,

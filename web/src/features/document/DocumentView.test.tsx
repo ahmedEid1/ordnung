@@ -9,7 +9,7 @@ import { createMockServer } from "@/mocks/server";
 import { toast } from "@/components/ui/Toast";
 import { DocumentView } from "./DocumentView";
 import { DocumentWarnings } from "./Warnings";
-import { makeDetail, makeDoc, makeItem } from "./fixtures";
+import { makeDetail, makeDoc, makeItem, makeReceipt } from "./fixtures";
 
 async function detailFromMock(id: string): Promise<DocumentDetail> {
   const srv = createMockServer({ staticDemo: false, latency: 0 });
@@ -104,6 +104,36 @@ describe("Document viewer — the arrival day's name", () => {
     const letter = makeDetail({ document: makeDoc({ kind: "other", title: "A letter", ...dates }) });
     renderWithProviders(<DocumentView detail={letter} />, { client: client() });
     expect(screen.getByRole("article", { name: "A letter" })).toHaveTextContent(/Letter of .+, arrived /);
+  });
+
+  it("doesn't ask for a delivery day the letter states, and takes another one when asked to", async () => {
+    const spec = { type: "relative" as const, anchor: "receipt" as const, amount: 2, unit: "weeks" as const, nature: "objection" as const, text: "", anchor_date: "2026-09-12", date: null, time: null, legal_basis: null, delivery_rule: "none" as const, shift_rule: "auto" as const };
+    const summary = "Two weeks after delivery on Sat 12 Sep 2026 (as stated on the letter) is Sat 26 Sep 2026, so the deadline moves to Mon 28 Sep 2026.";
+    const item = makeItem({ title: "Object to the fine", kind: "deadline", due_date: "2026-09-28", date_spec: spec, computation: makeReceipt({ due_date: "2026-09-28", summary }) });
+    const detail = makeDetail({ document: makeDoc({ kind: "fine", title: "Bußgeldbescheid", doc_date: "2026-09-10", received_date: null }), items: [item] });
+    renderWithProviders(<DocumentView detail={detail} />, { client: client() });
+    expect(screen.getByRole("article", { name: "Bußgeldbescheid" })).toHaveTextContent("Counted from delivery on Sat 12 Sep 2026, as the letter states.");
+    expect(screen.queryByLabelText("Arrival date")).toBeNull();
+    Element.prototype.scrollIntoView = vi.fn(); // not in jsdom
+    await userEvent.setup().click(screen.getByRole("button", { name: "Not right? Enter the day" }));
+    expect(screen.getByLabelText("Arrival date")).toHaveFocus();
+    expect(screen.getByLabelText("Arrival date")).toHaveValue("");
+  });
+
+  it("keeps the question when another to-do leads, or an operating-cost statement's card wants the day", () => {
+    const spec = { type: "relative" as const, anchor: "receipt" as const, amount: 12, unit: "months" as const, nature: "objection" as const, text: "", anchor_date: null, date: null, time: null, legal_basis: null, delivery_rule: "none" as const, shift_rule: "auto" as const };
+    const summary = "12 months after delivery on Mon 4 Jan 2027 (as stated on the letter) is Tue 4 Jan 2028.";
+    const check = makeItem({ id: "itm_c", title: "Check the statement", kind: "deadline", due_date: "2028-01-04", date_spec: spec, computation: makeReceipt({ due_date: "2028-01-04", summary }) });
+    const pay = makeItem({ id: "itm_p", title: "Pay the back-payment", kind: "payment", due_date: "2027-01-31", priority: "high", amount: 120 });
+    const document = makeDoc({ kind: "utility_bill", title: "Statement", doc_date: "2026-12-29", received_date: null });
+    const says = /The letter says Mon 4 Jan 2027, so we count from that day/;
+    const { unmount } = renderWithProviders(<DocumentView detail={makeDetail({ document, items: [pay, check] })} />, { client: client() });
+    expect(screen.getByText(says)).toBeInTheDocument();
+    unmount();
+    const advice = { kind: "operating_costs" as const, title: "Operating-cost statement", summary: "", urgent: false, steps: [], facts: [], help: [], rule_ids: [], draft_kind: null };
+    const wanted = makeDetail({ document, items: [check], advice: advice as unknown as DocumentDetail["advice"] });
+    renderWithProviders(<DocumentView detail={wanted} />, { client: client() });
+    expect(screen.getByText(says)).toBeInTheDocument();
   });
 });
 
