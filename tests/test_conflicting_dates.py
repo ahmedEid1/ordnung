@@ -1499,6 +1499,12 @@ def test_a_payment_asked_for_with_its_tax_keeps_the_period_after_it() -> None:
         "Wir bitten um Zahlung von 119,00 € inkl. 19 % MwSt. (19,00 €) {}.",
         "Wir bitten um Zahlung von 119,00 € inklusive der gesetzlichen Mehrwertsteuer {}.",
         "Zahlbar sind 119,00 € zzgl. Versandkosten und MwSt. {}.",
+        "Bitte überweisen Sie 119,00 € einschl. 19 % MwSt. {}.",
+        "Wir bitten um Zahlung von 119,00 € einschl. MwSt. {}.",
+        "Wir bitten um Zahlung von 119,00 € inkl. gesetzl. USt. {}.",
+        "Wir erwarten Ihre Zahlung von 119,00 € incl. MWSt. {}.",
+        "Bitte überweisen Sie 119,00 € inkl. MwSt. (19 %) {}.",
+        "Zahlbar sind 119,00 € inkl. Umsatzsteuer (19 %) {}.",
     )
 
     def check(request: str, period: str) -> None:
@@ -1546,6 +1552,8 @@ NO_PAYMENT_DATES = [
     "Please pay in advance and the parts are delivered within 10 days of the invoice date.",
     "Wir bitten um Zahlung von 87,30 € inkl. 19 % MwSt. Die Teile versenden wir innerhalb von 5 Tagen.",
     "Wir bitten um Zahlung von 87,30 € inkl. MwSt., Versand innerhalb von 5 Tagen.",
+    "Wir bitten um Zahlung von 87,30 € einschl. MwSt. (19 %). Die Teile versenden wir innerhalb von 5 Tagen.",
+    "Bitte überweisen Sie 87,30 € inkl. MwSt. (2 % Skonto innerhalb von 10 Tagen).",
     "Bitte überweisen Sie 87,30 € inkl. 19 % MwSt., innerhalb von 10 Tagen abzüglich 2 %.",
     "Die Teile werden nach Zahlung verschickt, spätestens innerhalb von 10 Tagen.",
     "Beanstandungen teilen Sie uns bitte innerhalb von 7 Tagen mit, Zahlungsziel siehe unten.",

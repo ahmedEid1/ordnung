@@ -310,9 +310,10 @@ _ASIDE = re.compile(r"\([^()]*\)")
 #: innerhalb …"): its percentage is no discount's.
 _EXTRA = r"(?:mwst|mehrwertsteuer|ust|umsatzsteuer|vat|versand(?:kosten)?|porto)\b\.?"
 _WITH_EXTRA = re.compile(
-    r",?\s*\b(?:(?:inkl|incl|zzgl)\b\.?|inklusive|einschließlich|zuzüglich|including|plus)\s*"
+    r",?\s*\b(?:(?:inkl|incl|einschl|zzgl)\b\.?|inklusive|einschließlich|zuzüglich|including|plus)\s*"
     r"(?:(?:der|des|gesetzliche[nr]?|gesetzl\.|ges\.|geltenden?|gültigen?|jeweils)\s+){0,4}"
-    rf"(?:\d+(?:,\d+)?\s*%\s*)?(?:\d[\d.,]*\s*(?:€|eur|euro)\s*)?{_EXTRA}(?:\s*(?:und|and|&)\s+{_EXTRA})?",
+    rf"(?:\d+(?:,\d+)?\s*%\s*)?(?:\d[\d.,]*\s*(?:€|eur|euro)\s*)?{_EXTRA}(?:\s*(?:und|and|&)\s+{_EXTRA})?"
+    r"(?:\s*\(\s*\d+(?:,\d+)?\s*%\s*\))?",
     re.IGNORECASE,
 )
 _ARRIVAL_ANCHORS = ("rechnungseingang", "rechnungserhalt", "erhalt", "zugang", "receipt")
@@ -348,13 +349,14 @@ _OWN_DECISION_AFTER = re.compile(
 )
 #: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote …
 _SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-ZÄÖÜ\"(])")
-#: … also after "inkl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.", then "MwSt.) innerhalb
-#: von 10 Tagen.", "Wir bitten um Zahlung von …", "Zu zahlen sind …") or after "MwSt." before a bracket ("inkl. 19 % MwSt.
-#: (19,00 €) innerhalb …"): the line is read whole too (:func:`letter_statements`).
+#: … also after "inkl." or "inkl. gesetzl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.",
+#: then "MwSt.) innerhalb von 10 Tagen.", "Wir bitten um Zahlung von …", "Zu zahlen sind …") or after "MwSt." before a
+#: bracket ("inkl. 19 % MwSt. (19,00 €) innerhalb …"): the line is read whole too (:func:`letter_statements`).
 _ASKED_INCLUDING = re.compile(
     r"\b(?:(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie|please\s+pay|zahlbar"
     r"|zu\s+(?:(?:be)?zahlen|überweisen|begleichen|entrichten)"
-    r"|(?:um|erwarten|erbitten)\s+(?:\w+\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich))\b[^\n]*\b(?:inkl|zzgl|(?P<tax>mwst|ust))\.$",
+    r"|(?:um|erwarten|erbitten)\s+(?:\w+\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich))\b[^\n]*"
+    r"\b(?:(?:inkl|incl|einschl|zzgl)\.(?:\s+(?:der\s+)?(?:gesetzl|ges)\.)?|(?P<tax>mwst|ust)\.)$",
     re.IGNORECASE,
 )
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
@@ -899,11 +901,18 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
             found += _relative(clause, grounding)
             found += _relative_deadline(clause, grounding)
             found += _letter_dates(clause, dates, grounding)
-        for (clause, _), (rest, dates) in itertools.pairwise(clauses):
+        for at, (clause, _) in enumerate(clauses):
             asked = _ASKED_INCLUDING.search(clause)
-            if asked is not None and (asked["tax"] is None or rest.lstrip().startswith("(")):
-                whole, moved = asked.group() + rest, len(asked.group())
-                found += _explicit(whole, [(s + moved, e + moved, d) for s, e, d in dates], grounding)
+            whole, dated = "", []
+            for rest, dates in clauses[at + 1 : at + 3]:  # "… inkl.", "MwSt.", "(19 %) innerhalb …"
+                if asked is None or (asked["tax"] and not rest.lstrip().startswith("(")):
+                    break
+                moved = len(asked.group())
+                whole = asked.group() + rest
+                dated += [(start + moved, end + moved, day) for start, end, day in dates]
+                asked = _ASKED_INCLUDING.match(whole)
+            if whole:
+                found += _explicit(whole, dated, grounding)
                 found += _relative(whole, grounding)
     return found
 
