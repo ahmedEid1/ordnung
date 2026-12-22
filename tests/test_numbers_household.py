@@ -42,9 +42,10 @@ DEMO_DB = ROOT / "src" / "ordnung" / "demo" / "demo_db"
 STAMP = "2026-01-01T08:00:00Z"
 #: What :class:`~ordnung.models.MyNumbers` holds (the page before the household parts).
 MY_NUMBERS_FIELDS = ("today", "about_you", "documents", "organisations", "open_cases", "masked")
-#: The demo's *My numbers* page (its MyNumbers fields, as sorted JSON) at commit 3d99de42, before
-#: the household parts: a demo without a household must keep it byte for byte.
-DEMO_PAGE_SHA256 = "8dbf8cbcbdcfc1c66c38591fab788862486351f896d0a77ddbae1877b27ef9c1"
+#: The demo's *My numbers* page (its MyNumbers fields, as sorted JSON): a demo without a household must keep it
+#: byte for byte. Taken again when the demo's letters were read again, and only then: the readings before gave,
+#: under the same code, the page of commit 3d99de42, before the household parts.
+DEMO_PAGE_SHA256 = "c8cae5d763ea4a49f13b86ed12f03c8d2bd0ff3955779365cf52bb1f5f948a86"
 
 
 @pytest.fixture(autouse=True)

@@ -24,7 +24,7 @@ from ordnung.llm.base import ClaudeNotInstalled
 
 DEMO_DB = Path(__file__).resolve().parents[1] / "src" / "ordnung" / "demo" / "demo_db"
 #: The Ask fingerprint of the demo, pinned: Ordnung's reading of pictures must never move it.
-DEMO_FINGERPRINT = "6d63e0d2ead937a6c8e4fd974c537b368c20101035bd70fc8f1038096a550b08"
+DEMO_FINGERPRINT = "c168d1b123da3ade1dbb3d6706012b7ff1117a0b0b1b9c21f7c2d776596b0b56"
 PICTURE_WORDS = "Hausverwaltung Beispiel GmbH · Ihr Kellerabteil 7 · Gebäude Süd"
 
 

@@ -1,0 +1,144 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"2b0aaebbbfd5786de7cbbd597f37ac143f601f5a4b11d5d46c3a89ed6ec4d5b1\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_5c5axexztnw6"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- Ausländerbehörde Musterstadt (immigration_office)\n- Beitragsservice Musterstadt (public_broadcaster)\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (tel"
+  },
+  "response": {
+    "text": "{\"area\":\"leisure\",\"case_title\":\"Library Overdue Items Reminder\",\"kind\":\"dunning\",\"language\":\"de\",\"document_date\":\"2026-09-22\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"Stadtbibliothek Musterstadt\",\"kind\":\"other\",\"address\":\"Bibliotheksplatz 2 · 12345 Musterstadt\",\"phone\":\"0123 400-7700\",\"identifiers\":[]},\"title\":\"1st reminder: overdue library items and fees\",\"summary\":\"The Stadtbibliothek Musterstadt sent a first reminder (1. Mahnung) that two borrowed items are overdue, with accrued fees of €4.50, asking Sam Rivera to return the items by 2 October 2026.\",\"explanation\":\"The city library is reminding you that two items you borrowed are overdue and you already owe €4.50 in fees. Return the items (via the service desk, ticket machine, or the 24-hour return box) by the date shown to stop further fees. If there is no reservation on them, you may instead extend the loan online in your library account. If you don't return them, fees rise by €0.50 per item for each opening day, and once fees reach €10 your library account will be blocked from further loans. This is an administrative reminder, not a legal notice, so no formal objection applies.\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Return the overdue library items\",\"action\":\"Return both overdue items (via the service desk, ticket machine, or the 24-hour return box) or extend the loan online if no reservation exists.\",\"consequence\":\"Fees increase by €0.50 per item per opening day, and the library account is blocked from further loans once fees reach €10.\",\"priority\":\"critical\",\"quote\":\"Bitte geben Sie die Medien bis zum 02.10.2026 zurück.\",\"date\":{\"type\":\"fixed\",\"date\":\"2026-10-02\",\"text\":\"bis zum 02.10.2026\",\"nature\":\"other\",\"shift_rule\":\"auto\"}},{\"kind\":\"payment\",\"title\":\"Pay accrued library fees\",\"amount\":4.5,\"currency\":\"EUR\",\"direction\":\"out\",\"action\":\"Pay the €4.50 in fees at the service desk or ticket machine when returning the items.\",\"consequence\":\"Unpaid fees keep accruing and additional fees are added for late items.\",\"priority\":\"normal\",\"quote\":\"Die bisher entstandenen Gebühren in Höhe von 4,50 € können Sie bei der Rückgabe an der Servicetheke oder am Kassenautomaten bezahlen.\",\"date\":{\"type\":\"fixed\",\"date\":\"2026-10-02\",\"text\":\"bis zum 02.10.2026\",\"nature\":\"payment\",\"shift_rule\":\"auto\"}}],\"key_facts\":[{\"label\":\"User number (Benutzer-Nr.)\",\"value\":\"0481 1123 5\",\"quote\":\"Benutzer-Nr.   0481 1123 5\"},{\"label\":\"Total fees due (Summe der Gebühren)\",\"value\":\"4,50 €\",\"quote\":\"Summe der Gebühren   4,50 €\"},{\"label\":\"Return deadline\",\"value\":\"02.10.2026\",\"quote\":\"Bitte geben Sie die Medien bis zum 02.10.2026 zurück.\"},{\"label\":\"Fee increase after deadline\",\"value\":\"0,50 € pro Medium und Öffnungstag\",\"quote\":\"Nach Ablauf dieser Frist erhöhen sich die Gebühren um 0,50 € pro Medium und Öffnungstag; ab einem Gebührenstand von 10,00 € wird Ihr Benutzerkonto für weitere Ausleihen gesperrt.\"},{\"label\":\"Account blocking threshold\",\"value\":\"10,00 €\",\"quote\":\"Nach Ablauf dieser Frist erhöhen sich die Gebühren um 0,50 € pro Medium und Öffnungstag; ab einem Gebührenstand von 10,00 € wird Ihr Benutzerkonto für weitere Ausleihen gesperrt.\"}],\"references\":[{\"label\":\"Benutzer-Nr.\",\"value\":\"0481 1123 5\"},{\"label\":\"Mediennummer\",\"value\":\"30031 004 812\"},{\"label\":\"Mediennummer\",\"value\":\"30031 017 455\"}],\"payment\":{\"iban\":\"DE51123456000000100017\",\"iban_valid\":null,\"payee\":\"Stadtkasse Musterstadt\",\"reference\":null},\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"contract\":null,\"change\":null,\"high_stakes_kind\":null,\"urgency\":\"critical\",\"tax_relevant\":false,\"tax_note\":null,\"warnings\":[],\"explanation_dup_check\":\"false\"}",
+    "data": {
+      "area": "leisure",
+      "case_title": "Library Overdue Items Reminder",
+      "kind": "dunning",
+      "language": "de",
+      "document_date": "2026-09-22",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "Stadtbibliothek Musterstadt",
+        "kind": "other",
+        "address": "Bibliotheksplatz 2 · 12345 Musterstadt",
+        "phone": "0123 400-7700",
+        "identifiers": []
+      },
+      "title": "1st reminder: overdue library items and fees",
+      "summary": "The Stadtbibliothek Musterstadt sent a first reminder (1. Mahnung) that two borrowed items are overdue, with accrued fees of €4.50, asking Sam Rivera to return the items by 2 October 2026.",
+      "explanation": "The city library is reminding you that two items you borrowed are overdue and you already owe €4.50 in fees. Return the items (via the service desk, ticket machine, or the 24-hour return box) by the date shown to stop further fees. If there is no reservation on them, you may instead extend the loan online in your library account. If you don't return them, fees rise by €0.50 per item for each opening day, and once fees reach €10 your library account will be blocked from further loans. This is an administrative reminder, not a legal notice, so no formal objection applies.",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return the overdue library items",
+          "action": "Return both overdue items (via the service desk, ticket machine, or the 24-hour return box) or extend the loan online if no reservation exists.",
+          "consequence": "Fees increase by €0.50 per item per opening day, and the library account is blocked from further loans once fees reach €10.",
+          "priority": "critical",
+          "quote": "Bitte geben Sie die Medien bis zum 02.10.2026 zurück.",
+          "date": {
+            "type": "fixed",
+            "date": "2026-10-02",
+            "text": "bis zum 02.10.2026",
+            "nature": "other",
+            "shift_rule": "auto"
+          }
+        },
+        {
+          "kind": "payment",
+          "title": "Pay accrued library fees",
+          "amount": 4.5,
+          "currency": "EUR",
+          "direction": "out",
+          "action": "Pay the €4.50 in fees at the service desk or ticket machine when returning the items.",
+          "consequence": "Unpaid fees keep accruing and additional fees are added for late items.",
+          "priority": "normal",
+          "quote": "Die bisher entstandenen Gebühren in Höhe von 4,50 € können Sie bei der Rückgabe an der Servicetheke oder am Kassenautomaten bezahlen.",
+          "date": {
+            "type": "fixed",
+            "date": "2026-10-02",
+            "text": "bis zum 02.10.2026",
+            "nature": "payment",
+            "shift_rule": "auto"
+          }
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "User number (Benutzer-Nr.)",
+          "value": "0481 1123 5",
+          "quote": "Benutzer-Nr.   0481 1123 5"
+        },
+        {
+          "label": "Total fees due (Summe der Gebühren)",
+          "value": "4,50 €",
+          "quote": "Summe der Gebühren   4,50 €"
+        },
+        {
+          "label": "Return deadline",
+          "value": "02.10.2026",
+          "quote": "Bitte geben Sie die Medien bis zum 02.10.2026 zurück."
+        },
+        {
+          "label": "Fee increase after deadline",
+          "value": "0,50 € pro Medium und Öffnungstag",
+          "quote": "Nach Ablauf dieser Frist erhöhen sich die Gebühren um 0,50 € pro Medium und Öffnungstag; ab einem Gebührenstand von 10,00 € wird Ihr Benutzerkonto für weitere Ausleihen gesperrt."
+        },
+        {
+          "label": "Account blocking threshold",
+          "value": "10,00 €",
+          "quote": "Nach Ablauf dieser Frist erhöhen sich die Gebühren um 0,50 € pro Medium und Öffnungstag; ab einem Gebührenstand von 10,00 € wird Ihr Benutzerkonto für weitere Ausleihen gesperrt."
+        }
+      ],
+      "references": [
+        {
+          "label": "Benutzer-Nr.",
+          "value": "0481 1123 5"
+        },
+        {
+          "label": "Mediennummer",
+          "value": "30031 004 812"
+        },
+        {
+          "label": "Mediennummer",
+          "value": "30031 017 455"
+        }
+      ],
+      "payment": {
+        "iban": "DE51123456000000100017",
+        "iban_valid": null,
+        "payee": "Stadtkasse Musterstadt",
+        "reference": null
+      },
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "contract": null,
+      "change": null,
+      "high_stakes_kind": null,
+      "urgency": "critical",
+      "tax_relevant": false,
+      "tax_note": null,
+      "warnings": [],
+      "explanation_dup_check": "false"
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5111,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 2283,
+      "cost_usd": 0.062355,
+      "duration_ms": 47201,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

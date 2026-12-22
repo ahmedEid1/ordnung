@@ -1088,6 +1088,20 @@ def test_demo_payment_answers_name_the_rent_and_the_scam_demand(demo_records: De
     assert sum(any('"do_not_pay":[{' in r for r in record["results"]) for record, _ in payments) >= 4
 
 
+def test_demo_answers_never_give_the_safe_day_as_a_day_to_post_by(demo_records: DemoRecords) -> None:
+    """A special cancellation has three days: it is posted by ``send_by``, arrives safely by ``safe_date`` (the
+    last working day before the end) and counts until ``cancel_by``. Posted on the safe day it could arrive too
+    late, so no demo answer says to."""
+    listed = 0
+    for name, record, answer in demo_records:
+        for safe in {day for r in record["results"] for day in re.findall(r'"safe_date":"([\d-]+)"', r)}:
+            listed += 1
+            day = date.fromisoformat(safe)
+            posted = rf"\b(?:send|sent|post|posted|posting)\b[^.;:,()]*\b{day.day} {day:%b} {day.year}"
+            assert not re.search(posted, answer.text, re.IGNORECASE), (name, answer.text)
+    assert listed >= 4  # the price rise's letter is in four of the eight tray states
+
+
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------
 

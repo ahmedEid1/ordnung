@@ -1,0 +1,197 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"d67fd54ac806da52bf6cae8c87b41f230cbad250b771807365fcd6e290811022\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_tszxajp80vd5"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (telecom)\n- Musterstadt Verkehrsbetriebe GmbH (transport)\n- Stadtwerke Musterstadt GmbH (utility)\n- Wohnbau"
+  },
+  "response": {
+    "text": "{\"area\":\"insurance\",\"case_title\":\"Private Liability Insurance – Policy Update (Nachtrag Nr. 1)\",\"kind\":\"insurance\",\"language\":\"German\",\"document_date\":\"2026-01-19\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"Muster Versicherung AG\",\"kind\":\"insurer\",\"address\":\"Versicherungsring 20 · 12352 Beispielstadt\",\"phone\":\"0123 7070-0\",\"email\":null,\"website\":\"www.muster-versicherung.example\",\"identifiers\":[{\"label\":\"Handelsregister\",\"value\":\"Amtsgericht Beispielstadt HRB 1887\"},{\"label\":\"Versicherungsteuer-Nr.\",\"value\":\"812/V/4471\"},{\"label\":\"Gläubiger-ID\",\"value\":\"DE71ZZZ00000447122\"}]},\"references\":[{\"label\":\"Vers.-Nr.\",\"value\":\"PHV 71-4471220\"},{\"label\":\"Kundennummer\",\"value\":\"K 2231 0917\"},{\"label\":\"Mandatsreferenz\",\"value\":\"PHV71-4471220-01\"}],\"contract\":{\"name\":\"Privat-Haftpflichtversicherung\",\"category\":\"insurance\",\"is_consumer\":true,\"is_basic_supply\":false,\"concluded_date\":\"2023-11-24\",\"start_date\":\"2023-12-01\",\"end_date\":null,\"initial_term_months\":12,\"renewal_term_months\":12,\"notice_statutory\":false,\"notice_before_end\":false,\"notice_basis\":\"end_of_term\",\"notice_day\":null,\"notice_value\":3,\"notice_unit\":\"months\",\"cost_amount\":59.9,\"cost_interval\":\"yearly\",\"customer_number\":\"K 2231 0917\",\"quotes\":[\"Vertragsdauer   1 Jahr mit automatischer Verlängerung um jeweils ein Jahr\",\"Der Vertrag verlängert sich jeweils um ein weiteres Jahr, wenn er nicht spätestens drei Monate vor Ablauf des Versicherungsjahres in Textform gekündigt wird.\",\"Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht.\"]},\"change\":null,\"items\":[{\"kind\":\"payment\",\"title\":\"Annual insurance premium (Jahresbeitrag) debit\",\"action\":\"Make sure there are sufficient funds in your account for the automatic SEPA direct debit.\",\"consequence\":null,\"amount\":59.9,\"currency\":\"EUR\",\"direction\":\"out\",\"priority\":\"low\",\"location\":null,\"date\":{\"type\":\"fixed\",\"date\":\"2026-12-01\",\"text\":\"Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht.\",\"nature\":\"payment\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"time\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\",\"legal_basis\":null},\"recurrence\":{\"interval\":1,\"unit\":\"years\",\"day_of_month\":null,\"working_day\":null},\"quote\":\"Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht.\"}],\"key_facts\":[{\"label\":\"Annual premium (Jahresbeitrag)\",\"value\":\"59,90 €\",\"quote\":\"jährlich zum 01.12.   50,34 €   9,56 €   59,90 €\"},{\"label\":\"Net premium (Nettobeitrag)\",\"value\":\"50,34 €\",\"quote\":\"jährlich zum 01.12.   50,34 €   9,56 €   59,90 €\"},{\"label\":\"Insurance tax (Versicherungsteuer, 19%)\",\"value\":\"9,56 €\",\"quote\":\"jährlich zum 01.12.   50,34 €   9,56 €   59,90 €\"},{\"label\":\"Coverage sum, personal/property/financial damage (Deckungssumme)\",\"value\":\"10.000.000 € pauschal\",\"quote\":\"Deckungssummen   10.000.000 € pauschal für Personen-, Sach- und Vermögensschäden;\"},{\"label\":\"Coverage for rented property damage (Mietsachschäden)\",\"value\":\"1.000.000 €\",\"quote\":\"Mietsachschäden 1.000.000 €; fremde Schlüssel 50.000 €, keine Selbstbeteiligung\"},{\"label\":\"Coverage for lost third-party keys (fremde Schlüssel)\",\"value\":\"50.000 €\",\"quote\":\"Mietsachschäden 1.000.000 €; fremde Schlüssel 50.000 €, keine Selbstbeteiligung\"},{\"label\":\"Policy start (Versicherungsbeginn)\",\"value\":\"01.12.2023\",\"quote\":\"Versicherungsbeginn   01.12.2023, 00:00 Uhr\"},{\"label\":\"Notice period (Kündigungsfrist)\",\"value\":\"drei Monate vor Ablauf des Versicherungsjahres\",\"quote\":\"Der Vertrag verlängert sich jeweils um ein weiteres Jahr, wenn er nicht spätestens drei Monate vor Ablauf des Versicherungsjahres in Textform gekündigt wird.\"},{\"label\":\"SEPA mandate reference (Mandatsreferenz)\",\"value\":\"PHV71-4471220-01\",\"quote\":\"Der Beitrag wird jährlich zur Hauptfälligkeit per SEPA-Lastschrift von Ihrem Konto bei der Musterbank eG eingezogen (Mandatsreferenz PHV71-4471220-01).\"}],\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"payment\":null,\"warnings\":[],\"high_stakes_kind\":null,\"urgency\":\"low\",\"tax_relevant\":true,\"tax_note\":\"Contributions to private liability insurance can be deductible as special expenses (Sonderausgaben für Vorsorgeaufwendungen) in the German tax return.\",\"explanation\":\"This is an updated policy schedule (Nachtrag Nr. 1) from Muster Versicherung AG for your private liability insurance (Privat-Haftpflichtversicherung), issued after you reported a new address and bank account. It replaces the earlier schedule and confirms your coverage (€10,000,000 flat for personal/property/financial damage) and that the annual premium of €59.90 will again be collected automatically by direct debit, next on 1 December 2026. No action is needed now beyond keeping enough funds in your account. The policy renews each year automatically; if you ever want to cancel, it must be done in writing at least three months before the insurance year ends — the app will show the exact window if you choose to cancel.\",\"summary\":\"Muster Versicherung AG sent Sam Rivera an updated policy schedule (Nachtrag Nr. 1) for their private liability insurance, confirming a new address and bank details; the next annual premium of €59.90 will be debited automatically on 1 December 2026.\",\"title\":\"Private Liability Insurance – Updated Policy Schedule (Nachtrag Nr. 1)\"}",
+    "data": {
+      "area": "insurance",
+      "case_title": "Private Liability Insurance – Policy Update (Nachtrag Nr. 1)",
+      "kind": "insurance",
+      "language": "German",
+      "document_date": "2026-01-19",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "Muster Versicherung AG",
+        "kind": "insurer",
+        "address": "Versicherungsring 20 · 12352 Beispielstadt",
+        "phone": "0123 7070-0",
+        "email": null,
+        "website": "www.muster-versicherung.example",
+        "identifiers": [
+          {
+            "label": "Handelsregister",
+            "value": "Amtsgericht Beispielstadt HRB 1887"
+          },
+          {
+            "label": "Versicherungsteuer-Nr.",
+            "value": "812/V/4471"
+          },
+          {
+            "label": "Gläubiger-ID",
+            "value": "DE71ZZZ00000447122"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Vers.-Nr.",
+          "value": "PHV 71-4471220"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "K 2231 0917"
+        },
+        {
+          "label": "Mandatsreferenz",
+          "value": "PHV71-4471220-01"
+        }
+      ],
+      "contract": {
+        "name": "Privat-Haftpflichtversicherung",
+        "category": "insurance",
+        "is_consumer": true,
+        "is_basic_supply": false,
+        "concluded_date": "2023-11-24",
+        "start_date": "2023-12-01",
+        "end_date": null,
+        "initial_term_months": 12,
+        "renewal_term_months": 12,
+        "notice_statutory": false,
+        "notice_before_end": false,
+        "notice_basis": "end_of_term",
+        "notice_day": null,
+        "notice_value": 3,
+        "notice_unit": "months",
+        "cost_amount": 59.9,
+        "cost_interval": "yearly",
+        "customer_number": "K 2231 0917",
+        "quotes": [
+          "Vertragsdauer   1 Jahr mit automatischer Verlängerung um jeweils ein Jahr",
+          "Der Vertrag verlängert sich jeweils um ein weiteres Jahr, wenn er nicht spätestens drei Monate vor Ablauf des Versicherungsjahres in Textform gekündigt wird.",
+          "Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht."
+        ]
+      },
+      "change": null,
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Annual insurance premium (Jahresbeitrag) debit",
+          "action": "Make sure there are sufficient funds in your account for the automatic SEPA direct debit.",
+          "consequence": null,
+          "amount": 59.9,
+          "currency": "EUR",
+          "direction": "out",
+          "priority": "low",
+          "location": null,
+          "date": {
+            "type": "fixed",
+            "date": "2026-12-01",
+            "text": "Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht.",
+            "nature": "payment",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "time": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto",
+            "legal_basis": null
+          },
+          "recurrence": {
+            "interval": 1,
+            "unit": "years",
+            "day_of_month": null,
+            "working_day": null
+          },
+          "quote": "Der nächste Jahresbeitrag in Höhe von 59,90 € wird am 01.12.2026 von Ihrem Konto abgebucht."
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Annual premium (Jahresbeitrag)",
+          "value": "59,90 €",
+          "quote": "jährlich zum 01.12.   50,34 €   9,56 €   59,90 €"
+        },
+        {
+          "label": "Net premium (Nettobeitrag)",
+          "value": "50,34 €",
+          "quote": "jährlich zum 01.12.   50,34 €   9,56 €   59,90 €"
+        },
+        {
+          "label": "Insurance tax (Versicherungsteuer, 19%)",
+          "value": "9,56 €",
+          "quote": "jährlich zum 01.12.   50,34 €   9,56 €   59,90 €"
+        },
+        {
+          "label": "Coverage sum, personal/property/financial damage (Deckungssumme)",
+          "value": "10.000.000 € pauschal",
+          "quote": "Deckungssummen   10.000.000 € pauschal für Personen-, Sach- und Vermögensschäden;"
+        },
+        {
+          "label": "Coverage for rented property damage (Mietsachschäden)",
+          "value": "1.000.000 €",
+          "quote": "Mietsachschäden 1.000.000 €; fremde Schlüssel 50.000 €, keine Selbstbeteiligung"
+        },
+        {
+          "label": "Coverage for lost third-party keys (fremde Schlüssel)",
+          "value": "50.000 €",
+          "quote": "Mietsachschäden 1.000.000 €; fremde Schlüssel 50.000 €, keine Selbstbeteiligung"
+        },
+        {
+          "label": "Policy start (Versicherungsbeginn)",
+          "value": "01.12.2023",
+          "quote": "Versicherungsbeginn   01.12.2023, 00:00 Uhr"
+        },
+        {
+          "label": "Notice period (Kündigungsfrist)",
+          "value": "drei Monate vor Ablauf des Versicherungsjahres",
+          "quote": "Der Vertrag verlängert sich jeweils um ein weiteres Jahr, wenn er nicht spätestens drei Monate vor Ablauf des Versicherungsjahres in Textform gekündigt wird."
+        },
+        {
+          "label": "SEPA mandate reference (Mandatsreferenz)",
+          "value": "PHV71-4471220-01",
+          "quote": "Der Beitrag wird jährlich zur Hauptfälligkeit per SEPA-Lastschrift von Ihrem Konto bei der Musterbank eG eingezogen (Mandatsreferenz PHV71-4471220-01)."
+        }
+      ],
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "payment": null,
+      "warnings": [],
+      "high_stakes_kind": null,
+      "urgency": "low",
+      "tax_relevant": true,
+      "tax_note": "Contributions to private liability insurance can be deductible as special expenses (Sonderausgaben für Vorsorgeaufwendungen) in the German tax return.",
+      "explanation": "This is an updated policy schedule (Nachtrag Nr. 1) from Muster Versicherung AG for your private liability insurance (Privat-Haftpflichtversicherung), issued after you reported a new address and bank account. It replaces the earlier schedule and confirms your coverage (€10,000,000 flat for personal/property/financial damage) and that the annual premium of €59.90 will again be collected automatically by direct debit, next on 1 December 2026. No action is needed now beyond keeping enough funds in your account. The policy renews each year automatically; if you ever want to cancel, it must be done in writing at least three months before the insurance year ends — the app will show the exact window if you choose to cancel.",
+      "summary": "Muster Versicherung AG sent Sam Rivera an updated policy schedule (Nachtrag Nr. 1) for their private liability insurance, confirming a new address and bank details; the next annual premium of €59.90 will be debited automatically on 1 December 2026.",
+      "title": "Private Liability Insurance – Updated Policy Schedule (Nachtrag Nr. 1)"
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6395,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 2555,
+      "cost_usd": 0.07628299999999999,
+      "duration_ms": 55774,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

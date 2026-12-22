@@ -1,0 +1,139 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"0d5ac924da7891fb9e2c1f63448d881ac4c5b7346ee867f62b0b659518d57df5\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_1ndcj96tf28z"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (telecom)\n- Global Talent Scholarship Foundation (other)\n- Hochschule Musterstadt (university)\n- Muster BKK"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"title\":\"First payment reminder (1. Mahnung) - Invoice TM-2026-0048213\",\"summary\":\"TechMarkt Online GmbH sent a first payment reminder (1. Mahnung) for invoice TM-2026-0048213 dated 20 August 2026, which was due on 3 September 2026. They demand the total amount of 94.99 EUR (including a 5.00 EUR reminder fee) by 30 September 2026.\",\"explanation\":\"TechMarkt Online is asking you to pay an overdue invoice plus a late fee, total 94.99 EUR, by the deadline shown. If you already paid, you can ignore this letter. If not, pay the full amount using the account details given, quoting the reference TM-2026-0048213, before the deadline. If payment does not arrive in time, the company says it will hand the debt to a collection agency (Inkasso), which will add further costs. If you dispute the invoice or the fee, contact TechMarkt Online directly to clarify before the deadline.\",\"language\":\"de\",\"document_date\":\"2026-09-10\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"TechMarkt Online GmbH\",\"kind\":\"retailer\",\"address\":\"Handelsstrasse 88, 12353 Beispielburg\",\"email\":\"kundenservice@techmarkt-online.example\",\"phone\":\"0123 6655440\",\"website\":\"www.techmarkt-online.example\",\"identifiers\":[{\"label\":\"USt-IdNr.\",\"value\":\"DE482133778\"},{\"label\":\"Amtsgericht / HRB\",\"value\":\"Beispielburg HRB 48213\"},{\"label\":\"Steuernummer\",\"value\":\"212/5812/0048\"}]},\"references\":[{\"label\":\"Kundennummer\",\"value\":\"K-7719034\"},{\"label\":\"Rechnungs-Nr.\",\"value\":\"TM-2026-0048213\"}],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the overdue invoice plus reminder fee\",\"action\":\"Pay the total amount of 94.99 EUR to TechMarkt Online's account by the deadline shown, quoting the reference TM-2026-0048213.\",\"consequence\":\"If the payment does not arrive in time, the claim will be passed on to a debt collection agency (Inkassodienstleister), causing further costs.\",\"amount\":94.99,\"currency\":\"EUR\",\"direction\":\"out\",\"priority\":\"critical\",\"date\":{\"type\":\"fixed\",\"date\":\"2026-09-30\",\"text\":\"bis spaetestens 30.09.2026\",\"nature\":\"payment\",\"shift_rule\":\"auto\"},\"quote\":\"Bitte ueberweisen Sie den Gesamtbetrag von 94,99 EUR bis spaetestens 30.09.2026 auf unser Konto.\"}],\"key_facts\":[{\"label\":\"Invoice date (Rechnungsdatum)\",\"value\":\"20.08.2026\",\"quote\":\"TM-2026-0048213   20.08.2026   03.09.2026   89,99 EUR\"},{\"label\":\"Original due date (faellig am)\",\"value\":\"03.09.2026\",\"quote\":\"Die Zahlung war am 03.09.2026 faellig.\"},{\"label\":\"Open amount (offener Betrag)\",\"value\":\"89,99 EUR\",\"quote\":\"TM-2026-0048213   20.08.2026   03.09.2026   89,99 EUR\"},{\"label\":\"Reminder fee (Mahngebuehr)\",\"value\":\"5,00 EUR\",\"quote\":\"Mahngebuehr   5,00 EUR\"},{\"label\":\"Total amount (Gesamtbetrag)\",\"value\":\"94,99 EUR\",\"quote\":\"Gesamtbetrag   94,99 EUR\"}],\"payment\":{\"iban\":\"DE70123478000048213000\",\"iban_valid\":null,\"payee\":\"TechMarkt Online GmbH\",\"reference\":\"TM-2026-0048213\"},\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"warnings\":[],\"urgency\":\"critical\",\"tax_relevant\":false,\"tax_note\":null,\"high_stakes_kind\":null,\"area\":\"money\",\"case_title\":\"Payment reminder from TechMarkt Online for invoice TM-2026-0048213\",\"contract\":null,\"change\":null}",
+    "data": {
+      "kind": "dunning",
+      "title": "First payment reminder (1. Mahnung) - Invoice TM-2026-0048213",
+      "summary": "TechMarkt Online GmbH sent a first payment reminder (1. Mahnung) for invoice TM-2026-0048213 dated 20 August 2026, which was due on 3 September 2026. They demand the total amount of 94.99 EUR (including a 5.00 EUR reminder fee) by 30 September 2026.",
+      "explanation": "TechMarkt Online is asking you to pay an overdue invoice plus a late fee, total 94.99 EUR, by the deadline shown. If you already paid, you can ignore this letter. If not, pay the full amount using the account details given, quoting the reference TM-2026-0048213, before the deadline. If payment does not arrive in time, the company says it will hand the debt to a collection agency (Inkasso), which will add further costs. If you dispute the invoice or the fee, contact TechMarkt Online directly to clarify before the deadline.",
+      "language": "de",
+      "document_date": "2026-09-10",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "TechMarkt Online GmbH",
+        "kind": "retailer",
+        "address": "Handelsstrasse 88, 12353 Beispielburg",
+        "email": "kundenservice@techmarkt-online.example",
+        "phone": "0123 6655440",
+        "website": "www.techmarkt-online.example",
+        "identifiers": [
+          {
+            "label": "USt-IdNr.",
+            "value": "DE482133778"
+          },
+          {
+            "label": "Amtsgericht / HRB",
+            "value": "Beispielburg HRB 48213"
+          },
+          {
+            "label": "Steuernummer",
+            "value": "212/5812/0048"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "K-7719034"
+        },
+        {
+          "label": "Rechnungs-Nr.",
+          "value": "TM-2026-0048213"
+        }
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the overdue invoice plus reminder fee",
+          "action": "Pay the total amount of 94.99 EUR to TechMarkt Online's account by the deadline shown, quoting the reference TM-2026-0048213.",
+          "consequence": "If the payment does not arrive in time, the claim will be passed on to a debt collection agency (Inkassodienstleister), causing further costs.",
+          "amount": 94.99,
+          "currency": "EUR",
+          "direction": "out",
+          "priority": "critical",
+          "date": {
+            "type": "fixed",
+            "date": "2026-09-30",
+            "text": "bis spaetestens 30.09.2026",
+            "nature": "payment",
+            "shift_rule": "auto"
+          },
+          "quote": "Bitte ueberweisen Sie den Gesamtbetrag von 94,99 EUR bis spaetestens 30.09.2026 auf unser Konto."
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Invoice date (Rechnungsdatum)",
+          "value": "20.08.2026",
+          "quote": "TM-2026-0048213   20.08.2026   03.09.2026   89,99 EUR"
+        },
+        {
+          "label": "Original due date (faellig am)",
+          "value": "03.09.2026",
+          "quote": "Die Zahlung war am 03.09.2026 faellig."
+        },
+        {
+          "label": "Open amount (offener Betrag)",
+          "value": "89,99 EUR",
+          "quote": "TM-2026-0048213   20.08.2026   03.09.2026   89,99 EUR"
+        },
+        {
+          "label": "Reminder fee (Mahngebuehr)",
+          "value": "5,00 EUR",
+          "quote": "Mahngebuehr   5,00 EUR"
+        },
+        {
+          "label": "Total amount (Gesamtbetrag)",
+          "value": "94,99 EUR",
+          "quote": "Gesamtbetrag   94,99 EUR"
+        }
+      ],
+      "payment": {
+        "iban": "DE70123478000048213000",
+        "iban_valid": null,
+        "payee": "TechMarkt Online GmbH",
+        "reference": "TM-2026-0048213"
+      },
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "warnings": [],
+      "urgency": "critical",
+      "tax_relevant": false,
+      "tax_note": null,
+      "high_stakes_kind": null,
+      "area": "money",
+      "case_title": "Payment reminder from TechMarkt Online for invoice TM-2026-0048213",
+      "contract": null,
+      "change": null
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 9843,
+      "cache_read_tokens": 39188,
+      "cache_creation_tokens": 9970,
+      "cost_usd": 0.1461596,
+      "duration_ms": 87394,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

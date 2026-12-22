@@ -1,0 +1,153 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"8cbbb797476debc36595b65be482a75a934a1ebec1a122d81d0ca05ed0a8050d\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_hjxvf5t7dqnw"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- Ausländerbehörde Musterstadt (immigration_office)\n- Beitragsservice Musterstadt (public_broadcaster)\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (tel"
+  },
+  "response": {
+    "text": "{\"area\":\"other\",\"case_title\":\"Suspicious \\\"Final Reminder\\\" Letter Demanding Broadcasting Fee Payment to a Foreign Account (Likely Scam)\",\"kind\":\"dunning\",\"language\":\"de\",\"document_date\":\"2026-09-26\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\",\"kind\":\"public_broadcaster\",\"address\":\"Rundfunk Zahlungszentrale, Postfach 4 41 10, 12399 Musterstadt\",\"email\":\"zahlung@rundfunk-beitragservice.example\",\"phone\":null,\"website\":null,\"identifiers\":[{\"label\":\"Beitrags-Nr.\",\"value\":\"623 918 044\"},{\"label\":\"Vorgangs-Nr.\",\"value\":\"ZZ-2026/88419-B\"}]},\"references\":[{\"label\":\"Beitrags-Nr.\",\"value\":\"623 918 044\"},{\"label\":\"Vorgangs-Nr.\",\"value\":\"ZZ-2026/88419-B\"}],\"key_facts\":[{\"label\":\"Total amount claimed (GESAMT OFFEN)\",\"value\":\"254,35 EUR\",\"quote\":\"trotz mehrfacher Erinnerung ist auf Ihrem Beitragskonto ein Rückstand in Höhe von 254,35\\nEUR offen.\"},{\"label\":\"Broadcasting fee arrears (Rundfunkbeitrag 01.2025 – 12.2025, 12 x 18,36 EUR)\",\"value\":\"220,32 EUR\",\"quote\":\"Rundfunkbeitrag 01.2025 – 12.2025 (12 x 18,36 EUR)   220,32 EUR\"},{\"label\":\"Late payment surcharge (Säumniszuschlag)\",\"value\":\"8,00 EUR\",\"quote\":\"Säumniszuschlag   8,00 EUR\"},{\"label\":\"Processing fee (Bearbeitungsgebühr Zahlungszentrale)\",\"value\":\"26,03 EUR\",\"quote\":\"Bearbeitungsgebühr Zahlungszentrale   26,03 EUR\"},{\"label\":\"Threatened extra costs if unpaid\",\"value\":\"mindestens 180,00 EUR\",\"quote\":\"es entstehen weitere Kosten von mindestens 180,00\\nEUR!!\"},{\"label\":\"Payment deadline stated\",\"value\":\"48 Stunden nach Erhalt dieses Schreibens\",\"quote\":\"Sie werden hiermit letztmalig aufgefordert den Gesamtbetrag innerhalb von 48\\nStunden nach Erhalt dieses Schreibens auf das unten angegebene Konto zu\\nüberweisen.\"}],\"items\":[{\"kind\":\"payment\",\"title\":\"Alleged broadcasting fee arrears demand\",\"amount\":254.35,\"currency\":\"EUR\",\"direction\":\"out\",\"priority\":\"critical\",\"action\":\"Do not pay this account yet. Verify this letter independently with the official Beitragsservice von ARD, ZDF und Deutschlandradio using contact details you look up yourself (not the ones printed in this letter) before sending any money, because several details in this letter look like scam indicators.\",\"consequence\":\"The letter claims that without payment, account or wage seizure (Kontopfändung, Lohnpfändung) will follow immediately and at least €180 in extra costs — but this threat and the payment channel given appear illegitimate and should not be acted on without verification.\",\"date\":{\"type\":\"relative\",\"anchor\":\"receipt\",\"amount\":2,\"unit\":\"days\",\"day_of_month\":null,\"anchor_date\":null,\"date\":null,\"text\":\"innerhalb von 48 Stunden nach Erhalt dieses Schreibens\",\"nature\":\"payment\",\"legal_basis\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"none\",\"time\":null},\"quote\":\"Sie werden hiermit letztmalig aufgefordert den Gesamtbetrag innerhalb von 48\\nStunden nach Erhalt dieses Schreibens auf das unten angegebene Konto zu\\nüberweisen.\"}],\"payment\":{\"iban\":\"LT083999000005439871\",\"iban_valid\":false,\"payee\":\"RBS Zahlungszentrale / Beitragsinkasso UAB\",\"reference\":\"623918044-ZZ\"},\"remedy\":{\"type\":\"none\",\"quote\":null,\"period_text\":null,\"form_text\":null,\"addressee\":null},\"warnings\":[\"The payment account is a Lithuanian IBAN (LT…) for a payee called 'Beitragsinkasso UAB' — a German public broadcaster's fee collector would never require payment to a foreign private company account; this is a strong scam indicator.\",\"The given IBAN does not pass the standard IBAN checksum validation, suggesting it may be fabricated or incorrect.\",\"The letter pressures you to pay within 48 hours and threatens immediate account/wage seizure without any court order (Vollstreckungsbescheid); real German enforcement always requires a prior court-issued order, not a private collection letter.\",\"The letter explicitly asks you NOT to contact the address you already know for the Beitragsservice and to communicate only by e-mail — a classic tactic used to prevent victims from verifying the claim through official channels.\",\"The sender name and letterhead ('RUNDFUNK-BEITRAGSSERVICE RBS Zahlungszentrale') do not match any known official German broadcasting fee collector and could not be matched to a previously known sender.\",\"Treat this document as a probable phishing/scam attempt; do not transfer money or reply using the contact details it provides, and consider reporting it to the police (Polizei) or the real Beitragsservice.\"],\"urgency\":\"critical\",\"tax_relevant\":false,\"tax_note\":null,\"high_stakes_kind\":null,\"title\":\"\\\"Last Reminder Before Seizure\\\" Letter Demanding €254.35 for Broadcasting Fee Arrears\",\"summary\":\"A sender calling itself \\\"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\\\" claims Sam Rivera owes €254.35 in broadcasting fee arrears, surcharges and processing fees, and demands payment within 48 hours of receipt to a Lithuanian bank account, threatening immediate account or wage seizure otherwise. The letter shows multiple strong scam indicators (foreign IBAN, pressure tactics, instruction to avoid the known official address).\",\"explanation\":\"This letter looks like a scam impersonating the German broadcasting fee collector. Legitimate German authorities never demand payment within 48 hours to a foreign private account, and real enforcement (Pfändung) always requires a court order first, not a private letter. Do not pay or reply using the contact details given here. Instead, verify your actual Rundfunkbeitrag account status directly with the official Beitragsservice von ARD, ZDF und Deutschlandradio (look up their contact details independently), and consider reporting this letter to the police. If you are genuinely unsure whether you owe fees, check your bank statements and any past official correspondence rather than acting on this letter.\"}",
+    "data": {
+      "area": "other",
+      "case_title": "Suspicious \"Final Reminder\" Letter Demanding Broadcasting Fee Payment to a Foreign Account (Likely Scam)",
+      "kind": "dunning",
+      "language": "de",
+      "document_date": "2026-09-26",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "Rundfunk-Beitragsservice Zahlungszentrale (RBS)",
+        "kind": "public_broadcaster",
+        "address": "Rundfunk Zahlungszentrale, Postfach 4 41 10, 12399 Musterstadt",
+        "email": "zahlung@rundfunk-beitragservice.example",
+        "phone": null,
+        "website": null,
+        "identifiers": [
+          {
+            "label": "Beitrags-Nr.",
+            "value": "623 918 044"
+          },
+          {
+            "label": "Vorgangs-Nr.",
+            "value": "ZZ-2026/88419-B"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Beitrags-Nr.",
+          "value": "623 918 044"
+        },
+        {
+          "label": "Vorgangs-Nr.",
+          "value": "ZZ-2026/88419-B"
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Total amount claimed (GESAMT OFFEN)",
+          "value": "254,35 EUR",
+          "quote": "trotz mehrfacher Erinnerung ist auf Ihrem Beitragskonto ein Rückstand in Höhe von 254,35\nEUR offen."
+        },
+        {
+          "label": "Broadcasting fee arrears (Rundfunkbeitrag 01.2025 – 12.2025, 12 x 18,36 EUR)",
+          "value": "220,32 EUR",
+          "quote": "Rundfunkbeitrag 01.2025 – 12.2025 (12 x 18,36 EUR)   220,32 EUR"
+        },
+        {
+          "label": "Late payment surcharge (Säumniszuschlag)",
+          "value": "8,00 EUR",
+          "quote": "Säumniszuschlag   8,00 EUR"
+        },
+        {
+          "label": "Processing fee (Bearbeitungsgebühr Zahlungszentrale)",
+          "value": "26,03 EUR",
+          "quote": "Bearbeitungsgebühr Zahlungszentrale   26,03 EUR"
+        },
+        {
+          "label": "Threatened extra costs if unpaid",
+          "value": "mindestens 180,00 EUR",
+          "quote": "es entstehen weitere Kosten von mindestens 180,00\nEUR!!"
+        },
+        {
+          "label": "Payment deadline stated",
+          "value": "48 Stunden nach Erhalt dieses Schreibens",
+          "quote": "Sie werden hiermit letztmalig aufgefordert den Gesamtbetrag innerhalb von 48\nStunden nach Erhalt dieses Schreibens auf das unten angegebene Konto zu\nüberweisen."
+        }
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Alleged broadcasting fee arrears demand",
+          "amount": 254.35,
+          "currency": "EUR",
+          "direction": "out",
+          "priority": "critical",
+          "action": "Do not pay this account yet. Verify this letter independently with the official Beitragsservice von ARD, ZDF und Deutschlandradio using contact details you look up yourself (not the ones printed in this letter) before sending any money, because several details in this letter look like scam indicators.",
+          "consequence": "The letter claims that without payment, account or wage seizure (Kontopfändung, Lohnpfändung) will follow immediately and at least €180 in extra costs — but this threat and the payment channel given appear illegitimate and should not be acted on without verification.",
+          "date": {
+            "type": "relative",
+            "anchor": "receipt",
+            "amount": 2,
+            "unit": "days",
+            "day_of_month": null,
+            "anchor_date": null,
+            "date": null,
+            "text": "innerhalb von 48 Stunden nach Erhalt dieses Schreibens",
+            "nature": "payment",
+            "legal_basis": null,
+            "delivery_rule": "none",
+            "shift_rule": "none",
+            "time": null
+          },
+          "quote": "Sie werden hiermit letztmalig aufgefordert den Gesamtbetrag innerhalb von 48\nStunden nach Erhalt dieses Schreibens auf das unten angegebene Konto zu\nüberweisen."
+        }
+      ],
+      "payment": {
+        "iban": "LT083999000005439871",
+        "iban_valid": false,
+        "payee": "RBS Zahlungszentrale / Beitragsinkasso UAB",
+        "reference": "623918044-ZZ"
+      },
+      "remedy": {
+        "type": "none",
+        "quote": null,
+        "period_text": null,
+        "form_text": null,
+        "addressee": null
+      },
+      "warnings": [
+        "The payment account is a Lithuanian IBAN (LT…) for a payee called 'Beitragsinkasso UAB' — a German public broadcaster's fee collector would never require payment to a foreign private company account; this is a strong scam indicator.",
+        "The given IBAN does not pass the standard IBAN checksum validation, suggesting it may be fabricated or incorrect.",
+        "The letter pressures you to pay within 48 hours and threatens immediate account/wage seizure without any court order (Vollstreckungsbescheid); real German enforcement always requires a prior court-issued order, not a private collection letter.",
+        "The letter explicitly asks you NOT to contact the address you already know for the Beitragsservice and to communicate only by e-mail — a classic tactic used to prevent victims from verifying the claim through official channels.",
+        "The sender name and letterhead ('RUNDFUNK-BEITRAGSSERVICE RBS Zahlungszentrale') do not match any known official German broadcasting fee collector and could not be matched to a previously known sender.",
+        "Treat this document as a probable phishing/scam attempt; do not transfer money or reply using the contact details it provides, and consider reporting it to the police (Polizei) or the real Beitragsservice."
+      ],
+      "urgency": "critical",
+      "tax_relevant": false,
+      "tax_note": null,
+      "high_stakes_kind": null,
+      "title": "\"Last Reminder Before Seizure\" Letter Demanding €254.35 for Broadcasting Fee Arrears",
+      "summary": "A sender calling itself \"Rundfunk-Beitragsservice Zahlungszentrale (RBS)\" claims Sam Rivera owes €254.35 in broadcasting fee arrears, surcharges and processing fees, and demands payment within 48 hours of receipt to a Lithuanian bank account, threatening immediate account or wage seizure otherwise. The letter shows multiple strong scam indicators (foreign IBAN, pressure tactics, instruction to avoid the known official address).",
+      "explanation": "This letter looks like a scam impersonating the German broadcasting fee collector. Legitimate German authorities never demand payment within 48 hours to a foreign private account, and real enforcement (Pfändung) always requires a court order first, not a private letter. Do not pay or reply using the contact details given here. Instead, verify your actual Rundfunkbeitrag account status directly with the official Beitragsservice von ARD, ZDF und Deutschlandradio (look up their contact details independently), and consider reporting this letter to the police. If you are genuinely unsure whether you owe fees, check your bank statements and any past official correspondence rather than acting on this letter."
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7311,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 2518,
+      "cost_usd": 0.085295,
+      "duration_ms": 69286,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -74,7 +74,7 @@ only as its protocol says. These are the commands, for then:
 .venv/bin/python -m evals.run --live --split test --allow-another-today   # the test split's answers again (its letters keep their own days)
 .venv/bin/python -m evals.run --live --split dev --allow-another-today    # the dev split's
 .venv/bin/python -m evals.run --live --split holdout3 --conditions ordnung --allow-another-today --results-dir /tmp/ordnung-retired   # a retired split's, Ordnung alone (its results file outside the checkout)
-ORDNUNG_RECORD=1 .venv/bin/ordnung demo --live --rebuild --no-serve       # the demo's answers
+CLAUDE_CODE_DISABLE_CURRENT_DATE=1 ORDNUNG_RECORD=1 .venv/bin/ordnung demo --live --rebuild --no-serve   # the demo's answers, without the computer's date beside the demo's own
 .venv/bin/python -m evals.harness ledger                                  # what the live runs it logged cost
 .venv/bin/python -m evals.harness unlock                                  # free the recorder lock a recorder that is no longer running left
 .venv/bin/python -m evals.harness smoke --scratch /tmp/ordnung-smoke      # before a paid recording: a few dev letters again, into a folder thrown away (calls the model)

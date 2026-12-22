@@ -156,7 +156,7 @@ async def test_the_tax_choice_survives_read_again_both_ways(data_dir: Path) -> N
 # --------------------------------------------------------------------------------------------------
 
 #: Ask's ledger fingerprint of the demo without a choice (as at 0.3.0, before Ask read the choices).
-DEMO_FINGERPRINT = "6d63e0d2ead937a6c8e4fd974c537b368c20101035bd70fc8f1038096a550b08"
+DEMO_FINGERPRINT = "c168d1b123da3ade1dbb3d6706012b7ff1117a0b0b1b9c21f7c2d776596b0b56"
 
 
 @pytest.fixture
