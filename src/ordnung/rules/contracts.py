@@ -25,8 +25,8 @@
   without a stated notice § 580a Abs. 1 Nr. 3 BGB gives the same dates as ``rent573c``) and an association's
   membership (``association``: its statutes count, § 39 BGB; § 309 BGB doesn't apply, § 310 Abs. 4 BGB).
 
-Where a contract's own words leave two plans open — a garage that may be let with a home, a notice that names no end or
-a year's end that may be the contract's own, a job's notice of less than four weeks that may no longer count — both are
+Where a contract's own words leave two plans open — a garage that may be let with a home, a notice that names no end,
+a year's end that may be the contract's own or an association's "Geschäftsjahr" of unknown end, a job's notice of less than four weeks that may no longer count — both are
 computed, and the one whose notice must arrive first counts, with a warning that names the other's days
 (:func:`_two_readings`, :func:`_compute_readings`, :func:`_plan_either_notice`).
 
@@ -61,7 +61,7 @@ Four terms a notice period can't say (policies in :func:`_notice_day`, :func:`_e
   least § 622 Abs. 1 BGB's notice, and ends by itself on that date if the notice can't end it sooner.
   Read for a job only.
 * ``notice_to`` — the notice runs to the end of a calendar quarter, half-year or year ("drei Monate zum Ende eines
-  Kalendervierteljahres"): the contract ends on the first such day whose notice is still in time, never before a
+  Kalendervierteljahres"), or of a business year by the month it ends in (``notice_to_month``): the contract ends on the first such day whose notice is still in time, never before a
   first term ends (:func:`_plan_calendar_ends`); a month's end or a ``notice_day`` the reading gives wins
   (:func:`_notice_end`), "any day" doesn't (:func:`_two_readings`). Read for ``as_written``, ``bgb309_old`` and
   ``employment622``, where a contract may ask that; the newer consumer rules allow a month's notice any day.
@@ -554,7 +554,17 @@ _CALENDAR_ENDS: Final[dict[NoticeTo, tuple[int, int, str]]] = {
     "calendar_year": (12, 12, "the end of a calendar year"),
     "year_end": (12, 12, "the end of a calendar year"),
     "year": (12, 12, "the end of a calendar year"),
+    "business_year": (12, 12, "the end of a calendar year"),
 }
+
+
+def _calendar_end(terms: ContractTerms, to: NoticeTo) -> tuple[int, int, str]:
+    """The months between two such ends, the month of a year's first one, and its name: a business year's is the month
+    its words give (``notice_to_month``), or the calendar year's where they give none."""
+    if to != "business_year" or terms.notice_to_month is None:
+        return _CALENDAR_ENDS[to]
+    last = end_of_month(2027, terms.notice_to_month)
+    return 12, last.month, f"the end of its business year ({last.day} {month_name(last)})"
 
 
 def _plan_calendar_ends(
@@ -562,7 +572,12 @@ def _plan_calendar_ends(
 ) -> _Plan:
     """Contracts whose notice runs to the end of a calendar quarter, half-year or year (``notice_to``): the first
     such day whose notice can still arrive, none before the contract starts or its first term ends."""
-    months, first, whose = _CALENDAR_ENDS[to]
+    months, first, whose = _calendar_end(inp.terms, to)
+    if to == "business_year" and inp.terms.notice_to_month is None:
+        trace.hard(
+            "The contract's notice runs to the end of a business year (Geschäftsjahr), but we couldn't find when that "
+            "year ends. We counted with the calendar year — please check it in the contract or its rules."
+        )
     earliest = max(day for day in (inp.today, inp.start, first_end) if day is not None)
 
     def candidates() -> Iterator[tuple[date, date]]:
@@ -1243,7 +1258,8 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
     * notice "any day" by the reading, to a quarter's, a half-year's or a year's end by the words joined to its period
       ("jederzeit mit einer Frist von drei Monaten zum Quartalsende"): that end, or none;
     * notice to a year's end that isn't called the calendar year's, on a contract whose own years end on another day:
-      the calendar year's end, or the contract year's — and to a quarter's or a half-year's end on one that renews
+      the calendar year's end, or the contract year's (so too to the end of a business year the words don't date: the
+      calendar year's, or the end of the contract's own term) — and to a quarter's or a half-year's end on one that renews
       for months: that day, or the end of the term it renewed for;
     * notice to such an end whose sentences name the contract's own term's end too (``notice_to_term``: "drei Monate zum
       Ende der Mindestlaufzeit und danach drei Monate zum 31.12."), while that end can still be reached
@@ -1280,7 +1296,7 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
         return _TwoReadings(
             terms.model_copy(update={"notice_basis": None}),
             terms.model_copy(update={"notice_to": None}),
-            f"The contract's notice may run to {_CALENDAR_ENDS[terms.notice_to][2]} or to any day",
+            f"The contract's notice may run to {_calendar_end(terms, terms.notice_to)[2]} or to any day",
             "medium",
         )
     to = _notice_end(terms)
@@ -1289,11 +1305,13 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
     named = terms.notice_to_term and _term_in_reach(terms, notice, today)
     if terms.category == "rent" and not named:
         return None
-    years = to in ("year_end", "year")
+    undated = to == "business_year" and terms.notice_to_month is None
+    years = undated or to in ("year_end", "year")
     first_end = _own_year_end(terms, always=to == "year") if years else None
     if years and (first_end is None or (first_end.month, first_end.day) == (12, 31)):
         return None
-    if not (years or named) and (to in ("mid_year", "calendar_year") or not terms.renewal_term_months):
+    one_day = to in ("mid_year", "calendar_year", "business_year")
+    if not (years or named) and (one_day or not terms.renewal_term_months):
         return None
     own_terms: dict[str, object] = {"notice_to": None, "notice_basis": "end_of_term"}
     if years:
@@ -1307,7 +1325,10 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
             else {"renewal_term_months": 0, "notice_to_term": False}
         ),
         terms.model_copy(update=own_terms),
-        f"The contract's notice may run to {_CALENDAR_ENDS[to][2]} or to the end of its own term",
+        "The contract's notice runs to the end of a business year (Geschäftsjahr), and we couldn't find when that year "
+        "ends: with the calendar year, or with the contract's own term"
+        if undated
+        else f"The contract's notice may run to {_calendar_end(terms, to)[2]} or to the end of its own term",
     )
 
 

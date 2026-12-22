@@ -1499,11 +1499,10 @@ Terms a notice period can't say:
   the contract's quoted notice sentence (`contract_words.own_words`), only when it names one such end and joins it to
   the notice's own period or to leaving — not the end of a holiday, a bonus or a price, nor the longer period of a later
   year ("nach fünf Jahren zwei Monate zum Ende eines Kalendervierteljahres"), nor the one day a dismissal or
-  one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten"), nor an association's *Geschäftsjahr*, which
-  may end on any day, unless the contract's own words make it the calendar's ("Das Geschäftsjahr ist das Kalenderjahr",
-  "Geschäftsjahres (31.12.)"); a reading that says a month's end wins, and so does a notice the person entered on the
-  card. Where it says any day, an end joined to the period ("jederzeit mit drei Monaten Frist zum Quartalsende") or
-  right after "jederzeit" ("jederzeit zum Quartalsende kündbar") counts and a warning names the other reading. The
+  one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten"); a reading that says a month's end wins, and so does a notice the person entered on the
+  card. Where it says any day, an end joined to the period ("jederzeit mit drei Monaten Frist zum Quartalsende"),
+  right after "jederzeit" ("jederzeit zum Quartalsende kündbar") or at which the words allow leaving ("Der Austritt ist
+  zum 31.12. möglich", "nur zum 31.12. kündigen") counts and a warning names the other reading. The
   contract then ends on the first such day whose notice can still arrive, never before its first term ends. Read under
   `as_written`, `bgb309_old` and `employment622`, where a contract may ask that.
 - **An end that may be the contract's own.** "Zum Ablauf eines Jahres", or "zum Jahresende" or "zum Quartalsende" on a
@@ -1514,6 +1513,14 @@ Terms a notice period can't say:
   Kündigung zum Jahresende haben wir erhalten", "Der Austritt ist zum 31.12. möglich", "Mitglieder können nur zum 31.12.
   kündigen", "Sie können Ihre Mitgliedschaft zum 31.12. kündigen"), while notice to the term's end
   can still arrive.
+- **The end of an association's *Geschäftsjahr*** ("drei Monate zum Ende des Geschäftsjahres"), which may be any
+  month's. Where the contract's own words give it, that day counts (`notice_to` "business_year" with
+  `notice_to_month`): "Geschäftsjahres (30.06.)", "Das Geschäftsjahr endet am 30. Juni", "vom 1. Juli bis zum 30. Juni",
+  "beginnt am 1. Juli"; and the calendar year's end where they make it that ("Das Geschäftsjahr ist das Kalenderjahr",
+  "Geschäftsjahres (31.12.)"). Where they don't, the calendar year and the contract's own term are both planned, the one
+  whose notice must arrive first counts, at `low`, and a warning gives the other's days; without a term of its own the
+  calendar year counts, at `low`, with a warning that this is a guess. Read only where no sentence gives the notice
+  another end, and for a job only where the words give the day (else § 622 BGB's days stay).
 - **The statutory notice periods the contract names** (`notice_statutory`: "unter Einhaltung der
   gesetzlichen Kündigungsfristen (§ 622 BGB)", "Es gelten die gesetzlichen Kündigungsfristen"; migration
   0005). Where a statute gives the person's period, that is the contract's period, as if it were stated:

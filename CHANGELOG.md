@@ -42,8 +42,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
   late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day; "Mitglieder
-  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* that is "das
-  Kalenderjahr" are.
+  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* are.
   Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
   der Mindestlaufzeit und danach zum 31.12." —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
@@ -175,6 +174,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   reach an answer: they are written out in its language.
 - **A tax letter to a man abroad counts the longer period too.** The address block of a letter that starts "Sehr geehrter
   Herr" was read on into its text, so an office in Germany the text names hid the address abroad (§ 122 Abs. 2 Nr. 2 AO).
+- **A club whose year may end on any day gets the earlier last day.** Rules that let a member leave "zum Ende des
+  Geschäftsjahres" were planned to the end of the member's own term, which can be months too late. The year's end the
+  words give counts ("Geschäftsjahres (30.06.)", "Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
+  plans the calendar year and the member's own term, keeps the earlier day and names the other.
+- **"Der Austritt ist zum 31.12. möglich" has a last day, also where the reading says "any day".** So has "nur zum 31.12.
+  kündigen"; no last day was shown before.
 - **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after

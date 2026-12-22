@@ -2007,6 +2007,25 @@ CALENDAR_ENDS = [
         "2027-03-31",
         "2027-06-30",
     ),
+    # to the end of a business year by its month: 31 Mar, and in October the next one's
+    (
+        {
+            "notice_to": "business_year",
+            "notice_to_month": 3,
+            "notice_value": 6,
+            "notice_unit": "months",
+            "renewal_term_months": 12,
+        },
+        "2026-09-30",
+        "2026-09-30",
+        "2027-03-31",
+    ),
+    (
+        {"notice_to": "business_year", "notice_to_month": 3, "notice_value": 6, "notice_unit": "months"},
+        "2026-10-01",
+        "2027-09-30",
+        "2028-03-31",
+    ),
     # never before the contract starts, nor before its first term ends
     (
         {"notice_to": "quarter", "notice_value": 1, "notice_unit": "months", "start_date": "2027-02-01"},
@@ -2086,6 +2105,19 @@ YEAR_ENDS: list[tuple[dict[str, Any], str, str, str]] = [
         "2026-12-31",
         "medium",
     ),
+    # to the end of a business year nobody dates: the calendar's or the contract's own term's …
+    (
+        {"notice_to": "business_year", "initial_term_months": 12, "renewal_term_months": 12},
+        "2026-09-30",
+        "2026-12-31",
+        "low",
+    ),
+    (
+        {"notice_to": "business_year", "notice_value": 4, "renewal_term_months": 12},
+        "2026-12-31",
+        "2027-04-30",
+        "low",
+    ),
     # by its stated end: 30 Apr 2027
     ({"notice_to": "year", "notice_value": 4, "end_date": "2027-04-30"}, "2026-12-31", "2027-04-30", "low"),
     # a quarter's end on a contract that renews for years: 31 Mar 2027 (30 Nov) or its own 30 Apr (31 Dec); one day
@@ -2115,6 +2147,13 @@ YEAR_ENDS: list[tuple[dict[str, Any], str, str, str]] = [
         "low",
     ),
 ]
+
+
+def test_a_business_year_nobody_dates_on_a_contract_without_a_term_is_a_guess_that_says_so() -> None:
+    club = {"category": "membership", "association": True, "notice_value": 3, "notice_unit": "months"}
+    plan = compute_contract(terms(**club, start_date="2021-05-01", notice_to="business_year"), ctx())
+    assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == ("2026-09-30", "2026-12-31", "low")
+    assert any("We counted with the calendar year" in warning for warning in plan.warnings)
 
 
 def test_notice_to_a_year_s_end_that_may_be_the_contract_s_own_takes_the_earlier_day() -> None:

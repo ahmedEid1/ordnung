@@ -7,7 +7,7 @@ from typing import Any
 
 from helpers_tables import check_rows
 from ordnung.contract_words import own_words
-from ordnung.models import Contract, Evidence
+from ordnung.models import Contract, ContractComputation, Evidence
 from ordnung.rules import RuleContext, compute_contract
 
 NOTICE_ENDS = [
@@ -38,9 +38,10 @@ NOTICE_ENDS = [
     ("Eine Kündigung muss sechs Wochen vor Ablauf des Kalenderjahres eingehen.", "calendar_year"),
     ("Notice must reach us six weeks prior to the end of a calendar quarter.", "quarter"),
     ("Kündbar mit sechs Wochen Frist zum Quartal.", "quarter"),
-    # an association's financial year may end on any day (30 June), and the sentence doesn't say which
-    ("Der Austritt ist mit sechs Wochen Frist zum Ende des Geschäftsjahres zu erklären.", None),
-    # … unless its own words make it the calendar's
+    # an association's financial year may end on any day (30 June): its own kind of end, unless the words make it the
+    # calendar's
+    ("Der Austritt ist mit sechs Wochen Frist zum Ende des Geschäftsjahres zu erklären.", "business_year"),
+    ("Der Austritt ist mit sechs Wochen Frist zum Ende eines Vereinsjahres zu erklären.", "business_year"),
     (
         "Der Austritt ist mit sechs Wochen Frist zum Ende des Geschäftsjahres möglich. Geschäftsjahr ist das "
         "Kalenderjahr.",
@@ -59,8 +60,26 @@ NOTICE_ENDS = [
     (
         "Der Austritt ist mit sechs Wochen Frist zum Ende des Geschäftsjahres möglich. Das Geschäftsjahr läuft vom "
         "1. Juli bis zum 30. Juni, der Beitrag gilt für das Kalenderjahr.",
-        None,
+        "business_year",
     ),
+    # … and only where no sentence gives the notice another end of its own; the end of something else is none
+    (
+        "Kündbar mit sechs Wochen Frist zum Quartalsende. Ihre Kündigung zum Ende des Geschäftsjahres ist da.",
+        "quarter",
+    ),
+    (
+        "Kündbar mit sechs Wochen Frist zum Ende des Geschäftsjahres, für Schüler zum Quartalsende.",
+        "business_year",
+    ),
+    (
+        "Die Kündigungsfrist beträgt sechs Wochen zum 30.06. Bei Kündigung zum Ende des Geschäftsjahres entfällt der Bonus.",
+        "mid_year",
+    ),
+    (
+        "Bei einer Kündigung zum Jahresende entfällt der Bonus. Austritt mit sechs Wochen Frist zum Geschäftsjahresende.",
+        "business_year",
+    ),
+    ("Die Versammlung findet zum Ende des Geschäftsjahres statt. Kündbar mit sechs Wochen Frist.", None),
     # an end by its days, without a year
     ("Der Austritt ist mit sechs Wochen Frist zum 31.12. eines jeden Jahres möglich.", "calendar_year"),
     ("Der Austritt ist mit sechs Wochen Frist zum 31. Dezember möglich.", "calendar_year"),
@@ -122,6 +141,92 @@ def test_the_end_a_notice_runs_to() -> None:
         assert own_words("Vertrag", ["Der Beitrag ist monatlich fällig.", quote])["notice_to"] == end
 
     check_rows(NOTICE_ENDS, check)
+
+
+BUSINESS_YEARS: list[tuple[str, int | None]] = [
+    # (what the rules say about the year, the month it ends in)
+    ("Der Austritt ist nur zum Ende des Geschäftsjahres (30.06.) möglich.", 6),
+    ("Der Austritt ist nur zum Ende des Geschäftsjahres (= 30. September) möglich.", 9),
+    ("Der Austritt ist nur zum Ende des Geschäftsjahres, jeweils am 31. März, möglich.", 3),
+    ("Der Austritt ist nur zum Ende des Geschäftsjahres (1.8. - 31.7.) möglich.", 7),
+    ("Das Geschäftsjahr endet am 30. Juni.", 6),
+    ("Beiträge gelten für das Geschäftsjahr (30.06.).", 6),
+    ("Das Geschäftsjahr des Vereins endet jeweils am 28.02.", 2),
+    ("Das Vereinsjahr 2026/27 endet am 31. August 2027.", 8),
+    ("Geschäftsjahresende ist der 31. Mai.", 5),
+    ("Geschäftsjahr: 01.10.2026 bis 30.09.2027", 9),
+    ("Unser Geschäftsjahr läuft vom 1. April eines Jahres bis zum 31. März des Folgejahres.", 3),
+    ("Das Geschäftsjahr beginnt am 1. September.", 8),
+    ("Das Geschäftsjahr beginnt am 1. Juli und endet am 30. Juni.", 6),
+    # the day by which to give notice, a day that is no month's last, or two years: not known
+    ("Die Kündigung ist bis zum 30.09. zu erklären.", None),
+    ("Der Austritt ist zum Ende des Geschäftsjahres möglich, spätestens am 30.09. zu erklären.", None),
+    ("Das Geschäftsjahr endet am 15. Juli.", None),
+    ("Das Geschäftsjahr beginnt am 15. Juli.", None),
+    ("Das Geschäftsjahr endet am 30.00.", None),
+    ("Das Geschäftsjahr beginnt am 1.13.", None),
+    ("Das Geschäftsjahr endet am 30.06. Das Geschäftsjahr der Jugend endet am 31.07.", None),
+]
+
+
+def test_the_day_a_club_s_year_ends_is_read_from_its_words() -> None:
+    rule = "Der Austritt ist mit drei Monaten Frist zum Ende des Geschäftsjahres möglich."
+
+    def check(said: str, month: int | None) -> None:
+        words = own_words("Mitgliedschaft Chor", [rule, said], notice=(3, "months"))
+        assert (words["notice_to"], words["notice_to_month"]) == ("business_year", month)
+
+    check_rows(BUSINESS_YEARS, check)
+    calendar = own_words("Mitgliedschaft Chor", [rule, "Das Geschäftsjahr endet am 31. Dezember."])
+    assert (calendar["notice_to"], calendar["notice_to_month"]) == ("year_end", None)
+
+
+def test_a_job_s_notice_to_a_business_year_counts_only_with_its_day() -> None:
+    """Without it the law's days for a job stay; a guess at the calendar year could be months later."""
+    quote = "Die Kündigungsfrist beträgt drei Monate zum Ende des Geschäftsjahres."
+    assert own_words("Arbeitsvertrag", [quote], category="employment")["notice_to"] is None
+    dated = own_words("Arbeitsvertrag", [quote, "Das Geschäftsjahr endet am 30.06."], category="employment")
+    assert (dated["notice_to"], dated["notice_to_month"]) == ("business_year", 6)
+
+
+def test_a_club_s_year_whose_end_isn_t_given_plans_the_calendar_year_and_the_member_s_own() -> None:
+    """A choir's member since 1 March, renewed every year, three months' notice "zum Ende des Geschäftsjahres". On
+    22 Sep 2026 the notice must arrive by 30 Sep for 31 Dec; the member's own year (28 Feb 2027: 30 Nov) is named.
+    Before, 30 Nov alone was shown: two months late if the club's year is the calendar's."""
+    club = {
+        "name": "Mitgliedschaft Chor Musterstadt e. V.",
+        "category": "membership",
+        "start_date": "2022-03-01",
+        "initial_term_months": 12,
+        "renewal_term_months": 12,
+        "notice_value": 3,
+        "notice_unit": "months",
+    }
+    rule = "Der Austritt ist mit einer Frist von drei Monaten zum Ende des Geschäftsjahres möglich."
+
+    def plan(quote: str, today: str = "2026-09-22", **fields: Any) -> ContractComputation:
+        terms = _contract(quote, **{**club, **fields}).terms()
+        return compute_contract(terms, RuleContext(today=date.fromisoformat(today)))
+
+    autumn = plan(rule)
+    assert (autumn.cancel_by, autumn.earliest_exit) == ("2026-09-30", "2026-12-31")
+    assert autumn.confidence == "low"
+    [note] = [warning for warning in autumn.warnings if "Geschäftsjahr" in warning]
+    assert "Mon 30 Nov 2026" in note and "Sun 28 Feb 2027" in note
+    # after September the member's own year comes first, and the calendar year's day is the one named
+    winter = plan(rule, today="2026-10-05")
+    assert (winter.cancel_by, winter.earliest_exit, winter.confidence) == ("2026-11-30", "2027-02-28", "low")
+    assert any("Thu 30 Sep 2027" in warning for warning in winter.warnings)
+    # the words give the year's end: that day alone
+    dated = plan(f"{rule[:-9]} (30.06.) möglich.")
+    assert (dated.cancel_by, dated.earliest_exit, dated.confidence) == ("2027-03-31", "2027-06-30", "medium")
+    assert not any("Geschäftsjahr" in warning for warning in dated.warnings)
+    # no term of its own is known: the calendar year, and that this is a guess
+    for own in ({"initial_term_months": None, "renewal_term_months": None}, {"start_date": "2022-01-01"}):
+        guess = plan(rule, **own)
+        assert (guess.cancel_by, guess.earliest_exit) == ("2026-09-30", "2026-12-31")
+        assert guess.confidence == "low"
+        assert sum("Geschäftsjahr" in warning for warning in guess.warnings) == 1
 
 
 ONE_CANCELLATION: list[tuple[str, str | None, bool]] = [
@@ -201,12 +306,22 @@ def test_a_club_s_calendar_year_end_worded_as_its_rule_gives_a_day() -> None:
         assert (plan.cancel_by, plan.earliest_exit) == ("2026-09-30", "2026-12-31"), rule
 
 
-def test_where_the_reading_says_any_day_only_an_end_joined_to_the_period_counts() -> None:
-    """ "Any day" by the reading, and a sentence about one cancellation or about leaving: no end, as the reading says.
-    "Drei Monate zum Quartalsende" is the notice's own, beside "jederzeit" too: the rules plan both."""
+def test_where_the_reading_says_any_day_an_end_the_words_allow_leaving_at_counts() -> None:
+    """ "Any day" by the reading, and a sentence that only names one cancellation's day: no end, as the reading says.
+    "Drei Monate zum Quartalsende" is the notice's own, beside "jederzeit" too, and so is the end at which the words
+    allow leaving: the rules plan both."""
     for quote, end in (
         ("Ihre Kündigung zum 31.12. haben wir erhalten.", None),
-        ("Der Austritt ist zum Quartalsende möglich.", None),
+        ("Die Kündigung zum Quartalsende ist bei uns eingegangen.", None),
+        ("Ihre Kündigung wird zum Jahresende wirksam.", None),
+        ("Eine Kündigung zum Quartalsende ist leider nicht möglich.", None),
+        ("Aufgrund der Beitragserhöhung können Sie zum 31.12. kündigen.", None),
+        ("Der Austritt ist zum Quartalsende möglich.", "quarter"),
+        ("Der Austritt ist zum 31.12. möglich.", "calendar_year"),
+        ("Austritt nur zum 30.06.", "mid_year"),
+        ("Mitglieder können nur zum 31.12. kündigen.", "calendar_year"),
+        ("Der Vertrag ist zum 31.12. eines jeden Jahres kündbar.", "calendar_year"),
+        ("Der Austritt ist zum Ende des Geschäftsjahres möglich.", "business_year"),
         ("Kündbar jederzeit mit einer Frist von drei Monaten zum Quartalsende.", "quarter"),
         # … so is an end right after "jederzeit", which says how often one may leave, not on which day
         ("Der Carport kann jederzeit zum Quartalsende gekündigt werden.", "quarter"),
@@ -219,6 +334,24 @@ def test_where_the_reading_says_any_day_only_an_end_joined_to_the_period_counts(
     ):
         words = own_words("Vertrag", [quote], notice=(3, "months"), basis="any_time")
         assert words["notice_to"] == end, quote
+
+
+def test_any_day_by_the_reading_but_a_club_s_rule_names_the_day_shows_the_last_day() -> None:
+    """Three months' notice on 14 Sep 2026: the rule's day is 31 Dec, so the notice must arrive by 30 Sep. Before, no
+    last day was shown at all, as if notice sent in October ended the membership in January."""
+    for rule in ("Der Austritt ist zum 31.12. möglich.", "Mitglieder können nur zum 31.12. kündigen."):
+        contract = _contract(
+            f"{rule} Die Kündigungsfrist beträgt drei Monate.",
+            name="Mitgliedschaft Turnverein Musterstadt",
+            category="membership",
+            start_date="2020-10-01",
+            notice_value=3,
+            notice_unit="months",
+            notice_basis="any_time",
+        )
+        plan = compute_contract(contract.terms(), RuleContext(today=date(2026, 9, 14)))
+        assert (plan.cancel_by, plan.earliest_exit) == ("2026-09-30", "2026-12-31"), rule
+        assert any("or to any day" in warning for warning in plan.warnings), rule
 
 
 def test_a_sentence_that_names_the_term_s_own_end_too() -> None:
@@ -412,8 +545,8 @@ def test_a_stored_contract_gives_its_words_to_the_rules() -> None:
     assert terms.own_let and terms.notice_to == "quarter" and terms.paid_once and not terms.association
     entered = _contract(quote, grounding="user", cost_interval="monthly").terms()
     assert entered.own_let and entered.notice_to is None and not entered.paid_once
-    # filed as "any day", an end that isn't joined to the notice's period says nothing
-    leaving = "Eine Kündigung zum Quartalsende ist möglich."
+    # filed as "any day", an end that only a cancellation names says nothing
+    leaving = "Die Kündigung zum Quartalsende haben wir erhalten."
     assert _contract(leaving, notice_basis="end_of_term").terms().notice_to == "quarter"
     assert _contract(leaving, notice_basis="any_time").terms().notice_to is None
     # the period it was filed with tells its own notice from the longer one after years
@@ -442,7 +575,9 @@ def test_the_benchmark_builds_a_reading_s_terms_as_the_app_does() -> None:
     built = contract_terms(reading)
     assert built == stored.terms("other", "Ruderclub Musterstadt e. V.")
     assert built is not None and built.association and built.notice_to == "year_end"
-    leaving = "Der Austritt ist zum Jahresende möglich."  # … "any day" by the reading: no end, in both
+    leaving = (
+        "Der Austritt zum Jahresende ist bei uns vermerkt."  # … "any day" by the reading: no end, in both
+    )
     assert reading.contract is not None
     any_day = reading.contract.model_copy(update={"quotes": [leaving], "notice_basis": "any_time"})
     built = contract_terms(reading.model_copy(update={"contract": any_day}))
