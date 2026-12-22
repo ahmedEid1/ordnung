@@ -208,6 +208,7 @@ def cases(seed: int, number: int) -> Iterator[Case]:
                 {"name": "Mitgliedschaft Turnverein Musterstadt e. V.", "category": "membership"},
                 {"name": "Wartungsvertrag", "category": "other", "is_consumer": False},
                 {"name": "Fitnessvertrag", "category": "gym", "concluded_date": "2019-01-02"},
+                {"name": "Kfz-Versicherung", "category": "insurance"},
             ]
         )
         start = date(pick.randint(2019, 2021), pick.randint(1, 12), pick.choice([1, 1, 1, 15]))

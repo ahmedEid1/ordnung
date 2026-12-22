@@ -1520,10 +1520,13 @@ Terms a notice period can't say:
   a day of the year or to some year's end ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag
   ist der 30.09.", "bis Ende September") is not guessed at: the plan read from it, the end of the contract's own term,
   the calendar year's end and each day those sentences name are all planned, each day both as the contract's end and as
-  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others. So no
-  wording can move the last day later without saying so. A sentence about a fee, a price or a statement that has no word
-  of leaving is left out, as are the contract's own year ("Vertragsjahr"), a number of years, and a date with its year.
-  Read under `as_written` and `bgb309_old`; not for a job, which the law's days let end every month, nor without a known
+  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others: a
+  wording code doesn't know can't move the last day later without saying so. Left out are a sentence that starts with a
+  fee, a price or a statement and has no word of leaving, the contract's own year ("Vertragsjahr"), a number of years,
+  and a date with its year in a sentence that names no year's end.
+  Read under `as_written`, `bgb309_old` and `vvg11`, whose own year may be the calendar's ("Kündbar mit einem Monat
+  Frist zum Ende des Kalenderjahres", "Hauptfälligkeit ist der 1. Januar"); not where the law lets a contract end every
+  month or on any day, whatever its words say (a job, a flat, a phone or a newer consumer contract), nor without a known
   notice period, which gives no day at all.
 - **A contract that can be left once a year is a decision.** Missing the day costs a year, whether or not a renewal is
   stated: `next_renewal` is the day after the end, so the brief, the calendar and Ideas show it. Not for a job, nor for a

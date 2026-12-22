@@ -292,7 +292,7 @@ _NOTICE = re.compile(
 _PERIOD_LABEL = re.compile(r"\bfrist\b", re.IGNORECASE)
 #: What else a clause may date "mit einer Frist von drei Monaten zum …": a price, a payment, a statement.
 _OTHER_EVENT = re.compile(
-    r"angekündigt|ankündig|abgebucht|abbuch|gezahlt|zahl(?:en|ung|bar)|fällig|preis|miete\b|beitr[aä]g|abrechn|erhöh|änder",
+    r"angekündigt|ankündig|abgebucht|abbuch|gezahlt|zahl(?:en|ung|bar)|fällig|preis|miete\b|beitr[aä]g|zins|abrechn|erhöh|änder",
     re.IGNORECASE,
 )
 #: Leaving itself is what happens at that end: "Der Austritt ist nur zum …", "Kündigung zum …", "kündbar zum …" …
@@ -528,7 +528,7 @@ _EVERY_END: Final = (_ends_in_words, _ends_by_day, _ends_of_business_year)
 #: Words of leaving, or of the notice for it: a sentence with one is about it, whatever else happens then …
 _LEAVES = re.compile(
     rf"{_NOTICE.pattern}|\bbeend|endigung|\bendet\b|verl[aä]ss|ausscheid|ausschied"
-    r"|abmeld|\b(?:auf|los)?lös(?:en|ung|bar)|\bfrist|\bleav|\bquit|withdraw|\bresign|\bend(?:ed|s)?\b"
+    r"|abmeld|hauptfällig|\b(?:auf|los)?lös(?:en|ung|bar)|\bfrist|\bleav|\bquit|withdraw|\bresign|\bend(?:ed|s)?\b"
     r"|\b(?:nur|only|ausschließlich|lediglich|erst)\b",
     re.IGNORECASE,
 )
@@ -568,7 +568,7 @@ _ANY_DAY = re.compile(
 )
 #: A year or a part of one by its name ("Jahresende", "Vereinsjahr", "Quartal", "Saison") …
 _SOME_YEAR = re.compile(
-    r"\w*j[aä]hr\w*|\w*quart(?:al|er)\w*|\w*saison\w*|\bseason\w*|\w*spielzeit\w*|\w*semester\w*|trimester|silvester|\byear\w*",
+    r"\b\w*(?:j[aä]hr|quart(?:al|er)|saison|season|spielzeit|semester|trimester|silvester)\w*|\byear\w*",
     re.IGNORECASE,
 )
 #: … but not a number of them, what is paid or bought for one, or the contract's own: "ein weiteres Jahr", "nach Ablauf
@@ -577,7 +577,7 @@ _OWN_YEAR = re.compile(
     r"\b(?:ein(?:em|er)?|\d+|zwölf|erste[nrs]?|zweite[nrs]?|dritte[nrs]?|weitere[nrs]?|one|first|further|another)\s+"
     r"(?:(?:weitere[ns]?|volle[ns]?|ganze[ns]?|halbe[ns]?|further|full|more)\s+)?(?:jahr(?:es)?|years?)\b"
     r"|\bnach\s+(?:ablauf\s+)?eines\s+(?:vollen\s+)?jahres\b|\bjahr\s+\d{4}\b|\b(?:jahren?|years|yearly)\b"
-    r"|(?:€|\beuro?|\d)\s*(?:pro|je|im|per|a)\s+(?:jahr|year)\b|(?<!einmal\s)\bjährlich\w*|\w*jährig\w*"
+    r"|(?:€|\beuro?|\d)\s*(?:pro|je|im|per|a)\s+(?:jahr|year)\b|(?<!einmal\s)\bjährlich\w*|\b\w*jährig\w*"
     r"|\b(?:jahres|quartals)(?!ende|schluss|ablauf|wechsel|mitte|anfang|beginn|letzten)\w+"
     r"|\b(?:vertrags|versicherungs|mitglieds|mitgliedschafts|miet|abo|abonnements?|lebens|laufzeit|bezugs)jahr\w*"
     r"|\b(?:contract|insurance|membership)\s+year\w*",
@@ -717,7 +717,7 @@ def _left_open(
 # ----------------------------------------------------------------------------------- an association's membership
 
 _ASSOCIATION = re.compile(
-    r"\be\.\s?V\.|(?<!\w)(?:e\.?V)(?![\w.])|\b\w*verein(?:s|es)?\b|\bvereins(?:mitglied|satzung|beitrag|austritt)\w*"
+    r"\be\.\s?V\.|(?<!\w)(?:e\.?V)(?![\w.])|\b\w*verein(?:s|es)?\b|\bvereins(?:mitglied|satzung|beitrag|austritt|jahr)\w*"
     r"|\bsatzung(?:sgemäß)?\w*",
     re.IGNORECASE,
 )
@@ -769,7 +769,10 @@ def own_words(
         "notice_to": to,
         "notice_to_month": month if to == "business_year" else None,
         "notice_to_term": to_term,
-        "notice_left_open": _left_open(said, to, period, year_ends_in=month),
+        # an insurance's rules read no end from its words, only its own year (§ 11 VVG): any other is open
+        "notice_left_open": _left_open(
+            said, None if category == "insurance" else to, period, year_ends_in=month
+        ),
         "association": association,
         "collective_agreement": bool(_COLLECTIVE.search(text)),
     }

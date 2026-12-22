@@ -358,6 +358,7 @@ LEFT_OPEN: list[tuple[str, tuple[tuple[int, int], ...]]] = [
     ("Der Austritt aus dem Schwimmclub wirkt zum Monatsende.", ()),
     # another event, and no word of leaving in its sentence
     ("Der Austritt ist möglich. Der Jahresbeitrag ist zum 01.04. fällig.", ()),
+    ("Kündigungsfrist: drei Monate. Die Zinsen schreiben wir zum Jahresende gut.", ()),
     ("Den Beitrag, 60 Euro pro Jahr, buchen wir zum Quartalsende ab. Kündigungsfrist: drei Monate.", ()),
 ]
 
@@ -401,6 +402,31 @@ def test_the_earliest_day_the_words_leave_open_counts_and_the_others_are_named()
         assert terms.notice_left_open
         plan = compute_contract(terms, RuleContext(today=date(2026, 8, 3)))
         assert not any("more than one way" in said for said in plan.warnings)
+
+
+def test_an_insurance_whose_year_is_the_calendar_s_by_its_words_shows_the_earlier_day() -> None:
+    """A car insurance from 15 March, a month's notice: its words make 31 December its end, so notice has to be there by
+    30 November. 14 February, for 14 March, stood alone and sure."""
+    car = {
+        "name": "Kfz-Versicherung",
+        "category": "insurance",
+        "start_date": "2024-03-15",
+        "initial_term_months": 12,
+        "renewal_term_months": 12,
+        "notice_value": 1,
+        "notice_unit": "months",
+    }
+    for quote, by, confidence in (
+        ("Kündbar mit einem Monat Frist zum Ende des Kalenderjahres.", "2026-11-30", "low"),
+        ("Hauptfälligkeit ist der 1. Januar.", "2026-11-30", "low"),
+        ("Das Versicherungsjahr beginnt am 1. Januar.", "2026-11-30", "low"),
+        # its own year, and a premium's day: nothing to doubt
+        ("Kündbar mit einem Monat Frist zum Ende des Versicherungsjahres.", "2027-02-14", "high"),
+        ("Der Jahresbeitrag ist zum 1. Januar fällig.", "2027-02-14", "high"),
+    ):
+        plan = compute_contract(_contract(quote, **car).terms(), RuleContext(today=date(2026, 10, 20)))
+        assert (plan.cancel_by, plan.confidence) == (by, confidence), quote
+        assert any("by Sun 14 Feb 2027 to leave" in said for said in plan.warnings) is (confidence == "low")
 
 
 def test_a_club_left_once_a_year_is_a_decision_with_a_last_day() -> None:
@@ -754,6 +780,13 @@ ASSOCIATIONS = [
     ("Mitgliedschaft Turnverein Musterstadt", [], None, None, True),
     ("Mitgliedschaft", ["Der Austritt richtet sich nach § 6 der Satzung."], None, None, True),
     ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e. V.", None, True),
+    (
+        "Mitgliedschaft Rudern",
+        ["Der Austritt ist zum Ende des Vereinsjahres möglich."],
+        "RC Muster",
+        None,
+        True,
+    ),
     ("Mitgliedschaft Schwimmen", [], "SC Musterstadt 1920 e.V.", None, True),
     ("Rudern", [], "Ruderclub Musterstadt e. V.", "membership", True),
     ("Rudern", [], "Ruderclub Musterstadt e. V.", "gym", True),

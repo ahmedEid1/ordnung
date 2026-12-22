@@ -53,12 +53,14 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   its last day to send a cancellation now stands in the brief, the calendar and Ideas, as for a contract that renews;
   before, it was shown on the contract's card alone, as one you can cancel any month.
   A Turkish "ı" or "İ" in such a sentence no longer stops the brief.
-- **No wording moves a contract's last day later without saying so.** Ordnung now understands only a few plain sentences
+- **Words Ordnung doesn't know no longer move a contract's last day later.** It now understands only a few plain sentences
   on when you can leave ("mit drei Monaten Frist zum Jahresende möglich"). Any other that names a year's end or a day
   of the year ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag ist der 30.09.") may mean the
   day the contract ends or the last day to give notice, so every such day is worked out, beside the calendar year's end
   and the end of your own term. You see the earliest that is still ahead, "Please check", and the others by name. Before,
-  one of them could stand alone, months too late. A contract with its own term and no such words keeps its date.
+  one of them could stand alone, months too late. A contract with its own term and no such words keeps its date. So for
+  an insurance: "zum Ende des Kalenderjahres" and "Hauptfälligkeit ist der 1. Januar" were not read, and a car insurance
+  from 15 March showed 14 February as its last day instead of 30 November.
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte

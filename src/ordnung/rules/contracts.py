@@ -847,10 +847,10 @@ def _plan_renewing(trace: Trace, inp: _Inputs, regime: ContractRegime) -> _Plan:
     """``bgb309_old``, ``vvg11`` and ``as_written``: fixed terms that renew."""
     terms = inp.terms
     to = _notice_end(terms)
-    if (to is not None or inp.named is not None) and regime != "vvg11":
+    if inp.named is not None or (to is not None and regime != "vvg11"):
         notice = _renewing_notice(trace, inp, regime, inp.today)
         if notice is not None:
-            first_end = _initial_end(trace, inp, 24 if regime == "bgb309_old" else None)
+            first_end = _initial_end(trace, inp, {"bgb309_old": 24, "vvg11": 36}.get(regime))
             if inp.named is not None:
                 return _plan_day_of_year(trace, inp, notice, inp.named, first_end)
             assert to is not None
@@ -1463,7 +1463,11 @@ def _earliest_left_open(
     last one to give notice by. The earliest still ahead counts, at ``low``, and a warning names the others: whatever the
     sentence says, no later day is shown alone."""
     regime = regime_for(terms)
-    if not terms.notice_left_open or regime not in ("as_written", "bgb309_old") or terms.status != "active":
+    if (
+        not terms.notice_left_open
+        or regime not in ("as_written", "bgb309_old", "vvg11")
+        or terms.status != "active"
+    ):
         return plan
     read = _without_implausible_numbers(Trace(), terms)
     own_term = {
