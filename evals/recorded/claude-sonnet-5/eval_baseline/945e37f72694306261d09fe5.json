@@ -1,0 +1,57 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d2fec5d14fc6e5706d1e6be2b87bd397b5fa6e39987c5c19518a2fa94156b91a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-06-17\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-contract_confirmation-B1"
+    ],
+    "prompt_head": "Today is Tuesday, 2025-06-17 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T16:59:11+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Muster Mobil GmbH\",\"document_date\":\"2025-06-12\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MM-7730921\"}],\"amounts\":[24.99],\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2026-06-15\",\"cancel_by\":null},\"warnings\":[\"The contract's minimum term ran from activation on 16.06.2025 for 12 months, ending 2026-06-15, with a cancellation deadline of 2026-05-15 for that term end; since today (2026-12-22) is after both dates and no cancellation is mentioned, the contract has automatically rolled over to the 'unbefristet, jederzeit mit 1 Monat Frist kündbar' phase, so it can now be cancelled on any day with one month's notice.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Muster Mobil GmbH",
+      "document_date": "2025-06-12",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MM-7730921"
+        }
+      ],
+      "amounts": [
+        24.99
+      ],
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2026-06-15",
+        "cancel_by": null
+      },
+      "warnings": [
+        "The contract's minimum term ran from activation on 16.06.2025 for 12 months, ending 2026-06-15, with a cancellation deadline of 2026-05-15 for that term end; since today (2026-12-22) is after both dates and no cancellation is mentioned, the contract has automatically rolled over to the 'unbefristet, jederzeit mit 1 Monat Frist kündbar' phase, so it can now be cancelled on any day with one month's notice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3971,
+      "cache_read_tokens": 32922,
+      "cache_creation_tokens": 5376,
+      "cost_usd": 0.06780639999999999,
+      "duration_ms": 38846,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

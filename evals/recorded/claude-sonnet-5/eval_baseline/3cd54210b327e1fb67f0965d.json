@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"99011373acaa0971198ea3ba11e5962fc908cf79fb5cd1bbef4c66be2d35d86e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-09-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-D2"
+    ],
+    "prompt_head": "Today is Sunday, 2025-09-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T16:52:20+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[70,25,3.5,98.5],\"contract\":null,\"kind\":\"fine\",\"sender_name\":\"Zentrale Bußgeldstelle Musterland\",\"document_date\":\"2025-09-16\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ZBS-25-7781204\"},{\"label\":\"Kennzeichen\",\"value\":\"KS-DM 88\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Frist: zwei Wochen nach dem Tag der Zustellung.\",\"computation\":\"This is a formally served fine notice (Postzustellungsurkunde, § 182 ZPO). The attached envelope scan shows 'zugestellt am 19.09.2025' (Friday) - this exact date is used as the delivery day, no 4-day rule applies and no days are added. Under §§ 43 StPO/46 OWiG counting (same as § 187, § 188 Abs. 2 BGB), the delivery day itself is not counted; a period of weeks ends on the day of the last week whose name matches the day of the triggering event, i.e. two weeks after Friday 19.09.2025 = Friday 03.10.2025. That day is the nationwide public holiday 'Tag der Deutschen Einheit', so under § 193 BGB (applicable via § 46 OWiG) the deadline moves to the next working day. Saturday 04.10. and Sunday 05.10. are also skipped, so the deadline falls on Monday 06.10.2025.\",\"due_date\":\"2025-10-06\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay total fine amount (Gesamtbetrag) after the decision becomes final (Rechtskraft)\",\"quote\":\"Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).\",\"computation\":\"Payment is due two weeks after the notice becomes legally final (Rechtskraft), not from delivery. Rechtskraft occurs only if no Einspruch is filed in time, i.e. the day after the Einspruch deadline (06.10.2025) expires unused, which would be Tuesday 07.10.2025. Counting two weeks from that triggering day (not counted itself, weekday-matching rule): two weeks after Tuesday 07.10.2025 = Tuesday 21.10.2025. This day is not a Saturday, Sunday or public holiday, so no shift under § 193 BGB is needed. This date is conditional: it only applies if the person does not file an Einspruch by 06.10.2025.\",\"due_date\":\"2025-10-21\",\"confidence\":\"low\",\"amount\":98.5}],\"warnings\":[\"The payment deadline (binnen zwei Wochen ab Rechtskraft) is not a fixed calendar date in the letter; it was computed assuming no Einspruch is filed by the 06.10.2025 deadline. If an Einspruch is lodged in time, Rechtskraft does not occur on that schedule and this payment date does not apply.\",\"The sender's postal codes (34003 / 34119) correspond in real German postal geography to the Kassel area in Hessen, although the letterhead names a fictional 'Musterland'; this did not change the computed dates here since the relevant October 2025 period is identical under Hessen and Nordrhein-Westfalen holiday rules, but it should be verified which real Land (if any) actually issued this notice.\"]}",
+    "data": {
+      "amounts": [
+        70,
+        25,
+        3.5,
+        98.5
+      ],
+      "contract": null,
+      "kind": "fine",
+      "sender_name": "Zentrale Bußgeldstelle Musterland",
+      "document_date": "2025-09-16",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ZBS-25-7781204"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "KS-DM 88"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Frist: zwei Wochen nach dem Tag der Zustellung.",
+          "computation": "This is a formally served fine notice (Postzustellungsurkunde, § 182 ZPO). The attached envelope scan shows 'zugestellt am 19.09.2025' (Friday) - this exact date is used as the delivery day, no 4-day rule applies and no days are added. Under §§ 43 StPO/46 OWiG counting (same as § 187, § 188 Abs. 2 BGB), the delivery day itself is not counted; a period of weeks ends on the day of the last week whose name matches the day of the triggering event, i.e. two weeks after Friday 19.09.2025 = Friday 03.10.2025. That day is the nationwide public holiday 'Tag der Deutschen Einheit', so under § 193 BGB (applicable via § 46 OWiG) the deadline moves to the next working day. Saturday 04.10. and Sunday 05.10. are also skipped, so the deadline falls on Monday 06.10.2025.",
+          "due_date": "2025-10-06",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay total fine amount (Gesamtbetrag) after the decision becomes final (Rechtskraft)",
+          "quote": "Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).",
+          "computation": "Payment is due two weeks after the notice becomes legally final (Rechtskraft), not from delivery. Rechtskraft occurs only if no Einspruch is filed in time, i.e. the day after the Einspruch deadline (06.10.2025) expires unused, which would be Tuesday 07.10.2025. Counting two weeks from that triggering day (not counted itself, weekday-matching rule): two weeks after Tuesday 07.10.2025 = Tuesday 21.10.2025. This day is not a Saturday, Sunday or public holiday, so no shift under § 193 BGB is needed. This date is conditional: it only applies if the person does not file an Einspruch by 06.10.2025.",
+          "due_date": "2025-10-21",
+          "confidence": "low",
+          "amount": 98.5
+        }
+      ],
+      "warnings": [
+        "The payment deadline (binnen zwei Wochen ab Rechtskraft) is not a fixed calendar date in the letter; it was computed assuming no Einspruch is filed by the 06.10.2025 deadline. If an Einspruch is lodged in time, Rechtskraft does not occur on that schedule and this payment date does not apply.",
+        "The sender's postal codes (34003 / 34119) correspond in real German postal geography to the Kassel area in Hessen, although the letterhead names a fictional 'Musterland'; this did not change the computed dates here since the relevant October 2025 period is identical under Hessen and Nordrhein-Westfalen holiday rules, but it should be verified which real Land (if any) actually issued this notice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 9792,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 2495,
+      "cost_usd": 0.11101360000000002,
+      "duration_ms": 98207,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

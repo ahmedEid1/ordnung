@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"abf90a929c7ca1398fd10f6d692c0e0066e9ca91c52bc25ae1b913d5547aa122\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-11\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-price_increase-D1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-11 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T16:53:58+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Muster Mobil GmbH\",\"document_date\":\"2025-12-05\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MM-6612004\"}],\"amounts\":[19.99,22.99],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right (price increase)\",\"quote\":\"Sie können binnen drei Monaten ab Zugang dieses Schreibens kostenfrei kündigen; der Vertrag endet frühestens mit Wirksamwerden der Änderung.\",\"computation\":\"Private sender (telecom provider), so no statutory deemed-delivery rule applies; the letter states no separate arrival/delivery day, so the period is counted from the letter's own date, 05.12.2025 (earliest plausible Zugang). The notice (05.12.2025) was given about 1 month 27 days before the price change (01.02.2026 effective), i.e. within the 1-2 month window of § 57 TKG, so the full contractual 3-month right-to-cancel period applies rather than being shortened to 'the day before the change applies'. Under §§187 Abs.1, 188 Abs.2 BGB the day of Zugang (05.12.2025) is not counted; the 3-month period ends on the day bearing the same number three months later: 05.03.2026. Notice periods for cancelling a contract are never moved off a weekend/holiday (BGH III ZR 172/04), so this date stands even if it fell on a non-working day.\",\"due_date\":\"2026-03-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter does not state a separate date of arrival (Zugang); the three-month cancellation deadline was computed assuming receipt on the letter's own date (05.12.2025), the earliest plausible reading — if the letter actually arrived later, the true deadline would be correspondingly later.\",\"This is a company price-increase notice, not an administrative act, so no formal legal remedy (Einspruch/Widerspruch/Klage) applies; the special cancellation right is a contractual/statutory consumer right under § 57 TKG, not a Rechtsbehelf.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Muster Mobil GmbH",
+      "document_date": "2025-12-05",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MM-6612004"
+        }
+      ],
+      "amounts": [
+        19.99,
+        22.99
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right (price increase)",
+          "quote": "Sie können binnen drei Monaten ab Zugang dieses Schreibens kostenfrei kündigen; der Vertrag endet frühestens mit Wirksamwerden der Änderung.",
+          "computation": "Private sender (telecom provider), so no statutory deemed-delivery rule applies; the letter states no separate arrival/delivery day, so the period is counted from the letter's own date, 05.12.2025 (earliest plausible Zugang). The notice (05.12.2025) was given about 1 month 27 days before the price change (01.02.2026 effective), i.e. within the 1-2 month window of § 57 TKG, so the full contractual 3-month right-to-cancel period applies rather than being shortened to 'the day before the change applies'. Under §§187 Abs.1, 188 Abs.2 BGB the day of Zugang (05.12.2025) is not counted; the 3-month period ends on the day bearing the same number three months later: 05.03.2026. Notice periods for cancelling a contract are never moved off a weekend/holiday (BGH III ZR 172/04), so this date stands even if it fell on a non-working day.",
+          "due_date": "2026-03-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter does not state a separate date of arrival (Zugang); the three-month cancellation deadline was computed assuming receipt on the letter's own date (05.12.2025), the earliest plausible reading — if the letter actually arrived later, the true deadline would be correspondingly later.",
+        "This is a company price-increase notice, not an administrative act, so no formal legal remedy (Einspruch/Widerspruch/Klage) applies; the special cancellation right is a contractual/statutory consumer right under § 57 TKG, not a Rechtsbehelf."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5103,
+      "cache_read_tokens": 32840,
+      "cache_creation_tokens": 5760,
+      "cost_usd": 0.080646,
+      "duration_ms": 51183,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

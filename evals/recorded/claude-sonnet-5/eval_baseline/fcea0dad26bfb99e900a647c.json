@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f5a19d1dff4c82fd1767cac6d4bd495db37c2c075dcdc6e76f0b4d2f9c79a5fb\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-fine_bussgeld-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:07:14+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[192],\"contract\":null,\"document_date\":\"2026-12-15\",\"kind\":\"fine\",\"remedy_type\":\"einspruch\",\"sender_name\":\"Kreis Beispielhalde – Straßenverkehrsamt, Bußgeldstelle\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"61.2-OWi-26/118 402\"},{\"label\":\"Kennzeichen\",\"value\":\"BHL-BF 512\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.\",\"computation\":\"This is a formal delivery by Postzustellungsurkunde (yellow envelope); a scan of the envelope's front shows 'Zugestellt am 17.12.2026' (Thursday). Per the formal-delivery rule, this printed date is the delivery day itself, with no days added and never the 4th-day rule, even though the remedy notice speaks of 'nach Zustellung'. Under §§ 187, 188 BGB / § 43 StPO, the delivery day (17.12.2026) is not counted; the two-week Einspruch period then ends on the same weekday two weeks later, i.e. Thursday 31.12.2026. 31 December 2026 is not a Saturday, Sunday or public holiday in NRW, so no shift under § 193 BGB is needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine (Geldbuße, Gebühr, Auslagen) once the Bescheid is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which only happens if no Einspruch is filed within the two-week period that ends 31.12.2026 (see the deadline item above). Assuming no Einspruch is lodged, the Bescheid becomes final the day after that period expires, i.e. 01.01.2027. Counting the further two-week payment period from that event day (not counted itself, § 187 BGB) gives a last day of 15.01.2027 (Friday), which is not a weekend day or public holiday in NRW, so no shift is needed. This date is only valid if no Einspruch is filed; filing an Einspruch removes this deadline entirely and restarts the proceedings.\",\"due_date\":\"2027-01-15\",\"confidence\":\"low\",\"amount\":192}],\"warnings\":[\"The payment deadline (15.01.2027) is only valid if no Einspruch is filed by 31.12.2026; it is a computed estimate based on the letter's conditional wording ('erst, wenn der Bescheid rechtskräftig ist'), not a date stated outright in the letter, so treat it with caution.\",\"The formal-delivery envelope date (17.12.2026) was taken from a scanned copy of the Zustellungsurkunde envelope included with the letter; verify this matches the actual envelope you received, as it determines both deadlines above.\"]}",
+    "data": {
+      "amounts": [
+        192
+      ],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "kind": "fine",
+      "remedy_type": "einspruch",
+      "sender_name": "Kreis Beispielhalde – Straßenverkehrsamt, Bußgeldstelle",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "61.2-OWi-26/118 402"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BHL-BF 512"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.",
+          "computation": "This is a formal delivery by Postzustellungsurkunde (yellow envelope); a scan of the envelope's front shows 'Zugestellt am 17.12.2026' (Thursday). Per the formal-delivery rule, this printed date is the delivery day itself, with no days added and never the 4th-day rule, even though the remedy notice speaks of 'nach Zustellung'. Under §§ 187, 188 BGB / § 43 StPO, the delivery day (17.12.2026) is not counted; the two-week Einspruch period then ends on the same weekday two weeks later, i.e. Thursday 31.12.2026. 31 December 2026 is not a Saturday, Sunday or public holiday in NRW, so no shift under § 193 BGB is needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine (Geldbuße, Gebühr, Auslagen) once the Bescheid is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which only happens if no Einspruch is filed within the two-week period that ends 31.12.2026 (see the deadline item above). Assuming no Einspruch is lodged, the Bescheid becomes final the day after that period expires, i.e. 01.01.2027. Counting the further two-week payment period from that event day (not counted itself, § 187 BGB) gives a last day of 15.01.2027 (Friday), which is not a weekend day or public holiday in NRW, so no shift is needed. This date is only valid if no Einspruch is filed; filing an Einspruch removes this deadline entirely and restarts the proceedings.",
+          "due_date": "2027-01-15",
+          "confidence": "low",
+          "amount": 192
+        }
+      ],
+      "warnings": [
+        "The payment deadline (15.01.2027) is only valid if no Einspruch is filed by 31.12.2026; it is a computed estimate based on the letter's conditional wording ('erst, wenn der Bescheid rechtskräftig ist'), not a date stated outright in the letter, so treat it with caution.",
+        "The formal-delivery envelope date (17.12.2026) was taken from a scanned copy of the Zustellungsurkunde envelope included with the letter; verify this matches the actual envelope you received, as it determines both deadlines above."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5423,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 2667,
+      "cost_usd": 0.06801159999999999,
+      "duration_ms": 53614,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
