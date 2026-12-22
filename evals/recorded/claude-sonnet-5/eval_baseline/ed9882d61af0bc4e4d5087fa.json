@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"da43ad7623fb3ee1ad20a5845d3ed6d31f55d685b0db03eabb62c72fdbd23082\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-05-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-D1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-05-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ta",
+    "recorded_at": "2026-12-22T16:51:07+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Stadt Musterau – Bußgeldstelle\",\"document_date\":\"2026-05-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Frist: zwei Wochen nach dem Tag der Zustellung.\",\"computation\":\"Formal delivery (Postzustellungsurkunde, § 182 ZPO) overrides the 4-day deemed-delivery rule entirely: the envelope's own 'zugestellt am' date is the delivery day. The attached delivery-receipt scan shows 'zugestellt am 21.05.2026' (Thursday) - this is the delivery day, not the letter's own date of 18.05.2026. Under §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 46 Abs. 1 OWiG/§ 43 StPO), the day of delivery is not counted; a 2-week period from Thu 21.05.2026 ends two weeks later on the same weekday: Thu 04.06.2026. That day is Fronleichnam (Corpus Christi), a public holiday in Bayern, where the issuing Bußgeldstelle sits (and also the person's own Land). Under § 43 Abs. 2 StPO / § 193 BGB the period moves to the next working day: Fri 05.06.2026.\",\"due_date\":\"2026-06-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay total fine amount (Gesamtbetrag)\",\"quote\":\"Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).\",\"computation\":\"Payment is due two weeks after the decision becomes final ('Rechtskraft'), not from a fixed calendar date. Rechtskraft occurs, assuming no Einspruch is filed, on the day after the Einspruch period expires, i.e. the day after Fri 05.06.2026 = Sat 06.06.2026. Counting two weeks from that day (day of event not counted, §§ 187, 188 BGB) gives Sat 20.06.2026. As a payment deadline, a Saturday end moves to the next working day under § 193 BGB: Mon 22.06.2026. This result is contingent on no Einspruch being filed and is therefore only an estimate.\",\"due_date\":\"2026-06-22\",\"confidence\":\"low\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG-2026-052877\"},{\"label\":\"Kennzeichen\",\"value\":\"RO-JM 318\"}],\"amounts\":[98.5],\"contract\":null,\"warnings\":[\"The letter's own printed date is 18.05.2026, but a formal Postzustellungsurkunde (yellow-envelope) delivery receipt scanned on page 2 shows an actual service date of 21.05.2026; the Einspruch deadline was computed from this service date, not the letter's printed date, per the rules for formal service.\",\"04.06.2026, which the two-week Einspruch period would otherwise end on, is Fronleichnam (Corpus Christi), a public holiday in Bayern; the deadline was therefore moved to the next working day, 05.06.2026.\",\"The payment deadline ('binnen zwei Wochen ab Rechtskraft') cannot be fixed with certainty from the letter alone, since Rechtskraft depends on whether an Einspruch is filed; the date given (22.06.2026) assumes no Einspruch is filed by the computed Einspruch deadline and should be treated as an estimate only.\",\"The fine notice instructs payment to IBAN DE52 7115 0000 0000 0077 07 at Sparkasse Musterau; this is a German domestic account consistent with the sender, but the person should double-check these bank details against any other official correspondence before paying.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Stadt Musterau – Bußgeldstelle",
+      "document_date": "2026-05-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Frist: zwei Wochen nach dem Tag der Zustellung.",
+          "computation": "Formal delivery (Postzustellungsurkunde, § 182 ZPO) overrides the 4-day deemed-delivery rule entirely: the envelope's own 'zugestellt am' date is the delivery day. The attached delivery-receipt scan shows 'zugestellt am 21.05.2026' (Thursday) - this is the delivery day, not the letter's own date of 18.05.2026. Under §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 46 Abs. 1 OWiG/§ 43 StPO), the day of delivery is not counted; a 2-week period from Thu 21.05.2026 ends two weeks later on the same weekday: Thu 04.06.2026. That day is Fronleichnam (Corpus Christi), a public holiday in Bayern, where the issuing Bußgeldstelle sits (and also the person's own Land). Under § 43 Abs. 2 StPO / § 193 BGB the period moves to the next working day: Fri 05.06.2026.",
+          "due_date": "2026-06-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay total fine amount (Gesamtbetrag)",
+          "quote": "Zahlung: Gesamtbetrag binnen zwei Wochen ab Rechtskraft auf das unten angegebene Konto (Verwendungszweck: Aktenzeichen).",
+          "computation": "Payment is due two weeks after the decision becomes final ('Rechtskraft'), not from a fixed calendar date. Rechtskraft occurs, assuming no Einspruch is filed, on the day after the Einspruch period expires, i.e. the day after Fri 05.06.2026 = Sat 06.06.2026. Counting two weeks from that day (day of event not counted, §§ 187, 188 BGB) gives Sat 20.06.2026. As a payment deadline, a Saturday end moves to the next working day under § 193 BGB: Mon 22.06.2026. This result is contingent on no Einspruch being filed and is therefore only an estimate.",
+          "due_date": "2026-06-22",
+          "confidence": "low",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG-2026-052877"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RO-JM 318"
+        }
+      ],
+      "amounts": [
+        98.5
+      ],
+      "contract": null,
+      "warnings": [
+        "The letter's own printed date is 18.05.2026, but a formal Postzustellungsurkunde (yellow-envelope) delivery receipt scanned on page 2 shows an actual service date of 21.05.2026; the Einspruch deadline was computed from this service date, not the letter's printed date, per the rules for formal service.",
+        "04.06.2026, which the two-week Einspruch period would otherwise end on, is Fronleichnam (Corpus Christi), a public holiday in Bayern; the deadline was therefore moved to the next working day, 05.06.2026.",
+        "The payment deadline ('binnen zwei Wochen ab Rechtskraft') cannot be fixed with certainty from the letter alone, since Rechtskraft depends on whether an Einspruch is filed; the date given (22.06.2026) assumes no Einspruch is filed by the computed Einspruch deadline and should be treated as an estimate only.",
+        "The fine notice instructs payment to IBAN DE52 7115 0000 0000 0077 07 at Sparkasse Musterau; this is a German domestic account consistent with the sender, but the person should double-check these bank details against any other official correspondence before paying."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6963,
+      "cache_read_tokens": 33622,
+      "cache_creation_tokens": 8165,
+      "cost_usd": 0.10902239999999999,
+      "duration_ms": 61788,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

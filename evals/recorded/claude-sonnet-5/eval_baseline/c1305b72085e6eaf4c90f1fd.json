@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"21a5df1dc58bdf9cc96f01669617ee760d9da0173345e9007b9c9a7fe9b5c049\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-04-14\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-D1"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-04-14 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T16:55:23+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Beispielkreis\",\"document_date\":\"2026-04-10\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit Widerspruch against rejection of Erstausstattung benefits\",\"quote\":\"Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.\",\"computation\":\"Sender is a Jobcenter (social-law body, § 37 Abs. 2 SGB X applies). Letter dated Friday 10.04.2026; no separate stated posting day, so posting day = letter date. Deemed delivery = 4th day after posting (social-law 4-day rule, not shifted off weekends/holidays per BSG B 14 AS 12/09 R): 10.04. +4 days = Tue 14.04.2026 (11th Sat, 12th Sun, 13th Mon, 14th Tue). One-month Widerspruch period (§ 84 SGG / § 26 SGB X with §§ 187, 188 BGB counting) starts the day after delivery and ends on the day in the following month bearing the same number as the delivery day: 14.05.2026. That day (Thursday) is not a Saturday, Sunday or public holiday in Hessen, so no shift under § 26 Abs. 3 SGB X / § 193 BGB is needed.\",\"due_date\":\"2026-05-14\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"06433//0215771\"},{\"label\":\"Kundennummer\",\"value\":\"605C221908\"}],\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Beispielkreis",
+      "document_date": "2026-04-10",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit Widerspruch against rejection of Erstausstattung benefits",
+          "quote": "Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.",
+          "computation": "Sender is a Jobcenter (social-law body, § 37 Abs. 2 SGB X applies). Letter dated Friday 10.04.2026; no separate stated posting day, so posting day = letter date. Deemed delivery = 4th day after posting (social-law 4-day rule, not shifted off weekends/holidays per BSG B 14 AS 12/09 R): 10.04. +4 days = Tue 14.04.2026 (11th Sat, 12th Sun, 13th Mon, 14th Tue). One-month Widerspruch period (§ 84 SGG / § 26 SGB X with §§ 187, 188 BGB counting) starts the day after delivery and ends on the day in the following month bearing the same number as the delivery day: 14.05.2026. That day (Thursday) is not a Saturday, Sunday or public holiday in Hessen, so no shift under § 26 Abs. 3 SGB X / § 193 BGB is needed.",
+          "due_date": "2026-05-14",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "06433//0215771"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "605C221908"
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2680,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1930,
+      "cost_usd": 0.0376336,
+      "duration_ms": 27658,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

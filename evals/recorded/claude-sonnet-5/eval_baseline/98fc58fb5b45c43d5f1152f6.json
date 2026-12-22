@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f8b69de5a8ad74a98281727cc244aef55bf9b596a6c97ca8a97457f3c2a1a74e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-01-31\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-C3"
+    ],
+    "prompt_head": "Today is Friday, 2025-01-31 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T16:57:39+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"document_date\":\"2025-01-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"amounts\":[75],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the late-filing surcharge (Verspätungszuschlag)\",\"quote\":\"Bitte zahlen Sie den Betrag innerhalb eines Monats nach Bekanntgabe dieses Bescheids.\",\"computation\":\"Letter dated Monday 27.01.2025; no separate 'Tag der Aufgabe zur Post' is stated, so posting day = document date. Under §122 Abs. 2 Nr. 1 AO a posted notice counts as given on the 4th calendar day after posting: 28.01 (Tue), 29.01 (Wed), 30.01 (Thu), 31.01 (Fri) = 4th day, a Friday, so no weekend/holiday shift of the delivery day is needed; Bekanntgabe = 31.01.2025. The one-month period (§108 Abs. 1 AO with §188 Abs. 2 BGB) starts the next day and ends on the day in the following month with the same number as the Bekanntgabe day (31); February 2025 has only 28 days, so it ends on the month's last day, 28.02.2025, which is a Friday (28.01+28 days keeps same weekday as 31.01 = Friday) — a working day, so no §108 Abs. 3 AO shift applies.\",\"due_date\":\"2025-02-28\",\"confidence\":\"high\",\"amount\":75},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the surcharge assessment\",\"quote\":\"Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.\",\"computation\":\"Same deemed-delivery and one-month computation as the payment obligation: Bekanntgabe on the 4th day after posting (31.01.2025, Friday, no shift needed), one month later lands on the non-existent 31 February, so the period ends on the last day of February, 28.02.2025 (Friday), a working day, so no §108 Abs. 3 AO shift applies.\",\"due_date\":\"2025-02-28\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "document_date": "2025-01-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "amounts": [
+        75
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the late-filing surcharge (Verspätungszuschlag)",
+          "quote": "Bitte zahlen Sie den Betrag innerhalb eines Monats nach Bekanntgabe dieses Bescheids.",
+          "computation": "Letter dated Monday 27.01.2025; no separate 'Tag der Aufgabe zur Post' is stated, so posting day = document date. Under §122 Abs. 2 Nr. 1 AO a posted notice counts as given on the 4th calendar day after posting: 28.01 (Tue), 29.01 (Wed), 30.01 (Thu), 31.01 (Fri) = 4th day, a Friday, so no weekend/holiday shift of the delivery day is needed; Bekanntgabe = 31.01.2025. The one-month period (§108 Abs. 1 AO with §188 Abs. 2 BGB) starts the next day and ends on the day in the following month with the same number as the Bekanntgabe day (31); February 2025 has only 28 days, so it ends on the month's last day, 28.02.2025, which is a Friday (28.01+28 days keeps same weekday as 31.01 = Friday) — a working day, so no §108 Abs. 3 AO shift applies.",
+          "due_date": "2025-02-28",
+          "confidence": "high",
+          "amount": 75
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the surcharge assessment",
+          "quote": "Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.",
+          "computation": "Same deemed-delivery and one-month computation as the payment obligation: Bekanntgabe on the 4th day after posting (31.01.2025, Friday, no shift needed), one month later lands on the non-existent 31 February, so the period ends on the last day of February, 28.02.2025 (Friday), a working day, so no §108 Abs. 3 AO shift applies.",
+          "due_date": "2025-02-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7534,
+      "cache_read_tokens": 32917,
+      "cache_creation_tokens": 8350,
+      "cost_usd": 0.1153314,
+      "duration_ms": 69994,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

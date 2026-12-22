@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"eddef6d0e26f4254e7ac11dc467f23ddaec04d663bf17b54bcd021234376d6bc\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-12\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-price_increase-C1"
+    ],
+    "prompt_head": "Today is Saturday, 2026-09-12 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T16:53:34+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Muster Gas GmbH\",\"document_date\":\"2026-09-10\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MG-510 2277\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005111201000000000000000123456\"}],\"amounts\":[10.94,12.36,96,109],\"items\":[{\"kind\":\"deadline\",\"title\":\"Cancel gas contract to avoid the price increase\",\"quote\":\"Sie können den Vertrag ohne Einhaltung einer Kündigungsfrist zum Wirksamwerden der Preisänderung kündigen.\",\"computation\":\"This is a private energy supplier's notice of a price increase taking effect on 01.11.2026 (zum 01.11.2026 ändern sich die Preise). Under § 41 Abs. 5 EnWG, a consumer's special right to cancel a price-increased energy contract without notice period lasts until the day before the new price takes effect. New price applies from 2026-11-01, so the last day to cancel is 2026-10-31. This special cancellation deadline is never moved for weekends/holidays, so it stays 2026-10-31 even though that date is a Saturday.\",\"due_date\":\"2026-10-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The special cancellation deadline of 2026-10-31 falls on a Saturday; by law (§ 41 Abs. 5 EnWG) this kind of cancellation-right deadline is not shifted to the next working day, unlike ordinary declaration deadlines.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Muster Gas GmbH",
+      "document_date": "2026-09-10",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MG-510 2277"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005111201000000000000000123456"
+        }
+      ],
+      "amounts": [
+        10.94,
+        12.36,
+        96,
+        109
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Cancel gas contract to avoid the price increase",
+          "quote": "Sie können den Vertrag ohne Einhaltung einer Kündigungsfrist zum Wirksamwerden der Preisänderung kündigen.",
+          "computation": "This is a private energy supplier's notice of a price increase taking effect on 01.11.2026 (zum 01.11.2026 ändern sich die Preise). Under § 41 Abs. 5 EnWG, a consumer's special right to cancel a price-increased energy contract without notice period lasts until the day before the new price takes effect. New price applies from 2026-11-01, so the last day to cancel is 2026-10-31. This special cancellation deadline is never moved for weekends/holidays, so it stays 2026-10-31 even though that date is a Saturday.",
+          "due_date": "2026-10-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The special cancellation deadline of 2026-10-31 falls on a Saturday; by law (§ 41 Abs. 5 EnWG) this kind of cancellation-right deadline is not shifted to the next working day, unlike ordinary declaration deadlines."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3051,
+      "cache_read_tokens": 32902,
+      "cache_creation_tokens": 4265,
+      "cost_usd": 0.0541584,
+      "duration_ms": 27933,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
