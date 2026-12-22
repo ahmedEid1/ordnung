@@ -426,7 +426,7 @@ def invoice_relative() -> list[Case]:
         "Überweisen Sie den vollen Betrag bitte innerhalb von 10 Tagen ab Rechnungsdatum auf unser Konto.",
         "innerhalb von 10 Tagen ab Rechnungsdatum",
         _pay_item(d, 10, "days", total, "Umzugsrechnung bezahlen", iso(8)), "Rechnung über Ihren Umzug",
-        photo=True, notes="Ten days end on 31 December, a working day (f02).",
+        photo=True, notes=f"Ten days end on {iso(8)}, a working day (f02).",
     ))  # fmt: skip
 
     # P2 — tax adviser, BY: Mon 21.12. + 30 days = Wed 20.01. (+28), a working day. The adviser fetches the assessment
@@ -516,7 +516,7 @@ def invoice_relative() -> list[Case]:
         _pay_item(d, 30, "days", total, "Rechnung HD 26-2207 bezahlen", iso(26)), "Rechnung Notdiensteinsatz Heizung",
         optional=[with_conventions(skonto, [*PRIVATE_IDS, "c10", *year_end(on(8))], [])],
         notes="Thirty days end on a Saturday and move to Monday (§ 193 BGB); the cash discount is offered, not owed: an "
-              "optional item, ending on 31 December (f02).",
+              f"optional item, ending on {iso(8)} (f02).",
     ))  # fmt: skip
 
     # R1 (photo) — physiotherapy, private patient, MV, free of VAT: Thu 17.12. + 21 days = Thu 07.01. (+15).
@@ -660,7 +660,7 @@ def dunning_fixed() -> list[Case]:
         f"Gleichen Sie den Rückstand bitte bis zum {de(due)} aus. Bleibt die Zahlung aus, müssen wir eine Unterbrechung "
         "der Belieferung vorbereiten, die wir Ihnen vorher gesondert ankündigen würden.",
         de(due), ("Stadtwerke Beispieljutefeld GmbH", "Forderungsmanagement"),
-        kind="utility_bill", notes="The payment day is 31 December, a working day (f02).",
+        kind="utility_bill", notes=f"The payment day is {due}, a working day (f02).",
     ))  # fmt: skip
 
     # Q1 (photo) — independent school, BB: letter Thu 17.12., pay by Tue 05.01. (+13), with its weekday.
@@ -1351,7 +1351,7 @@ def english_letter() -> list[Case]:
          P("If any document is still missing at that point, let us know; we will then agree a later date with you.")],
         d, "Dear Ingrid,", "Best regards,", ("People Team",), "employment", item, refs,
         [en_uk(d), "within 10 days of the date of this letter"],
-        notes="Ten days end on 31 December, a working day (f02).",
+        notes=f"Ten days end on {iso(8)}, a working day (f02).",
     ))  # fmt: skip
 
     # Q2 — airline customer relations, HE, British date with the weekday: boarding passes by Tue 12 January (+20).
@@ -1483,7 +1483,7 @@ def business_days() -> list[Case]:
            "gesetzliche Feiertage überspringen wir."),
          P("Die Aktennummer der Polizei haben wir bereits; um die Anzeige müssen Sie sich nicht mehr kümmern.")],
         phrase, "insurance", photo=True,
-        notes="The count runs over Christmas; 24 and 31 December are counted (f40), and the count ends on 31 December (f02).",
+        notes=f"The count runs over Christmas and takes in both days f40 is about; it ends on {iso(8)} (f02).",
     ))  # fmt: skip
 
     # O2 — allotment club, SN: 9 Werktage from Fri 18.12.: Sa 19.(1) Mo 21.(2) Di 22.(3) Mi 23.(4) Do 24.(5) [Fr 25.,
@@ -1507,7 +1507,7 @@ def business_days() -> list[Case]:
            "uns alle Tage von Montag bis einschließlich Samstag, Sonntage und Feiertage ausgenommen."),
          P("Kommt der Vertrag nicht rechtzeitig zurück, fragen wir den Nächsten auf der Liste.")],
         phrase, "other", closing="Mit freundlichen Gartengrüßen", signer=("Der Vorstand",),
-        notes="The count includes two Saturdays and 24 December (f40) and ends on 31 December (f02).",
+        notes=f"The count takes in a Saturday and both days f40 is about; it ends on {iso(8)} (f02).",
     ))  # fmt: skip
 
     # P1 — bank, BW, Bankarbeitstage that the letter defines without 24 and 31 December (f19): 7 from Fri 18.12.:
@@ -1558,7 +1558,8 @@ def business_days() -> list[Case]:
          P("Wir versuchen, alle Wünsche zu erfüllen. Haben Sie bis dahin nicht geantwortet, teilen wir Sie nach dem "
            "Bedarf der Abteilung ein.")],
         phrase, "employment", signer=("Personalabteilung",),
-        notes="The count includes 24 and 31 December (f40); left out, it would reach 6 January, a holiday in BW, BY and ST.",
+        notes="The count takes in both days f40 is about; without them it would reach Heilige Drei Könige, a holiday in BW, "
+              "BY and ST.",
     ))  # fmt: skip
 
     # Q1 (photo) — car dealer, BY: 9 Werktage from Mon 21.12.: Di 22.(1) Mi 23.(2) Do 24.(3) [Fr 25., Sa 26. holidays]
@@ -1581,7 +1582,7 @@ def business_days() -> list[Case]:
            "Feiertage. Vereinbaren Sie dafür kurz einen Termin, damit wir Ihnen alles in Ruhe erklären können."),
          P("Danach stellen wir für die Unterbringung nach Ihrem Kaufvertrag ein Standgeld in Rechnung.")],
         phrase, "other", photo=True, closing="Viele Grüße", signer=("Ihr Verkaufsteam",),
-        notes="The count includes 24 and 31 December and the Saturday after New Year (f40).",
+        notes="The count takes in both days f40 is about and the Saturday after New Year.",
     ))  # fmt: skip
 
     # R1 — day nursery, HE, Arbeitstage that the letter defines without its Christmas closure, Thu 24.12. to Fri 01.01.
