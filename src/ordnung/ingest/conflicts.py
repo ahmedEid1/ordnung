@@ -270,12 +270,13 @@ _CONDITION = re.compile(
 )
 #: … and only with the words that ask for it right at the period, in its own part of the sentence: before it ("Zahlbar
 #: innerhalb …", "Bitte überweisen Sie den Betrag innerhalb …", "um Zahlung binnen …") …
+_AMOUNT_OF = r"(?:\s+(?:von|über|in\s+höhe\s+von))?\s+(?:€|eur|euro)?\s*\d[\d.,]*(?:\s*€|\s+(?:eur|euro)\b)?"
 _ASKS_BEFORE = re.compile(
     r"\b(?:(?:zahlbar|fällig|payable|due|zu\s+(?:(?:be)?zahlen|überweisen|begleichen|entrichten))"
-    r"(?:\s+(?:ist|sind|is|sofort|rein|netto|ohne\s+abzug|jeweils|spätestens|bitte)){0,3}"
-    r"|(?:(?:be)?zahlen|überweisen|begleichen|gleichen|entrichten)\s+Sie\b(?:\s+\S+){0,8}|(?:please|must|to)\s+pay\b(?:\s+\S+){0,8}"
+    r"(?:,?\s+(?:ist|sind|is|sofort|rein|netto|ohne\s+abzug|jeweils|spätestens|bitte)){0,3}"
+    r"|(?:(?:be)?zahlen|überweisen|begleichen|gleichen|entrichten)\s+Sie\b(?:\s+\S+){0,12}|(?:please|must|to)\s+pay\b(?:\s+\S+){0,12}"
     r"|(?:um|erwarten|erbitten)\s+(?:(?:Ihre|die|den|vollständige)\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich)"
-    r"(?:\s+(?:des|der)\s+\w+)?(?:\s+auf\s+\w+\s+\w*konto)?)\s*:?\s*$"
+    rf"(?:\s+(?:des|der)\s+\w+)?(?:{_AMOUNT_OF})?(?:\s+auf\s+\w+\s+\w*konto)?)\s*:?\s*$"
     r"|^\W*(?:ihre\s+)?(?:zahlung|überweisung|payment)(?:\s+bitte)?\s*:?\s*$",
     re.IGNORECASE,
 )
@@ -294,8 +295,16 @@ _OTHER_ACT = re.compile(
     r"|ships?|shipped|delivers?|delivered|sends?|sent|returns?|returned)\b",
     re.IGNORECASE,
 )
-_PAYS = re.compile(r"\b\w*(?:zahl|überweis|begleich|fällig|entricht|pay|due)\w*", re.IGNORECASE)
-_PART_END = re.compile(r"[,;()]|\s[–—-]+\s")
+_PAYS = re.compile(r"\b\w*(?:zahl|überweis|begleich|fällig|entricht|pay|paid|due)\w*", re.IGNORECASE)
+#: A request that names what is paid for ("Please pay for the goods delivered …"), with no second act beside it.
+_PAY_FOR = re.compile(
+    r"\b(?:(?:zahlen|überweisen|begleichen|entrichten)\s+Sie|please\s+(?:pay|transfer|settle))\b(?!.*\b(?:und|and|wir|we)\b)",
+    re.IGNORECASE,
+)
+#: Where a part of a sentence ends: never at the comma inside an amount ("119,00 €"), nor before "spätestens" ("Zahlbar
+#: sofort, spätestens innerhalb …"); an aside in brackets ("(inkl. MwSt.)") is no part of its own.
+_PART_END = re.compile(r"(?:(?<!\d),|,(?!\d))(?!\s*spätestens\b)|[;()]|\s[–—-]+\s", re.IGNORECASE)
+_ASIDE = re.compile(r"\([^()]*\)")
 _ARRIVAL_ANCHORS = ("rechnungseingang", "rechnungserhalt", "erhalt", "zugang", "receipt")
 #: A notice's or a declaration's period counted from this letter's date or its arrival ("binnen 14 Tagen
 #: nach Zugang dieses Schreibens", "within 10 business days of the date of this letter") — never from
@@ -327,8 +336,13 @@ _OWN_DECISION_AFTER = re.compile(
     r"|bestätige|ordne|untersage|erteile|verfüge|widerrufe|genehmige)\s+ich)\b",
     re.IGNORECASE,
 )
-#: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote.
+#: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote …
 _SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-ZÄÖÜ\"(])")
+#: … also after "inkl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.", then "MwSt.) innerhalb
+#: von 10 Tagen."): the line is read whole too (:func:`letter_statements`).
+_ASKED_INCLUDING = re.compile(
+    r"\b(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie\b[^\n]*\b(?:inkl|zzgl)\.$", re.IGNORECASE
+)
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
 _LABEL_COLON = re.compile(r":(?=\s|$)")
 #: Where a label's words start on a line ("… fällig. Hinweis:", "02.03.2026 · Zahlbar bis:").
@@ -640,12 +654,13 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
 def _pays_within(clause: str, period: re.Match[str], *, bare: bool) -> bool:
     """Whether the payment is what happens within ``period``, by its own part of the sentence (up to a comma or a
     dash): nothing else is done in it before the period ("Nach Zahlungseingang versenden wir die Ware innerhalb von 3
-    Werktagen") — and a period without a start (``bare``) stands right at the words that ask for the payment."""
-    ends = [(0, 0), *(cut.span() for cut in _PART_END.finditer(clause)), (len(clause), len(clause))]
-    before = clause[max(end for _, end in ends if end <= period.start()) : period.start()]
-    after = clause[period.end() : min(start for start, _ in ends if start >= period.end())]
+    Werktagen") — unless a period that names its start is asked for all the same ("Please pay for the goods delivered
+    within 14 days of the invoice date") — and a period without a start (``bare``) stands right at the words that ask
+    for the payment."""
+    before = _PART_END.split(_ASIDE.sub("", clause[: period.start()]))[-1]
+    after = _PART_END.split(clause[period.end() :], maxsplit=1)[0]
     paid = [match.end() for match in _PAYS.finditer(before)]
-    if _OTHER_ACT.search(before, paid[-1] if paid else 0):
+    if _OTHER_ACT.search(before, paid[-1] if paid else 0) and (bare or not _PAY_FOR.search(before)):
         return False
     if not bare:
         return True
@@ -866,11 +881,18 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
         text, grounding = _page_text(page)
         if index == 0:
             found += _header_date(text, _page_words(page), grounding, blocks=blocks)
-        for clause, dates in _clauses(text):
+        clauses = _clauses(text)
+        for clause, dates in clauses:
             found += _explicit(clause, dates, grounding)
             found += _relative(clause, grounding)
             found += _relative_deadline(clause, grounding)
             found += _letter_dates(clause, dates, grounding)
+        for (clause, _), (rest, dates) in itertools.pairwise(clauses):
+            asked = _ASKED_INCLUDING.search(clause)
+            if asked is not None:
+                whole, moved = asked.group() + rest, len(asked.group())
+                found += _explicit(whole, [(s + moved, e + moved, d) for s, e, d in dates], grounding)
+                found += _relative(whole, grounding)
     return found
 
 

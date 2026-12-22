@@ -13,12 +13,12 @@ import type { Item } from "@/api/types";
 const DEBIT_WORDS = /direct debit|automatic(?:\s+[\p{L}\p{N}_]+)?\s+debit|debited|collected automatically|sufficient funds|lastschrift|bankeinzug|abbuch|abgebucht|kontodeckung/iu;
 const TRANSFER_WORDS = /\btransfer|überweis/i;
 /**
- * A transfer its clause waves off outright: a negation right before it, or "a transfer isn't needed" — never "don't
- * forget to transfer", nor over a word of the debit, which it is then about ("no direct debit yet so transfer €120"),
- * nor in a clause with a condition ("transfer it if it was not debited").
+ * A transfer its clause waves off outright: a negation right before it ("you don't need to make a transfer" too), or
+ * "a transfer isn't needed" — never "don't forget to transfer", nor over a word of the debit, which it is then about
+ * ("no direct debit yet so transfer €120"), nor in a clause with a condition ("transfer it if it was not debited").
  */
 const TRANSFER_WAVED_OFF =
-  /(?<![\p{L}\p{N}_])(?:nicht|nichts|kein[\p{L}\p{N}_]*|not|no|never|[\p{L}\p{N}_]+n['’]t)(?![\p{L}\p{N}_])(?![^\p{L}\p{N}_]+(?:forget|vergess[\p{L}\p{N}_]*|later|später)(?![\p{L}\p{N}_]))(?:[^\p{L}\p{N}_]+(?!direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)[\p{L}\p{N}_]+){0,2}?[^\p{L}\p{N}_]+(?:überweis|transfer)|überweis[\p{L}\p{N}_]*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein[\p{L}\p{N}_]*)(?![\p{L}\p{N}_])|(?:überweis|transfer)[\p{L}\p{N}_]*\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)(?![\p{L}\p{N}_])/iu;
+  /(?<![\p{L}\p{N}_])(?:nicht|nichts|kein[\p{L}\p{N}_]*|not|no|never|[\p{L}\p{N}_]+n['’]t)(?![\p{L}\p{N}_])(?![^\p{L}\p{N}_]+(?:forget|vergess[\p{L}\p{N}_]*|later|später)(?![\p{L}\p{N}_]))(?:[^\p{L}\p{N}_]+(?!direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)[\p{L}\p{N}_]+){0,2}?[^\p{L}\p{N}_]+(?:überweis|transfer)|(?<![\p{L}\p{N}_])(?:not|no|never|[\p{L}\p{N}_]+n['’]t)\s+(?:need|have|required)\s+to\s+(?:make|do|send|arrange)\s+(?:an?\s+)?(?:(?:separate|manual|bank)\s+)?transfer|überweis[\p{L}\p{N}_]*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein[\p{L}\p{N}_]*)(?![\p{L}\p{N}_])|(?:überweis|transfer)[\p{L}\p{N}_]*\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)(?![\p{L}\p{N}_])/iu;
 const ONLY_THEN =
   /(?<![\p{L}\p{N}_])(?:if|unless|until|before|once|except|falls|wenn|sofern|sollten?|bevor|vor|erst|solange|außer)(?![\p{L}\p{N}_])/iu;
 /** A standing order (Dauerauftrag): the person's own transfer, every period. */

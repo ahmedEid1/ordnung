@@ -1381,11 +1381,16 @@ def test_a_warning_that_calls_a_coming_day_past_is_dropped() -> None:
         "Before the hearing on 3 May 2027 check whether the period to object has passed.",
         "The hearing on 3 May 2027 takes place because the objection period has passed.",
         "Check whether the deadline of 3 May 2027 has passed.",
+        "The discount for the summer course (3 May 2027) has passed.",
+        "Pay by 3 May 2027 and 17 May 2027; both discounts have passed.",
+        "The deadlines were 2 March 2027 and 3 May 2027; both have passed.",
     ):
         assert not wrongly_passed(kept, date(2027, 4, 20)), kept
     for dropped in (
         "The deadline stated in this letter (3 May 2027) appears to have already passed; act promptly.",
         "As of today (20 April 2027) the reply deadline of 3 May 2027 stated in the letter has already passed.",
         "The appointment on 3 May 2027 is in the past.",
+        "The sign-up deadline for the summer course (3 May 2027) has already passed.",
+        "The letter gives two days to pay by (3 May 2027 and 17 May 2027); both have already passed.",
     ):
         assert wrongly_passed(dropped, date(2027, 4, 20)), dropped

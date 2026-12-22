@@ -1834,6 +1834,13 @@ def test_a_milestone_that_only_opens_something_has_no_day() -> None:
         dated = wait.model_copy(update={"date": wait.date.model_copy(update={"nature": nature})})
         assert compute_item(verified_item(dated), ctx, postal_buffer_days=4).due_date is not None
 
+    # a remedy of the person's own, though the sentence names what "we" have not done
+    own = (
+        "Klage können Sie frühestens nach Ablauf von drei Monaten erheben, wenn wir nicht entschieden haben."
+    )
+    klage = wait.model_copy(update={"title": "Klage", "quote": own})
+    assert compute_item(verified_item(klage), ctx, postal_buffer_days=4).due_date is None
+
 
 THEIR_FIRST_DAYS = [
     # from this day the other side may act: the person has until then
@@ -1842,6 +1849,18 @@ THEIR_FIRST_DAYS = [
     "Die Räumung wird frühestens vier Wochen nach Zustellung durchgeführt.",
     "Vor der Vollstreckung, die frühestens vier Wochen nach diesem Schreiben zulässig ist, können Sie zahlen.",
     "The supply will be cut off no earlier than four weeks after this letter.",
+    # the other side's own court or collection steps, an entry, a removal
+    "Den Mahnbescheid beantragen wir frühestens vier Wochen nach dem Datum dieses Schreibens.",
+    "Klage werden wir frühestens vier Wochen nach diesem Schreiben erheben.",
+    "Die Übergabe an ein Inkassobüro ist frühestens vier Wochen nach diesem Schreiben möglich.",
+    "Ein Eintrag bei der SCHUFA ist frühestens vier Wochen nach diesem Schreiben zulässig.",
+    "Die Abschiebung ist frühestens vier Wochen nach Zustellung zulässig.",
+    "Die Löschung Ihres Kontos ist frühestens vier Wochen nach dieser Mitteilung möglich.",
+    "We may file a court action no earlier than four weeks after this letter.",
+    # the person's own "Untätigkeit" is no action for a late decision (§ 75 VwGO)
+    "Bei weiterer Untätigkeit sperren wir Ihren Anschluss frühestens vier Wochen nach diesem Schreiben.",
+    "Bei weiterer Untätigkeit erheben wir frühestens vier Wochen nach diesem Schreiben Klage.",
+    "Der Entzug nach § 75 AufenthG erfolgt frühestens vier Wochen nach diesem Schreiben.",
     # no right named: the day stays, to be checked
     "Der Abtransport geschieht frühestens vier Wochen nach dem Datum dieses Schreibens.",
 ]

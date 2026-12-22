@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5620ec7fe7c725284d206d2dde81eee48c6ad5571d6203a32b11f2ada8a3552b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-invoice_relative-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:07:22+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Elektrotechnik Musterbuhne GmbH\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"EM-26-1207\"},{\"label\":\"Kundennummer\",\"value\":\"40915\"}],\"amounts\":[1777.26,1741.71],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice in full (no deduction)\",\"quote\":\"Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.\",\"computation\":\"Private invoice; period runs from the invoice date itself (16.12.2026), not counted (§ 187 Abs. 1 BGB). Adding 30 days: 16.12.2026 + 15 days = 31.12.2026, + 15 more days = 15.01.2027. 15.01.2027 is a Friday, no weekend/holiday adjustment needed (§ 193 BGB not triggered).\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":1777.26},{\"kind\":\"payment\",\"title\":\"Pay with 2% early-payment discount (Skonto)\",\"quote\":\"Wer schon innerhalb von 8 Tagen überweist, darf 2 % Skonto abziehen und zahlt dann nur 1.741,71 €.\",\"computation\":\"Period of 8 days from the invoice date (16.12.2026), start day not counted (§ 187 Abs. 1 BGB): 16.12.2026 + 8 days = 24.12.2026 (a Thursday). 24 December is a normal working day, so no shift under § 193 BGB applies; this is an optional benefit, not a legal obligation, so it is not moved anyway.\",\"due_date\":\"2026-12-24\",\"confidence\":\"high\",\"amount\":1741.71}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Elektrotechnik Musterbuhne GmbH",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "EM-26-1207"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "40915"
+        }
+      ],
+      "amounts": [
+        1777.26,
+        1741.71
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice in full (no deduction)",
+          "quote": "Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.",
+          "computation": "Private invoice; period runs from the invoice date itself (16.12.2026), not counted (§ 187 Abs. 1 BGB). Adding 30 days: 16.12.2026 + 15 days = 31.12.2026, + 15 more days = 15.01.2027. 15.01.2027 is a Friday, no weekend/holiday adjustment needed (§ 193 BGB not triggered).",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": 1777.26
+        },
+        {
+          "kind": "payment",
+          "title": "Pay with 2% early-payment discount (Skonto)",
+          "quote": "Wer schon innerhalb von 8 Tagen überweist, darf 2 % Skonto abziehen und zahlt dann nur 1.741,71 €.",
+          "computation": "Period of 8 days from the invoice date (16.12.2026), start day not counted (§ 187 Abs. 1 BGB): 16.12.2026 + 8 days = 24.12.2026 (a Thursday). 24 December is a normal working day, so no shift under § 193 BGB applies; this is an optional benefit, not a legal obligation, so it is not moved anyway.",
+          "due_date": "2026-12-24",
+          "confidence": "high",
+          "amount": 1741.71
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3274,
+      "cache_read_tokens": 33091,
+      "cache_creation_tokens": 4572,
+      "cost_usd": 0.0576542,
+      "duration_ms": 30559,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

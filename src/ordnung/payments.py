@@ -127,10 +127,12 @@ _NO_TRANSFER = re.compile(
 )
 #: The same in an action, more strictly (there it decides that nothing is to pay): right before the transfer, or as
 #: "a transfer isn't needed" — never "don't forget to transfer", nor over a word of the debit, which it is then about
-#: ("no direct debit yet so transfer €120") …
+#: ("no direct debit yet so transfer €120"); in English also with the words that lead to it ("you don't need to make a
+#: transfer") …
 _DEBIT_WORD = r"(?:direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)"
 _TRANSFER_WAVED_OFF = re.compile(
     rf"\b{_NEGATION}\b(?!\W+(?:forget|vergess\w*|later|später)\b)(?:\W+(?!{_DEBIT_WORD})\w+){{0,2}}?\W+{_TRANSFER}"
+    rf"|\b{_NEGATION}\s+(?:need|have|required)\s+to\s+(?:make|do|send|arrange)\s+(?:an?\s+)?(?:(?:separate|manual|bank)\s+)?{_TRANSFER}"
     rf"|überweis\w*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein\w*)\b"
     rf"|{_TRANSFER}\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)\b",
     re.I,

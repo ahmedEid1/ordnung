@@ -931,6 +931,19 @@ LETTERS_UNDER_THE_AO = [
         (),
         False,
     ),
+    # … also by the tax's or the service's own name, or in whole euros
+    ("Grundsteuer und Zweitwohnungsteuer 2028\nGrundsteuerbescheid 2028", (), False),
+    ("Grundsteuerbescheid 2028\nMüllabfuhr und Straßenreinigung", (), False),
+    ("Bescheid über Grundsteuer, Winterdienst und Niederschlagswasser 2028", (), False),
+    ("Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nHundesteuer 90 €", (), False),
+    ("Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nAbfallentsorgung EUR 120", (), False),
+    # the tax alone, by the year or in parts, a reminder's fee, a street, a service named without an amount
+    (
+        "Grundsteuerbescheid 2028\nMüllerstraße 4\n\nSehr geehrte Frau Muster,\n\nJahressteuer 310,00 €\n"
+        "Mahngebühren 5 €\nÜber die Müllabfuhr erhalten Sie einen eigenen Bescheid.",
+        (),
+        True,
+    ),
     # a line of a paragraph, a list or a table, another notice by its day, a sentence: no heading of this letter
     ("Abfallbescheid 2028\n\nMit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028 zu.", (), False),
     ("Mit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028\nzu", (), False),

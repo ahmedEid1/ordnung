@@ -294,11 +294,12 @@ _SAYS_PASSED = re.compile(
 )
 
 
-#: Whose day that is, right before it ("The payment deadline (", "The deadline stated in this letter of ") …
+#: Whose day that is, right before it ("The payment deadline (", "The deadline stated in this letter of ", "The
+#: registration deadline for the placement test (") …
 _DAY_NAMED = re.compile(
     r"\b(?:deadline|due\s+date|date|day|time\s+limit|period|appointment|hearing)"
     r"(?:\s+(?:stated|given|named|set|printed|mentioned|in|by|the|this|your|letter|notice|for|payment|objection|reply)){0,6}"
-    r"\s*(?:\(|(?:of|on|until|by)\s+)?(?:the\s+)?$",
+    r"(?:\s*(?:\(|(?:of|on|until|by)\s+)?(?:the\s+)?|\s+for\s+(?:the|your|this)(?:\s+[^\W\d_]+){1,4}\s*\()$",
     re.IGNORECASE,
 )
 #: … and what may stand between it and the words that call it over ("3 May 2027) stated in the letter appears to have").
@@ -306,6 +307,8 @@ _TO_THE_VERB = re.compile(
     r"\)?\s+(?:(?:stated|given|named|set|printed|mentioned|in|by|the|this|letter|notice|appears?|seems?|to|likely)\s+){0,6}",
     re.IGNORECASE,
 )
+#: … or two days joined by "and" that a "both" takes up ("(9 May 2027 and 18 May 2027); both have already passed").
+_BOTH = re.compile(r"\bboth(?:\s+(?:days|dates|deadlines))?(?:\s+(?:appear|seem)\s+to)?\s+$", re.IGNORECASE)
 
 
 def wrongly_passed(warning: str, today: date) -> bool:
@@ -313,19 +316,26 @@ def wrongly_passed(warning: str, today: date) -> bool:
     (3 May 2027) has already passed", read on 20 April): comparing days is code's to do, and the to-do's own date says
     what is left.
 
-    Only when that day is what the words call over (:data:`_DAY_NAMED`, right before the verb), and every other day the
-    warning writes is still to come: something else that is over stays said, whatever day stands beside it ("The
+    Only when that day is what the words call over (:data:`_DAY_NAMED`, right before the verb, or two days and
+    :data:`_BOTH`), and every other day the warning writes is still to come: something else that is over stays said, whatever day stands beside it ("The
     discount period has passed, so pay by 15 January 2027"), as does a warning that names no day."""
     days = date_spans(warning)
     if any((day := mention.as_date()) is None or day < today for _, _, mention in days):
         return False
     verbs = [match.start() for match in _SAYS_PASSED.finditer(warning)]
-    return any(
+    pairs = [
+        after
+        for (_, end, _), (start, after, _) in itertools.pairwise(days)
+        if warning[end:start].strip() == "and"
+    ]
+    one = any(
         _DAY_NAMED.search(warning[:start]) and _TO_THE_VERB.fullmatch(warning, end, verb)
         for start, end, _ in days
         for verb in verbs
         if verb > end
-    ) and not re.search(r"\b(?:whether|if)\b", warning[: verbs[-1]], re.IGNORECASE)
+    )
+    both = any(_BOTH.search(warning, after, verb) for after in pairs for verb in verbs if verb > after)
+    return (one or both) and not re.search(r"\b(?:whether|if)\b", warning[: verbs[-1]], re.IGNORECASE)
 
 
 def parse_periods(text: str) -> list[tuple[int, PeriodUnit]]:

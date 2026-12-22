@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"acc7898709951577a2c45a51ee64c8ab1b941c54b77923c328ca6001cf0e1324\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-social_decision-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:11:08+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[486.2],\"contract\":null,\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Widerspruch (objection) against the repayment decision\",\"quote\":\"Gegen diesen Bescheid kann jede betroffene Person innerhalb eines Monats nach Bekanntgabe Widerspruch erheben, schriftlich, zur Niederschrift oder elektronisch beim Jobcenter Musterkiesland, Am Kieswerk 5, 39340 Musterkiesstadt.\",\"computation\":\"Letter dated Tuesday 15.12.2026, sent by a Jobcenter (social-law body under SGB II/SGB X, remedy Widerspruch per § 84 SGG). Per § 37 Abs. 2 SGB X a posted letter counts as delivered on the 4th calendar day after posting, and for social-law bodies this day is NOT moved off a weekend or holiday (BSG B 14 AS 12/09 R). 15.12.2026 + 4 days = 19.12.2026 (Saturday) = date of Bekanntgabe, taken as is. One-month Widerspruch period (§ 84 SGG) starts the next day (delivery day not counted, § 26 Abs. 1 SGB X / § 187 BGB) and ends on the day with the same number in the following month (§ 188 Abs. 2 BGB): 19.01.2027. That day is a Tuesday, not a weekend or public holiday in NRW, so no shift under § 64 Abs. 3 SGG / § 193 BGB is needed.\",\"due_date\":\"2027-01-19\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Repay overpaid benefits of 486,20 €\",\"quote\":\"Wie Sie den Betrag zurückzahlen, teilt Ihnen der Inkasso-Service der Bundesagentur für Arbeit in einem eigenen Schreiben mit; dort lässt sich auch eine Ratenzahlung vereinbaren.\",\"computation\":\"The decision fixes the repayment amount at 486,20 € (243,10 € for September plus 243,10 € for October 2026), but the letter itself explicitly states that the repayment method and timing will be communicated separately by the Inkasso-Service of the Bundesagentur für Arbeit, and instructs the recipient not to transfer anything beforehand ('Überweisen Sie bitte vorher nichts.'). No payment deadline is stated or determinable from this letter; it will be set by a later, separate letter.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":486.2}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"39412//0051877\"},{\"label\":\"Kundennummer\",\"value\":\"412D774031\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Jobcenter Musterkiesland\",\"warnings\":[\"The letter itself says not to pay anything yet ('Überweisen Sie bitte vorher nichts.') — do not transfer the 486,20 € to the IBAN shown in the letter's footer or any other account until the separate letter from the Bundesagentur für Arbeit's Inkasso-Service with the actual payment instructions and deadline arrives; verify that letter's authenticity (sender address, reference numbers) before paying.\"]}",
+    "data": {
+      "amounts": [
+        486.2
+      ],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Widerspruch (objection) against the repayment decision",
+          "quote": "Gegen diesen Bescheid kann jede betroffene Person innerhalb eines Monats nach Bekanntgabe Widerspruch erheben, schriftlich, zur Niederschrift oder elektronisch beim Jobcenter Musterkiesland, Am Kieswerk 5, 39340 Musterkiesstadt.",
+          "computation": "Letter dated Tuesday 15.12.2026, sent by a Jobcenter (social-law body under SGB II/SGB X, remedy Widerspruch per § 84 SGG). Per § 37 Abs. 2 SGB X a posted letter counts as delivered on the 4th calendar day after posting, and for social-law bodies this day is NOT moved off a weekend or holiday (BSG B 14 AS 12/09 R). 15.12.2026 + 4 days = 19.12.2026 (Saturday) = date of Bekanntgabe, taken as is. One-month Widerspruch period (§ 84 SGG) starts the next day (delivery day not counted, § 26 Abs. 1 SGB X / § 187 BGB) and ends on the day with the same number in the following month (§ 188 Abs. 2 BGB): 19.01.2027. That day is a Tuesday, not a weekend or public holiday in NRW, so no shift under § 64 Abs. 3 SGG / § 193 BGB is needed.",
+          "due_date": "2027-01-19",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Repay overpaid benefits of 486,20 €",
+          "quote": "Wie Sie den Betrag zurückzahlen, teilt Ihnen der Inkasso-Service der Bundesagentur für Arbeit in einem eigenen Schreiben mit; dort lässt sich auch eine Ratenzahlung vereinbaren.",
+          "computation": "The decision fixes the repayment amount at 486,20 € (243,10 € for September plus 243,10 € for October 2026), but the letter itself explicitly states that the repayment method and timing will be communicated separately by the Inkasso-Service of the Bundesagentur für Arbeit, and instructs the recipient not to transfer anything beforehand ('Überweisen Sie bitte vorher nichts.'). No payment deadline is stated or determinable from this letter; it will be set by a later, separate letter.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 486.2
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "39412//0051877"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "412D774031"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Jobcenter Musterkiesland",
+      "warnings": [
+        "The letter itself says not to pay anything yet ('Überweisen Sie bitte vorher nichts.') — do not transfer the 486,20 € to the IBAN shown in the letter's footer or any other account until the separate letter from the Bundesagentur für Arbeit's Inkasso-Service with the actual payment instructions and deadline arrives; verify that letter's authenticity (sender address, reference numbers) before paying."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4321,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 2207,
+      "cost_usd": 0.055151599999999995,
+      "duration_ms": 41751,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

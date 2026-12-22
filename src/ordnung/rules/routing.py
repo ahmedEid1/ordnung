@@ -318,16 +318,23 @@ _RECEIVE = (
 )
 #: A statement still to come: "wird … zugesandt", "will receive", "folgt", "sobald …", "in Kürze", "Expect …" — or received
 #: by a day ("erhalten Sie spätestens Ende 2028", "bis zum Jahresende bekommen Sie"; the day of anything else, a payment
-#: or an objection, says nothing of it) …
+#: or an objection, says nothing of it) — "erhalten Sie gesondert", "… nach Ablauf des Abrechnungszeitraums", "… im
+#: Frühjahr 2028", or a deposit kept "bis zur Betriebskostenabrechnung 2027" …
 _ANNOUNCED = re.compile(
     rf"\b(?:wird|werden|will)\b.*\b{_RECEIVE}\b|\b{_RECEIVE}\b.*\bwerden\b"
     r"|\bfolgt\b(?!\s+(?:aus|den|dem|der)\b)|\bfollows\b(?!\s+(?:the|from|your)\b)|\bexpect(?:ed)?\b|\bupcoming\b"
     rf"|\b(?:sobald|demnächst|in\s+kürze|im\s+(?:laufe|kommenden|nächsten)|as\s+soon\s+as|once)\b.*\b{_RECEIVE}\b"
     rf"|\b{_RECEIVE}\b.*\b(?:sobald|demnächst|später|in\s+kürze|im\s+(?:laufe|kommenden|nächsten)|as\s+soon\s+as|once|later)\b"
     rf"|\b{_RECEIVE}\b(?:\s+(?!(?:um|zur|und|mit|and|with|to)\b)[^\s,;:]+){{0,8}}?\s+(?:bis|spätestens|by)\b"
-    rf"|\b(?:bis|spätestens|by)\b(?:\s+[^\s,;:]+){{1,5}}?\s+{_RECEIVE}\b",
+    rf"|\b(?:bis|spätestens|by)\b(?:\s+[^\s,;:]+){{1,5}}?\s+{_RECEIVE}\b"
+    r"|\b(?:erhalten|bekommen)\s+Sie\s+(?:gesondert|separat|nach\s+(?:ablauf|ende|vorliegen|erstellung|abschluss)"
+    r"|im\s+(?:frühjahr|sommer|herbst|winter))\b"
+    rf"|\bbis\s+zur\s+(?:[^\s,;:]+\s+)?(?:{_OPERATING_COSTS.pattern})",
     re.I,
 )
+#: … never by the end of the period it settles ("die Abrechnung für die Zeit vom 01.01.2026 bis zum 31.12.2026").
+_DAY_OF_PERIOD = r"\d{1,2}\.\s?(?:\d{1,2}\.|[^\W\d_]+)(?:\s?\d{4})?"
+_SETTLED_PERIOD = re.compile(rf"\b{_DAY_OF_PERIOD}\s+bis\s+(?:zum\s+)?{_DAY_OF_PERIOD}", re.I)
 #: … or named as what a meter reading is for ("Wir lesen für die Heizkostenabrechnung ab", "Ablesung für die …").
 _READ_FOR = r"(?:für|for)\s+(?:die|ihre|eine|the|your|an?)\s+(?:[^\s,;:.]+\s+){0,3}?"
 _METERS_READ = re.compile(
@@ -850,7 +857,9 @@ def _only_announced(text: str) -> bool:
     — in a letter that ends the tenancy, or announces the reading: its sentences say so each time (a to-do's title
     says it by its own words: "Expect …"), and none says the statement comes with the letter, gives a result or asks for
     its payment."""
-    sentences = [_sentence(text, match) for match in _OPERATING_COSTS.finditer(text)]
+    sentences = [
+        _SETTLED_PERIOD.sub(" ", _sentence(text, match)) for match in _OPERATING_COSTS.finditer(text)
+    ]
     return all(
         (_ANNOUNCED.search(sentence) or _METERS_READ.search(sentence)) and not _ENCLOSED.search(sentence)
         for sentence in sentences

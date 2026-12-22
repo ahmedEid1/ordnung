@@ -10,6 +10,7 @@ assessment, a phone photo of an invoice and a contract confirmation) and check t
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import functools
 import json
 from collections.abc import AsyncIterator
@@ -1358,6 +1359,53 @@ def test_the_benchmarks_rule_context_marks_court_letters_as_the_app_does() -> No
         doc_id="x", page=1, width=1, height=1, text=quote, words=[], text_source="text", image_path=""
     )
     assert ordnung_rule_context(entry, notice, [page]).end_date_grounding == "none"  # misread end
+
+
+def test_the_benchmarks_rule_context_is_the_apps(tmp_path: Path) -> None:
+    """Every field but the Länder, which the benchmark takes from its entry: a dismissal without notice period (whose
+    registration as a job seeker counts from its arrival), a court named by its abbreviation, a social court, a lease."""
+    from evals.conditions import ordnung_rule_context
+
+    from ordnung.db.store import Store
+    from ordnung.ingest.plan import rule_context
+    from ordnung.models import DocumentExtraction
+
+    entry = next(iter(load_manifest(MANIFEST)))
+    document = Store(tmp_path / "ordnung.db").add_document(
+        sha256="e" * 64, filename="x", mime="application/pdf", file_path="x"
+    )
+    fristlos = {
+        "type": "termination_by_provider",
+        "quote": "hiermit kündigen wir das Arbeitsverhältnis fristlos",
+    }
+    marked = {}
+    for name, sender_kind, kind, change in (
+        ("Muster GmbH", "employer", "employment", fristlos),
+        ("AG Hagen", "authority", "authority_letter", None),
+        ("Sozialgericht Hagen", "authority", "authority_letter", None),
+        ("Hausverwaltung Muster", "landlord", "rent_lease", None),
+    ):
+        reading = DocumentExtraction.model_validate(
+            {
+                "kind": kind,
+                "title": "Fristlose Kündigung" if change else "Letter",
+                "summary": "",
+                "explanation": "",
+                "document_date": "2026-12-01",
+                "sender": {"name": name, "kind": sender_kind},
+                "change": change,
+            }
+        )
+        ours = ordnung_rule_context(entry, reading)
+        app = rule_context(None, document, reading, entry.today_date)
+        assert ours == dataclasses.replace(app, region=ours.region, recipient_region=ours.recipient_region)
+        marked[name] = (ours.ends_on_arrival, ours.court, ours.social_court, ours.rent)
+    assert marked == {
+        "Muster GmbH": (True, False, False, False),
+        "AG Hagen": (False, True, False, False),
+        "Sozialgericht Hagen": (False, True, True, False),
+        "Hausverwaltung Muster": (False, False, False, True),
+    }
 
 
 def test_eval_help_names_the_real_default_model() -> None:

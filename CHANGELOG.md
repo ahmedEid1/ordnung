@@ -30,17 +30,20 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   could be a day or more late. With other wordings it still counts the 4th and names the earlier deadline.
 - **A letter's own page decides two more things about a tax notice.** A heading that names only the Grundsteuer or
   Gewerbesteuer puts the notice under tax law (§ 1 Abs. 2 Nr. 3 AO) — the letter's own heading, not a line of its text
-  or a list of enclosures, and never a notice that also decides a fee. A tax letter whose address block names another
+  or a list of enclosures, and never a notice that also decides a fee or another local tax. A tax letter whose address block names another
   country counts one month after posting (§ 122 Abs. 2 Nr. 2 AO) — not when another address in Germany stands there,
   and not for you if your profile says you live in Germany: then the earlier, domestic date stays and the later one is
   named.
-- **"Frühestens" is a time to wait only for what you may do.** The day a court action becomes possible gives no
-  deadline; the first day a supplier may cut off the power, or an eviction may start, keeps its date.
+- **"Frühestens" is a time to wait only for what you may do.** The day your court action or application becomes possible
+  gives no deadline; the first day a supplier may cut off the power, sue or pass the debt on, or an eviction may start,
+  keeps its date.
 - **A contract's own words count where the law lets them.** A garage or parking space let on its own follows the notice
-  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres" and "zum Jahresende"
-  are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
+  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" and
+  "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
-  late. Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own —
+  late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day.
+  Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
+  der Mindestlaufzeit und danach zum 31.12." —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
   after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
   signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
@@ -49,7 +52,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
   im November 2026") is done once that one is paid, instead of asking for another every month; a rent "letztmals zum
-  01.01.2027 angepasst" goes on.
+  01.01.2027 angepasst" goes on, and so does one whose old amount or account ends ("letztmals am 01.12.2026, ab Januar
+  2027 buchen wir 36,00 € ab").
 - **An insurer's premium increase counts from the day its letter arrived** once you confirm it (§ 40 VVG); before, always
   from the letter's date.
 - **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
@@ -102,7 +106,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
-  still held the rules of September 2026; at version 9 it condenses every rule the engine applies — the stated
+  still held the rules of September 2026; at version 10 it condenses every rule the engine applies — the stated
   posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
   month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
   contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
@@ -173,12 +177,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A notice that writes out deemed delivery is not read as formal service.** "Da Sie der elektronischen Zustellung
   zugestimmt haben, gilt der Bescheid … als bekannt gegeben" set an earlier second date beside a right one.
 - **Two payment dates in more wordings are seen.** "Innerhalb von 10 Tagen ab Ausstellung bezahlen", "bis zum … auf
-  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" beside a later date in the payment box now keeps the
-  earlier and names both; the later stood at `high`.
+  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" or "Bitte überweisen Sie 87,30 € innerhalb von 10
+  Tagen" beside a later date in the payment box now keeps the earlier and names both; the later stood at `high`.
 - **No operating-cost objection for a statement only announced.** "Die Nebenkostenabrechnung erhalten Sie Ende 2028" or a
   meter reading brought the twelve months' to-do.
-- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed" or "the
-  automatic monthly debit" was read as a transfer to make.
+- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed", "you don't
+  need to make a transfer" or "the automatic monthly debit" was read as a transfer to make.
 - **A warning that calls a coming day past is dropped.** Claude's reading sometimes says a deadline "has already passed"
   while its day is still ahead; comparing days is the code's to do.
 - **A dismissal's job-seeking registration counts from the end it states.** When the reading wrote the end of the

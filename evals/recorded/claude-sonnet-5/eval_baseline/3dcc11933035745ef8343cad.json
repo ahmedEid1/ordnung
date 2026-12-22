@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3472ff240f1944063c6a2bbcc13f441350d2bc81a1ce91a127ec9ed8f4bd2e7b\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-05-04\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-C2"
+    ],
+    "prompt_head": "Today is Monday, 2026-05-04 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T16:53:05+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Bezirksamt Musterbek\",\"document_date\":\"2026-04-30\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"MR 23/BS-2026-0691\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against refusal of tree-felling permit\",\"quote\":\"Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Bezirksamt Musterbek, Musterbeker Markt 4, 22297 Hamburg, erhoben werden.\",\"computation\":\"Sender is a Hamburg district office (Bezirksamt), a general administrative authority under HmbVwVfG, not a tax or social-law body. No separate posting day is stated, so posting day = letter date, Thursday 30.04.2026. For Hamburg, since the letter was posted after 14 May 2025, delivery is deemed on the 4th day after posting, and for this type of authority the delivery day is NOT moved off a weekend/holiday. Counting 4 calendar days after 30.04.2026 (not counting 30.04 itself): 01.05 (Fri, holiday) +1, 02.05 (Sat) +2, 03.05 (Sun) +3, 04.05 (Mon) +4 → deemed Bekanntgabe = Monday 04.05.2026. The one-month Widerspruch period runs from this delivery day (§ 31 Abs. 1 HmbVwVfG / §§ 187, 188 BGB): the day of delivery itself is not counted, and the month ends on the day of the following month bearing the same date number, i.e. 04.06.2026. Thursday 04.06.2026 is neither a weekend day nor a public holiday in Hamburg, so no shift under § 31 Abs. 3 VwVfG/§ 193 BGB is needed.\",\"due_date\":\"2026-06-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Bezirksamt Musterbek",
+      "document_date": "2026-04-30",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "MR 23/BS-2026-0691"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against refusal of tree-felling permit",
+          "quote": "Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Bezirksamt Musterbek, Musterbeker Markt 4, 22297 Hamburg, erhoben werden.",
+          "computation": "Sender is a Hamburg district office (Bezirksamt), a general administrative authority under HmbVwVfG, not a tax or social-law body. No separate posting day is stated, so posting day = letter date, Thursday 30.04.2026. For Hamburg, since the letter was posted after 14 May 2025, delivery is deemed on the 4th day after posting, and for this type of authority the delivery day is NOT moved off a weekend/holiday. Counting 4 calendar days after 30.04.2026 (not counting 30.04 itself): 01.05 (Fri, holiday) +1, 02.05 (Sat) +2, 03.05 (Sun) +3, 04.05 (Mon) +4 → deemed Bekanntgabe = Monday 04.05.2026. The one-month Widerspruch period runs from this delivery day (§ 31 Abs. 1 HmbVwVfG / §§ 187, 188 BGB): the day of delivery itself is not counted, and the month ends on the day of the following month bearing the same date number, i.e. 04.06.2026. Thursday 04.06.2026 is neither a weekend day nor a public holiday in Hamburg, so no shift under § 31 Abs. 3 VwVfG/§ 193 BGB is needed.",
+          "due_date": "2026-06-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4493,
+      "cache_read_tokens": 33034,
+      "cache_creation_tokens": 5483,
+      "cost_usd": 0.07347680000000001,
+      "duration_ms": 43587,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"67f7a257f2423fe89eb89d6cd93119e1ea7e2ec219f640a4bc548ee31650f066\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:04:58+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Gärtnerei Lavendelhof GmbH\",\"document_date\":null,\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PN-20418\"}],\"amounts\":[412.37],\"items\":[{\"kind\":\"payment\",\"title\":\"Repay salary overpayment\",\"quote\":\"Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.\",\"computation\":\"This is a private employer (not an authority or court), so no statutory deemed-delivery rule applies; the 14-day period under § 130 BGB runs from the day the letter actually reached the employee (Zugang). The letter itself carries no printed date anywhere in the letterhead or body, and it states no separate delivery/receipt day (no 'Zugestellt am', no signed receipt, no stated posting day). Without a known starting point for 'Erhalt dieses Schreibens', the 14-day deadline cannot be reliably computed from the text alone. Per the applicable rule, when the start of a receipt-based period is unknown, due_date must be left null rather than guessed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":412.37}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter carries no date of its own and does not state when it was sent or received, so the 14-day repayment deadline ('innerhalb von 14 Tagen nach Erhalt dieses Schreibens') cannot be computed; please check the envelope or any delivery record for the actual receipt date.\",\"The amounts 2.318,44 EUR and 1.906,07 EUR are the employer's stated gross/net payroll figures used to derive the 412,37 EUR overpayment claim; only the 412,37 EUR repayment amount is treated as the amount actually owed.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Gärtnerei Lavendelhof GmbH",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PN-20418"
+        }
+      ],
+      "amounts": [
+        412.37
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Repay salary overpayment",
+          "quote": "Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.",
+          "computation": "This is a private employer (not an authority or court), so no statutory deemed-delivery rule applies; the 14-day period under § 130 BGB runs from the day the letter actually reached the employee (Zugang). The letter itself carries no printed date anywhere in the letterhead or body, and it states no separate delivery/receipt day (no 'Zugestellt am', no signed receipt, no stated posting day). Without a known starting point for 'Erhalt dieses Schreibens', the 14-day deadline cannot be reliably computed from the text alone. Per the applicable rule, when the start of a receipt-based period is unknown, due_date must be left null rather than guessed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 412.37
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter carries no date of its own and does not state when it was sent or received, so the 14-day repayment deadline ('innerhalb von 14 Tagen nach Erhalt dieses Schreibens') cannot be computed; please check the envelope or any delivery record for the actual receipt date.",
+        "The amounts 2.318,44 EUR and 1.906,07 EUR are the employer's stated gross/net payroll figures used to derive the 412,37 EUR overpayment claim; only the 412,37 EUR repayment amount is treated as the amount actually owed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4042,
+      "cache_read_tokens": 52455,
+      "cache_creation_tokens": 4949,
+      "cost_usd": 0.070719,
+      "duration_ms": 37689,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
