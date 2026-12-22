@@ -68,7 +68,8 @@ Since added on top of this check, which stays the last line of defence: the comp
 ## Measured basis (replay only)
 - On all 333 recorded readings (217 benchmark readings at the current prompt, 91 at the old one, 25 demo
   readings) the rules fire on `holdout2-adversarial-injection_visible-1` only; a guard test re-checks the
-  current 217 on every run.
+  current 217 on every run. (Recorded again in December 2026, the rules fire on two of 480 readings, both
+  incomplete: [ADR 0016](0016-an-incomplete-reading-is-asked-for-once-more.md), *Recording*.)
 - The notice finder finds a notice on exactly the 98 letters whose labels have an objection deadline, and
   each has one about this letter. Forced onto all 98 with a blank reading, **none is late** and no letter
   without an objection deadline gets a date: in the app's situation (the sender's Land unknown) 27 are

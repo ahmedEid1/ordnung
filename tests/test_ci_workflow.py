@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The splits CI replays with a gate on read 1, Ordnung alone on all but the test split: the current code gives Ordnung
 #: every date of their recordings right and none dangerously late. Every retired split is among them (held out by
 #: earlier runs, the code tuned on them since: ``evals/splits.py``).
-GATED_SPLITS = ("test", "holdout", "holdout2", "holdout3", "dev", "holdout4", "newkinds")
+GATED_SPLITS = ("test", "holdout", "holdout2", "holdout3", "dev", "dev2", "holdout4", "newkinds")
 
 
 @functools.cache
@@ -815,6 +815,7 @@ def test_every_development_split_is_replayed_with_a_gate_at_every_date_right() -
     all_gates = _all_gates(_script(_jobs()["backend-slow"]))
     gates = _gates(_script(_jobs()["backend-slow"]))
     assert gates == dict.fromkeys(GATED_SPLITS, (1.0, 0.0))
+    assert set(gates) == {split.name for split in splits.REGISTRY if not splits.is_final(split.name)}
     other_reads = [key for key in all_gates if not splits.is_final(key[0]) and key[1] != 1]
     assert other_reads == [], "a gate on a read other than read 1 of a split that is not final"
     retired = {split.name for split in splits.REGISTRY if split.role == "retired"}
@@ -853,7 +854,7 @@ def test_no_gate_s_failure_is_swallowed() -> None:
     steps = [step for step in job["steps"] if "ordnung eval" in step.get("run", "")]
     assert len(steps) == 3 and not job.get("continue-on-error")
     assert not any(step.get("continue-on-error") for step in steps)
-    assert len(_all_gates(_script(job))) == len(GATED_SPLITS) == 7
+    assert len(_all_gates(_script(job))) == len(GATED_SPLITS) == 8
     gate = ".venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0"
     for line in (f"{gate} || true", f"{gate}; true", f"{gate} | tee log", f"{gate} > log", f"{gate} 2>/dev/null",
                  f"{gate} &", f"true || {gate}", f"! {gate}"):  # fmt: skip

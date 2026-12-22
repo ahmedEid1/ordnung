@@ -863,9 +863,10 @@ date on … that Claude's reading didn't list — check whether it applies to yo
   warnings call the letter a scam (a payment it rightly left out is never brought back).
 
 On every recorded reading (the four benchmark splits at the current and the old prompt, and the demo) it files
-no to-do; with the readings' to-dos removed it finds 15 dates on the benchmark letters and each to-do comes
+no to-do; with the readings' to-dos removed it finds 12 dates on the benchmark letters and each to-do comes
 out on the labelled obligation's date (one, on a letter that gives a payment two dates, reads the later; the
-two-dates rule of § 1 then keeps the earlier), none on a scam letter.
+two-dates rule of § 1 then keeps the earlier), none on a scam letter. Three more payments stay out because the
+reading's own warning asks to check something before paying.
 `python -m scripts.deadline_check_ablation --splits dev test holdout holdout2 --out <file>` replays that count
 with no model call.
 

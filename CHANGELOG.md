@@ -120,9 +120,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   with the law's to-dos), and the sums the app files as amounts: its to-dos', the contract's cost, the price
   change's old and new. The key facts are the letter's words, never a sum to pay, so their line items no longer
   count against Ordnung, and a sum only they hold (a Bußgeldbescheid's Geldbuße beside the total to pay, a benefit
-  granted) is no longer found. Replayed on each letter's latest recorded reading: newkinds' kind 29 → 31 of 32 and
-  amounts precision 25/82 → 25/25 (recall 25/25); holdout4's amounts recall 91 → 80 of 91, precision 91/210 → 80/85,
-  and three windows matched to their letters' special cancellation labels. The baselines are scored as before; no
+  granted) is no longer found. Replayed on the recordings made at extraction prompt version 14, newkinds has the
+  labelled kind on 32 of 32 letters and the labelled amounts, 25 of 25, with no other sum; holdout4 finds 77 of its
+  91 labelled amounts, and 77 of the 85 it files are labelled. The baselines are scored as before; no
   date of a required label moves. Since the kind is scored for every condition, the baselines' system prompt
   (`evals/prompts/llm_only_system.md`, version 4, sent by all three) now defines every kind in the words of
   Ordnung's extraction prompt, where it named the allowed list only; their answers on test, dev and dev2 are

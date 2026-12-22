@@ -277,12 +277,13 @@ jobs:
         # gives on each split's recordings, every one, and none dangerously late. No model is called: these are
         # regression gates, never published numbers (the report is docs/evals.md)
         run: .venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0
-      - name: Benchmark replayed on dev and the retired holdout, holdout2 and holdout3 (Ordnung alone, no model calls)
+      - name: Benchmark replayed on dev, dev2 and the retired holdout, holdout2 and holdout3 (Ordnung alone, no model calls)
         run: |
           .venv/bin/ordnung eval --split holdout --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split holdout2 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split holdout3 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split dev --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split dev2 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
       - name: The retired holdout4 and newkinds replayed, read 1 (Ordnung alone, no model calls)
         # 0.4.0's final splits, development material now and recorded again in the open, gated like the splits above
         # (0.4.0's reads recorded 104 of 112 and 21 of 28; its reads 2 and 3 of holdout4 are not recorded again)

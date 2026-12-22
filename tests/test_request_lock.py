@@ -476,7 +476,11 @@ def test_a_page_layout_change_is_caught_on_every_letter_read_as_text(monkeypatch
     _with_a_page_header(monkeypatch)
     current = harness.capture_requests(harness.RECORDED_DIR)
     diff = harness.diff_locks(harness.RequestLock(harness.lock_path(harness.RECORDED_DIR)).entries, current)
-    assert not diff.missing and not diff.new
+    assert not diff.new
+    # the recordings of earlier prompt versions stay beside the present ones (each split was recorded again since), and
+    # no replay asks for them: at the prompt versions sent now, every locked request is still made
+    sent = {_recorded_prompt_version(key) for key in current}
+    assert [key for key in diff.missing if _recorded_prompt_version(key) in sent] == []
     by_purpose: dict[str, int] = {}
     for key in diff.changed:
         by_purpose[key.split("/")[0]] = by_purpose.get(key.split("/")[0], 0) + 1
@@ -484,6 +488,14 @@ def test_a_page_layout_change_is_caught_on_every_letter_read_as_text(monkeypatch
     assert all(fields == ["prompt"] for fields in diff.changed.values())
 
 
+def _recorded_prompt_version(key: str) -> str:
+    """The prompt version (and condition, a baseline's) the recording of a locked request was made at."""
+    recording = harness.lock_path(harness.RECORDED_DIR).parent / f"{key}.json"
+    return str(json.loads(recording.read_text(encoding="utf-8"))["request"]["prompt_version"])
+
+
 def harness_expected_drift() -> dict[str, int]:
-    """Every extraction (photos too: the transcript is laid out as pages), and every baseline but the photos'."""
-    return {"extract": 439, "eval_baseline": 1092}
+    """Every extraction (photos too: the transcript is laid out as pages): the 480 letters' and the two re-asks. And
+    every baseline but the photos', on the splits recorded in every condition (dev, test and dev2): three each for
+    their 112 text letters."""
+    return {"extract": 480 + 2, "eval_baseline": 3 * 112}

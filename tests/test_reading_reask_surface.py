@@ -177,7 +177,7 @@ async def test_a_replay_without_the_re_ask_s_recording_says_so_and_keeps_it_in_t
     as_first_recorded(monkeypatch)
     said: list[str] = []
     config = eval_run.RunConfig(
-        split="holdout2",
+        split="test",
         ids=[EMPTY_READING],
         conditions=["ordnung"],
         results_dir=tmp_path / "results",
@@ -202,7 +202,7 @@ def test_the_warning_is_said_under_quiet_too(
     as_first_recorded(monkeypatch)
     args = [
         "--split",
-        "holdout2",
+        "test",
         "--ids",
         EMPTY_READING,
         "--conditions",

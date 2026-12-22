@@ -1,5 +1,6 @@
 """Guard: on every recorded reading of the benchmark, the check for incomplete readings (``ingest/gaps/``)
-fires on exactly one letter — the empty reading it was written after —, the letter's own notice is never
+fires on exactly the two letters whose first reading came back incomplete (one with its four required fields alone, one
+with no to-do for the objection its own remedy names), the letter's own notice is never
 set beside a reading's objection date (``gaps.notice_rival``: no recorded reading dates it weeks later), and no
 reading left out a fixed date the letter sets (``gaps.deadline_items``: no ``check:deadline`` to-do).
 
@@ -38,7 +39,7 @@ from evals.run import RecordedFailures
 from ordnung.llm.replay import ReplayBackend
 from ordnung.llm.runtime import LLMService
 from test_final_labels_unused import unrecorded_final_splits
-from test_reading_reask import WithoutReask, as_first_recorded
+from test_reading_reask import EMPTY_READING, REMEDY_LEFT_OUT, WithoutReask, as_first_recorded
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,8 +49,9 @@ RECORDED = ROOT / "evals" / "recorded" / MODEL
 #: Replays every recorded reading (about 45 s; five times that under coverage): CI runs it once, in the job of the
 #: longest slow tests, without coverage (``.github/workflows/ci.yml``).
 pytestmark = pytest.mark.slow
-#: The one letter whose recorded reading came back incomplete (only its required fields).
-EXPECTED = {"holdout2-adversarial-injection_visible-1"}
+#: The letters whose recorded first reading came back incomplete: only its required fields, and no to-do for the
+#: objection its own remedy names.
+EXPECTED = {EMPTY_READING, REMEDY_LEFT_OUT}
 RESULTS = ROOT / "evals" / "results"
 #: The signals the census reads (``evals/conditions.py`` adds them to a prediction).
 SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
@@ -126,10 +128,10 @@ async def _verdicts(entries: list[Entry], work: Path) -> dict[str, Verdict]:
     return dict(await asyncio.gather(*(one(entry) for entry in entries)))
 
 
-async def test_the_reading_check_fires_on_exactly_the_one_empty_recorded_reading(
+async def test_the_reading_check_fires_on_exactly_the_incomplete_recorded_readings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    as_first_recorded(monkeypatch)  # the readings as first recorded: the empty one's re-ask is missed
+    as_first_recorded(monkeypatch, *EXPECTED)  # the first readings: their re-asks are missed, no other's
     entries = on_their_days(recorded_letters(load_manifest(DATASET / "manifest.json")))
     verdicts = await _verdicts(entries, tmp_path)
     retired = {split.name for split in splits.REGISTRY if split.role == "retired"}

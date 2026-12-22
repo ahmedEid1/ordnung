@@ -166,6 +166,12 @@ commit `f773638`, by a replay-first live run that recorded that one call and rep
   letter, with the call's cost and latency counted. The 2026-10-01 re-scored file stays as it was, and the held-out row is
   unchanged.
 
+**Recorded again since (December 2026).** Every split was recorded again at extraction prompt version 14, and that
+letter's first reading is complete now. The re-ask fires on two of the 480 recorded readings:
+`test-municipal_decision-C2` (gap `empty`: the answer was accepted and dates the objection on the labelled day) and
+`holdout4-social_decision-L1` (gap `remedy_left_out`: the answer was rejected, and the check's to-do gives the
+labelled day at `low`). The tests on a recorded re-ask use these two.
+
 ## Consequences and limits
 - In use the re-ask fires on every upload whose reading is almost blank, judged on the reading alone: a
   leaflet, a note, a photo of something else or a lone continuation page is asked twice. On the recorded

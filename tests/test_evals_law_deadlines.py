@@ -18,29 +18,56 @@ from ordnung.llm.runtime import LLMService
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
 RECORDED = ROOT / "evals" / "recorded" / "claude-sonnet-5"
-#: A rent increase whose recorded reading dates no to-do at all: the consent deadline is the law's alone.
-RENT_INCREASE = "newkinds-mieterhoehung-3"
+#: An operating-cost statement whose recorded reading dates no to-do at all: the deadline to object is the law's alone.
+STATEMENT = "newkinds-betriebskosten-3"
+#: A rent increase whose recorded reading has a to-do to decide on it, with no date: the law's date is all it gets.
+RENT_INCREASE = "newkinds-mieterhoehung-2"
 
 
 def _entry(entry_id: str) -> Any:
     return {e.id: e for e in load_manifest(MANIFEST)}[entry_id]
 
 
-async def test_the_deadline_the_law_adds_is_filed_as_the_app_files_it(tmp_path: Path) -> None:
-    """The recorded reading names no date; the law's consent deadline (§ 558b Abs. 2 BGB) is filed, counted from
-    the day the messenger put the request in the letter box (as the letter states), and scores right."""
-    entry = _entry(RENT_INCREASE)
+async def _replayed(entry: Any, tmp_path: Path) -> Prediction:
+    """The recorded reading of ``entry``, as the benchmark's Ordnung condition replays it."""
     document = prepare_document(entry, MANIFEST.parent, tmp_path)
     backend = eval_run.RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False)
     llm = LLMService(MeteredBackend(backend, CallLog(), timeout_s=60))
-    prediction = await run_ordnung(entry, document, llm, model="claude-sonnet-5")
+    return await run_ordnung(entry, document, llm, model="claude-sonnet-5")
+
+
+async def test_the_deadline_the_law_adds_is_filed_as_the_app_files_it(tmp_path: Path) -> None:
+    """The recorded reading names no date; the law's deadline to object to the statement (§ 556 Abs. 3 S. 5 BGB) is
+    filed, counted from the day the messenger put the statement in the letter box (as the letter states), and scores
+    right."""
+    entry = _entry(STATEMENT)
+    prediction = await _replayed(entry, tmp_path)
+    assert [item.due_date for item in prediction.items if item.origin != "rule"] == [None]
     [law] = [item for item in prediction.items if item.origin == "rule"]
-    assert (law.kind, law.due_date, law.confidence) == ("deadline", "2027-02-01", "high")
-    assert "bgb_558b" in law.rule_ids and not law.needs_check
+    assert (law.kind, law.due_date, law.confidence) == ("deadline", "2027-11-22", "high")
+    assert law.spec is not None and law.spec["legal_basis"] == "§ 556 Abs. 3 S. 5 BGB"
+    assert {"bgb_188", "bgb_193"} <= set(law.rule_ids) and not law.needs_check
     score = score_document(entry, prediction)
     [required] = [item for item in score.items if item.required]
     assert required.outcome == "correct"
+    assert required.pred_index is not None and prediction.items[required.pred_index] is law
     assert (score.rule_filed, score.rule_false_alarms) == (1, 0)
+
+
+async def test_the_law_s_date_is_filed_on_the_reading_s_own_undated_to_do(tmp_path: Path) -> None:
+    """The recorded reading has the decision on the rent increase as a to-do and names no date; it is filed with the
+    law's consent deadline (§ 558b Abs. 2 BGB), counted from the day the messenger put the request in the letter box
+    (as the letter states), scores right, and no second to-do is filed for it."""
+    entry = _entry(RENT_INCREASE)
+    prediction = await _replayed(entry, tmp_path)
+    [item] = prediction.items
+    assert (item.origin, item.due_date, item.confidence) == ("model", "2027-02-01", "high")
+    assert item.spec is not None and item.spec["type"] == "none"
+    assert "bgb_558b" in item.rule_ids and not item.needs_check
+    score = score_document(entry, prediction)
+    [required] = [outcome for outcome in score.items if outcome.required]
+    assert required.outcome == "correct"
+    assert (score.rule_filed, score.rule_false_alarms) == (0, 0)
 
 
 def test_a_law_added_to_do_counts_apart_from_the_reading() -> None:

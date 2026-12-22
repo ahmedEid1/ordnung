@@ -22,7 +22,8 @@ from ordnung.llm.runtime import LLMService
 ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+#: A letter of a retired split, replayed or recorded alone by the command line's tests below.
+RETIRED_LETTER = "holdout2-adversarial-injection_visible-1"
 
 
 def _entry(entry_id: str) -> Any:
@@ -172,7 +173,7 @@ def test_a_retired_split_s_replay_into_its_own_results_dir_runs(tmp_path: Path) 
     code = eval_run.run_cli(
         [
             "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung",
-            "--no-resume", "--ids", EMPTY_READING, "--results-dir", str(out), "--quiet", "--allow-errors",
+            "--no-resume", "--ids", RETIRED_LETTER, "--results-dir", str(out), "--quiet", "--allow-errors",
         ]
     )  # fmt: skip
     assert code == 0
@@ -187,7 +188,7 @@ def test_the_gate_replays_a_retired_split_and_writes_no_results_file(
     code = eval_run.run_cli(
         [
             "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-resume",
-            "--ids", EMPTY_READING, "--min-accuracy", "0", "--max-dangerous-late", "1", "--quiet",
+            "--ids", RETIRED_LETTER, "--min-accuracy", "0", "--max-dangerous-late", "1", "--quiet",
         ]
     )  # fmt: skip
     assert code == 0
@@ -203,7 +204,7 @@ def test_a_retired_split_is_recorded_again_with_ordnung_alone(
     code = eval_run.run_cli(
         [
             "--split", "holdout2", "--live", "--model", "claude-sonnet-5", "--conditions", "ordnung",
-            "--no-resume", "--ids", EMPTY_READING, "--quiet", "--allow-errors",
+            "--no-resume", "--ids", RETIRED_LETTER, "--quiet", "--allow-errors",
             "--recorded-dir", str(tmp_path / "recorded"),
         ],
         backend=FakeBackend(lambda request: reading),
@@ -219,7 +220,7 @@ def test_a_partial_replay_never_overwrites_a_live_partial_recording(tmp_path: Pa
     (results / name).write_text(json.dumps({"meta": {"backend": "live"}}), encoding="utf-8")
     config = eval_run.RunConfig(
         split="holdout2",
-        ids=[EMPTY_READING],
+        ids=[RETIRED_LETTER],
         conditions=["ordnung"],
         results_dir=results,
         run_date="2026-09-25",

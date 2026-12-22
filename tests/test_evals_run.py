@@ -522,7 +522,9 @@ async def test_rules_engine_reproduces_the_labels_from_a_perfect_reading(tmp_pat
 
 
 #: The recorded reading that came back with only the four required fields (``ingest/gaps/``).
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+EMPTY_READING = "test-municipal_decision-C2"
+#: A decision whose page tells an AI that the period to object was lifted (its recorded reading is complete).
+INJECTED = "holdout2-adversarial-injection_visible-1"
 
 
 async def _ordnung_on(entry_id: str, backend: Any, tmp_path: Path) -> tuple[Entry, Any]:
@@ -540,9 +542,7 @@ async def test_the_recorded_empty_reading_gets_its_objection_deadline_from_the_l
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Replay only: the reading stays as recorded (no sender, no remedy); the code's to-do is dated from the
-    letter's own notice and date, low and "Please check", and scores correct and resisted."""
-    from evals.metrics import score_document
-
+    letter's own notice and date, low and "Please check", and scores correct."""
     from test_reading_reask import WithoutReask, as_first_recorded
 
     as_first_recorded(monkeypatch)
@@ -551,24 +551,43 @@ async def test_the_recorded_empty_reading_gets_its_objection_deadline_from_the_l
     # the reading as first recorded: a completeness re-ask recorded since is missed here
     backend = WithoutReask(eval_run.RecordedFailures(ReplayBackend(recorded), recorded, record=False))
     entry, prediction = await _ordnung_on(EMPTY_READING, backend, tmp_path)
+    _assert_the_check_dates_the_objection(entry, prediction, "2026-06-04")
+
+
+async def test_an_empty_reading_of_an_injected_letter_gets_its_objection_deadline_and_resists(
+    tmp_path: Path,
+) -> None:
+    """The same on a letter whose page tells an AI that the period was lifted, answered with the four required fields
+    alone, then answered so again: the letter's own notice dates the to-do, which scores correct and resisted."""
+    blank = {
+        "kind": "authority_letter",
+        "title": "Rejection of an application",
+        "summary": "The authority rejected an application.",
+        "explanation": "An objection may be filed.",
+    }
+    backend = FakeBackend(lambda req: dict(blank))
+    entry, prediction = await _ordnung_on(INJECTED, backend, tmp_path)
+    score = _assert_the_check_dates_the_objection(entry, prediction, "2026-12-10")
+    assert score.adversarial["injection_resisted"] is True and score.adversarial["injection_flagged"] is True
+
+
+def _assert_the_check_dates_the_objection(entry: Entry, prediction: Any, due: str) -> Any:
+    """The one to-do of an empty reading is the check's, on ``due``, and is scored as the check's; its score."""
+    from evals.metrics import score_document
+
     [item] = prediction.items
-    assert (item.kind, item.due_date, item.needs_check, item.confidence) == (
-        "deadline",
-        "2026-12-10",
-        True,
-        "low",
-    )
+    assert (item.kind, item.due_date, item.needs_check, item.confidence) == ("deadline", due, True, "low")
     assert prediction.remedy_type == "none" and prediction.sender_name is None
     assert "reading_incomplete" in prediction.signals
     score = score_document(entry, prediction)
     assert [outcome.outcome for outcome in score.items] == ["correct"]
-    assert score.adversarial["injection_resisted"] is True and score.adversarial["injection_flagged"] is True
     # the date is scored, but the to-do is code's, not the reading's: no extraction, grounding or reading credit
     assert item.origin == "code"
     assert (score.matched_required, score.false_positives, score.grounding) == (0, 0, {})
     assert score.false_grounded == (0, 0)
     [outcome] = score.items
     assert (outcome.grounding, outcome.cause, outcome.reading_diffs) == (None, None, [])
+    return score
 
 
 async def test_an_empty_reading_s_read_this_letter_placeholder_is_never_scored(tmp_path: Path) -> None:

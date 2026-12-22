@@ -69,8 +69,8 @@ from test_reading_reask_floor import (
 ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
-#: The benchmark letter whose recorded reading came back empty: the re-ask was written after it.
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+#: The benchmark letter whose recorded reading comes back empty (``tests/test_reading_reask.py``).
+EMPTY_READING = "test-municipal_decision-C2"
 
 
 @pytest.fixture(autouse=True)
@@ -666,8 +666,8 @@ REASK_ERRORS = [
 async def test_on_an_allowed_letter_only_a_replay_miss_is_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """On a letter :data:`REASK_UNRECORDED` lists (the empty reading's, before its re-ask was recorded) a
-    replay miss keeps the first reading; with nothing listed, as now, it is a replay error. A recorded failure
+    """On a letter :data:`REASK_UNRECORDED` lists (here the empty reading's, whose re-ask is recorded) a replay
+    miss keeps the first reading; with nothing listed, as now, it is a replay error. A recorded failure
     or a timeout is the same either way."""
     entry = {e.id: e for e in load_manifest(MANIFEST)}[EMPTY_READING]
     document = prepare_document(entry, MANIFEST.parent, tmp_path)
