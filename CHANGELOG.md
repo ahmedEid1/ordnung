@@ -182,6 +182,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   kündigen"; no last day was shown before.
 - **An invoice's own payment period counts also after an amount with its tax.** "Wir bitten um Zahlung von 119,00 € inkl.
   MwSt. innerhalb von 10 Tagen" was not read as a period, so a later date on the same invoice stood alone.
+- **An Idea's sentences are told apart.** A to-do's text without a full stop ran into the next sentence ("… by the
+  deadline shown Send it by Thu 1 Oct").
 - **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after
