@@ -161,6 +161,14 @@ BUSINESS_YEARS: list[tuple[str, int | None]] = [
     # the day by which to give notice, a day that is no month's last, or two years: not known
     ("Die Kündigung ist bis zum 30.09. zu erklären.", None),
     ("Der Austritt ist zum Ende des Geschäftsjahres möglich, spätestens am 30.09. zu erklären.", None),
+    ("Der Austritt zum Ende des Geschäftsjahres ist zum 30.09. zu erklären.", None),
+    ("Der Austritt ist zum Ende des Geschäftsjahres zum 30.09. schriftlich zu erklären.", None),
+    ("Die Kündigung zum Geschäftsjahresende muss uns am 30.09. vorliegen.", None),
+    (
+        "Kündigungen zum Ende des Geschäftsjahres, jeweils zum 30.09. einzureichen, nimmt der Vorstand an.",
+        None,
+    ),
+    ("Der Austritt ist zum Ende des Geschäftsjahres (30.06.) schriftlich zu erklären.", 6),
     ("Das Geschäftsjahr endet am 15. Juli.", None),
     ("Das Geschäftsjahr beginnt am 15. Juli.", None),
     ("Das Geschäftsjahr endet am 30.00.", None),

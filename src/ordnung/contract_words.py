@@ -240,14 +240,18 @@ _IS_CALENDAR_YEAR = re.compile(
 )
 #: … or ending on the day it gives: "zum Ende des Geschäftsjahres (30.06.)", "…, also zum 30. Juni", "Das Geschäftsjahr
 #: endet am 30. Juni", "Geschäftsjahr: 01.07. bis 30.06." — never the day by which to give notice ("zum Ende des
-#: Geschäftsjahres bis zum 30.09. zu erklären") …
+#: Geschäftsjahres bis zum 30.09. zu erklären", "… zum 30.09. schriftlich zu erklären": :data:`_NOT_DECLARED`) …
 _ITS_DAY = rf"(?P<day>\d{{1,2}}\.\s?(?:\d{{1,2}}|{'|'.join(_MONTHS)})\b)"
+_NOT_DECLARED = (
+    r"(?![^;!?]{0,60}\b(?:erklär|einge(?:h|gangen|reicht)|einzu(?:gehen|reichen)|einreich|vor(?:zu)?lieg|zu(?:zu)?geh"
+    r"|mit(?:zu)?teil|schriftlich))"
+)
 _OFTEN = r"(?:(?:jeweils|immer|stets|also|somit|jedes\s+jahr|am|zum|mit|dem|den|der)\s+)"
 _YEAR_ENDS_ON = tuple(
     re.compile(_BUSINESS_YEAR + words, re.IGNORECASE)
     for words in (
         rf"(?:e?s(?:ende|schluss)?)?{_WHOSE}\s*\((?:\s*=)?\s*{_OFTEN}*{_ITS_DAY}(?!\.?\s*(?:bis|[-–]))",
-        rf"e?s(?:ende|schluss)?{_WHOSE},?\s+{_OFTEN}+{_ITS_DAY}(?!\.?\s*(?:bis|[-–]))",
+        rf"e?s(?:ende|schluss)?{_WHOSE},?\s+{_OFTEN}+{_ITS_DAY}(?!\.?\s*(?:bis|[-–])){_NOT_DECLARED}",
         rf"es(?:ende|schluss){_WHOSE}\s+ist\s+{_OFTEN}+{_ITS_DAY}",
         rf"{_WHOSE}(?:\s+\d{{4}}(?:/\d+)?)?\s+endet\s+{_OFTEN}+{_ITS_DAY}",
         rf"(?:es)?{_WHOSE}\W*(?:\w+\s+){{0,2}}?(?:(?:vom|am|ab)\s+)?0?1\.\s?(?:\d{{1,2}}\.|{'|'.join(_MONTHS)})(?:\s?\d{{4}})?"
