@@ -1,1 +1,0 @@
-import{Z as e}from"./hooks-uzc2A_n8.js";function t(){return e().data?.client===`phone`}export{t};
