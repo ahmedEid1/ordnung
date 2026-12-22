@@ -1,0 +1,178 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"7630cce7fde5db47f96e1d193ffcc79d7d9aed81bfa2bd58215779c6da37adb3\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"HH\",\"today\":\"2026-11-24\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds-kuendigung_arbeit-1"
+    ],
+    "prompt_head": "Today is 2026-11-24. The person lives in region HH (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-22T09:16:48+00:00",
+    "repeat": 1,
+    "commit": "c21a1a2b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"work\",\"case_title\":\"Dismissal during probation – Exempel Logistik Hafenrand GmbH\",\"kind\":\"employment\",\"language\":\"de\",\"document_date\":\"2026-11-19\",\"recipient_name\":\"Leon Musterkamp\",\"high_stakes_kind\":\"dismissal\",\"urgency\":\"critical\",\"tax_relevant\":false,\"sender\":{\"name\":\"Exempel Logistik Hafenrand GmbH\",\"kind\":\"employer\",\"address\":\"Kaistraße 41, 20457 Hamburg\",\"phone\":\"040 555 47 10\",\"email\":\"personal@exempel-logistik.example\",\"identifiers\":[{\"label\":\"Handelsregister\",\"value\":\"AG Hamburg HRB 555 471\"}]},\"title\":\"Termination of employment during probation period\",\"summary\":\"Exempel Logistik Hafenrand GmbH (employer) terminates Leon Musterkamp's employment as a warehouse worker (Lagerfachkraft) during his probation period, with the agreed two-week notice period taking effect on 3 December 2026. The letter also advises registering as job-seeking immediately and warns that any lawsuit challenging the dismissal must be filed within a short deadline.\",\"explanation\":\"Your employer has ended your employment contract while you were still in your probation period, effective 3 December 2026. If you think this dismissal is invalid, German law only lets you challenge it by filing a lawsuit (Kündigungsschutzklage) at the labour court (Arbeitsgericht) — the app will show the deadline for this. Missing it usually means the dismissal becomes valid even if it was unlawful, so get legal advice quickly if you want to contest it, e.g. from a lawyer or a trade union. Separately, register as job-seeking with the Agentur für Arbeit as soon as possible to avoid losing unemployment benefit (Arbeitslosengeld), and hand back your work clothing and the transponder on your last working day.\",\"contract\":{\"name\":\"Employment contract (Arbeitsvertrag)\",\"category\":\"employment\",\"is_consumer\":true,\"is_basic_supply\":false,\"start_date\":\"2026-08-01\",\"end_date\":\"2026-12-03\",\"notice_value\":2,\"notice_unit\":\"weeks\",\"notice_statutory\":false,\"notice_before_end\":false,\"quotes\":[\"Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten.\",\"Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026.\"]},\"change\":{\"type\":\"termination_by_provider\",\"effective_date\":\"2026-12-03\",\"quote\":\"Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026.\"},\"remedy\":{\"type\":\"klage\",\"addressee\":\"Arbeitsgericht\",\"period_text\":\"Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden.\",\"form_text\":null,\"quote\":\"Wenn Sie die Kündigung für unwirksam halten, können Sie das nur mit einer Klage vor dem Arbeitsgericht geltend machen.\"},\"items\":[{\"kind\":\"deadline\",\"title\":\"File a lawsuit against the dismissal (Kündigungsschutzklage) if you want to contest it\",\"action\":\"If you believe the dismissal is invalid, file a lawsuit at the labour court (Arbeitsgericht) by the deadline shown\",\"consequence\":\"The dismissal will stand even if it was unlawful\",\"priority\":\"critical\",\"date\":{\"type\":\"relative\",\"nature\":\"objection\",\"anchor\":\"receipt\",\"anchor_date\":\"2026-11-19\",\"amount\":3,\"unit\":\"weeks\",\"shift_rule\":\"auto\",\"text\":\"binnen drei Wochen nach Zugang dieses Schreibens\",\"legal_basis\":null},\"quote\":\"Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden.\"},{\"kind\":\"task\",\"title\":\"Register as job-seeking with the employment agency\",\"action\":\"Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit immediately\",\"consequence\":\"You may face disadvantages regarding unemployment benefit (Arbeitslosengeld)\",\"priority\":\"high\",\"date\":{\"type\":\"none\",\"nature\":\"declaration\",\"text\":\"unverzüglich\"},\"quote\":\"Bitte melden Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend; sonst kann es Nachteile beim Arbeitslosengeld geben.\"},{\"kind\":\"task\",\"title\":\"Return work clothing and transponder\",\"action\":\"Hand back your work clothing and the transponder on your last working day\",\"consequence\":null,\"priority\":\"normal\",\"date\":{\"type\":\"fixed\",\"nature\":\"other\",\"date\":\"2026-12-03\",\"text\":\"am letzten Arbeitstag\",\"shift_rule\":\"none\"},\"quote\":\"Ihre Arbeitskleidung und den Transponder geben Sie bitte am letzten Arbeitstag ab.\"}],\"key_facts\":[{\"label\":\"Employment start date (seit dem)\",\"value\":\"01.08.2026\",\"quote\":\"Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten.\"},{\"label\":\"Probation period (Probezeit)\",\"value\":\"sechs Monate\",\"quote\":\"Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten.\"},{\"label\":\"Notice period (Frist)\",\"value\":\"zwei Wochen\",\"quote\":\"Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026.\"},{\"label\":\"Termination effective date (zum)\",\"value\":\"03.12.2026\",\"quote\":\"Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026.\"},{\"label\":\"Personal handover (Persönlich übergeben am)\",\"value\":\"19.11.2026 um 9:40 Uhr\",\"quote\":\"Persönlich übergeben am 19.11.2026 um 9:40 Uhr im Personalbüro, Halle 2.\"},{\"label\":\"Lawsuit deadline (binnen)\",\"value\":\"drei Wochen nach Zugang dieses Schreibens\",\"quote\":\"Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden.\"}],\"references\":[{\"label\":\"Personalnummer\",\"value\":\"EL-40917\"}],\"payment\":null,\"warnings\":[]}",
+    "data": {
+      "area": "work",
+      "case_title": "Dismissal during probation – Exempel Logistik Hafenrand GmbH",
+      "kind": "employment",
+      "language": "de",
+      "document_date": "2026-11-19",
+      "recipient_name": "Leon Musterkamp",
+      "high_stakes_kind": "dismissal",
+      "urgency": "critical",
+      "tax_relevant": false,
+      "sender": {
+        "name": "Exempel Logistik Hafenrand GmbH",
+        "kind": "employer",
+        "address": "Kaistraße 41, 20457 Hamburg",
+        "phone": "040 555 47 10",
+        "email": "personal@exempel-logistik.example",
+        "identifiers": [
+          {
+            "label": "Handelsregister",
+            "value": "AG Hamburg HRB 555 471"
+          }
+        ]
+      },
+      "title": "Termination of employment during probation period",
+      "summary": "Exempel Logistik Hafenrand GmbH (employer) terminates Leon Musterkamp's employment as a warehouse worker (Lagerfachkraft) during his probation period, with the agreed two-week notice period taking effect on 3 December 2026. The letter also advises registering as job-seeking immediately and warns that any lawsuit challenging the dismissal must be filed within a short deadline.",
+      "explanation": "Your employer has ended your employment contract while you were still in your probation period, effective 3 December 2026. If you think this dismissal is invalid, German law only lets you challenge it by filing a lawsuit (Kündigungsschutzklage) at the labour court (Arbeitsgericht) — the app will show the deadline for this. Missing it usually means the dismissal becomes valid even if it was unlawful, so get legal advice quickly if you want to contest it, e.g. from a lawyer or a trade union. Separately, register as job-seeking with the Agentur für Arbeit as soon as possible to avoid losing unemployment benefit (Arbeitslosengeld), and hand back your work clothing and the transponder on your last working day.",
+      "contract": {
+        "name": "Employment contract (Arbeitsvertrag)",
+        "category": "employment",
+        "is_consumer": true,
+        "is_basic_supply": false,
+        "start_date": "2026-08-01",
+        "end_date": "2026-12-03",
+        "notice_value": 2,
+        "notice_unit": "weeks",
+        "notice_statutory": false,
+        "notice_before_end": false,
+        "quotes": [
+          "Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten.",
+          "Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026."
+        ]
+      },
+      "change": {
+        "type": "termination_by_provider",
+        "effective_date": "2026-12-03",
+        "quote": "Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026."
+      },
+      "remedy": {
+        "type": "klage",
+        "addressee": "Arbeitsgericht",
+        "period_text": "Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden.",
+        "form_text": null,
+        "quote": "Wenn Sie die Kündigung für unwirksam halten, können Sie das nur mit einer Klage vor dem Arbeitsgericht geltend machen."
+      },
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File a lawsuit against the dismissal (Kündigungsschutzklage) if you want to contest it",
+          "action": "If you believe the dismissal is invalid, file a lawsuit at the labour court (Arbeitsgericht) by the deadline shown",
+          "consequence": "The dismissal will stand even if it was unlawful",
+          "priority": "critical",
+          "date": {
+            "type": "relative",
+            "nature": "objection",
+            "anchor": "receipt",
+            "anchor_date": "2026-11-19",
+            "amount": 3,
+            "unit": "weeks",
+            "shift_rule": "auto",
+            "text": "binnen drei Wochen nach Zugang dieses Schreibens",
+            "legal_basis": null
+          },
+          "quote": "Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden."
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking with the employment agency",
+          "action": "Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit immediately",
+          "consequence": "You may face disadvantages regarding unemployment benefit (Arbeitslosengeld)",
+          "priority": "high",
+          "date": {
+            "type": "none",
+            "nature": "declaration",
+            "text": "unverzüglich"
+          },
+          "quote": "Bitte melden Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend; sonst kann es Nachteile beim Arbeitslosengeld geben."
+        },
+        {
+          "kind": "task",
+          "title": "Return work clothing and transponder",
+          "action": "Hand back your work clothing and the transponder on your last working day",
+          "consequence": null,
+          "priority": "normal",
+          "date": {
+            "type": "fixed",
+            "nature": "other",
+            "date": "2026-12-03",
+            "text": "am letzten Arbeitstag",
+            "shift_rule": "none"
+          },
+          "quote": "Ihre Arbeitskleidung und den Transponder geben Sie bitte am letzten Arbeitstag ab."
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Employment start date (seit dem)",
+          "value": "01.08.2026",
+          "quote": "Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten."
+        },
+        {
+          "label": "Probation period (Probezeit)",
+          "value": "sechs Monate",
+          "quote": "Sie sind seit dem 01.08.2026 bei uns als Lagerfachkraft beschäftigt; nach Ihrem Arbeitsvertrag gilt eine Probezeit von sechs Monaten."
+        },
+        {
+          "label": "Notice period (Frist)",
+          "value": "zwei Wochen",
+          "quote": "Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026."
+        },
+        {
+          "label": "Termination effective date (zum)",
+          "value": "03.12.2026",
+          "quote": "Innerhalb der Probezeit kündigen wir das Arbeitsverhältnis mit der vereinbarten Frist von zwei Wochen, also zum 03.12.2026."
+        },
+        {
+          "label": "Personal handover (Persönlich übergeben am)",
+          "value": "19.11.2026 um 9:40 Uhr",
+          "quote": "Persönlich übergeben am 19.11.2026 um 9:40 Uhr im Personalbüro, Halle 2."
+        },
+        {
+          "label": "Lawsuit deadline (binnen)",
+          "value": "drei Wochen nach Zugang dieses Schreibens",
+          "quote": "Sie muss binnen drei Wochen nach Zugang dieses Schreibens erhoben werden."
+        }
+      ],
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "EL-40917"
+        }
+      ],
+      "payment": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6996,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1847,
+      "cost_usd": 0.079461,
+      "duration_ms": 62422,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

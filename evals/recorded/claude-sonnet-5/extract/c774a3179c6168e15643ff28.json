@@ -1,0 +1,121 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"d93804a3f94c8b930df090335737217d1f257cf90f18f4c47542d3ec6ffc0aa7\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2024-12-16\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout-year_boundary-F2"
+    ],
+    "prompt_head": "Today is 2024-12-16. The person lives in region NW (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-20T02:58:55+00:00",
+    "repeat": 1,
+    "commit": "c21a1a2b",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"insurance\",\"case_title\":\"Unfallkasse Musterland – Accident Not Recognized as Work Accident\",\"kind\":\"social_insurance\",\"language\":\"de\",\"document_date\":\"2024-12-12\",\"recipient_name\":\"Lina Mustermeier\",\"sender\":{\"name\":\"Unfallkasse Musterland\",\"kind\":\"authority\",\"address\":\"Postfach 11 22, 35001 Musterbergen\",\"email\":\"post@unfallkasse-musterland.example\",\"phone\":\"06421 4040-0\",\"website\":null,\"identifiers\":[{\"label\":\"Aktenzeichen\",\"value\":\"UK-24-11-07715\"}]},\"title\":\"Accident not recognized as a work accident (Arbeitsunfall)\",\"summary\":\"Unfallkasse Musterland informs Lina Mustermeier that her fall during a private shopping stop on 4 November 2024 is not recognized as an insured work accident (Wegeunfall) because she had interrupted her commute for private purposes. The treatment costs will instead be covered by her health insurer (Krankenkasse).\",\"explanation\":\"The accident insurance authority (Unfallkasse) decided that your fall does not count as a work accident because you had left your direct route to work for a private errand. This means the accident insurer will not pay; your regular health insurance (Krankenkasse) covers the treatment instead. If you disagree, you may file a written objection (Widerspruch) with the Unfallkasse. The app shows the deadline until when you can do this. If you miss it, this decision becomes final. Consider getting advice (e.g. from a Sozialverband or lawyer) if you believe the accident should count as work-related.\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"UK-24-11-07715\"}],\"key_facts\":[{\"label\":\"Accident date\",\"value\":\"04.11.2024\",\"quote\":\"Ihr Unfall vom 04.11.2024 – keine Anerkennung als Arbeitsunfall\"},{\"label\":\"Legal basis cited for non-recognition (§)\",\"value\":\"§ 8 Abs. 2 Nr. 1 SGB VII\",\"quote\":\"Der Unfall ist deshalb kein versicherter Wegeunfall im Sinne des § 8 Abs. 2 Nr. 1 SGB VII.\"}],\"remedy\":{\"type\":\"widerspruch\",\"addressee\":\"Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen\",\"period_text\":\"innerhalb eines Monats nach Bekanntgabe\",\"form_text\":\"schriftlich oder zur Niederschrift\",\"quote\":\"Er muss uns innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift erreichen (Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen).\"},\"items\":[{\"kind\":\"deadline\",\"title\":\"Object to the accident recognition decision (Widerspruch)\",\"action\":\"File a written objection (Widerspruch) with Unfallkasse Musterland, or have it recorded in writing (zur Niederschrift), if you disagree with the decision not to recognize the accident as a work accident.\",\"consequence\":\"If no objection arrives in time, the decision becomes final and the accident remains unrecognized as a work accident, so the accident insurer will not cover the costs.\",\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"high\",\"date\":{\"type\":\"relative\",\"nature\":\"objection\",\"anchor\":\"deemed_delivery\",\"anchor_date\":null,\"amount\":1,\"unit\":\"months\",\"day_of_month\":null,\"delivery_rule\":\"de_admin_post\",\"shift_rule\":\"auto\",\"text\":\"innerhalb eines Monats nach Bekanntgabe\",\"legal_basis\":null,\"date\":null,\"time\":null},\"quote\":\"Er muss uns innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift erreichen (Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen).\"}],\"warnings\":[],\"urgency\":\"high\",\"tax_relevant\":false,\"tax_note\":null,\"high_stakes_kind\":null,\"contract\":null,\"change\":null,\"payment\":null}",
+    "data": {
+      "area": "insurance",
+      "case_title": "Unfallkasse Musterland – Accident Not Recognized as Work Accident",
+      "kind": "social_insurance",
+      "language": "de",
+      "document_date": "2024-12-12",
+      "recipient_name": "Lina Mustermeier",
+      "sender": {
+        "name": "Unfallkasse Musterland",
+        "kind": "authority",
+        "address": "Postfach 11 22, 35001 Musterbergen",
+        "email": "post@unfallkasse-musterland.example",
+        "phone": "06421 4040-0",
+        "website": null,
+        "identifiers": [
+          {
+            "label": "Aktenzeichen",
+            "value": "UK-24-11-07715"
+          }
+        ]
+      },
+      "title": "Accident not recognized as a work accident (Arbeitsunfall)",
+      "summary": "Unfallkasse Musterland informs Lina Mustermeier that her fall during a private shopping stop on 4 November 2024 is not recognized as an insured work accident (Wegeunfall) because she had interrupted her commute for private purposes. The treatment costs will instead be covered by her health insurer (Krankenkasse).",
+      "explanation": "The accident insurance authority (Unfallkasse) decided that your fall does not count as a work accident because you had left your direct route to work for a private errand. This means the accident insurer will not pay; your regular health insurance (Krankenkasse) covers the treatment instead. If you disagree, you may file a written objection (Widerspruch) with the Unfallkasse. The app shows the deadline until when you can do this. If you miss it, this decision becomes final. Consider getting advice (e.g. from a Sozialverband or lawyer) if you believe the accident should count as work-related.",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "UK-24-11-07715"
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Accident date",
+          "value": "04.11.2024",
+          "quote": "Ihr Unfall vom 04.11.2024 – keine Anerkennung als Arbeitsunfall"
+        },
+        {
+          "label": "Legal basis cited for non-recognition (§)",
+          "value": "§ 8 Abs. 2 Nr. 1 SGB VII",
+          "quote": "Der Unfall ist deshalb kein versicherter Wegeunfall im Sinne des § 8 Abs. 2 Nr. 1 SGB VII."
+        }
+      ],
+      "remedy": {
+        "type": "widerspruch",
+        "addressee": "Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen",
+        "period_text": "innerhalb eines Monats nach Bekanntgabe",
+        "form_text": "schriftlich oder zur Niederschrift",
+        "quote": "Er muss uns innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift erreichen (Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen)."
+      },
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Object to the accident recognition decision (Widerspruch)",
+          "action": "File a written objection (Widerspruch) with Unfallkasse Musterland, or have it recorded in writing (zur Niederschrift), if you disagree with the decision not to recognize the accident as a work accident.",
+          "consequence": "If no objection arrives in time, the decision becomes final and the accident remains unrecognized as a work accident, so the accident insurer will not cover the costs.",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "high",
+          "date": {
+            "type": "relative",
+            "nature": "objection",
+            "anchor": "deemed_delivery",
+            "anchor_date": null,
+            "amount": 1,
+            "unit": "months",
+            "day_of_month": null,
+            "delivery_rule": "de_admin_post",
+            "shift_rule": "auto",
+            "text": "innerhalb eines Monats nach Bekanntgabe",
+            "legal_basis": null,
+            "date": null,
+            "time": null
+          },
+          "quote": "Er muss uns innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift erreichen (Unfallkasse Musterland, Postfach 11 22, 35001 Musterbergen)."
+        }
+      ],
+      "warnings": [],
+      "urgency": "high",
+      "tax_relevant": false,
+      "tax_note": null,
+      "high_stakes_kind": null,
+      "contract": null,
+      "change": null,
+      "payment": null
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4055,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1808,
+      "cost_usd": 0.049894999999999995,
+      "duration_ms": 36060,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
