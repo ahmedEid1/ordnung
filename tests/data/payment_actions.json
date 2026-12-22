@@ -31,6 +31,18 @@
     [
       "Garden fees (direct debit)",
       "Don't transfer anything."
+    ],
+    [
+      "Rental fee (direct debit)",
+      "The fee is debited automatically, so you don't need to make a transfer."
+    ],
+    [
+      "Rental fee (direct debit)",
+      "Nothing to do: you don't have to make a transfer."
+    ],
+    [
+      "Rental fee (direct debit)",
+      "Collected by direct debit, no need to make a manual transfer."
     ]
   ],
   "asked_for": [
@@ -49,6 +61,14 @@
     [
       "Beitrag (Lastschrift)",
       "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."
+    ],
+    [
+      "Pay the bill",
+      "You don't need to send the form; make a transfer of €120."
+    ],
+    [
+      "Pay the bill",
+      "You don't need to make a transfer until 1 May."
     ],
     [
       "Pay the bill",

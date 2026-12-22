@@ -28,6 +28,35 @@ NOTICE_ENDS = [
         "year",
     ),
     ("Notice: three months to the end of the year", "year"),
+    # the notice's period written another way, or right before its end
+    ("Die Kündigungsfrist beträgt sechs (6) Wochen zum Quartalsende.", "quarter"),
+    ("Kündbar mit einer Frist von einem Vierteljahr zum Ende eines Kalenderhalbjahres.", "half_year"),
+    ("Der Austritt ist mit vierteljährlicher Frist zum Jahresende zulässig.", "year_end"),
+    ("Kündbar mit einer Frist von einem halben Jahr zum Schluss eines Kalenderjahres.", "calendar_year"),
+    ("Eine Kündigung muss sechs Wochen vor Ablauf des Kalenderjahres eingehen.", "calendar_year"),
+    ("Notice must reach us six weeks prior to the end of a calendar quarter.", "quarter"),
+    ("Kündbar mit sechs Wochen Frist zum Quartal.", "quarter"),
+    # an association's financial year is most often the calendar's
+    ("Der Austritt ist mit sechs Wochen Frist zum Ende des Geschäftsjahres zu erklären.", "year_end"),
+    # an end by its days, without a year
+    ("Der Austritt ist mit sechs Wochen Frist zum 31.12. eines jeden Jahres möglich.", "calendar_year"),
+    ("Der Austritt ist mit sechs Wochen Frist zum 31. Dezember möglich.", "calendar_year"),
+    ("Kündbar mit sechs Wochen Frist zum 30.06. oder zum 31.12.", "half_year"),
+    ("Kündbar mit sechs Wochen Frist zum 31.3., 30.6., 30.9. und 31.12. eines Jahres.", "quarter"),
+    ("Der Austritt ist mit sechs Wochen Frist zum 30. Juni möglich.", "mid_year"),
+    # … an end in words comes first, whatever day stands beside it
+    ("Kündbar mit sechs Wochen Frist zum Quartalsende, erstmals zum 31.12.", "quarter"),
+    (
+        "Der Beitrag ist zum 31.12. fällig, die Kündigungsfrist beträgt sechs Wochen zum Quartalsende.",
+        "quarter",
+    ),
+    # … never other days, nor a day of one year
+    ("Kündbar mit sechs Wochen Frist zum 31.03. oder 30.09.", None),
+    ("Kündbar mit sechs Wochen Frist zum 30.06. oder 31.12.2028.", None),
+    ("Kündbar mit sechs Wochen Frist zum 31. Dezember 2028.", None),
+    # "vor …" bounds something else unless the period stands right before it
+    ("Kündigungen vor Jahresende bearbeiten wir im Januar.", None),
+    ("Kündbar mit sechs Wochen Frist zum Quartalsende, für Schüler auch vor Jahresende.", "quarter"),
     # a contract's own year, a month's end, a date, no notice at all
     ("Kündbar mit einem Monat Frist zum Ende des Vertragsjahres.", None),
     ("Kündbar mit einem Monat Frist zum Monatsende.", None),
@@ -62,6 +91,24 @@ def test_the_end_a_notice_runs_to() -> None:
     check_rows(NOTICE_ENDS, check)
 
 
+def test_a_job_s_single_day_may_be_a_dismissal_s_own() -> None:
+    """ "kündigen wir … zum 30.06." names the day one job ends; two or four days, or a year's end in words, are terms."""
+    quote = "Hiermit kündigen wir das Arbeitsverhältnis mit einer Frist von sechs Wochen zum 30.06."
+    assert own_words("Arbeitsvertrag", [quote], category="employment")["notice_to"] is None
+    both = "Beide Seiten können mit sechs Wochen Frist zum 30.06. und 31.12. kündigen."
+    assert own_words("Arbeitsvertrag", [both], category="employment")["notice_to"] == "half_year"
+
+
+def test_a_notice_period_in_words_is_compared_with_the_one_read() -> None:
+    for quote, notice in (
+        ("Kündbar mit einer Frist von einem Vierteljahr zum Jahresende.", (3, "months")),
+        ("Kündbar mit einer Frist von einem halben Jahr zum Jahresende.", (6, "months")),
+        ("Kündbar mit halbjährlicher Kündigungsfrist zum Jahresende.", (6, "months")),
+    ):
+        assert own_words("Vertrag", [quote], notice=notice)["notice_to"] == "year_end", quote
+        assert own_words("Vertrag", [quote], notice=(4, "weeks"))["notice_to"] is None, quote
+
+
 def test_the_end_of_another_period_than_the_contract_s_is_not_its_notice_s() -> None:
     """A longer period "nach fünf Jahren" runs to a quarter's end; the one that applies runs to the 15th or a month's."""
     longer = "Nach fünf Jahren beträgt die Kündigungsfrist zwei Monate zum Ende eines Kalendervierteljahres."
@@ -79,11 +126,24 @@ LETS = [
     ("Tiefgaragenstellplatz 4", [], "own"),
     ("Underground parking space", [], "own"),
     ("Stellplatz im 2. UG, Parkhaus Mitte", [], "own"),
+    # written with a hyphen, or a place for a garage: no street's name
+    ("Mietvertrag Kfz-Stellplatz 9", [], "own"),
+    ("Außen-Stellplatz Nr. 21", [], "own"),
+    ("Mietvertrag Garagenplatz 5", [], "own"),
+    # at a house by its number or its street: where it is, not what is let — but not sure
+    ("Stellplatz 8, Haus 2", [], "unsure"),
+    ("Haus 2, Stellplatz 8", [], "unsure"),
+    ("Stellplatz 8 (WE 14)", [], "unsure"),
+    ("Garage zu Whg. 6", [], "unsure"),
+    ("Tiefgaragenplatz des Hauses Birkenweg 11", [], "unsure"),
     # with a home: a flat's or a house's lease
     ("Mietvertrag Wohnung mit Stellplatz", [], "home"),
     ("Mietvertrag Haus mit Garage, Lindenweg 4", [], "home"),
     ("Einfamilienhaus mit Garage", [], "home"),
     ("Rental agreement: house with garage", [], "home"),
+    ("Mietvertrag Whg. 6 mit Garage", [], "home"),
+    ("Wohneinheit 4 und Stellplatz", [], "home"),
+    ("Mietvertrag WE 12, Stellplatz 3", [], "home"),
     # a street's name is no parking space
     ("Mietvertrag Garagenstraße 12, 2. OG links", [], "home"),
     ("Mietvertrag Am Parkplatz 3", [], "home"),

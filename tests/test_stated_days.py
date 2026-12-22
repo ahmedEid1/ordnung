@@ -581,6 +581,12 @@ def test_a_letter_whose_envelope_is_shown_is_formally_served() -> None:
         "Gegen unseren Bescheid vom 02.08.2024 legten Sie am 12.08.2024 Widerspruch ein.",
         "Sie beantragten bei der Gemeinde am 12.08.2024 einen Stellplatz für Ihr Boot.",
         "Ihr Antrag vom   Unser Zeichen   Datum\n12.08.2024   32-114   04.11.2026",
+        "Sie stellten am 12.08.2024 einen Antrag auf Baumfällung.",
+        "Am 12.08.2024 reichten Sie einen Bauantrag ein.",
+        "Am 12.08.2024 haben Sie nun einen Antrag auf Verlängerung gestellt.",
+        "Mit Schreiben vom 12.08.2024 erhoben Sie fristgerecht Widerspruch.",
+        "Mit Schreiben vom 12.08.2024 wurde Ihnen Gelegenheit gegeben, sich zu äußern.",
+        "Ihr Wohngeldantrag (Eingang: 12.08.2024) wird abgelehnt.",
     ],
 )
 def test_a_day_the_letter_gives_for_the_start_of_its_matter_is_found(text: str) -> None:
@@ -601,6 +607,10 @@ def test_a_day_the_letter_gives_for_the_start_of_its_matter_is_found(text: str) 
         "Am 12.08.2024 ging der Widerspruch des Nachbarn ein Stück weiter.",
         "Der am 12.08.2024 erlassene Bescheid wird aufgehoben.",
         "Die am 12.08.2024 gestellte Rechnung ist noch offen.",
+        "Sie stellten am 12.08.2024 die Zahlungen ein.",
+        # a later step in the same sentence, at its own time
+        "Das Gewerbe wurde am 12.08.2024 abgemeldet und Sie haben nun einen Antrag auf Stundung gestellt.",
+        "Sie sind am 12.08.2024 zugezogen und haben im Oktober 2026 einen Antrag auf Wohngeld eingereicht.",
     ],
 )
 def test_no_other_day_is_the_start_of_the_matter(text: str) -> None:
@@ -673,5 +683,11 @@ def test_only_the_sender_s_own_town_in_germany_is_left_out() -> None:
         f"{back}\n\nErika Beispiel, Markt 2, 54321 Beispielstadt",
     ):
         assert addressed_abroad([_page(head + abroad)], name) is None
+    # its Postfach under it, with a postcode of its own; another town's or a person's line there is an address
+    street = f"{name}\nSteuerstraße 1, 12345 Musterstadt"
+    box = f"{street}\nPostfach 11 20, 12340 Musterstadt"
+    assert addressed_abroad([_page(box + abroad)], name) == "Austria"
+    for other in ("Postfach 11 20, 54321 Beispielstadt", "Markt 2, 12340 Musterstadt"):
+        assert addressed_abroad([_page(f"{street}\n{other}{abroad}")], name) is None
     # without the sender's name none is the sender's
     assert addressed_abroad([_page(back + abroad)]) is None

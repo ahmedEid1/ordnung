@@ -4723,6 +4723,10 @@ STATEMENTS_ANNOUNCED_OR_SENT = [
     ("Die Betriebskostenabrechnung 2027 folgt.", False),
     ("Die Betriebskostenabrechnung 2027 wird Ihnen im Herbst zugesandt.", False),
     ("Für die Heizkostenabrechnung 2027 lesen wir am 11.01.2028 die Zähler ab.", False),
+    ("Die Nebenkostenabrechnung 2027 erhalten Sie gesondert.", False),
+    ("Die Nebenkostenabrechnung 2027 erhalten Sie nach Ablauf des Abrechnungszeitraums.", False),
+    ("Ihre Heizkostenabrechnung 2027 erhalten Sie im Herbst 2028.", False),
+    ("Einen Teil der Kaution behalten wir bis zur Nebenkostenabrechnung 2027 ein.", False),
     # sent with the letter, or its result: a statement
     ("Anbei erhalten Sie die Nebenkostenabrechnung 2027; zahlen Sie bis zum 01.03.2029.", True),
     (
@@ -4730,6 +4734,13 @@ STATEMENTS_ANNOUNCED_OR_SENT = [
         True,
     ),
     ("Einwendungen gegen die Heizkostenabrechnung 2027 richten Sie bitte schriftlich an uns.", True),
+    # the end of the period it settles is no day it comes by
+    (
+        "Sie erhalten die Nebenkostenabrechnung für die Zeit vom 01.07.2026 bis zum 30.06.2027 und zahlen 84,10 €.",
+        True,
+    ),
+    ("Für den Zeitraum 1. Juli 2026 bis 30. Juni 2027 erhalten Sie die Heizkostenabrechnung.", True),
+    ("Nach Ablauf des Abrechnungszeitraums übersenden wir Ihnen die Nebenkostenabrechnung 2027.", True),
     # a day to pay or to object by is not the day it comes
     (
         "Wir übersenden Ihnen die Betriebskostenabrechnung 2027 mit der Bitte um Zahlung bis zum 01.03.2029.",

@@ -30,15 +30,16 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   could be a day or more late. With other wordings it still counts the 4th and names the earlier deadline.
 - **A letter's own page decides two more things about a tax notice.** A heading that names only the Grundsteuer or
   Gewerbesteuer puts the notice under tax law (§ 1 Abs. 2 Nr. 3 AO) — the letter's own heading, not a line of its text
-  or a list of enclosures, and never a notice that also decides a fee. A tax letter whose address block names another
+  or a list of enclosures, and never a notice that also decides a fee or another local tax. A tax letter whose address block names another
   country counts one month after posting (§ 122 Abs. 2 Nr. 2 AO) — not when another address in Germany stands there,
   and not for you if your profile says you live in Germany: then the earlier, domestic date stays and the later one is
   named.
-- **"Frühestens" is a time to wait only for what you may do.** The day a court action becomes possible gives no
-  deadline; the first day a supplier may cut off the power, or an eviction may start, keeps its date.
+- **"Frühestens" is a time to wait only for what you may do.** The day your court action or application becomes possible
+  gives no deadline; the first day a supplier may cut off the power, sue or pass the debt on, or an eviction may start,
+  keeps its date.
 - **A contract's own words count where the law lets them.** A garage or parking space let on its own follows the notice
-  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres" and "zum Jahresende"
-  are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
+  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" and
+  "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
   late. Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
@@ -172,12 +173,12 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A notice that writes out deemed delivery is not read as formal service.** "Da Sie der elektronischen Zustellung
   zugestimmt haben, gilt der Bescheid … als bekannt gegeben" set an earlier second date beside a right one.
 - **Two payment dates in more wordings are seen.** "Innerhalb von 10 Tagen ab Ausstellung bezahlen", "bis zum … auf
-  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" beside a later date in the payment box now keeps the
-  earlier and names both; the later stood at `high`.
+  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" or "Bitte überweisen Sie 87,30 € innerhalb von 10
+  Tagen" beside a later date in the payment box now keeps the earlier and names both; the later stood at `high`.
 - **No operating-cost objection for a statement only announced.** "Die Nebenkostenabrechnung erhalten Sie Ende 2028" or a
   meter reading brought the twelve months' to-do.
-- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed" or "the
-  automatic monthly debit" was read as a transfer to make.
+- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed", "you don't
+  need to make a transfer" or "the automatic monthly debit" was read as a transfer to make.
 - **A warning that calls a coming day past is dropped.** Claude's reading sometimes says a deadline "has already passed"
   while its day is still ahead; comparing days is the code's to do.
 - **A dismissal's job-seeking registration counts from the end it states.** When the reading wrote the end of the

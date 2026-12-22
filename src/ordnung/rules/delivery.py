@@ -228,14 +228,17 @@ _ANOTHER_NOTICE = re.compile(
 _SENTENCE = re.compile(
     r"\b(?:Sie|Ihnen|wir|wird|wurden?|werden|ist|sind|haben|hat|erfolgt|liegt|fehlt|beträgt)\b|[.,;:]\s*$"
 )
-#: Fees and dues, which follow a Land's KAG — named in the heading or decided beside the tax ("Abfallgebühren
-#: 148,60 €"), not a reminder's fee; and another decision's heading ("Hundesteuerbescheid …",
-#: "Bescheid über …"; a letterhead's row "Bescheid vom" is none).
-_FEES = re.compile(r"gebühr|abgabe|beitr[aä]g", re.IGNORECASE)
-_FEE_DECIDED = re.compile(
-    r"^(?!.*(?:mahn|säumnis|rücklast)).*(?:gebühr|abgabe|beitr[aä]g).*\d,\d{2}\b",
-    re.IGNORECASE | re.MULTILINE,
+#: Fees, dues and other local taxes, which follow a Land's KAG, also by the service's name ("Müllabfuhr",
+#: "Straßenreinigung") — named in the heading or decided beside the tax ("Abfallgebühren 148,60 €", "Hundesteuer
+#: 96 €"), not a reminder's fee; and another decision's heading ("Hundesteuerbescheid …", "Bescheid über …"; a
+#: letterhead's row "Bescheid vom" is none).
+_FEES = re.compile(
+    r"gebühr|abgabe|beitr[aä]g|\b(?!grund|gewerbe|real|jahres|gesamt)\w+steuer\b|müll(?!er)|abfall|stra(?:ß|ss)enreinig"
+    r"|winterdienst|(?:ab|schmutz|niederschlags|regen)wasser",
+    re.IGNORECASE,
 )
+_REMINDER_FEE = re.compile(r"mahn|säumnis|rücklast", re.IGNORECASE)
+_AMOUNT = re.compile(r"\d,\d{2}\b|\d\s*(?:€|(?:eur|euro)\b)|(?:€|\beur)\s*\d", re.IGNORECASE)
 _DECISION_HEADING = re.compile(
     r"^\s*(?!bescheid\s*(?:$|:|vom\b|-?\s*nr\b|-?\s*nummer|-?\s*datum))\w*(?:bescheid|festsetzung|heranziehung|veranlagung)\b",
     re.IGNORECASE,
@@ -251,9 +254,9 @@ def _decides_realsteuer(text: str) -> bool:
 
     The heading starts a block of the letter's head, above the salutation: never a line inside a paragraph, where a
     sentence was wrapped ("… außerdem der⏎Grundsteuerbescheid 2027 zu") or a list goes on, nor one that a list's
-    "Es fehlen:" leads to. A fee, a due or another decision named in the head from there on, another decision's
-    heading above it, or a fee with its amount anywhere in the letter: the Land's KAG may count, so the earlier date
-    does."""
+    "Es fehlen:" leads to. A fee, a due, another local tax or another decision named in the head from there on, another
+    decision's heading above it, or such a due with its amount anywhere in the letter: the Land's KAG may count, so
+    the earlier date does."""
     lines = text.splitlines()
     top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), min(len(lines), _HEAD_LINES))
     head = lines[:top]
@@ -273,7 +276,10 @@ def _decides_realsteuer(text: str) -> bool:
                 _DECISION_HEADING.match(other) and not _REALSTEUER_HEADING.match(other)
                 for other in (*above, *rest)
             )
-            or _FEE_DECIDED.search(text)
+            or any(
+                _FEES.search(other) and _AMOUNT.search(other) and not _REMINDER_FEE.search(other)
+                for other in lines
+            )
         )
     return False
 

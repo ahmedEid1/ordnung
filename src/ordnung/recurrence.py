@@ -632,24 +632,31 @@ _MONTH_YEAR = re.compile(
 
 #: What says that the last one is a payment to come: "fällig", "zu zahlen", "is due", "abgebucht" …
 _FALLS_DUE = r"(?:fällig|zahlbar|(?:zu\s+)?(?:zahlen|leisten|entrichten|überweisen)|abgebucht|eingezogen|due|payable|to\s+be\s+paid)\b"
-#: … after its date, with nothing between but an amount or small words; or the clause ends there. Any other word is
-#: about something else: "letztmals zum 01.01.2027 angepasst", "letzte Zahlung im Dezember 2026 haben wir erhalten".
+#: … after its date, with nothing between but an amount ("beträgt 43,20 €"), an account ("von Ihrem Konto") or small
+#: words; or the clause ends there. Any other word is about something else: "letztmals zum 01.01.2027 angepasst",
+#: "letzte Zahlung im Dezember 2026 haben wir erhalten".
 _AFTER_LAST = re.compile(
-    r"\s*(?:(?:ist|sind|wird|werden|is|are|mit|über|in\s+höhe\s+von|von|of|je|noch|dann|eur|euro)\b\s*|[\d.,]*\d\s*|€\s*)*"
+    r"\s*(?:(?:ist|sind|wird|werden|is|are|mit|über|in\s+höhe\s+von|(?:von|auf)\s+(?:[^\W\d]+\s+){1,3}konto|von|of|je|noch"
+    r"|dann|zur\s+zahlung|(?:und\s+)?beträgt|will\s+be|eur|euro)\b\s*|[\d.,]*\d\s*|€\s*)*"
     rf"(?:(?P<due>{_FALLS_DUE})|(?=[,;:!?()\n]|\.(?:\s|$)|$))",
     re.IGNORECASE,
 )
 #: Before it: "wurde letztmals …", "haben … die letzte": over. "Ihre letzte Zahlung" is the one made, unless its words
 #: say that it falls due.
-_OVER = re.compile(r"\b(?:wurden?|war(?:en)?|hat|haben|was|were|has|have)\b[^,;:.!?()\n]*$", re.IGNORECASE)
+_OVER = re.compile(
+    r"\b(?:wurden?|erfolgten?|war(?:en)?|hat|haben|was|were|has|have)\b[^,;:.!?()\n]*$", re.IGNORECASE
+)
 _THE_ONE_MADE = re.compile(r"\b(?:ihre?|unsere?|your|our)\s*$", re.IGNORECASE)
 _DUE_WORD = re.compile(_FALLS_DUE, re.IGNORECASE)
 #: What the sentence must speak of: a payment.
 _PAYMENT_WORD = re.compile(
-    rf"\w*rate(?:n)?\b|zahl|abschlag|abschläge|beitr[aä]g|miete|gebühr|instal+ment|payment|\brent\b|\bfee\b|{_FALLS_DUE}",
+    r"\w*rate(?:n)?\b|zahl|abschlag|abschläge|beitr[aä]g|miete|gebühr|abbuchung|lastschrift|instal+ment|payment|\bpay\b"
+    rf"|\brent\b|\bfee\b|{_FALLS_DUE}",
     re.IGNORECASE,
 )
 _SENTENCE_BREAK = re.compile(r"[;!?\n]|(?<!\d)\.\s")
+#: Where a quote's sentence is wrapped: its next line goes on in lower case ("… am 01.01.2027,⏎die letzte am …").
+_WRAPPED = re.compile(r"[ \t]*\n[ \t]*(?=[a-zäöüß])")
 
 
 def last_month_named(text: str) -> date | None:
@@ -690,7 +697,7 @@ def series_end(item: Item, first: date | None) -> date | None:
     said = [evidence.quote for evidence in item.evidence]
     if item.date_spec is not None:
         said.append(item.date_spec.text)
-    ends = last_month_named("\n".join(dict.fromkeys(said)))
+    ends = last_month_named("\n".join(dict.fromkeys(_WRAPPED.sub(" ", words) for words in said)))
     return ends if ends is not None and first is not None and ends >= first else None
 
 
