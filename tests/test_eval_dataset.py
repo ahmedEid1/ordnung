@@ -963,6 +963,9 @@ def test_law_two_week_fine_examples() -> None:
 
 def test_law_contract_examples() -> None:
     assert law.term_end(date(2024, 11, 15), 24) == date(2026, 11, 14)
+    assert law.term_end(date(2025, 5, 31), 6) == date(2025, 11, 30)  # no 31 November: § 188 Abs. 3 BGB
+    assert law.term_end(date(2025, 8, 30), 6) == date(2026, 2, 28)
+    assert law.term_end(date(2025, 3, 31), 12) == date(2026, 3, 30)
     assert law.latest_notice_receipt(date(2026, 11, 14), 1, "months") == date(2026, 10, 14)
     assert law.latest_notice_receipt(date(2026, 12, 31), 3, "months") == date(2026, 9, 30)
     assert law.latest_notice_receipt(date(2027, 2, 28), 1, "months") == date(2027, 1, 31)
