@@ -1128,7 +1128,8 @@ HTML and without remote images.
   shows it (a number is what the model read, never verified against the page) and puts what code decided
   in the record: each number's kind, group and check-digit result (with its code-written note and law),
   the letter and party ids to cite, an identity document's expiry as its to-do (`id`, `due_date`,
-  `please_check` when not confirmed against the letter) and an open case's next to-do (no `send_by` and
+  `please_check` when not confirmed against the letter; `appointment`, the next open one its letter gives before that
+  day) and an open case's next to-do (no `send_by` and
   `at_appointment` for a fee paid at the appointment; `direction: in` for money coming in, never
   overdue). It takes `section` (about_you, organisations,
   open_cases) and `organisation` (an id or name: that call sheet and its open cases only, never the
@@ -2861,7 +2862,8 @@ shared or downloaded, only in the `ready` state) or to copy the details. The sta
 (`scripts/gen_mock_girocodes.py`) and point to the sample life's fictional accounts.
 
 **Review scope.** The LLM review may only produce `saving`, `hygiene`, `followup`, `opportunity`
-Ideas; legal rights and dates come only from deterministic triggers. `work_days_limit` trigger is
+Ideas; legal rights and dates come only from deterministic triggers. Its `savings_estimate` is kept only when it is the
+yearly cost of a contract the Idea refers to, and never beside a price-increase letter. `work_days_limit` trigger is
 replaced by a static info card with links.
 
 **Privacy.** First-run consent screen; `docs/privacy.md`; per-call "What was sent" (purpose, document

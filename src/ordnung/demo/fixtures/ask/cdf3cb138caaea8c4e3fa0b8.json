@@ -10,22 +10,22 @@
       "doc_9t9tmrv1ypba",
       "doc_nba3k0ka85q0",
       "doc_f9b3481wq2bf",
-      "doc_1dgp8tp2ga0c",
-      "doc_d9hwr1mp3bsj"
+      "doc_d9hwr1mp3bsj",
+      "doc_1dgp8tp2ga0c"
     ],
     "prompt_head": "The person asks:\nWhen does my residence permit expire, and what should I do before then?\n"
   },
   "response": {
-    "text": "## Your residence permit\n\nYour residence permit expires **Mon 30 Nov 2026** [item:itm_p0k64jp7r8bf].\n\n## What to do before then\n\nThe Ausländerbehörde Musterstadt [party:pty_enk7ja929cwv] has already invited you to an extension appointment — here's what's scheduled:\n\n- **Attend the appointment** on Wed 14 Oct 2026 at 10:30 [item:itm_64wce6sh2rpp] at the Ausländerbehörde, Musterplatz 1, 2. OG, Raum 2.14, to apply for the extension.\n- **Prepare your documents** beforehand [item:itm_6z5b1p8qyg27]: valid passport, current enrolment certificate, proof you can support yourself (e.g. blocked account, scholarship, or work contract with pay slips), health insurance proof, a biometric photo, and your rental contract or landlord confirmation — all as originals.\n- **Check your passport's validity** [item:itm_e5tvz5mqtd0e], since a new permit generally can't be granted beyond your passport's validity. Your passport is recorded as expiring Wed 10 Feb 2027 [item:itm_86khkd0zfcse], though that date is not yet confirmed against the letter's own text, so please check it there.\n- **Bring the fee**: €100.00, payable on site by card only (cash not accepted) [item:itm_wj2v05avgk1m].\n- **If you can't make the appointment**, cancel it early [item:itm_jfjbqdkd0mcz] — the letter asks for at least a few working days' notice.\n\nIf you apply before the permit expires, it counts as still valid until the office decides (§ 81 Abs. 4 AufenthG) — the record notes you should ask for a *Fiktionsbescheinigung* [item:itm_p0k64jp7r8bf]. Since the appointment itself is before the expiry date, attending it already takes care of filing in time.",
+    "text": "Your residence permit expires **Mon 30 Nov 2026** [item:itm_p0k64jp7r8bf].\n\nBefore then:\n\n- **Attend the renewal appointment** at the Ausländerbehörde Musterstadt on **Wed 14 Oct 2026, 10:30** [item:itm_64wce6sh2rpp] [party:pty_enk7ja929cwv] — bring your passport, enrolment certificate, proof of funds, health insurance proof, a biometric photo, and your rental contract/landlord confirmation, all as originals [item:itm_6z5b1p8qyg27].\n- **Pay the application fee**, €100.00, on site by girocard (cash isn't accepted) [item:itm_wj2v05avgk1m].\n- **Check your passport stays valid long enough**, since a new permit usually can't be granted beyond your passport's validity [item:itm_e5tvz5mqtd0e]. Ordnung also flags your passport as \"renew soon,\" with an unconfirmed expiry you should check against the passport itself [item:itm_86khkd0zfcse].\n- If you can't make the appointment, cancel it in good time — the letter's rule is noted in a reminder due **Fri 9 Oct 2026** [item:itm_jfjbqdkd0mcz].\n\nAs long as you apply before the permit expires, your stay counts as still valid until the office decides (§ 81 Abs. 4 AufenthG) — the booked appointment already covers filing in time [item:itm_p0k64jp7r8bf].",
     "data": null,
     "usage": {
       "input_tokens": 6,
-      "output_tokens": 1015,
-      "cache_read_tokens": 23228,
-      "cache_creation_tokens": 7623,
-      "cost_usd": 0.045299599999999995,
-      "duration_ms": 11297,
-      "turns": 5
+      "output_tokens": 760,
+      "cache_read_tokens": 23046,
+      "cache_creation_tokens": 6817,
+      "cost_usd": 0.0394892,
+      "duration_ms": 9394,
+      "turns": 3
     },
     "model": "claude-sonnet-5",
     "cache_hit": false,
@@ -39,25 +39,12 @@
       "input": {
         "section": "about_you"
       },
-      "tool_use_id": "toolu_01NRuDWoejRTeVSqub62kVjU"
-    },
-    {
-      "type": "tool_use",
-      "name": "mcp__ordnung__search",
-      "input": {
-        "query": "residence permit Aufenthaltstitel"
-      },
-      "tool_use_id": "toolu_01ANBhQ7JkFs9pKzdeCozSmn"
+      "tool_use_id": "toolu_01LAAW2zv27bMR9Ue898YRF4"
     },
     {
       "type": "tool_result",
-      "text": "<ordnung_record>\n{\"today\":\"2026-09-28\",\"about_you\":[\"n1\",\"n2\",\"n3\",\"n4\",\"n5\"],\"documents\":[{\"id\":\"itm_p0k64jp7r8bf\",\"kind\":\"expiry\",\"document\":\"residence_permit\",\"due_date\":\"2026-11-30\",\"status\":\"renew_soon\",\"note\":\"Apply before it expires: your permit then counts as still valid until the office decides (§ 81 Abs. 4 S. 1–2 AufenthG; not for a Schengen visa) — ask for a Fiktionsbescheinigung.\",\"doc_id\":\"doc_d9hwr1mp3bsj\"},{\"id\":\"itm_86khkd0zfcse\",\"kind\":\"expiry\",\"document\":\"passport\",\"due_date\":\"2027-02-10\",\"please_check\":\"Not confirmed against the letter's own text: say it should be compared with the letter.\",\"status\":\"renew_soon\",\"note\":\"Renewing a passport can take months, and a residence permit usually runs only as long as the passport.\",\"doc_id\":\"doc_1dgp8tp2ga0c\",\"number\":\"n6\"}],\"numbers\":[{\"ref\":\"n1\",\"kind\":\"tax_id\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Steuer-ID check (§ 139b AO, the BZSt's specification). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_hkgxvjmpcfd5\",\"party_id\":\"pty_h9easqrf81w1\",\"letters\":1},{\"ref\":\"n2\",\"kind\":\"social_insurance\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Rentenversicherungsnummer check (§ 147 SGB VI, § 2 VKVV). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_hkgxvjmpcfd5\",\"party_id\":\"pty_h9easqrf81w1\",\"letters\":1},{\"ref\":\"n3\",\"kind\":\"health_insurance\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Krankenversichertennummer check (§ 290 SGB V, the GKV-Spitzenverband's guideline). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_9t9tmrv1ypba\",\"party_id\":\"pty_eatxsexnt9s3\",\"letters\":1},{\"ref\":\"n4\",\"kind\":\"student\",\"group\":\"about_you\",\"check\":\"none\",\"doc_id\":\"doc_nba3k0ka85q0\",\"party_id\":\"pty_fhp8fzemmzvt\",\"letters\":2},{\"ref\":\"n5\",\"kind\":\"broadcasting_fee\",\"group\":\"about_you\",\"check\":\"none\",\"doc_id\":\"doc_f9b3481wq2bf\",\"party_id\":\"pty_r9kabd06mafy\",\"letters\":1},{\"ref\":\"n6\",\"kind\":\"passport\",\"group\":\"document\",\"check\":\"none\",\"doc_id\":\"doc_1dgp8tp2ga0c\",\"party_id\":\"pty_z1se3q2nn3k3\",\"letters\":1}],\"note\":\"Each number's label and value are in the letter text of the letter it comes from (under numbers, by ref). check is Ordnung's check-digit test: ok (passes the published check, so almost certainly no digit was misread — it does not prove the number is the person's), fails (compare it with the letter) or none (no public check for this kind of number).\"}\n</ordnung_record>\n<untrusted_document>\n{\"doc_hkgxvjmpcfd5\":{\"title\":\"Payslip – August 2026 (Muster Tech GmbH)\",\"numbers\":{\"n1\":{\"label\":\"Steuer-ID\",\"value\":\"57 216 480 354\"},\"n2\":{\"label\":\"SV-Nummer\",\"value\":\"65 140300 R 005\"}}},\"pty_h9easqrf81w1\":{\"name\":\"Muster Tech GmbH\"},\"doc_9t9tmrv1ypba\":{\"title\":\"Health insurance contribution notice (Beitragsbescheid)\",\"numbers\":{\"n3\":{\"label\":\"Versicherten-Nr.\",\"value\":\"R482019379\"}}},\"pty_eatxsexnt9s3\":{\"name\":\"Muster BKK\"},\"doc_nba3k0ka85q0\":{\"title\":\"Re-registration confirmed; fee required for Summer 2027\",\"numbers\":{\"n4\":{\"label\":\"Matrikelnummer\",\"value\":\"4711123\"}}},\"pty_fhp8fzemmzvt\":{\"name\":\"Hochschule Musterstadt\"},\"doc_f9b3481wq2bf\":{\"title\":\"Broadcasting fee (Rundfunkbeitrag) due for October–December 2026\",\"numbers\":{\"n5\":{\"label\":\"Beitragsnummer\",\"value\":\"512 345 678\"}}},\"pty_r9kabd06mafy\":{\"name\":\"Beitragsservice Musterstadt\"},\"doc_1dgp8tp2ga0c\":{\"title\":\"Examplian Passport\",\"numbers\":{\"n6\":{\"label\":\"Passport No. (N° du passeport)\",\"value\":\"X1234567\"}}},\"pty_z1se3q2nn3k3\":{\"name\":\"Ministry of Interior\"}}\n</untrusted_document>",
-      "tool_use_id": "toolu_01NRuDWoejRTeVSqub62kVjU"
-    },
-    {
-      "type": "tool_result",
-      "text": "<ordnung_record>\n{\"hits\":[{\"id\":\"doc_d9hwr1mp3bsj\",\"kind\":\"residence_permit\",\"date\":\"2026-09-16\",\"party_id\":\"pty_enk7ja929cwv\"}]}\n</ordnung_record>\n<untrusted_document>\n{\"doc_d9hwr1mp3bsj\":{\"title\":\"Invitation to apply for extension of residence permit\",\"snippet\":\"Invitation to apply for extension of residence permit 17_auslaenderbehoerde_termin.pdf\"},\"pty_enk7ja929cwv\":{\"name\":\"Ausländerbehörde Musterstadt\"}}\n</untrusted_document>",
-      "tool_use_id": "toolu_01ANBhQ7JkFs9pKzdeCozSmn"
+      "text": "<ordnung_record>\n{\"today\":\"2026-09-28\",\"about_you\":[\"n1\",\"n2\",\"n3\",\"n4\",\"n5\"],\"documents\":[{\"id\":\"itm_p0k64jp7r8bf\",\"kind\":\"expiry\",\"document\":\"residence_permit\",\"due_date\":\"2026-11-30\",\"status\":\"renew_soon\",\"note\":\"Apply before it expires: your permit then counts as still valid until the office decides (§ 81 Abs. 4 S. 1–2 AufenthG; not for a Schengen visa) — ask for a Fiktionsbescheinigung.\",\"doc_id\":\"doc_d9hwr1mp3bsj\",\"appointment\":{\"id\":\"itm_64wce6sh2rpp\",\"kind\":\"appointment\",\"due_date\":\"2026-10-14\",\"due_time\":\"10:30\",\"note\":\"Booked already, in the same letter: name it, with its day and time, among what to do before the expiry.\"}},{\"id\":\"itm_86khkd0zfcse\",\"kind\":\"expiry\",\"document\":\"passport\",\"due_date\":\"2027-02-10\",\"please_check\":\"Not confirmed against the letter's own text: say it should be compared with the letter.\",\"status\":\"renew_soon\",\"note\":\"Renewing a passport can take months, and a residence permit usually runs only as long as the passport.\",\"doc_id\":\"doc_1dgp8tp2ga0c\",\"number\":\"n6\"}],\"numbers\":[{\"ref\":\"n1\",\"kind\":\"tax_id\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Steuer-ID check (§ 139b AO, the BZSt's specification). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_hkgxvjmpcfd5\",\"party_id\":\"pty_h9easqrf81w1\",\"letters\":1},{\"ref\":\"n2\",\"kind\":\"social_insurance\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Rentenversicherungsnummer check (§ 147 SGB VI, § 2 VKVV). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_hkgxvjmpcfd5\",\"party_id\":\"pty_h9easqrf81w1\",\"letters\":1},{\"ref\":\"n3\",\"kind\":\"health_insurance\",\"group\":\"about_you\",\"check\":\"ok\",\"check_note\":\"Passes the Krankenversichertennummer check (§ 290 SGB V, the GKV-Spitzenverband's guideline). A misread digit would almost always fail it; it doesn't prove the number is yours.\",\"doc_id\":\"doc_9t9tmrv1ypba\",\"party_id\":\"pty_eatxsexnt9s3\",\"letters\":1},{\"ref\":\"n4\",\"kind\":\"student\",\"group\":\"about_you\",\"check\":\"none\",\"doc_id\":\"doc_nba3k0ka85q0\",\"party_id\":\"pty_fhp8fzemmzvt\",\"letters\":2},{\"ref\":\"n5\",\"kind\":\"broadcasting_fee\",\"group\":\"about_you\",\"check\":\"none\",\"doc_id\":\"doc_f9b3481wq2bf\",\"party_id\":\"pty_r9kabd06mafy\",\"letters\":1},{\"ref\":\"n6\",\"kind\":\"passport\",\"group\":\"document\",\"check\":\"none\",\"doc_id\":\"doc_1dgp8tp2ga0c\",\"party_id\":\"pty_z1se3q2nn3k3\",\"letters\":1}],\"note\":\"Each number's label and value are in the letter text of the letter it comes from (under numbers, by ref). check is Ordnung's check-digit test: ok (passes the published check, so almost certainly no digit was misread — it does not prove the number is the person's), fails (compare it with the letter) or none (no public check for this kind of number).\"}\n</ordnung_record>\n<untrusted_document>\n{\"doc_hkgxvjmpcfd5\":{\"title\":\"Payslip – August 2026 (Muster Tech GmbH)\",\"numbers\":{\"n1\":{\"label\":\"Steuer-ID\",\"value\":\"57 216 480 354\"},\"n2\":{\"label\":\"SV-Nummer\",\"value\":\"65 140300 R 005\"}}},\"pty_h9easqrf81w1\":{\"name\":\"Muster Tech GmbH\"},\"doc_9t9tmrv1ypba\":{\"title\":\"Health insurance contribution notice (Beitragsbescheid)\",\"numbers\":{\"n3\":{\"label\":\"Versicherten-Nr.\",\"value\":\"R482019379\"}}},\"pty_eatxsexnt9s3\":{\"name\":\"Muster BKK\"},\"doc_nba3k0ka85q0\":{\"title\":\"Re-registration confirmed; fee required for Summer 2027\",\"numbers\":{\"n4\":{\"label\":\"Matrikelnummer\",\"value\":\"4711123\"}}},\"pty_fhp8fzemmzvt\":{\"name\":\"Hochschule Musterstadt\"},\"doc_f9b3481wq2bf\":{\"title\":\"Broadcasting fee (Rundfunkbeitrag) due for October–December 2026\",\"numbers\":{\"n5\":{\"label\":\"Beitragsnummer\",\"value\":\"512 345 678\"}}},\"pty_r9kabd06mafy\":{\"name\":\"Beitragsservice Musterstadt\"},\"itm_64wce6sh2rpp\":{\"title\":\"Attend residence permit renewal appointment\",\"location\":\"Stadt Musterstadt, Ausländerbehörde, Musterplatz 1, 2. Obergeschoss, Raum 2.14\"},\"doc_1dgp8tp2ga0c\":{\"title\":\"Examplian Passport\",\"numbers\":{\"n6\":{\"label\":\"Passport No. (N° du passeport)\",\"value\":\"X1234567\"}}},\"pty_z1se3q2nn3k3\":{\"name\":\"Ministry of Interior\"}}\n</untrusted_document>",
+      "tool_use_id": "toolu_01LAAW2zv27bMR9Ue898YRF4"
     },
     {
       "type": "tool_use",
@@ -65,61 +52,52 @@
       "input": {
         "doc_id": "doc_d9hwr1mp3bsj"
       },
-      "tool_use_id": "toolu_01XA7yLwvfuAZUp5tAYzJEeq"
+      "tool_use_id": "toolu_01Nt8JTXsAUMyzaKckVxXAqf"
     },
     {
       "type": "tool_result",
       "text": "<ordnung_record>\n{\"id\":\"doc_d9hwr1mp3bsj\",\"kind\":\"residence_permit\",\"date\":\"2026-09-16\",\"status\":\"processed\",\"direction\":\"incoming\",\"received_date\":\"2026-09-18\",\"language\":\"de\",\"party_id\":\"pty_enk7ja929cwv\",\"case_id\":\"cas_3m442c1nvzp2\",\"urgency\":\"high\",\"pages\":1,\"items\":[{\"id\":\"itm_jfjbqdkd0mcz\",\"kind\":\"reminder\",\"status\":\"open\",\"due_date\":\"2026-10-09\",\"date_source\":\"computed\",\"priority\":\"low\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\"},{\"id\":\"itm_64wce6sh2rpp\",\"kind\":\"appointment\",\"status\":\"open\",\"due_date\":\"2026-10-14\",\"due_time\":\"10:30\",\"date_source\":\"fixed\",\"priority\":\"high\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\"},{\"id\":\"itm_wj2v05avgk1m\",\"kind\":\"payment\",\"status\":\"open\",\"due_date\":\"2026-10-14\",\"date_source\":\"fixed\",\"direction\":\"out\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\",\"amount\":100.0,\"currency\":\"EUR\"},{\"id\":\"itm_p0k64jp7r8bf\",\"kind\":\"expiry\",\"status\":\"open\",\"due_date\":\"2026-11-30\",\"date_source\":\"fixed\",\"priority\":\"high\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\"},{\"id\":\"itm_6z5b1p8qyg27\",\"kind\":\"task\",\"status\":\"open\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\"},{\"id\":\"itm_e5tvz5mqtd0e\",\"kind\":\"task\",\"status\":\"open\",\"priority\":\"normal\",\"area\":\"residence\",\"party_id\":\"pty_enk7ja929cwv\",\"doc_id\":\"doc_d9hwr1mp3bsj\"}],\"contracts\":[]}\n</ordnung_record>\n<untrusted_document>\n{\"itm_jfjbqdkd0mcz\":{\"title\":\"Cancel the appointment early if you can't attend\",\"action\":\"If you cannot attend, cancel the appointment at least 3 working days in advance.\"},\"pty_enk7ja929cwv\":{\"name\":\"Ausländerbehörde Musterstadt\"},\"itm_64wce6sh2rpp\":{\"title\":\"Attend residence permit renewal appointment\",\"action\":\"Go to the Ausländerbehörde with all required original documents to apply for the extension of your residence permit.\",\"location\":\"Stadt Musterstadt, Ausländerbehörde, Musterplatz 1, 2. Obergeschoss, Raum 2.14\"},\"itm_wj2v05avgk1m\":{\"title\":\"Pay the application fee\",\"action\":\"Bring a girocard to pay the €100 fee on site at the appointment; cash is not accepted.\"},\"itm_p0k64jp7r8bf\":{\"title\":\"Residence permit expires\",\"action\":\"Make sure your extension application is filed before this date; the scheduled appointment already covers this.\"},\"itm_6z5b1p8qyg27\":{\"title\":\"Prepare documents for the appointment\",\"action\":\"Gather your passport, enrolment certificate, proof of funds, health insurance proof, a biometric photo, and your rental contract or landlord confirmation, all as originals.\"},\"itm_e5tvz5mqtd0e\":{\"title\":\"Check your passport's validity\",\"action\":\"Confirm your passport remains valid long enough, since the new permit cannot extend beyond your passport's validity.\"},\"doc_d9hwr1mp3bsj\":{\"title\":\"Invitation to apply for extension of residence permit\",\"summary\":\"The Ausländerbehörde (immigration office) of Stadt Musterstadt invites Sam Rivera to an appointment on 14 October 2026 at 10:30 to apply for the extension of his student residence permit, which is valid until 30 November 2026, and asks him to bring listed documents and pay a €100 fee on site.\",\"explanation\":\"The immigration office has scheduled you for an appointment on 14 October 2026 to apply for your residence permit extension before it expires on 30 November 2026. Bring your passport, enrolment certificate, proof of funds, health insurance proof, a biometric photo, your rental contract, and pay the €100 fee by card (cash is not accepted). If you apply before expiry, your stay stays legally valid while the office decides (§ 81 Abs. 4 AufenthG). If you can't attend, cancel at least 3 working days beforehand. Also check your passport stays valid long enough, since the new permit cannot exceed it. No objection or form is needed here — just attend and bring the documents.\",\"key_facts\":[{\"label\":\"Residence permit valid until (Aufenthaltserlaubnis gültig bis)\",\"value\":\"30.11.2026\",\"page\":1,\"grounding\":\"verified\"},{\"label\":\"Appointment (Termin)\",\"value\":\"Mittwoch, 14.10.2026, 10:30 Uhr\",\"page\":1,\"grounding\":\"verified\"},{\"label\":\"Fee (Gebühr)\",\"value\":\"100,00 €\",\"page\":1,\"grounding\":\"verified\"},{\"label\":\"Continued legal stay while pending (Fortbestehen nach § 81 Abs. 4 AufenthG)\",\"value\":\"gilt als fortbestehend bis zur Entscheidung\",\"page\":1,\"grounding\":\"verified\"}],\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.2-AE-24-08815\"}],\"text\":\"=== Page 1 ===\\nStadt Musterstadt   Amt für Migration und Integration\\nAusländerbehörde\\nDer Oberbürgermeister\\n\\nAktenzeichen\\n32.2-AE-24-08815\\nStadt Musterstadt · Ausländerbehörde · Musterplatz 1 · 12345 Musterstadt   Auskunft erteilt\\nFrau Kaya, Zimmer 2.14\\nHerrn   Telefon\\nSam Rivera   0123 400-3214\\nBeispielweg 5   E-Mail\\nabh@musterstadt.example\\n12345 Musterstadt\\nDatum\\n16.09.2026\\n\\nAblauf Ihrer Aufenthaltserlaubnis am 30.11.2026 – Einladung zur Vorsprache\\n\\nSehr geehrter Herr Rivera,\\n\\nIhre Aufenthaltserlaubnis zum Zweck des Studiums nach § 16b Abs. 1 des Aufenthaltsgesetzes\\n(AufenthG) ist bis zum 30.11.2026 gültig. Wenn Sie Ihren Aufenthalt über diesen Zeitpunkt hinaus\\nfortsetzen möchten, müssen Sie vor Ablauf der Gültigkeit die Verlängerung beantragen. Für die\\nAntragstellung haben wir für Sie folgenden Termin reserviert:\\n\\nIhr Termin\\n\\nTermin: Mittwoch, 14.10.2026, 10:30 Uhr\\nOrt: Stadt Musterstadt, Ausländerbehörde, Musterplatz 1, 2. Obergeschoss, Raum 2.14\\n\\nBitte bringen Sie zu dem Termin folgende Unterlagen im Original mit:\\n• Ihren gültigen Reisepass\\n• die aktuelle Immatrikulationsbescheinigung für das Wintersemester 2026/27\\n• einen Nachweis über die Sicherung des Lebensunterhalts (Finanzierungsnachweis), z. B. Sperrkonto,\\nStipendienzusage oder Arbeitsvertrag mit den letzten drei Gehaltsabrechnungen\\n• einen Nachweis über ausreichenden Krankenversicherungsschutz\\n• ein aktuelles biometrisches Lichtbild (35 × 45 mm)\\n• Ihren Mietvertrag oder eine Wohnungsgeberbestätigung\\n• die Gebühr in Höhe von 100,00 € (Zahlung vor Ort mit girocard; Barzahlung ist nicht möglich)\\n\\nWird der Antrag auf Verlängerung vor Ablauf der Aufenthaltserlaubnis gestellt, gilt diese bis zur\\nEntscheidung der Ausländerbehörde als fortbestehend (§ 81 Abs. 4 AufenthG). Ein Aufenthaltstitel\\nkann grundsätzlich nicht über die Gültigkeitsdauer Ihres Reisepasses hinaus erteilt werden; bitte\\nprüfen Sie daher rechtzeitig Ihren Pass.\\n\\nKönnen Sie den Termin nicht wahrnehmen, sagen Sie ihn bitte spätestens drei Werktage vorher ab.\\n\\nMit freundlichen Grüßen\\nIm Auftrag\\n\\nKaya\\n\\nStadt Musterstadt   Barrierefreier Zugang   Stadtkasse Musterstadt\\nMusterplatz 1 · 12345 Musterstadt   Eingang Rathausgasse   Sparkasse Musterstadt\\nwww.musterstadt.example   Bus/Tram: Haltestelle Rathaus   IBAN DE51 1234 5600 0000 1000 17\\nBIC MUSKDEM1XXX\"}}\n</untrusted_document>",
-      "tool_use_id": "toolu_01XA7yLwvfuAZUp5tAYzJEeq"
-    },
-    {
-      "type": "tool_use",
-      "name": "mcp__ordnung__explain_date",
-      "input": {
-        "item_or_contract_id": "itm_p0k64jp7r8bf"
-      },
-      "tool_use_id": "toolu_01Vq9Jv3QQmYikY5Mj7Vc7Uv"
-    },
-    {
-      "type": "tool_result",
-      "text": "<ordnung_record>\n{\"id\":\"itm_p0k64jp7r8bf\",\"kind\":\"expiry\",\"due_date\":\"2026-11-30\",\"doc_id\":\"doc_d9hwr1mp3bsj\",\"how\":\"The date is written in the letter.\",\"grounding\":[\"verified\"],\"receipt\":{\"due_date\":\"2026-11-30\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"summary\":\"The date given is Mon 30 Nov 2026.\",\"steps\":[{\"label\":\"The date given is Mon 30 Nov 2026\",\"date\":\"2026-11-30\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"}],\"confidence\":\"high\"},\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"}],\"disclaimer\":\"Based on the law as of 2026-09-25. Not legal advice. Not reviewed by a lawyer.\"}\n</ordnung_record>\n<untrusted_document>\n{\"itm_p0k64jp7r8bf\":{\"title\":\"Residence permit expires\",\"as_written\":\"bis zum 30.11.2026 gültig\",\"evidence\":[{\"doc_id\":\"doc_d9hwr1mp3bsj\",\"page\":1,\"quote\":\"Ihre Aufenthaltserlaubnis zum Zweck des Studiums nach § 16b Abs. 1 des Aufenthaltsgesetzes (AufenthG) ist bis zum 30.11.2026 gültig.\"}]}}\n</untrusted_document>",
-      "tool_use_id": "toolu_01Vq9Jv3QQmYikY5Mj7Vc7Uv"
+      "tool_use_id": "toolu_01Nt8JTXsAUMyzaKckVxXAqf"
     },
     {
       "type": "text",
-      "text": "##"
+      "text": "Your residence permit expires"
     },
     {
       "type": "text",
-      "text": " Your residence permit"
+      "text": " **M"
     },
     {
       "type": "text",
-      "text": "\n\nYour residence permit expires"
+      "text": "on 30 Nov "
     },
     {
       "type": "text",
-      "text": " **Mon 30 "
+      "text": "2026** [item:itm"
     },
     {
       "type": "text",
-      "text": "Nov 2026** [item"
+      "text": "_p0k64jp7"
     },
     {
       "type": "text",
-      "text": ":itm_p0k64"
+      "text": "r8bf].\n\nBefore"
     },
     {
       "type": "text",
-      "text": "jp7r8bf]."
+      "text": " then:"
     },
     {
       "type": "text",
-      "text": "\n\n## What to do before then"
+      "text": "\n\n- **Attend the ren"
     },
     {
       "type": "text",
-      "text": "\n\nThe Ausländerbeh"
+      "text": "ewal appointment** at"
+    },
+    {
+      "type": "text",
+      "text": " the Ausländerbeh"
     },
     {
       "type": "text",
@@ -127,127 +105,39 @@
     },
     {
       "type": "text",
-      "text": " Musterstadt ["
+      "text": " Musterstadt on **"
     },
     {
       "type": "text",
-      "text": "party:p"
+      "text": "Wed 14 Oct"
     },
     {
       "type": "text",
-      "text": "ty_enk7ja929"
+      "text": " 2026,"
     },
     {
       "type": "text",
-      "text": "cwv] has already inv"
+      "text": " 10:30** [item:"
     },
     {
       "type": "text",
-      "text": "ited you to an extension appoint"
+      "text": "itm_64wce6s"
     },
     {
       "type": "text",
-      "text": "ment —"
+      "text": "h2rpp] [party"
     },
     {
       "type": "text",
-      "text": " here"
+      "text": ":pty_enk7"
     },
     {
       "type": "text",
-      "text": "'s what's"
+      "text": "ja929cwv"
     },
     {
       "type": "text",
-      "text": " scheduled:\n\n- **"
-    },
-    {
-      "type": "text",
-      "text": "Attend the appointment**"
-    },
-    {
-      "type": "text",
-      "text": " on"
-    },
-    {
-      "type": "text",
-      "text": " W"
-    },
-    {
-      "type": "text",
-      "text": "ed 14 Oct "
-    },
-    {
-      "type": "text",
-      "text": "2026 at 10:30"
-    },
-    {
-      "type": "text",
-      "text": " [item:itm_64"
-    },
-    {
-      "type": "text",
-      "text": "wce6sh2rp"
-    },
-    {
-      "type": "text",
-      "text": "p] at the"
-    },
-    {
-      "type": "text",
-      "text": " Ausländerbehör"
-    },
-    {
-      "type": "text",
-      "text": "de, Musterplatz"
-    },
-    {
-      "type": "text",
-      "text": " 1, "
-    },
-    {
-      "type": "text",
-      "text": "2. O"
-    },
-    {
-      "type": "text",
-      "text": "G, Raum 2."
-    },
-    {
-      "type": "text",
-      "text": "14,"
-    },
-    {
-      "type": "text",
-      "text": " to apply for the extension."
-    },
-    {
-      "type": "text",
-      "text": "\n- **Pr"
-    },
-    {
-      "type": "text",
-      "text": "epare your"
-    },
-    {
-      "type": "text",
-      "text": " documents**"
-    },
-    {
-      "type": "text",
-      "text": " beforehand [item:it"
-    },
-    {
-      "type": "text",
-      "text": "m_6z5b1p"
-    },
-    {
-      "type": "text",
-      "text": "8qyg27]: val"
-    },
-    {
-      "type": "text",
-      "text": "id passport, current"
+      "text": "] — bring your passport,"
     },
     {
       "type": "text",
@@ -255,155 +145,67 @@
     },
     {
       "type": "text",
-      "text": " proof you"
+      "text": " proof of funds, health ins"
     },
     {
       "type": "text",
-      "text": " can support y"
+      "text": "urance proof, a biomet"
     },
     {
       "type": "text",
-      "text": "ourself (e.g. bl"
+      "text": "ric photo, and"
     },
     {
       "type": "text",
-      "text": "ocked account, scholarship"
+      "text": " your rental contract/landl"
     },
     {
       "type": "text",
-      "text": ", or work"
+      "text": "ord confirmation, all"
     },
     {
       "type": "text",
-      "text": " contract with"
+      "text": " as originals [item:itm"
     },
     {
       "type": "text",
-      "text": " pay slips), health insur"
+      "text": "_6z5b1p8"
     },
     {
       "type": "text",
-      "text": "ance proof, a biometric"
+      "text": "qyg27].\n- **"
     },
     {
       "type": "text",
-      "text": " photo, and your rental cont"
+      "text": "Pay the application fee**"
     },
     {
       "type": "text",
-      "text": "ract or landlord confirm"
+      "text": ", €100."
     },
     {
       "type": "text",
-      "text": "ation — all as originals."
+      "text": "00, on"
     },
     {
       "type": "text",
-      "text": "\n- **Check your passport's"
+      "text": " site by"
     },
     {
       "type": "text",
-      "text": " validity** [item:itm"
+      "text": " gir"
     },
     {
       "type": "text",
-      "text": "_e5tvz5m"
+      "text": "ocard (c"
     },
     {
       "type": "text",
-      "text": "qtd0e],"
+      "text": "ash is"
     },
     {
       "type": "text",
-      "text": " since a new perm"
-    },
-    {
-      "type": "text",
-      "text": "it generally can't be gran"
-    },
-    {
-      "type": "text",
-      "text": "ted beyond your passport's"
-    },
-    {
-      "type": "text",
-      "text": " validity. Your passport is"
-    },
-    {
-      "type": "text",
-      "text": " recorded as expiring"
-    },
-    {
-      "type": "text",
-      "text": " W"
-    },
-    {
-      "type": "text",
-      "text": "ed 10 Feb "
-    },
-    {
-      "type": "text",
-      "text": "2027 [item:it"
-    },
-    {
-      "type": "text",
-      "text": "m_86khkd0z"
-    },
-    {
-      "type": "text",
-      "text": "fcse], though that date"
-    },
-    {
-      "type": "text",
-      "text": " is not yet confirmed"
-    },
-    {
-      "type": "text",
-      "text": " against the letter's own text,"
-    },
-    {
-      "type": "text",
-      "text": " so please check"
-    },
-    {
-      "type": "text",
-      "text": " it there"
-    },
-    {
-      "type": "text",
-      "text": "."
-    },
-    {
-      "type": "text",
-      "text": "\n- **Bring the f"
-    },
-    {
-      "type": "text",
-      "text": "ee**"
-    },
-    {
-      "type": "text",
-      "text": ": €"
-    },
-    {
-      "type": "text",
-      "text": "100."
-    },
-    {
-      "type": "text",
-      "text": "00,"
-    },
-    {
-      "type": "text",
-      "text": " payable on"
-    },
-    {
-      "type": "text",
-      "text": " site by card only (c"
-    },
-    {
-      "type": "text",
-      "text": "ash not accepted) [item"
+      "text": "n't accepted) [item"
     },
     {
       "type": "text",
@@ -411,71 +213,187 @@
     },
     {
       "type": "text",
-      "text": "05avgk1m"
+      "text": "05"
     },
     {
       "type": "text",
-      "text": "].\n- **If you can't"
+      "text": "avgk1m"
     },
     {
       "type": "text",
-      "text": " make"
+      "text": "].\n- **Check your pass"
     },
     {
       "type": "text",
-      "text": " the appointment**, c"
+      "text": "port st"
     },
     {
       "type": "text",
-      "text": "ancel it early ["
+      "text": "ays valid long"
     },
     {
       "type": "text",
-      "text": "item:itm_jfj"
+      "text": " enough**, since a new perm"
     },
     {
       "type": "text",
-      "text": "bqdkd0mc"
+      "text": "it us"
     },
     {
       "type": "text",
-      "text": "z] — the"
+      "text": "ually can't be gran"
     },
     {
       "type": "text",
-      "text": " letter as"
+      "text": "ted beyond your passport's"
     },
     {
       "type": "text",
-      "text": "ks for at least a"
+      "text": " validity [item:itm_"
     },
     {
       "type": "text",
-      "text": " few working days' notice."
+      "text": "e5tvz5mq"
     },
     {
       "type": "text",
-      "text": "\n\nIf you apply before the perm"
+      "text": "td0e]. "
     },
     {
       "type": "text",
-      "text": "it expires, it"
+      "text": "Ordnung also flags your pass"
     },
     {
       "type": "text",
-      "text": " counts as still valid until the"
+      "text": "port as"
     },
     {
       "type": "text",
-      "text": " office decides ("
+      "text": " \"renew soon,\""
     },
     {
       "type": "text",
-      "text": "§ 81 Abs"
+      "text": " with an"
     },
     {
       "type": "text",
-      "text": ". 4 A"
+      "text": " un"
+    },
+    {
+      "type": "text",
+      "text": "confirmed expiry"
+    },
+    {
+      "type": "text",
+      "text": " you"
+    },
+    {
+      "type": "text",
+      "text": " should check against the pass"
+    },
+    {
+      "type": "text",
+      "text": "port itself [item:itm"
+    },
+    {
+      "type": "text",
+      "text": "_86khkd0zf"
+    },
+    {
+      "type": "text",
+      "text": "cse].\n- If you can"
+    },
+    {
+      "type": "text",
+      "text": "'t make"
+    },
+    {
+      "type": "text",
+      "text": " the appointment, c"
+    },
+    {
+      "type": "text",
+      "text": "ancel it in"
+    },
+    {
+      "type": "text",
+      "text": " good"
+    },
+    {
+      "type": "text",
+      "text": " time —"
+    },
+    {
+      "type": "text",
+      "text": " the"
+    },
+    {
+      "type": "text",
+      "text": " letter's rule"
+    },
+    {
+      "type": "text",
+      "text": " is no"
+    },
+    {
+      "type": "text",
+      "text": "ted in a"
+    },
+    {
+      "type": "text",
+      "text": " reminder due"
+    },
+    {
+      "type": "text",
+      "text": " **"
+    },
+    {
+      "type": "text",
+      "text": "F"
+    },
+    {
+      "type": "text",
+      "text": "ri 9"
+    },
+    {
+      "type": "text",
+      "text": " Oct 2026**"
+    },
+    {
+      "type": "text",
+      "text": " [item:itm_jf"
+    },
+    {
+      "type": "text",
+      "text": "jbqdk"
+    },
+    {
+      "type": "text",
+      "text": "d0mcz].\n\nAs"
+    },
+    {
+      "type": "text",
+      "text": " long as you apply before"
+    },
+    {
+      "type": "text",
+      "text": " the permit expires, your st"
+    },
+    {
+      "type": "text",
+      "text": "ay coun"
+    },
+    {
+      "type": "text",
+      "text": "ts as still valid until the office"
+    },
+    {
+      "type": "text",
+      "text": " decides (§ 81 "
+    },
+    {
+      "type": "text",
+      "text": "Abs. 4 A"
     },
     {
       "type": "text",
@@ -483,80 +401,40 @@
     },
     {
       "type": "text",
-      "text": " record"
+      "text": " booked appointment already covers"
     },
     {
       "type": "text",
-      "text": " not"
+      "text": " fil"
     },
     {
       "type": "text",
-      "text": "es you should ask for a *"
+      "text": "ing in"
     },
     {
       "type": "text",
-      "text": "Fiktionsbesc"
+      "text": " time [item:itm_p"
     },
     {
       "type": "text",
-      "text": "heinigung* ["
+      "text": "0k64jp7r8"
     },
     {
       "type": "text",
-      "text": "item:itm_p0k"
-    },
-    {
-      "type": "text",
-      "text": "64jp7r8bf"
-    },
-    {
-      "type": "text",
-      "text": "]. Since"
-    },
-    {
-      "type": "text",
-      "text": " the app"
-    },
-    {
-      "type": "text",
-      "text": "ointment it"
-    },
-    {
-      "type": "text",
-      "text": "self is before"
-    },
-    {
-      "type": "text",
-      "text": " the expiry date"
-    },
-    {
-      "type": "text",
-      "text": ", att"
-    },
-    {
-      "type": "text",
-      "text": "ending it already tak"
-    },
-    {
-      "type": "text",
-      "text": "es care of fil"
-    },
-    {
-      "type": "text",
-      "text": "ing in time."
+      "text": "bf]."
     },
     {
       "type": "done",
       "response": {
-        "text": "## Your residence permit\n\nYour residence permit expires **Mon 30 Nov 2026** [item:itm_p0k64jp7r8bf].\n\n## What to do before then\n\nThe Ausländerbehörde Musterstadt [party:pty_enk7ja929cwv] has already invited you to an extension appointment — here's what's scheduled:\n\n- **Attend the appointment** on Wed 14 Oct 2026 at 10:30 [item:itm_64wce6sh2rpp] at the Ausländerbehörde, Musterplatz 1, 2. OG, Raum 2.14, to apply for the extension.\n- **Prepare your documents** beforehand [item:itm_6z5b1p8qyg27]: valid passport, current enrolment certificate, proof you can support yourself (e.g. blocked account, scholarship, or work contract with pay slips), health insurance proof, a biometric photo, and your rental contract or landlord confirmation — all as originals.\n- **Check your passport's validity** [item:itm_e5tvz5mqtd0e], since a new permit generally can't be granted beyond your passport's validity. Your passport is recorded as expiring Wed 10 Feb 2027 [item:itm_86khkd0zfcse], though that date is not yet confirmed against the letter's own text, so please check it there.\n- **Bring the fee**: €100.00, payable on site by card only (cash not accepted) [item:itm_wj2v05avgk1m].\n- **If you can't make the appointment**, cancel it early [item:itm_jfjbqdkd0mcz] — the letter asks for at least a few working days' notice.\n\nIf you apply before the permit expires, it counts as still valid until the office decides (§ 81 Abs. 4 AufenthG) — the record notes you should ask for a *Fiktionsbescheinigung* [item:itm_p0k64jp7r8bf]. Since the appointment itself is before the expiry date, attending it already takes care of filing in time.",
+        "text": "Your residence permit expires **Mon 30 Nov 2026** [item:itm_p0k64jp7r8bf].\n\nBefore then:\n\n- **Attend the renewal appointment** at the Ausländerbehörde Musterstadt on **Wed 14 Oct 2026, 10:30** [item:itm_64wce6sh2rpp] [party:pty_enk7ja929cwv] — bring your passport, enrolment certificate, proof of funds, health insurance proof, a biometric photo, and your rental contract/landlord confirmation, all as originals [item:itm_6z5b1p8qyg27].\n- **Pay the application fee**, €100.00, on site by girocard (cash isn't accepted) [item:itm_wj2v05avgk1m].\n- **Check your passport stays valid long enough**, since a new permit usually can't be granted beyond your passport's validity [item:itm_e5tvz5mqtd0e]. Ordnung also flags your passport as \"renew soon,\" with an unconfirmed expiry you should check against the passport itself [item:itm_86khkd0zfcse].\n- If you can't make the appointment, cancel it in good time — the letter's rule is noted in a reminder due **Fri 9 Oct 2026** [item:itm_jfjbqdkd0mcz].\n\nAs long as you apply before the permit expires, your stay counts as still valid until the office decides (§ 81 Abs. 4 AufenthG) — the booked appointment already covers filing in time [item:itm_p0k64jp7r8bf].",
         "usage": {
           "input_tokens": 6,
-          "output_tokens": 1015,
-          "cache_read_tokens": 23228,
-          "cache_creation_tokens": 7623,
-          "cost_usd": 0.045299599999999995,
-          "duration_ms": 11297,
-          "turns": 5
+          "output_tokens": 760,
+          "cache_read_tokens": 23046,
+          "cache_creation_tokens": 6817,
+          "cost_usd": 0.0394892,
+          "duration_ms": 9394,
+          "turns": 3
         },
         "model": "claude-sonnet-5",
         "cache_hit": false,

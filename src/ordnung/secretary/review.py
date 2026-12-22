@@ -592,10 +592,20 @@ class _Validator:
             return None
         return day.isoformat()
 
-    def savings(self, value: float | None) -> float | None:
-        if value is None or value <= 0 or not self.facts.supports_amount(value):
-            return None
-        return round(value, 2)
+    def savings(self, value: float | None, refs: list[SuggestionRef]) -> float | None:
+        """What the idea could save a year: only what a contract it is about costs in one, as the snapshot gives it —
+        not a rent, a reminder or a fee that stands somewhere else in it. None beside a price rise's letter: refusing
+        the rise saves the difference, not the whole price."""
+        named = {(ref.type, ref.id) for ref in refs}
+        rows = self.snapshot.data
+        rises = any(
+            ("document", row["id"]) in named and row["kind"] == "price_increase"
+            for row in rows["recent_documents"]
+        )
+        costs = {row["yearly_cost"] for row in rows["contracts"] if ("contract", row["id"]) in named}
+        return (
+            None if value is None or value <= 0 or rises or round(value, 2) not in costs else round(value, 2)
+        )
 
     def check(self, idea: ReviewSuggestion, accepted: list[str]) -> Suggestion | None:
         title = " ".join(idea.title.split())
@@ -622,7 +632,7 @@ class _Validator:
             refs=refs,
             action=_checked_action(idea.action, refs, self.facts),
             source="review",
-            savings_estimate=self.savings(idea.savings_estimate),
+            savings_estimate=self.savings(idea.savings_estimate, refs),
             due_date=self.due_date(idea.due_date),
             created_at=now,
             updated_at=now,

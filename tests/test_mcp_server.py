@@ -1586,6 +1586,32 @@ def test_explain_date_withholds_a_private_or_trashed_letters_words(
     assert "innerhalb eines Monats nach Bekanntgabe" not in render_result(tools.explain_date(objection))
 
 
+def test_an_expiring_permit_s_row_names_the_visit_booked_before_it(
+    tools: LedgerTools, store: Store, ids: dict[str, str]
+) -> None:
+    """The letter that gives the expiry often invites to the office first: an answer on what to do before the expiry
+    that read this result alone left the visit out. Only an open one, still ahead and before the expiry."""
+    expiry, visit = ids["permit_expiry"], ids["abh_appointment"]
+
+    def permit() -> dict[str, Any]:
+        (row,) = [row for row in tools.get_my_numbers("about_you").record["documents"] if row["id"] == expiry]
+        return row
+
+    assert "appointment" not in permit()  # the visit is from no letter, so not known to be about the permit
+    store.update_item(visit, doc_id=ids["doc_permit"])
+    row = permit()["appointment"]
+    assert (row["id"], row["due_date"], row["due_time"]) == (visit, "2026-10-14", "10:00")
+    told = tools.get_my_numbers("about_you").letters[visit]
+    assert told["title"] == "Appointment at the Ausländerbehörde"
+    for change in ({"due_date": "2026-12-16"}, {"due_date": "2026-09-27"}, {"status": "done"}):
+        item = store.get_item(visit)
+        assert item is not None
+        store.update_item(visit, **change)
+        assert "appointment" not in permit(), change
+        store.update_item(visit, **{field: getattr(item, field) for field in change})
+    assert "appointment" in permit()
+
+
 def test_the_totals_note_never_counts_a_payment_listed_to_decide_on(
     tools: LedgerTools, store: Store, ids: dict[str, str]
 ) -> None:

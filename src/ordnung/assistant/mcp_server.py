@@ -740,7 +740,8 @@ class LedgerTools:
         record: dict[str, Any] = {"today": page.today}
         if "about_you" in wanted:
             record["about_you"] = [rows.number(found) for found in page.about_you]
-            record["documents"] = [rows.document(doc) for doc in page.documents]
+            ledger = self.ledger()
+            record["documents"] = [rows.document(doc, _visit_before(ledger, doc)) for doc in page.documents]
             if page.household:  # only with numbers of someone of the household: else as it always was
                 rows.whose = True
                 record["household"] = [
@@ -748,7 +749,9 @@ class LedgerTools:
                         "id": person.id,
                         "name": person.name,
                         "about": [rows.number(found, member=True) for found in person.about],
-                        "documents": [rows.document(doc) for doc in person.documents],
+                        "documents": [
+                            rows.document(doc, _visit_before(ledger, doc)) for doc in person.documents
+                        ],
                     }
                     for person in page.household
                 ]
@@ -866,10 +869,10 @@ class _NumberRows:
         )
         return ref
 
-    def document(self, doc: IdentityDocument) -> dict[str, Any]:
+    def document(self, doc: IdentityDocument, visit: Item | None = None) -> dict[str, Any]:
         """An identity document's row: its expiry to-do, the expiry's date and status (code), the letter, and
-        its number by ``ref``."""
-        return {
+        its number by ``ref``; ``appointment``, the ``visit`` the same letter gives first, if any."""
+        row: dict[str, Any] = {
             "id": doc.item_id,
             "kind": "expiry" if doc.item_id else None,
             "document": doc.kind,
@@ -880,6 +883,17 @@ class _NumberRows:
             "doc_id": doc.letter.id if doc.letter else None,
             "number": self.number(doc.number) if doc.number else None,
         }
+        if visit is not None:
+            self.letters.add(visit.id, title=visit.title, location=visit.location)
+            row["appointment"] = {
+                "id": visit.id,
+                "kind": visit.kind,
+                "due_date": visit.due_date,
+                "due_time": _clock_time(visit.due_time, self.letters, visit.id),
+                "please_check": PLEASE_CHECK if visit.grounding == "unverified" else None,
+                "note": VISIT_NOTE,
+            }
+        return row
 
     def case(self, found: OpenCase) -> dict[str, Any] | str:
         """The case's row the first time, its ``ref`` after that."""
@@ -928,6 +942,26 @@ class _NumberRows:
         )
         row["open_items"] = sheet.open_items
         return row
+
+
+VISIT_NOTE = (
+    "Booked already, in the same letter: name it, with its day and time, among what to do before the expiry."
+)
+
+
+def _visit_before(ledger: Ledger, doc: IdentityDocument) -> Item | None:
+    """The next open appointment of the letter an identity document's expiry comes from, up to that day ("your permit
+    expires on 30 Nov; come on 14 Oct at 10:30"): what to do before the expiry starts with it."""
+    if doc.item_id is None or doc.letter is None or doc.valid_until is None:
+        return None
+    visits = [
+        item
+        for item in ledger.active_items()
+        if item.doc_id == doc.letter.id
+        and item.kind == "appointment"
+        and ledger.today.isoformat() <= (item.due_date or "") <= doc.valid_until
+    ]
+    return min(visits, key=lambda item: (item.due_date or "", item.due_time or "", item.id), default=None)
 
 
 PARTY_FIELDS = {"id", "name", "kind", "aliases", "address", "email", "phone", "website", "region", "ibans"}

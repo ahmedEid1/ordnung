@@ -178,8 +178,13 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
   by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has
   both days right, or hands the letter over in person, none.
+- **What to do before your permit expires starts with the visit booked for it.** When the same letter invites you to the
+  office first, Ask now sees that appointment beside the expiry; one answer on what to do before then had left it out.
 - **The daily note names today's appointment too.** Beside three urgent to-dos for the same day, a visit without a
   priority stood last and was only counted ("and 1 more"); tomorrow's already came first.
+- **An Idea's "Could save …" is what giving up that contract saves.** The weekly review could put a whole year's price
+  beside a letter that raises it by 24 €. The sum now has to be the yearly cost of a contract the Idea is about, and an
+  Idea about a price rise shows none. Nor does it say that something has ended while its last day is still ahead.
 - **Ask tells the day to post a letter from the day it should arrive.** Its tools gave the working day a cancellation
   should have *arrived* by as a bare "safe date", and some answers offered it as a day to post, which can be days too
   late. It now comes under a name and with a note that say what it is, and an answer that states it gets the earlier day
