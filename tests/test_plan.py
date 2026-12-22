@@ -1857,6 +1857,10 @@ THEIR_FIRST_DAYS = [
     "Die Abschiebung ist frühestens vier Wochen nach Zustellung zulässig.",
     "Die Löschung Ihres Kontos ist frühestens vier Wochen nach dieser Mitteilung möglich.",
     "We may file a court action no earlier than four weeks after this letter.",
+    # the person's own "Untätigkeit" is no action for a late decision (§ 75 VwGO)
+    "Bei weiterer Untätigkeit sperren wir Ihren Anschluss frühestens vier Wochen nach diesem Schreiben.",
+    "Bei weiterer Untätigkeit erheben wir frühestens vier Wochen nach diesem Schreiben Klage.",
+    "Der Entzug nach § 75 AufenthG erfolgt frühestens vier Wochen nach diesem Schreiben.",
     # no right named: the day stays, to be checked
     "Der Abtransport geschieht frühestens vier Wochen nach dem Datum dieses Schreibens.",
 ]

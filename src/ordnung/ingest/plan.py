@@ -941,8 +941,12 @@ _EARLIEST = re.compile(
     r"|\bno[t]?\s+(?:before|earlier\s+than|sooner\s+than)\b",
     re.IGNORECASE,
 )
-#: … for a remedy of the person's, open from that day on: the action for a decision that is late (§ 75 VwGO) …
-_LATE_DECISION = re.compile(r"untätigkeit|§\s*75\b|failure\s+to\s+(?:act|decide)", re.IGNORECASE)
+#: … for a remedy of the person's, open from that day on: the action for a decision that is late (§ 75 VwGO), by its
+#: name — "Untätigkeit" alone may be the person's own ("Bei weiterer Untätigkeit sperren wir Ihren Anschluss …") …
+_LATE_DECISION = re.compile(
+    r"untätigkeitsklage|§\s*75\s+(?:(?:abs\.|satz|s\.)\s*\d\s+)*vwgo|failure\s+to\s+(?:act|decide)",
+    re.IGNORECASE,
+)
 #: … or, unless the other side's (:data:`_THEIR_ACT`), any action or application …
 _OWN_RIGHT = re.compile(
     r"klage|\bklagen\b|antrag|anträge|beantrag|\baction\b|application|\bapply\b",
@@ -954,7 +958,8 @@ _THEIR_ACT = re.compile(
     r"sperr|unterbrech|unterbroch|abschalt|abgeschalt|abstell|abgestell|einstell|eingestell|vollstreck|pfänd|räum|abschlepp"
     r"|kündig|beitreib|verwert|versteiger|entzieh|entzug|ersatzvornahme|zwangs|disconnect|cut\s+off|power\s+cut|suspen[ds]"
     r"|enforc|evict|tow(?:ed|ing)?\b|terminat|seiz|repossess|mahnbescheid|mahnverfahren|inkasso|collection|abschieb|deport"
-    r"|\b(?:werden|können)\s+wir\b|\bwir\s+(?:werden|können)\b|\bwe\s+(?:may|will|can|shall)\b",
+    r"|\b(?:werden|können|erheben|beantragen|stellen|reichen)\s+wir\b"
+    r"|\bwir\s+(?:werden|können|erheben|beantragen|stellen|reichen)\b|\bwe\s+(?:may|will|can|shall)\b",
     re.IGNORECASE,
 )
 

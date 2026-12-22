@@ -1463,6 +1463,27 @@ def test_other_words_for_a_payment_date_are_read_too() -> None:
     check_rows(PAYMENT_WORDINGS, check)
 
 
+def test_a_total_with_its_tax_does_not_hide_the_payment_period_below_it() -> None:
+    """The lines above "Gesamtbetrag inkl. MwSt." speak of a discount, instalments paid or work done: they belong to
+    another sentence than "Zahlbar innerhalb von 10 Tagen", whose 12 March counts before the slip's 23 March."""
+    above = (
+        "Verbrauchskosten 700,00 EUR\nabzüglich geleisteter Abschläge 581,00 EUR",
+        "Treuerabatt 10,00 EUR",
+        "Die Heizung wurde am 24.02.2026 gewartet",
+    )
+    totals = ("Gesamtbetrag inkl. MwSt. 119,00 EUR", "100,00 EUR zzgl. MwSt.\nSumme 119,00 EUR")
+    payable = ("Zahlbar innerhalb von 10 Tagen nach Rechnungsdatum.", "Zahlbar bis 12.03.2026.")
+
+    def check(lines: str, total: str, sentence: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{lines}\n{total}\n{sentence}\nFällig am: 23.03.2026\n"
+        [verified] = read(text, fixed("Fällig am: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == ("2026-03-12", True)
+
+    check_rows(list(product(above, totals, payable)), check)
+
+
 NO_PAYMENT_DATES = [
     # the sender pays
     "Wir werden den Betrag bis zum 12.03.2026 auf Ihr Konto überweisen.",

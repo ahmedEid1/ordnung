@@ -1162,7 +1162,10 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
       ("jederzeit mit einer Frist von drei Monaten zum Quartalsende"): that end, or none;
     * notice to a year's end that isn't called the calendar year's, on a contract whose own years end on another day:
       the calendar year's end, or the contract year's — and to a quarter's or a half-year's end on one that renews
-      for months: that day, or the end of the term it renewed for."""
+      for months: that day, or the end of the term it renewed for;
+    * notice to such an end whose sentences name the contract's own term's end too (``notice_to_term``: "drei Monate zum
+      Ende der Mindestlaufzeit und danach drei Monate zum 31.12."), while that end can still be reached
+      (:func:`_term_in_reach`): either."""
     notice = _written_notice(terms)
     if notice is None:
         return None
@@ -1199,13 +1202,16 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
             "medium",
         )
     to = _notice_end(terms)
-    if to is None or terms.category in ("rent", "employment"):
+    if to is None or terms.category == "employment":
+        return None
+    named = terms.notice_to_term and _term_in_reach(terms, notice, today)
+    if terms.category == "rent" and not named:
         return None
     years = to in ("year_end", "year")
     first_end = _own_year_end(terms, always=to == "year") if years else None
     if years and (first_end is None or (first_end.month, first_end.day) == (12, 31)):
         return None
-    if not years and (to in ("mid_year", "calendar_year") or not terms.renewal_term_months):
+    if not (years or named) and (to in ("mid_year", "calendar_year") or not terms.renewal_term_months):
         return None
     own_terms: dict[str, object] = {"notice_to": None, "notice_basis": "end_of_term"}
     if years:
@@ -1213,10 +1219,23 @@ def _two_readings(terms: ContractTerms, today: date) -> _TwoReadings | None:
         if terms.end_date is None:
             own_terms["initial_term_months"] = terms.initial_term_months or 12
     return _TwoReadings(
-        terms.model_copy(update={"notice_to": "calendar_year"} if years else {"renewal_term_months": 0}),
+        terms.model_copy(
+            update={"notice_to": "calendar_year", "notice_to_term": False}
+            if years
+            else {"renewal_term_months": 0, "notice_to_term": False}
+        ),
         terms.model_copy(update=own_terms),
         f"The contract's notice may run to {_CALENDAR_ENDS[to][2]} or to the end of its own term",
     )
+
+
+def _term_in_reach(terms: ContractTerms, notice: Notice, today: date) -> bool:
+    """Whether a contract can still be left at the end of a term of its own: it renews for months, or notice to the end
+    of its first term is in time."""
+    if terms.renewal_term_months:
+        return True
+    first_end = _own_year_end(terms, always=False)
+    return first_end is not None and notice.deadline(first_end) >= today
 
 
 def _runs_on(terms: ContractTerms, notice: Notice, today: date) -> bool:

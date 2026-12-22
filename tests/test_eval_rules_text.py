@@ -9,12 +9,13 @@ worked examples with the engine, so a rule changed in code fails here until the 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 
 import pytest
 from evals.conditions import RULES_PROMPT, load_prompt
 
-from ordnung.models import DateSpec
+from ordnung.models import ContractTerms, DateSpec
 from ordnung.rules import catalog, routing
 from ordnung.rules.calendar_de import (
     REGION_NAMES,
@@ -24,6 +25,7 @@ from ordnung.rules.calendar_de import (
     next_business_day,
 )
 from ordnung.rules.consumer import withdrawal_end
+from ordnung.rules.contracts import ContractComputation, compute_contract, price_increase_window
 from ordnung.rules.deadlines import _STATUTES, RuleContext
 from ordnung.rules.delivery import (
     FOUR_DAY_RULE_FROM,
@@ -387,9 +389,6 @@ def test_the_prompt_s_examples_are_what_the_engine_computes(
 
 
 def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prompt: str) -> None:
-    from ordnung.models import ContractTerms
-    from ordnung.rules.contracts import compute_contract
-
     garage = ContractTerms(
         category="rent", own_let=True, start_date="2024-01-01", notice_value=6, notice_unit="weeks"
     ).model_copy(update={"notice_to": "quarter"})
@@ -398,7 +397,7 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
     end = D(result.earliest_exit)
     written = f"cancel by {fmt_date(D(result.cancel_by))} for {end.day} {end:%b} {end.year}"
     assert written in " ".join(prompt.split())
-    # a year's end that may be the contract's own: the earlier of both
+    # a year's end that may be the contract's own: the earlier of both (below: which other ends may be, which can't)
     yearly = ContractTerms(
         category="other",
         is_consumer=False,
@@ -416,6 +415,219 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
     assert written in " ".join(prompt.split())
 
 
+def _contract(**terms: object) -> ContractComputation:
+    """The engine's dates on 22 Dec 2026 for a contract as written, from 1 May 2021, with three months' notice."""
+    base: dict[str, object] = {"category": "other", "is_consumer": False, "notice_unit": "months"}
+    base |= {"start_date": "2021-05-01", "notice_value": 3}
+    return compute_contract(ContractTerms.model_validate(base | terms), RuleContext(today=D("2026-12-22")))
+
+
+def test_the_prompt_says_which_ends_may_be_the_contract_s_own(prompt: str) -> None:
+    """The engine's second plan (:func:`ordnung.rules.contracts._two_readings`), end by end."""
+
+    def open_between_two(**terms: object) -> bool:
+        plan = _contract(**terms)
+        both = any("or to the end of its own term" in warning for warning in plan.warnings)
+        assert not both or plan.confidence == "low"
+        return both
+
+    renewed = {"initial_term_months": 12, "renewal_term_months": 12}
+    assert '"zum Ablauf eines Jahres", "zum Jahresende" and, when it renews for months, ' in prompt
+    assert '"zum Quartalsende", a half-year\'s end or "zum 30.06. oder 31.12.": the earlier of both' in prompt
+    for end, always in (("year", True), ("year_end", True), ("quarter", False), ("half_year", False)):
+        assert open_between_two(notice_to=end, **renewed)
+        assert open_between_two(notice_to=end, initial_term_months=12) is always
+    assert "one printed day or the calendar year" in prompt and "means that day only" in prompt
+    for end in ("mid_year", "calendar_year"):
+        assert not open_between_two(notice_to=end, **renewed)
+    # the words name the first term's end too
+    assert (
+        "while a first term whose end the words name too" in prompt and "can still be left in time" in prompt
+    )
+    first = {"notice_to": "calendar_year", "notice_to_term": True, "initial_term_months": 24}
+    assert open_between_two(**first, start_date="2025-09-01")
+    assert not open_between_two(**first)  # over since 2023
+
+
+@pytest.mark.parametrize(
+    ("told", "computed", "expected"),
+    [
+        # each stands for a rule version 9 left out or told differently, with the engine's date for a case of it
+        (
+            'counted "nach Zugang", "nach Erhalt" or "nach Zustellung" of its letter instead of "nach Bekanntgabe": '
+            "no 3rd or 4th day",
+            lambda: _due(
+                {
+                    "type": "relative",
+                    "anchor": "receipt",
+                    "amount": 2,
+                    "unit": "weeks",
+                    "nature": "declaration",
+                },
+                region="NW",
+                document_date=D("2026-09-07"),
+                delivery_scope="vwvfg",
+            ),
+            "2026-09-21",
+        ),
+        (
+            "24 and 31 December are working days, also in a period of Bankarbeitstage",
+            lambda: _due(
+                {
+                    "type": "relative",
+                    "anchor": "explicit_date",
+                    "anchor_date": "2026-12-18",
+                    "amount": 5,
+                    "unit": "business_days",
+                    "nature": "payment",
+                    "text": "innerhalb von 5 Bankarbeitstagen",
+                },
+                region="NW",
+            ),
+            "2026-12-28",
+        ),
+        (
+            "nationwide holidays only — not the person's Land",
+            lambda: _due(
+                {
+                    "type": "relative",
+                    "anchor": "document_date",
+                    "amount": 2,
+                    "unit": "weeks",
+                    "nature": "objection",
+                },
+                document_date=D("2026-12-23"),
+                delivery_scope="vwvfg",
+                recipient_region="BY",
+            ),
+            "2027-01-06",
+        ),
+        (
+            "A last day to withdraw the letter prints with § 355 BGB moves under § 193 BGB too",
+            lambda: _due(
+                {
+                    "type": "fixed",
+                    "date": "2026-09-26",
+                    "nature": "declaration",
+                    "legal_basis": "§ 355 BGB",
+                    "text": "bis zum 26.09.2026 widerrufen",
+                },
+                today=D("2026-09-15"),
+                document_date=D("2026-09-12"),
+                private_sender=True,
+            ),
+            "2026-09-28",
+        ),
+        (
+            "When the 14 days have passed but a longer period the letter grants still runs",
+            lambda: _due(
+                {
+                    "type": "relative",
+                    "anchor": "explicit_date",
+                    "anchor_date": "2026-12-01",
+                    "amount": 30,
+                    "unit": "days",
+                    "nature": "declaration",
+                    "legal_basis": "§ 355 BGB",
+                    "text": "binnen 30 Tagen ab dem 01.12.2026 widerrufen",
+                },
+                today=D("2026-12-22"),
+                document_date=D("2026-12-01"),
+                private_sender=True,
+            ),
+            "2026-12-31",
+        ),
+        (
+            "a landlord's earlier date for the rent-increase consent goes in `warnings` instead",
+            lambda: _due(
+                {
+                    "type": "fixed",
+                    "date": "2027-01-15",
+                    "nature": "declaration",
+                    "legal_basis": "§ 558b BGB",
+                    "text": "Zustimmung zur Mieterhöhung bis zum 15.01.2027",
+                },
+                today=D("2026-12-22"),
+                document_date=D("2026-12-15"),
+                letter_kind="rent_increase",
+                private_sender=True,
+                region="NW",
+            ),
+            "2027-03-01",
+        ),
+        (
+            'No end stated ("zum nächstmöglichen Termin"): within three days of receiving the letter',
+            lambda: _law("sgb3_38", "dismissal", _DISMISSED | {"document_date": D("2026-09-21")}, end=None),
+            "2026-09-24",
+        ),
+        (
+            "when an ordinary notice is given in the alternative",
+            lambda: _law(
+                "bgb_574b",
+                "landlord_notice",
+                {"private_sender": True, "sender_kind": "landlord", "end_date": D("2027-03-31")},
+                end=D("2027-03-31"),
+                alternative=True,
+            ),
+            "2027-01-31",
+        ),
+        (
+            "names the statement's own date: count from that earlier date",
+            lambda: _law(
+                "bgb_556_3",
+                "operating_costs",
+                {"private_sender": True, "document_date": D("2026-12-15"), "region": "NW"},
+                end=None,
+                statement_date=D("2026-10-09"),
+            ),
+            "2027-10-11",
+        ),
+        (
+            "A contract whose start the letter doesn't give runs from the day it was concluded",
+            lambda: _contract(start_date=None, concluded_date="2026-05-01", initial_term_months=12).cancel_by,
+            "2027-01-31",
+        ),
+        (
+            "`cancel_by` is the day for the next term end that can still be reached",
+            lambda: (
+                _contract(start_date="2026-02-01", initial_term_months=12, renewal_term_months=12).cancel_by
+            ),
+            "2027-10-31",
+        ),
+        (
+            "`current_term_end` stays the running term's last day",
+            lambda: (
+                _contract(
+                    start_date="2026-02-01", initial_term_months=12, renewal_term_months=12
+                ).current_term_end
+            ),
+            "2027-01-31",
+        ),
+        *(
+            (
+                "when that was one to two months before the change; told later or earlier than that, the day before",
+                lambda told=told, change=change: (
+                    price_increase_window(
+                        D(change), "mobile", None, RuleContext(today=D("2026-12-22"), document_date=D(told))
+                    ).due_date
+                ),
+                by,
+            )
+            for told, change, by in (
+                ("2026-11-20", "2027-01-01", "2027-02-20"),
+                ("2026-12-15", "2027-01-01", "2026-12-31"),
+                ("2026-12-10", "2027-03-01", "2027-02-28"),
+            )
+        ),
+    ],
+)
+def test_the_prompt_tells_the_rules_version_9_left_out(
+    prompt: str, told: str, computed: Callable[[], date | str | None], expected: str
+) -> None:
+    assert told in prompt
+    assert str(computed()) == expected
+
+
 @pytest.mark.parametrize(
     "rule",
     [
@@ -423,8 +635,9 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
         "count the 3rd day and name the 4th day's later deadline",  # Delivery.newer_matter
         "the letter's own address block names another country",  # RuleContext.sent_abroad
         "lives in a German Land, count the 4th day and name the later deadline",  # deadlines._lives_in_germany
-        "when it names only the Grundsteuer or Gewerbesteuer and no fee is decided",  # delivery._decides_realsteuer
-        "§ 122 AO anywhere in an authority's letter",  # delivery.notified_under_ao
+        "call it that tax's Bescheid or Festsetzung",  # delivery._decides_realsteuer, scope_for_party_kind
+        "no fee, no other local tax (Hundesteuer, Zweitwohnungsteuer), no other decision",  # … nothing beside it
+        "§ 122 AO named anywhere in an authority's letter",  # delivery.notified_under_ao
         "On a letter without a date of its own, the one delivery day it states counts too",  # stated_delivery_day
         "is a time to wait, not a deadline",  # plan.only_opens
         "the first day the other side may act",  # plan._THEIR_ACT
@@ -436,7 +649,7 @@ def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prom
         "association's membership (its statutes count",  # ContractTerms.association
         "31 Aug 2022 and renews for months",  # contracts._maybe_old
         'Notice "zum Ende der Laufzeit" while the term isn\'t stated',  # contracts._term_unread
-        "stay the contract's 30 days",  # contracts._nearly_equal
+        "a notice in days or weeks whose day is at most three days before the law's",  # contracts._nearly_equal
         "paid once, with no term, renewal or notice stated: no cancellation date",  # contracts._one_off
         "counts from the invoice date and conflicts only when earlier",  # conflicts, a period without a start
     ],

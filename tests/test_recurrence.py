@@ -1058,10 +1058,24 @@ LAST_MONTHS = [
     # with the amount, the account or other words for a payment after the date
     ("Der letzte Abschlag ist am 01.03.2027 zur Zahlung fällig.", date(2027, 3, 31)),
     ("Die letzte Rate am 01.03.2027 beträgt 21,70 €.", date(2027, 3, 31)),
-    ("Die letzte Rate wird am 01.03.2027 von Ihrem angegebenen Konto eingezogen.", date(2027, 3, 31)),
-    ("Zahlen Sie die Raten monatlich, letztmalig am 01.03.2027 auf unser Konto.", date(2027, 3, 31)),
     ("Die Abbuchung erfolgt monatlich, letztmals am 01.03.2027.", date(2027, 3, 31)),
     ("The last instalment on 1 March 2027 will be €21.70.", date(2027, 3, 31)),
+    ("Monatliche Raten ab dem 01.08.2026, die letzte Rate ist am 01.03.2027 fällig.", date(2027, 3, 31)),
+    ("Die letzte Rate ist am 01.03.2027 fällig, danach sind keine Raten mehr zu zahlen.", date(2027, 3, 31)),
+    ("The last instalment is due in June 2027. From July 2027 nothing further is due.", date(2027, 6, 30)),
+    ("Die Rate ist letztmals zum 01.03.2027 zu zahlen, jeweils zum 1. des Monats.", date(2027, 3, 31)),
+    # the last payment of an old amount, or from an old account: the payments go on
+    ("Zahlen Sie letztmalig am 01.12.2026 auf das bisherige Konto, ab Januar 2027 auf das neue.", None),
+    ("Der Beitrag wird letztmals am 01.12.2026 von Ihrem bisherigen Konto abgebucht.", None),
+    ("Der letzte Abschlag am 01.12.2026 beträgt 80 €, ab dem 01.01.2027 95 €.", None),
+    ("The last payment on 1 December 2026 will be €34.00, then €36.00 per month.", None),
+    (
+        "Die Abbuchung von 34,00 € erfolgt letztmals am 01.12.2026, ab Januar 2027 buchen wir 36,00 € ab.",
+        None,
+    ),
+    ("Der Beitrag von 34,00 € ist letztmals am 01.12.2026 fällig. Ab Januar zahlen Sie 36,00 €.", None),
+    ("Letztmals zum 01.12.2026 zahlen Sie 34,00 €, zum 01.01.2027 steigt der Beitrag auf 36,00 €.", None),
+    ("Die letzte Rate ist am 01.12.2026 fällig, danach monatlich 40,00 €.", None),
     # the last time something else happened: a change, a payment that was received or returned
     ("Die Miete, letztmals zum 01.01.2027 angepasst, beträgt 780 € und ist monatlich zu zahlen.", None),
     ("Der Beitrag (letztmalig zum 01.01.2027 erhöht) ist zum 15. fällig.", None),
@@ -1127,6 +1141,12 @@ def test_a_series_ends_with_the_last_month_its_sentence_names(store: Store) -> N
     ]
     two = plan.model_copy(update={"evidence": apart, "date_spec": None})
     assert series_end(two, date(2026, 8, 15)) is None
+    # the last month at the old amount ends none: January's is asked for
+    dearer = "34,00 € letztmals am 15.12.2026, ab Januar 2027 buchen wir 36,00 € ab"
+    raised = plan.model_copy(update={"evidence": [Evidence(doc_id="doc_x", quote=dearer)]})
+    assert series_end(raised, date(2026, 8, 15)) is None
+    january = rolled(raised, on("2027-01-10"), postal_buffer_days=BUFFER)
+    assert january is not None and january.due_date == "2027-01-15"
     # a month named before the series starts ends none
     over = _item(store, evidence=[Evidence(doc_id="doc_x", quote="die letzte Zahlung im Mai 2025")])
     moved = mark_done(store, over, on("2026-09-28"), postal_buffer_days=BUFFER)

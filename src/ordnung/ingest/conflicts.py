@@ -336,9 +336,13 @@ _OWN_DECISION_AFTER = re.compile(
     r"|bestätige|ordne|untersage|erteile|verfüge|widerrufe|genehmige)\s+ich)\b",
     re.IGNORECASE,
 )
-#: Where a sentence ends: a full stop (not that of "inkl. MwSt."), "!", "?" or ";" before a capital letter or an opening
-#: quote.
-_SENTENCE_END = re.compile(r"(?:(?<![Ii]nkl)(?<![Zz]zgl)\.|[!?;])\s+(?=[A-ZÄÖÜ\"(])")
+#: Where a sentence ends: a full stop, "!", "?" or ";" before a capital letter or an opening quote …
+_SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-ZÄÖÜ\"(])")
+#: … also after "inkl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.", then "MwSt.) innerhalb
+#: von 10 Tagen."): the line is read whole too (:func:`letter_statements`).
+_ASKED_INCLUDING = re.compile(
+    r"\b(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie\b[^\n]*\b(?:inkl|zzgl)\.$", re.IGNORECASE
+)
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
 _LABEL_COLON = re.compile(r":(?=\s|$)")
 #: Where a label's words start on a line ("… fällig. Hinweis:", "02.03.2026 · Zahlbar bis:").
@@ -877,11 +881,18 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
         text, grounding = _page_text(page)
         if index == 0:
             found += _header_date(text, _page_words(page), grounding, blocks=blocks)
-        for clause, dates in _clauses(text):
+        clauses = _clauses(text)
+        for clause, dates in clauses:
             found += _explicit(clause, dates, grounding)
             found += _relative(clause, grounding)
             found += _relative_deadline(clause, grounding)
             found += _letter_dates(clause, dates, grounding)
+        for (clause, _), (rest, dates) in itertools.pairwise(clauses):
+            asked = _ASKED_INCLUDING.search(clause)
+            if asked is not None:
+                whole, moved = asked.group() + rest, len(asked.group())
+                found += _explicit(whole, [(s + moved, e + moved, d) for s, e, d in dates], grounding)
+                found += _relative(whole, grounding)
     return found
 
 

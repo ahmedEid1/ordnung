@@ -70,7 +70,11 @@ The benchmark's *LLM + rules text* baseline is given these rules condensed into 
 [`evals/prompts/rules_text.md`](../evals/prompts/rules_text.md), so it is told every rule the engine applies.
 A rule changed here is changed there too, with the prompt's `version` bumped
 (`tests/test_eval_rules_text.py` checks that it names every statute, law-added deadline, Land and regional
-holiday the engine knows, and recomputes its examples with the engine).
+holiday the engine knows, and recomputes its examples with the engine). Two differences are known and kept, because
+the prompt gives the earlier day: a job's written notice shorter than four weeks counts there as the four weeks of
+§ 622 Abs. 1 BGB (the engine takes the contract's own), and a municipal notice that decides fees beside the Grundsteuer
+counts there without moving the delivery day, also when its remedy notice names the Grundsteuer (the engine then
+counts under the AO).
 
 ---
 
@@ -1480,17 +1484,23 @@ Terms a notice period can't say:
   on the card's notice edit ("Can be ended early by notice").
 - **The end of a calendar quarter, half-year or year** (`notice_to`: "sechs Wochen zum Quartalsende", "drei Monate zum
   Ende eines Kalenderhalbjahres", "zum Jahresende", also by its days without a year: "zum 31.12. eines jeden Jahres",
-  "zum 30.06. oder 31.12.", "zum 30.06."). The extraction schema has no field for it, so code reads it from
+  "zum 30.06. bzw. 31.12.", "zum 30.06."). The extraction schema has no field for it, so code reads it from
   the contract's quoted notice sentence (`contract_words.own_words`), only when it names one such end and joins it to
   the notice's own period or to leaving — not the end of a holiday, a bonus or a price, nor the longer period of a later
-  year ("nach fünf Jahren zwei Monate zum Ende eines Kalendervierteljahres"), nor the one day a dismissal names; a
+  year ("nach fünf Jahren zwei Monate zum Ende eines Kalendervierteljahres"), nor the one day a dismissal or
+  one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten"), nor an association's *Geschäftsjahr*, which
+  may end on any day; a
   reading that says a month's end wins, and so does a notice the person entered on the card. Where it says any day
-  ("jederzeit mit drei Monaten Frist zum Quartalsende"), the end in the sentence counts and a warning names the
+  ("jederzeit mit drei Monaten Frist zum Quartalsende"), an end joined to the period counts and a warning names the
   other reading. The contract then ends on the first such day whose notice can still arrive, never
   before its first term ends. Read under `as_written`, `bgb309_old` and `employment622`, where a contract may ask that.
 - **An end that may be the contract's own.** "Zum Ablauf eines Jahres", or "zum Jahresende" or "zum Quartalsende" on a
   contract whose terms end on another day, may mean the calendar's end or its own term's: both are planned, the one
-  whose notice must arrive first counts, at `low`, and a warning gives the other's days.
+  whose notice must arrive first counts, at `low`, and a warning gives the other's days. So too when the sentence names
+  the end of the contract's own term beside the calendar's (`notice_to_term`: "drei Monate zum Ende der Mindestlaufzeit
+  und danach drei Monate zum 31.12."), or joins it only to leaving, in words that may be about one cancellation ("Ihre
+  Kündigung zum Jahresende haben wir erhalten", "Der Austritt ist zum 31.12. möglich"), while notice to the term's end
+  can still arrive.
 - **The statutory notice periods the contract names** (`notice_statutory`: "unter Einhaltung der
   gesetzlichen Kündigungsfristen (§ 622 BGB)", "Es gelten die gesetzlichen Kündigungsfristen"; migration
   0005). Where a statute gives the person's period, that is the contract's period, as if it were stated:
@@ -1693,7 +1703,7 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Residence permit extension deadlines beyond "apply before the expiry date" (§ 81 Abs. 4 AufenthG) | The expiry date is used as written; how early to apply is office practice, shown as reminders. |
 | Several formal deliveries (e.g. to you and your lawyer, § 51 Abs. 4 OWiG, § 37 Abs. 2 StPO) | Ordnung uses the delivery you know about — the earlier, safe date. |
 | Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day in words Ordnung knows (its application, objection or hearing: the 3rd day, § 5); otherwise the 4th day is counted and the earlier deadline named. |
-| The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. A last change of the amount ("letztmals zum 01.01.2027 angepasst") or a payment already made ("Ihre letzte Zahlung") ends nothing. |
+| The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. A last change of the amount ("letztmals zum 01.01.2027 angepasst"), a payment already made ("Ihre letzte Zahlung") or the last one of an old amount or from an old account ("letztmals am 01.12.2026, ab Januar 2027 buchen wir 36,00 € ab") ends nothing. |
 | Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date. Only the Realsteuern (Grundsteuer, Gewerbesteuer), whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
 | Late-payment surcharges (§ 240 AO, 3-day grace period), default interest (§ 288 BGB) | Money consequences, not deadlines; the grace period is never used for planning. |
 | Energy move-out cancellation (§ 41b Abs. 5 EnWG), early telecom extensions (BGH III ZR 61/24), missing cancellation buttons (§ 312k Abs. 6) | Need facts a letter rarely contains; flagged for review instead. |

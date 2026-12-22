@@ -138,7 +138,15 @@ from ordnung.rules import RuleContext, compute_contract, is_private_sender, scop
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
 from ordnung.rules.delivery import is_federal_authority
-from ordnung.rules.routing import announced_end, heir_by_will, is_court, is_labour_court, letter_kind
+from ordnung.rules.routing import (
+    announced_end,
+    heir_by_will,
+    is_court,
+    is_labour_court,
+    is_social_court,
+    letter_kind,
+    notice_without_period,
+)
 from ordnung.secretary.ledger import price_increase_receipt
 from ordnung.secretary.scam import iban_valid, invalid_iban_message, normalize_iban
 
@@ -381,8 +389,9 @@ def ordnung_rule_context(
     (``ingest.plan.rule_context``), the delivery scope — and whether the sender has deemed delivery at
     all — follows the sender's kind, name and remedy notice; the letter's kind and the end a termination
     announces (graded against the letter's ``pages``) route the dates of high-stakes letters
-    (``rules.routing``); a court's letter is marked as one, and a labour court's, from the sender's
-    name; a federal authority is marked as one from its name; and the Länder the letter gives a sign of
+    (``rules.routing``), and a dismissal without notice period and a lease's payments are marked as such; a
+    court's letter is marked as one, and a labour or social court's, from the sender's name and kind; a federal
+    authority is marked as one from its name; and the Länder the letter gives a sign of
     (``ingest.plan.sender_land_signs``) keep the 3rd day for an authority whose Land isn't known where one
     of them may count it; the posting and delivery days the letter's ``pages`` state, and the days they write
     (a later posting day the reading names counts only when the letter writes it), are found in code
@@ -414,8 +423,12 @@ def ordnung_rule_context(
         letter_kind=letter_kind(extraction),
         end_date=announced_end(extraction, letter_kind(extraction)),
         end_date_grounding=end_date_grounding(extraction, pages, letter_kind(extraction)),
-        court=is_court(name),
-        labour_court=is_labour_court(name),
+        ends_on_arrival=letter_kind(extraction) == "dismissal"
+        and notice_without_period(extraction, parse_iso(extraction.document_date)) is not None,
+        court=is_court(name, kind),
+        labour_court=is_labour_court(name, kind),
+        social_court=is_social_court(name, kind),
+        rent=letter_kind(extraction) == "rent_lease",
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
         printed_days=printed_days(pages),
@@ -458,6 +471,7 @@ def contract_terms(extraction: DocumentExtraction) -> ContractTerms | None:
             extraction.sender.name if extraction.sender else None,
             category=contract.category,
             notice=(contract.notice_value, contract.notice_unit),
+            basis=contract.notice_basis,
         ),
     )
 

@@ -41,7 +41,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" and
   "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
-  late. Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own —
+  late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day.
+  Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
+  der Mindestlaufzeit und danach zum 31.12." —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
   after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
   signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
@@ -50,7 +52,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
   im November 2026") is done once that one is paid, instead of asking for another every month; a rent "letztmals zum
-  01.01.2027 angepasst" goes on.
+  01.01.2027 angepasst" goes on, and so does one whose old amount or account ends ("letztmals am 01.12.2026, ab Januar
+  2027 buchen wir 36,00 € ab").
 - **An insurer's premium increase counts from the day its letter arrived** once you confirm it (§ 40 VVG); before, always
   from the letter's date.
 - **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
@@ -103,7 +106,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
-  still held the rules of September 2026; at version 9 it condenses every rule the engine applies — the stated
+  still held the rules of September 2026; at version 10 it condenses every rule the engine applies — the stated
   posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
   month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
   contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
