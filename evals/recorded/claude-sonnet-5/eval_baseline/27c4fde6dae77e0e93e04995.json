@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5620ec7fe7c725284d206d2dde81eee48c6ad5571d6203a32b11f2ada8a3552b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-invoice_relative-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:39:40+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Elektrotechnik Musterbuhne GmbH\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"EM-26-1207\"}],\"amounts\":[1777.26,1741.71],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice in full (no deduction)\",\"quote\":\"Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.\",\"computation\":\"Private sender (company), so the period runs from the invoice/letter date itself, no deemed-delivery rule applies (§ 130 BGB not relevant here since the period explicitly starts 'nach Rechnungsdatum'). Start day = 2026-12-16 (not counted per § 187 Abs. 1 BGB). Counting 30 days forward: 15 days remain in December (17-31 Dec) + 15 days in January = 30 days → 2027-01-15. That day is a Friday (2026-12-21 is confirmed Monday; counting forward confirms 2027-01-15 is a Friday), not a Saturday/Sunday/public holiday in NRW, so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":1777.26},{\"kind\":\"payment\",\"title\":\"Pay with 2% Skonto discount (optional early payment)\",\"quote\":\"Wer schon innerhalb von 8 Tagen überweist, darf 2 % Skonto abziehen und zahlt dann nur 1.741,71 €.\",\"computation\":\"Optional early-payment discount period runs from the invoice date 2026-12-16 (start day not counted, § 187 Abs. 1 BGB). 8 days forward: 16+8 → 2026-12-24. That date is a Thursday (per weekday chain from the confirmed 2026-12-21 Monday: 22 Tue, 23 Wed, 24 Thu) and not a public holiday in NRW (24 Dec is a normal working day), so no shift under § 193 BGB is needed.\",\"due_date\":\"2026-12-24\",\"confidence\":\"high\",\"amount\":1741.71}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The printed 'Kundennummer' field shows no clearly associated value in the extracted text (the digits '40915' appear jammed between the address lines and the label, possibly due to a layout/OCR issue) - this was not included as a verified reference; please check the original invoice for the correct customer number.\",\"The 8-day Skonto discount window is a voluntary early-payment incentive, not a legal deadline; missing it simply means the full amount (€1,777.26) is owed by the 30-day due date instead.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Elektrotechnik Musterbuhne GmbH",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "EM-26-1207"
+        }
+      ],
+      "amounts": [
+        1777.26,
+        1741.71
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice in full (no deduction)",
+          "quote": "Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.",
+          "computation": "Private sender (company), so the period runs from the invoice/letter date itself, no deemed-delivery rule applies (§ 130 BGB not relevant here since the period explicitly starts 'nach Rechnungsdatum'). Start day = 2026-12-16 (not counted per § 187 Abs. 1 BGB). Counting 30 days forward: 15 days remain in December (17-31 Dec) + 15 days in January = 30 days → 2027-01-15. That day is a Friday (2026-12-21 is confirmed Monday; counting forward confirms 2027-01-15 is a Friday), not a Saturday/Sunday/public holiday in NRW, so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": 1777.26
+        },
+        {
+          "kind": "payment",
+          "title": "Pay with 2% Skonto discount (optional early payment)",
+          "quote": "Wer schon innerhalb von 8 Tagen überweist, darf 2 % Skonto abziehen und zahlt dann nur 1.741,71 €.",
+          "computation": "Optional early-payment discount period runs from the invoice date 2026-12-16 (start day not counted, § 187 Abs. 1 BGB). 8 days forward: 16+8 → 2026-12-24. That date is a Thursday (per weekday chain from the confirmed 2026-12-21 Monday: 22 Tue, 23 Wed, 24 Thu) and not a public holiday in NRW (24 Dec is a normal working day), so no shift under § 193 BGB is needed.",
+          "due_date": "2026-12-24",
+          "confidence": "high",
+          "amount": 1741.71
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The printed 'Kundennummer' field shows no clearly associated value in the extracted text (the digits '40915' appear jammed between the address lines and the label, possibly due to a layout/OCR issue) - this was not included as a verified reference; please check the original invoice for the correct customer number.",
+        "The 8-day Skonto discount window is a voluntary early-payment incentive, not a legal deadline; missing it simply means the full amount (€1,777.26) is owed by the 30-day due date instead."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3577,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1995,
+      "cost_usd": 0.0467014,
+      "duration_ms": 35167,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
