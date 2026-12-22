@@ -1088,13 +1088,104 @@ def test_demo_payment_answers_name_the_rent_and_the_scam_demand(demo_records: De
     assert sum(any('"do_not_pay":[{' in r for r in record["results"]) for record, _ in payments) >= 4
 
 
+SAFE_DAY_RESULT = render_result(
+    ToolAnswer(
+        {
+            "today": "2026-09-28",
+            "contracts": [
+                {
+                    "id": "ctr_power0000001",
+                    "category": "energy",
+                    "party_id": "pty_power0000001",
+                    "special_cancellation": {
+                        "doc_id": "doc_power0000001",
+                        "contract_id": "ctr_power0000001",
+                        "must_arrive_by": "2026-10-31",
+                        "safer_to_arrive_by": "2026-10-30",
+                        "send_by": "2026-10-26",
+                        "please_check": "Not found in the letter's text.",
+                    },
+                }
+            ],
+        }
+    )
+)
+
+
+def _checked_safe_day(answer: str) -> CheckedAnswer:
+    evidence = TurnEvidence.from_results([SAFE_DAY_RESULT], today=TODAY)
+    return check_answer(answer, evidence, citable=evidence.seen_ids)
+
+
+def test_an_answer_that_states_the_safe_day_gets_the_day_to_post_by() -> None:
+    """The safe day is one to arrive by: a sentence that states it — recorded answers gave it as "safe by" and as
+    the day to post — gets a note with the earlier day to post by, whatever the sentence calls it. An answer that
+    gives the last day and the day to post alone needs none."""
+
+    def check(answer: str, note: str | None) -> None:
+        shown = _checked_safe_day(answer).note()
+        assert (shown or "").removeprefix("Checked by Ordnung: ").removeprefix("Von Ordnung geprüft: ") == (
+            note or ""
+        )
+
+    posting = "Fri 30 Oct 2026 is the day it should have arrived by, not the day to send it: send it by Mon 26 Oct 2026."
+    check_rows(
+        [
+            ("Post your cancellation by Fri 30 Oct 2026 [contract:ctr_power0000001].", posting),
+            ("Send it by 26 Oct 2026, safe by 30 Oct 2026 [contract:ctr_power0000001].", posting),
+            (
+                "Schicken Sie die Kündigung bis zum 30.10.2026 ab [contract:ctr_power0000001].",
+                "Fr. 30.10.2026 ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden: Senden "
+                "Sie es bis Mo. 26.10.2026 ab.",
+            ),
+            ("Post it by 26 Oct 2026, so that it arrives by 31 Oct 2026 [contract:ctr_power0000001].", None),
+        ],
+        check,
+    )
+
+
+def test_the_tools_own_field_names_never_reach_the_person() -> None:
+    """Recorded answers wrote "cancel_by Wed 14 Oct", 'this date "needs_check"' and "(do_not_pay is empty)": the
+    check writes such a name in words, in the answer's language, and leaves a citation's id, a file's or an
+    address's name that only holds one as it is."""
+
+    def check(answer: str, shown: str) -> None:
+        assert _checked_safe_day(answer).text == shown
+
+    check_rows(
+        [
+            (
+                "Your cancellation must_arrive_by 31 Oct 2026, send_by 26 Oct 2026 [contract:ctr_power0000001].",
+                "Your cancellation must arrive by 31 Oct 2026, send by 26 Oct 2026 [contract:ctr_power0000001].",
+            ),
+            (
+                'The date is marked "needs_check" and `please_check`.',
+                'The date is marked "please check" and please check.',
+            ),
+            (
+                "None of these is a scam (do\\_not\\_pay is empty).",
+                "None of these is a scam (do not pay is empty).",
+            ),
+            ("Das Datum ist mit please_check markiert.", "Das Datum ist mit bitte prüfen markiert."),
+            ("Its special_cancellation ends soon.", "Its special cancellation ends soon."),
+            (
+                "Write to send_by@example.org about send_by_plan.",
+                "Write to send_by@example.org about send_by_plan.",
+            ),
+            ("See the letter [doc:doc_power0000001].", "See the letter [doc:doc_power0000001]."),
+        ],
+        check,
+    )
+
+
 def test_demo_answers_never_give_the_safe_day_as_a_day_to_post_by(demo_records: DemoRecords) -> None:
-    """A special cancellation has three days: it is posted by ``send_by``, arrives safely by ``safe_date`` (the
-    last working day before the end) and counts until ``cancel_by``. Posted on the safe day it could arrive too
-    late, so no demo answer says to."""
+    """A special cancellation has three days: it is posted by ``send_by``, arrives safely by ``safer_to_arrive_by``
+    (the last working day before the end; ``safe_date`` in older recordings) and counts until ``must_arrive_by``.
+    Posted on the safe day it could arrive too late, so no demo answer says to."""
+    safe_day = r'"(?:safe_date|safer_to_arrive_by)":"([\d-]+)"'
     listed = 0
     for name, record, answer in demo_records:
-        for safe in {day for r in record["results"] for day in re.findall(r'"safe_date":"([\d-]+)"', r)}:
+        for safe in {day for r in record["results"] for day in re.findall(safe_day, r)}:
             listed += 1
             day = date.fromisoformat(safe)
             posted = rf"\b(?:send|sent|post|posted|posting)\b[^.;:,()]*\b{day.day} {day:%b} {day.year}"

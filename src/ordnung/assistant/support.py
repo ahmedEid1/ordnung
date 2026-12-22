@@ -202,7 +202,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any, Literal
 
-from ordnung.assistant.channels import parse_tool_result
+from ordnung.assistant.channels import SAFER_ARRIVAL, parse_tool_result
 from ordnung.assistant.citations import ID_PREFIXES, marker_spans, parse_citations
 from ordnung.ingest.normalize import fold_punctuation
 from ordnung.ingest.verify import MONTH_NUMBERS, DateMention, amount_matches, parse_dates
@@ -2397,6 +2397,11 @@ class TurnEvidence:
     record_index: _Index = field(default_factory=_Index, compare=False)
     suspicious: frozenset[str] = frozenset()
     payment_notes: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    safe_days: Mapping[str, frozenset[tuple[date, date]]] = field(default_factory=dict)
+    """A to-do's or contract's safe days to *arrive* by, each with the earlier day to post by (rule 6)."""
+    fields: frozenset[str] = frozenset()
+    """The tools' own names in this turn's results — fields and kinds with an underscore — which
+    :func:`in_words` writes out when the answer repeats one."""
     noted_values: tuple[tuple[str, frozenset[str], FactSet], ...] = ()
     """For each record with a payment note or scam signs: the note's kind (``"scam"`` for scam signs), the
     records it is linked to (its letter, contract, person and the records it is listed in) and its own due
@@ -2425,6 +2430,11 @@ class TurnEvidence:
             if parsed.record is not None:
                 collector.walk(parsed.record)
             letter_fields += [(key, value) for key, value in parsed.letters.items() if isinstance(key, str)]
+        for (
+            _,
+            fields,
+        ) in letter_fields:  # the letter text's fields are the code's names too, their values never
+            collector.fields.update(_field_names(dict.fromkeys(fields)) if isinstance(fields, dict) else ())
         letters: dict[str, FactSet] = defaultdict(FactSet)
         unverified: dict[str, FactSet] = defaultdict(FactSet)
         for record_id, fields in letter_fields:
@@ -2457,6 +2467,8 @@ class TurnEvidence:
             suspicious=frozenset(collector.suspicious),
             payment_notes={ref: frozenset(kinds) for ref, kinds in collector.noted.items()},
             noted_values=tuple(collector.noted_values),
+            safe_days={ref: frozenset(days) for ref, days in collector.safe_days.items()},
+            fields=frozenset(collector.fields),
         )
 
     def notes_for(self, values: Iterable[Value], refs: Collection[str]) -> list[str]:
@@ -2476,6 +2488,17 @@ class TurnEvidence:
         ):
             kinds.add(SCAM_NOTE)
         return sorted(kinds, key=_NOTE_ORDER.index)
+
+    def posting_days(self, values: Iterable[Value], refs: Collection[str]) -> Iterator[tuple[date, date]]:
+        """Of the cited records' safe days to arrive by, those a kept sentence states, each with the earlier day
+        to post by (policy rule 6)."""
+        days = sorted({pair for ref in refs for pair in self.safe_days.get(ref, ())})
+        stated = [value for value in values if value.kind == "date"]
+        for arrive, post in days:
+            facts = FactSet()
+            facts.add_date(arrive)
+            if any(value.dates and value.found_in(facts) for value in stated):
+                yield arrive, post
 
     def payment_notes_of(self, cited: Iterable[str]) -> list[str]:
         """The payment notes (:data:`_PAYMENT_NOTES`) of the cited records — a to-do the app says to decide
@@ -2555,6 +2578,8 @@ class _Collector:
         self.suspicious: set[str] = set()
         self.noted: dict[str, set[str]] = defaultdict(set)
         self.noted_values: list[tuple[str, frozenset[str], FactSet]] = []
+        self.safe_days: dict[str, set[tuple[date, date]]] = defaultdict(set)
+        self.fields: set[str] = set()
         self.context = FactSet()
         self.totals = FactSet()
         self.seen: set[str] = set()
@@ -2603,6 +2628,12 @@ class _Collector:
             for value in _own_values(node, key):
                 for owner in here:
                     self.own[owner].add(value)
+            self.fields.update(_field_names(node))
+            arrive, post = _iso_day(node.get(SAFER_ARRIVAL)), _iso_day(node.get("send_by"))
+            if arrive is not None and post is not None and post < arrive:
+                for owner in here:
+                    if owner.startswith(("itm_", "ctr_")):
+                        self.safe_days[owner].add((arrive, post))
             for child_key, value in node.items():
                 self._visit(
                     value,
@@ -2647,6 +2678,18 @@ class _Collector:
                 bag.add_amount(float(value), currency)
 
 
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
+_NAMED_KINDS = ("type", "kind", "regime", "group", "rule_id")
+"""The fields whose values are names of Ordnung's code too (``special_cancellation_send_by``, ``health_insurer``)."""
+
+
+def _field_names(node: Mapping[str, Any]) -> Iterator[str]:
+    """The names with an underscore a node of a tool result has: its keys, and the kinds it gives."""
+    for name in (*node, *(node.get(key) for key in _NAMED_KINDS)):
+        if isinstance(name, str) and _FIELD_NAME.fullmatch(name) and not CITABLE_ID.fullmatch(name):
+            yield name
+
+
 def _own_facts(node: Mapping[str, Any], key: str | None, currency: str | None) -> FactSet:
     """A record node's own due date and amount (:func:`_own_values`) as facts."""
     facts = FactSet()
@@ -2685,7 +2728,7 @@ def _own_values(node: Mapping[str, Any], key: str | None) -> Iterator[RecordValu
         time = node.get("due_time")
         clock = time if isinstance(time, str) and _COLON_TIME.fullmatch(time) else None
         yield RecordValue("date", kind if kind in RECORD_LABELS else "due", day=day, time=clock)
-    if (day := _iso_day(node.get("cancel_by"))) is not None:
+    if (day := _iso_day(node.get("must_arrive_by"))) is not None:
         yield RecordValue("date", "cancel_by", day=day)
     amount = node.get("amount")
     if (
@@ -2975,6 +3018,53 @@ _PAYMENT_NOTES: Mapping[str, tuple[str, str]] = {
 }
 
 
+_ARRIVAL_NOTE = (
+    "{arrive} is the day it should have arrived by, not the day to send it: send it by {post}.",
+    "{arrive} ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden: Senden Sie es bis {post} "
+    "ab.",
+)
+"""What the note says under a sentence that states a safe day to arrive by (rule 6)."""
+_FIELD_WORDS: Mapping[str, tuple[str, str]] = {
+    "must_arrive_by": ("must arrive by", "muss ankommen bis"),
+    "cancel_by": ("cancel by", "kündigen bis"),
+    "send_by": ("send by", "absenden bis"),
+    SAFER_ARRIVAL: ("safer to arrive by", "sicherer ist die Ankunft bis"),
+    "please_check": ("please check", "bitte prüfen"),
+    "needs_check": ("please check", "bitte prüfen"),
+    DO_NOT_PAY: ("do not pay", "nicht bezahlen"),
+    "decide_before_paying": ("decide before paying", "vor dem Bezahlen entscheiden"),
+    "due_date": ("due date", "Fälligkeit"),
+    "payments_without_due_date": ("payments without a due date", "Zahlungen ohne Fälligkeit"),
+    "upcoming_payments": ("upcoming payments", "anstehende Zahlungen"),
+    PAYMENT_NOTE_KEY: ("note on the payment", "Hinweis zur Zahlung"),
+    "scam_warning": ("scam warning", "Betrugswarnung"),
+    "amount_unverified": ("amount not confirmed", "Betrag nicht bestätigt"),
+    "terms_unverified": ("terms not confirmed", "Bedingungen nicht bestätigt"),
+    "if_not_cancelled": ("if not cancelled", "ohne Kündigung"),
+    "current_term_end": ("end of the current term", "Ende der laufenden Laufzeit"),
+    "next_renewal": ("next renewal", "nächste Verlängerung"),
+    "earliest_exit": ("earliest exit", "frühestes Ende"),
+    "special_cancellation": ("special cancellation", "Sonderkündigung"),
+}
+"""The words for the fields an answer may name (English, German); any other field of the turn's results is
+written with spaces for its underscores (:func:`in_words`)."""
+
+
+def in_words(text: str, fields: Collection[str], style: Style) -> str:
+    """``text`` with every name of a tool's field (``fields``, and those of :data:`_FIELD_WORDS`) in words, without
+    the backticks around it: "this date needs_check" and "(do_not_pay is empty)" once reached the person. A
+    citation's id, an address or a longer name that only holds one stays."""
+    names = sorted({*_FIELD_WORDS, *fields}, key=lambda name: (-len(name), name))
+    pattern = "|".join(re.escape(name).replace("_", r"\\?_") for name in names)
+
+    def words(match: re.Match[str]) -> str:
+        name = match["name"].replace("\\", "")
+        both = _FIELD_WORDS.get(name) or (name.replace("_", " "),) * 2
+        return both[1 if style.german else 0]
+
+    return re.sub(rf"(?<![\w:@./\\-])(?P<tick>`?)(?P<name>{pattern})(?P=tick)(?![\w@-])", words, text)
+
+
 SCAM_NOTE = "scam"
 """The kind of the note under a sentence about a record with scam signs (:data:`_PAYMENT_NOTES`)."""
 _NOTE_ORDER = ("scam", "rent_increase", "late_statement")
@@ -3063,6 +3153,7 @@ class CheckedAnswer:
     record_values: tuple[str, ...] = ()
     style: Style = ENGLISH
     payment_notes: tuple[str, ...] = ()
+    arrival_days: tuple[tuple[date, date], ...] = ()
 
     @property
     def removed(self) -> list[SentenceCheck]:
@@ -3098,6 +3189,12 @@ class CheckedAnswer:
         # the counts and Ordnung's own values it was the last sentence)
         parts = [
             *(_PAYMENT_NOTES[kind][1 if style.german else 0] for kind in self.payment_notes),
+            *(
+                _ARRIVAL_NOTE[1 if style.german else 0].format(
+                    arrive=style.date(arrive), post=style.date(post)
+                )
+                for arrive, post in self.arrival_days
+            ),
             _counted("removed_value", sum(1 for c in self.removed if c.reason == "value"), style),
             _counted("removed_letter", sum(1 for c in self.removed if c.reason == "letter"), style),
             _counted("redacted", sum(len(c.left_out) for c in kept) - in_letter, style),
@@ -3127,12 +3224,14 @@ def check_answer(
     answer's bidirectional formatting characters are dropped first (rule 1)."""
     text = strip_bidi(text)
     style = style or style_for(text)
+    text = in_words(text, evidence.fields, style)
     german = language_of(text)  # how "3 am 14.10." reads: the German word, unless the answer is English
     answer_cited = tuple(dict.fromkeys(c.id for c in parse_citations(text) if c.id in citable))
     lines: list[str] = []
     checks: list[SentenceCheck] = []
     forged = 0
     lead: list[str] = []  # the records the line leading a list cites (rule 2)
+    arrivals: dict[tuple[date, date], None] = {}  # the safe days to arrive by the kept sentences state
     noted: dict[str, None] = {}  # the payment notes of the records the kept sentences cite
     for unit in _units(text.splitlines(), german=german):
         line = unit[0]
@@ -3173,7 +3272,9 @@ def check_answer(
             checks.append(check)
             if check.result:
                 kept.append(check.result)
-                noted.update(dict.fromkeys(evidence.notes_for(check.supported, [*cited, *check.added])))
+                refs = [*cited, *check.added]
+                noted.update(dict.fromkeys(evidence.notes_for(check.supported, refs)))
+                arrivals.update(dict.fromkeys(evidence.posting_days(check.supported, refs)))
         if kept:
             lines.append(start + " ".join(kept).replace("\n", "\n" + continuation))
         line_ids = list(dict.fromkeys(ref for ids in own for ref in ids))
@@ -3185,7 +3286,9 @@ def check_answer(
     # a record's own value the note gives comes with that record's payment note
     noted.update(dict.fromkeys(evidence.payment_notes_of(concerned)))
     kinds = tuple(sorted(noted, key=_NOTE_ORDER.index))
-    return CheckedAnswer("\n".join(lines), tuple(checks), forged, record_values, style, kinds)
+    return CheckedAnswer(
+        "\n".join(lines), tuple(checks), forged, record_values, style, kinds, tuple(sorted(arrivals))
+    )
 
 
 _LINE_NUMBER = re.compile(r"^\s*(?P<n>\d{1,9})(?P<mark>[.)])\s")

@@ -32,9 +32,11 @@ from ordnung.assistant.ask import known_laws
 from ordnung.assistant.channels import (
     LETTER_CLOSE,
     LETTER_OPEN,
+    PLEASE_CHECK,
     RECORD_CLOSE,
     RECORD_OPEN,
     RESULT_BUDGET,
+    SAFER_ARRIVAL_NOTE,
     ToolAnswer,
     parse_tool_result,
     render_tool_result,
@@ -251,7 +253,7 @@ def test_list_items_flags_overdue_scam_and_unverified(tools: LedgerTools, ids: d
     assert rows[ids["dunning_payment"]]["overdue"] is None
     assert rows[ids["scam_payment"]]["scam_warning"] is True
     assert "scam" in " ".join(result.letters[ids["scam_payment"]]["scam_signs"]).casefold()
-    assert rows[ids["parking_payment"]]["needs_check"] is True
+    assert rows[ids["parking_payment"]]["please_check"] == PLEASE_CHECK
     assert rows[ids["dunning_payment"]]["amount"] == 94.99
     assert rows[ids["dunning_payment"]]["party_id"] == ids["techmarkt"]
     assert result.letters[ids["techmarkt"]] == {"name": "TechMarkt"}
@@ -294,12 +296,16 @@ def test_list_items_with_a_range_brings_contracts_cancellation_deadlines(
     deadline is no to-do. With a range, deadlines (or every kind) bring the contracts' too, in the record."""
     october = tools.list_items(kind="deadline", from_date="2026-10-01", to_date="2026-10-31")
     phone, power = october.record["contract_deadlines"]  # the first send-by day first
-    assert (phone["id"], phone["cancel_by"], phone["send_by"]) == (ids["phone"], "2026-10-14", "2026-10-08")
+    assert (phone["id"], phone["must_arrive_by"], phone["send_by"]) == (
+        ids["phone"],
+        "2026-10-14",
+        "2026-10-08",
+    )
     assert "special_cancellation" not in phone
     assert october.letters[ids["phone"]]["name"] == "FunkNetz mobile"
     # the electricity price increase's special window (the contract's ordinary notice is no decision)
-    assert power["id"] == ids["power"] and "cancel_by" not in power
-    assert (power["special_cancellation"]["cancel_by"], power["special_cancellation"]["send_by"]) == (
+    assert power["id"] == ids["power"] and "must_arrive_by" not in power
+    assert (power["special_cancellation"]["must_arrive_by"], power["special_cancellation"]["send_by"]) == (
         "2026-10-31",
         "2026-10-26",
     )
@@ -333,11 +339,12 @@ def test_a_price_increase_window_is_in_the_record(
         "doc_id": ids["doc_power"],
         "contract_id": ids["power"],
         "effective_date": "2026-11-01",
-        "cancel_by": "2026-10-31",
+        "must_arrive_by": "2026-10-31",
         "send_by": "2026-10-26",
-        "safe_date": "2026-10-30",
+        "safer_to_arrive_by": "2026-10-30",  # the Friday before: a day to arrive, never the day to post
+        "safer_to_arrive_by_note": SAFER_ARRIVAL_NOTE,
         "confidence": "high",
-        "needs_check": True,  # the seeded letter has no page text
+        "please_check": PLEASE_CHECK,  # the seeded letter has no page text
         "summary": "The price goes up on Sun 1 Nov 2026: cancel without notice so it arrives by Sat 31 Oct "
         "2026, and the new price never applies.",
         "warnings": [],
@@ -359,9 +366,11 @@ def test_a_price_increase_window_is_in_the_record(
         assert check_answer(answer, evidence, citable=evidence.seen_ids).text == answer
     # written in the letter: nothing to check; a letter marked private still gives it, as its to-dos
     store.set_pages(ids["doc_power"], [_page(1, "Daher passen wir die Preise zum 01.11.2026 wie folgt an:")])
-    assert tools.get_document(ids["doc_power"]).record["special_cancellation"]["needs_check"] is None
+    assert tools.get_document(ids["doc_power"]).record["special_cancellation"]["please_check"] is None
     store.update_document(ids["doc_power"], ai_private=True)
-    assert tools.get_document(ids["doc_power"]).record["special_cancellation"]["cancel_by"] == "2026-10-31"
+    assert (
+        tools.get_document(ids["doc_power"]).record["special_cancellation"]["must_arrive_by"] == "2026-10-31"
+    )
     # none once the window has passed, or the cancellation was sent
     assert (
         "special_cancellation"
@@ -373,6 +382,70 @@ def test_a_price_increase_window_is_in_the_record(
     assert "special_cancellation" not in _contract_rows(tools)[ids["power"]]
     assert tools.get_document(ids["doc_power"]).record["special_cancellation"] is None
     assert "special_cancellation" not in tools.explain_date(ids["power"]).record
+
+
+def test_every_tool_names_the_safe_day_as_a_day_to_arrive(
+    store: Store, tools: LedgerTools, ids: dict[str, str]
+) -> None:
+    """The engine's safe day is the working day a letter should have *arrived* by. As a bare ``safe_date`` the
+    answers gave it as the day to post, which is days too late: every tool that gives it now names it an arrival,
+    says it is never the day to post, and gives the earlier day to post beside it — and none names the engine's
+    own fields (``safe_date``, ``cancel_by``) or a bare flag to check."""
+    store.update_contract(ids["job"], notice_before_end=True, notice_statutory=True)
+    price = tools.get_document(ids["doc_power"]).record["special_cancellation"]
+    listed = {row["id"]: row for row in tools.list_contracts().record["contracts"]}
+    ranged = tools.list_items(from_date="2026-10-01", to_date="2026-10-31").record["contract_deadlines"]
+    power = next(row for row in ranged if row["id"] == ids["power"])["special_cancellation"]
+    explained = tools.explain_date(ids["job"]).record["computation"]
+    for days in (
+        price,
+        listed[ids["power"]]["special_cancellation"],
+        listed[ids["job"]]["dates"],
+        power,
+        explained,
+    ):
+        assert days["send_by"] < days["safer_to_arrive_by"] < days["must_arrive_by"], days
+        assert days["safer_to_arrive_by_note"] == SAFER_ARRIVAL_NOTE
+    assert "never the day to post it" in SAFER_ARRIVAL_NOTE
+    # a last day that is a working day needs no second name
+    assert "safer_to_arrive_by" not in listed[ids["phone"]]["dates"]
+    texts = [
+        render_result(answer)
+        for answer in (
+            tools.list_contracts(),
+            tools.list_items(from_date="2026-10-01", to_date="2026-10-31"),
+            tools.explain_date(ids["job"]),
+            tools.explain_date(ids["power"]),
+            tools.timeline("2026-10-01", "2026-12-31"),
+            tools.money_summary(),
+            tools.get_my_numbers(),
+        )
+    ]
+    for text in texts:
+        assert not re.search(r'"(?:safe_date|\w*cancel_by|needs_check)":', text)
+        assert "special_cancellation_cancel_by" not in text
+
+
+def test_a_to_dos_receipt_names_its_safe_day_as_a_day_to_arrive(store: Store, tools: LedgerTools) -> None:
+    """A notice that must arrive by a Sunday: its receipt says by which working day it should have arrived."""
+    from ordnung.models import DateSpec
+    from ordnung.rules import RuleContext, compute_due
+
+    receipt = compute_due(
+        DateSpec(type="fixed", date="2026-11-15", nature="notice", text="Kündigung bis zum 15.11.2026"),
+        RuleContext(today=TODAY, region="NW"),
+    )
+    item = store.add_item(
+        kind="deadline",
+        title="Give notice",
+        due_date=receipt.due_date,
+        due_date_source="computed",
+        send_by=receipt.send_by,
+        computation=receipt,
+    )
+    shown = tools.explain_date(item.id).record["receipt"]
+    assert (shown["due_date"], shown["safer_to_arrive_by"]) == ("2026-11-15", "2026-11-13")
+    assert shown["safer_to_arrive_by_note"] == SAFER_ARRIVAL_NOTE and "safe_date" not in shown
 
 
 def test_of_two_price_increases_the_contract_gives_the_window_that_closes_first(
@@ -397,22 +470,24 @@ def test_of_two_price_increases_the_contract_gives_the_window_that_closes_first(
             }
         ),
     )
-    assert tools.get_document(later).record["special_cancellation"]["cancel_by"] == "2026-11-30"
-    assert tools.get_document(ids["doc_power"]).record["special_cancellation"]["cancel_by"] == "2026-10-31"
+    assert tools.get_document(later).record["special_cancellation"]["must_arrive_by"] == "2026-11-30"
+    assert (
+        tools.get_document(ids["doc_power"]).record["special_cancellation"]["must_arrive_by"] == "2026-10-31"
+    )
     first = _contract_rows(tools)[ids["power"]]["special_cancellation"]
-    assert (first["doc_id"], first["cancel_by"]) == (ids["doc_power"], "2026-10-31")
+    assert (first["doc_id"], first["must_arrive_by"]) == (ids["doc_power"], "2026-10-31")
     assert tools.explain_date(ids["power"]).record["special_cancellation"]["doc_id"] == ids["doc_power"]
     # a range that holds only the later window's days gives that one: it is a deadline of its own
     november = tools.list_items(kind="deadline", from_date="2026-11-01", to_date="2026-11-30").record
     (power,) = november["contract_deadlines"]
     assert (power["id"], power["special_cancellation"]["doc_id"]) == (ids["power"], later)
-    assert power["special_cancellation"]["cancel_by"] == "2026-11-30"
+    assert power["special_cancellation"]["must_arrive_by"] == "2026-11-30"
     # the timeline gives every letter's
     days = tools.timeline("2026-10-01", "2026-11-30").record["entries"]
-    cancel_by = [
-        (row["date"], row["doc_id"]) for row in days if row["type"] == "special_cancellation_cancel_by"
+    last_days = [
+        (row["date"], row["doc_id"]) for row in days if row["type"] == "special_cancellation_must_arrive_by"
     ]
-    assert cancel_by == [("2026-10-31", ids["doc_power"]), ("2026-11-30", later)]
+    assert last_days == [("2026-10-31", ids["doc_power"]), ("2026-11-30", later)]
 
 
 def test_the_timeline_gives_a_price_increase_windows_days(
@@ -433,9 +508,9 @@ def test_the_timeline_gives_a_price_increase_windows_days(
             "id": ids["power"],
             "doc_id": ids["doc_power"],
             "past": None,
-            "needs_check": True,  # the seeded letter has no page text
+            "please_check": PLEASE_CHECK,  # the seeded letter has no page text
         }
-        for day, deadline in (("2026-10-26", "send_by"), ("2026-10-31", "cancel_by"))
+        for day, deadline in (("2026-10-26", "send_by"), ("2026-10-31", "must_arrive_by"))
     ]
     dates = [row["date"] for row in october.record["entries"]]
     assert dates == sorted(dates)
@@ -450,7 +525,7 @@ def test_the_timeline_gives_a_price_increase_windows_days(
         for row in tools.timeline("2026-10-27", "2026-11-30").record["entries"]
         if row["id"] == ids["power"]
     ]
-    assert (late["date"], late["type"]) == ("2026-10-31", "special_cancellation_cancel_by")
+    assert (late["date"], late["type"]) == ("2026-10-31", "special_cancellation_must_arrive_by")
     store.add_draft(
         kind="cancellation", contract_id=ids["power"], status="sent", sent_at="2026-09-28T09:00:00Z"
     )
@@ -484,12 +559,12 @@ def test_a_window_counted_from_the_letters_date_needs_it_written(
     )
     store.set_pages(letter, [_page(1, "Ab dem 01.11.2026 kostet Ihr Tarif 34,99 € im Monat.")])
     window = tools.get_document(letter).record["special_cancellation"]
-    assert (window["contract_id"], window["cancel_by"]) == (ids["phone"], "2026-12-15")
-    assert window["needs_check"] is True  # the effective date is written, the letter's date is not
+    assert (window["contract_id"], window["must_arrive_by"]) == (ids["phone"], "2026-12-15")
+    assert window["please_check"] == PLEASE_CHECK  # the effective date is written, the letter's date is not
     store.set_pages(
         letter, [_page(1, "Musterstadt, 15.09.2026\nAb dem 01.11.2026 kostet Ihr Tarif 34,99 € im Monat.")]
     )
-    assert tools.get_document(letter).record["special_cancellation"]["needs_check"] is None
+    assert tools.get_document(letter).record["special_cancellation"]["please_check"] is None
 
 
 def test_an_invoice_payment_a_reminder_took_over_is_set_aside(store: Store) -> None:
@@ -615,7 +690,7 @@ def test_list_contracts_carry_rule_dates(tools: LedgerTools, ids: dict[str, str]
     assert result.letters[ids["phone"]] == {"name": "FunkNetz mobile", "customer_number": "FN-123456"}
     assert phone["cost"]["monthly"] == 29.99  # entered without quotes: the person's own terms
     assert phone["start_date"] == "2024-11-15"
-    assert phone["dates"]["cancel_by"] == "2026-10-14"
+    assert phone["dates"]["must_arrive_by"] == "2026-10-14"
     assert phone["dates"]["send_by"] == "2026-10-08"
     assert phone["dates"]["summary"]
     assert rows[ids["gym_contract"]]["cancellation_letter"] == {
@@ -667,7 +742,7 @@ def test_contract_terms_read_from_a_photo_are_letter_text(
     phone = {row["id"]: row for row in result.record["contracts"]}[ids["phone"]]
     assert phone["terms_unverified"] == TERMS_UNVERIFIED
     assert "cost" not in phone and "start_date" not in phone
-    assert phone["dates"]["cancel_by"] == "2026-10-14"  # the rules engine's dates stay the record
+    assert phone["dates"]["must_arrive_by"] == "2026-10-14"  # the rules engine's dates stay the record
     assert result.letters[ids["phone"]]["cost"]["amount"] == 29.99
     money = tools.money_summary()
     row = {entry["id"]: entry for entry in money.record["fixed_cost_contracts"]}[ids["phone"]]
@@ -790,7 +865,7 @@ def test_explain_date_quotes_the_stored_receipt(tools: LedgerTools, ids: dict[st
 
 def test_explain_date_for_contracts_lists_rules(tools: LedgerTools, ids: dict[str, str]) -> None:
     result = tools.explain_date(ids["phone"]).record
-    assert result["computation"]["cancel_by"] == "2026-10-14"
+    assert result["computation"]["must_arrive_by"] == "2026-10-14"
     assert result["computation"]["steps"]
     assert {rule["id"] for rule in result["rules"]} >= {"tkg_56"}
     assert all(rule["citation"] for rule in result["rules"])
@@ -1330,12 +1405,8 @@ def test_a_fixed_term_job_its_contract_lets_you_leave_early_keeps_the_notice_dat
     tools = LedgerTools(store, today=TODAY)
     (row,) = [row for row in tools.list_contracts().record["contracts"] if row["id"] == ids["job"]]
     dates = row["dates"]
-    assert (dates["cancel_by"], dates["safe_date"], dates["earliest_exit"], dates["current_term_end"]) == (
-        "2026-10-03",
-        "2026-10-02",
-        "2026-10-31",
-        "2027-03-31",
-    )
+    assert (dates["must_arrive_by"], dates["safer_to_arrive_by"]) == ("2026-10-03", "2026-10-02")
+    assert (dates["earliest_exit"], dates["current_term_end"]) == ("2026-10-31", "2027-03-31")
     assert dates["summary"].startswith(
         "To leave on Sat 31 Oct 2026, your notice must arrive by Sat 3 Oct 2026"
     )
@@ -1455,7 +1526,7 @@ def test_explain_date_keeps_an_unverified_contracts_steps_out_of_the_record(
     explained = tools.explain_date(ids["gym_contract"])
     assert explained.record["terms_unverified"] == TERMS_UNVERIFIED
     assert "steps" not in explained.record["computation"]
-    assert explained.record["computation"]["cancel_by"]  # the engine's own dates stay the record
+    assert explained.record["computation"]["must_arrive_by"]  # the engine's own dates stay the record
     steps = explained.letters[ids["gym_contract"]]["steps"]
     assert any("1 Jan 2025" in step for step in steps)
     answer = f"Your gym membership started on Wed 1 Jan 2025 [contract:{ids['gym_contract']}]."
@@ -1801,12 +1872,15 @@ def test_get_my_numbers_flags_dates_nobody_confirmed(
     store.update_item(ids["passport_expiry"], grounding="model_read")
     record = tools.get_my_numbers().record
     (passport,) = [doc for doc in record["documents"] if doc["document"] == "passport"]
-    assert passport["needs_check"] is True
+    assert passport["please_check"] == PLEASE_CHECK
     (case,) = record["open_cases"]
-    assert case["next_item"]["id"] == ids["parking_payment"] and case["next_item"]["needs_check"] is True
+    assert (
+        case["next_item"]["id"] == ids["parking_payment"]
+        and case["next_item"]["please_check"] == PLEASE_CHECK
+    )
     store.update_item(ids["parking_payment"], grounding="user")
     (case,) = tools.get_my_numbers().record["open_cases"]
-    assert case["next_item"]["needs_check"] is None
+    assert case["next_item"]["please_check"] is None
 
 
 def test_get_my_numbers_says_a_next_step_is_money_coming_in(
@@ -2448,7 +2522,7 @@ def test_a_checked_letters_to_dos_are_to_do_and_its_record_keeps_the_signs(
     assert rows[payment]["scam_warning"] is None
     assert not listed.letters[payment].get("scam_signs")
     money = tools.money_summary().record
-    assert money["do_not_pay"] == []
+    assert money["do_not_pay"] is None  # left out while there is none
     assert payment in {row["id"] for row in money["upcoming_payments"]}
     record = tools.get_document(doc)
     assert record.record["scam_checked"] is True and record.record["scam_warning"] is None

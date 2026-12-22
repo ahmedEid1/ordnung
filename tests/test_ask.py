@@ -850,7 +850,7 @@ async def test_request_uses_only_the_read_only_mcp_tools(
     assert req.max_budget_usd == 0.5
     assert req.timeout_s == 120
     assert req.schema_ is None
-    assert req.prompt_version == "12+1"
+    assert req.prompt_version == "13+1"
     server = req.mcp_config["mcpServers"]["ordnung"] if req.mcp_config else {}
     assert server["command"] == sys.executable
     # ledger tools only: a rules tool computes a date from what the model passed it, and no record holds it
@@ -874,6 +874,11 @@ async def test_request_uses_only_the_read_only_mcp_tools(
     assert "Monday, 2026-09-28 is today for every answer, as the today tool also says." in words
     assert "such as your own environment's date, can be a computer's clock" in words
     assert "never use it to decide whether something has passed" in words
+    # prompt 13: the safe day is one to arrive by, and the tools' field names are not words for the person
+    assert "It is never the day to post it" in words
+    assert (
+        "Field names (must_arrive_by, please_check, do_not_pay …) are for you, never for the person" in words
+    )
     assert "English" in req.system
     assert req.prompt.endswith("The person asks:\nAnything due { {today}}?\n")
     assert "<untrusted_document>" not in req.prompt  # no history yet

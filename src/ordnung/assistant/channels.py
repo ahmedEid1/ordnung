@@ -48,6 +48,27 @@ VERIFIED_GROUNDING = frozenset({"verified", "user"})
 with matching digits, or confirmed by the person)."""
 
 
+PLEASE_CHECK = "Not found in the letter's text as Ordnung read it: say it should be checked in the letter."
+"""What a record's ``please_check`` says: a date or amount the letter's text does not confirm. Words the answer
+can use — as a bare flag, ``needs_check`` was once quoted to the person."""
+SAFER_ARRIVAL = "safer_to_arrive_by"
+"""The key of the engine's safe day (its receipts' ``safe_date``) in every tool result."""
+SAFER_ARRIVAL_NOTE = (
+    "The working day before the last day: a day for the letter to have arrived by, never the day to post it. "
+    "The day to post it is the send-by day."
+)
+
+
+def safer_arrival(last_day: str | None, safe_day: str | None) -> dict[str, str]:
+    """The engine's safe day as a tool result gives it: the working day a letter should have *arrived* by when its
+    last day (``last_day``) is a weekend or holiday, under a name and with a note that say so. As a bare
+    ``safe_date`` it was read as the day to post by — which is the ``send_by`` day, earlier by the post's days.
+    Nothing when it is the last day itself: a second name for one day says nothing new."""
+    if safe_day is None or safe_day == last_day:
+        return {}
+    return {SAFER_ARRIVAL: safe_day, f"{SAFER_ARRIVAL}_note": SAFER_ARRIVAL_NOTE}
+
+
 class LetterText:
     """Collects the letter-derived fields of one tool answer, by record id (empty values dropped)."""
 
