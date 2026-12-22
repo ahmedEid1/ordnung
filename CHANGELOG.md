@@ -187,6 +187,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   those out. The critical ones come first now, and a direct debit, for which there is nothing to do, last.
 - **An Idea's sentences are told apart.** A to-do's text without a full stop ran into the next sentence ("… by the
   deadline shown Send it by Thu 1 Oct").
+- **"Sagen Sie den Termin drei Werktage vorher ab" no longer says "Please check".** The appointment it counts back from
+  stands in the letter, but only "drei Werktage vor dem Termin" was matched with it, so a courtesy reminder put the
+  whole letter under "Please check", with a high-priority Idea.
 - **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after

@@ -2708,7 +2708,8 @@ the direction left open → `period_direction_unclear`, `low`); a relative perio
 from (`verify.anchor_written_for`, `plan._stated_in_document`): the invoice's or the letter's own date ("14 Tage
 nach Rechnungsdatum", "nach dem Briefdatum", "ab heute": beside its label, or the letter's date as read when the
 letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside
-its words ("mit der Lieferung am …", "Kursbeginn: …"; never a day another noun owns, "Der Mahnbescheid vom …",
+its words ("mit der Lieferung am …", "Kursbeginn: …"; also an appointment or a start the sentence names before a word
+that counts back to it, "den Termin … drei Werktage vorher"; never a day another noun owns, "Der Mahnbescheid vom …",
 nor one yet to come of an event that must have happened — written as to come, after the letter's date, only
 promised, "Die Lieferung erfolgt am …", or a bound, "Lieferung bis spätestens …"), the only such day or the one the words pick ("die letzte
 Ware": the latest), else `date_not_in_quote`; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
