@@ -1513,23 +1513,30 @@ Terms a notice period can't say:
   Kündigung zum Jahresende haben wir erhalten", "Der Austritt ist zum 31.12. möglich", "Mitglieder können nur zum 31.12.
   kündigen", "Sie können Ihre Mitgliedschaft zum 31.12. kündigen"), while notice to the term's end
   can still arrive.
-- **A club's sentence on leaving in other words.** Where the statutes name one such end in a sentence on leaving whose
-  grammar the patterns don't know ("Austritte nimmt der Vorstand nur zum Jahresende an"), that end counts beside the
-  member's own term: the earlier day, at `low`, and a warning gives the other's. Not where something else happens then or
-  on leaving, nor for one person's own cancellation.
+- **Words on leaving that aren't plainly understood leave every day open** (`notice_left_open`,
+  `contracts._earliest_left_open`). Code understands a few sentences in full: one end, the notice's own period and a
+  short list of words, nothing else ("Der Austritt ist mit einer Frist von drei Monaten zum Jahresende möglich",
+  `contract_words._is_plain`), and one that only says when the club's year ends. Any other sentence that ties leaving to
+  a day of the year or to some year's end ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag
+  ist der 30.09.", "bis Ende September") is not guessed at: the plan read from it, the end of the contract's own term,
+  the calendar year's end and each day those sentences name are all planned, each day both as the contract's end and as
+  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others. So no
+  wording can move the last day later without saying so. A sentence about a fee, a price or a statement that has no word
+  of leaving is left out, as are the contract's own year ("Vertragsjahr"), a number of years, and a date with its year.
+  Read under `as_written` and `bgb309_old`; not for a job, which the law's days let end every month, nor without a known
+  notice period, which gives no day at all.
 - **A contract that can be left once a year is a decision.** Missing the day costs a year, whether or not a renewal is
   stated: `next_renewal` is the day after the end, so the brief, the calendar and Ideas show it. Not for a job, nor for a
   quarter's or a half-year's end.
 - **The end of an association's *Geschäftsjahr*** ("drei Monate zum Ende des Geschäftsjahres"), which may be any
   month's. Where the contract's own words give it, that day counts (`notice_to` "business_year" with
-  `notice_to_month`): "Geschäftsjahres (30.06.)", "Das Geschäftsjahr endet am 30. Juni", "vom 1. Juli bis zum 30. Juni",
+  `notice_to_month`): "Das Geschäftsjahr endet am 30. Juni", "vom 1. Juli bis zum 30. Juni",
   "beginnt am 1. Juli"; and the calendar year's end where they make it that ("Das Geschäftsjahr ist das Kalenderjahr",
   "Geschäftsjahres (31.12.)"). The day to give notice by is none ("Die Kündigung zum Geschäftsjahresende ist zum 30.09.
   zu erklären"), nor is a fee's, a first year's or what comes after the year ("nach Ende des Geschäftsjahres (31.03.)").
-  Where only a day beside the year's end gives it, and that month ends within the ten days up to the last day of notice for
-  31 December ("vier Wochen vor Ende des Geschäftsjahres (30.11.)"; `notice_to_month_unsure`), it may be either: both are
-  planned, the earlier counts, at `low`, and a warning gives the other's days. Where they don't, the calendar year and the contract's own term are both planned, the one
-  whose notice must arrive first counts, at `low`, and a warning gives the other's days; without a term of its own the
+  A day that stands only beside that end ("Geschäftsjahres (30.06.)") may be that end or the last day to give notice for
+  another: it is left open, as above. Where no word gives it, the calendar year and the contract's own term are both
+  planned, the one whose notice must arrive first counts, at `low`, and a warning gives the other's days; without a term of its own the
   calendar year counts, at `low`, with a warning that this is a guess. Read only where no sentence gives the notice
   another end, and for a job only where the words give the day (else § 622 BGB's days stay).
 - **The statutory notice periods the contract names** (`notice_statutory`: "unter Einhaltung der

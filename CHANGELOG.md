@@ -51,11 +51,14 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   the term gives no date instead of "any day".
 - **A club's membership that can be left once a year is on the brief.** "Zum Jahresende", "zum Ende des Vereinsjahres":
   its last day to send a cancellation now stands in the brief, the calendar and Ideas, as for a contract that renews;
-  before, it was shown on the contract's card alone, as one you can cancel any month. A club's other ways of saying it
-  ("Austritte sind nur zum Jahresende möglich", "wird erst zum Ende des Kalenderjahres wirksam") now count beside your
-  own term's end: the earlier day, with "Please check". A day beside the end of its *Geschäftsjahr* that may be the last
-  one to give notice ("vier Wochen vor Ende des Geschäftsjahres (30.11.)") no longer moves the date up to a year later.
+  before, it was shown on the contract's card alone, as one you can cancel any month.
   A Turkish "ı" or "İ" in such a sentence no longer stops the brief.
+- **No wording moves a contract's last day later without saying so.** Ordnung now understands only a few plain sentences
+  on when you can leave ("mit drei Monaten Frist zum Jahresende möglich"). Any other that names a year's end or a day
+  of the year ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag ist der 30.09.") may mean the
+  day the contract ends or the last day to give notice, so every such day is worked out, beside the calendar year's end
+  and the end of your own term. You see the earliest that is still ahead, "Please check", and the others by name. Before,
+  one of them could stand alone, months too late. A contract with its own term and no such words keeps its date.
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
@@ -194,7 +197,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   Herr" was read on into its text, so an office in Germany the text names hid the address abroad (§ 122 Abs. 2 Nr. 2 AO).
 - **A club whose year may end on any day gets the earlier last day.** Rules that let a member leave "zum Ende des
   Geschäftsjahres" were planned to the end of the member's own term, which can be months too late. The year's end the
-  words give counts ("Geschäftsjahres (30.06.)", "Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
+  words give counts ("Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
   plans the calendar year and the member's own term, keeps the earlier day and names the other. The day to give notice
   by ("Die Kündigung zum Geschäftsjahresende ist zum 30.09. zu erklären") or a fee's day is not taken for the year's end.
 - **"Der Austritt ist zum 31.12. möglich" has a last day, also where the reading says "any day".** So has "nur zum 31.12.
