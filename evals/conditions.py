@@ -64,6 +64,7 @@ from evals.records import (
     parse_iso,
 )
 from ordnung.assistant import rules_tools
+from ordnung.contract_words import own_words
 from ordnung.ingest.extract import (
     MISSING_PARTS,
     Completion,
@@ -89,13 +90,16 @@ from ordnung.ingest.plan import (
     end_date_grounding,
     law_dates,
     law_deadlines,
+    letter_under_ao,
     remedy_text,
     remedy_warnings,
     sender_land_signs,
     verify_extraction,
 )
 from ordnung.ingest.stated_days import (
+    addressed_abroad,
     delivery_word_days,
+    matter_begun_days,
     posting_word_days,
     printed_days,
     stated_delivery_days,
@@ -392,7 +396,13 @@ def ordnung_rule_context(
     kind = sender.kind if sender else None
     remedy_type = remedy.type if remedy else None
     notice = remedy_text(remedy)
-    scope = scope_for_party_kind(kind, name=name or None, remedy_type=remedy_type, remedy_text=notice)
+    scope = scope_for_party_kind(
+        kind,
+        name=name or None,
+        remedy_type=remedy_type,
+        remedy_text=notice,
+        under_ao=letter_under_ao(extraction, pages),
+    )
     return RuleContext(
         today=entry.today_date,
         region=entry.authority_region,
@@ -415,6 +425,8 @@ def ordnung_rule_context(
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, None, pages),
         heir_by_will=heir_by_will(extraction),
+        matter_days=matter_begun_days(pages),
+        sent_abroad=addressed_abroad(pages, name),
     )
 
 
@@ -439,6 +451,8 @@ def contract_terms(extraction: DocumentExtraction) -> ContractTerms | None:
         end_date=contract.end_date,
         is_consumer=contract.is_consumer,
         is_basic_supply=contract.is_basic_supply,
+        paid_once=contract.cost_interval == "once",
+        **own_words(contract.name, contract.quotes, extraction.sender.name if extraction.sender else None),
     )
 
 

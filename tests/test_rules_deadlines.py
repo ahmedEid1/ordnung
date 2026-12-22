@@ -2635,3 +2635,76 @@ def test_notes_on_another_delivery_day_count_to_the_same_day_of_the_month() -> N
     )
     later = compute_due(other, arrived)
     assert later.due_date == "2026-10-31" and "late_receipt" not in later.rule_ids
+
+
+# ------------------------------------------------ what the letter itself says of its matter, address and delivery
+
+
+def test_a_matter_the_letter_dates_before_the_switch_counts_the_3rd_day_and_names_the_4ths_deadline() -> None:
+    """Bavaria: posted Tue 3 Nov 2026, the application of 12 Aug 2024 → delivered Fri 6 Nov (3rd day) → Mon 7 Dec
+    (Sun 6 Dec moves); a newer matter's 4th day, Sat 7 Nov, gives the same Monday: nothing to check."""
+    spec = notice_spec(legal_basis="§ 70 VwGO")
+
+    def receipt(posted: str, *days: str, region: str = "BY") -> Any:
+        return compute_due(
+            spec,
+            ctx(
+                today=posted,
+                region=region,
+                document_date=posted,
+                delivery_scope="vwvfg",
+                matter_days=tuple(D(day) for day in days),
+            ),
+        )
+
+    same = receipt("2026-11-03", "2024-08-12")
+    assert same.due_date == "2026-12-07"
+    assert not any("the start of its matter" in warning for warning in same.warnings)
+    # posted Wed 4 Nov: 3rd day Sat 7 Nov → Mon 7 Dec; 4th day Sun 8 Nov → Tue 8 Dec
+    older = receipt("2026-11-04", "2026-10-01", "2024-08-12")
+    assert (older.due_date, older.confidence) == ("2026-12-07", "medium")
+    [note] = [warning for warning in older.warnings if "the start of its matter" in warning]
+    assert "Mon 12 Aug 2024" in note and "Bayern" in note and "Art. 98 BayVwVfG" in note
+    assert "Sun 8 Nov 2026" in note and "Tue 8 Dec 2026" in note
+    assert (
+        "vwvfg_land_old_procedures" not in older.rule_ids
+    )  # its own day is counted: no earlier deadline to name
+    # begun after the switch, or in a Land that keeps no old procedures: the 4th day
+    assert receipt("2026-11-04", "2025-08-12").due_date == "2026-12-08"
+    assert receipt("2026-11-04", "2024-08-12", region="NW").due_date == "2026-12-08"
+
+
+def test_a_tax_letter_addressed_abroad_counts_a_month_after_posting() -> None:
+    """§ 122 Abs. 2 Nr. 2 AO: posted Tue 9 Mar 2027 to Vienna → delivered Fri 9 Apr → Mon 10 May (Sun 9 May moves).
+    At home it would be Mon 15 Mar (Sat 13 moves) → Thu 15 Apr: the note names that day."""
+    spec = notice_spec(legal_basis="§ 355 Abs. 1 AO")
+    base: dict[str, Any] = {"today": "2027-03-20", "region": "NW", "document_date": "2027-03-09"}
+    abroad = compute_due(spec, ctx(**base, delivery_scope="ao", sent_abroad="Austria"))
+    assert (abroad.due_date, abroad.confidence) == ("2027-05-10", "medium")
+    [note] = [warning for warning in abroad.warnings if "addressed to Austria" in warning]
+    assert "Thu 15 Apr 2027" in note and "please check the address" in note
+    assert compute_due(spec, ctx(**base, delivery_scope="ao")).due_date == "2027-04-15"
+    # only a letter by post, and only under the AO (§ 41 Abs. 2 VwVfG has no other rule for it here)
+    online = spec.model_copy(update={"delivery_rule": "de_admin_portal"})
+    for other in (
+        compute_due(online, ctx(**base, delivery_scope="ao", sent_abroad="Austria")),
+        compute_due(spec, ctx(**base, delivery_scope="vwvfg", sent_abroad="Austria")),
+    ):
+        assert not any("addressed to" in warning for warning in other.warnings)
+        assert other.due_date is not None and other.due_date < "2027-04-20"
+
+
+def test_a_letter_without_its_own_date_counts_from_the_one_delivery_day_it_states() -> None:
+    """A judgment whose date wasn't read, "zugestellt am 08.02.2027": two weeks from that day, "please check" — never
+    from one of two such days, nor from one still to come."""
+    spec = DateSpec(type="relative", anchor="receipt", amount=2, unit="weeks", nature="objection")
+
+    def due(*days: str) -> Any:
+        return compute_due(spec, ctx(today="2027-02-12", delivery_days=tuple(D(day) for day in days)))
+
+    one = due("2027-02-08")
+    assert (one.due_date, one.confidence) == ("2027-02-22", "medium")
+    assert any("own date is missing" in warning and "Mon 8 Feb 2027" in warning for warning in one.warnings)
+    assert due("2027-02-08", "2027-02-09").due_date is None
+    assert due("2027-02-15").due_date is None
+    assert due().due_date is None

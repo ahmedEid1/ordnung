@@ -23,6 +23,22 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Changed
 
+- **An older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern counts the 3rd day.** Those Länder keep
+  the old rule for a matter begun before their switch in 2025. When the letter gives that day ("Ihr Antrag vom
+  12.08.2024", an objection, a hearing), Ordnung now counts the 3rd day and names a newer matter's later deadline;
+  before, it counted the 4th and only warned, so the date shown could be a day late.
+- **A contract's own words count where the law lets them.** A garage or parking space let on its own follows the notice
+  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres" and "zum Jahresende"
+  are planned to that day; an association's membership follows its statutes (§ 39 BGB), not the month's notice of
+  consumer contracts, which could come months too late. A consumer contract that started in the half-year after 1 March
+  2022, renews for months and has no day of signing gets the older rules' earlier date and asks when it was signed.
+  A notice "to the end of the term" without the term gives no date instead of "any day".
+- **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
+  gets a right to cancel it at a month's notice.
+- **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
+  im November 2026") is done once that one is paid, instead of asking for another every month.
+- **An insurer's premium increase counts from the day its letter arrived** once you confirm it (§ 40 VVG); before, always
+  from the letter's date.
 - **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
   weeks to renounce run from when they learned of the death and that they are heir (§ 1944 Abs. 2 BGB), often before
   the probate court writes: the date from the court's letter is now `low` with a note saying so. The renunciation and
@@ -73,7 +89,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
 - **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
-  still held the rules of September 2026; at version 7 it condenses every rule the engine applies — the stated
+  still held the rules of September 2026; at version 8 it condenses every rule the engine applies — the stated
   posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
   month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
   contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
@@ -132,6 +148,25 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
+  section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
+  (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after
+  posting (§ 122 Abs. 2 Nr. 2 AO) and says "Please check".
+- **A letter without its own date counts from the delivery day it states.** A judgment marked "zugestellt am …" whose own
+  date wasn't found had no deadline.
+- **No date for "frühestens".** A milestone that only says when something becomes possible ("frühestens nach Ablauf von
+  drei Monaten", § 75 VwGO) was dated at its earliest end; it keeps its words and gets no date.
+- **A notice that writes out deemed delivery is not read as formal service.** "Da Sie der elektronischen Zustellung
+  zugestimmt haben, gilt der Bescheid … als bekannt gegeben" set an earlier second date beside a right one.
+- **Two payment dates in more wordings are seen.** "Innerhalb von 10 Tagen ab Ausstellung bezahlen", "bis zum … auf
+  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" beside a later date in the payment box now keeps the
+  earlier and names both; the later stood at `high`.
+- **No operating-cost objection for a statement only announced.** "Die Nebenkostenabrechnung erhalten Sie Ende 2028" or a
+  meter reading brought the twelve months' to-do.
+- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed" or "the
+  automatic monthly debit" was read as a transfer to make.
+- **A warning that calls a coming day past is dropped.** Claude's reading sometimes says a deadline "has already passed"
+  while its day is still ahead; comparing days is the code's to do.
 - **A dismissal's job-seeking registration counts from the end it states.** When the reading wrote the end of the
   job or tenancy elsewhere than the termination (its contract's end, a key fact), the registration was dated three
   days after the letter arrived — already past when you read it — and a landlord's notice's objection counted from

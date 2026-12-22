@@ -481,3 +481,11 @@ def test_the_signs_of_a_land_on_a_letter() -> None:
         assert found == expected
 
     check_rows(LAND_SIGNS, check)
+
+
+def test_a_line_that_is_a_country_abroad_is_named_in_english() -> None:
+    from ordnung.rules.postcodes import foreign_country
+
+    named = {"ÖSTERREICH": "Austria", " Polen ": "Poland", "Schottland": "Scotland", "U.S.A.": "USA"}
+    assert {line: foreign_country(line) for line in named} == named
+    assert [foreign_country(line) for line in ("Deutschland", "Wien, Österreich 1010", "")] == [None] * 3

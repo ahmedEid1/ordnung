@@ -860,3 +860,20 @@ def test_the_grammar_s_examples_decide_no_disputed_reading() -> None:
         assert day.weekday() < 5 and day not in national, day
     for rule in ("must be the earliest", "the label is tagged with", "must be a working day", "valid_until"):
         assert rule not in text, rule
+
+
+def test_a_term_that_ends_in_a_month_without_its_day_ends_on_that_month_s_last() -> None:
+    """§ 188 Abs. 3 BGB, checked against the engine: a term from 31 May for six months ends on 30 November, not a day
+    before it."""
+    from datetime import date
+
+    from evals.verify_labels import term_end
+
+    from ordnung.rules.contracts import term_end as engine
+
+    assert term_end(date(2027, 5, 31), 6, region=None) == date(2027, 11, 30)
+    assert term_end(date(2027, 8, 31), 6, region=None) == date(2028, 2, 29)
+    assert term_end(date(2028, 2, 29), 12, region=None) == date(2029, 2, 28)
+    for start in (date(2026, 3, 1), date(2027, 1, 30), date(2027, 12, 31), date(2028, 2, 29)):
+        for months in (1, 6, 12, 24):
+            assert term_end(start, months, region=None) == engine(start, months)

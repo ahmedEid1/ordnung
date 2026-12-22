@@ -11,6 +11,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from ordnung.contract_words import NoticeTo, own_words
 from ordnung.llm.base import DEFAULT_MODEL
 
 # --------------------------------------------------------------------------------------------------
@@ -453,7 +454,9 @@ class ContractTerms(_Model):
     ``notice_before_end``: a contract with an end date whose own clause lets it be ended earlier by
     ordinary notice (read for a job, § 15 Abs. 4 TzBfG). ``notice_statutory``: the contract names the
     statutory notice periods ("unter Einhaltung der gesetzlichen Kündigungsfristen"), which count as its
-    period where a statute gives the person's. The rules engine's docstrings hold the policies."""
+    period where a statute gives the person's. ``own_let``, ``notice_to`` and ``association`` are read by
+    code from the contract's own words (:mod:`ordnung.contract_words`); ``paid_once``: its price is paid once.
+    The rules engine's docstrings hold the policies."""
 
     category: ContractCategory = "other"
     party_kind: str | None = None
@@ -470,6 +473,10 @@ class ContractTerms(_Model):
     end_date: str | None = None
     is_consumer: bool = True
     is_basic_supply: bool = False
+    paid_once: bool = False
+    own_let: bool = False
+    notice_to: NoticeTo | None = None
+    association: bool = False
     status: Literal["active", "cancelled", "ended"] = "active"
 
 
@@ -520,7 +527,10 @@ class Contract(_Model):
     # taken — no "decide by", no "Draft cancellation").
     cancellation_sent: CancellationSent | None = None
 
-    def terms(self, party_kind: str | None = None) -> ContractTerms:
+    def terms(self, party_kind: str | None = None, party_name: str | None = None) -> ContractTerms:
+        words = own_words(self.name, [evidence.quote for evidence in self.evidence], party_name)
+        if any(evidence.grounding == "user" for evidence in self.evidence):
+            words["notice_to"] = None  # the person entered the notice terms on the card: theirs count
         return ContractTerms(
             category=self.category,
             party_kind=party_kind,
@@ -537,7 +547,9 @@ class Contract(_Model):
             notice_statutory=self.notice_statutory,
             end_date=self.end_date,
             is_consumer=self.is_consumer,
+            paid_once=self.cost_interval == "once",
             status=self.status,
+            **words,
         )
 
     def monthly_cost(self) -> float | None:

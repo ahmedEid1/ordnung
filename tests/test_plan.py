@@ -1808,3 +1808,63 @@ def test_the_earlier_of_two_dates_for_one_duty_is_kept_and_the_other_said() -> N
         derived, [OwnDate(payment, [], "2026-12-04", "Abfindung")], ctx, [], postal_buffer_days=3
     )
     assert law.wanted
+
+
+def test_a_milestone_that_only_opens_something_has_no_day() -> None:
+    """§ 75 S. 2 VwGO: "frühestens nach Ablauf von drei Monaten" is a time to wait. The engine's earliest plausible end
+    of the period would tell the person to act too early, so the milestone keeps its words and gets no date; what has
+    to be done or paid keeps its own."""
+    ctx = RuleContext(today=date(2026, 9, 25), document_date=date(2026, 9, 15))
+    wait = item(
+        "Eine Untätigkeitsklage ist frühestens nach Ablauf von drei Monaten zulässig.",
+        kind="milestone",
+        type="relative",
+        anchor="document_date",
+        amount=3,
+        unit="months",
+        text="frühestens nach Ablauf von drei Monaten",
+    )
+    assert compute_item(verified_item(wait), ctx, postal_buffer_days=4).due_date is None
+    after = wait.model_copy(update={"date": wait.date.model_copy(update={"text": "nach drei Monaten"})})
+    assert compute_item(verified_item(after), ctx, postal_buffer_days=4).due_date == "2026-12-15"
+    owed = wait.model_copy(update={"kind": "task"})
+    assert compute_item(verified_item(owed), ctx, postal_buffer_days=4).due_date == "2026-12-15"
+
+
+def test_rule_context_reads_what_the_letter_says_of_its_law_matter_and_address(store: Store) -> None:
+    """The app and the benchmark give the engine the same: a municipality's Grundsteuer notice under the AO, the
+    application's day, a foreign address."""
+    from evals.conditions import ordnung_rule_context
+    from evals.records import Entry
+
+    text = (
+        "Gemeinde Beispielheim\nRathausplatz 1\n12345 Beispielheim\n\nMira Muster\nBeispielgasse 7\n1010 Wien\n"
+        "ÖSTERREICH\n\nBescheid über die Grundsteuer B 2028\n\nSehr geehrte Frau Muster,\n"
+        "Ihr Antrag vom 12.08.2024 wurde berücksichtigt."
+    )
+    pages = [(1, text, [], "text")]
+    reading = extraction(
+        [],
+        document_date="2028-01-14",
+        sender={"name": "Gemeinde Beispielheim", "kind": "authority"},
+        remedy={"type": "widerspruch", "quote": "Widerspruch binnen eines Monats nach Bekanntgabe"},
+    )
+    document = store.add_document(sha256="e" * 64, filename="x", mime="application/pdf", file_path="x")
+    entry = Entry(
+        id="x",
+        split="dev",
+        family="f",
+        file="f.pdf",
+        sha256="0" * 64,
+        today="2028-01-17",
+        truth={"kind": "tax_assessment"},
+    )
+    for ctx in (
+        rule_context(None, document, reading, date(2028, 1, 17), pages=pages),
+        ordnung_rule_context(entry, reading, pages),
+    ):
+        assert ctx.delivery_scope == "ao"
+        assert ctx.matter_days == (date(2024, 8, 12),)
+        assert ctx.sent_abroad == "Austria"
+    plain = rule_context(None, document, reading, date(2028, 1, 17), pages=[(1, "Bescheid", [], "text")])
+    assert (plain.delivery_scope, plain.matter_days, plain.sent_abroad) == ("vwvfg", (), None)

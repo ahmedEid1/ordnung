@@ -9,7 +9,9 @@ import pytest
 
 from ordnung.ingest.gaps import formally_served
 from ordnung.ingest.stated_days import (
+    addressed_abroad,
     delivery_word_days,
+    matter_begun_days,
     posting_word_days,
     printed_days,
     shows_service_envelope,
@@ -559,3 +561,64 @@ def test_a_letter_whose_envelope_is_shown_is_formally_served() -> None:
         "binnen eines Monats ab dem Datum dieses Bescheides Widerspruch erhoben werden."
     )
     assert not formally_served([own_date, envelope])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Ihr Antrag vom 12.08.2024 auf Wohngeld wird abgelehnt.",
+        "Auf Ihren Bauantrag, eingegangen am 12.08.2024, ergeht folgender Bescheid.",
+        "Am 12. August 2024 haben Sie eine Gaststättenerlaubnis beantragt.",
+        "Auf Ihren Widerspruch vom 12.08.2024 entscheiden wir wie folgt.",
+        "Mit Schreiben vom 12.08.2024 wurden Sie zu der beabsichtigten Rückforderung angehört.",
+        "Antragseingang: 12.08.2024",
+        "Ihr Antrag vom   Unser Zeichen   Datum\n12.08.2024   32-114   04.11.2026",
+    ],
+)
+def test_a_day_the_letter_gives_for_the_start_of_its_matter_is_found(text: str) -> None:
+    assert matter_begun_days([_page(f"Landratsamt Musterkreis\n04.11.2026\n\n{text}")]) == (
+        date(2024, 8, 12),
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Ihr Schreiben vom 12.08.2024 haben wir erhalten.",
+        "Ihr Widerspruch gegen den Bescheid vom 12.08.2024 ist unbegründet.",
+        "Die Rechnung vom 12.08.2024 ist noch offen.",
+        "Der Vertrag beginnt am 12.08.2024.",
+        "Bitte stellen Sie Ihren Antrag bis 12.08.2024.",
+    ],
+)
+def test_no_other_day_is_the_start_of_the_matter(text: str) -> None:
+    assert matter_begun_days([_page(text)]) == ()
+
+
+ABROAD_HEAD = "Finanzamt Musterstadt\nSteuerstraße 1\n12345 Musterstadt\n\n"
+
+
+def test_an_address_block_abroad_names_its_country() -> None:
+    letter = "Frau\nMira Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\nSehr geehrte Frau Muster,\n"
+    assert addressed_abroad([_page(ABROAD_HEAD + letter)], "Finanzamt Musterstadt") == "Austria"
+    # a five-digit postcode abroad is no town in Germany
+    paris = letter.replace("1010 Wien\nÖSTERREICH", "75011 Paris\nFrankreich")
+    assert addressed_abroad([_page(ABROAD_HEAD + paris)], "Finanzamt Musterstadt") == "France"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # an address in Germany; one there beside the person's own abroad (an adviser's, a relative's)
+        "Mira Muster\nBeispielgasse 7\n54321 Beispielstadt\n\nSehr geehrte Frau Muster,",
+        "Kanzlei Beispiel\nMarkt 2\n54321 Beispielstadt\n\nMira Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\n"
+        "Sehr geehrte Damen und Herren,",
+        # a country named in the letter's text, or alone without an address over it
+        "Mira Muster\nBeispielgasse 7\n54321 Beispielstadt\n\nSehr geehrte Frau Muster,\nIhre Einkünfte aus\n1010 "
+        "Wien\nÖsterreich",
+        "Einkünfte aus\nÖsterreich\n\nSehr geehrte Frau Muster,",
+    ],
+)
+def test_no_letter_goes_abroad_by_a_country_elsewhere(text: str) -> None:
+    assert addressed_abroad([_page(ABROAD_HEAD + text)], "Finanzamt Musterstadt") is None
+    assert addressed_abroad([]) is None

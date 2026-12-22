@@ -78,10 +78,12 @@ def _part(text: str) -> str:
     return " ".join(text.strip(_TRIM).split()).casefold()
 
 
-#: Countries other than Germany as an address names them, in English, German and their own languages.
-_COUNTRIES: Final = frozenset(
-    _part(name)
-    for line in """
+#: Countries other than Germany as an address names them — in English, German and their own languages — with the
+#: English name of each.
+_COUNTRIES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        _part(name): line.split(",")[0].strip()
+        for line in """
         Austria, Österreich
         Belgium, Belgien, Belgique, België
         Bulgaria, Bulgarien, България
@@ -114,12 +116,22 @@ _COUNTRIES: Final = frozenset(
         Switzerland, Schweiz, Suisse, Svizzera, Svizra
         Turkey, Türkei, Türkiye, Turkiye
         United Kingdom, UK, Great Britain, Großbritannien, Grossbritannien, Vereinigtes Königreich
-        England, Scotland, Schottland, Wales, Northern Ireland, Nordirland
-        USA, U.S.A., US, U.S., United States, United States of America
-        Vereinigte Staaten, Vereinigte Staaten von Amerika
+        England
+        Scotland, Schottland
+        Wales
+        Northern Ireland, Nordirland
+        USA, U.S.A., US, U.S., United States, United States of America, Vereinigte Staaten, Vereinigte Staaten von Amerika
     """.strip().splitlines()
-    for name in line.split(",")
+        for name in line.split(",")
+    }
 )
+
+
+def foreign_country(line: str) -> str | None:
+    """The English name of the country other than Germany that ``line`` consists of — the last line of an address
+    ("SPANIEN" → "Spain") —, else ``None``."""
+    return _COUNTRIES.get(_part(line))
+
 
 #: The top-level domains of those countries (not ``.eu`` or ``.com``, which German senders use too).
 _FOREIGN_DOMAINS: Final = frozenset(

@@ -34,6 +34,7 @@ from ordnung.rules.delivery import (
     fiction_days,
     is_federal_authority,
     is_private_sender,
+    notified_under_ao,
     resolve_delivery,
     scope_for_party_kind,
 )
@@ -870,3 +871,77 @@ def test_the_document_page_knows_which_kinds_may_be_public() -> None:
     )
     assert found is not None
     assert set(re.findall(r'"([a-z_]+)"', found.group(1))) == MAY_BE_PUBLIC_KINDS
+
+
+MATTERS_BEGUN = [
+    # (Land, posted, the matter had begun by, the day it counts as delivered, the 4th day a newer matter would give)
+    ("BY", "2026-11-04", "2024-12-31", "2026-11-07", "2026-11-08"),
+    ("BW", "2026-11-04", "2025-02-06", "2026-11-07", "2026-11-08"),
+    ("MV", "2026-11-04", "2024-03-01", "2026-11-07", "2026-11-08"),
+    # begun on the day of the switch or later: the new rule, and the note on an older matter as before
+    ("BY", "2026-11-04", "2025-01-01", "2026-11-08", None),
+    ("BW", "2026-11-04", "2025-02-07", "2026-11-08", None),
+    # no old procedures kept elsewhere; the old rule itself before the switch
+    ("NW", "2026-11-04", "2024-03-01", "2026-11-08", None),
+    ("BY", "2024-11-04", "2024-03-01", "2024-11-07", None),
+]
+
+
+def test_a_matter_the_letter_dates_before_the_switch_keeps_the_3rd_day() -> None:
+    """§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V: a matter begun before the switch follows the old law. When
+    the letter shows that it did, the 3rd day itself counts and the 4th is kept for the note."""
+
+    def check(land: str, posted: str, begun: str, day: str, fourth: str | None) -> None:
+        result = resolve_delivery(D(posted), scope="vwvfg", region=land, begun=D(begun))
+        assert result.day == D(day)
+        assert result.newer_matter == (None if fourth is None else (land, D(fourth)))
+        assert ("the old rule, for a matter begun by" in result.steps[0].label) is (fourth is not None)
+        if fourth is not None:
+            assert result.older_matter is None
+            assert VWVFG_OLD_PROCEDURES[land][0] in result.steps[0].label
+            assert "vwvfg_land_old_procedures" not in {step.rule_id for step in result.steps}
+
+    check_rows(MATTERS_BEGUN, check)
+
+
+LETTERS_UNDER_THE_AO = [
+    # (a line of the letter, the laws read for its objection, under the AO)
+    ("Bescheid über die Grundsteuer B für das Jahr 2028", (), True),
+    ("Grundsteuerbescheid 2028", (), True),
+    ("Festsetzung der Gewerbesteuer für den Erhebungszeitraum 2027", (), True),
+    ("Die Bekanntgabe richtet sich nach § 122 Abs. 2 Nr. 1 der Abgabenordnung.", (), True),
+    ("Der Bescheid gilt als bekannt gegeben (§ 122a Abs. 4 AO).", (), True),
+    ("Bescheid", ("§ 355 Abs. 1 AO",), True),
+    # fees and dues decided with it follow the Land's KAG: the earlier date
+    ("Bescheid über Grundsteuer und Abfallgebühren 2028", (), False),
+    ("Grundsteuerbescheid 2028 mit Straßenreinigungsgebühr", (), False),
+    ("Bescheid über Hundesteuer 2028", (), False),
+    # named in a sentence, not the letter's heading; another paragraph of the AO; another law's § 122
+    ("Ihre Anfrage zum Grundsteuerbescheid 2028 beantworten wir gern.", (), False),
+    ("Säumniszuschläge nach § 240 AO", (), False),
+    ("nach § 122 des Gesetzes; siehe die Auflagen", (), False),
+    ("Bescheid", ("§ 70 VwGO",), False),
+]
+
+
+def test_an_authority_s_letter_that_names_the_aos_delivery_rule_follows_it() -> None:
+    """A municipality's Grundsteuer notice is notified under the AO (§ 1 Abs. 2 Nr. 3, § 122 AO) even when the part of
+    its remedy section that was read names no tax: its 4th day moves off a weekend."""
+
+    def check(line: str, laws: tuple[str, ...], under: bool) -> None:
+        text = f"Gemeinde Beispielheim\nSteueramt\n\n{line}\n\nSehr geehrte Frau Muster,"
+        assert notified_under_ao(text, laws) is under
+
+    check_rows(LETTERS_UNDER_THE_AO, check)
+
+
+def test_only_an_authority_s_own_letter_is_put_under_the_ao() -> None:
+    def scope(kind: str | None, name: str) -> str | None:
+        return scope_for_party_kind(
+            kind, name=name, remedy_type="widerspruch", remedy_text="binnen eines Monats", under_ao=True
+        )
+
+    assert scope("authority", "Gemeinde Beispielheim") == "ao"
+    # a tax adviser or a property manager who writes about such a notice is no authority
+    assert scope("company", "Steuerkanzlei Muster GmbH") is None
+    assert scope("landlord", "Hausverwaltung Muster") is None

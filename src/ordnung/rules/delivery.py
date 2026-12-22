@@ -23,7 +23,7 @@ the delivery day, which callers pass as an explicit anchor date.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Final, Literal
@@ -101,7 +101,7 @@ ALL_SWITCHED: Final = max(VWVFG_FOUR_DAY_FROM.values())
 
 #: Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern keep the old law's 3rd day for a matter begun before their
 #: switch and not finished (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V, checked 4 Nov 2026): the provision,
-#: and the switch as a note writes it.
+#: and the switch as a note writes it (its day is :data:`VWVFG_FOUR_DAY_FROM`'s).
 VWVFG_OLD_PROCEDURES: Final[dict[str, tuple[str, str]]] = {
     "BW": ("§ 102b LVwVfG", "7 February 2025"),
     "BY": ("Art. 98 BayVwVfG", "1 January 2025"),
@@ -212,6 +212,34 @@ def _under_ao(notice: str) -> bool:
     )
 
 
+#: A letter's heading that decides a Realsteuer: "Bescheid über die Grundsteuer B für das Kalenderjahr 2027",
+#: "Grundsteuerbescheid 2027", "Gewerbesteuerbescheid für 2026", "Festsetzung der Grundsteuer 2027" — at the start of its
+#: line, and never with a fee or other dues decided beside it ("Bescheid über Grundsteuer und Abfallgebühren"), which
+#: follow a Land's KAG: the earlier date then.
+_REALSTEUER_HEADING = re.compile(
+    r"^\W*(?:\w*bescheid\s+über\s+(?:die\s+)?(?:festsetzung\s+der\s+)?(?:grund|gewerbe)steuer\b"
+    r"|festsetzung\s+der\s+(?:grund|gewerbe)steuer\b|(?:grund|gewerbe)steuer-?bescheid\b)(?!.*(?:gebühr|abgabe|beitr[aä]g))",
+    re.IGNORECASE,
+)
+
+
+#: The AO's provisions on notification named anywhere in a letter: "Maßgeblich für die Bekanntgabe ist § 122 Abs. 2 Nr. 1
+#: der Abgabenordnung", "(§ 122a Abs. 4 AO)".
+_AO_NOTIFICATION = re.compile(r"§+\s*122a?\b[^§;!?]{0,40}?(?:(?-i:\bAO\b)|\babgabenordnung\b)", re.IGNORECASE)
+
+
+def notified_under_ao(text: str, legal_bases: Iterable[str] = ()) -> bool:
+    """Whether an authority's letter itself says that the AO governs its notification, whatever part of its remedy
+    section the reading quotes: its ``text`` names § 122 or § 122a AO (:data:`_AO_NOTIFICATION`) or has the heading of a
+    Realsteuer decision (:data:`_REALSTEUER_HEADING`; § 1 Abs. 2 Nr. 3 AO), or the law the reading names for an
+    objection's period (``legal_bases``) is the AO's (:func:`_under_ao`)."""
+    return (
+        bool(_AO_NOTIFICATION.search(text))
+        or any(_REALSTEUER_HEADING.search(line) for line in text.splitlines())
+        or any(_under_ao(basis) for basis in legal_bases)
+    )
+
+
 #: Federal authorities (*Bundesbehörden*): a Bundesamt (the Bundesamt für Migration und Flüchtlinge, für Justiz, für
 #: Kartographie …, the Kraftfahrt-, Luftfahrt-, Eisenbahn- and Umweltbundesamt), a Bundesanstalt, a Bundesinstitut, a
 #: Bundesstelle, a federal ministry, the Bundesverwaltungsamt, the Bundeskartellamt, the Bundesnetzagentur, the
@@ -294,6 +322,7 @@ def scope_for_party_kind(
     name: str | None = None,
     remedy_type: str | None = None,
     remedy_text: str | None = None,
+    under_ao: bool = False,
 ) -> DeliveryScope | None:
     """Delivery scope for a sender (``Party.kind``, ``Party.name``), or ``None`` if not an authority.
 
@@ -310,8 +339,8 @@ def scope_for_party_kind(
     further: a Grundsteuer or Gewerbesteuer in its name or notice (:data:`_REALSTEUER`, § 1 Abs. 2 AO; for an
     ``other`` sender only one the notice decides, :data:`_REALSTEUER_DECIDED` — a Hausverwaltung passes the
     Grundsteuer on), a notice under the AO (§ 347 or § 355 AO or of the Abgabenordnung, the Abgabenordnung as the
-    remedy's law, the finance court: :func:`_under_ao`) or an
-    *Einspruch* to a tax authority → ``ao``; a federal authority (:data:`_FEDERAL_AUTHORITY`) → ``vwvfg``.
+    remedy's law, the finance court: :func:`_under_ao`), an ``authority``'s letter that itself puts its notification
+    under the AO (``under_ao``: :func:`notified_under_ao`) or an *Einspruch* to a tax authority → ``ao``; a federal authority (:data:`_FEDERAL_AUTHORITY`) → ``vwvfg``.
     A sender filed as an ``insurer`` or a ``company`` is not made an authority by a notice it quotes (a tax
     adviser's letter naming the Einspruch to the Finanzamt), a Grundsteuer in its name (a firm that files
     Grundsteuer returns) nor a federal name (the Bundesanstalt für Immobilienaufgaben letting a flat under
@@ -331,6 +360,7 @@ def scope_for_party_kind(
                 _REALSTEUER.search(sender)
                 or (_REALSTEUER if kind in ("authority", None) else _REALSTEUER_DECIDED).search(notice)
                 or _under_ao(notice)
+                or (under_ao and kind == "authority")
                 or (remedy_type == "einspruch" and _TAX_AUTHORITY.search(notice))
             ):
                 return "ao"
@@ -387,6 +417,9 @@ class Delivery:
     uncertainty: str | None = None
     #: In BW, BY and MV after their switch: the Land and the day a letter of an older matter counts as delivered.
     older_matter: tuple[str, date] | None = None
+    #: … and when the letter shows that its matter began before the switch, so that day itself was counted: the Land
+    #: and the 4th day, which counts if the matter began later.
+    newer_matter: tuple[str, date] | None = None
     #: A general authority's letter whose Land isn't known, counted with the 4th day (:func:`resolve_delivery`): the
     #: 3rd day, on which it counts as delivered if the authority is in Hessen or the Saarland.
     third_day: date | None = None
@@ -437,6 +470,7 @@ def resolve_delivery(
     arrived: date | None = None,
     federal: bool = False,
     may_be_in: Collection[str] = (),
+    begun: date | None = None,
 ) -> Delivery:
     """Deemed delivery day with explanation steps; ``scope=None`` means the sender type is unknown.
 
@@ -451,7 +485,10 @@ def resolve_delivery(
     (``may_be_in``: Länder codes, such as :func:`ordnung.rules.postcodes.land_signs` reads, and the person's own
     Land) or it was posted before Hamburg, the last Land to switch, counted the 4th (:data:`ALL_SWITCHED`). In
     Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern after their switch the 4th day counts, and
-    ``older_matter`` gives the 3rd, which a matter begun before the switch keeps (:data:`VWVFG_OLD_PROCEDURES`). Portal
+    ``older_matter`` gives the 3rd, which a matter begun before the switch keeps (:data:`VWVFG_OLD_PROCEDURES`) —
+    and the 3rd day itself counts, ``newer_matter`` giving the 4th, when the letter gives a day its matter had
+    ``begun`` by (an application's, a hearing's or an objection's:
+    :func:`ordnung.ingest.stated_days.matter_begun_days`) before that switch. Portal
     provision (``channel="portal"``) by a general authority or an unknown sender counts from the day
     after download (§ 41 Abs. 2a VwVfG), taking ``posted`` — the day it was made available — as the
     earliest download; tax (§ 122a Abs. 4 AO) and social-law portals (§ 37 Abs. 2a SGB X) use the 4th day.
@@ -463,6 +500,8 @@ def resolve_delivery(
     """
     uncertainty: str | None = None
     older: tuple[str, date] | None = None
+    newer: tuple[str, date] | None = None
+    by_law = ""
     third: date | None = None
     federal = federal and scope == "vwvfg"
     if scope == "ao" and abroad:
@@ -488,11 +527,16 @@ def resolve_delivery(
                 # SL; or the Land unknown, and a sign of HE or SL, or posted before HH's switch
                 days, rule_id, uncertainty = 3, "vwvfg_land_days", LAND_DAYS_UNCONFIRMED
             elif land in VWVFG_OLD_PROCEDURES:
-                older = (land, posted + timedelta(days=3))  # the old law's day, for a matter begun before
+                if begun is not None and begun < land_from:  # a matter begun before: the old law's day
+                    newer = (land, posted + timedelta(days=4))
+                    days, rule_id = 3, "vwvfg_land_days"
+                    by_law = f" (the old rule, for a matter begun by {fmt_date(begun)}: {VWVFG_OLD_PROCEDURES[land][0]})"
+                else:
+                    older = (land, posted + timedelta(days=3))
         raw = posted + timedelta(days=days)
         what = {"post": "posting", "electronic": "sending", "portal": "being made available"}[channel]
         whose = "A federal authority's letter counts" if federal else "Counts"
-        label = f"{whose} as delivered on the {_ORDINAL[days]} day after {what}: {fmt_date(raw)}"
+        label = f"{whose} as delivered on the {_ORDINAL[days]} day after {what}{by_law}: {fmt_date(raw)}"
         # § 7 VwVfGBbg: an e-mailed decision that arrived before the 4th day counts from the day it arrived — and
         # without the sender's Land it may be Brandenburg's
         earliest = posted if arrived is None else max(arrived, posted)
@@ -524,7 +568,13 @@ def resolve_delivery(
             )
         )
     return Delivery(
-        day=raw, raw_day=raw, steps=steps, uncertainty=uncertainty, older_matter=older, third_day=third
+        day=raw,
+        raw_day=raw,
+        steps=steps,
+        uncertainty=uncertainty,
+        older_matter=older,
+        newer_matter=newer,
+        third_day=third,
     )
 
 

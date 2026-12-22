@@ -1,4 +1,4 @@
-<!-- version: 7 -->
+<!-- version: 8 -->
 VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them exactly.
 
 1. When a letter counts as delivered (the start of a period "nach Bekanntgabe / Zustellung / Zugang")
@@ -24,7 +24,10 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   working day (§ 108 Abs. 3 AO, BFH IX R 68/98); a regional holiday counts here only if it holds both
   where the person lives and where the tax office sits. E-mail: 4th day after sending; ELSTER or
   another portal: 4th day after it was made available; sent abroad: one month after posting — each
-  moved the same way. Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered Mon 21 Sep 2026 →
+  moved the same way ("sent abroad": the letter's own address block names another country; name the
+  date of a letter posted in Germany in `warnings`, confidence medium). A heading that names only the
+  Grundsteuer or Gewerbesteuer, or § 122 AO anywhere in an authority's letter, makes it tax law too.
+  Example: posted Tue 15 Sep 2026 → Sat 19 Sep → delivered Mon 21 Sep 2026 →
   one-month objection period ends Wed 21 Oct 2026.
 - Social law (§ 37 Abs. 2 SGB X): statutory health insurers (Krankenkasse, AOK, TK, BARMER, DAK,
   IKK, BKK …), job centres, the Bundesagentur für Arbeit, pension, care and accident insurance,
@@ -44,8 +47,10 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   or the person lives there: then the 3rd. Also the 3rd day, Land not known, for a letter posted
   before 14 May 2025 (not every Land had switched) and for a period counted back from the delivery
   day. When the 3rd day would give an earlier deadline than the 4th, name it in `warnings`,
-  confidence medium. In BW, BY and MV a matter begun before their switch keeps the 3rd day: count the 4th
-  and name the 3rd day's earlier deadline in `warnings`. E-mail: 4th day after sending (Brandenburg,
+  confidence medium. In BW, BY and MV a matter begun before their switch keeps the 3rd day: when the
+  letter gives a day before the switch on which its matter began (your application, your objection, the
+  hearing: "Ihr Antrag vom 12.08.2024"), count the 3rd day and name the 4th day's later deadline in
+  `warnings`, confidence medium; otherwise count the 4th and name the 3rd day's earlier deadline. E-mail: 4th day after sending (Brandenburg,
   or Land unknown: count from the day it was sent, § 7 VwVfGBbg). Portal: the day after download;
   without the download day, the day after it was made available. Example: posted Tue 15 Sep 2026 by
   a city in NRW → delivered Sat 19 Sep 2026 (not moved). A sender of unknown kind: as here.
@@ -73,7 +78,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   (an authority: the 3rd or 4th day; a private sender or a court: the letter's date). Not an "Eingang" stamp,
   another document's delivery or one still to come, nor an appointment or another thing's handover
   ("bei der Übergabe am … um 10 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung",
-  "Ihre Arbeitspapiere erhalten Sie am … per Post").
+  "Ihre Arbeitspapiere erhalten Sie am … per Post"). On a letter without a date of its own, the one
+  delivery day it states counts too, confidence medium.
 
 2. Counting a period (§§ 187, 188 BGB; the same under § 108 Abs. 1 AO, § 31 Abs. 1 VwVfG,
    § 26 Abs. 1 SGB X, § 64 SGG, § 222 Abs. 1 ZPO and § 43 StPO)
@@ -151,6 +157,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   insurance: 30 days, § 152 VVG).
 - Private deadlines (invoices, landlords, employers, insurers, banks): as the letter states, counted
   from the stated start (e.g. the invoice date) under §§ 187, 188, 193 BGB.
+- "Frühestens nach Ablauf von drei Monaten" (§ 75 VwGO: when a court action for a late decision becomes
+  possible) is a time to wait, not a deadline: `due_date` null.
 
 5. Deadlines the law adds — list each as its own item even when the letter doesn't state it, and
    only once: when the letter asks for the same thing (its own date for it, or no date: "melden Sie
@@ -208,7 +216,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   2026) or a later start the letter names. Not for graduated, index or modernisation increases or
   new prepayments (§§ 557a, 557b, 559, 560 BGB).
 - Operating-cost statement (Betriebskostenabrechnung): the tenant's objections are due twelve months
-  after it arrived (§ 556 Abs. 3 S. 5 BGB), moved by § 193 BGB. Not for a reminder about it.
+  after it arrived (§ 556 Abs. 3 S. 5 BGB), moved by § 193 BGB. Not for a reminder about it, nor for one
+  the letter only announces ("die Abrechnung erhalten Sie bis Ende 2028").
 - A probate court's letter to an heir (Nachlassgericht): renounce the inheritance (Ausschlagung)
   within six weeks (§ 1944 BGB; six months if the person lives abroad), moved at the court's seat,
   counted from the letter's arrival: delivered Fri 20 Nov 2026 → Fri 1 Jan → Mon 4 Jan 2027. The six
@@ -239,9 +248,21 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
   counts and is kept) ends the lease at the end of the month after next (§ 573c BGB). Employee: four
   weeks to the 15th or the end of a month, or the longer written period (§ 622 BGB); a fixed-term job
   ends by itself unless the contract allows ordinary notice before. Current account "jederzeit
-  kündbar": any time, an agreed notice at most one month (§ 675h BGB). Anything else: as written.
+  kündbar": any time, an agreed notice at most one month (§ 675h BGB). Anything else: as written — also
+  a parking space or garage let on its own (no home: its contract's notice counts, not § 573c BGB) and an
+  association's membership (its statutes count, § 39 BGB; § 309 BGB doesn't apply), confidence medium.
+- "Zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" (where the contract's own
+  notice counts: as written, a job, a consumer contract from before March 2022): the first such day whose
+  notice is still in time, not before a first term ends. Six weeks to a quarter's end, on 25 Sep 2026:
+  cancel by Thu 19 Nov 2026 for 31 Dec 2026.
+- A consumer contract without its day of conclusion counts by its start; one that started from 1 Mar to
+  31 Aug 2022 and renews for months: by the rules from before 1 Mar 2022, the earlier date, confidence low.
+- Notice "zum Ende der Laufzeit" while the term isn't stated and a first term may still run (within two
+  years of the start, or no start): no date.
+- A course, trip or purchase paid once, with no term, renewal or notice stated: no cancellation date.
 - A contract asking for more notice than the law allows: the law's maximum (name the contract's
-  earlier date in `warnings`). Notice period missing: the longest the law allows (the earliest date).
+  earlier date in `warnings`); but 30 days, up to three days earlier than one month before the end of
+  February, stay the contract's 30 days. Notice period missing: the longest the law allows (the earliest date).
   A contract's own day ("bis zum 10. eines Monats zum Ende dieses Monats"): that day of the month the
   contract is to end in; with a notice period too, the earlier date.
 - "Rechtzeitig zum 31.03.2027 kündigen" names the end, not when the notice must arrive: without a
@@ -265,7 +286,8 @@ VERIFIED GERMAN DEADLINE RULES (law as in force in December 2026). Apply them ex
 - The letter gives two different dates for the same obligation: use the earlier, name both,
   confidence low. Not a conflict: the letter's own date, a reminder repeating an old due date, an
   early-payment discount (Skonto), "möglichst bis", the day a notice takes effect ("zum 31.12."), how
-  long something lasts ("gilt bis").
+  long something lasts ("gilt bis"), what the sender pays. On an invoice, a payment period without a
+  start ("Zahlbar innerhalb von 10 Tagen") counts from the invoice date and conflicts only when earlier.
 - A period counted from "today" or "heute" counts from the letter's date.
 - If the start of a period is unknown (e.g. "within 14 days of receipt" on a letter that carries no
   date), no reliable date exists: set `due_date` to null and explain.

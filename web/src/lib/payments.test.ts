@@ -87,6 +87,27 @@ describe("isDirectDebit", () => {
     expect(isDirectDebit(todo(title, action))).toBe(true);
   });
 
+  // the same rows as tests/test_payments.py
+  it.each([
+    ["Direct debit for the garden fees", "Keep enough money in your account; no separate transfer is needed."],
+    ["Jahresbeitrag per Lastschrift", "Bitte überweisen Sie nichts."],
+    ["Monthly tariff", "Make sure funds are available for the automatic monthly debit."],
+    ["Kfz-Steuer (Lastschrift)", "Eine Überweisung ist nicht nötig."],
+  ])("%s / %s waves the transfer off", (title, action) => {
+    expect(asksForTransfer(action)).toBe(false);
+    expect(isDirectDebit(todo(title, action))).toBe(true);
+  });
+
+  it.each([
+    ["Gym fee (direct debit ended)", "Don't forget to transfer 29.90 € by 1 May."],
+    ["Gym fee (direct debit)", "Transfer 29.90 € if it was not debited by 1 May."],
+    ["Gym fee (direct debit)", "Transfer 29.90 € no later than 1 May."],
+    ["Beitrag (Lastschrift)", "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."],
+  ])("%s / %s still asks for a transfer", (title, action) => {
+    expect(asksForTransfer(action)).toBe(true);
+    expect(isDirectDebit(todo(title, action))).toBe(false);
+  });
+
   it.each([
     ["Pay the returned direct debit plus the €3 fee", null],
     ["Rücklastschriftgebühr 3,00 € bezahlen", null],

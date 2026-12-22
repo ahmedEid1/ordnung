@@ -9,8 +9,11 @@ second statement:
 
 * :func:`find_rivals` (verify stage) looks in the page text for other deadline statements of the
   same nature as a to-do: for a payment, a date after "zahlbar bis", "fällig am", "bitte überweisen
-  Sie … bis zum", "Zahlungsziel:" (or before "… fällig", "… zu zahlen"), and a period after the
-  invoice's date or its arrival ("binnen 14 Tagen nach Rechnungsdatum"); for an objection, a date
+  Sie … bis zum", "wir bitten um Zahlung bis", "bis … bezahlen", "Zahlungsziel:" (or before "… fällig",
+  "… zu zahlen", "… auf unserem Konto") — never where the sender pays —, and a period after the
+  invoice's date or its arrival ("binnen 14 Tagen nach Rechnungsdatum", "ab Ausstellung"), or on an invoice one
+  without a start ("Zahlbar innerhalb von 14 Tagen"), counted from its date and only where that is earlier; for an
+  objection, a date
   after "Widerspruch / Einspruch / Klage … bis"; for a notice (a cancellation that must arrive) or a
   declaration (a form, documents, a statement or a consent to send), a date after a deadline word —
   "bis (zum)", "spätestens", "by", "no later than", "is due on", never a bare "zum" or "am" (a notice
@@ -119,11 +122,35 @@ _PAYMENT_CUE = re.compile(
 _PAYMENT_CUE_AFTER = re.compile(
     r"^\W*(?:\S+\s+){0,6}?(?:fällig|zu\s+zahlen|zu\s+überweisen|zu\s+begleichen|zahlbar)\b", re.IGNORECASE
 )
-_OBJECTION_CUE = re.compile(r"\b(?:widerspruch|einspruch|klage|objection|appeal)\w*", re.IGNORECASE)
 _WEEKDAY = (
     r"(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday"
     r"|friday|saturday|sunday),?\s*)?"
 )
+#: More words that ask the person to pay, as private letters put it: "die Rechnung bis … bezahlen", "Wir bitten um
+#: Zahlung bis", "Wir erwarten Ihre Zahlung bis", "Bitte gleichen Sie den Betrag bis … aus", "Zahlungseingang bis" — never
+#: in a clause about money the sender pays (:data:`_SENDER_PAYS`).
+_PAYMENT_CUE_MORE = re.compile(
+    r"\b(?:bezahlen|(?:be|aus)gleichen|auszugleichen|gleichen\s+sie|entrichten"
+    r"|(?:um|ihre[rn]?)\s+(?:ihre\s+|die\s+)?(?:zahlung|überweisung|begleichung)|um\s+(?:den\s+)?ausgleich"
+    r"|zahlungseingang|(?:zahlung|überweisung)\s+(?=bis\b|spätestens\b|innerhalb\b|binnen\b))\b",
+    re.IGNORECASE,
+)
+#: … and after the last day to: "bis zum 19.02.2027 bezahlen", "… auf unserem Konto" (:data:`_UNTIL`).
+_PAYMENT_CUE_AFTER_MORE = re.compile(
+    r"^\W*(?:\S+\s+){0,6}?(?:(?:zu\s+)?entrichten|auszugleichen|(?:(?:be)?zahlen|überweisen|begleichen|ausgleichen)"
+    r"(?!\s+sie\b)|auf\s+unser(?:em|er)?\s+\w*konto)\b",
+    re.IGNORECASE,
+)
+_UNTIL = re.compile(
+    rf"\b(?:bis|spätestens)(?:\s+(?:zum|am|spätestens))*\s+{_WEEKDAY}(?:den\s+)?$", re.IGNORECASE
+)
+#: A clause about money the sender pays or gives back, not the person.
+_SENDER_PAYS = re.compile(
+    r"\bwir\s+(?:werden|überweisen|zahlen|erstatten)\b|\b(?:erstatt|rückerstatt|gutschrift|gutgeschrieben|auszahl|ausgezahlt"
+    r"|zurück)\w*|\berhalten\s+sie\b|\bsie\s+erhalten\b",
+    re.IGNORECASE,
+)
+_OBJECTION_CUE = re.compile(r"\b(?:widerspruch|einspruch|klage|objection|appeal)\w*", re.IGNORECASE)
 #: The words just before a due date: "bis (zum)", "spätestens", "am", "by" … or a label's colon —
 #: a weekday may stand between ("bis Freitag, 28.08.2026").
 _DUE_PREPOSITION = re.compile(
@@ -216,13 +243,28 @@ _PERIOD_UNIT = (
     r"(?:kalender|bank)?(?:tag|tage|tagen|tages)|woche|wochen|monat|monate|monaten|monats"
     r"|(?:calendar\s+)?days?|weeks?|months?"
 )
+#: A payment's period: days, weeks or months, or working days ("binnen zehn Werktagen", "10 Arbeitstage").
+_PAYMENT_PERIOD = rf"(?P<period>(?:{_NUMBER})\s+(?:\w*werktag\w*|\w*arbeitstag\w*|{_PERIOD_UNIT}))"
 #: A payment period counted from the invoice's date or from its arrival, as the letter writes it.
 _RELATIVE_PAYMENT = re.compile(
-    rf"(?:\b(?:binnen|innerhalb(?:\s+von)?|within)\s+)?\b(?P<period>(?:{_NUMBER})\s+(?:{_PERIOD_UNIT}))\s+"
+    rf"(?:\b(?:binnen|innerhalb(?:\s+von)?|within)\s+)?\b{_PAYMENT_PERIOD}\s+"
     r"(?:nach|ab|after|from|of)\s+(?:dem\s+|der\s+|the\s+)?"
-    r"(?P<anchor>rechnungsdatum|rechnungsstellung|datum\s+(?:dieser|der)\s+rechnung"
+    r"(?P<anchor>rechnungsdatum|rechnungsstellung|ausstellung(?:sdatum)?|datum\s+(?:dieser|der)\s+rechnung"
     r"|rechnungseingang|rechnungserhalt|erhalt|zugang|date\s+of\s+(?:this|the)\s+(?:letter|invoice)"
     r"|invoice\s+date|receipt)\b",
+    re.IGNORECASE,
+)
+#: One an invoice counts from nothing it names ("Zahlbar innerhalb von 14 Tagen", "Zahlungsziel: 14 Tage netto"): from
+#: its own date, the earliest start — never one that goes on to name another ("… nach Lieferung").
+_BARE_PAYMENT = re.compile(
+    rf"\b(?:binnen|innerhalb(?:\s+von)?|within|zahlungsziel(?:\s+(?:von|beträgt|ist))?\s*:?|zahlungsfrist"
+    rf"(?:\s+(?:von|beträgt|ist))?\s*:?)\s+{_PAYMENT_PERIOD}\b"
+    r"(?!\s+(?:nach|ab|seit|vor|zum|nachdem|after|from|of|before|following|since)\b)",
+    re.IGNORECASE,
+)
+#: … in a sentence that asks for the payment outright: no condition, no discount in other words, no failure to pay.
+_CONDITION = re.compile(
+    r"\b(?:wenn|falls|sofern|sollten?|bei|nicht|andernfalls|if|unless|not)\b|%|\babzieh\w*|\babzuzieh\w*",
     re.IGNORECASE,
 )
 _ARRIVAL_ANCHORS = ("rechnungseingang", "rechnungserhalt", "erhalt", "zugang", "receipt")
@@ -378,6 +420,9 @@ class Rival:
     notice: bool = False
     #: That notice counts from formal service or arrival (a confirmed arrival is its start).
     served: bool = False
+    #: An invoice's payment period without a start of its own (:data:`_BARE_PAYMENT`): counted from the letter's date,
+    #: the earliest start, so it only counts where it gives the earlier date, and on an invoice alone.
+    bare: bool = False
 
     @property
     def evidence(self) -> str:
@@ -398,6 +443,7 @@ class _Statement:
     letter_date: date | None = None
     context: str = ""
     quote: str = ""
+    bare: bool = False
 
 
 # --------------------------------------------------------------------------------------------------
@@ -534,11 +580,16 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
         cue = None
         phrase = ""
         if _DUE_PREPOSITION.search(before):
-            payment = list(_PAYMENT_CUE.finditer(before))
+            asked = not _SENDER_PAYS.search(before + after)
+            payment = list(_PAYMENT_CUE.finditer(before)) or (
+                list(_PAYMENT_CUE_MORE.finditer(before)) if asked else []
+            )
             objection = list(_OBJECTION_CUE.finditer(before))
             if payment:
                 nature, cue = "payment", payment[-1].start()
-            elif _PAYMENT_CUE_AFTER.search(after):
+            elif _PAYMENT_CUE_AFTER.search(after) or (
+                asked and _UNTIL.search(before) and _PAYMENT_CUE_AFTER_MORE.search(after)
+            ):
                 nature, cue = "payment", len(before)
             elif objection:
                 nature, cue = "objection", objection[-1].start()
@@ -559,20 +610,24 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
 
 def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
     """Payment periods the clause counts from the invoice's date or its arrival ("binnen 14 Tagen nach
-    dem Rechnungsdatum", "Zahlungsziel: 7 Tage nach Rechnungsdatum")."""
-    if not _PAYMENT_CUE.search(clause) and not re.search(r"zahlung|überweis", clause, re.IGNORECASE):
+    dem Rechnungsdatum", "Zahlungsziel: 7 Tage nach Rechnungsdatum") — and those it counts from nothing it names
+    ("Zahlbar innerhalb von 14 Tagen", :data:`_BARE_PAYMENT`), marked ``bare``."""
+    asked = _PAYMENT_CUE_MORE.search(clause) and not _SENDER_PAYS.search(clause)
+    if not (_PAYMENT_CUE.search(clause) or asked or re.search(r"zahlung|überweis", clause, re.IGNORECASE)):
         return []
     if _PAST.search(clause) or _DISCOUNT.search(clause):
         return []
     if _OBJECTION_CUE.search(clause):
         return []  # a remedy's period ("Widerspruch … nach Zugang; die Zahlungspflicht bleibt"), not a payment's
     found = []
-    for match in _RELATIVE_PAYMENT.finditer(clause):
+    matches = [(match, match.group("anchor").casefold()) for match in _RELATIVE_PAYMENT.finditer(clause)]
+    if not _CONDITION.search(clause) and not _SENDER_PAYS.search(clause):
+        matches += [(match, "") for match in _BARE_PAYMENT.finditer(clause)]
+    for match, anchor in matches:
         periods = parse_periods(match.group("period"))
         if len(periods) != 1:
             continue
         amount, unit = periods[0]
-        anchor = match.group("anchor").casefold()
         spec = DateSpec(
             type="relative",
             anchor="receipt" if anchor in _ARRIVAL_ANCHORS else "document_date",
@@ -588,7 +643,9 @@ def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
             + match.group()
             + _label_after(clause[match.end() : match.end() + _AFTER_REACH])
         )
-        found.append(_Statement(spec, match.group().strip(), window, grounding, context=context))
+        found.append(
+            _Statement(spec, match.group().strip(), window, grounding, context=context, bare=not anchor)
+        )
     return found
 
 
@@ -874,7 +931,7 @@ def find_rivals(
             continue
         if _other_obligation(statement, item, others):
             continue
-        rivals.append(Rival(statement.spec, statement.phrase, statement.grounding))
+        rivals.append(Rival(statement.spec, statement.phrase, statement.grounding, bare=statement.bare))
     unique = {(rival.spec.model_dump_json(), rival.statement, rival.letter_date): rival for rival in rivals}
     return tuple(unique.values())
 
@@ -950,6 +1007,8 @@ def _rival_candidate(rival: Rival, own: date, ctx: RuleContext, postal_buffer_da
     else:
         if rival.spec.type == "relative" and ctx.letter_kind in PAYMENT_DEMAND_KINDS:
             return None  # a reminder's "14 Tage nach Rechnungsdatum" counts from the old invoice's date
+        if rival.bare and ctx.letter_kind != "invoice":
+            return None
         written = parse_date(rival.spec.date)
         if written is not None and _history(written, ctx):
             return None
@@ -958,7 +1017,7 @@ def _rival_candidate(rival: Rival, own: date, ctx: RuleContext, postal_buffer_da
         compute_due(rival.spec, counted, postal_buffer_days=postal_buffer_days), rival.grounding, ()
     )
     due = parse_date(receipt.due_date)
-    if due is None or due == own:
+    if due is None or due == own or (rival.bare and due > own):
         return None
     if not rival.notice and ctx.document_date is not None and due < ctx.document_date:
         return None

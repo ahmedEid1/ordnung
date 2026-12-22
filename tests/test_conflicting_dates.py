@@ -1407,3 +1407,73 @@ async def test_a_deadline_the_law_adds_counts_from_the_earlier_of_the_letters_tw
             assert not needs_check(after)
     finally:
         clock.set_today(None)
+
+
+# --------------------------------------------------------------------------------------------------
+# More ways a letter asks for its money
+# --------------------------------------------------------------------------------------------------
+
+PAYMENT_WORDINGS = [
+    # (the sentence, the date it gives on an invoice of Mon 2 Mar 2026)
+    ("Wir freuen uns, wenn Sie den Betrag innerhalb von 10 Tagen ab Ausstellung bezahlen.", "2026-03-12"),
+    ("Bitte begleichen Sie die Rechnung innerhalb von zwei Wochen ab Ausstellungsdatum.", "2026-03-16"),
+    ("Bitte zahlen Sie binnen zehn Arbeitstagen nach Rechnungsdatum.", "2026-03-16"),
+    ("Zahlbar innerhalb von 10 Tagen.", "2026-03-12"),
+    ("Zahlungsziel: 10 Tage netto", "2026-03-12"),
+    ("Bezahlen Sie bitte bis zum 12.03.2026.", "2026-03-12"),
+    ("Wir bitten um Zahlung bis zum 12.03.2026.", "2026-03-12"),
+    ("Wir erwarten Ihre Überweisung bis zum 12.03.2026.", "2026-03-12"),
+    ("Bitte gleichen Sie den Betrag bis zum 12.03.2026 aus.", "2026-03-12"),
+    ("Der Betrag muss bis zum 12.03.2026 auf unserem Konto sein.", "2026-03-12"),
+    ("Bitte entrichten Sie den Betrag bis zum 12.03.2026.", "2026-03-12"),
+    ("Zahlungseingang bis spätestens 12.03.2026", "2026-03-12"),
+]
+
+
+def test_other_words_for_a_payment_date_are_read_too() -> None:
+    """The slip says 23 March, the letter's own sentence 12 or 16 March: the earlier counts, both are named."""
+
+    def check(sentence: str, due: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{sentence}\nZahlbar bis: 23.03.2026\n"
+        [verified] = read(text, fixed("Zahlbar bis: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == (due, True)
+
+    check_rows(PAYMENT_WORDINGS, check)
+
+
+NO_PAYMENT_DATES = [
+    # the sender pays
+    "Wir werden den Betrag bis zum 12.03.2026 auf Ihr Konto überweisen.",
+    "Ihr Guthaben erstatten wir innerhalb von 10 Tagen; Sie müssen nichts bezahlen.",
+    # a condition, a discount, a period that starts with something else, the letter's own date
+    "Wenn Sie nicht innerhalb von 10 Tagen zahlen, berechnen wir Mahngebühren.",
+    "Zahlbar innerhalb von 10 Tagen mit 2 % Skonto.",
+    "Zahlbar innerhalb von 10 Tagen nach Lieferung der Ware.",
+    "Datum: 12.03.2026 Bitte zahlen Sie den Betrag.",
+]
+
+
+def test_no_payment_date_is_read_where_none_is_asked_for() -> None:
+    def check(sentence: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{sentence}\nZahlbar bis: 23.03.2026\n"
+        [verified] = read(text, fixed("Zahlbar bis: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        assert computed(verified, ctx).due_date == "2026-03-23"
+
+    check_rows(NO_PAYMENT_DATES, check)
+
+
+def test_a_period_without_a_start_counts_on_an_invoice_only_and_only_when_earlier() -> None:
+    """ "Zahlbar innerhalb von 30 Tagen" names no start, so it may count from the letter's arrival: it moves no date
+    that is earlier, and in another kind of letter it says too little."""
+    lines = "Musterstadt, 02.03.2026\nRechnung Nr. FW-19\nZahlbar innerhalb von {} Tagen.\nZahlbar bis: 23.03.2026\n"
+    own = fixed("Zahlbar bis: 23.03.2026", "2026-03-23")
+    [long] = read(lines.format(30), own)
+    [short] = read(lines.format(10), own)
+    invoice = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+    assert (computed(long, invoice).due_date, computed(long, invoice).conflict) == ("2026-03-23", False)
+    assert computed(short, invoice).due_date == "2026-03-12"
+    other = replace(invoice, letter_kind="contract")
+    assert (computed(short, other).due_date, computed(short, other).conflict) == ("2026-03-23", False)

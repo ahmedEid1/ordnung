@@ -86,6 +86,10 @@ letter's own. :func:`printed_days` gives every day the letter's visible text wri
 the day it was received ("Eingang: …", "eingegangen am …"): a later posting day the reading names counts only when it
 is one of them (``RuleContext.printed_days``), and so does a delivery day the reading names for a deadline the law
 adds when code found none (:func:`ordnung.rules.deadlines.grounded_delivery_day`).
+
+Two more things a letter says about its own delivery: :func:`matter_begun_days`, the days it gives for the start of the
+matter it decides ("Ihr Antrag vom …": three Länder keep the old 3rd day for an older one), and :func:`addressed_abroad`,
+the country its address block names (a tax letter sent abroad counts a month after posting).
 """
 
 from __future__ import annotations
@@ -99,6 +103,7 @@ from typing import Any
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
 from ordnung.ingest.verify import PageInput
 from ordnung.ingest.written_dates import date_spans
+from ordnung.rules.postcodes import foreign_country
 
 #: A weekday before a date, written out or cut short with a full stop ("Samstag, 21.11.2026", "Sa., 21.11.2026").
 _WEEKDAY = (
@@ -872,3 +877,110 @@ def delivery_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
         }
         found |= {day for sentence in _sentences(text) for day in _beside_delivery_in_sentence(sentence)}
     return frozenset(found)
+
+
+#: What a person or an authority starts an administrative matter with, as the letter that decides it names it: an
+#: application (also a compound, "Bauantrag"), an objection, a hearing.
+_MATTER = r"(?:\w*antrag(?:s|es|e)?|widerspruch(?:s|es)?|anhörung(?:sschreibens?)?)"
+#: Before the day such a step was taken: "Ihr Antrag vom", "Ihrem Antrag auf Erteilung einer Baugenehmigung vom",
+#: "Antrag, eingegangen am", "Eingang Ihres Antrags am", "Antragseingang:", "Antragstellung am", "Anhörung vom" — never
+#: over another document ("Widerspruch gegen den Bescheid vom …": the day is the decision's).
+_MATTER_BEFORE = re.compile(
+    rf"\b(?:{_MATTER}(?:\s+(?!(?:gegen|vom|bis)\b)(?!\w*(?:bescheid|rechnung|vertrag|beschluss|urteil))[\w.,§/-]+){{0,8}}?"
+    r",?\s+(?:vom|(?:(?:ist|wurde|hier|bei\s+uns)\s+)*(?:eingegangen\s+)?am)"
+    rf"|eingang\s+(?:ihres|des)\s+{_MATTER}\s*(?:am|vom|:)"
+    r"|antrags?(?:eingang|datum|stellung)\s*(?:am|vom|:))\s*$",
+    re.IGNORECASE,
+)
+#: … and after it, for a day after "am" or "Schreiben vom": "Am 14.09.2024 haben Sie … beantragt", "Mit Schreiben vom
+#: 02.10.2024 wurden Sie … angehört", "am 02.12.2024 Widerspruch eingelegt".
+_MATTER_AFTER = re.compile(
+    r"^[^.!?;]{0,160}?\b(?:beantragt(?:en)?|antrag\s+gestellt|angehört|gelegenheit\s+zur\s+(?:stellungnahme|äußerung)"
+    r"|widerspruch\s+(?:eingelegt|erhoben))\b",
+    re.IGNORECASE,
+)
+_MATTER_DAY = re.compile(r"\b(?:am|(?:schreiben|e-mail|mail)\s+vom)\s+$", re.IGNORECASE)
+#: A form's label over or beside such a day, alone in its cell: "Ihr Antrag vom", "Antrag vom", "Antragsdatum".
+_MATTER_LABEL = re.compile(
+    rf"(?:(?:ihre?[mns]?|der|zum)\s+)?(?:{_MATTER}\s+(?:vom|eingegangen\s+am)|antrags?(?:eingang|datum))\s*:?",
+    re.IGNORECASE,
+)
+
+
+def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
+    """The days the letter gives for a step that began the matter it decides, each once: an application ("Ihr Antrag
+    vom 14.09.2024", "Am 14.09.2024 haben Sie … beantragt", a form's column "Ihr Antrag vom" over its date), an
+    objection ("Auf Ihren Widerspruch vom …") or a hearing ("Anhörung vom …", "mit Schreiben vom … angehört").
+
+    Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern keep the old law, and its 3rd day of delivery, for a matter
+    begun before they moved to the 4th (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the engine reads only a day
+    before that switch from here (``RuleContext.matter_days``), and only to keep the earlier date. Such a day found for
+    another matter makes a date a day early, never late."""
+    found: list[date] = []
+    for page in pages:
+        text = _text(page)
+        for sentence in _sentences(text):
+            for start, end, mention in date_spans(sentence):
+                day = mention.as_date()
+                head = sentence[:start]
+                if day and (
+                    _MATTER_BEFORE.search(head)
+                    or (_MATTER_DAY.search(head) and _MATTER_AFTER.match(sentence[end:]))
+                ):
+                    found.append(day)
+        rows = [_CELLS.split(line.strip()) for line in text.split("\n") if line.strip()]
+        for row, below in itertools.pairwise([*rows, []]):
+            for at, cell in enumerate(row):
+                if _MATTER_LABEL.fullmatch(cell):
+                    values = [
+                        _value(cells[index])
+                        for cells, index in ((row, at + 1), (below, at))
+                        if index < len(cells)
+                    ]
+                    found += [day for day in values if day][:1]
+    return _unique(found)
+
+
+#: Where the letter's own text starts: its salutation. The address block stands above it.
+_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
+#: The last line of an address in Germany: a five-digit postcode, then its town.
+_GERMAN_TOWN = re.compile(r"(?:D-)?\d{5}\s+[^\W\d_]")
+#: A line of an address abroad that holds a postcode ("28013 Madrid", "1012 AB Amsterdam", "London SW1A 1AA").
+_FOREIGN_TOWN = re.compile(r"(?=.*\d)(?=.*[^\W\d_]{2})")
+#: How many lines from the top an address block and the letterhead take at most, when no salutation ends them.
+_HEAD_LINES = 40
+
+
+def addressed_abroad(pages: Sequence[PageInput], sender: str | None = None) -> str | None:
+    """The country other than Germany the letter's own address block names (its English name), else ``None``.
+
+    The block stands on the first page above the salutation: at least three lines without a blank one between them,
+    the last a country alone ("SPANIEN"), the one before it a town with its postcode. Only when no address in Germany
+    stands there beside the sender's own letterhead (the lines around ``sender``, its name): a letter that names a
+    person abroad but goes to an adviser or a relative in Germany is not sent abroad, and the shorter domestic period
+    is the earlier one."""
+    if not pages:
+        return None
+    lines = _text(pages[0]).split("\n")[:_HEAD_LINES]
+    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), len(lines))
+    blocks: list[list[list[str]]] = [[]]
+    for line in lines[:top]:
+        if line.strip():
+            blocks[-1].append(_CELLS.split(line.strip()))
+        elif blocks[-1]:
+            blocks.append([])
+    countries: list[str] = []
+    for block in blocks:
+        towns = 0
+        for at, cells in enumerate(block):
+            country = next((name for cell in cells if (name := foreign_country(cell))), None)
+            if country and at >= 2 and any(_FOREIGN_TOWN.match(cell) for cell in block[at - 1]):
+                countries.append(country)
+                towns = max(0, towns - 1)  # "28013 Madrid" above it is no town in Germany
+            towns += any(_GERMAN_TOWN.match(cell) for cell in cells)
+        letterhead = (
+            bool(sender) and str(sender).casefold() in " ".join(" ".join(cells) for cells in block).casefold()
+        )
+        if towns > (1 if letterhead else 0):
+            return None
+    return countries[0] if len(countries) == 1 else None

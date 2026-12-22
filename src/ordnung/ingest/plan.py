@@ -61,7 +61,9 @@ from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
 from ordnung.ingest.stated_days import (
+    addressed_abroad,
     delivery_word_days,
+    matter_begun_days,
     posting_word_days,
     printed_days,
     stated_delivery_days,
@@ -94,6 +96,7 @@ from ordnung.ingest.verify import (
     quote_unit,
     spec_consistency,
     working_day_consistency,
+    wrongly_passed,
 )
 from ordnung.models import (
     DOCUMENT_KINDS,
@@ -139,7 +142,7 @@ from ordnung.rules.advice import (
     statement_late,
 )
 from ordnung.rules.deadlines import grounded_delivery_day, parse_date, stated_delivery_day
-from ordnung.rules.delivery import is_federal_authority
+from ordnung.rules.delivery import is_federal_authority, notified_under_ao
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
 from ordnung.rules.routing import (
@@ -688,6 +691,19 @@ def remedy_text(remedy: Remedy | None) -> str:
     return " ".join(part for part in parts if part)
 
 
+def letter_under_ao(extraction: DocumentExtraction, pages: Sequence[PageInput]) -> bool:
+    """Whether the letter's own words, or the law the reading names for an objection's period, put its notification
+    under the AO (:func:`ordnung.rules.delivery.notified_under_ao`)."""
+    return notified_under_ao(
+        "\n".join(_page_text(page) for page in pages),
+        [
+            item.date.legal_basis
+            for item in extraction.items
+            if item.date.nature == "objection" and item.date.legal_basis
+        ],
+    )
+
+
 def end_date_grounding(
     extraction: DocumentExtraction, pages: Sequence[PageInput], letter: str | None = None
 ) -> Literal["quote", "letter", "none"]:
@@ -792,7 +808,13 @@ def rule_context(
     remedy = extraction.remedy
     remedy_type = remedy.type if remedy else None
     notice = remedy_text(remedy)
-    scope = scope_for_party_kind(kind, name=name or None, remedy_type=remedy_type, remedy_text=notice)
+    scope = scope_for_party_kind(
+        kind,
+        name=name or None,
+        remedy_type=remedy_type,
+        remedy_text=notice,
+        under_ao=letter_under_ao(extraction, pages),
+    )
     return RuleContext(
         today=today,
         country=country,
@@ -822,6 +844,8 @@ def rule_context(
         federal_authority=is_federal_authority(name, scope=scope),
         sender_land_signs=sender_land_signs(extraction, party, pages),
         heir_by_will=heir_by_will(extraction),
+        matter_days=matter_begun_days(pages),
+        sent_abroad=addressed_abroad(pages, name),
     )
 
 
@@ -910,8 +934,33 @@ def grade_receipt(receipt: ComputationReceipt, verified: VerifiedItem) -> Comput
     return grade_reading(receipt, verified.evidence.grounding, verified.reasons)
 
 
+#: Words that make a period a time to wait, not one to act in: "frühestens nach Ablauf von drei Monaten", "nicht vor
+#: Ablauf von …", "no earlier than …".
+_EARLIEST = re.compile(
+    r"\bfrüh(?:e)?stens\b|\bnicht\s+(?:vor|früher\s+als)\b|\b(?:at\s+the\s+)?earliest\b"
+    r"|\bno[t]?\s+(?:before|earlier\s+than|sooner\s+than)\b",
+    re.IGNORECASE,
+)
+
+
+def only_opens(item: ExtractedItem) -> bool:
+    """Whether a to-do is a milestone whose period only says from when something becomes possible ("Eine
+    Untätigkeitsklage wäre frühestens nach Ablauf von drei Monaten seit Einlegung zulässig", § 75 S. 2 VwGO): its words
+    call it the earliest day (:data:`_EARLIEST`). Nothing is due on that day, so it gets none — the engine's date, the
+    earliest plausible end of a period to act in, would be too early for it. Only a milestone's: a payment or a
+    declaration keeps its date."""
+    spec = item.date
+    return (
+        item.kind == "milestone"
+        and spec.type == "relative"
+        and spec.nature == "other"
+        and bool(_EARLIEST.search(spec.text or ""))
+    )
+
+
 def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days: int) -> ComputedDate:
-    """Due date, send-by date and receipt of one item (no receipt for undated items).
+    """Due date, send-by date and receipt of one item (no receipt for undated items, nor for a milestone whose period
+    only says from when something becomes possible: :func:`only_opens`).
 
     The item's quote — its whole sentence, where the spec's ``text`` holds only the date expression —
     is the period's own words too (``RuleContext.quote``): for a sender filed as private, one naming an
@@ -932,7 +981,7 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     """
     read = counted_back(verified.item.date, verified.item.quote)
     spec = quote_unit(read, verified.item.quote)
-    if spec.type == "none":
+    if spec.type == "none" or only_opens(verified.item):
         return ComputedDate(receipt=None, due_date=None, send_by=None, source="none")
     ctx = replace(ctx, quote=verified.item.quote)
     if verified.slot_key == CHECK_SLOT:
@@ -2302,6 +2351,7 @@ def write_plan(
     stamp = now_iso()
     doc_date = parse_date(extraction.document_date)
     payment = payment_details(extraction.payment, full_text)
+    read_warnings = [warning for warning in extraction.warnings if not wrongly_passed(warning, today)]
     updated = store.update_document(
         document.id,
         kind=kind or letter_kind(extraction),
@@ -2319,7 +2369,7 @@ def write_plan(
         references=extraction.references,
         # "Read again" after the person confirmed, dated or dismissed Ordnung's own to-do: its warning stays gone
         warnings=square_gap_warnings(
-            unique([*square_iban_claims(extraction.warnings, payment), *warnings]), stored
+            unique([*square_iban_claims(read_warnings, payment), *warnings]), stored
         ),
         tax_relevant=extraction.tax_relevant,
         tax_note=extraction.tax_note,

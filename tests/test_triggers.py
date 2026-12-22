@@ -291,6 +291,20 @@ def test_price_increase_windows_are_the_ideas_windows(store: Store, ids: dict[st
     assert Ledger(store, TODAY).price_increase_windows() == []
 
 
+def test_a_window_that_runs_from_the_notice_counts_from_the_confirmed_arrival(
+    store: Store, ids: dict[str, str]
+) -> None:
+    """§ 40 VVG: one month from the day the insurer's notice arrived. The letter of Thu 10 Sep 2026 may have come that
+    day (Sat 10 Oct); the person confirms Thu 17 Sep, so the window lasts until Sat 17 Oct."""
+    store.update_party(ids["stadtwerke"], kind="insurer")
+    store.update_contract(ids["power"], category="insurance")
+    store.update_document(ids["doc_power"], doc_date="2026-09-10", received_date=None)
+    [unknown] = Ledger(store, TODAY).price_increase_windows()
+    store.update_document(ids["doc_power"], received_date="2026-09-17")
+    [confirmed] = Ledger(store, TODAY).price_increase_windows()
+    assert (unknown.due, confirmed.due) == (date(2026, 10, 10), date(2026, 10, 17))
+
+
 def test_a_health_insurers_window_needs_a_higher_zusatzbeitrag_stated_as_numbers(
     store: Store, ids: dict[str, str]
 ) -> None:

@@ -438,6 +438,13 @@ _ARRIVAL = re.compile(
     r"zustell\w*|zugestellt|\bzugang\b|zugegangen|\berhalt\b|\breceipt\b|\bservice\b|\bserved\b",
     re.IGNORECASE,
 )
+#: The rule of deemed delivery written out ("gilt der Bescheid am vierten Tag nach … als bekannt gegeben"): the period
+#: counts from notification whatever else the notice says of a service ("Da Sie der elektronischen Zustellung
+#: zugestimmt haben, gilt …") — unless its own sentence counts from one ("innerhalb eines Monats nach Zustellung").
+_DEEMED = re.compile(r"\bgilt\b[^;!?]{0,240}?\bals\s+bekannt\s*gegeben\b", re.IGNORECASE)
+#: A sentence that says when the period just named starts ("Sie beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid
+#: bekannt gegeben worden ist").
+_STARTS = re.compile(r"^\W*(?:sie|diese(?:\s+frist)?|die\s+\w*frist)\s+(?:beginnt|läuft)\b", re.IGNORECASE)
 #: Formal service (Postzustellungsurkunde and the like): notified on the day it is served, no delivery days.
 _FORMAL_SERVICE = re.compile(
     r"zustellungsurkunde|empfangsbekenntnis|rückschein|persönlich\s+(?:ausgehändigt|übergeben)|\bpzu\b"
@@ -808,7 +815,8 @@ class RemedyNotice:
 
     ``quote``: its words around the remedy and the period, at most :data:`QUOTE_CAP` characters (``text``: all
     of them); ``periods``: every period of days, weeks or months it states, as ``(amount, unit)``;
-    ``notified``: counted from notification (deemed delivery), not from service or arrival; ``remedy``:
+    ``notified``: counted from notification (deemed delivery), not from service or arrival (:func:`_notified`);
+    ``remedy``:
     ``widerspruch``, ``einspruch``, ``klage`` or ``objection``; ``live``: a remedy against this letter, not
     a later decision's, one already lodged, a direct debit's, one ruled out or one counted back from an event
     (whether the check fires — a notice that isn't live still counts for the date);
@@ -865,6 +873,18 @@ def _flat(text: str) -> str:
 def _matchable(text: str) -> str:
     """Text as compared with a quote: punctuation folded, case and whitespace ignored."""
     return _flat(fold_punctuation(join_hyphenated(text))).casefold()
+
+
+def _notified(sentence: str, text: str, after: str) -> bool:
+    """Whether a remedy notice (``text``) counts its period from notification (Bekanntgabe): it names that and no
+    service or arrival, or it writes out the rule of deemed delivery (:data:`_DEEMED`) and the ``sentence`` with the
+    period names no service or arrival of its own. A notice that says nothing of the start: as the sentence ``after``
+    it does, when that one goes on about the period (:data:`_STARTS`)."""
+    if not _NOTIFIED.search(text) and not _ARRIVAL.search(text) and _STARTS.match(after):
+        return bool(_NOTIFIED.search(after)) and not _ARRIVAL.search(after)
+    if _DEEMED.search(text) and not _ARRIVAL.search(sentence):
+        return True
+    return bool(_NOTIFIED.search(text)) and not _ARRIVAL.search(text)
 
 
 def _period_clause(sentence: str) -> str:
@@ -1148,6 +1168,7 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
             backward = bool(_BACKWARD.search(text)) and not _FORWARD.search(text)
             handled = _HANDLED.search(alone) and not _FORWARD.search(alone) and not _LODGED.search(alone)
             quote = _window(text)
+            after_it = folded[index + 1 + foldable :][:1]
             scope = sentence if own.found else text
             back = not names_itself and bool(_BACK_REFERENCE.search(scope))
             elsewhere = _elsewhere(text, pages, scope, back=back, this_decision=this_decision)
@@ -1161,7 +1182,7 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
                     quote=quote if quote is not None else _flat(sentence)[:QUOTE_CAP],
                     text=_flat(text),
                     periods=(*own.good, *after.good),
-                    notified=bool(_NOTIFIED.search(text)) and not _ARRIVAL.search(text),
+                    notified=_notified(sentence if own.found else following, text, " ".join(after_it)),
                     remedy=_remedy(sentence),
                     live=bool(_REMEDY.search(_CONTRADICTORY.sub(" ", sentence)))
                     and not _NOT_LIVE.search(alone)
@@ -1311,6 +1332,8 @@ def _computable(spec: DateSpec, dated: bool = True) -> bool:
         return False
     if spec.anchor == "explicit_date":
         return _iso(spec.anchor_date) is not None
+    if spec.anchor == "deemed_delivery" and _iso(spec.anchor_date) is not None:
+        return True  # counted from the posting day it names, whether or not the letter's own date was read
     return spec.anchor == "today" or dated
 
 
@@ -1944,7 +1967,9 @@ def notice_rival(
         shift_rule="auto",
         nature="objection",
     )
-    served = bool(_ARRIVAL.search(notice.text))  # formal service alone never moves it to an arrival
+    # formal service alone never moves it to an arrival, nor a consent to electronic service on a notice from
+    # notification
+    served = bool(_ARRIVAL.search(notice.text)) and not notice.notified
     return Rival(spec, notice.quote, notice.grounding, notice=True, served=served)
 
 

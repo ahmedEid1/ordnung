@@ -90,7 +90,8 @@ operating-cost statement's dates don't (its objection period is an ordinary twel
 is recognised on read, for its card and the objection to-do the law adds (policy 3), not filed
 (:func:`names_statement`: the model names it one
 (``operating_costs``), or the reading names a Betriebs-, Heiz- or Nebenkostenabrechnung in its title, or
-with a tenancy or a billing period; either way the model didn't read it as a reminder (``dunning``), which
+with a tenancy or a billing period — not one it only announces ("bekommen Sie bis zum Jahresende") or reads the
+meters for; either way the model didn't read it as a reminder (``dunning``), which
 quotes an old statement without being it, and the sender is not a utility or a public body, which may ask
 for a statement without sending one). A later letter about a statement
 that isn't a reminder (a reply to objections) may still be recognised: its card and its payments count
@@ -311,6 +312,22 @@ _OPERATING_COSTS = re.compile(
     re.I,
 )
 _BILLING_PERIOD = re.compile(r"abrechnungs(?:zeitraum|periode|jahr)|billing (?:period|year)", re.I)
+#: A statement still to come ("Die Nebenkostenabrechnung für 2026 bekommen Sie bis zum Jahresende", "Expect the heating
+#: cost statement"), or named as what a meter reading is for ("Wir lesen für die Heizkostenabrechnung ab") …
+_ANNOUNCED = re.compile(
+    r"\b(?:bekommen|erhalten|folgt|folgen|kommt|senden|schicken|übersenden|zusenden|erstell(?:en|t)|receive|send|follows?)\b"
+    r"(?=.*\b(?:bis|spätestens|sobald|demnächst|später|nach|im\s+(?:laufe|kommenden|nächsten)|wird|werden|by|later|once"
+    r"|will)\b)|\b(?:bis|sobald|demnächst|später|wird|werden|im\s+(?:laufe|kommenden|nächsten)|will)\b.*"
+    r"\b(?:bekommen|erhalten|folgen|kommen|senden|schicken|übersenden|zusenden|zugehen|erstell(?:en|t)|receive|send|follow)\b"
+    r"|\bexpect(?:ed)?\b|\bupcoming\b|\blesen\b.*\bab\b|\bables(?:en|ung)\w*|\bzählerst[aä]nd\w*|\bmeter\s+readings?\b",
+    re.I,
+)
+#: … and never one that comes with the letter or gives its result.
+_ENCLOSED = re.compile(
+    r"\banbei\b|\bbeigefügt|\banliegend|\bbeiliegend|\bhiermit\b|\bheute\b|\benclosed\b|\battached\b|nachzahl|nachforder"
+    r"|guthaben|\bsaldo\b|\bbalance\b|back[- ]payment|\bcredit\b",
+    re.I,
+)
 #: Senders that may ask for a statement but never send one (the Jobcenter wants to see it).
 _NOT_A_LANDLORD = (
     "utility",
@@ -794,8 +811,9 @@ def _needs_no_consent(extraction: DocumentExtraction) -> bool:
 def names_statement(extraction: DocumentExtraction) -> bool:
     """Whether a reading is an operating-cost statement (its card is worked out on read, policy 1): the
     model names it one (``high_stakes_kind``) or the reading does — in its title, or with a tenancy or a
-    billing period —, and either way it isn't a reminder (a reminder about an old statement's back-payment
-    quotes the statement without being it) and doesn't come from a utility or a public body."""
+    billing period, unless every mention only announces it (:func:`_only_announced`) —, and either way it isn't a
+    reminder (a reminder about an old statement's back-payment quotes the statement without being it) and doesn't
+    come from a utility or a public body."""
     sender = extraction.sender
     if extraction.kind == "dunning" or (sender is not None and sender.kind in _NOT_A_LANDLORD):
         return False
@@ -804,11 +822,18 @@ def names_statement(extraction: DocumentExtraction) -> bool:
     text = _reading_text(extraction)
     if not _OPERATING_COSTS.search(text):
         return False
-    return (
-        bool(_OPERATING_COSTS.search(extraction.title))
-        or _about(extraction, _TENANCY)
-        or bool(_BILLING_PERIOD.search(text))
-    )
+    if _OPERATING_COSTS.search(extraction.title):
+        return True
+    about = _about(extraction, _TENANCY) or bool(_BILLING_PERIOD.search(text))
+    return about and not _only_announced(text)
+
+
+def _only_announced(text: str) -> bool:
+    """Whether a reading names an operating-cost statement only as one still to come, or as what a meter reading is for
+    — in a letter that ends the tenancy, or announces the reading: its sentences say so each time (a to-do's title
+    says it by its own words: "Expect …"), and none says the statement comes with the letter or gives a result."""
+    sentences = [_sentence(text, match) for match in _OPERATING_COSTS.finditer(text)]
+    return all(_ANNOUNCED.search(sentence) and not _ENCLOSED.search(sentence) for sentence in sentences)
 
 
 def _sentence(text: str, match: re.Match[str]) -> str:

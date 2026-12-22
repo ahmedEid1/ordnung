@@ -1358,3 +1358,19 @@ def test_a_sentence_naming_a_sum_without_a_due_word_states_no_due_day() -> None:
     check_rows(A_SENTENCE_NAMING_A_SUM_WITHOUT_A_DUE_WORD_STATES_NO_DUE_DAY, check)
     due = "Der Beitrag beträgt monatlich 20,00 € und ist zur Monatsmitte fällig."
     assert payment_days_stated(due) == [(due, {("day_of_month", 15)})]
+
+
+def test_a_warning_that_calls_a_coming_day_past_is_dropped() -> None:
+    """Comparing days is code's to do: "the deadline (3 May 2027) has already passed" on 20 April is wrong; on 4 May
+    it stands, as does one that names no day or a day that is over."""
+    from ordnung.ingest.verify import wrongly_passed
+
+    claim = "The payment deadline (3 May 2027) has already passed as of today."
+    assert wrongly_passed(claim, date(2027, 4, 20)) and wrongly_passed(claim, date(2027, 5, 3))
+    assert not wrongly_passed(claim, date(2027, 5, 4))
+    for kept in (
+        "The stated deadline has already passed.",
+        "Dated 2 March 2027, its deadline of 3 May 2027 has likely passed.",
+        "Pay by 3 May 2027 so that no fee is added.",
+    ):
+        assert not wrongly_passed(kept, date(2027, 4, 20))

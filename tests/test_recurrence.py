@@ -24,7 +24,7 @@ from helpers_tables import check_rows
 from ordnung.db.store import Store
 from ordnung.ingest.plan import item_context
 from ordnung.ingest.verify import AMOUNT_NOT_IN_QUOTE, MODEL_READ_NOTE, REASON_TEXT, UNVERIFIED_NOTE
-from ordnung.models import ComputationReceipt, DateSpec, Item, Recurrence
+from ordnung.models import ComputationReceipt, DateSpec, Evidence, Item, Recurrence
 from ordnung.recurrence import (
     LAW_DEFAULT_WARNING,
     LAW_REPLACED_WARNING,
@@ -34,6 +34,7 @@ from ordnung.recurrence import (
     first_occurrence,
     first_scheduled,
     keeps_later_date,
+    last_month_named,
     mark_done,
     moved_on,
     occurrence,
@@ -1038,3 +1039,60 @@ def test_a_recurring_appointment_moves_on_after_one_was_marked_done(store: Store
     item = _roll_on(_paid(attended, date(2026, 10, 5)), [date(2026, 10, 6), date(2026, 10, 20)])
     assert not is_overdue(item, date(2026, 10, 20))
     assert (item.status, item.due_date) == ("open", "2026-10-26")
+
+
+# --------------------------------------------------------------------------------------------------
+# point 11: a series whose sentence names its last month
+# --------------------------------------------------------------------------------------------------
+
+
+LAST_MONTHS = [
+    ("vier Raten, die erste im August 2026, die letzte im November 2026", date(2026, 11, 30)),
+    ("Die letzte Rate ist am 15.02.2028 fällig.", date(2028, 2, 29)),
+    ("Der Abschlag ist letztmals zum 1. März 2027 zu zahlen.", date(2027, 3, 31)),
+    ("The last instalment is due in June 2027.", date(2027, 6, 30)),
+    # without its year, two of them, another thing's end, a number of instalments alone
+    ("die letzte Rate im November", None),
+    ("die letzte Rate im November 2026, für Neukunden die letzte Rate im Mai 2027", None),
+    ("Der Preis gilt bis einschließlich Dezember 2027.", None),
+    ("Die letzte Preisanpassung im Mai 2026 bleibt bestehen.", None),
+    ("in sechs gleichen Raten", None),
+]
+
+
+def test_the_last_month_a_sentence_names() -> None:
+    from helpers_tables import check_rows
+
+    def check(text: str, last: date | None) -> None:
+        assert last_month_named(text) == last
+
+    check_rows(LAST_MONTHS, check)
+
+
+def test_a_series_ends_with_the_last_month_its_sentence_names(store: Store) -> None:
+    """Four instalments of a payment plan, the last in November 2026: paid then, it is done instead of asking for a
+    fifth; not marked, it stays at its last date."""
+    quote = "vier Raten zu je 60 €, die erste am 15.08.2026, die letzte im November 2026"
+    plan = _item(
+        store,
+        title="Instalment",
+        due_date="2026-10-15",
+        date_spec=DateSpec(type="fixed", date="2026-08-15", nature="payment", text="am 15.08.2026"),
+        evidence=[Evidence(doc_id="doc_x", quote=quote)],
+    )
+
+    def on(day: str) -> RuleContext:
+        return RuleContext(today=date.fromisoformat(day))
+
+    november = mark_done(store, plan, on("2026-10-14"), postal_buffer_days=BUFFER)
+    assert november is not None and (november.status, november.due_date) == ("open", "2026-11-15")
+    assert rolled(november, on("2027-02-01"), postal_buffer_days=BUFFER) is None
+    assert roll_forward(store, date(2027, 2, 1), nationwide) == 0
+    paid = mark_done(store, november, on("2026-11-15"), postal_buffer_days=BUFFER)
+    assert paid is not None and (paid.status, paid.due_date) == ("done", "2026-11-15")
+    reopened = undo_done(store, store.update_item(plan.id, status="open", completed_at=None))
+    assert reopened is not None and (reopened.status, reopened.due_date) == ("open", "2026-11-15")
+    # a month named before the series starts ends none
+    over = _item(store, evidence=[Evidence(doc_id="doc_x", quote="die letzte Zahlung im Mai 2025")])
+    moved = mark_done(store, over, on("2026-09-28"), postal_buffer_days=BUFFER)
+    assert moved is not None and (moved.status, moved.due_date) == ("open", "2026-10-15")

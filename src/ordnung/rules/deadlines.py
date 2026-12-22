@@ -420,7 +420,13 @@ class RuleContext:
     (:data:`ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`). ``heir_by_will``: a probate court's letter calls the
     person heir under a will or a contract of inheritance it announces (:func:`ordnung.rules.routing.heir_by_will`):
     the six weeks to renounce start from its letter (§ 1944 Abs. 2 S. 2 BGB); without it they may have started
-    earlier, when the person learned of the death (:func:`ordnung.rules.letters._renunciation`).
+    earlier, when the person learned of the death (:func:`ordnung.rules.letters._renunciation`). ``matter_days``: the
+    days the letter gives for the start of the matter it decides ("Ihr Antrag vom …", "Ihr Widerspruch vom …",
+    "Anhörung vom …"; :func:`ordnung.ingest.stated_days.matter_begun_days`): in Baden-Württemberg, Bavaria and
+    Mecklenburg-Vorpommern one before the Land's switch keeps the 3rd day (:func:`_newer_matter_note`).
+    ``sent_abroad``: the letter's own address block names a country other than Germany
+    (:func:`ordnung.ingest.stated_days.addressed_abroad`): a tax letter counts as delivered one month after posting
+    (§ 122 Abs. 2 Nr. 2 AO).
     """
 
     today: date
@@ -455,6 +461,8 @@ class RuleContext:
     federal_authority: bool = False
     sender_land_signs: frozenset[str] = frozenset()
     heir_by_will: bool = False
+    matter_days: tuple[date, ...] = ()
+    sent_abroad: str | None = None
 
 
 @dataclass
@@ -474,6 +482,12 @@ class Trace:
     #: In BW, BY and MV after their switch: the Land and the day a letter of an older matter counts as delivered
     #: (:attr:`ordnung.rules.delivery.Delivery.older_matter`), for :func:`_older_matter_note`.
     older_matter: tuple[str, date] | None = None
+    #: … and when that day was counted, for a matter the letter dates before the switch: the Land and the 4th day
+    #: (:attr:`ordnung.rules.delivery.Delivery.newer_matter`), for :func:`_newer_matter_note`.
+    newer_matter: tuple[str, date] | None = None
+    #: A tax letter sent abroad: the day it would count as delivered had it been posted to an address in Germany,
+    #: for :func:`_abroad_note`.
+    at_home: date | None = None
     #: An authority whose Land isn't known, counted with the 4th day: the 3rd, which counts in Hessen and the Saarland
     #: (:attr:`ordnung.rules.delivery.Delivery.third_day`), for :func:`_third_day_note`.
     third_day: date | None = None
@@ -1136,12 +1150,15 @@ def stated_delivery_day(ctx: RuleContext) -> date | None:
     A day the letter states for itself (``ctx.delivery_days``, found in code on its own text: the server's note,
     a messenger's line) is that day — when it is on the letter's date or at most :data:`DELIVERY_DAY_SPAN` days
     later, and the only such day. Two different days, or no letter's date: ``None``, and the engine keeps the
-    letter's date (:func:`_resolve_anchor`). The deadlines the law adds (``ordnung.rules.routing``) never have a
-    day of their own, so this is the day they count from too.
+    letter's date (:func:`_resolve_anchor`). A letter whose own date is missing has nothing to hold the day against: the
+    only delivery day it states counts, unless it is still to come (please check). The
+    deadlines the law adds (``ordnung.rules.routing``) never have a day of their own, so this is the day they count
+    from too.
     """
     written = ctx.document_date
     if written is None:
-        return None
+        days = set(ctx.delivery_days)
+        return days.pop() if len(days) == 1 and max(days) <= ctx.today else None
     found = {day for day in ctx.delivery_days if 0 <= (day - written).days <= DELIVERY_DAY_SPAN}
     return found.pop() if len(found) == 1 else None
 
@@ -1262,6 +1279,11 @@ def _resolve_anchor(
             _read_delivery_not_counted(
                 read, named, ctx, trace, stated, f"{fmt_date(stated)}, the day it states"
             )
+            if named is None and ctx.document_date is None:
+                trace.soft(
+                    f"The letter's own date is missing, so we counted from the one delivery day it states "
+                    f"({fmt_date(stated)}) — please check that this is the day it was delivered."
+                )
             return _against_entered(_Anchor(stated, "stated_receipt"), ctx, trace)
         if ctx.received_confirmed and ctx.received_date:
             return _Anchor(ctx.received_date, "receipt", served=served)
@@ -1415,16 +1437,24 @@ def _apply_delivery(
     if scope == "ao" and calendar_de.normalize_region(ctx.recipient_region) != region:
         delivery_region = None  # regional holidays only count when they apply at both places
     arrived = ctx.received_date if ctx.received_confirmed else None
+    # a month instead of four days only for a letter posted to an address abroad; counted back from the delivery day,
+    # the domestic day is the earlier one
+    abroad = scope == "ao" and channel == "post" and ctx.sent_abroad is not None and not backward
     delivery = resolve_delivery(
         anchor.day,
         scope=scope,
         channel=channel,
         region=delivery_region,
+        abroad=abroad,
         arrived=arrived,
         federal=ctx.federal_authority,
         may_be_in=_land_signs(ctx, backward=backward),
+        begun=min(ctx.matter_days, default=None),
     )
+    if abroad:
+        trace.at_home = resolve_delivery(anchor.day, scope=scope, region=delivery_region).day
     trace.older_matter = delivery.older_matter
+    trace.newer_matter = delivery.newer_matter
     trace.third_day = delivery.third_day
     trace.extend(delivery.steps)
     if delivery.uncertainty:
@@ -1628,6 +1658,44 @@ def _older_matter_note(
         + _act_by(ctx, earlier, nature, region, postal_buffer_days)
     )
     trace.use(OLDER_MATTER_RULE)
+
+
+def _newer_matter_note(
+    ctx: RuleContext, trace: Trace, due: date, periods: list[_Count], region: str | None, shift: bool
+) -> None:
+    """In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern, when the letter gives a day before the switch to the
+    4th day for the start of its matter (``ctx.matter_days``: the application, the hearing, the objection), the 3rd day
+    counts (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V). Code finds that day in the letter's words, and one it
+    gives for another matter keeps the earlier date all the same: the note names the deadline from the 4th day, one
+    level less confident — please check."""
+    if trace.newer_matter is None:
+        return
+    land, day = trace.newer_matter
+    later = min(_date_from(day, period, region, shift) for period in periods)
+    if later == due:
+        return
+    provision, switch = VWVFG_OLD_PROCEDURES[land]
+    trace.soft(
+        f"The letter gives {fmt_date(min(ctx.matter_days))} for the start of its matter, before "
+        f"{calendar_de.REGION_NAMES[land]} moved to the 4-day rule on {switch}, so we counted the old 3rd day "
+        f"({provision}). If this matter really began later, the letter counts as delivered on {fmt_date(day)} and the "
+        f"deadline is {fmt_date(later)} — please check."
+    )
+
+
+def _abroad_note(
+    ctx: RuleContext, trace: Trace, periods: list[_Count], region: str | None, shift: bool
+) -> None:
+    """A tax letter whose address block names another country counts as delivered one month after posting
+    (§ 122 Abs. 2 Nr. 2 AO), weeks after the 4th day of a letter posted in Germany. Code read the country in the
+    address block: the note names the earlier deadline, one level less confident — please check."""
+    if trace.at_home is None:
+        return
+    earlier = min(_date_from(trace.at_home, period, region, shift) for period in periods)
+    trace.soft(
+        f"The letter is addressed to {ctx.sent_abroad}, so we counted one month after posting. If it was posted to "
+        f"an address in Germany, the deadline is {fmt_date(earlier)} — please check the address on the letter."
+    )
 
 
 def _third_day_note(
@@ -2288,6 +2356,8 @@ def _compute_relative(
         _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
         _late_receipt_note(ctx, trace, event, due, counted_with, place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
+        _newer_matter_note(ctx, trace, due, periods, place, shift)
+        _abroad_note(ctx, trace, periods, place, shift)
         _third_day_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if late is not None:
         _private_late_note(trace, ctx, late, due)

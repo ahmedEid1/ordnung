@@ -174,8 +174,10 @@ def appointment(d: date, *, region: str | None) -> date:
 
 
 def term_end(start: date, months: int, *, region: str | None) -> date:
-    """Term 'from <start> for n months': § 187 Abs. 2, § 188 Abs. 2 Alt. 2 BGB."""
-    return plus_months(start, months) - timedelta(days=1)
+    """Term 'from <start> for n months': § 187 Abs. 2, § 188 Abs. 2 Alt. 2 BGB — or the last day of a month without
+    the start's day (§ 188 Abs. 3 BGB: 31 May for six months ends on 30 November)."""
+    day = plus_months(start, months)
+    return day if day.day < start.day else day - timedelta(days=1)
 
 
 def cancel_by(start: date, months: int, notice: int, *, region: str | None) -> date:

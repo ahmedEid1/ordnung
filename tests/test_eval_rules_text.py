@@ -384,3 +384,40 @@ def test_the_prompt_s_examples_are_what_the_engine_computes(
         full=fmt_date(computed), date=f"{day} {computed.year}", day=day, short=fmt_date(computed, year=False)
     )
     assert expected in prompt
+
+
+def test_the_prompt_s_notice_to_a_quarter_s_end_is_what_the_engine_computes(prompt: str) -> None:
+    from ordnung.models import ContractTerms
+    from ordnung.rules.contracts import compute_contract
+
+    garage = ContractTerms(
+        category="rent", own_let=True, start_date="2024-01-01", notice_value=6, notice_unit="weeks"
+    ).model_copy(update={"notice_to": "quarter"})
+    result = compute_contract(garage, RuleContext(today=D("2026-09-25")))
+    assert result.cancel_by is not None and result.earliest_exit is not None
+    end = D(result.earliest_exit)
+    written = f"cancel by {fmt_date(D(result.cancel_by))} for {end.day} {end:%b} {end.year}"
+    assert written in " ".join(prompt.split())
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        # each stands for one rule of the engine a letter's words switch on, so the baseline must be told it
+        "count the 3rd day and name the 4th day's later deadline",  # Delivery.newer_matter
+        "the letter's own address block names another country",  # RuleContext.sent_abroad
+        "§ 122 AO anywhere in an authority's letter",  # delivery.notified_under_ao
+        "On a letter without a date of its own, the one delivery day it states counts too",  # stated_delivery_day
+        "is a time to wait, not a deadline",  # plan.only_opens
+        "nor for one the letter only announces",  # routing.names_statement
+        "a parking space or garage let on its own",  # ContractTerms.own_let
+        "association's membership (its statutes count",  # ContractTerms.association
+        "31 Aug 2022 and renews for months",  # contracts._maybe_old
+        'Notice "zum Ende der Laufzeit" while the term isn\'t stated',  # contracts._term_unread
+        "stay the contract's 30 days",  # contracts._nearly_equal
+        "paid once, with no term, renewal or notice stated: no cancellation date",  # contracts._one_off
+        "counts from the invoice date and conflicts only when earlier",  # conflicts, a period without a start
+    ],
+)
+def test_the_prompt_tells_every_rule_the_letter_s_own_words_switch_on(prompt: str, rule: str) -> None:
+    assert rule in " ".join(prompt.split())

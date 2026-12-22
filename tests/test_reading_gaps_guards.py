@@ -995,3 +995,44 @@ def test_the_notice_s_two_dates_say_which_is_the_reading_s() -> None:
     labels = [step.label for step in computed.receipt.steps]
     assert any(label.startswith("Claude's reading gives") for label in labels)
     assert not any(label.startswith("The date as read from the letter") for label in labels)
+
+
+# --------------------------------------------------------------------------------------------------
+# What a notice counts from, when it also speaks of a service
+# --------------------------------------------------------------------------------------------------
+
+CONSENTED = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben "
+    "werden. Da Sie der elektronischen Zustellung zugestimmt haben, gilt der Bescheid am vierten Tag nach der Absendung "
+    "als bekannt gegeben."
+)
+STARTS_AFTER = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.",
+    "Die Frist beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
+)
+AFTER_SERVICE = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Zustellung Widerspruch erhoben "
+    "werden. Ein einfacher Brief gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben."
+)
+
+
+def test_a_notice_that_writes_out_deemed_delivery_counts_from_it() -> None:
+    """A consent to electronic service, or the start of the period in the sentence after, leaves the notice's month
+    counted from notification (the 4th day); its own "nach Zustellung" counts from the letter's date, the safe start."""
+    for body, notified in (((CONSENTED,), True), (STARTS_AFTER, True), ((AFTER_SERVICE,), False)):
+        pages = [page(*TOP, "Datum: 06.11.2026", *BODY, *body)]
+        [notice] = remedy_notices(pages)[:1]
+        assert notice.notified is notified, body
+        rival = notice_rival(blank(**COMPLETE), pages)
+        assert rival is not None and rival.served is not notified
+        assert (rival.spec.delivery_rule == "de_admin_post") is notified
+
+
+def test_an_objection_counted_from_its_own_posting_day_needs_no_letter_date() -> None:
+    from ordnung.ingest.gaps.reading import _computable
+    from ordnung.models import DateSpec
+
+    counted: dict[str, Any] = {**ONE_MONTH, "nature": "objection"}
+    assert _computable(DateSpec(**counted, anchor_date="2026-11-06"), dated=False)
+    assert not _computable(DateSpec(**counted), dated=False)
+    assert _computable(DateSpec(**counted), dated=True)

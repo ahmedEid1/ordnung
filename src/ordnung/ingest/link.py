@@ -609,7 +609,9 @@ def upsert_contract(
         contract = store.update_contract(existing.id, **_unedited(existing, values, None))
         trace.set(**facts.contract("filled", contract.id))
     computed = compute_contract(
-        contract.terms(party.kind if party else None), rule_ctx, postal_buffer_days=postal_buffer_days
+        contract.terms(party.kind if party else None, party.name if party else None),
+        rule_ctx,
+        postal_buffer_days=postal_buffer_days,
     )
     return store.update_contract(contract.id, computed=computed)
 

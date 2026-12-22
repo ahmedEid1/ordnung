@@ -343,7 +343,7 @@ def contract_computation(
 ) -> ContractComputation:
     """Fresh cancellation dates for ``contract`` as of ``today`` (regional holidays of the party's Land)."""
     ctx = RuleContext(today=today, country=profile.country, region=party.region if party else None)
-    terms = contract.terms(party.kind if party else None)
+    terms = contract.terms(party.kind if party else None, party.name if party else None)
     return compute_contract(terms, ctx, postal_buffer_days=postal_buffer(profile))
 
 
@@ -1006,7 +1006,7 @@ class Ledger:
 
         A letter opens one when its reading is a price increase with an effective date and it belongs to
         an active contract (:meth:`linked_contract`); the rules engine computes the window
-        (:func:`price_increase_receipt`, with the letter's own date as the earliest possible arrival), and it
+        (:func:`price_increase_receipt`, from the confirmed arrival, else the letter's own date as the earliest), and it
         counts while its last day has not passed. A health insurer's opens only with a higher Zusatzbeitrag
         stated as numbers (:func:`zusatzbeitrag_raised`). The ``price_increase_right`` Idea and Ask's record
         read these same windows, so Ask never states a right the Idea withholds, and the benchmark's Ordnung
@@ -1032,6 +1032,8 @@ class Ledger:
                     country=self.profile.country,
                     region=party.region if party else None,
                     document_date=parse_day(doc.doc_date),
+                    received_date=parse_day(doc.received_date),
+                    received_confirmed=doc.received_date is not None,
                 )
                 receipt = price_increase_receipt(
                     change,
@@ -1112,8 +1114,9 @@ def price_increase_receipt(
     """The statutory special cancellation window a letter's price increase opens on a contract of ``category``
     while it is still open (:meth:`Ledger.price_increase_windows`; the benchmark's Ordnung condition scores the
     same, ``evals.conditions``), or ``None``: the reading must be a price increase with an effective date, the
-    category must give a special right (:func:`~ordnung.rules.price_increase_window`, counted with the letter's
-    own date in ``ctx`` as the earliest possible arrival — the safety policy), its last day must not have passed
+    category must give a special right (:func:`~ordnung.rules.price_increase_window`, counted from the day
+    the person confirmed the letter arrived, else from the letter's own date in ``ctx`` as the earliest possible
+    arrival — the safety policy), its last day must not have passed
     (``ctx.today``), and a health insurer's must state a higher Zusatzbeitrag as numbers
     (:func:`zusatzbeitrag_raised`)."""
     effective = parse_day(change.effective_date) if change is not None else None
@@ -1122,7 +1125,7 @@ def price_increase_receipt(
     receipt = price_increase_window(
         effective,
         category,
-        None,
+        ctx.received_date if ctx.received_confirmed else None,
         ctx,
         is_basic_supply=is_basic_supply,
         party_kind=party_kind,

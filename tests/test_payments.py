@@ -374,3 +374,36 @@ def test_nothing_else_is_paid_on_site() -> None:
     assert not pays_on_site(payment(kind="task", action=at_desk))
     debit = payment(action="Ensure sufficient funds for the direct debit.")
     assert is_direct_debit(debit) and is_collected_or_incoming(debit) and not pays_on_site(debit)
+
+
+TRANSFERS_WAVED_OFF = [
+    (
+        "Direct debit for the garden fees",
+        "Keep enough money in your account; no separate transfer is needed.",
+    ),
+    ("Jahresbeitrag per Lastschrift", "Bitte überweisen Sie nichts."),
+    ("Monthly tariff", "Make sure funds are available for the automatic monthly debit."),
+    ("Kfz-Steuer (Lastschrift)", "Eine Überweisung ist nicht nötig."),
+]
+TRANSFERS_STILL_ASKED_FOR = [
+    ("Gym fee (direct debit ended)", "Don't forget to transfer 29.90 € by 1 May."),
+    ("Gym fee (direct debit)", "Transfer 29.90 € if it was not debited by 1 May."),
+    ("Gym fee (direct debit)", "Transfer 29.90 € no later than 1 May."),
+    ("Beitrag (Lastschrift)", "Überweisen Sie den Betrag, falls keine Abbuchung erfolgt."),
+]
+
+
+def test_a_transfer_the_action_waves_off_is_none() -> None:
+    """ "No separate transfer is needed" on a direct debit named a transfer, so the to-do got a "send by" day. A
+    transfer asked for with a negation about something else stays one."""
+
+    def off(title: str, action: str) -> None:
+        assert not asks_for_transfer(action)
+        assert is_direct_debit(todo(title, action))
+
+    def asked(title: str, action: str) -> None:
+        assert asks_for_transfer(action)
+        assert not is_direct_debit(todo(title, action))
+
+    check_rows(TRANSFERS_WAVED_OFF, off)
+    check_rows(TRANSFERS_STILL_ASKED_FOR, asked)

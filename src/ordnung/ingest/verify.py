@@ -287,6 +287,23 @@ _UNIT_QUALIFIERS = _BUSINESS_QUALIFIERS | {"calendar", "full", "volle", "vollen"
 _NUMBER_LOOKBACK = 3
 
 
+#: A reading's own words that a day is over ("has already passed as of today").
+_SAYS_PASSED = re.compile(
+    r"\b(?:has|have|is|are|already|likely)\s+(?:already\s+|likely\s+|now\s+)?(?:passed|expired|overdue|in\s+the\s+past)\b",
+    re.IGNORECASE,
+)
+
+
+def wrongly_passed(warning: str, today: date) -> bool:
+    """Whether the model's warning says a day has passed although every day it writes (with its year) is today or
+    later: comparing days is code's to do, and the to-do's own date says what is left. A warning that names no day,
+    or one that is over, stays."""
+    if not _SAYS_PASSED.search(warning):
+        return False
+    days = [mention.as_date() for mention in parse_dates(warning)]
+    return bool(days) and all(day is not None and day >= today for day in days)
+
+
 def parse_periods(text: str) -> list[tuple[int, PeriodUnit]]:
     """``(amount, unit)`` periods stated in ``text`` with digits or number words
     ("innerhalb eines Monats" → ``(1, "months")``, "within 5 business days" → ``(5, "business_days")``), and as

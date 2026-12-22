@@ -4708,3 +4708,38 @@ def test_a_court_deadlines_receipt_cites_the_court_counting_rules() -> None:
         ctx(document_date="2026-09-21", delivery_scope="ao"),
     )
     assert {step.rule_id: step.citation for step in tax.steps}["bgb_187_1"] == catalog.citation("bgb_187_1")
+
+
+STATEMENTS_ANNOUNCED_OR_SENT = [
+    # still to come: no statement, whatever tenancy or billing period the letter names
+    ("Die Nebenkostenabrechnung für 2027 erhalten Sie spätestens Ende 2028.", False),
+    (
+        "Ihre Betriebskostenabrechnung folgt, sobald alle Rechnungen vorliegen; Abrechnungszeitraum 2027.",
+        False,
+    ),
+    ("Wir lesen am 11.01.2028 die Zähler für die Heizkostenabrechnung ab, Abrechnungsjahr 2027.", False),
+    ("You will receive the service charge statement by December 2028.", False),
+    # sent with the letter, or its result: a statement
+    ("Anbei erhalten Sie die Nebenkostenabrechnung 2027; zahlen Sie bis zum 01.03.2029.", True),
+    (
+        "Die Betriebskostenabrechnung 2027 ergibt eine Nachzahlung von 84,10 €, die wir bis 01.03.2029 erhalten.",
+        True,
+    ),
+    ("Einwendungen gegen die Heizkostenabrechnung 2027 richten Sie bitte schriftlich an uns.", True),
+]
+
+
+def test_a_statement_only_announced_is_none() -> None:
+    """A landlord's letter that says when the next Nebenkostenabrechnung will come, or reads the meters for it, brings
+    no twelve months to object (§ 556 Abs. 3 S. 5 BGB start with the statement)."""
+
+    def check(quote: str, statement: bool) -> None:
+        landlord = ExtractedParty(name="Muster Wohnen", kind="landlord")
+        extraction = reading(kind="other", title="Ihr Mietverhältnis", sender=landlord, items=[item(quote)])
+        assert routing.names_statement(extraction) is statement
+        # its title, or the model's own answer, names it one: as before
+        named = extraction.model_copy(update={"title": "Nebenkostenabrechnung 2027"})
+        assert routing.names_statement(named)
+        assert routing.names_statement(extraction.model_copy(update={"high_stakes_kind": "operating_costs"}))
+
+    check_rows(STATEMENTS_ANNOUNCED_OR_SENT, check)
