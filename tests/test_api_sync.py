@@ -485,8 +485,13 @@ async def test_an_emptied_folder_is_filled_again_from_the_computer_in_use(
     async with computer(tmp_path / "desk", engine=engine) as api:
         await connect(api, folder, "desktop")
         (folder / FOLDER_FILE).unlink()
-        found = await eventually(lambda: agent_of(api).problem)
-        assert found.code == "folder_empty" and found.actions == ["refill"]
+
+        def emptied() -> Any:  # a save under way when the file goes says "folder_missing" until the next look
+            seen = agent_of(api).problem
+            return seen if seen is not None and seen.code == "folder_empty" else None
+
+        found = await eventually(emptied)
+        assert found.actions == ["refill"]
         filled = await api.client.post("/api/sync/refill")
         assert filled.status_code == 200 and filled.json()["problem"] is None
         assert (folder / FOLDER_FILE).is_file()

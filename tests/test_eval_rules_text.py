@@ -141,6 +141,8 @@ def test_the_prompt_lists_the_regional_holidays_of_the_calendar(prompt: str) -> 
     for land in REGION_NAMES:
         for day in days:
             name = holiday_name(day, land)
+            if name == "Internationaler Frauentag":  # what the oldest supported holidays package calls it
+                name = "Frauentag"
             if name and not is_holiday(day) and day.weekday() != 6:
                 calendar.setdefault(name, set()).add(land)
     assert set(calendar) == set(HOLIDAY_LABELS)
