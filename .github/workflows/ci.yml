@@ -448,13 +448,14 @@ jobs:
     # one process (see the test step). macOS runs on main, by hand and weekly, not on a pull request, as one job with
     # every test of both parts: it takes 3 to 4 minutes, but on one pull request of three its runner was 10 minutes
     # in coming and on another none came: after 15 minutes in the queue the job was cancelled, and a run failed
-    # whose other jobs had all passed
+    # whose other jobs had all passed. macos-15, not macos-latest (macOS 26): on 23 Dec 2026 four jobs in a row got no
+    # macos-latest machine. Both are Apple silicon; the Intel images have no wheel of cryptography to install
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       # each leg runs part `part` of the `parts` parts of the tests; the wheel's steps run in the last part
-      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"include":[{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}' || '{"include":[{"os":"macos-latest","part":1,"parts":1},{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}') }}
+      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"include":[{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}' || '{"include":[{"os":"macos-15","part":1,"parts":1},{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}') }}
     defaults:
       run:
         shell: bash

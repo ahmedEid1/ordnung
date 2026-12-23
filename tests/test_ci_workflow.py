@@ -1024,7 +1024,7 @@ def test_the_other_systems_job_runs_the_tests_whose_subject_differs_per_system()
     assert "--durations=20" in step["run"].split()  # each leg's long poles, on record in its log
     on_a_pull_request, on_every_other_event = _other_systems_legs(job)
     assert {leg["os"] for leg in on_a_pull_request} == {"windows-latest"}
-    assert {leg["os"] for leg in on_every_other_event} == {"macos-latest", "windows-latest"}
+    assert {leg["os"] for leg in on_every_other_event} == {"macos-15", "windows-latest"}
     assert [leg for leg in on_every_other_event if leg["os"] == "windows-latest"] == on_a_pull_request, (
         "Windows runs the same legs on a pull request and on every other event: change both matrices together"
     )
@@ -1059,7 +1059,7 @@ def test_each_per_system_test_runs_in_exactly_one_part_on_each_system() -> None:
                 f"each system's legs are parts 1..N once each: a missing part loses its tests ({system}: {parts})"
             )
             assert count in (1, 2), (system, parts)
-    assert ("macos-latest", 1, 1) in [(leg["os"], leg["part"], leg["parts"]) for leg in on_every_other_event]
+    assert ("macos-15", 1, 1) in [(leg["os"], leg["part"], leg["parts"]) for leg in on_every_other_event]
     assert "matrix.parts > 1" in job["name"] and "matrix.part" in step["name"]
     assert step["if"] == "${{ !cancelled() && steps.install.outcome == 'success' }}", (
         "the test step runs in every leg: a condition on matrix.part drops that part's tests"
