@@ -42,6 +42,7 @@ from ordnung.ingest.plan import (
     with_payment_note,
 )
 from ordnung.ingest.verify import ground_evidence
+from ordnung.ingest.weekdays import WeekdaySlip, find_slip
 from ordnung.models import (
     ComputationReceipt,
     DateNature,
@@ -103,11 +104,14 @@ def _verified(
     "Please check") until the person confirms it. The period the letter's own notice gives is set beside a
     to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`).
     ``letter_date``: the letter's own date as stored, for a period counted from it ("nach dem Briefdatum":
-    :func:`~ordnung.ingest.plan.consistency_reasons`)."""
+    :func:`~ordnung.ingest.plan.consistency_reasons`). A weekday that does not fit the to-do's date
+    (:func:`~ordnung.ingest.weekdays.find_slip`) is found again the same way — but the printed day itself, once the
+    person confirmed it, stays theirs."""
     evidence = item.evidence[0] if item.evidence else None
     extracted = _extracted(item, spec)
     reasons: tuple[str, ...] = ()
     rivals: tuple[Rival, ...] = ()
+    slip: WeekdaySlip | None = None
     if evidence is not None and item.grounding != "user":
         reasons = consistency_reasons(extracted, pages, letter_date=letter_date)
         if is_check_slot(item.slot_key):
@@ -115,10 +119,17 @@ def _verified(
     if evidence is not None:
         # a confirmed to-do keeps the letter's other dates: the date the person confirmed was the earlier one
         rivals = find_rivals(extracted, [extracted, *others], pages)
+        if item.grounding != "user" or item.due_date != spec.date:
+            slip = find_slip(extracted, pages)
     grounding = "user" if item.grounding == "user" else (evidence.grounding if evidence else "unverified")
     graded = (evidence or _placeholder_evidence(item)).model_copy(update={"grounding": grounding})
     return VerifiedItem(
-        item=extracted, evidence=graded, reasons=reasons, slot_key=item.slot_key or item.id, rivals=rivals
+        item=extracted,
+        evidence=graded,
+        reasons=reasons,
+        slot_key=item.slot_key or item.id,
+        rivals=rivals,
+        slip=slip,
     )
 
 

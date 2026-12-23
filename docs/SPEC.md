@@ -712,6 +712,23 @@ the same). The deadlines the law adds to a high-stakes letter (§ 4 KSchG, § 69
 from the earlier of the letter's two dates for itself in the same way, with the same receipt step,
 warning and "Please check" (its evidence the page's line with the other date).
 
+A payment's period is read in the usual forms — from the invoice's date or its arrival, or without a
+start as net days ("Zahlbar 14 Tage netto") — in its own sentence, not with the table above it, whose
+rows end in a sum and no full stop; words that refuse a discount ("ohne Abzug", "kein Skonto") don't make
+it one. When a to-do quotes such a period but takes the date the letter prints elsewhere ("Zahlungsziel:
+…"), its own sentence is the second date.
+
+**A weekday that does not fit its date** (`ingest/weekdays.py`, code only) is the same contradiction in
+one place: "Mittwoch, 21.05.2026", a Thursday. At **verify** the weekday right beside the to-do's date —
+before or after it, German or English, in full or cut short, on its line or in the next cell — is held
+against the calendar; not for a date without its year or one that reads two ways, a list, a series or
+opening hours, another date's weekday, a recurring to-do, money coming in, or a sentence not found on the
+page. At **compute** the to-do keeps the earlier of the printed date and the nearest day with the printed
+weekday (the next one when that is on or before the letter's own date; an appointment is never moved to a
+day already over), is `low` and "Please check" (`conflicting_dates`), and its warning names the date's
+real weekday and the weekday's day; for an appointment it says to ask the sender. A recompute finds it
+again; the printed day, once the person confirmed it, stays.
+
 **Incomplete reading** (`ingest/gaps/`, code only). The extraction schema requires only a letter's kind,
 title, summary and explanation, so a valid answer can leave out everything a person acts on (a prompt
 injection's aim). At **verify**, after the quotes are grounded, code checks every reading against the
