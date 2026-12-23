@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Final, Literal, NamedTuple
 
@@ -44,6 +44,10 @@ class DaySpan:
     def length(self) -> int:
         """How many days it is long."""
         return (self.last - self.first).days + 1
+
+    def to_the_day_before(self) -> DaySpan | None:
+        """The same days without the last one ("bis ausschließlich 04.01."), ``None`` when none is left."""
+        return replace(self, last=self.last - timedelta(days=1)) if self.last > self.first else None
 
     def covers(self, day: date) -> bool:
         """Whether ``day`` is one of them."""
@@ -93,18 +97,20 @@ class DefinedPeriod:
 class DayDefinition:
     """What a letter says about the days its period counts: the days ``left_out``, whether ``saturdays`` count
     (``None``: it doesn't say) and the letter's own ``words``. ``unread``: it names days, or a condition, that code
-    couldn't read."""
+    couldn't read — ``days_read``: but every day it names was read, so that when these change nothing, nothing can."""
 
     words: str
     periods: tuple[DefinedPeriod, ...]
     left_out: tuple[LeftOut, ...] = ()
     saturdays: bool | None = None
     unread: bool = False
+    days_read: bool = False
 
 
-#: Why a definition may not move a date later: not read in full, not beside the period, more than a month of days —
-#: or a period the law sets or a court, which the sender can't count its own way (:mod:`ordnung.rules.deadlines`).
-Doubt = Literal["unread", "elsewhere", "too_many", "law"]
+#: Why a definition may not move a date later: its days not read (``unread``) or only its other words (``unclear``), not
+#: beside the period, more than a month of days — or a period the law sets or a court, which the sender can't count its own
+#: way (:mod:`ordnung.rules.deadlines`).
+Doubt = Literal["unread", "unclear", "elsewhere", "too_many", "law"]
 
 
 class OwnDays(NamedTuple):
@@ -151,12 +157,15 @@ def own_days(
     doubt: Doubt | None = None
     if sum(days.length for days in left_out) > MOST_LEFT_OUT:
         doubt = "too_many"
-    elif len(saturdays) > 1 or any(definition.unread for definition in found):
+    elif len(saturdays) > 1 or any(one.unread and not one.days_read for one in found):
         doubt = "unread"
+    elif any(definition.unread for definition in found):
+        doubt = "unclear"
     elif not beside:
         doubt = "elsewhere"
+    said = dict.fromkeys(definition.words for definition in found)
     return OwnDays(
-        " … ".join(dict.fromkeys(definition.words for definition in found)),
+        " … ".join(one for one in said if not any(one in other and one != other for other in said)),
         left_out,
         saturdays.pop() if len(saturdays) == 1 else None,
         doubt,

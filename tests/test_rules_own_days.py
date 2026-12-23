@@ -46,10 +46,11 @@ def definition(
     only: bool = False,
     saturdays: bool | None = None,
     unread: bool = False,
+    days_read: bool = False,
     words: str = "der 24. und der 31. Dezember zählen nicht mit",
 ) -> DayDefinition:
     period = DefinedPeriod(amount, unit, plain_words(sentence), beside, only)
-    return DayDefinition(words, (period,), left_out, saturdays, unread)
+    return DayDefinition(words, (period,), left_out, saturdays, unread, days_read)
 
 
 def due(
@@ -62,6 +63,7 @@ def due(
     written: str = "2026-12-18",
     region: str | None = "HE",
     day: str | None = None,
+    legal_basis: str | None = None,
     **facts: Any,
 ) -> ComputationReceipt:
     """The date of a period from the letter's date (a Friday) — or before ``day`` — with these definitions."""
@@ -73,6 +75,7 @@ def due(
         anchor_date=day,
         nature=nature,
         text=text,
+        legal_basis=legal_basis,
     )
     ctx = RuleContext(
         today=D(written),
@@ -117,6 +120,11 @@ def test_the_days_a_letter_leaves_out(
 ) -> None:
     assert all(days.covers(D(day)) for day in inside)
     assert not any(days.covers(D(day)) for day in outside)
+
+
+def test_a_stretch_up_to_the_day_before() -> None:
+    assert CLOSURE.to_the_day_before() == DaySpan(D("2023-12-24"), D("2023-12-31"), yearly=True)
+    assert EVES[0].to_the_day_before() is None
 
 
 def test_the_length_of_what_is_left_out() -> None:
@@ -197,6 +205,10 @@ def test_definitions_beside_the_period_are_taken_together() -> None:
     assert own is not None
     assert own.words == "Arbeitstage sind Montag bis Freitag … der 24. und der 31. Dezember zählen nicht mit"
     assert (own.left_out, own.saturdays, own.doubt) == (EVES, False, None)
+    # words another definition repeats are shown once
+    longer = definition(*EVES, words="Arbeitstage sind Montag bis Freitag außer dem 24. und 31. Dezember")
+    own = own_days([weekdays, longer], 6, "business_days", QUOTE)
+    assert own is not None and own.words == longer.words
 
 
 def test_what_makes_a_definition_a_doubt() -> None:
@@ -209,6 +221,8 @@ def test_what_makes_a_definition_a_doubt() -> None:
     assert doubt(definition(month)) is None and month.length == MOST_LEFT_OUT
     assert doubt(definition(month, MovingDay(-46))) == "too_many"
     assert doubt(definition(*EVES, unread=True)) == "unread"
+    assert doubt(definition(*EVES, unread=True, days_read=True)) == "unclear"
+    assert doubt(definition(*EVES, unread=True), definition(unread=True, days_read=True)) == "unread"
     assert doubt(definition(saturdays=True), definition(saturdays=False)) == "unread"
     assert doubt(definition(*EVES, beside=False)) == "elsewhere"
 
@@ -299,6 +313,17 @@ def test_counted_back_the_days_left_out_make_it_earlier() -> None:
     assert about(receipt) == ""
 
 
+def test_counted_back_a_saturday_the_letter_counts_makes_it_later_and_is_said() -> None:
+    quote = "Sagen Sie spätestens 4 Arbeitstage vor dem 14. September 2026 ab."
+    facts: dict[str, Any] = {"amount": -4, "day": "2026-09-14", "quote": quote, "written": "2026-09-01"}
+    receipt = due(definition(saturdays=True, amount=4, sentence=quote, words="Samstage zählen mit"), **facts)
+    assert (due(**facts).due_date, receipt.due_date) == ("2026-09-07", "2026-09-08")
+    assert about(receipt) == (
+        "The letter counts Saturdays (“Samstage zählen mit”). A plain count of working days would end on Mon 7 Sep 2026: "
+        "acting by then is on time either way."
+    )
+
+
 def test_with_the_land_unknown_a_holiday_left_out_anyway_is_no_question() -> None:
     # 6 January is a holiday in three Länder; the letter leaves it out of its count itself
     epiphany = DaySpan(D("2027-01-04"), D("2027-01-06"))
@@ -327,10 +352,25 @@ def test_with_the_land_unknown_a_holiday_left_out_anyway_is_no_question() -> Non
         {"text": "gesetzliche Frist von 6 Arbeitstagen"},
         {"text": "nach § 28 VwVfG binnen 6 Arbeitstagen"},
         {"text": "the statutory period of 6 working days"},
+        # … by its name, an agreement, a court or an authority that isn't the sender
+        {"quote": "Laut Gesetz haben Sie dafür 6 Arbeitstage."},
+        {"quote": "Das Arbeitszeitgesetz lässt Ihnen 6 Arbeitstage."},
+        {"quote": "Gesetzlich vorgesehen sind 6 Arbeitstage."},
+        {"quote": "Der Haustarifvertrag verlangt den Antrag binnen 6 Arbeitstagen."},
+        {"quote": "Nach der Betriebsvereinbarung melden Sie sich binnen 6 Arbeitstagen."},
+        {"quote": "Das Landgericht erwartet Ihre Antwort binnen 6 Arbeitstagen."},
+        {"quote": "Die Baubehörde hat Ihnen 6 Arbeitstage gegeben."},
+        {"quote": "The court gave you 6 working days."},
+        {"quote": "Under the law you have 6 working days."},
+        # … a right a law or a contract gives
+        {"quote": "Den Kauf können Sie binnen 6 Arbeitstagen widerrufen."},
+        {"quote": "Kündigen können Sie binnen 6 Arbeitstagen."},
+        {"quote": "Einwendungen nehmen wir 6 Arbeitstage lang entgegen."},
+        {"quote": "Die Miete ist binnen 6 Arbeitstagen fällig."},
     ],
 )
 def test_a_period_the_law_or_a_court_sets_is_not_counted_the_senders_way(facts: dict[str, Any]) -> None:
-    receipt = due(definition(*EVES), **facts)
+    receipt = due(definition(*EVES, only=True), **facts)
     assert receipt.due_date == due(**facts).due_date
     assert step(receipt) == ""
     assert "set by law or by a court" in about(receipt) and "please check" in about(receipt)
@@ -341,6 +381,27 @@ def test_a_period_the_law_or_a_court_sets_is_not_counted_the_senders_way(facts: 
 @pytest.mark.parametrize("cited", ["§ 187 BGB", "§§ 187, 188 BGB", "§ 193 BGB"])
 def test_the_rules_for_counting_set_no_period(cited: str) -> None:
     assert due(definition(*EVES), text=f"binnen 6 Arbeitstagen ({cited})").due_date == "2026-12-30"
+    assert due(definition(*EVES), legal_basis=cited).due_date == "2026-12-30"
+
+
+@pytest.mark.parametrize(
+    "cited", ["§ 5 Abs. 1 EFZG", "§ 99 Abs. 3 BetrVG", "Art. 12 DSGVO", "§§ 187, 286 BGB"]
+)
+def test_a_provision_only_the_reading_cites_sets_the_period_too(cited: str) -> None:
+    receipt = due(definition(*EVES), legal_basis=cited)
+    assert receipt.due_date == "2026-12-29" and "set by law or by a court" in about(receipt)
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Melden Sie sich beim Amt binnen 6 Arbeitstagen.",
+        "Senden Sie alles fristgerecht binnen 6 Arbeitstagen, das hat insgesamt Zeit.",
+        "Zahlen Sie binnen 6 Arbeitstagen, gesetzliche Feiertage zählen nicht.",
+    ],
+)
+def test_a_period_the_sender_sets_itself_is_counted_its_way(quote: str) -> None:
+    assert due(definition(*EVES, only=True), quote=quote).due_date == "2026-12-30"
 
 
 @pytest.mark.parametrize(
@@ -366,12 +427,17 @@ def test_the_date_the_letters_way_is_named_unless_a_month_is_left_out() -> None:
     assert "it would be Wed 30 Dec 2026" in about(due(definition(*EVES, beside=False)))
     assert "it would be" not in about(due(definition(DaySpan(D("2026-12-19"), D("2027-03-31")))))
     assert "it would be" not in about(due(definition(unread=True)))
+    # nor when only some of the days were read: that date would be nobody's
+    assert "it would be" not in about(due(definition(*EVES, unread=True)))
+    assert "it would be Wed 30 Dec 2026" in about(due(definition(*EVES, unread=True, days_read=True)))
 
 
 def test_a_doubt_that_changes_nothing_is_not_shown() -> None:
     plain = due(written="2026-09-04")
     assert due(definition(*EVES, beside=False), written="2026-09-04") == plain
     assert due(definition(*EVES), written="2026-09-04", court=True) == due(written="2026-09-04", court=True)
+    assert due(definition(*EVES, unread=True, days_read=True), written="2026-09-04") == plain
+    assert about(due(definition(*EVES, unread=True), written="2026-09-04"))
 
 
 @pytest.mark.parametrize("facts", [{"unread": True}, {"beside": False}])
