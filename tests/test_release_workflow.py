@@ -261,8 +261,8 @@ def test_the_github_release_carries_the_versions_ci_tested() -> None:
 
 
 def test_ci_must_have_passed_on_the_tagged_commit() -> None:
-    """Being on main isn't enough: CI's run for that commit on main must have passed (a scheduled run skips the
-    tests, so only a push counts)."""
+    """Being on main isn't enough: CI's run for that commit on main must have passed (a run
+    started by hand or on a pull request doesn't count)."""
     build = _jobs()["build"]
     step = build["steps"][_step_index(build, "actions/workflows/ci.yml/runs")]
     assert step["env"] == {"GH_TOKEN": "${{ github.token }}"}
@@ -290,7 +290,7 @@ def test_the_actions_are_pinned_to_commits_of_the_versions_ci_uses() -> None:
     assert len(re.findall(r"uses: ", text)) == len(re.findall(r"uses: \S+@[0-9a-f]{40} # v", text))
     _pins_follow(ci)
     assert pinned["pypa/gh-action-pypi-publish"].startswith("v1.")  # its documented release/v1 line
-    assert set(pinned) - set(ci) == {"pypa/gh-action-pypi-publish"}  # ci.yml downloads the coverage halves
+    assert set(pinned) - set(ci) == {"pypa/gh-action-pypi-publish", "actions/download-artifact"}
     nvmrc = (ROOT / ".nvmrc").read_text(encoding="utf-8").strip()
     for job in _jobs().values():
         for step in job["steps"]:

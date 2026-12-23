@@ -3,7 +3,7 @@ the router phone access reads, sync's computer id, the durable writes' flush and
 Only types and shapes are checked, and that nothing failed on the way — the router lookup and the interface
 listing are best effort and log what they swallow, so a swallowed error fails here too.
 
-CI runs this file on Linux in every job and on macOS and Windows in the "Other systems" job, where the
+CI runs this file on Linux in every job and on macOS and Windows with scripts/check_system.py, where the
 ``route``/``arp``, ``ioreg``, registry, ``F_FULLFSYNC`` and ``fdesetup`` branches run (the other tests
 replace them).
 """

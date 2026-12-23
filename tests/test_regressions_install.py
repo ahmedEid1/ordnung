@@ -136,7 +136,7 @@ def test_help_shows_no_rest_markup() -> None:
 
 
 def test_dependency_floors_install_a_working_app() -> None:
-    """Below each of these floors the app was broken (CI's lowest-direct job installs the floors):
+    """Below each of these floors the app was broken (CI's Python 3.11 job installs the floors):
     typer crashed at start, fpdf2 broke the demo's replay, icalendar 6.0 made the .ics a 500 and
     holidays dropped the Fronleichnam warning."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
@@ -146,7 +146,7 @@ def test_dependency_floors_install_a_working_app() -> None:
     for name, needed in {"typer": "0.19", "fpdf2": "2.8.5", "icalendar": "6.1", "holidays": "0.66"}.items():
         assert Version(floors[name]) >= Version(needed), name
     # The pyproject said uvicorn>=0.30 and sse-starlette>=2.1, but mcp needs uvicorn 0.31.1 and sse-starlette
-    # 3.0, so CI's lowest-direct job installed those and the phone listener's test that claimed to run on uvicorn
+    # 3.0, so CI's Python 3.11 job installed those and the phone listener's test that claimed to run on uvicorn
     # 0.30 never did. The floors are at least what mcp requires, and the test names the floor it runs on.
     mcp_needs: dict[str, Version] = {}
     for line in importlib.metadata.requires("mcp") or []:

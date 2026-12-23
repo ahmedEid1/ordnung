@@ -7,7 +7,7 @@ of a locked byte fails. Linux open-file-description locks (``F_OFD_SETLK``) are 
 behave the same. The lock stays on byte 0, the byte 0.2.0 locks, so either version keeps the other out; the
 holder note starts at byte 1, so it can be read while the lock is held.
 
-Windows itself runs the real code in the "Other systems" CI job (``tests/test_cli.py``'s lock tests and
+Windows itself runs the real code in CI's Windows job (``tests/test_cli.py``'s lock tests and
 ``tests/test_backup.py``); there, and on macOS, the emulated tests here skip.
 """
 

@@ -1,7 +1,7 @@
 """Whether the disk under the data folder is encrypted (:mod:`ordnung.encryption`): only the system's own
 status commands, faked here — never run, never as administrator, never a shell line.
 
-Nothing here depends on the system the tests run on, so CI's "Other systems" job runs this file on macOS and
+Nothing here depends on the system the tests run on, so scripts/check_system.py runs this file on macOS and
 Windows too; tests/test_platform_smoke.py runs the real probe there."""
 
 from __future__ import annotations

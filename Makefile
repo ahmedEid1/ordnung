@@ -3,7 +3,7 @@ UV ?= uv
 SAMPLES_MANIFEST = src/ordnung/demo/samples/manifest.json
 DE_ZIP ?= DE.zip
 
-.PHONY: help install web-dev serve test lint typecheck check build-web openapi demo eval eval-report browser e2e ui-audit capture samples postcodes constraints build-constraints clean
+.PHONY: help install web-dev serve test lint typecheck check audit build-web openapi demo eval eval-report browser e2e ui-audit capture samples postcodes constraints build-constraints clean
 
 .DEFAULT_GOAL := help
 
@@ -36,6 +36,12 @@ typecheck:          ## mypy (strict, over the files pyproject.toml names); the w
 	cd web && npm run typecheck
 
 check: lint typecheck test   ## lint, types and tests (CI also runs the rules coverage gate, the benchmark's replays, the report's check, demo --check, the build check and e2e)
+
+# CVE-2026-137940 (Pillow 13.0.0: a crash in ImageMath's integer division) has no fixed release yet, and every older
+# version has more known flaws. Nothing here uses ImageMath. Take the exception out with the first Pillow that fixes it
+audit:              ## known flaws in the Python packages of constraints.txt and in the web app's own packages
+	uvx pip-audit --strict --no-deps --disable-pip -r constraints.txt --ignore-vuln CVE-2026-137940
+	cd web && npm audit --omit=dev --audit-level=high
 
 build-web:          ## build the SPA into src/ordnung/web/dist
 	cd web && npm run build
