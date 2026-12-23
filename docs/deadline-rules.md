@@ -100,7 +100,7 @@ below). Concretely:
 | Reading counts a period forward that the letter counts back ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as two weeks *after* 14.01.2027) | Counts it back from that date, the earlier day, when a word that counts back follows the period itself ("vor", "vorher", "zuvor", "before", "prior to", "in advance"); `medium`, "please check" (`period_counted_back`). Words that leave the direction open, or a period counted back with no date to count back from, keep the reading's date at `low` (`period_direction_unclear`). Section 3. |
 | Reading ends a period on a day of its month ("bis zum Ende des Folgemonats") that the item's sentence doesn't name | Keeps the earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Section 3. |
 | Reading counts a period from a day its own sentence doesn't write ("14 Tage nach Rechnungsdatum", "zwei Wochen vor Kursbeginn", "ab dem Tag der Lieferung", "den Termin … drei Werktage vorher") | Counts it as the letter's day when the letter writes it for that event elsewhere: the invoice's or the letter's own date (beside its label, or the letter's date as read when the letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside its words — the only such day, or the one the words pick ("die letzte Ware": the latest). Any other day — one the letter doesn't write, writes for something else or as yet to come, or one of two the words don't choose between — `medium`, "please check" (`date_not_in_quote`). A delivery, conclusion or order is a day it happened: never one after the letter's date, one only promised ("Die Lieferung erfolgt am …") or a bound ("Lieferung bis spätestens …", "frühestens ab …") — the goods may come earlier, and the period with them. |
-| Letter says which days its period in working days leaves out, but part of it can't be read ("zwischen den Jahren", "unsere Brückentage", a condition), the rest of the sentence or the next may deny or limit it ("(gilt nur für den Versand)"), another period may be meant, it would leave out more than 31 days, or the law, a court or a contract may set the period | Counts plainly, the earlier date, quotes the letter's words and names the date they would give when it can be told; `medium`, "please check" (section 2, "The letter's own count"). Nothing is said when the letter's count gives the same date. |
+| Letter names days near its period in working days that don't count, but doesn't clearly mean this period ("Die Schließtage vom … bis … zählen nicht mit"), takes it back ("Dies gilt nicht für …"), or the law, a court or a contract may set the period | Keeps the earlier date of the two counts, quotes the letter's words and names the other date; `medium`, "please check" (section 2, "The letter's own count"). Nothing is said when both counts give the same date. Days that can't be told ("diese Tage", "zwischen den Jahren") or that are more than a month are noted only for a date counted back, which they could make earlier. |
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure) — for a court's letter too, whose stated day of service a later day entered never replaces. |
@@ -158,26 +158,25 @@ failure → `low`. The reasons are listed in `warnings` in plain English.
   (BGH VIII ZR 206/04) — except for paying rent, where the 3rd working day counts business days
   (BGH VIII ZR 129/09; section 8, "Paying rent").
 - **The letter's own count.** Whoever sets a period in working days may say how it counts: §§ 187–193 BGB only
-  interpret a period that doesn't (§ 186 BGB). When the letter plainly says, beside the period, which days don't
-  count — "der 24. und der 31. Dezember zählen nicht mit", "unsere Betriebsferien vom 23.12. bis 02.01.
-  werden nicht mitgerechnet", "als Werktage gelten Montag bis Freitag", "24 and 31 December are not counted" —
-  the period is counted that way, forward and backward (`letter_counts_days`). The receipt quotes the letter, names
-  the days left out, and names the earlier date a plain count gives. Code finds the words on the letter's visible
-  text and must know every one of them, in the whole sentence (`ordnung.ingest.day_definitions`); a mere closure ("vom
-  24.12. bis 01.01. geschlossen") moves nothing, nor what a bill or a leave account leaves out ("die Tage vom 21.12.
-  bis 31.12. sind nicht berücksichtigt"), nor a day the letter says does count ("alle Tage außer Sonn- und Feiertagen,
-  also auch der Samstag").
-  - *Whose days?* A definition is about the nearest period only: the one it stands right behind, the one in its own
-    sentence, else the one in the sentence before. "Die Lieferzeit beträgt 3 bis 5 Werktage (Mo–Fr)" says nothing of
-    the time to pay. *Arbeitstage*, *Werktage*, *Bankarbeitstage* and *Geschäftstage* (§ 675n Abs. 1 BGB: a bank's own
-    payments) are four kinds of day.
-  - *Until when?* A stretch includes its last day — but "bis ausschließlich 04.01." does not, and with "until 4
-    January", or when the place opens again that day, the letter leaves it open.
-  - *Whose period?* Only the sender's own. One set by a law (named in the sentence or by the reading's `legal_basis`), a
-    collective agreement, a court or another authority, and the time for a notice, a withdrawal, an objection or the rent
-    are never counted a sender's way.
+  interpret a period that doesn't (§ 186 BGB). The period is counted the letter's way, forward and backward
+  (`letter_counts_days`), when a plain statement that code knows surely means it (`ordnung.ingest.day_definitions`):
+  - the very next sentence of the paragraph, when it names the kind of working day ("Der 24. und der 31. Dezember
+    gelten nicht als Arbeitstage"), the weekdays that count ("Als Werktage gelten Montag bis Freitag; …") or the period
+    ("Bei der Berechnung der Frist …");
+  - the bracket or the last clause right behind the period ("(ohne den 24. und 31. Dezember)", ", ausgenommen
+    Heiligabend").
 
-  In doubt the earlier date stays (section 1).
+  The receipt quotes the letter, names the days left out, and names the earlier date a plain count gives.
+  - Other days near the period that "zählen nicht mit" are only a reason to check, and the earlier date stays
+    (section 1): a letter also counts days of absence, of a contract or of a repair. So is a statement beside a second
+    period or another duration, about another kind of working day (*Arbeitstage*, *Werktage*, *Bankarbeitstage* and
+    *Geschäftstage* are four), or followed by a sentence that takes it back or names its last day as the day of
+    reopening.
+  - A closure ("vom 24.12. bis 01.01. geschlossen"), opening hours, a slow office ("nicht mit einer Antwort
+    gerechnet"), and whatever a bill or a benefit leaves out from, until or after a date say nothing about the period.
+  - Only the sender's own period is counted so. One set by a law (named in the sentence or by the reading's
+    `legal_basis`), a collective agreement, a court or another authority, and the time for a notice, a withdrawal, an
+    objection or the rent never is.
 - **Holidays** come from the [`holidays`](https://pypi.org/project/holidays/) package
   (`holidays.Germany(subdiv=…)`). The nine nationwide holidays always count. Regional ones (e.g.
   Fronleichnam, Allerheiligen, Reformationstag, Buß- und Bettag, Frauentag in Berlin) count **only

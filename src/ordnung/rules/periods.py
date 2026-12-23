@@ -25,6 +25,7 @@ from typing import Literal
 from ordnung.models import ComputationStep, PeriodUnit
 from ordnung.rules import calendar_de, catalog
 from ordnung.rules.explain import capitalize_first, fmt_date, fmt_period, reason_phrase
+from ordnung.rules.own_days import DaySpan
 
 PeriodMode = Literal["event", "day_start"]
 
@@ -55,7 +56,7 @@ def _step(label: str, d: date | None, rule_id: str) -> ComputationStep:
 
 
 def _event_end(
-    start: date, amount: int, unit: PeriodUnit, region: str | None, left_out: Sequence[calendar_de.Days]
+    start: date, amount: int, unit: PeriodUnit, region: str | None, left_out: Sequence[DaySpan]
 ) -> tuple[date, str]:
     if unit == "days":
         return start + timedelta(days=amount), "bgb_188"
@@ -93,7 +94,7 @@ def add_period(
     *,
     mode: PeriodMode = "event",
     region: str | None = None,
-    left_out: Sequence[calendar_de.Days] = (),
+    left_out: Sequence[DaySpan] = (),
 ) -> tuple[date, list[ComputationStep]]:
     """Compute the last day of a period of ``amount`` ``unit`` starting at ``start``.
 
@@ -124,7 +125,7 @@ def add_period(
 
 
 def _latest_before_counted_days(
-    end: date, amount: int, region: str | None, *, werktage: bool, left_out: Sequence[calendar_de.Days]
+    end: date, amount: int, region: str | None, *, werktage: bool, left_out: Sequence[DaySpan]
 ) -> date:
     d, found = end, 0
     while found < amount:
@@ -140,7 +141,7 @@ def latest_receipt_for(
     unit: PeriodUnit,
     region: str | None = None,
     *,
-    left_out: Sequence[calendar_de.Days] = (),
+    left_out: Sequence[DaySpan] = (),
 ) -> date:
     """Latest day a declaration can arrive so that a period of ``amount`` ``unit`` fits before ``end``.
 

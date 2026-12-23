@@ -58,7 +58,7 @@ from ordnung.rules.explain import (
     ordinal,
     reason_phrase,
 )
-from ordnung.rules.own_days import DayDefinition, Doubt, LeftOut, OwnDays, counted_with, own_days
+from ordnung.rules.own_days import DayDefinition, DaySpan, Doubt, counted_with, own_days
 from ordnung.rules.periods import (
     add_months,
     add_period,
@@ -436,7 +436,7 @@ class RuleContext:
     (§ 122 Abs. 2 Nr. 2 AO) — unless the person lives in a German Land by their own profile (``recipient_region``):
     then the domestic day, the earlier one, counts and a note names the later (:func:`_abroad_note`).
     ``day_definitions``: what the letter itself says about the days its periods in working days count ("der 24. und der
-    31. Dezember zählen nicht mit"), found in code on its own text
+    31. Dezember gelten nicht als Arbeitstage"), found in code on its own text
     (:func:`ordnung.ingest.day_definitions.day_definitions`): such a period is counted the letter's way
     (:func:`_letters_count`), never one the law or a court sets.
     """
@@ -1565,7 +1565,7 @@ class _Count(NamedTuple):
     amount: int
     unit: PeriodUnit
     day: int | None = None
-    left_out: tuple[LeftOut, ...] = ()
+    left_out: tuple[DaySpan, ...] = ()
 
 
 def _month_day(end: date, day: int | None) -> date:
@@ -1683,9 +1683,8 @@ _COUNTING_CITED = re.compile(
 _OWN_COUNT_NATURES = ("payment", "declaration", "other")
 #: Why a definition of the days a period counts did not make its date later (:data:`~ordnung.rules.own_days.Doubt`).
 _NOT_COUNTED_SO: dict[Doubt, str] = {
-    "unread": "we couldn't read all of it",
-    "unclear": "we couldn't read all of it",
-    "elsewhere": "it doesn't say so beside this period, or not clearly about it",
+    "unread": "we couldn't read which days",
+    "unclear": "it may not mean this period",
     "too_many": "that would leave out more than a month of days",
     "law": "this may be a period set by law or by a court, or agreed in a contract, which a letter can't count its own way",
 }
@@ -1695,7 +1694,7 @@ class _LettersCount(NamedTuple):
     """A period in working days the letter itself says how to count (:func:`_letters_count`): what it says
     (``own``), and the period counted ``plain`` (as if it said nothing), the ``letters`` way, and as it is ``used``."""
 
-    own: OwnDays
+    own: DayDefinition
     plain: _Count
     letters: _Count
     used: _Count
@@ -1705,38 +1704,38 @@ def _letters_count(
     spec: DateSpec, ctx: RuleContext, period: _Count, statute: str | None
 ) -> _LettersCount | None:
     """``period`` counted the way the letter says it counts its working days (:func:`ordnung.rules.own_days.own_days`:
-    "der 24. und der 31. Dezember zählen nicht mit", "als Werktage gelten Montag bis Freitag"), ``None`` when it says
-    nothing about it. Whoever sets a period may say how it counts (§ 186 BGB) — but only its own: not a period the law
-    sets, a court's, a remedy's, a notice period or a rent's working day (§ 573c Abs. 1, § 556b Abs. 1 BGB). There, as
-    with a definition not read for certain, only what makes the date earlier is counted
+    "der 24. und der 31. Dezember gelten nicht als Arbeitstage", "als Werktage gelten Montag bis Freitag"), ``None``
+    when it says nothing about it. Whoever sets a period may say how it counts (§ 186 BGB) — but only its own: not a
+    period the law sets, a court's, a remedy's, a notice period or a rent's working day (§ 573c Abs. 1, § 556b Abs. 1
+    BGB). There, as with a definition not read for certain, only what makes the date earlier is counted
     (:func:`ordnung.rules.own_days.counted_with`) and :func:`_letters_count_note` says so."""
     own = own_days(ctx.day_definitions, period.amount, period.unit, ctx.quote)
     if own is None:
         return None
-    words = _words(spec, ctx)
-    if own.doubt is None and (
-        statute is not None
-        or ctx.court
-        or ctx.rent
-        or spec.nature not in _OWN_COUNT_NATURES
-        or _REMEDY_WORDS.search(words)
-        or _SET_BY_LAW.search(words)
-        or _cites_a_law(spec.legal_basis or "")
-    ):
-        own = own._replace(doubt="law")
+    if own.doubt is None and not _sets_it_itself(spec, ctx, statute):
+        own = replace(own, doubt="law")
 
-    def counted(said: OwnDays) -> _Count:
+    def counted(said: DayDefinition) -> _Count:
         unit, left_out = counted_with(said, period.unit, backward=period.amount < 0)
         return period._replace(unit=unit, left_out=left_out)
 
-    return _LettersCount(own, period, counted(own._replace(doubt=None)), counted(own))
+    return _LettersCount(own, period, counted(replace(own, doubt=None)), counted(own))
 
 
-def _cites_a_law(basis: str) -> bool:
-    """Whether a reading's ``legal_basis`` cites more than the rules for counting (§§ 186–193 BGB): the period is then one
-    a provision or an agreement sets ("§ 5 Abs. 1 EFZG"), though its sentence may not say so."""
-    words = re.findall(r"[^\W_]+", basis)
-    return bool(_SET_BY_LAW.search(basis)) or not all(_COUNTING_CITED.fullmatch(word) for word in words)
+def _sets_it_itself(spec: DateSpec, ctx: RuleContext, statute: str | None) -> bool:
+    """Whether the sender sets the period itself, for an answer or a payment: nothing in the to-do, its sentence or its
+    ``legal_basis`` ("§ 5 Abs. 1 EFZG") names a law, a court or an agreement, but the rules for counting alone."""
+    basis = spec.legal_basis or ""
+    words = f"{_words(spec, ctx)}\n{basis}"
+    return (
+        statute is None
+        and not ctx.court
+        and not ctx.rent
+        and spec.nature in _OWN_COUNT_NATURES
+        and not _REMEDY_WORDS.search(words)
+        and not _SET_BY_LAW.search(words)
+        and all(_COUNTING_CITED.fullmatch(word) for word in re.findall(r"[^\W_]+", basis))
+    )
 
 
 def _letters_count_step(
@@ -1774,11 +1773,12 @@ def _day_list(days: list[date]) -> str:
 
 
 def _letters_count_note(
-    trace: Trace, found: _LettersCount, shown: date, plain: date, letters: date | None, *, backward: bool
+    trace: Trace, found: _LettersCount, shown: date, plain: date, letters: date, *, backward: bool
 ) -> None:
     """What the person should know about a count the letter defines: that the date ``shown`` is later than a plain
     count of working days gives (``plain``) — or, when the definition couldn't be followed, why not and the date it
-    would give (``letters``; ``None`` when it isn't counted at all): one level less confident, please check."""
+    would give (``letters``): one level less confident, please check. Days code can't tell say nothing counted forward,
+    where the plain date is the earlier one, but may make a date counted ``backward`` earlier than the one shown."""
     own = found.own
     if own.doubt is None:
         if shown > plain:
@@ -1788,12 +1788,11 @@ def _letters_count_note(
                 f"end on {fmt_date(plain)}: acting by then is on time either way."
             )
         return
-    if own.doubt in ("unclear", "elsewhere", "law") and letters == shown:
+    untold = own.doubt in ("unread", "too_many")
+    if letters == shown == plain and not (backward and untold):
         return
-    then = ""
-    if letters is not None and letters != shown and own.doubt != "unread":
-        then = f" Counted the letter's way it would be {fmt_date(letters)}."
-    if backward and own.doubt in ("unread", "too_many"):
+    then = "" if untold or letters == shown else f" Counted the letter's way it would be {fmt_date(letters)}."
+    if backward and untold:
         kept = "The date may be earlier than the one shown, so act earlier to be safe"
     else:
         kept = "We kept the earlier date"
@@ -2626,8 +2625,8 @@ def _compute_relative(
                 counted_back_from, -amount, period.unit, place, left_out=period.left_out
             )
 
-        letters = ends(own.letters) if own.own.doubt != "too_many" else None
-        _letters_count_note(trace, own, ends(own.used), ends(own.plain), letters, backward=backward)
+        letters = own.plain if own.own.doubt == "too_many" else own.letters
+        _letters_count_note(trace, own, *map(ends, (own.used, own.plain, letters)), backward=backward)
 
     send_by = (
         _send_by(trace, ctx, due, spec.nature, place, postal_buffer_days)

@@ -210,7 +210,7 @@ def dates_filed(lines: list[str], spec: dict[str, Any], **more: Any) -> list[str
 def test_the_last_day_of_a_period_the_letter_counts_its_own_way_gets_no_second_to_do() -> None:
     asks = "Bitte senden Sie uns die Erklärung innerhalb von 10 Arbeitstagen ab Briefdatum zurück."
     spec = period(10, "business_days", "document_date", "innerhalb von 10 Arbeitstagen", "declaration")
-    closed = "Die Zeit vom 24.12.2026 bis 06.01.2027 zählt dabei nicht mit."
+    closed = "Die Tage vom 24.12.2026 bis 06.01.2027 gelten nicht als Arbeitstage."
     last = "Bitte schicken Sie uns die Unterlagen bis spätestens 13.01.2027 zu."
     assert dates_filed([asks, closed, last], spec) == ["2027-01-13"]
     # without the letter's own count the period ends on 31 December: then the 13th is another date
@@ -379,7 +379,7 @@ async def test_a_deadline_the_law_adds_counts_from_the_earlier_day_and_asks(data
 
 
 PAY = "Bitte überweisen Sie den Betrag innerhalb von 7 Bankarbeitstagen ab Rechnungsdatum."
-OWN_DAYS = "Der 24. und der 31. Dezember zählen dabei nicht mit."
+OWN_DAYS = "Der 24. und der 31. Dezember gelten nicht als Bankarbeitstage."
 
 
 @pytest.mark.parametrize(
