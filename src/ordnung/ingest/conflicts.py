@@ -1180,12 +1180,26 @@ def _other_obligation(statement: _Statement, item: ExtractedItem, others: Sequen
     return item.amount is not None and bool(amounts) and all(abs(a - item.amount) >= 0.005 for a in amounts)
 
 
+#: What :func:`rival_statements` found in a letter, for :func:`find_rivals` of each of its to-dos.
+Statements = Sequence[_Statement]
+
+
+def rival_statements(pages: Sequence[PageInput]) -> Statements:
+    """The letter's statements :func:`find_rivals` looks through (:func:`letter_statements`): read once for all the
+    to-dos of a letter, as a long one takes a second."""
+    return letter_statements(pages, blocks=False)
+
+
 def find_rivals(
-    item: ExtractedItem, others: Sequence[ExtractedItem], pages: Sequence[PageInput]
+    item: ExtractedItem,
+    others: Sequence[ExtractedItem],
+    pages: Sequence[PageInput],
+    statements: Statements | None = None,
 ) -> tuple[Rival, ...]:
     """The letter's other statements that date the same obligation as ``item`` (see the module
     docstring); ``others`` are the reading's to-dos, ``item`` among them. Found in the text alone: whether
-    a statement's date differs from the to-do's is for :func:`settle` to say."""
+    a statement's date differs from the to-do's is for :func:`settle` to say. ``statements``: the letter's, when
+    already read (:func:`rival_statements`)."""
     if item.date.type == "none" or item.recurrence is not None or item.direction == "in":
         return ()
     nature = _nature(item)
@@ -1200,7 +1214,7 @@ def find_rivals(
     # says "innerhalb von 14 Tagen ab Rechnungsdatum", the date is the payment box's ("Zahlungsziel: 20.03.2026")
     periods: list[_Statement] = []
     elsewhere = False
-    for statement in letter_statements(pages, blocks=False):
+    for statement in rival_statements(pages) if statements is None else statements:
         if statement.letter_date is not None:
             if item.date.type == "relative":
                 rivals.append(
@@ -1232,14 +1246,17 @@ def find_rivals(
     return tuple(unique.values())
 
 
-def law_rivals(spec: DateSpec, pages: Sequence[PageInput]) -> tuple[Rival, ...]:
+def law_rivals(
+    spec: DateSpec, pages: Sequence[PageInput], statements: Statements | None = None
+) -> tuple[Rival, ...]:
     """For a deadline the law adds to the letter (``spec``, :func:`~ordnung.ingest.plan.sync_rule_items`):
-    the dates the letter gives for itself, each to count it from (:func:`settle_law`)."""
+    the dates the letter gives for itself, each to count it from (:func:`settle_law`). ``statements``: as for
+    :func:`find_rivals`."""
     rivals = {
         (statement.phrase, statement.letter_date): Rival(
             spec, statement.phrase, statement.grounding, statement.letter_date, statement.quote
         )
-        for statement in letter_statements(pages, blocks=False)
+        for statement in (rival_statements(pages) if statements is None else statements)
         if statement.letter_date is not None
     }
     return tuple(rivals.values())

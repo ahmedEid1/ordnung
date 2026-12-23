@@ -27,6 +27,13 @@ This module checks, in code and on the letter's own text, the date of every to-d
   payment or a deadline; for an appointment only the sender knows the day, so the note says to ask before the earlier
   one. A day on or before the letter's own date can't be meant: the next one with that weekday is named then. An
   appointment is never moved to a day already over (it would hide the one still to come).
+* :func:`start_slips` and :func:`settle_start` do the same for the day a **period counts from** ("innerhalb von zwei
+  Wochen ab Mittwoch, dem 21.05.2026", the server's note "Zugestellt am Mittwoch, den 21.05.2026", a posting day, the
+  letter's own date, the end of a job): counted from the date as printed, the deadline would end up to three days late
+  when the weekday is the right one. The whole letter is looked at once, whatever sentence a to-do quotes: a date it
+  writes with the wrong weekday and nowhere with the right one. The letter's own date only on one line (opening hours
+  stand above it). :func:`moved_start` gives the same facts with that day moved, the to-do is counted again, and a
+  start that makes no difference to its date is never mentioned.
 
 The rule only ever moves a date **earlier** than the one printed, so no wording in a letter can use it to push a
 deadline back; the letter's hidden text is not read.
@@ -36,8 +43,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
+from typing import Any
 
 from ordnung.ingest.conflicts import (
     CONFLICTING_DATES,
@@ -50,7 +58,7 @@ from ordnung.ingest.conflicts import (
 from ordnung.ingest.normalize import fold_punctuation
 from ordnung.ingest.verify import PageInput, grade_reading, locate_quote
 from ordnung.ingest.written_dates import DateMention, date_spans
-from ordnung.models import ComputationReceipt, ExtractedItem, Grounding
+from ordnung.models import ComputationReceipt, DateSpec, ExtractedItem, Grounding
 from ordnung.rules import RuleContext, compute_due
 from ordnung.rules.deadlines import parse_date
 from ordnung.rules.explain import fmt_date, month_name
@@ -116,12 +124,14 @@ _LINE_REACH = 160
 @dataclass(frozen=True)
 class WeekdaySlip:
     """A weekday the letter writes beside a date it does not fit: ``printed`` the date, ``weekday`` the day of the week
-    written (Monday = 0), ``statement`` the letter's words, ``grounding`` how their page was read."""
+    written (Monday = 0), ``statement`` the letter's words, ``grounding`` how their page was read, ``one_line`` whether
+    both stand on one line."""
 
     printed: date
     weekday: int
     statement: str
     grounding: Grounding = "verified"
+    one_line: bool = True
 
     @property
     def before(self) -> date:
@@ -206,7 +216,8 @@ def _dated(text: str) -> list[tuple[int, int, date | None]]:
 
 
 def _written(text: str, start: int, end: int) -> list[tuple[int, str]]:
-    """The weekdays the text writes right beside the date at ``text[start:end]``, each with the words of both."""
+    """The weekdays the text writes right beside the date at ``text[start:end]``, each with the words of both (as
+    written, line ends included)."""
     found = []
     match = _BEFORE.search(text[max(0, start - _REACH) : start])
     if match is not None:
@@ -240,23 +251,24 @@ def _places(text: str, page: int, grounding: Grounding) -> list[_Place]:
         fits = any(number == day.weekday() for number, _ in written)
         slip = None
         if written and not fits:
-            number, words = written[0]
-            words = re.sub(r"\s+", " ", words).strip(" ,|") + (")" if "(" in words else "")
-            slip = WeekdaySlip(day, number, words, grounding)
+            number, raw = written[0]
+            words = re.sub(r"\s+", " ", raw).strip(" ,|") + (")" if "(" in raw else "")
+            slip = WeekdaySlip(day, number, words, grounding, one_line="\n" not in raw)
         places.append(_Place(day, page, start, end, fits, slip))
     return places
 
 
-def find_slip(item: ExtractedItem, pages: Sequence[PageInput]) -> WeekdaySlip | None:
-    """The weekday that does not fit the to-do's date, where its sentence stands on the page (``None``: none is written
-    there, or it fits) — for an appointment, where the letter writes its day elsewhere when the sentence names no
-    weekday; and where the sentence doesn't write the date at all, in the place that does.
+@dataclass(frozen=True)
+class WrittenDays:
+    """A letter's pages folded (``texts``) and every date they write in full (``places``), read once for all its
+    to-dos (:func:`written_days`)."""
 
-    A reading may have settled it already ("Wednesday, 21 May 2026" read as Wednesday the 20th or the 27th): a date the
-    letter writes nowhere, that is the printed weekday's day before or after the date in its sentence, is that date's."""
-    day = parse_date(item.date.date) if item.date.type == "fixed" else None
-    if day is None or item.recurrence is not None or item.direction == "in" or not item.quote.strip():
-        return None
+    texts: tuple[str, ...]
+    places: tuple[_Place, ...]
+
+
+def written_days(pages: Sequence[PageInput]) -> WrittenDays:
+    """Every date the letter writes in full, with the weekday beside it (:func:`_places`)."""
     texts: list[str] = []
     places: list[_Place] = []
     for number, page in enumerate(pages):
@@ -264,6 +276,38 @@ def find_slip(item: ExtractedItem, pages: Sequence[PageInput]) -> WeekdaySlip | 
         text = "\n".join(line.strip() for line in fold_punctuation(raw).splitlines() if line.strip())
         texts.append(text)
         places += _places(text, number, grounding)
+    return WrittenDays(tuple(texts), tuple(places))
+
+
+def start_slips(written: WrittenDays) -> tuple[WeekdaySlip, ...]:
+    """Every day the letter writes with a weekday that does not fit it, and nowhere with its own, each once and in the
+    letter's order: a period that counts from one is counted from the earlier of the two days (:func:`settle_start`)."""
+    fitting = {place.day for place in written.places if place.fits}
+    slips: dict[date, WeekdaySlip] = {}
+    for place in written.places:
+        if place.slip is None or place.day in fitting:
+            continue
+        seen = slips.get(place.day)
+        if seen is None or (place.slip.one_line and not seen.one_line):
+            slips[place.day] = place.slip
+    return tuple(slips.values())
+
+
+def find_slip(
+    item: ExtractedItem, pages: Sequence[PageInput], written: WrittenDays | None = None
+) -> WeekdaySlip | None:
+    """The weekday that does not fit the to-do's date, where its sentence stands on the page (``None``: none is written
+    there, or it fits) — for an appointment, where the letter writes its day elsewhere when the sentence names no
+    weekday; and where the sentence doesn't write the date at all, in the place that does.
+
+    A reading may have settled it already ("Wednesday, 21 May 2026" read as Wednesday the 20th or the 27th): a date the
+    letter writes nowhere, that is the printed weekday's day before or after the date in its sentence, is that date's.
+    ``written``: the letter's dates, when already read (:func:`written_days`)."""
+    day = parse_date(item.date.date) if item.date.type == "fixed" else None
+    if day is None or item.recurrence is not None or item.direction == "in" or not item.quote.strip():
+        return None
+    written = written_days(pages) if written is None else written
+    texts, places = written.texts, written.places
     if all(place.slip is None for place in places):
         return None
     located = locate_quote(item.quote, [(number, text, [], "text") for number, text in enumerate(texts)])
@@ -375,4 +419,78 @@ def settle_slip(
             }
         ),
         receipt_fixed and written,
+    )
+
+
+def moved_start(
+    spec: DateSpec, ctx: RuleContext, slip: WeekdaySlip
+) -> tuple[DateSpec, RuleContext, date] | None:
+    """The same DateSpec and context with every start that is the slip's printed date moved to the nearest day with the
+    printed weekday, and that day — ``None`` when no start is that date: the start the reading names, a day of service
+    or posting the letter states, the end of a job or tenancy, or the letter's own date (only when the weekday stands
+    on its line). A start on or after the letter's date can't be meant before it: the next day with that weekday is
+    named then. A day of service the person entered as printed (the date on the envelope) is settled."""
+    printed, written = slip.printed, ctx.document_date
+    settled = ctx.received_confirmed and ctx.received_date == printed
+    changes: dict[str, Any] = {}
+    delivered = printed in ctx.delivery_days or printed in ctx.delivery_word_days
+    posted = printed in ctx.posting_days or printed in ctx.posting_word_days
+    named = spec.type == "relative" and parse_date(spec.anchor_date) == printed
+    own = printed == written and not (delivered or posted)
+    if own and not slip.one_line:
+        return None
+    earliest = written if written is not None and printed >= written and not own else date.min
+    day = min(
+        (day for day in (slip.before, slip.after) if day >= earliest),
+        key=lambda other: abs((other - printed).days),
+    )
+
+    def moved(days: tuple[date, ...]) -> tuple[date, ...]:
+        return tuple(day if other == printed else other for other in days)
+
+    if own:
+        changes["document_date"] = day
+    if delivered and not settled:
+        changes["delivery_days"] = moved(ctx.delivery_days)
+        changes["delivery_word_days"] = ctx.delivery_word_days | {day}
+    if posted:
+        changes["posting_days"] = moved(ctx.posting_days)
+        changes["posting_word_days"] = ctx.posting_word_days | {day}
+    if printed == ctx.end_date:
+        changes["end_date"] = day
+    if named and not (settled and spec.anchor == "receipt"):
+        spec = spec.model_copy(update={"anchor_date": day.isoformat()})
+    elif not changes:
+        return None
+    return spec, replace(ctx, **changes), day
+
+
+def settle_start(
+    printed: ComputationReceipt, moved: ComputationReceipt, slip: WeekdaySlip, day: date
+) -> ComputationReceipt | None:
+    """The receipt of a date that counts from a day whose weekday does not fit it: ``printed``, counted from the date
+    as printed, or ``moved``, from ``day``, the nearest with that weekday (:func:`moved_start`) — the earlier, with a
+    step and a warning that name both, rule ``conflicting_dates`` and ``low`` confidence. ``None`` when both give the
+    same date, or one gives none."""
+    own, other = parse_date(printed.due_date), parse_date(moved.due_date)
+    if own is None or other is None or own == other:
+        return None
+    kept, start = (moved, day) if other < own else (printed, slip.printed)
+    name = _DAYS[slip.weekday]
+    says = f"The letter says {name}, but {_plain(slip.printed)} is a {_DAYS[slip.printed.weekday()]}"
+    photo = " The page was read by AI, so look at the photo too." if slip.grounding == "model_read" else ""
+    warning = (
+        f"{says} (“{slip.statement}”), and this date counts from that day. The nearest {name} is {_plain(day)}. We "
+        f"count from {fmt_date(start)}, which gives the earlier date, {fmt_date(min(own, other))}; from "
+        f"{fmt_date(day if start == slip.printed else slip.printed)} it would be {fmt_date(max(own, other))} — please "
+        f"check which day is right.{photo}"
+    )
+    return kept.model_copy(
+        update={
+            "steps": [_step(f"{says} (“{slip.statement}”)", slip.printed), *kept.steps],
+            "rule_ids": list(dict.fromkeys([*kept.rule_ids, CONFLICTING_DATES])),
+            "warnings": [*kept.warnings, warning],
+            "summary": f"{kept.summary} {says}: one of the two is wrong.".strip(),
+            "confidence": "low",
+        }
     )
