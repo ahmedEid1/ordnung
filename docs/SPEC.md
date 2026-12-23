@@ -715,19 +715,20 @@ warning and "Please check" (its evidence the page's line with the other date).
 A payment's period is read in the usual forms — from the invoice's date or its arrival, or without a
 start as net days ("Zahlbar 14 Tage netto") — in its own sentence, not with the table above it, whose
 rows end in a sum and no full stop; words that refuse a discount ("ohne Abzug", "kein Skonto") don't make
-it one. Beside a discount only the term called net (or "ohne Abzug") counts, and a day with a few per cent or a
-slightly smaller sum right beside it is the discount's. When a to-do quotes such a period but takes the date the
-letter prints elsewhere ("Zahlungsziel: …"), its own sentence is the second date — unless that sentence names
-the date as the period's last day, up to 7 days on. A period that ends later than the date read, a printed day
-that is the period's end before it moved off a weekend (§ 193 BGB), and a term for those who transfer a sum the
-to-do's sentence says is collected are no conflict.
+it one. Beside a discount only the term called net (or "ohne Abzug") counts, and a day with a few per cent
+right beside it is the discount's. When a to-do quotes such a period but takes the date the letter prints
+elsewhere ("Zahlungsziel: …"), its own sentence is the second date. A period that ends later than the date read
+and a printed day that is the period's end before it moved off a weekend (§ 193 BGB) are no conflict. Net days
+and a label without its colon ("Fälligkeit 16.11.2026") are general terms: they are no second date for an
+instalment or for a sum the to-do's sentence says is collected from the account.
 
 **A weekday that does not fit its date** (`ingest/weekdays.py`, code only) is the same contradiction in
 one place: "Mittwoch, 21.05.2026", a Thursday. At **verify** the weekday right beside the to-do's date —
-before or after it, German or English, in full or cut short, on its line (also with the time between) or in
-the next cell — is held against the calendar, as is the day a period is counted from; not for a date without
-its year or one that reads two ways, a list, a series or opening hours, a person or a firm of that name,
-another date's weekday, a recurring to-do, money coming in, or a sentence not found on the page. At **compute** the to-do keeps the earlier of the printed date and the nearest day with the printed
+before or after it on its line, German or English, in full or cut short — is held against the calendar, as is
+the day a period is counted from; not for a date without its year or one that reads two ways, a list, a series
+or opening hours, a word that may be a name ("Eva Sonntag, …"), another date's weekday, a recurring to-do, money
+coming in, or a sentence not found on the page. A weekday on the line above belongs to another row. At
+**compute** the to-do keeps the earlier of the printed date and the nearest day with the printed
 weekday (the next one when that is on or before the letter's own date; an appointment is never moved to a
 day already over), is `low` and "Please check" (`conflicting_dates`), and its warning names the date's
 real weekday and the weekday's day; for an appointment it says to ask the sender. Once the weekday's day is

@@ -90,11 +90,9 @@ SLIPS = [
     "21.05.2026 (Mittwoch), 17:30 Uhr",
     "21. Mai 2026, Mittwoch",
     "21 May 2026, a Wednesday",
-    # the next cell, or the next line
+    # the next cell, or a sentence that goes on over the line's end
     "Mi | 21.05.2026 | 17:30",
-    "Mittwoch\n21.05.2026\n17:30 Uhr",
-    "21.05.2026\nMittwoch\n17:30 Uhr",
-    "Tag: Mittwoch\nDatum: 21.05.2026",
+    "Mittwoch,\n21.05.2026, 17:30 Uhr",
     "Bitte kommen Sie am Mittwoch, dem\n21. Mai 2026, in den Saal.",
     # a word or a date broken over the line's end
     "Bitte kommen Sie am Mitt-\nwoch, den 21.05.2026.",
@@ -104,14 +102,9 @@ SLIPS = [
     "21.05.2026 · Mittwoch · 17:30 Uhr",
     "Mittwoch [21.05.2026]",
     "Mittwoch, d. 21.05.2026",
-    # the time of day between them, or right after the weekday
-    "Mittwoch, 17:30 Uhr, 21.05.2026",
-    "Mittwoch um 17:30 Uhr, 21.05.2026",
-    "Mittwoch, um 17.30 Uhr am 21.05.2026",
-    "Mi | 17:30 | 21.05.2026",
+    # the time of day right after the weekday
     "21.05.2026 Mittwoch 17 Uhr",
     "Mittwoch früh, 21.05.2026",
-    "Datum: 21.05.2026\nWochentag: Mittwoch\nUhrzeit: 17:30",
     # a name, but the weekday is said on its own
     "Vorspiel bei Frau Muster, Mittwoch, 21.05.2026",
     "Vorspiel bei Dr. Muster am Mittwoch, 21.05.2026",
@@ -150,8 +143,12 @@ NO_SLIPS = [
     "so 21.05.2026",
     # words between them: the weekday is not said of that date
     "Mittwoch im großen Saal, 21.05.2026",
-    # a weekly hour over a date, a day without its year before one
+    # a weekday on the line above: another row's, or a weekly hour's
+    "19.05.2026 9:20 Uhr Dienstag\n21.05.2026 8:30 Uhr Donnerstag",
+    "1. | Massage | Dienstag\n21.05.2026 | Krankengymnastik | Donnerstag",
+    "Chorprobe: Mittwoch\n21.05.2026 Auftritt im Saal",
     "Training: Mittwoch 17:30 Uhr\n21.05.2026 Auftritt",
+    # a day without its year before one
     "Mi 20.05, 21.05.2026",
     # a surname, a company's form, an abbreviation
     "Vorspiel bei Frau Montag, 21.05.2026, 17:30 Uhr",
@@ -160,7 +157,10 @@ NO_SLIPS = [
     "Vorspiel mit Petra Sonntag, 21.05.2026",
     "Klassenlehrerin: Petra Freitag\n21.05.2026",
     "Ansprechpartner Karl Montag, 21.05.2026",
-    "Kontakt: Freitag | 21.05.2026",
+    "Patientin: Eva Sonntag\n21.05.2026, 17:30 Uhr",
+    "Name: Max Freitag\nDatum: 21.05.2026",
+    "Vorspiel von Lena Freitag, 21.05.2026, 17:30 Uhr",
+    "Vorspiel bei Frau Do, 21.05.2026",
     "Your adviser is Ms. Friday, 21 May 2026",
     "Beispielbau SA, 21.05.2026",
     "Montage SAT, 21.05.2026, 8-12 Uhr",
@@ -187,6 +187,22 @@ def test_a_weekday_that_fits_or_belongs_to_something_else_is_none() -> None:
         assert slip(lines) is None
 
     check_rows(NO_SLIPS, check)
+
+
+def test_a_day_that_is_a_surname_too_counts_where_the_words_say_it_is_a_day() -> None:
+    def check(lines: str, weekday: int) -> None:
+        found = slip(lines)
+        assert found is not None and found.weekday == weekday
+
+    check_rows(
+        [
+            ("Wir laden Sie ein für den Freitag, 21.05.2026.", 4),
+            ("Vorspiel bei Frau Muster am Montag, 21.05.2026", 0),
+            ("Freitag, 21.05.2026, 17:30 Uhr", 4),
+            ("Patientin: Eva Sonntag\nTermin: Freitag, 21.05.2026", 4),
+        ],
+        check,
+    )
 
 
 def test_a_date_that_reads_two_ways_is_held_against_no_calendar() -> None:
