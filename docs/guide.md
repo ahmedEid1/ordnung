@@ -305,8 +305,8 @@ first (`make browser`). `make capture` makes these screenshots, the tour video, 
 ffmpeg).
 
 `make check` runs one check after another: lint and types, the backend's tests as a backend leg of CI runs them, the
-slow tests, then the web app's tests. CONTRIBUTING's [Fast loop](../CONTRIBUTING.md#fast-loop) says how long these
-take in CI, and how to run only the tests near your change.
+slow tests, then the web app's tests. CONTRIBUTING's [Fast loop](../CONTRIBUTING.md#fast-loop) says how to run
+only the tests near your change.
 
 <a id="a-tour"></a>
 

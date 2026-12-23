@@ -35,7 +35,8 @@ TESTS = (
 )
 
 #: What the installed wheel's own Python checks: the postcode table ships and reads as UTF-8, and nothing fails in the
-#: doctor but Claude's checks (it isn't set up here); without Tesseract, text in pictures is "optional".
+#: doctor but Claude's checks (it isn't set up here), which is what the command's exit code said; without Tesseract,
+#: text in pictures is "optional".
 _INSTALLED = """
 import sys
 from pathlib import Path
@@ -46,15 +47,16 @@ assert land_of_postcode("80331") == "BY"
 checks = {check.id: check for check in run_doctor_sync(Path(sys.argv[1])).checks}
 failed = [name for name, check in checks.items() if check.status == "fail"]
 assert all(name.startswith("claude") for name in failed), failed
+assert int(sys.argv[2]) == (1 if failed else 0), (sys.argv[2], failed)
 assert (checks["ocr"].status, checks["ocr"].detail) == ("info", "Not installed (optional)"), checks["ocr"]
 if sys.platform == "win32":  # Ordnung can't check BitLocker
     assert checks["disk_encryption"].status == "info", checks["disk_encryption"]
 """
 
 
-def _run(*command: str | Path, cwd: Path = ROOT) -> None:
+def _run(*command: str | Path, cwd: Path = ROOT, check: bool = True) -> int:
     print("+", *command, flush=True)
-    subprocess.run([str(part) for part in command], cwd=cwd, check=True)
+    return subprocess.run([str(part) for part in command], cwd=cwd, check=check).returncode
 
 
 def check_wheel(folder: Path) -> None:
@@ -71,14 +73,18 @@ def check_wheel(folder: Path) -> None:
     )
     (wheel,) = folder.glob("ordnung-*.whl")
     _run("uv", "venv", folder / "venv")
-    programs = folder / "venv" / ("Scripts" if sys.platform == "win32" else "bin")
-    _run("uv", "pip", "install", "--python", programs / "python", wheel, "-c", "constraints.txt")
+    windows = sys.platform == "win32"
+    programs = folder / "venv" / ("Scripts" if windows else "bin")
+    python, ordnung = (programs / f"{name}{'.exe' if windows else ''}" for name in ("python", "ordnung"))
+    _run("uv", "pip", "install", "--python", python, wheel, "-c", "constraints.txt")
     reported = subprocess.run(
-        [str(programs / "ordnung"), "--version"], cwd=folder, check=True, capture_output=True, text=True
+        [str(ordnung), "--version"], cwd=folder, check=True, capture_output=True, text=True
     ).stdout.strip()
     assert reported == f"ordnung {wheel.name.split('-')[1]}", (reported, wheel.name)
-    _run(programs / "ordnung", "demo", "--check", cwd=folder)
-    _run(programs / "python", "-c", _INSTALLED, folder / "data", cwd=folder)
+    _run(ordnung, "demo", "--check", cwd=folder)
+    data = folder / "data"
+    code = _run(ordnung, "--data-dir", data, "doctor", cwd=folder, check=False)
+    _run(python, "-c", _INSTALLED, data, str(code), cwd=folder)
 
 
 def main() -> None:

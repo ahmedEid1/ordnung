@@ -348,7 +348,7 @@ check shows in the numbers at once, and costs nothing.
   `make constraints CONSTRAINTS_ARGS=--upgrade`, then `make install` and the checks, and commit
   `constraints.txt`. The samples' libraries (fpdf2, fonttools, pillow, pypdfium2) stay at the versions
   in the samples' manifest, because the sample letters regenerate byte for byte only with those;
-  `make constraints` keeps them. The floors in `pyproject.toml` are what CI's "lowest" job installs.
+  `make constraints` keeps them. The floors in `pyproject.toml` are what CI's Python 3.11 job installs.
   What builds the sdist and the wheel (`pyproject.toml`'s build-system and what it needs) is pinned with
   hashes in `build-constraints.txt`: run `make build-constraints` after changing the build-system's pins.
 - **Web packages and GitHub Actions**: Dependabot opens update pull requests every week

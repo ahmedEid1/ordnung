@@ -261,8 +261,8 @@ def test_the_github_release_carries_the_versions_ci_tested() -> None:
 
 
 def test_ci_must_have_passed_on_the_tagged_commit() -> None:
-    """Being on main isn't enough: CI's run for that commit on main must have passed (a scheduled run skips the
-    tests, so only a push counts)."""
+    """Being on main isn't enough: CI's run for that commit on main must have passed (a run
+    started by hand or on a pull request doesn't count)."""
     build = _jobs()["build"]
     step = build["steps"][_step_index(build, "actions/workflows/ci.yml/runs")]
     assert step["env"] == {"GH_TOKEN": "${{ github.token }}"}
