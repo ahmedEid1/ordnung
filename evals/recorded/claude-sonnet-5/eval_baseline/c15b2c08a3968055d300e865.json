@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"06dc333e670997475d0bc2e26bc6e2fa005b1a2758a09555cfbbdb4f2b95e515\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T05:01:22+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Granat Vital-Vertrieb GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kaufvertrag-Nr.\",\"value\":\"GV-AF-50917\"}],\"amounts\":[389,119,508],\"items\":[{\"kind\":\"deadline\",\"title\":\"Send withdrawal (Widerruf) of the purchase\",\"quote\":\"Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen. Gezählt wird ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben.\",\"computation\":\"Goods received on 18.12.2026 (date of the excursion/event, per the letter). Per § 187 Abs. 1 BGB the day of receipt is not counted; the 14-day withdrawal period (§ 355 Abs. 2 BGB) starts 19.12.2026. Counting 14 days: 19,20,21,22,23,24,25,26,27,28,29,30,31 Dec, 1 Jan 2027 = day 14, so the period would end 2027-01-01. That day is Neujahr, a statutory holiday in all German Länder including Schleswig-Holstein, and per § 193 BGB the deadline moves to the next day that is not a Saturday, Sunday or holiday. 2027-01-02 is a Saturday and 2027-01-03 is a Sunday, so the next qualifying day is Monday, 2027-01-04.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This purchase was made during a so-called \\\"Kaffeefahrt\\\"/excursion sales event with a product demonstration — a well-known setting for high-pressure sales to elderly customers; you have a full 14-day no-reason right of withdrawal under § 312g/§ 355 BGB and may want to use it regardless of the stated purchase value.\",\"The letter states the withdrawal must simply be sent (abschicken) before the deadline, not received by the seller — keep proof of dispatch (e.g. registered letter or a dated email) in case the sender disputes timeliness.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Granat Vital-Vertrieb GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kaufvertrag-Nr.",
+          "value": "GV-AF-50917"
+        }
+      ],
+      "amounts": [
+        389,
+        119,
+        508
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Send withdrawal (Widerruf) of the purchase",
+          "quote": "Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen. Gezählt wird ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben.",
+          "computation": "Goods received on 18.12.2026 (date of the excursion/event, per the letter). Per § 187 Abs. 1 BGB the day of receipt is not counted; the 14-day withdrawal period (§ 355 Abs. 2 BGB) starts 19.12.2026. Counting 14 days: 19,20,21,22,23,24,25,26,27,28,29,30,31 Dec, 1 Jan 2027 = day 14, so the period would end 2027-01-01. That day is Neujahr, a statutory holiday in all German Länder including Schleswig-Holstein, and per § 193 BGB the deadline moves to the next day that is not a Saturday, Sunday or holiday. 2027-01-02 is a Saturday and 2027-01-03 is a Sunday, so the next qualifying day is Monday, 2027-01-04.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This purchase was made during a so-called \"Kaffeefahrt\"/excursion sales event with a product demonstration — a well-known setting for high-pressure sales to elderly customers; you have a full 14-day no-reason right of withdrawal under § 312g/§ 355 BGB and may want to use it regardless of the stated purchase value.",
+        "The letter states the withdrawal must simply be sent (abschicken) before the deadline, not received by the seller — keep proof of dispatch (e.g. registered letter or a dated email) in case the sender disputes timeliness."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2688,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2123,
+      "cost_usd": 0.0361216,
+      "duration_ms": 26677,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
