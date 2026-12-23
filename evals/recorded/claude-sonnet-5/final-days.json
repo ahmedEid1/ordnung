@@ -1519,6 +1519,14 @@
    }
   }
  },
+ "holdout5": {
+  "r1": {
+   "holdout5-adversarial-conflicting_dates-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   }
+  }
+ },
  "newkinds": {
   "r1": {
    "newkinds-betriebskosten-1": {
