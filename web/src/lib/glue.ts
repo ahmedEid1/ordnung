@@ -25,6 +25,22 @@ export function keepCitations(text: string): string {
   return text.replace(/(§|Abs\.|S\.|Nr\.|Art\.)\s+(?=\d)/g, "$1\u00a0");
 }
 
+/** A text that has its end: a full stop, "!", "?", ":" or "…", also before a closing bracket or quotation mark. */
+const ENDED = /[.!?:…][)\]"'”“’»«]*$/;
+/** A first word all in lower case ("the assessment …"), not a name or an address ("eBay", "www.example.org"). */
+const LOWER_WORD = /^[a-zäöü]+(?=[\s,;]|$)/;
+
+/**
+ * A reading's own words as a sentence: with a capital and a full stop when the reading left them out ("the
+ * assessment becomes final" → "The assessment becomes final."). Display only.
+ */
+export function asSentence(text: string): string {
+  const t = text.trim();
+  if (!t) return t;
+  const begun = LOWER_WORD.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  return ENDED.test(begun) ? begun : `${begun}.`;
+}
+
 /** Undo the display-only glue (non-breaking spaces and hyphens) for text that leaves the app. */
 export function plainText(text: string): string {
   return text.replace(/[\u00a0\u202f]/g, " ").replace(/\u2011/g, "-");

@@ -1,1 +1,0 @@
-import{Z as e}from"./hooks-B7ermGQA.js";function t(){return e().data?.client===`phone`}export{t};

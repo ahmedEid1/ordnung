@@ -378,6 +378,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
   offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine
   (Zwangsgeld) — its objection is a Widerspruch, runs for months or names another law — keeps its sender's law.
+- **A sentence on a letter's card starts with a capital and ends with a full stop.** Where Claude left them out ("the
+  assessment becomes final"), the card and Top 3 now add them.
 
 ### Security
 

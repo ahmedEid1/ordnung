@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { copyWithoutGlue, plainText, protectRefs } from "./glue";
+import { asSentence, copyWithoutGlue, plainText, protectRefs } from "./glue";
 
 /** A `copy` event as the browser hands it to the handler (jsdom has no ClipboardEvent data). */
 function copyEvent(target: Element) {
@@ -43,5 +43,20 @@ describe("copying glued text", () => {
 
   it("undoes every kind of glue", () => {
     expect(plainText("a\u00a0b\u202fc\u2011d")).toBe("a b c-d");
+  });
+});
+
+describe("a reading's words as a sentence", () => {
+  it("gets the capital and the full stop the reading left out", () => {
+    expect(asSentence("the assessment becomes final and can no longer be challenged")).toBe("The assessment becomes final and can no longer be challenged.");
+    expect(asSentence("  Transfer €30.00 by the deadline shown ")).toBe("Transfer €30.00 by the deadline shown.");
+    expect(asSentence("übrige Beträge werden fällig")).toBe("Übrige Beträge werden fällig.");
+  });
+
+  it("leaves a sentence, a name and an address as they are", () => {
+    for (const text of ["You lose the discount.", "Really?", "It ends (see page 2.)", "They call it “final.”", "What happens then:", ""]) expect(asSentence(text)).toBe(text);
+    expect(asSentence("eBay closes the case")).toBe("eBay closes the case.");
+    expect(asSentence("www.example.org lists the forms")).toBe("www.example.org lists the forms.");
+    expect(asSentence("5 % interest is added")).toBe("5 % interest is added.");
   });
 });

@@ -5,6 +5,7 @@
  */
 import type { Document, DocumentDetail, Draft, DraftKind, Item, ItemAside, ItemKind, PartyKind, Priority, Suggestion } from "@/api/types";
 import { formatDate, formatMoney } from "@/lib/format";
+import { asSentence } from "@/lib/glue";
 import { isDirectDebit, isIncomingMoney } from "@/lib/payments";
 import { isGermanText } from "./fact-text";
 
@@ -611,13 +612,13 @@ const joinList = (parts: string[]): string =>
   parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 
 /**
- * "If you ignore it", in English first: an English consequence as it is; a German one as what it warns
+ * "If you ignore it", in English first: an English consequence as a sentence; a German one as what it warns
  * of ("The letter warns of a late fee and being de-registered from the university.") with the letter's
  * words below as a quote.
  */
 export function consequenceWords(text: string): { lead: string; quote: string | null } {
   const t = text.trim();
-  if (!isGermanText(t)) return { lead: t, quote: null };
+  if (!isGermanText(t)) return { lead: asSentence(t), quote: null };
   const found = CONSEQUENCES.filter(([re]) => re.test(t))
     .map(([re, en]) => ({ en, at: t.search(re) }))
     .sort((a, b) => a.at - b.at)
