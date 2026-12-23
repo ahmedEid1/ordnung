@@ -469,6 +469,9 @@ _ASKED_INCLUDING = re.compile(
 )
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
 _LABEL_COLON = re.compile(r":(?=\s|$)")
+#: A label in running text whose line ends right before its date ("… überweisen. Zahlungsziel:", "29.12.2026"). A label on
+#: a line of its own starts with the line break, so one above a table's other label is never taken for its date's.
+_WRAPPED_LABEL = re.compile(r" [^\n:]{1,80}:\n$")
 #: Where a label's words start on a line ("… fällig. Hinweis:", "02.03.2026 · Zahlbar bis:").
 _FIELD_BREAK = re.compile(r"[.!?;,]\s|[·|(]|\s[-–]\s")
 #: Words that mark another obligation than a one-off payment: an instalment, an advance payment, a
@@ -666,7 +669,10 @@ def _label_before(before: str) -> str:
     """The words before a date that are its own. On a label's line ("Zahlbar bis: 16.03.2026") the line
     itself, from the label before it on that line if any ("Fälligkeit: sofort, Datum: 02.03.2026" gives
     "sofort, Datum:"); otherwise the words back to the last label of an earlier line, never into it
-    ("Gesamtbetrag fällig: 120,00 EUR" above "Datum: 02.03.2026": that "fällig" is the total's)."""
+    ("Gesamtbetrag fällig: 120,00 EUR" above "Datum: 02.03.2026": that "fällig" is the total's) — but the whole of a
+    label that starts in the middle of a line and breaks right before its date (:data:`_WRAPPED_LABEL`)."""
+    if _WRAPPED_LABEL.match(before):
+        return before
     line = before.rfind("\n") + 1
     colons = [m.start() for m in _LABEL_COLON.finditer(before)]
     own = [c for c in colons if c >= line]

@@ -429,6 +429,29 @@ def test_a_payment_request_wrapped_over_two_lines_is_still_a_second_date() -> No
     assert result.conflict and result.due_date == "2026-03-09"
 
 
+def test_a_label_whose_date_wraps_to_the_next_line_still_names_it() -> None:
+    asks = "Bitte überweisen Sie 120,00 EUR innerhalb von 14 Tagen ab Rechnungsdatum."
+    period = item(
+        asks,
+        type="relative",
+        amount=14,
+        unit="days",
+        anchor="document_date",
+        nature="payment",
+        text="innerhalb von 14 Tagen",
+    )
+
+    def due(lines: str) -> tuple[str | None, bool]:
+        [verified] = read(f"Musterstadt, 02.03.2026\n{asks}{lines}\n", period)
+        result = computed(verified, company(date(2026, 3, 2)))
+        return result.due_date, result.conflict
+
+    assert due(" Zahlungsziel:\n12.03.2026. Vielen Dank.") == ("2026-03-12", True)
+    # labels on lines of their own: which of the values below is whose, the text doesn't say
+    assert due("\nZahlungsziel:\nLieferdatum:\n12.03.2026") == ("2026-03-16", False)
+    assert due(" Zahlungsziel:\nsiehe unten\nLieferdatum: 12.03.2026") == ("2026-03-16", False)
+
+
 def test_a_reminder_whose_own_date_was_not_read_keeps_the_original_due_date_as_history() -> None:
     text = (
         "Zahlungserinnerung\n"

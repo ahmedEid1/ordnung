@@ -220,6 +220,20 @@ def test_the_last_day_of_a_period_the_letter_counts_its_own_way_gets_no_second_t
     assert dates_filed([asks, closed, early], spec) == ["2027-01-13", "2026-12-30"]
 
 
+@pytest.mark.parametrize(
+    "printed", [" Zahlungsziel: ", " Zahlungsziel:\n", "\n\nZahlungsziel: ", "\n\nBitte zahlen Sie bis zum "]
+)
+def test_a_printed_last_day_before_the_letter_s_own_count_ends_keeps_the_earlier_and_asks(
+    printed: str,
+) -> None:
+    asks = "Bitte überweisen Sie 200,00 EUR innerhalb von 10 Werktagen (Montag bis Freitag)."
+    spec = period(10, "werktage", "document_date", "innerhalb von 10 Werktagen", "payment")
+    text = f"Muster Möbel GmbH\nMusterstadt, 15.12.2026\nRechnung\n{asks}{printed}29.12.2026.\n"
+    fields = {"kind": "invoice", "sender": {"name": "Muster Möbel GmbH", "kind": "company"}}
+    extraction = reading([to_do(asks, spec, "payment")], document_date="2026-12-15", **fields)
+    assert due(computed(text, extraction, date(2026, 12, 16))) == ("2026-12-29", True)
+
+
 def test_the_last_day_of_a_period_from_a_stated_delivery_gets_no_second_to_do() -> None:
     asks = "Bitte senden Sie uns die Erklärung innerhalb von zwei Wochen nach Zugang zurück."
     spec = period(2, "weeks", "receipt", "innerhalb von zwei Wochen nach Zugang", "declaration")
