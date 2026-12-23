@@ -2034,6 +2034,30 @@
    "holdout5-adversarial-conflicting_dates-2": {
     "cli": "2.1.355 (Claude Code)",
     "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-3-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
    }
   }
  },

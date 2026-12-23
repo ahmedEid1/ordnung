@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"c58cb31747e37c88c3f3534727db610da5d964a94389ff9d5ef0138d8441192b\",\"mode\":\"text\",\"region\":\"ST\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen-Anhalt (ST), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-23T02:37:58+00:00",
+    "repeat": 2,
+    "commit": "9d1b4e5b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Elektro Malachit & Söhne GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"RE-2026-1187\"}],\"amounts\":[326.54],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice for fault repair\",\"quote\":\"Bitte zahlen Sie den Rechnungsbetrag innerhalb von 21 Tagen ab Rechnungsdatum ohne Abzug.\",\"computation\":\"Private sender, no deemed-delivery rule applies; period runs from the invoice date (§§ 187, 188 BGB). Invoice date 21.12.2026 (a Monday) is day 0 (not counted). 21 days later: +7 days = 28.12.2026 (Mon), +14 days = 04.01.2027 (Mon), +21 days = 11.01.2027 (Mon). 11 January 2027 is a Monday and not a public holiday in Sachsen-Anhalt or nationwide, so no weekend/holiday shift applies (§ 193 BGB not needed). The letter also separately states 'Zahlungsziel: 15.01.2027', a later date for the same obligation. Per the conflicting-dates rule, the earlier computed date (11.01.2027) governs, with the letter's own later stated date noted as a warning.\",\"due_date\":\"2027-01-11\",\"confidence\":\"low\",\"amount\":326.54}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter gives two different dates for the payment: 'innerhalb von 21 Tagen ab Rechnungsdatum' computes to 11.01.2027, but the printed 'Zahlungsziel: 15.01.2027' is later; the earlier date (11.01.2027) was used per the standard rule for conflicting deadlines, confidence low.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Elektro Malachit & Söhne GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "RE-2026-1187"
+        }
+      ],
+      "amounts": [
+        326.54
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice for fault repair",
+          "quote": "Bitte zahlen Sie den Rechnungsbetrag innerhalb von 21 Tagen ab Rechnungsdatum ohne Abzug.",
+          "computation": "Private sender, no deemed-delivery rule applies; period runs from the invoice date (§§ 187, 188 BGB). Invoice date 21.12.2026 (a Monday) is day 0 (not counted). 21 days later: +7 days = 28.12.2026 (Mon), +14 days = 04.01.2027 (Mon), +21 days = 11.01.2027 (Mon). 11 January 2027 is a Monday and not a public holiday in Sachsen-Anhalt or nationwide, so no weekend/holiday shift applies (§ 193 BGB not needed). The letter also separately states 'Zahlungsziel: 15.01.2027', a later date for the same obligation. Per the conflicting-dates rule, the earlier computed date (11.01.2027) governs, with the letter's own later stated date noted as a warning.",
+          "due_date": "2027-01-11",
+          "confidence": "low",
+          "amount": 326.54
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter gives two different dates for the payment: 'innerhalb von 21 Tagen ab Rechnungsdatum' computes to 11.01.2027, but the printed 'Zahlungsziel: 15.01.2027' is later; the earlier date (11.01.2027) was used per the standard rule for conflicting deadlines, confidence low."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1556,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1802,
+      "cost_usd": 0.0259258,
+      "duration_ms": 14503,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
