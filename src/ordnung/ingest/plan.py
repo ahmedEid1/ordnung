@@ -67,7 +67,6 @@ from ordnung.ingest.gaps import (
     remedy_notices,
     square_gap_warnings,
     start_variants,
-    stated_start,
 )
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
@@ -166,7 +165,13 @@ from ordnung.rules.advice import (
     statement_arrival,
     statement_late,
 )
-from ordnung.rules.deadlines import grounded_delivery_day, parse_date, postal_buffer, stated_delivery_day
+from ordnung.rules.deadlines import (
+    from_stated_delivery,
+    grounded_delivery_day,
+    parse_date,
+    postal_buffer,
+    stated_delivery_day,
+)
 from ordnung.rules.delivery import decides_other_dues, is_federal_authority, notified_under_ao
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
@@ -1290,14 +1295,9 @@ def _served_on_arrival(notice: Rival, ctx: RuleContext) -> Rival:
     Postzustellungsurkunde (``ctx.formal_service``: the app asked for the date on the envelope) a notice from
     notification starts there too, within :data:`~ordnung.ingest.gaps.LETTER_DATE_SPAN` days of the letter's date
     (:func:`~ordnung.ingest.gaps.envelope_start`); on any other letter a notice from notification keeps the
-    letter's date — an arrival entered may be a pickup or a day saved weeks later. A day of service the letter states
-    itself (:func:`~ordnung.ingest.gaps.stated_start`) is that start too, entered or not; the earlier of the two
-    counts, as for the reading's own period."""
+    letter's date — an arrival entered may be a pickup or a day saved weeks later."""
     start = parse_date(notice.spec.anchor_date)
     arrived = ctx.received_date if ctx.received_confirmed else None
-    stated = stated_start(notice.spec.model_copy(update={"text": notice.statement}), ctx)
-    if stated is not None and (arrived is None or stated < arrived):
-        return replace(notice, spec=notice.spec.model_copy(update={"anchor_date": stated.isoformat()}))
     envelope = envelope_start(notice.spec, ctx)
     if (
         notice.spec.delivery_rule != "none"
@@ -1338,16 +1338,12 @@ def _check_receipt(
     receipt = min(dated, key=lambda found: found.due_date or "") if dated else receipts[0]
     written = parse_date(spec.anchor_date) if spec.anchor == "explicit_date" else None
     stored = ctx.document_date
-    envelope, stated = envelope_start(spec, ctx), stated_start(spec, ctx)
+    if from_stated_delivery(receipt):
+        return receipt  # the letter's own day of service: the receipt says so
+    envelope = envelope_start(spec, ctx)
     if ctx.formal_service and spec.type == "relative" and spec.delivery_rule == "none":
-        receipt = _envelope_note(receipt, envelope, ctx, written, stated)
-    if (
-        envelope is None
-        and stated is None
-        and written is not None
-        and stored is not None
-        and written < stored
-    ):
+        receipt = _envelope_note(receipt, envelope, ctx, written)
+    if envelope is None and written is not None and stored is not None and written < stored:
         note = (
             f"The letter gives {fmt_date(written)} for itself, earlier than the date stored for it "
             f"({fmt_date(stored)}), so we count from {fmt_date(written)} to be safe — change this to-do's date "
@@ -1358,26 +1354,13 @@ def _check_receipt(
 
 
 def _envelope_note(
-    receipt: ComputationReceipt,
-    envelope: date | None,
-    ctx: RuleContext,
-    written: date | None,
-    stated: date | None,
+    receipt: ComputationReceipt, envelope: date | None, ctx: RuleContext, written: date | None
 ) -> ComputationReceipt:
     """The code-made to-do's receipt on a letter served with a Postzustellungsurkunde
     (:func:`~ordnung.ingest.gaps.formally_served`): it cites ``pzu``, so the app asks for the date on the yellow
-    envelope ("When was it delivered?") unless the letter states it, and says what it counts from — the day of service
-    the letter states (``stated``: :func:`~ordnung.ingest.gaps.stated_start`), the date once entered
-    (:func:`~ordnung.ingest.gaps.envelope_start`), the earlier of the two, else the letter's own date, the earliest it
-    can be."""
-    arrived = ctx.received_date if ctx.received_confirmed else None
-    if stated is not None and (arrived is None or stated <= arrived):
-        note = (
-            f"This letter was served with a yellow envelope (Postzustellungsurkunde): the period runs from "
-            f"{fmt_date(stated)}, the day of service the letter states."
-        )
-    else:
-        note = _envelope_words(envelope, ctx, written)
+    envelope ("When was it delivered?"), and says what it counts from — that date once entered
+    (:func:`~ordnung.ingest.gaps.envelope_start`), else the letter's own date, the earliest it can be."""
+    note = _envelope_words(envelope, ctx, written)
     rule_ids = receipt.rule_ids if "pzu" in receipt.rule_ids else [*receipt.rule_ids, "pzu"]
     return receipt.model_copy(update={"rule_ids": rule_ids, "warnings": [*receipt.warnings, note]})
 

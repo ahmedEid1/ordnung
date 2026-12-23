@@ -89,7 +89,6 @@ from ordnung.ingest.gaps.reading import reading_gap as reading_gap
 from ordnung.ingest.gaps.reading import remedy_notices as remedy_notices
 from ordnung.ingest.gaps.reading import square_gap_warnings as square_gap_warnings
 from ordnung.ingest.gaps.reading import start_variants as start_variants
-from ordnung.ingest.gaps.reading import stated_start as stated_start
 
 __all__ = [
     "CHECK_SLOT",
@@ -115,5 +114,4 @@ __all__ = [
     "reading_gap",
     "remedy_notices",
     "start_variants",
-    "stated_start",
 ]

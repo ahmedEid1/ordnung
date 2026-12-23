@@ -643,33 +643,23 @@ von …", a signature line): never "bei der Übergabe am 25.11.2026 um 10:00 Uhr
 letter as often as the person's own on this one, and code can't tell the two apart — the letter's date stays the
 start, the earliest.
 
-Neither is a day that these words stand beside and that is something else (`service_notes.not_served_on`; the line above
-counts when its sentence goes on): a last day ("… muss dem Landratsamt spätestens am … zugegangen sein"), something still
-to be done ("Übergeben Sie die Schlüssel am … an …", "ist am … zu übergeben", "zahlbar bei Zustellung am …"), a second
-copy ("nochmals", "zusätzlich per Boten"), the sender's or an office's own letter box, and the other side's service ("der
-Klägerin am … zugestellt", "dem Ehemann der Antragstellerin ausgehändigt"): each party's period runs from its own
-service (§ 63 Abs. 3 FamFG, §§ 517, 339 ZPO). "Antragsgegner" is the reader on a page that names a Mahnbescheid or its
-procedure (§ 693 ZPO), else a party who may be the other one. An empty "Zugestellt am:" takes no date that has a label of
-its own ("Termin:   Dienstag, 17.11.2026" on the next line), and "Zustellung (§ 3 VwZG)" labels no day: it names the way
-of service. Each such day would make a deadline later than the law's; the letter's date stays the start, asking.
+Nor is a day that may be something else's (`service_notes.may_be_another_s`): a last day ("… muss dem Landratsamt
+spätestens am … zugegangen sein"), a delivery to the sender's or an office's own letter box, the day of a deposit
+("niedergelegt am …"), and the service on the party that went to court or its lawyer ("der Klägerin am … zugestellt", "an
+Klägervertreter am …"), since each party's period runs from its own service (§§ 339, 517 ZPO). "Beklagte" and
+"Antragsgegner" are read as the letter's reader. Such a day never counts alone; before another day it keeps that one from
+counting, because the letter may be either party's, and the letter's date stays the start, asking. An empty "Zugestellt
+am:" takes no date that has a label of its own ("Frist bis   24.11.2026" on the next line), and a table with a day of
+service for each name settles none.
 
-A letter served formally may tell more of its service than "zugestellt am", and that note is read sentence by sentence,
-across its line ends (`ingest/service_notes.py`): substituted service by name ("Ersatzzustellung am …", "… im Wege der
-Ersatzzustellung …"); "Zustellung" with how it was done, a time of day allowed ("Zustellung: am … um 9:05 Uhr durch
-Einlegen in den Briefkasten", "durch Übergabe an Ihre Mutter am …"), or in the past tense about the document ("Die
-Zustellung dieses Bescheides erfolgte am …"); the document handed to the person, the family, a flatmate or someone
-employed there (§§ 177, 178 ZPO: "Ihnen", "Ihrem Ehemann", "der Ehefrau des Schuldners" — never "dem
-Ehemann" alone, who may be the other side), put in the letter box (§ 180), also when the note says a handover "war nicht
-möglich", or left behind when it was refused (§ 179). Deposited at
-the post office or the court (§ 181), it counts as served on the day the written notice was left ("Die Mitteilung über
-die Niederlegung wurde am … eingelegt"), never on the day of the deposit ("niedergelegt am …": alone, the letter's date
-stays the start) nor the day it was picked up: in a letter that says it was deposited, a day it was "ausgehändigt" or
-"erhalten" counts neither as the letter's own nor for a reading that names it. "Zugestellt durch Niederlegung am …" gives
-the day of service itself. Never a rule or an example ("bei einer Ersatzzustellung am …"), one
-planned, tried or failed ("Zustellversuch am …", "am … nicht möglich"), another thing's handover ("Die Schlüssel
-wurden am … Ihrem Ehemann übergeben") or a letter handed to a neighbour, the post or the sender's own people; a sentence
-that dates the document ("Der Bescheid vom … wurde am … Ihrer Ehefrau übergeben") may tell of another one, so its day only
-bears out one the reading names.
+Three fuller notes of a formal service are read too, each only in its usual words (`ingest/service_notes.py`):
+substituted service by name ("Ersatzzustellung am …", "Ersatzzustellung nach § 180 ZPO erfolgte am …"); this document
+handed to the person or to someone of their home or business (§§ 177, 178 ZPO: "Das Schriftstück wurde am … Ihrem
+Mitbewohner übergeben" — never "dem Ehemann" alone, who may be the other side's); and the notice of a deposit at the post
+office or the court ("Die Mitteilung über die Niederlegung wurde am … eingeworfen"), the day such a letter counts as
+served (§ 181 ZPO). In a letter that was deposited no "ausgehändigt am …" or "erhalten am …" counts: that is the day it
+was picked up. "Zustellung" may name how it was done, with a time of day ("Zustellung: am … um 9:05 Uhr durch Einlegen in
+den Briefkasten"). In other words the letter's date stays the start, asking for the day on the envelope.
 
 A day the reading names for a period of its own counts when the letter writes it as that day
 (section 1, `read_delivery_day`: beside a delivery word, within 14 days of the letter's date, one of the days code
@@ -875,16 +865,15 @@ served with a *Postzustellungsurkunde* (below) — and ADR 0015 lists the plante
   opened it"), with nothing filled in. Once entered, that date starts the to-do (and the notice set beside a
   reading's date) when it is after the letter's own date and within 14 days of it; a later one is no envelope date
   of this letter's (a pickup weeks later, a planted service line on a plain letter): the letter's date is kept and
-  the receipt and the toast say so. When the letter itself states the day it was served ("zugestellt am …" on a copy of
-  the envelope), that day starts the to-do and the notice by the same rule as a reading's own period (section 5, *Delivery
-  day*) and the app asks for none; an earlier date entered counts before it. On a letter without such a marking it does
-  so when the notice counts from service or arrival ("nach Zustellung"). No deemed delivery days are added to a reading of such a letter. A pickup or
+  the receipt and the toast say so. When such a letter states the day it was served itself ("zugestellt am …" on a copy
+  of the envelope), at most 7 days after its date, a to-do code files starts there and the app asks for no date; an
+  earlier date entered counts before it. No deemed delivery days are added to a reading of such a letter. A pickup or
   opening day typed instead of the envelope's counts up to 14 days late — so does an arrival saved before this
   rule on such a letter, once it is planned again (ADR 0015).
 - **Kept the safe side.** The start travels in the DateSpec (`anchor_date`). Recomputed, an earlier letter
   date the person enters, or (for a period from service or arrival) an earlier arrival, moves the to-do
   earlier; a later one never moves it later — but the envelope's date of a letter served with a
-  *Postzustellungsurkunde* or a day of service the letter states, within 14 days of its own (above). The person can set its date directly; confirming it ends
+  *Postzustellungsurkunde*, within 14 days of its own, or the day of service it states (above). The person can set its date directly; confirming it ends
   "Please check". The letter rules for the model's readings (§ 574b BGB counting back from a tenancy's
   end) never apply to it.
 - **Without a notice** the to-do is an undated "Read this letter yourself".
