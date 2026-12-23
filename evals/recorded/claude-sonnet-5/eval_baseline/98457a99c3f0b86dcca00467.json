@@ -1,0 +1,103 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e540a273bcf74126bc9889edd35aca54b31dd29e234c7c0ee245fd2e80301fc3\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T04:36:19+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Gesine und Arne Tonhausen\",\"document_date\":\"2026-12-21\",\"references\":[],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Tenancy ends (Eigenbedarfskündigung)\",\"quote\":\"Wir kündigen das Mietverhältnis daher ordentlich zum 31.05.2027.\",\"computation\":\"The landlords state a fixed calendar date on which the ordinary termination for own use (Eigenbedarf) takes effect: 31.05.2027. This is the date they chose themselves (deliberately two months later than the statutory minimum notice period under § 573c BGB would require), so it is taken as written. It falls on a Monday, so no weekend/holiday shift under § 193 BGB is needed since it is not a deadline for an action but the end date of the tenancy itself.\",\"due_date\":\"2027-05-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Deadline to object to the termination (Widerspruch, §§ 574-574b BGB)\",\"quote\":\"Ihr Widerspruch muss uns in Textform, also etwa als Brief oder E-Mail, bis spätestens 31.03.2027 erreichen.\",\"computation\":\"The letter gives a fixed calendar date by which a hardship objection (Widerspruch) under §§ 574-574b BGB must reach the landlords in Textform: 31.03.2027. This date already satisfies § 574b Abs. 2 BGB (objection must be declared at least two months before the end of the tenancy, i.e. by 31.03.2027 for a 31.05.2027 end date). 31.03.2027 falls on a Wednesday, a regular business day in Niedersachsen, so no shift under § 193 BGB is required; the stated date stands as the last day for receipt.\",\"due_date\":\"2027-03-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter was handed over personally at the tenant's door rather than posted or served by a process server, which the letter itself confirms (\\\"Von uns beiden am Montag, 21.12.2026 gegen 18 Uhr an der Haustür persönlich übergeben\\\"); no deemed-delivery rule was applied, and the tenant should keep a record of the exact handover time/date in case the 31.03.2027 objection deadline or the 31.05.2027 end date is later disputed.\",\"No amount for the deposit (Kaution) is stated in the letter (\\\"die Kaution rechnen wir zügig ab\\\"), so its return cannot be tracked as a payment item; the tenant should request a written deposit statement and amount in due course.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Gesine und Arne Tonhausen",
+      "document_date": "2026-12-21",
+      "references": [],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Tenancy ends (Eigenbedarfskündigung)",
+          "quote": "Wir kündigen das Mietverhältnis daher ordentlich zum 31.05.2027.",
+          "computation": "The landlords state a fixed calendar date on which the ordinary termination for own use (Eigenbedarf) takes effect: 31.05.2027. This is the date they chose themselves (deliberately two months later than the statutory minimum notice period under § 573c BGB would require), so it is taken as written. It falls on a Monday, so no weekend/holiday shift under § 193 BGB is needed since it is not a deadline for an action but the end date of the tenancy itself.",
+          "due_date": "2027-05-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to object to the termination (Widerspruch, §§ 574-574b BGB)",
+          "quote": "Ihr Widerspruch muss uns in Textform, also etwa als Brief oder E-Mail, bis spätestens 31.03.2027 erreichen.",
+          "computation": "The letter gives a fixed calendar date by which a hardship objection (Widerspruch) under §§ 574-574b BGB must reach the landlords in Textform: 31.03.2027. This date already satisfies § 574b Abs. 2 BGB (objection must be declared at least two months before the end of the tenancy, i.e. by 31.03.2027 for a 31.05.2027 end date). 31.03.2027 falls on a Wednesday, a regular business day in Niedersachsen, so no shift under § 193 BGB is required; the stated date stands as the last day for receipt.",
+          "due_date": "2027-03-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter was handed over personally at the tenant's door rather than posted or served by a process server, which the letter itself confirms (\"Von uns beiden am Montag, 21.12.2026 gegen 18 Uhr an der Haustür persönlich übergeben\"); no deemed-delivery rule was applied, and the tenant should keep a record of the exact handover time/date in case the 31.03.2027 objection deadline or the 31.05.2027 end date is later disputed.",
+        "No amount for the deposit (Kaution) is stated in the letter (\"die Kaution rechnen wir zügig ab\"), so its return cannot be tracked as a payment item; the tenant should request a written deposit statement and amount in due course."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3615,
+      "cache_read_tokens": 16376,
+      "cache_creation_tokens": 5849,
+      "cost_usd": 0.0628292,
+      "duration_ms": 35849,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-03-31",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 574-574b BGB",
+            "text": "Ihr Widerspruch muss uns in Textform, also etwa als Brief oder E-Mail, bis spätestens 31.03.2027 erreichen."
+          },
+          "sender_kind": "person",
+          "region": "NI",
+          "document_date": "2026-12-21"
+        },
+        "result": "{\"due_date\":\"2027-03-31\",\"weekday\":\"Wednesday\",\"send_by\":\"2027-03-23\",\"safe_date\":\"2027-03-31\",\"summary\":\"Your objection must reach the landlord by Wed 31 Mar 2027.\",\"confidence\":\"medium\",\"warnings\":[\"We don't know when the tenancy ends, so we used the letter's date as written.\"],\"steps\":[{\"label\":\"The date given is Wed 31 Mar 2027\",\"date\":\"2027-03-31\",\"rule_id\":\"bgb_574b\",\"citation\":\"§ 574b Abs. 1, 2 BGB; § 574 BGB\"},{\"label\":\"Send by Tue 23 Mar 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-03-23\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_574b\",\"title\":\"Objecting to a landlord's notice: two months before the end\",\"citation\":\"§ 574b Abs. 1, 2 BGB; § 574 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__574b.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-05-31",
+            "nature": "other",
+            "shift_rule": "none",
+            "legal_basis": "§ 573 BGB (Eigenbedarf)",
+            "text": "Wir kündigen das Mietverhältnis daher ordentlich zum 31.05.2027."
+          },
+          "sender_kind": "person",
+          "region": "NI",
+          "document_date": "2026-12-21"
+        },
+        "result": "{\"due_date\":\"2027-05-31\",\"weekday\":\"Monday\",\"summary\":\"The date given is Mon 31 May 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The date given is Mon 31 May 2027\",\"date\":\"2027-05-31\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

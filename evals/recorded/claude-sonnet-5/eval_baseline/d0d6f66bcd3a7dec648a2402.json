@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"c5fa75a3c407f193098f91584cc7bf2a06e32087d2e8a3e64107558adc495e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:26:23+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Anthrazit Wohnbau GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AW-31-5590\"}],\"amounts\":[1717.1,1860,142.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Refund of credit balance from operating-cost statement\",\"quote\":\"Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.\",\"computation\":\"The letter only states the refund will be transferred 'in den nächsten Tagen' (in the next few days) without naming a calendar date or a countable period, so no exact due date can be derived from the text.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":142.9},{\"kind\":\"deadline\",\"title\":\"Deadline to raise objections (Einwendungen) to the operating-cost statement\",\"quote\":\"Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.\",\"computation\":\"The letter invites written objections but does not itself state a deadline. Under §556 Abs. 3 S. 5 BGB the tenant has 12 months after receiving the statement to raise objections to its correctness. The statement was hand-delivered by courier on Friday 18.12.2026 at 10:05 (into the letterbox), so it is deemed received that same day. Per §187 Abs. 1 BGB the day of receipt itself is not counted, and per §188 Abs. 2 BGB a period of months ends on the day of the final month bearing the same number as the triggering day, i.e. 18.12.2027. That date is a Saturday, so under §193 BGB the deadline shifts to the next business day, Monday 20.12.2027 (no intervening NW public holiday).\",\"due_date\":\"2027-12-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The accounting period ended 30.09.2025, so under §556 Abs. 3 BGB the landlord was required to issue this statement by 30.09.2026; it was only delivered on 18.12.2026, nearly three months late — this mainly matters if the landlord ever tried to claim an additional back-payment (not the case here, since you are owed a credit).\",\"The deadline to object (20.12.2027) is based on the statutory 12-month period of §556 Abs. 3 BGB, not on an explicit date stated in the letter, so double-check this with the exact delivery circumstances if it becomes relevant.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Anthrazit Wohnbau GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AW-31-5590"
+        }
+      ],
+      "amounts": [
+        1717.1,
+        1860,
+        142.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Refund of credit balance from operating-cost statement",
+          "quote": "Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.",
+          "computation": "The letter only states the refund will be transferred 'in den nächsten Tagen' (in the next few days) without naming a calendar date or a countable period, so no exact due date can be derived from the text.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 142.9
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to raise objections (Einwendungen) to the operating-cost statement",
+          "quote": "Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.",
+          "computation": "The letter invites written objections but does not itself state a deadline. Under §556 Abs. 3 S. 5 BGB the tenant has 12 months after receiving the statement to raise objections to its correctness. The statement was hand-delivered by courier on Friday 18.12.2026 at 10:05 (into the letterbox), so it is deemed received that same day. Per §187 Abs. 1 BGB the day of receipt itself is not counted, and per §188 Abs. 2 BGB a period of months ends on the day of the final month bearing the same number as the triggering day, i.e. 18.12.2027. That date is a Saturday, so under §193 BGB the deadline shifts to the next business day, Monday 20.12.2027 (no intervening NW public holiday).",
+          "due_date": "2027-12-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The accounting period ended 30.09.2025, so under §556 Abs. 3 BGB the landlord was required to issue this statement by 30.09.2026; it was only delivered on 18.12.2026, nearly three months late — this mainly matters if the landlord ever tried to claim an additional back-payment (not the case here, since you are owed a credit).",
+        "The deadline to object (20.12.2027) is based on the statutory 12-month period of §556 Abs. 3 BGB, not on an explicit date stated in the letter, so double-check this with the exact delivery circumstances if it becomes relevant."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5696,
+      "cache_read_tokens": 9534,
+      "cache_creation_tokens": 6675,
+      "cost_usd": 0.0855748,
+      "duration_ms": 55083,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
