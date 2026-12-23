@@ -774,6 +774,8 @@ def test_every_condition_family_and_check_is_on_the_page(world: World) -> None:
         "python -m evals.run --split alpha --repeat 2 --check evals/results/2030-01-02-model-alpha-r2.json"
         in page
     )
+    # a read's own commit was made while it ran: the replay is at the commit that holds the whole run
+    assert f"git fetch origin {summary.RUN_COMMIT} && git checkout {summary.RUN_COMMIT[:8]}\n" in page
 
 
 # --------------------------------------------------------------------------------------------------

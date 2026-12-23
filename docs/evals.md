@@ -169,15 +169,16 @@ Each cell counts the letter-reads on which the scorer's check is true, out of th
 python -m evals.summary --check   # this page, the README block and the charts, from the protocol and the results files
 ```
 
-Each read, replayed with no API key at the commit it was recorded at (`git checkout <commit>` first):
+Each read, replayed with no API key at commit [`4bd35942`](https://github.com/ahmedEid1/ordnung/tree/4bd35942f09d49a86c04176a1f5fc66594374072), which holds the whole run and the code it was made with (later code may answer otherwise):
 
 ```bash
-python -m evals.run --split holdout5 --repeat 1 --check evals/results/2026-12-23-claude-sonnet-5-holdout5.json   # f6c806a1
-python -m evals.run --split holdout5 --repeat 2 --check evals/results/2026-12-23-claude-sonnet-5-holdout5-r2.json   # 632e0695
-python -m evals.run --split holdout5 --repeat 3 --check evals/results/2026-12-23-claude-sonnet-5-holdout5-r3.json   # 25bc43f3
-python -m evals.run --split newkinds2 --repeat 1 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2.json   # 9d1b4e5b
-python -m evals.run --split newkinds2 --repeat 2 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2-r2.json   # 0ff4a0bb
-python -m evals.run --split newkinds2 --repeat 3 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2-r3.json   # b571a8bc
+git fetch origin 4bd35942f09d49a86c04176a1f5fc66594374072 && git checkout 4bd35942
+python -m evals.run --split holdout5 --repeat 1 --check evals/results/2026-12-23-claude-sonnet-5-holdout5.json
+python -m evals.run --split holdout5 --repeat 2 --check evals/results/2026-12-23-claude-sonnet-5-holdout5-r2.json
+python -m evals.run --split holdout5 --repeat 3 --check evals/results/2026-12-23-claude-sonnet-5-holdout5-r3.json
+python -m evals.run --split newkinds2 --repeat 1 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2.json
+python -m evals.run --split newkinds2 --repeat 2 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2-r2.json
+python -m evals.run --split newkinds2 --repeat 3 --check evals/results/2026-12-23-claude-sonnet-5-newkinds2-r3.json
 ```
 
 Recording costs tokens and follows [the protocol](../evals/PROTOCOL.md).

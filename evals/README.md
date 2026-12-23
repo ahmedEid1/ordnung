@@ -3,8 +3,8 @@
 How far Ordnung can be trusted with a letter's deadlines, measured on letters made up for it, with the recorded
 answers of the pinned model (`claude-sonnet-5`): every number replays with no model call and no tokens. The report
 is [docs/evals.md](../docs/evals.md), which `python -m evals.summary` writes from the protocol and the results files
-alone. This version's held-out run follows a protocol, `PROTOCOL.md` in this folder, committed before its first
-recording; until then the report says the run is pending.
+alone. This version's held-out run followed a protocol, `PROTOCOL.md` in this folder, committed before its first
+recording.
 
 0.4.0's pre-registered final run, with its pre-registration, its report, its results files, the Ask benchmark, the
 stress cells and the replays built on those files (the checks switched off in turn, the app without the sender's

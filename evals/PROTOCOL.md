@@ -172,8 +172,19 @@ test.
 
 ## Changes after recording
 
-None yet. A change to this page after the first read is listed here with its date and reason, as is every retake; the
-block does not change.
+A change to this page after the first read is listed here with its date and reason, as is every retake; the block does
+not change.
+
+- **23 December 2026, no retake.** All six reads are whole, each recorded on that day, and every call answered. The
+  container restarted at about 02:41 UTC, during read 2 of `holdout5`, after 26 of its 504 calls. The calls under way
+  gave no answer; the read was resumed a few minutes later, as the rule on failures says.
+- **23 December 2026, where to replay.** The reads, their results files and the code they were made with are together at
+  commit [`4bd35942`](https://github.com/ahmedEid1/ordnung/tree/4bd35942f09d49a86c04176a1f5fc66594374072), and the report's
+  commands name it. They had named each read's own commit, which was made while the read ran and does not hold all of it.
+- **23 December 2026, code written meanwhile.** Fixes to the app were written on a branch of their own from the commit
+  that adds this page, and are in no read. The agents that wrote and checked them were told not to open the new
+  letters; one's search printed a few lines of the program that writes `newkinds2`, one with a letter's notice period.
+  None of its findings rests on them.
 
 ```protocol
 primary: holdout5

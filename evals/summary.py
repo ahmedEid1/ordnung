@@ -89,6 +89,9 @@ REPOSITORY = "https://github.com/ahmedEid1/ordnung"
 #: and their pages.
 EARLIER_COMMIT = "46af6ec8b5684d811309e6f595baa23e667b349b"
 EARLIER_PAGE = f"{REPOSITORY}/blob/{EARLIER_COMMIT}/docs/evals.md"
+#: The commit that holds this version's whole run: every read's recordings and results file, and the code they were
+#: made with. A read's own commit (its meta) was made while it ran, so it holds neither all its recordings nor its file.
+RUN_COMMIT = "4bd35942f09d49a86c04176a1f5fc66594374072"
 REFERENCE = "ordnung"
 BASELINES = tuple(condition for condition in CONDITIONS if condition != REFERENCE)
 ALPHA = 0.05
@@ -1316,12 +1319,13 @@ def _reproduce(reads: Sequence[Read], protocol: bool) -> list[str]:
     ]
     if reads:
         lines += [
-            "Each read, replayed with no API key at the commit it was recorded at (`git checkout <commit>` first):",
+            f"Each read, replayed with no API key at commit [`{RUN_COMMIT[:8]}`]({REPOSITORY}/tree/{RUN_COMMIT}), which "
+            "holds the whole run and the code it was made with (later code may answer otherwise):",
             "",
             "```bash",
+            f"git fetch origin {RUN_COMMIT} && git checkout {RUN_COMMIT[:8]}",
             *(
                 f"python -m evals.run --split {read.split} --repeat {read.repeat} --check evals/results/{read.name}"
-                f"   # {read.meta.get('commit') or 'unknown'}"
                 for read in reads
             ),
             "```",

@@ -151,9 +151,17 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   longer takes `--docs` or `--no-docs`, as no run writes the report. The splits the earlier runs held out
   (holdout to holdout4, and newkinds) are development material now: the code was tuned on them, so a number on
   them says nothing about letters it has not seen.
-  This version's held-out run will follow a protocol, `evals/PROTOCOL.md`, committed before its first
-  recording; `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from that
-  protocol and the results files alone, and says the run is pending until it is recorded.
+  This version's held-out run followed a protocol, `evals/PROTOCOL.md`, committed before its first recording: 122
+  deadlines in 103 new synthetic letters and 22 phone photos of them, each read three times (the protocol says in what
+  they were less than blind). Ordnung dated 94.8 % exactly right, the model alone 89.1 %, the model with the rules
+  pasted in 97.8 % and the model with the engine as a tool 97.0 %. The verdict is "no clear difference" against all
+  three: +5.7 points against the model alone (95 % CI +0.3 to +10.9, Holm p = 0.142), −3.0 against the rules pasted in
+  (−8.0 to +1.1, Holm p = 0.516) and −2.2 against the engine as a tool (−6.1 to +1.1, Holm p = 0.516). On the 29
+  deadlines of the newer kinds of letters (operating costs, rent increases, terminations, payment and enforcement
+  orders; reported apart, without a test) Ordnung had 82.8 % exactly right and none late or missed, against 79.3 %,
+  97.7 % and 85.1 %.
+  `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from the protocol and the
+  results files alone.
   `python -m evals.run --check` still compares a replay with its results file.
   A letter the protocol sets aside (`set_aside`) is read like the others, counted in no number and reported apart.
 - **The splits earlier runs held out can be recorded again.** holdout to holdout4 and newkinds have a role of their
