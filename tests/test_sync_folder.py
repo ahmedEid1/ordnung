@@ -293,6 +293,11 @@ def test_an_icloud_placeholder_sibling_is_online_only(tmp_path: Path) -> None:
 EVENTUALLY = 30.0
 
 
+#: The deadline of a test in which other calls must go on beside a hung one: they fit well inside it on a slow runner.
+#: With 0.2 seconds, creating one local file came too late on a busy CI machine.
+ROOMY = 1.0
+
+
 def _folder_threads() -> int:
     return sum(thread.name == "ordnung-sync-folder" for thread in threading.enumerate())
 
@@ -344,8 +349,7 @@ def test_a_hung_folder_leaves_few_threads_behind_however_often_it_is_read(anna: 
     hangs is unreachable at once, at most MAX_STUCK calls hang, and once they return their threads go."""
     anna.connect()
     hanging = HangingFs(hang=("listdir", "stat"))
-    timeout = 1.0  # a whole round (the database too) fits well inside it on a slow runner
-    anna.s.folder.fs = TimedFs(hanging, timeout=timeout)
+    anna.s.folder.fs = TimedFs(hanging, timeout=ROOMY)
     anna.s.scanner.folder = anna.s.folder
     before = _folder_threads()
     try:
@@ -353,7 +357,7 @@ def test_a_hung_folder_leaves_few_threads_behind_however_often_it_is_read(anna: 
             started = time.monotonic()
             outcome = anna.round()
             assert outcome.decision.problem.code == "folder_unreachable"  # type: ignore[attr-defined]
-        assert time.monotonic() - started < timeout, "unreachable at once, without waiting for a timeout"
+        assert time.monotonic() - started < ROOMY, "unreachable at once, without waiting for a timeout"
         assert _folder_threads() <= before + MAX_STUCK
     finally:
         hanging.release()
@@ -374,7 +378,7 @@ def test_one_hung_file_holds_up_only_calls_on_that_file(tmp_path: Path) -> None:
     stalled = tmp_path / "stalled"
     stalled.write_bytes(b"x")
     hanging = HangingFs(hang=("open_read",), paths=[stalled])
-    timed = TimedFs(hanging, timeout=0.2)
+    timed = TimedFs(hanging, timeout=ROOMY)
     before = _folder_threads()
     try:
         with pytest.raises(FolderUnreachable):
@@ -383,7 +387,7 @@ def test_one_hung_file_holds_up_only_calls_on_that_file(tmp_path: Path) -> None:
             started = time.monotonic()
             with pytest.raises(FolderUnreachable):
                 timed.open_read(stalled)
-            assert time.monotonic() - started < 0.2, "the same file gives up at once"
+            assert time.monotonic() - started < ROOMY, "the same file gives up at once"
         with timed.open_new(tmp_path / "saved") as handle:
             handle.write(b"saved")
             timed.fsync(handle)
@@ -409,7 +413,7 @@ def test_a_handle_left_behind_by_a_hung_call_doesn_t_hold_up_the_next_call(tmp_p
             if DeadShare.writes == 1:
                 returned.wait()  # hangs past the deadline, then the share fails
                 raise OSError(errno.EIO, "I/O error")
-            time.sleep(1.0)  # the given-up handle's last flush hangs too
+            time.sleep(3 * ROOMY)  # the given-up handle's last flush hangs too
             return len(data)
 
     class Fs(RealFs):
@@ -419,7 +423,7 @@ def test_a_handle_left_behind_by_a_hung_call_doesn_t_hold_up_the_next_call(tmp_p
         def fsync(self, handle: BinaryIO) -> None:
             handle.flush()
 
-    timed = TimedFs(Fs(), timeout=0.2)
+    timed = TimedFs(Fs(), timeout=ROOMY)
     handle = timed.open_new(tmp_path / ".temp")
     handle.write(b"sealed head")
     with pytest.raises(FolderUnreachable):
@@ -431,7 +435,7 @@ def test_a_handle_left_behind_by_a_hung_call_doesn_t_hold_up_the_next_call(tmp_p
     time.sleep(0.05)
     started = time.monotonic()
     assert timed.stat(tmp_path).st_mode
-    assert time.monotonic() - started < 0.2
+    assert time.monotonic() - started < ROOMY
 
 
 def test_calls_hung_on_many_files_hold_a_bounded_number_of_threads(tmp_path: Path) -> None:
