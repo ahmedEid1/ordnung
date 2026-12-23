@@ -24,7 +24,7 @@ from helpers_tables import check_rows
 from ordnung.db.store import Store
 from ordnung.ingest.plan import item_context
 from ordnung.ingest.verify import AMOUNT_NOT_IN_QUOTE, MODEL_READ_NOTE, REASON_TEXT, UNVERIFIED_NOTE
-from ordnung.models import ComputationReceipt, DateSpec, Item, Recurrence
+from ordnung.models import ComputationReceipt, DateSpec, Evidence, Item, Recurrence
 from ordnung.recurrence import (
     LAW_DEFAULT_WARNING,
     LAW_REPLACED_WARNING,
@@ -34,6 +34,7 @@ from ordnung.recurrence import (
     first_occurrence,
     first_scheduled,
     keeps_later_date,
+    last_month_named,
     mark_done,
     moved_on,
     occurrence,
@@ -47,6 +48,7 @@ from ordnung.recurrence import (
     same_rule,
     same_schedule,
     schedule_rule,
+    series_end,
     standing_in,
     undo_done,
 )
@@ -1038,3 +1040,114 @@ def test_a_recurring_appointment_moves_on_after_one_was_marked_done(store: Store
     item = _roll_on(_paid(attended, date(2026, 10, 5)), [date(2026, 10, 6), date(2026, 10, 20)])
     assert not is_overdue(item, date(2026, 10, 20))
     assert (item.status, item.due_date) == ("open", "2026-10-26")
+
+
+# --------------------------------------------------------------------------------------------------
+# point 11: a series whose sentence names its last month
+# --------------------------------------------------------------------------------------------------
+
+
+LAST_MONTHS = [
+    ("vier Raten, die erste im August 2026, die letzte im November 2026", date(2026, 11, 30)),
+    ("Die letzte Rate ist am 15.02.2028 fällig.", date(2028, 2, 29)),
+    ("Der Abschlag ist letztmals zum 1. März 2027 zu zahlen.", date(2027, 3, 31)),
+    ("The last instalment is due in June 2027.", date(2027, 6, 30)),
+    ("6 Raten; die letzte Rate im Mai 2027 über 40,00 € ist fällig.", date(2027, 5, 31)),
+    ("Ihre letzte Rate ist am 15.02.2028 fällig.", date(2028, 2, 29)),
+    ("Die Gebühr wird letztmals am 01.03.2027 abgebucht und entfällt dann.", date(2027, 3, 31)),
+    # with the amount, the account or other words for a payment after the date
+    ("Der letzte Abschlag ist am 01.03.2027 zur Zahlung fällig.", date(2027, 3, 31)),
+    ("Die letzte Rate am 01.03.2027 beträgt 21,70 €.", date(2027, 3, 31)),
+    ("Die Abbuchung erfolgt monatlich, letztmals am 01.03.2027.", date(2027, 3, 31)),
+    ("The last instalment on 1 March 2027 will be €21.70.", date(2027, 3, 31)),
+    ("Monatliche Raten ab dem 01.08.2026, die letzte Rate ist am 01.03.2027 fällig.", date(2027, 3, 31)),
+    ("Die letzte Rate ist am 01.03.2027 fällig, danach sind keine Raten mehr zu zahlen.", date(2027, 3, 31)),
+    ("The last instalment is due in June 2027. From July 2027 nothing further is due.", date(2027, 6, 30)),
+    ("Die Rate ist letztmals zum 01.03.2027 zu zahlen, jeweils zum 1. des Monats.", date(2027, 3, 31)),
+    # the last payment of an old amount, or from an old account: the payments go on
+    ("Zahlen Sie letztmalig am 01.12.2026 auf das bisherige Konto, ab Januar 2027 auf das neue.", None),
+    ("Der Beitrag wird letztmals am 01.12.2026 von Ihrem bisherigen Konto abgebucht.", None),
+    ("Der letzte Abschlag am 01.12.2026 beträgt 80 €, ab dem 01.01.2027 95 €.", None),
+    ("The last payment on 1 December 2026 will be €34.00, then €36.00 per month.", None),
+    (
+        "Die Abbuchung von 34,00 € erfolgt letztmals am 01.12.2026, ab Januar 2027 buchen wir 36,00 € ab.",
+        None,
+    ),
+    ("Der Beitrag von 34,00 € ist letztmals am 01.12.2026 fällig. Ab Januar zahlen Sie 36,00 €.", None),
+    ("Letztmals zum 01.12.2026 zahlen Sie 34,00 €, zum 01.01.2027 steigt der Beitrag auf 36,00 €.", None),
+    ("Die letzte Rate ist am 01.12.2026 fällig, danach monatlich 40,00 €.", None),
+    # the last time something else happened: a change, a payment that was received or returned
+    ("Die Miete, letztmals zum 01.01.2027 angepasst, beträgt 780 € und ist monatlich zu zahlen.", None),
+    ("Der Beitrag (letztmalig zum 01.01.2027 erhöht) ist zum 15. fällig.", None),
+    ("Der Abschlag ist monatlich fällig, Ihre letzte Zahlung im Dezember 2026 haben wir erhalten.", None),
+    ("Ihre letzte Zahlung: Dezember 2026. Der Beitrag ist am 1. fällig.", None),
+    ("Der Beitrag wurde letztmals am 01.12.2026 abgebucht.", None),
+    ("Der Beitrag wurde letztmals am 01.12.2026 in dieser Höhe abgebucht.", None),
+    ("Die letzte Rate am 01.12.2026 beträgt nun 50,00 € und danach monatlich 40,00 €.", None),
+    ("Die Abbuchung erfolgte letztmals am 01.12.2026.", None),
+    ("The last payment on 1 December 2027 will be adjusted.", None),
+    ("The fee is due monthly; your last payment on 1 December 2026 was returned.", None),
+    ("The last payment in December 2026 was received.", None),
+    ("Die Jahreskarte ist letztmals zum 31.12.2026 kündbar, der Beitrag monatlich fällig.", None),
+    ("Der Zähler wurde abgelesen, letztmals im Mai 2027.", None),
+    # without its year, two of them, another thing's end, a number of instalments alone
+    ("die letzte Rate im November", None),
+    ("die letzte Rate im November 2026, für Neukunden die letzte Rate im Mai 2027", None),
+    ("Der Preis gilt bis einschließlich Dezember 2027.", None),
+    ("Die letzte Preisanpassung im Mai 2026 bleibt bestehen.", None),
+    ("in sechs gleichen Raten", None),
+]
+
+
+def test_the_last_month_a_sentence_names() -> None:
+    from helpers_tables import check_rows
+
+    def check(text: str, last: date | None) -> None:
+        assert last_month_named(text) == last
+
+    check_rows(LAST_MONTHS, check)
+
+
+def test_a_series_ends_with_the_last_month_its_sentence_names(store: Store) -> None:
+    """Four instalments of a payment plan, the last in November 2026: paid then, it is done instead of asking for a
+    fifth; not marked, it stays at its last date."""
+    quote = "vier Raten zu je 60 €, die erste am 15.08.2026, die letzte im November 2026"
+    plan = _item(
+        store,
+        title="Instalment",
+        due_date="2026-10-15",
+        date_spec=DateSpec(type="fixed", date="2026-08-15", nature="payment", text="am 15.08.2026"),
+        evidence=[Evidence(doc_id="doc_x", quote=quote)],
+    )
+
+    def on(day: str) -> RuleContext:
+        return RuleContext(today=date.fromisoformat(day))
+
+    november = mark_done(store, plan, on("2026-10-14"), postal_buffer_days=BUFFER)
+    assert november is not None and (november.status, november.due_date) == ("open", "2026-11-15")
+    assert rolled(november, on("2027-02-01"), postal_buffer_days=BUFFER) is None
+    assert roll_forward(store, date(2027, 2, 1), nationwide) == 0
+    paid = mark_done(store, november, on("2026-11-15"), postal_buffer_days=BUFFER)
+    assert paid is not None and (paid.status, paid.due_date) == ("done", "2026-11-15")
+    reopened = undo_done(store, store.update_item(plan.id, status="open", completed_at=None))
+    assert reopened is not None and (reopened.status, reopened.due_date) == ("open", "2026-11-15")
+    # the same sentence wrapped before "die letzte"; a new quote is no part of the one above it
+    wrapped = plan.model_copy(
+        update={"evidence": [Evidence(doc_id="doc_x", quote=quote.replace("2026, die", "2026,\ndie"))]}
+    )
+    assert series_end(wrapped, date(2026, 8, 15)) == date(2026, 11, 30)
+    apart = [
+        Evidence(doc_id="doc_x", quote=words) for words in ("Die Rate ist fällig", "letztmals im Mai 2027")
+    ]
+    two = plan.model_copy(update={"evidence": apart, "date_spec": None})
+    assert series_end(two, date(2026, 8, 15)) is None
+    # the last month at the old amount ends none: January's is asked for
+    dearer = "34,00 € letztmals am 15.12.2026, ab Januar 2027 buchen wir 36,00 € ab"
+    raised = plan.model_copy(update={"evidence": [Evidence(doc_id="doc_x", quote=dearer)]})
+    assert series_end(raised, date(2026, 8, 15)) is None
+    january = rolled(raised, on("2027-01-10"), postal_buffer_days=BUFFER)
+    assert january is not None and january.due_date == "2027-01-15"
+    # a month named before the series starts ends none
+    over = _item(store, evidence=[Evidence(doc_id="doc_x", quote="die letzte Zahlung im Mai 2025")])
+    moved = mark_done(store, over, on("2026-09-28"), postal_buffer_days=BUFFER)
+    assert moved is not None and (moved.status, moved.due_date) == ("open", "2026-10-15")

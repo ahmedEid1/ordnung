@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"dde4fb388e637b9c5e287bff4077e7b262ce781ccac2b5e5614b2a68bbb1e282\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T06:50:35+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[187.65],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay Betriebskosten-Nachzahlung 2025\",\"quote\":\"Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.\",\"computation\":\"The letter states an explicit calendar due date of 14.01.2027 for the remaining balance (Nachzahlung) from the 2025 Betriebskostenabrechnung. 14.01.2027 is a Thursday, not a weekend or a Baden-Württemberg public holiday, so no shift under §193 BGB is required. Due date = 14.01.2027.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":187.65},{\"kind\":\"deadline\",\"title\":\"Raise objections to the 2025 operating cost statement\",\"quote\":\"Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.\",\"computation\":\"The 12-month objection period mirrors the statutory tenant objection period of §556 Abs. 3 Satz 5 BGB, which runs from Zugang (receipt) of the statement. The letter states the courier (Bote) placed the statement in the tenant's letterbox on Thursday, 17.12.2026 at 9:10, so receipt (Zugang) is 17.12.2026. Under §188 Abs. 2 BGB, a period of months ending on a date designated by day-number ends on the day in the final month bearing the same number as the day of the triggering event: 17.12.2026 + 12 months = 17.12.2027. 17.12.2027 falls on a Friday (365 days later, 365 mod 7 = 1, Thursday+1 = Friday), which is not a weekend or BW public holiday, so no shift applies. Due date = 17.12.2027.\",\"due_date\":\"2027-12-17\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"rent_lease\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"TH-0832-05\"}],\"remedy_type\":\"none\",\"sender_name\":\"Travertin Hausverwaltung GmbH\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        187.65
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay Betriebskosten-Nachzahlung 2025",
+          "quote": "Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.",
+          "computation": "The letter states an explicit calendar due date of 14.01.2027 for the remaining balance (Nachzahlung) from the 2025 Betriebskostenabrechnung. 14.01.2027 is a Thursday, not a weekend or a Baden-Württemberg public holiday, so no shift under §193 BGB is required. Due date = 14.01.2027.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": 187.65
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise objections to the 2025 operating cost statement",
+          "quote": "Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.",
+          "computation": "The 12-month objection period mirrors the statutory tenant objection period of §556 Abs. 3 Satz 5 BGB, which runs from Zugang (receipt) of the statement. The letter states the courier (Bote) placed the statement in the tenant's letterbox on Thursday, 17.12.2026 at 9:10, so receipt (Zugang) is 17.12.2026. Under §188 Abs. 2 BGB, a period of months ending on a date designated by day-number ends on the day in the final month bearing the same number as the day of the triggering event: 17.12.2026 + 12 months = 17.12.2027. 17.12.2027 falls on a Friday (365 days later, 365 mod 7 = 1, Thursday+1 = Friday), which is not a weekend or BW public holiday, so no shift applies. Due date = 17.12.2027.",
+          "due_date": "2027-12-17",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "TH-0832-05"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Travertin Hausverwaltung GmbH",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2734,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2231,
+      "cost_usd": 0.0370136,
+      "duration_ms": 25514,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

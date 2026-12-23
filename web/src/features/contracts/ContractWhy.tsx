@@ -10,7 +10,7 @@ import { ADVICE_LINKS } from "@/components/ui/Disclaimer";
 import { Receipt, ReceiptPopover, useReceiptSteps, type ReceiptDate } from "@/components/ui/Receipt";
 import { CONTRACT_REGIME_COPY, copyFor } from "@/lib/copy";
 import { formatInlineText } from "@/lib/format";
-import { CONTINUES_MONTHLY, endsAtTheFifteenth, isFixedTerm, isRollingContract } from "./model";
+import { endsAtTheFifteenth, isFixedTerm, isRollingContract, runsOnMonthly } from "./model";
 
 function contractDates(contract: Contract): ReceiptDate[] {
   const comp = contract.computed;
@@ -22,8 +22,7 @@ function contractDates(contract: Contract): ReceiptDate[] {
   if (comp.safe_date && comp.safe_date !== comp.cancel_by) dates.push({ label: "Safe date (a working day)", date: comp.safe_date });
   if (comp.current_term_end) dates.push({ label: isFixedTerm(contract) ? "Ends" : "Current term ends", date: comp.current_term_end });
   if (comp.next_renewal) {
-    const monthly = CONTINUES_MONTHLY.has(comp.regime) || !contract.renewal_term_months;
-    dates.push({ label: monthly ? "Then monthly from" : "Renews on", date: comp.next_renewal });
+    dates.push({ label: runsOnMonthly(contract) ? "Then monthly from" : "Renews on", date: comp.next_renewal });
   }
   if (comp.earliest_exit && comp.earliest_exit !== comp.current_term_end) dates.push({ label: "Earliest possible end", date: comp.earliest_exit });
   return dates;

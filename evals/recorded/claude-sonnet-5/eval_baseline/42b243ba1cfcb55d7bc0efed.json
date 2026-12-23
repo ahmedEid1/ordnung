@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"4ea336dd781aa85b1cb23969cfeeb85426b07f0318a0e10b4e0ddd235d5ed555\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-relative_business_days-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:43:32+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Wohnungsgenossenschaft Musterauenhof eG\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"4471-02\"},{\"label\":\"Stellplatz\",\"value\":\"TG-17\"}],\"amounts\":[55],\"items\":[{\"kind\":\"deadline\",\"title\":\"Return signed parking space lease\",\"quote\":\"Wenn Sie den Stellplatz nehmen möchten, senden Sie uns ein unterschriebenes Exemplar innerhalb von sieben Werktagen nach dem Briefdatum zurück; Werktage sind Montag bis Samstag, Sonn- und Feiertage zählen nicht.\",\"computation\":\"Letter date (Briefdatum) is Friday 18.12.2026. The deadline runs 'nach dem Briefdatum', so counting starts the following day, Sat 19.12.2026, and counts only Werktage as defined in the letter (Mon–Sat, excluding Sundays and public holidays in NW). Werktag 1 = Sat 19.12; Sun 20.12 skipped; Werktag 2 = Mon 21.12; Werktag 3 = Tue 22.12; Werktag 4 = Wed 23.12; Werktag 5 = Thu 24.12 (not a public holiday); Fri 25.12 (1. Weihnachtsfeiertag) skipped as holiday; Sat 26.12 (2. Weihnachtsfeiertag) skipped as holiday; Sun 27.12 skipped; Werktag 6 = Mon 28.12; Werktag 7 = Tue 29.12.2026. So the signed contract must reach the cooperative by Tue 29.12.2026.\",\"due_date\":\"2026-12-29\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Wohnungsgenossenschaft Musterauenhof eG",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "4471-02"
+        },
+        {
+          "label": "Stellplatz",
+          "value": "TG-17"
+        }
+      ],
+      "amounts": [
+        55
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return signed parking space lease",
+          "quote": "Wenn Sie den Stellplatz nehmen möchten, senden Sie uns ein unterschriebenes Exemplar innerhalb von sieben Werktagen nach dem Briefdatum zurück; Werktage sind Montag bis Samstag, Sonn- und Feiertage zählen nicht.",
+          "computation": "Letter date (Briefdatum) is Friday 18.12.2026. The deadline runs 'nach dem Briefdatum', so counting starts the following day, Sat 19.12.2026, and counts only Werktage as defined in the letter (Mon–Sat, excluding Sundays and public holidays in NW). Werktag 1 = Sat 19.12; Sun 20.12 skipped; Werktag 2 = Mon 21.12; Werktag 3 = Tue 22.12; Werktag 4 = Wed 23.12; Werktag 5 = Thu 24.12 (not a public holiday); Fri 25.12 (1. Weihnachtsfeiertag) skipped as holiday; Sat 26.12 (2. Weihnachtsfeiertag) skipped as holiday; Sun 27.12 skipped; Werktag 6 = Mon 28.12; Werktag 7 = Tue 29.12.2026. So the signed contract must reach the cooperative by Tue 29.12.2026.",
+          "due_date": "2026-12-29",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3174,
+      "cache_read_tokens": 9374,
+      "cache_creation_tokens": 4311,
+      "cost_usd": 0.050866800000000004,
+      "duration_ms": 27158,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

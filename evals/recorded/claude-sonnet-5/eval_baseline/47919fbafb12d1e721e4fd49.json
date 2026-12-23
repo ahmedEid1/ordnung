@@ -1,0 +1,147 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a14bbaa3e4c955aa2d924d9a49710998f74a2d6544e3c06ba0411fe122fdbbdb\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T00:52:51+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Regierungspräsidium Beispielsmaragdhof – Zentrale Bußgeldstelle\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"RPS-BG 504.338.21\"},{\"label\":\"Kennzeichen\",\"value\":\"GI-SM 914\"}],\"amounts\":[240,25,3.5,268.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.\",\"computation\":\"The attached delivery-envelope scan shows 'zugestellt am 19.12.2026' (Saturday) under § 182 ZPO formal service, so this actual service date governs (no deemed-delivery fiction applies to formally served items). Per § 187 Abs. 1 BGB / § 43 StPO (via § 46 Abs. 1 OWiG) the day of delivery itself is not counted; the two-week period therefore runs from 20.12.2026. Under § 188 Abs. 2 BGB a 'weeks' period ends on the day of the last week bearing the same name as the day of the triggering event, i.e. Saturday 02.01.2027. Since that day is a Saturday, § 43 StPO (with § 46 Abs. 1 OWiG) shifts the deadline to the next business day, Monday 04.01.2027 (no Hessen holiday intervenes).\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine, fee and costs (total) once the Bescheid is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE24 5005 0000 0003 5390 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is due only once the Bescheid is rechtskräftig. Assuming no Einspruch is filed, the notice becomes final the day after the Einspruch period expires, i.e. the day after 04.01.2027 = 05.01.2027. Per § 187 Abs. 1 BGB that day itself is not counted, so the two-week payment period runs from 06.01.2027 and ends, same-weekday rule (§ 188 Abs. 2 BGB), on Tuesday 19.01.2027 — a regular business day, so no further shift. This date holds only if no Einspruch is lodged by 04.01.2027; filing an Einspruch would stop this clock entirely.\",\"due_date\":\"2027-01-19\",\"confidence\":\"medium\",\"amount\":268.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (19.01.2027) assumes no Einspruch is filed; the letter itself does not state the Rechtskraft date, and if an Einspruch is lodged by the Einspruch deadline this payment schedule does not apply.\",\"The computed Einspruch deadline relies entirely on the handwritten delivery date '19.12.2026' shown on the attached envelope scan; confirm this matches the real Zustellungsurkunde, since it is the sole basis for the 04.01.2027 deadline.\",\"The IBAN DE24 5005 0000 0003 5390 00 is a validly formatted German IBAN (BLZ 50050000), consistent with a Hessian state treasury account, but a valid format does not prove ownership — verify the payee name shown by your bank's mandatory recipient check before paying.\",\"Page 2 contains a stray, out-of-context word ('Ah.') near the delivery date; it does not appear to be an instruction but is an irregularity worth noting.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Regierungspräsidium Beispielsmaragdhof – Zentrale Bußgeldstelle",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "RPS-BG 504.338.21"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "GI-SM 914"
+        }
+      ],
+      "amounts": [
+        240,
+        25,
+        3.5,
+        268.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.",
+          "computation": "The attached delivery-envelope scan shows 'zugestellt am 19.12.2026' (Saturday) under § 182 ZPO formal service, so this actual service date governs (no deemed-delivery fiction applies to formally served items). Per § 187 Abs. 1 BGB / § 43 StPO (via § 46 Abs. 1 OWiG) the day of delivery itself is not counted; the two-week period therefore runs from 20.12.2026. Under § 188 Abs. 2 BGB a 'weeks' period ends on the day of the last week bearing the same name as the day of the triggering event, i.e. Saturday 02.01.2027. Since that day is a Saturday, § 43 StPO (with § 46 Abs. 1 OWiG) shifts the deadline to the next business day, Monday 04.01.2027 (no Hessen holiday intervenes).",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine, fee and costs (total) once the Bescheid is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE24 5005 0000 0003 5390 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is due only once the Bescheid is rechtskräftig. Assuming no Einspruch is filed, the notice becomes final the day after the Einspruch period expires, i.e. the day after 04.01.2027 = 05.01.2027. Per § 187 Abs. 1 BGB that day itself is not counted, so the two-week payment period runs from 06.01.2027 and ends, same-weekday rule (§ 188 Abs. 2 BGB), on Tuesday 19.01.2027 — a regular business day, so no further shift. This date holds only if no Einspruch is lodged by 04.01.2027; filing an Einspruch would stop this clock entirely.",
+          "due_date": "2027-01-19",
+          "confidence": "medium",
+          "amount": 268.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (19.01.2027) assumes no Einspruch is filed; the letter itself does not state the Rechtskraft date, and if an Einspruch is lodged by the Einspruch deadline this payment schedule does not apply.",
+        "The computed Einspruch deadline relies entirely on the handwritten delivery date '19.12.2026' shown on the attached envelope scan; confirm this matches the real Zustellungsurkunde, since it is the sole basis for the 04.01.2027 deadline.",
+        "The IBAN DE24 5005 0000 0003 5390 00 is a validly formatted German IBAN (BLZ 50050000), consistent with a Hessian state treasury account, but a valid format does not prove ownership — verify the payee name shown by your bank's mandatory recipient check before paying.",
+        "Page 2 contains a stray, out-of-context word ('Ah.') near the delivery date; it does not appear to be an instruction but is an irregularity worth noting."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 7448,
+      "cache_read_tokens": 46808,
+      "cache_creation_tokens": 12396,
+      "cost_usd": 0.1334416,
+      "duration_ms": 65603,
+      "turns": 7
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-19",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 67 OWiG, § 182 ZPO",
+            "text": "Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids."
+          },
+          "sender_kind": "authority",
+          "sender_name": "Regierungspräsidium Beispielsmaragdhof – Zentrale Bußgeldstelle",
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-19",
+          "recipient_region": "HE",
+          "region": "HE",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-28\",\"summary\":\"Two weeks after delivery on Sat 19 Dec 2026 (as stated on the letter) is Sat 2 Jan 2027, a Saturday, so the deadline moves to Mon 4 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Sat 2 Jan 2027\",\"date\":\"2027-01-02\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sat 2 Jan 2027 is a Saturday, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"stpo_43\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\"},{\"label\":\"Send by Mon 28 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-28\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"owig_67\",\"title\":\"Objection to a fine (Einspruch gegen Bußgeldbescheid): two weeks\",\"citation\":\"§ 67 Abs. 1 OWiG; § 43 StPO\",\"url\":\"https://www.gesetze-im-internet.de/owig_1968/__67.html\"},{\"id\":\"stpo_43\",\"title\":\"Week periods in fine and criminal proceedings\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\",\"url\":\"https://www.gesetze-im-internet.de/stpo/__43.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-19\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Hessen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "HE"
+        },
+        "result": "{\"year\":2027,\"region\":\"HE\",\"calendar\":\"Hessen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-05",
+            "delivery_rule": "none",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "allgemein (Rechtskraft des Bescheids, angenommen ohne Einspruch)",
+            "text": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto."
+          },
+          "sender_kind": "authority",
+          "sender_name": "Regierungspräsidium Beispielsmaragdhof – Zentrale Bußgeldstelle",
+          "recipient_region": "HE",
+          "region": "HE"
+        },
+        "result": "{\"due_date\":\"2027-01-19\",\"weekday\":\"Tuesday\",\"send_by\":\"2027-01-18\",\"summary\":\"Two weeks after Tue 5 Jan 2027 is Tue 19 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Tue 5 Jan 2027\",\"date\":\"2027-01-05\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Tue 19 Jan 2027\",\"date\":\"2027-01-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Tue 19 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-19\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Mon 18 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-18\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Hessen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE24 5005 0000 0003 5390 00"
+        },
+        "result": "{\"iban\":\"DE24 5005 0000 0003 5390 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"50050000\"},\"account_number\":\"0003539000\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

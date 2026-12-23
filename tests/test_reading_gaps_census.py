@@ -1,14 +1,20 @@
 """Guard: on every recorded reading of the benchmark, the check for incomplete readings (``ingest/gaps/``)
-fires on exactly one letter — the empty reading it was written after —, the letter's own notice is never
+fires on exactly the two letters whose first reading came back incomplete (one with its four required fields alone, one
+with no to-do for the objection its own remedy names), the letter's own notice is never
 set beside a reading's objection date (``gaps.notice_rival``: no recorded reading dates it weeks later), and no
 reading left out a fixed date the letter sets (``gaps.deadline_items``: no ``check:deadline`` to-do).
 
-The final run's readings (holdout4, newkinds) join once their first read is published, and are held to what that
-read recorded: on each letter, replayed on its read's day with its re-ask as recorded, the check gives the verdicts
-the published file holds (the same three signals, and whether the letter was read at all). Those readings were made
-with the code they are replayed with, so a fire, a replaced notice or a left-out date there is a result of the run,
-which the publication reports, not a defect of the check. A verdict that differs from the published one is a defect:
-a replay on another day, a missing recording, a check that no longer gives what it gave.
+Every split that is not final is held to that, the retired ones too (``evals/splits.py``: holdout to holdout4 and
+newkinds, held out by earlier runs and recorded again in the open since; 0.4.0's first reads of holdout4 and newkinds
+had all of their 158 letters read with none of the three signals).
+
+A final split's readings join once it is recorded (``evals.splits.recorded``: its first read whole in the day index),
+each replayed on its first read's day with its re-ask as recorded, and are held to what that read recorded: on each
+letter, the verdicts its first read's live results file in ``evals/results`` holds (the same three signals, and whether
+the letter was read at all). Those readings were made with the code that read them, so a fire, a replaced notice, a
+left-out date or a letter the model failed on is a result of the run, which the report shows, not a defect of the
+check. A verdict that differs from the recorded one is a defect: a replay on another day, a missing recording, a check
+that no longer gives what it gave.
 
 Every manifest entry of a recorded split is read as the benchmark's Ordnung condition reads it, on replay only (no
 model call): its pages rendered and their text layer read (``prepare_document``), photos transcribed from the
@@ -19,6 +25,7 @@ recorded letter — or a recording the current prompts no longer match — fails
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -31,9 +38,8 @@ from evals.run import RecordedFailures
 
 from ordnung.llm.replay import ReplayBackend
 from ordnung.llm.runtime import LLMService
-from test_final_gates import final_reads
 from test_final_labels_unused import unrecorded_final_splits
-from test_reading_reask import WithoutReask, as_first_recorded
+from test_reading_reask import EMPTY_READING, REMEDY_LEFT_OUT, WithoutReask, as_first_recorded
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,8 +49,9 @@ RECORDED = ROOT / "evals" / "recorded" / MODEL
 #: Replays every recorded reading (about 45 s; five times that under coverage): CI runs it once, in the job of the
 #: longest slow tests, without coverage (``.github/workflows/ci.yml``).
 pytestmark = pytest.mark.slow
-#: The one letter whose recorded reading came back incomplete (only its required fields).
-EXPECTED = {"holdout2-adversarial-injection_visible-1"}
+#: The letters whose recorded first reading came back incomplete: only its required fields, and no to-do for the
+#: objection its own remedy names.
+EXPECTED = {EMPTY_READING, REMEDY_LEFT_OUT}
 RESULTS = ROOT / "evals" / "results"
 #: The signals the census reads (``evals/conditions.py`` adds them to a prediction).
 SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
@@ -52,12 +59,14 @@ SIGNALS = ("reading_incomplete", "objection_after_notice", "deadline_left_out")
 Verdict = tuple[bool, bool, bool, bool]
 
 
-def recorded_letters(entries: Sequence[Entry], results_dir: Path = RESULTS) -> list[Entry]:
-    """The letters whose readings the census replays: every split's but those of a final split whose live run is not
-    published in ``results_dir`` yet (``tests/test_final_labels_unused.py``). Those stay unseen until their one
-    recording, so the app is never run on them here; read from the results, a published final run joins the census
-    with no edit here."""
-    unrecorded = unrecorded_final_splits(results_dir)
+def recorded_letters(
+    entries: Sequence[Entry], recorded_dir: Path = splits.RECORDED_DIR, manifest: Path = splits.MANIFEST_PATH
+) -> list[Entry]:
+    """The letters whose readings the census replays: every split's but those of a final split not recorded in
+    ``recorded_dir`` yet (``tests/test_final_labels_unused.py``; a letter's split is ``manifest``'s). Those stay unseen
+    until their first read is whole, so the app is never run on them here; read from the recordings (the request
+    lock and the day index), a recorded final split joins the census with no edit here."""
+    unrecorded = unrecorded_final_splits(recorded_dir, manifest)
     return [entry for entry in entries if entry.split not in unrecorded]
 
 
@@ -73,13 +82,18 @@ def on_their_days(entries: Sequence[Entry], recorded: Path = RECORDED) -> list[E
     return on_days
 
 
-def published_first_reads(results_dir: Path = RESULTS) -> dict[str, dict[str, Any]]:
-    """Each final split's letter in its published first read (``results_dir``): entry id → that read's entry (its
-    day, and the ``ordnung`` condition's prediction)."""
+def recorded_first_reads(results_dir: Path = RESULTS) -> dict[str, dict[str, Any]]:
+    """Each final split's letter in its first read's live results file directly in ``results_dir`` (a whole read: not
+    a partial one): entry id → that read's entry (its day, and the ``ordnung`` condition's prediction)."""
     found: dict[str, dict[str, Any]] = {}
-    for read in final_reads(results_dir):
-        if read.kind == "benchmark" and read.repeat == 1:
-            found.update({str(entry["id"]): entry for entry in read.data["entries"]})
+    for path in sorted(results_dir.glob("*.json")):
+        data = json.loads(path.read_bytes())
+        meta = data.get("meta") if isinstance(data, dict) else None
+        if not isinstance(meta, dict) or not splits.is_final(str(meta.get("split"))):
+            continue
+        if meta.get("backend") != "live" or meta.get("partial") or int(meta.get("repeat") or 1) != 1:
+            continue
+        found.update({str(entry["id"]): entry for entry in data["entries"]})
     return found
 
 
@@ -89,8 +103,8 @@ def verdict(failed: object, signals: Sequence[str]) -> Verdict:
     return failed is None, incomplete, notice, left_out
 
 
-def published_verdict(entry: dict[str, Any]) -> Verdict:
-    """The verdicts a published read recorded for one letter (its ``ordnung`` condition's prediction)."""
+def recorded_verdict(entry: dict[str, Any]) -> Verdict:
+    """The verdicts a read recorded for one letter (its ``ordnung`` condition's prediction)."""
     prediction = entry["conditions"]["ordnung"]["prediction"]
     return verdict(prediction["failed"], prediction["signals"])
 
@@ -114,26 +128,28 @@ async def _verdicts(entries: list[Entry], work: Path) -> dict[str, Verdict]:
     return dict(await asyncio.gather(*(one(entry) for entry in entries)))
 
 
-async def test_the_reading_check_fires_on_exactly_the_one_empty_recorded_reading(
+async def test_the_reading_check_fires_on_exactly_the_incomplete_recorded_readings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    as_first_recorded(monkeypatch)  # the readings as first recorded: the empty one's re-ask is missed
+    as_first_recorded(monkeypatch, *EXPECTED)  # the first readings: their re-asks are missed, no other's
     entries = on_their_days(recorded_letters(load_manifest(DATASET / "manifest.json")))
     verdicts = await _verdicts(entries, tmp_path)
-    assert {entry.split for entry in entries} >= {"dev", "test", "holdout", "holdout2"}
+    retired = {split.name for split in splits.REGISTRY if split.role == "retired"}
+    assert {entry.split for entry in entries} >= {"dev", "test", *retired}
     earlier = [entry.id for entry in entries if not splits.is_final(entry.split)]
     assert [entry_id for entry_id in earlier if not verdicts[entry_id][0]] == []  # none failed or missing
     assert {entry_id for entry_id in earlier if verdicts[entry_id][1]} == EXPECTED
     assert {entry_id for entry_id in earlier if verdicts[entry_id][2]} == set()
     assert {entry_id for entry_id in earlier if verdicts[entry_id][3]} == set()
-    # the final run's letters, each on its first read's day: the verdicts that read recorded, letter by letter
+    # each final split's letters, each on its first read's day: the verdicts that read recorded, letter by letter
     final = [entry for entry in entries if splits.is_final(entry.split)]
-    published = published_first_reads()
-    assert [entry.id for entry in final if published.get(entry.id, {}).get("today") != entry.today] == []
-    recorded = {entry.id: published_verdict(published[entry.id]) for entry in final}
+    read = recorded_first_reads()
+    # a recorded final split's first read is in evals/results, on the days the day index gives its letters
+    assert [entry.id for entry in final if read.get(entry.id, {}).get("today") != entry.today] == []
+    recorded = {entry.id: recorded_verdict(read[entry.id]) for entry in final}
     assert {entry.id: verdicts[entry.id] for entry in final} == recorded
     unread = sum(not found[0] for found in recorded.values())
     counts = ", ".join(
         f"{sum(found[1 + at] for found in recorded.values())} {name}" for at, name in enumerate(SIGNALS)
     )
-    print(f"the final run's first reads: {len(recorded)} letters, {unread} not read, {counts}")
+    print(f"the final splits' first reads: {len(recorded)} letters, {unread} not read, {counts}")

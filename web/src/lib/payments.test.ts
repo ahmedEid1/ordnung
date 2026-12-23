@@ -4,8 +4,16 @@
  * naming a direct debit in German or English — unless its debit failed or its action asks for a transfer
  * (a standing order to set up or change) — and the reference to type without its label.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { asksForTransfer, isDirectDebit, isTransfer, paymentReference } from "./payments";
+
+/** The same rows as tests/test_payments.py: a to-do's title and action. */
+const ACTIONS = JSON.parse(readFileSync(resolve(__dirname, "../../../tests/data/payment_actions.json"), "utf8")) as Record<
+  "waved_off" | "asked_for",
+  [string, string][]
+>;
 
 const todo = (title: string, action: string | null = null) => ({ kind: "payment" as const, title, action, description: null });
 
@@ -85,6 +93,16 @@ describe("isDirectDebit", () => {
   ])("%s / %s stays a direct debit", (title, action) => {
     expect(asksForTransfer(action)).toBe(false);
     expect(isDirectDebit(todo(title, action))).toBe(true);
+  });
+
+  it.each(ACTIONS.waved_off)("%s / %s waves the transfer off", (title, action) => {
+    expect(asksForTransfer(action)).toBe(false);
+    expect(isDirectDebit(todo(title, action))).toBe(true);
+  });
+
+  it.each(ACTIONS.asked_for)("%s / %s asks for a transfer all the same", (title, action) => {
+    expect(asksForTransfer(action)).toBe(true);
+    expect(isDirectDebit(todo(title, action))).toBe(false);
   });
 
   it.each([

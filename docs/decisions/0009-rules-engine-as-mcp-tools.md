@@ -57,11 +57,15 @@ Claude reads through it also reaches every other MCP server loaded there, throug
 
 ## Consequences
 The engine reaches people where they already are, without their data. The fourth condition answers
-"why a fixed pipeline instead of an agent with a calculator?" with data ([evals](../evals.md)): with
-the tool the same model matched the pipeline's accuracy within noise (all 56 dates of the test split
-right in its third recording there, each made after a review revised the tool interface — the last
-one checked on the dev split first; the first scored 98.2 %, as does the fixed pipeline, the second
-100 %; no dangerous-late date), so the pipeline's case rests on what an agent's answer lacks — a
+"why a fixed pipeline instead of an agent with a calculator?" with data. On the test split
+([the earlier runs](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-history.md),
+kept at commit `46af6ec8`), with the tool the same model matched the pipeline's accuracy within noise
+(all 56 dates right in its third recording there, each made after a review revised the tool interface —
+the last one checked on the dev split first; the first scored 98.2 %, as does the fixed pipeline, the
+second 100 %; no dangerous-late date). 0.4.0's pre-registered final run
+([its report](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md))
+found the agent ahead: 98.8 % of the dates exactly right against Ordnung's 92.9 % (−6.0 points for Ordnung,
+95 % CI −11.1 to −1.1). So the pipeline's case rests on what an agent's answer lacks — a
 quote checked against the page, a stored receipt per date, the same date for the same letter every
 time, and no reliance on the model choosing when to call the tool, what to pass it and whether to
 accept its safe date (it dated the printed dates of 9 of 53 letters without asking, and on the one

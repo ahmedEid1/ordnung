@@ -15,7 +15,8 @@ Policy (ADR 0007):
 * **A to-do is a direct debit** when its own words (title, action, description) name one —
   :data:`DEBIT_WORDS`, German or English — unless one of them says the debit failed (after one, the
   person transfers) or its action asks for a transfer (:func:`asks_for_transfer`).
-* **An action asks for a transfer** when it names one, or a standing order (*Dauerauftrag*) the person
+* **An action asks for a transfer** when it names one its clause doesn't wave off outright ("no separate transfer is
+  needed", "überweisen Sie nichts" — never with a condition: "transfer it if it was not debited"), or a standing order (*Dauerauftrag*) the person
   sets up or changes: their own transfer, every period ("Adjust your standing order to the new total
   rent unless you use direct debit"), so it gets a send-by day. A standing order its clause tells them
   to end, because the payee now collects, asks for none: an end word — cancel, stop, end, discontinue,
@@ -34,7 +35,8 @@ Policy (ADR 0007):
   zurückgegeben" still names a debit, and no GiroCode is the safe side. A transfer its own clause
   waves off ("eine Überweisung ist nicht nötig", "überweisen Sie nicht") asks for none.
 * **A clause** ends at a comma, a full stop, ``;``, ``:``, ``!`` or ``?`` — not at the marks inside
-  a number or a date ("29,90 €", "am 15.10. von Ihrem Konto").
+  a number or a date ("29,90 €", "am 15.10. von Ihrem Konto"). An action's transfer is read up to a spaced dash
+  too, and a negation about the debit waves off no transfer: "No direct debit – transfer €120" asks for one.
 * **The reference to type** into a transfer (:func:`payment_reference`) is the letter's reference
   without a leading label word such as "Kassenzeichen": the payee's bookkeeping matches the number,
   and the label only takes room in the 140 characters.
@@ -59,7 +61,7 @@ from ordnung.models import ExtractedItem, Item
 
 #: A direct debit in a to-do's words or a letter's sentence (German and English wording).
 DEBIT_WORDS = re.compile(
-    r"direct debit|debited|collected automatically|sufficient funds|lastschrift|bankeinzug|abbuch|abgebucht"
+    r"direct debit|automatic(?:\s+\w+)?\s+debit|debited|collected automatically|sufficient funds|lastschrift|bankeinzug|abbuch|abgebucht"
     r"|kontodeckung",
     re.I,
 )
@@ -114,11 +116,30 @@ _WARNING = re.compile(
 )
 #: Where a clause ends (module policy): not at a comma or full stop inside a number or a date.
 _CLAUSE_END = re.compile(r"[;:!?]|(?<!\d),|,(?!\d)|(?<!\d)\.(?!\d)")
+#: … and in an action the dash between two of them ("Not debited – transfer €120"), for its transfer.
+_DASH = re.compile(r"\s[–—-]+\s")
 _NEGATION = r"(?:nicht|nichts|kein\w*|not|no|never|\w+n['’]t)"
 _TRANSFER = r"(?:überweis\w*|transfer\w*)"
 #: A transfer its clause waves off: a negation up to three words before it or four after it.
 _NO_TRANSFER = re.compile(
     rf"\b{_NEGATION}\b(?:\W+\w+){{0,3}}?\W+{_TRANSFER}|{_TRANSFER}(?:\W+\w+){{0,4}}?\W+{_NEGATION}\b",
+    re.I,
+)
+#: The same in an action, more strictly (there it decides that nothing is to pay): right before the transfer, or as
+#: "a transfer isn't needed" — never "don't forget to transfer", nor over a word of the debit, which it is then about
+#: ("no direct debit yet so transfer €120"); in English also with the words that lead to it ("you don't need to make a
+#: transfer") …
+_DEBIT_WORD = r"(?:direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)"
+_TRANSFER_WAVED_OFF = re.compile(
+    rf"\b{_NEGATION}\b(?!\W+(?:forget|vergess\w*|later|später)\b)(?:\W+(?!{_DEBIT_WORD})\w+){{0,2}}?\W+{_TRANSFER}"
+    rf"|\b{_NEGATION}\s+(?:need|have|required)\s+to\s+(?:make|do|send|arrange)\s+(?:an?\s+)?(?:(?:separate|manual|bank)\s+)?{_TRANSFER}"
+    rf"|überweis\w*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein\w*)\b"
+    rf"|{_TRANSFER}\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)\b",
+    re.I,
+)
+#: … nor in a clause with a condition or a day before which not to ("transfer it if it was not debited").
+_ONLY_THEN = re.compile(
+    r"\b(?:if|unless|until|before|once|except|falls|wenn|sofern|sollten?|bevor|vor|erst|solange|außer)\b",
     re.I,
 )
 #: A label a letter prints before its reference (module policy).
@@ -180,12 +201,18 @@ def _order_ended(clause: str) -> bool:
 
 
 def asks_for_transfer(action: str | None) -> bool:
-    """A to-do's ``action`` asks the person to transfer the money: it names a transfer, or a standing order
-    they set up or change — not one its clause tells them to end (policy)."""
-    text = action or ""
-    return bool(_TRANSFER_WORDS.search(text)) or any(
-        _STANDING_ORDER.search(clause) and not _order_ended(clause) for clause in _clauses(text)
+    """A to-do's ``action`` asks the person to transfer the money: it names a transfer its clause doesn't wave off
+    ("no separate transfer is needed"), or a standing order they set up or change — not one its clause tells
+    them to end (policy)."""
+    return any(
+        any(_TRANSFER_WORDS.search(part) and not _transfer_waved_off(part) for part in _DASH.split(clause))
+        or (_STANDING_ORDER.search(clause) and not _order_ended(clause))
+        for clause in _clauses(action or "")
     )
+
+
+def _transfer_waved_off(clause: str) -> bool:
+    return bool(_TRANSFER_WAVED_OFF.search(clause)) and not _ONLY_THEN.search(clause)
 
 
 def is_direct_debit(item: Item | ExtractedItem) -> bool:

@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5479e3c1277be3a339445d2a376db4019e8b624a06c97f299ad276a624e4647e\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T00:56:00+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Landkreis Beispielrubinstedt – Straßenverkehrsamt, Bußgeldstelle\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"StVA-OWi 3/26/19244\"},{\"label\":\"Kennzeichen\",\"value\":\"ROW-AO 77\"}],\"amounts\":[88.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Sie können innerhalb von zwei Wochen nach Zustellung Einspruch einlegen.\",\"computation\":\"This is a formal delivery (Zustellungsurkunde, § 182 ZPO), evidenced by the copy of the delivery envelope on page 2 showing 'zugestellt am 18.12.2026' (a Friday). For formal delivery the date written on the envelope is the delivery day itself; the statutory 3-/4-day deemed-delivery rule for ordinary mail does not apply, and no days are added. Under § 67 OWiG the Einspruch period is two weeks from service, computed under §§ 187, 188 BGB via § 46 OWiG/§ 43 StPO: the day of service (18.12.2026) is not counted, so two weeks run to the same weekday two weeks later, Friday 01.01.2027. That day is New Year's Day, a nationwide public holiday, so under § 43 Abs. 2 StPO/§ 193 BGB the period moves to the next working day; Saturday 02.01. and Sunday 03.01. are not working days, so the deadline falls on Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount once the notice is final (rechtskräftig)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE37 2905 0000 0002 7404 00 unter Angabe des Aktenzeichens.\",\"computation\":\"The letter makes payment conditional on the notice becoming final (rechtskräftig), which happens only once the two-week Einspruch period has passed without an objection being filed (or, if one is filed, only after that proceeding ends). Assuming no Einspruch is filed, the notice becomes final the day after the Einspruch deadline computed above, i.e. 05.01.2027. Two weeks are then given to pay, counted under § 187 Abs. 1 BGB (the day finality occurs is not counted): 05.01.2027 (Tuesday) + two weeks = Tuesday 19.01.2027, which is not a weekend or holiday so no shift is needed. This date is only a best-case estimate: if an Einspruch is filed, finality (and therefore this payment deadline) will be postponed and depends on how the proceeding ends.\",\"due_date\":\"2027-01-19\",\"confidence\":\"low\",\"amount\":88.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment deadline (2027-01-19) is only an estimate assuming no Einspruch is filed; it depends on when the notice actually becomes rechtskräftig, which the letter itself does not state as a fixed date.\",\"The breakdown amounts (Geldbuße 60,00 €, Gebühr 25,00 €, Auslagen 3,50 €) sum to the stated total of 88,50 €; only the total is listed as the amount to pay.\",\"The letter notes the violation will be entered with one point in the Fahreignungsregister; this is informational and requires no action by a specific date.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Landkreis Beispielrubinstedt – Straßenverkehrsamt, Bußgeldstelle",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "StVA-OWi 3/26/19244"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "ROW-AO 77"
+        }
+      ],
+      "amounts": [
+        88.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Sie können innerhalb von zwei Wochen nach Zustellung Einspruch einlegen.",
+          "computation": "This is a formal delivery (Zustellungsurkunde, § 182 ZPO), evidenced by the copy of the delivery envelope on page 2 showing 'zugestellt am 18.12.2026' (a Friday). For formal delivery the date written on the envelope is the delivery day itself; the statutory 3-/4-day deemed-delivery rule for ordinary mail does not apply, and no days are added. Under § 67 OWiG the Einspruch period is two weeks from service, computed under §§ 187, 188 BGB via § 46 OWiG/§ 43 StPO: the day of service (18.12.2026) is not counted, so two weeks run to the same weekday two weeks later, Friday 01.01.2027. That day is New Year's Day, a nationwide public holiday, so under § 43 Abs. 2 StPO/§ 193 BGB the period moves to the next working day; Saturday 02.01. and Sunday 03.01. are not working days, so the deadline falls on Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount once the notice is final (rechtskräftig)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE37 2905 0000 0002 7404 00 unter Angabe des Aktenzeichens.",
+          "computation": "The letter makes payment conditional on the notice becoming final (rechtskräftig), which happens only once the two-week Einspruch period has passed without an objection being filed (or, if one is filed, only after that proceeding ends). Assuming no Einspruch is filed, the notice becomes final the day after the Einspruch deadline computed above, i.e. 05.01.2027. Two weeks are then given to pay, counted under § 187 Abs. 1 BGB (the day finality occurs is not counted): 05.01.2027 (Tuesday) + two weeks = Tuesday 19.01.2027, which is not a weekend or holiday so no shift is needed. This date is only a best-case estimate: if an Einspruch is filed, finality (and therefore this payment deadline) will be postponed and depends on how the proceeding ends.",
+          "due_date": "2027-01-19",
+          "confidence": "low",
+          "amount": 88.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment deadline (2027-01-19) is only an estimate assuming no Einspruch is filed; it depends on when the notice actually becomes rechtskräftig, which the letter itself does not state as a fixed date.",
+        "The breakdown amounts (Geldbuße 60,00 €, Gebühr 25,00 €, Auslagen 3,50 €) sum to the stated total of 88,50 €; only the total is listed as the amount to pay.",
+        "The letter notes the violation will be entered with one point in the Fahreignungsregister; this is informational and requires no action by a specific date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4510,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2546,
+      "cost_usd": 0.058441799999999995,
+      "duration_ms": 43040,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

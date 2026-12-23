@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6aff46625a6f2654d18561307b59c97dc79ec9cfc45205007aca087efd9095fa\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:33:40+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[13884,13632,252],\"contract\":null,\"document_date\":\"2026-12-18\",\"kind\":\"tax_assessment\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against amended tax assessment\",\"quote\":\"Frist: ein Monat ab Bekanntgabe.\",\"computation\":\"The Bescheid is dated 18.12.2026 (Friday); no later posting date is stated, so posting = 18.12.2026. Under the delivery fiction stated in the letter (§ 122 Abs. 2 Nr. 1 AO), it counts as delivered on the 4th day after posting: 19.12 (Sat), 20.12 (Sun), 21.12 (Mon), 22.12 (Tue) → Bekanntgabe = 22.12.2026. This is a Tuesday, not a weekend/holiday, so no shift under § 108 Abs. 3 AO applies to the delivery day itself. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from 22.12.2026 (not counted) to the same day number next month: 22.01.2027. 22.01.2027 is a Friday and not a public holiday, so the deadline is not shifted.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"references\":[{\"label\":\"Steuernummer\",\"value\":\"35/412/60871\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Musterglimmerberg\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        13884,
+        13632,
+        252
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "kind": "tax_assessment",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against amended tax assessment",
+          "quote": "Frist: ein Monat ab Bekanntgabe.",
+          "computation": "The Bescheid is dated 18.12.2026 (Friday); no later posting date is stated, so posting = 18.12.2026. Under the delivery fiction stated in the letter (§ 122 Abs. 2 Nr. 1 AO), it counts as delivered on the 4th day after posting: 19.12 (Sat), 20.12 (Sun), 21.12 (Mon), 22.12 (Tue) → Bekanntgabe = 22.12.2026. This is a Tuesday, not a weekend/holiday, so no shift under § 108 Abs. 3 AO applies to the delivery day itself. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from 22.12.2026 (not counted) to the same day number next month: 22.01.2027. 22.01.2027 is a Friday and not a public holiday, so the deadline is not shifted.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "35/412/60871"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Musterglimmerberg",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2112,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2115,
+      "cost_usd": 0.032737800000000004,
+      "duration_ms": 21514,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

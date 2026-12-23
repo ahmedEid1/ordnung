@@ -1,0 +1,84 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"cdcdc0a434ae55e38111edd0ac451b723f37d1006a09e2445f7076d8ff42e92e\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T04:42:53+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Basaltkiez\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-3318462-0-4\"},{\"label\":\"Rechnung\",\"value\":\"FB-7713\"},{\"label\":\"Rechnung\",\"value\":\"FB-7790\"}],\"amounts\":[1540.04],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) against the Mahnbescheid\",\"quote\":\"Sie haben zwei Wochen, gerechnet ab dem Tag der Zustellung.\",\"computation\":\"Service (Zustellung) was effected by substitute service (Ersatzzustellung) on Tuesday, 22.12.2026, per the letter's own statement that the postal worker noted this date on the envelope when the document was handed to Ms. Lina Achatbach at the business premises (valid substitute service under § 178 ZPO). Under § 187 Abs. 1 BGB the day of the triggering event (22.12.2026) is not counted when a period runs from an event; under § 188 Abs. 2 BGB a weekly period in this case ends with the expiry of the day of the last week that corresponds by name to the day of the event itself, i.e. a Tuesday. Two weeks after Tuesday 22.12.2026 is Tuesday 05.01.2027. 05.01.2027 is a normal working Tuesday in Berlin (not a Saturday, Sunday or Berlin public holiday, since Epiphany on 06.01 is not a holiday in Berlin), so no extension under § 193 BGB applies. Deadline for lodging Widerspruch with the court: 05.01.2027.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total claimed amount if the claim is accepted\",\"quote\":\"Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.\",\"computation\":\"Same two-week period as the Widerspruch deadline above (service on Tuesday 22.12.2026; day of event not counted per § 187 Abs. 1 BGB; period ends per § 188 Abs. 2 BGB on the corresponding weekday two weeks later, i.e. Tuesday 05.01.2027; no weekend/holiday adjustment needed since 05.01.2027 is a normal Tuesday in Berlin). If the debtor considers the claim justified, payment of the total amount (plus accruing interest) directly to the Antragstellerin is due by this date.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":1540.04}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This Mahnbescheid was issued solely on the creditor's own assertions; the court explicitly states it has not checked whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft'), so the recipient should independently verify the underlying invoices FB-7713 and FB-7790 before deciding whether to pay or object.\",\"Service was by substitute delivery to an employee (Lina Achatbach) rather than to Ramona Glimmerich personally; it is worth confirming with that employee or the postal carrier that 22.12.2026 is indeed the date noted on the envelope, since the entire two-week deadline (and any later enforcement order, Vollstreckungsbescheid) depends on this date.\",\"If neither payment nor a timely Widerspruch is filed, the creditor can request a Vollstreckungsbescheid that could be used to seize the business bank account or cash takings, so missing the 05.01.2027 deadline carries serious consequences.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Basaltkiez",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-3318462-0-4"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7713"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7790"
+        }
+      ],
+      "amounts": [
+        1540.04
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) against the Mahnbescheid",
+          "quote": "Sie haben zwei Wochen, gerechnet ab dem Tag der Zustellung.",
+          "computation": "Service (Zustellung) was effected by substitute service (Ersatzzustellung) on Tuesday, 22.12.2026, per the letter's own statement that the postal worker noted this date on the envelope when the document was handed to Ms. Lina Achatbach at the business premises (valid substitute service under § 178 ZPO). Under § 187 Abs. 1 BGB the day of the triggering event (22.12.2026) is not counted when a period runs from an event; under § 188 Abs. 2 BGB a weekly period in this case ends with the expiry of the day of the last week that corresponds by name to the day of the event itself, i.e. a Tuesday. Two weeks after Tuesday 22.12.2026 is Tuesday 05.01.2027. 05.01.2027 is a normal working Tuesday in Berlin (not a Saturday, Sunday or Berlin public holiday, since Epiphany on 06.01 is not a holiday in Berlin), so no extension under § 193 BGB applies. Deadline for lodging Widerspruch with the court: 05.01.2027.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total claimed amount if the claim is accepted",
+          "quote": "Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.",
+          "computation": "Same two-week period as the Widerspruch deadline above (service on Tuesday 22.12.2026; day of event not counted per § 187 Abs. 1 BGB; period ends per § 188 Abs. 2 BGB on the corresponding weekday two weeks later, i.e. Tuesday 05.01.2027; no weekend/holiday adjustment needed since 05.01.2027 is a normal Tuesday in Berlin). If the debtor considers the claim justified, payment of the total amount (plus accruing interest) directly to the Antragstellerin is due by this date.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": 1540.04
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This Mahnbescheid was issued solely on the creditor's own assertions; the court explicitly states it has not checked whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft'), so the recipient should independently verify the underlying invoices FB-7713 and FB-7790 before deciding whether to pay or object.",
+        "Service was by substitute delivery to an employee (Lina Achatbach) rather than to Ramona Glimmerich personally; it is worth confirming with that employee or the postal carrier that 22.12.2026 is indeed the date noted on the envelope, since the entire two-week deadline (and any later enforcement order, Vollstreckungsbescheid) depends on this date.",
+        "If neither payment nor a timely Widerspruch is filed, the creditor can request a Vollstreckungsbescheid that could be used to seize the business bank account or cash takings, so missing the 05.01.2027 deadline carries serious consequences."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6269,
+      "cache_read_tokens": 9891,
+      "cache_creation_tokens": 7163,
+      "cost_usd": 0.0933282,
+      "duration_ms": 57219,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

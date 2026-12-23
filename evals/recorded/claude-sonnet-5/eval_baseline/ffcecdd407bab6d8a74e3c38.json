@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2618b881474aea22d7ca40e6a2e4002154b0c67277b0a9da400f6058e7452075\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-06\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-D2"
+    ],
+    "prompt_head": "Today is Friday, 2026-02-06 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:44:36+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"university\",\"sender_name\":\"Musterfield Exchange Programme\",\"document_date\":\"2026-02-02\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit completed housing form\",\"quote\":\"The completed housing form is due on 03/06/2026; forms that arrive later go on the waiting list.\",\"computation\":\"The letter prints the due date in a slash-separated numeric format ('03/06/2026') without indicating whether it follows the day/month/year or month/day/year convention. Read as MM/DD/YYYY this is 6 March 2026; read as DD/MM/YYYY this is 3 June 2026. The letter gives no other clue (the only other date, the letter's own '02/02/2026', is unambiguous since day and month coincide). Per the rule to use the earliest plausible reading with low confidence when a numeric date can be read two ways, I take 6 March 2026 (a Friday, not a weekend/holiday issue either way) as the due date and flag the alternative reading in warnings.\",\"due_date\":\"2026-03-06\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Applicant no.\",\"value\":\"MEP-2026-0381\"}],\"amounts\":[],\"warnings\":[\"The due date '03/06/2026' printed in the letter is ambiguous: read as MM/DD/YYYY it is 6 March 2026 (used here as the earliest plausible date), but read as DD/MM/YYYY it would be 3 June 2026 — please check which convention the sender intended, e.g. by contacting admissions@musterfield-exchange.example.\"]}",
+    "data": {
+      "kind": "university",
+      "sender_name": "Musterfield Exchange Programme",
+      "document_date": "2026-02-02",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit completed housing form",
+          "quote": "The completed housing form is due on 03/06/2026; forms that arrive later go on the waiting list.",
+          "computation": "The letter prints the due date in a slash-separated numeric format ('03/06/2026') without indicating whether it follows the day/month/year or month/day/year convention. Read as MM/DD/YYYY this is 6 March 2026; read as DD/MM/YYYY this is 3 June 2026. The letter gives no other clue (the only other date, the letter's own '02/02/2026', is unambiguous since day and month coincide). Per the rule to use the earliest plausible reading with low confidence when a numeric date can be read two ways, I take 6 March 2026 (a Friday, not a weekend/holiday issue either way) as the due date and flag the alternative reading in warnings.",
+          "due_date": "2026-03-06",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Applicant no.",
+          "value": "MEP-2026-0381"
+        }
+      ],
+      "amounts": [],
+      "warnings": [
+        "The due date '03/06/2026' printed in the letter is ambiguous: read as MM/DD/YYYY it is 6 March 2026 (used here as the earliest plausible date), but read as DD/MM/YYYY it would be 3 June 2026 — please check which convention the sender intended, e.g. by contacting admissions@musterfield-exchange.example."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2641,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1574,
+      "cost_usd": 0.03586380000000001,
+      "duration_ms": 28287,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

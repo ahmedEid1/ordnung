@@ -1,0 +1,118 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"5a712284a79efc731e1418bfcc3bc0793e74526359821b85e2da3efa5d9fd8ed\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:17:08+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Rentenversicherung Beispielcoelestin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"23 140392 L 604\"}],\"amounts\":[735.63],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Versicherungspflicht decision\",\"quote\":\"Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"The letter states deemed delivery on the 4th day after the Versandtag (§ 37 Abs. 2 SGB X). Versandtag is Monday, 21.12.2026. 4th day after = Friday, 25.12.2026 (Erster Weihnachtstag); for social-law deemed delivery this day does not shift even though it is a holiday. The one-month Widerspruchsfrist then runs from this deemed delivery day under §§ 187 Abs.1, 188 Abs.2 BGB / §26 SGB X: the day after (26.12.) is not counted as day one; one month later (same-numbered day) is 25.01.2027, a Monday, which is a working day so no further shift applies. Due date: 25.01.2027.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the January 2027 pension-insurance contribution\",\"quote\":\"Ab Januar 2027 zahlen Sie monatlich 735,63 €. Jeder Monatsbeitrag wird am Fünfzehnten des Monats fällig, der auf den Beitragsmonat folgt; den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.\",\"computation\":\"The letter fixes the due date explicitly: the January 2027 contribution of €735.63 is due by 15 February 2027. 15.02.2027 is a Monday, a normal business day, so no weekend/holiday shift is needed. Subsequent months follow the same pattern (15th of the following month) but no further specific calendar dates are given in the letter.\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":735.63}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Rentenversicherung Beispielcoelestin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "23 140392 L 604"
+        }
+      ],
+      "amounts": [
+        735.63
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Versicherungspflicht decision",
+          "quote": "Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "The letter states deemed delivery on the 4th day after the Versandtag (§ 37 Abs. 2 SGB X). Versandtag is Monday, 21.12.2026. 4th day after = Friday, 25.12.2026 (Erster Weihnachtstag); for social-law deemed delivery this day does not shift even though it is a holiday. The one-month Widerspruchsfrist then runs from this deemed delivery day under §§ 187 Abs.1, 188 Abs.2 BGB / §26 SGB X: the day after (26.12.) is not counted as day one; one month later (same-numbered day) is 25.01.2027, a Monday, which is a working day so no further shift applies. Due date: 25.01.2027.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the January 2027 pension-insurance contribution",
+          "quote": "Ab Januar 2027 zahlen Sie monatlich 735,63 €. Jeder Monatsbeitrag wird am Fünfzehnten des Monats fällig, der auf den Beitragsmonat folgt; den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.",
+          "computation": "The letter fixes the due date explicitly: the January 2027 contribution of €735.63 is due by 15 February 2027. 15.02.2027 is a Monday, a normal business day, so no weekend/holiday shift is needed. Subsequent months follow the same pattern (15th of the following month) but no further specific calendar dates are given in the letter.",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 735.63
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4555,
+      "cache_read_tokens": 31884,
+      "cache_creation_tokens": 9896,
+      "cost_usd": 0.0915228,
+      "duration_ms": 39892,
+      "turns": 7
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "legal_basis": "§ 37 SGB X; Widerspruchsfrist 1 Monat",
+            "text": "Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids. Ist der Bescheid mit der Post gekommen, gilt er am vierten Tag nach dem Versandtag ... als bekannt gegeben."
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Rentenversicherung Beispielcoelestin",
+          "region": "NW",
+          "recipient_region": "NW",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-25\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-19\",\"summary\":\"Letter dated Mon 21 Dec 2026 counts as delivered on Fri 25 Dec (this day does not move for this kind of letter); one month later is Mon 25 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Mon 21 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-21\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"sgbx_37_2\",\"citation\":\"§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R\"},{\"label\":\"For social-law letters this day does not move, even though it is a public holiday, Erster Weihnachtstag\",\"date\":\"2026-12-25\",\"rule_id\":\"sgbx_37_2\",\"citation\":\"§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R\"},{\"label\":\"Counting starts the day after Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Mon 25 Jan 2027\",\"date\":\"2027-01-25\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Mon 25 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-25\",\"rule_id\":\"sgbx_26_3\",\"citation\":\"§ 26 Abs. 3 SGB X; § 64 Abs. 3 SGG\"},{\"label\":\"Send by Tue 19 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-19\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"sgbx_37_2\",\"title\":\"Social-law letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R\",\"url\":\"https://www.gesetze-im-internet.de/sgb_10/__37.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"sgbx_26_3\",\"title\":\"Weekend and holiday shift (social law)\",\"citation\":\"§ 26 Abs. 3 SGB X; § 64 Abs. 3 SGG\",\"url\":\"https://www.gesetze-im-internet.de/sgb_10/__26.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"delivery_law\":\"social law (§ 37 SGB X)\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2026,
+          "region": "NW"
+        },
+        "result": "{\"year\":2026,\"region\":\"NW\",\"calendar\":\"Nordrhein-Westfalen\",\"holidays\":[{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2026-04-03\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2026-04-06\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2026-05-01\",\"weekday\":\"Friday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2026-05-25\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2026-06-04\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2026-10-03\",\"weekday\":\"Saturday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2026-11-01\",\"weekday\":\"Sunday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "NW"
+        },
+        "result": "{\"year\":2027,\"region\":\"NW\",\"calendar\":\"Nordrhein-Westfalen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-11-01\",\"weekday\":\"Monday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE25 2805 0100 0002 6122 00"
+        },
+        "result": "{\"iban\":\"DE25 2805 0100 0002 6122 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"28050100\"},\"account_number\":\"0002612200\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

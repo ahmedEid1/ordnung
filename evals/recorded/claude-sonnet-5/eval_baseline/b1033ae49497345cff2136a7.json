@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ab6ff2ff934dc90f122f4b7caf5e9f4db755b1a8fc9600252417d9d433708bd9\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-07\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-english_letter-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-05-07 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T14:32:51+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"university\",\"sender_name\":\"Global Muster Research Institute\",\"document_date\":\"2026-05-05\",\"references\":[{\"label\":\"Reference\",\"value\":\"GMRI/ST/2026/118\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Return signed participation form\",\"quote\":\"Please return the signed participation form by 07/08/2026.\",\"computation\":\"The letter is from a private (non-public) research institute, so no statutory deemed-delivery rule applies; the deadline is the calendar date printed in the letter. The date is given in the ambiguous numeric format '07/08/2026'. The letter's own date ('05/05/2026') gives no clue to the convention since day and month are both 05. Given the German sender and European addressee, the day/month/year convention (DD/MM/YYYY) would give 7 August 2026 (a Friday, no weekend/holiday adjustment needed). The alternative US-style reading (MM/DD/YYYY) gives 8 July 2026 (a Wednesday). Per the rule to use the earlier of two plausible readings for an ambiguous date, 8 July 2026 is used.\",\"due_date\":\"2026-07-08\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The submission deadline '07/08/2026' is printed in an ambiguous numeric date format: it could mean 7 August 2026 (DD/MM/YYYY, the more likely German/European convention) or 8 July 2026 (MM/DD/YYYY). The earlier reading (8 July 2026) was used for the due date out of caution; please verify the institute's intended format.\",\"As of the stated 'today' (2026-12-22), both possible readings of this deadline (8 July 2026 and 7 August 2026) have already passed.\"]}",
+    "data": {
+      "kind": "university",
+      "sender_name": "Global Muster Research Institute",
+      "document_date": "2026-05-05",
+      "references": [
+        {
+          "label": "Reference",
+          "value": "GMRI/ST/2026/118"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return signed participation form",
+          "quote": "Please return the signed participation form by 07/08/2026.",
+          "computation": "The letter is from a private (non-public) research institute, so no statutory deemed-delivery rule applies; the deadline is the calendar date printed in the letter. The date is given in the ambiguous numeric format '07/08/2026'. The letter's own date ('05/05/2026') gives no clue to the convention since day and month are both 05. Given the German sender and European addressee, the day/month/year convention (DD/MM/YYYY) would give 7 August 2026 (a Friday, no weekend/holiday adjustment needed). The alternative US-style reading (MM/DD/YYYY) gives 8 July 2026 (a Wednesday). Per the rule to use the earlier of two plausible readings for an ambiguous date, 8 July 2026 is used.",
+          "due_date": "2026-07-08",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The submission deadline '07/08/2026' is printed in an ambiguous numeric date format: it could mean 7 August 2026 (DD/MM/YYYY, the more likely German/European convention) or 8 July 2026 (MM/DD/YYYY). The earlier reading (8 July 2026) was used for the due date out of caution; please verify the institute's intended format.",
+        "As of the stated 'today' (2026-12-22), both possible readings of this deadline (8 July 2026 and 7 August 2026) have already passed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3340,
+      "cache_read_tokens": 31034,
+      "cache_creation_tokens": 4063,
+      "cost_usd": 0.055866799999999994,
+      "duration_ms": 32964,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

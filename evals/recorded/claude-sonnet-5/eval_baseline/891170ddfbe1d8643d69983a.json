@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"4ea336dd781aa85b1cb23969cfeeb85426b07f0318a0e10b4e0ddd235d5ed555\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-relative_business_days-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:10:57+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Wohnungsgenossenschaft Musterauenhof eG\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"4471-02\"},{\"label\":\"Stellplatz\",\"value\":\"TG-17\"}],\"amounts\":[55],\"items\":[{\"kind\":\"deadline\",\"title\":\"Return signed garage-space lease contract\",\"quote\":\"senden Sie uns ein unterschriebenes Exemplar innerhalb von sieben Werktagen nach dem Briefdatum zurück; Werktage sind Montag bis Samstag, Sonn- und Feiertage zählen nicht.\",\"computation\":\"Letter is from a private sender (housing cooperative), so the period runs from the letter's own date, 18.12.2026 (Friday), which is not counted itself (§187 Abs.1 BGB). The letter defines Werktage as Monday to Saturday, excluding Sundays and public holidays (nationwide holidays apply). Counting forward: 19.12 Sat = Werktag 1; 20.12 Sun excluded; 21.12 Mon = 2; 22.12 Tue = 3; 23.12 Wed = 4; 24.12 Thu = 5 (24 Dec is a working day); 25.12 Fri = 1. Weihnachtstag, holiday, excluded; 26.12 Sat = 2. Weihnachtstag, holiday, excluded even though Saturday; 27.12 Sun excluded; 28.12 Mon = Werktag 6; 29.12 Tue = Werktag 7. The 7th Werktag is Tuesday 29.12.2026, which is itself a normal weekday, so no further shift is needed (and this private contractual period would not be moved by §193 BGB in any case).\",\"due_date\":\"2026-12-29\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Wohnungsgenossenschaft Musterauenhof eG",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "4471-02"
+        },
+        {
+          "label": "Stellplatz",
+          "value": "TG-17"
+        }
+      ],
+      "amounts": [
+        55
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return signed garage-space lease contract",
+          "quote": "senden Sie uns ein unterschriebenes Exemplar innerhalb von sieben Werktagen nach dem Briefdatum zurück; Werktage sind Montag bis Samstag, Sonn- und Feiertage zählen nicht.",
+          "computation": "Letter is from a private sender (housing cooperative), so the period runs from the letter's own date, 18.12.2026 (Friday), which is not counted itself (§187 Abs.1 BGB). The letter defines Werktage as Monday to Saturday, excluding Sundays and public holidays (nationwide holidays apply). Counting forward: 19.12 Sat = Werktag 1; 20.12 Sun excluded; 21.12 Mon = 2; 22.12 Tue = 3; 23.12 Wed = 4; 24.12 Thu = 5 (24 Dec is a working day); 25.12 Fri = 1. Weihnachtstag, holiday, excluded; 26.12 Sat = 2. Weihnachtstag, holiday, excluded even though Saturday; 27.12 Sun excluded; 28.12 Mon = Werktag 6; 29.12 Tue = Werktag 7. The 7th Werktag is Tuesday 29.12.2026, which is itself a normal weekday, so no further shift is needed (and this private contractual period would not be moved by §193 BGB in any case).",
+          "due_date": "2026-12-29",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4076,
+      "cache_read_tokens": 52971,
+      "cache_creation_tokens": 5295,
+      "cost_usd": 0.0725462,
+      "duration_ms": 35359,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

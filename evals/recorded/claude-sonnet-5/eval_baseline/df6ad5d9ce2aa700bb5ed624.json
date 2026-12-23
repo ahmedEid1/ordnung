@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"5a712284a79efc731e1418bfcc3bc0793e74526359821b85e2da3efa5d9fd8ed\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:47:05+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[735.63],\"contract\":null,\"kind\":\"social_insurance\",\"sender_name\":\"Rentenversicherung Beispielcoelestin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"23 140392 L 604\"}],\"remedy_type\":\"widerspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the compulsory-insurance notice\",\"quote\":\"Sie können gegen diesen Bescheid Widerspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"Versandtag (dispatch day) printed in the letter is Monday 2026-12-21. The letter's own delivery-fiction rule says the notice counts as delivered (bekannt gegeben) on the 4th day after the Versandtag: 21.12.+1=22.12.(Tue), +2=23.12.(Wed), +3=24.12.(Thu), +4=25.12.2026 (Fri) = 1. Weihnachtstag, a public holiday in NW. Applying the standard rule that if this fictional delivery day falls on a Saturday, Sunday or public holiday, delivery is deemed to occur on the next business day (analogous to §37 Abs. 2 SGB X): 26.12.2026 (Sat, also a holiday) and 27.12.2026 (Sun) are skipped, so deemed delivery (Bekanntgabe) = Monday 2026-12-28. The one-month Widerspruchsfrist then starts the day after Bekanntgabe (§187 Abs. 1 BGB), i.e. 2026-12-29, and ends, per §188 Abs. 2 BGB, on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 2027-01-28. That date (Thursday) is not a weekend or NW public holiday, so it stands as the deadline.\",\"due_date\":\"2027-01-28\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the January 2027 pension-insurance contribution\",\"quote\":\"den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027\",\"computation\":\"The letter states the due date for the first (January 2027) monthly contribution explicitly as 15 February 2027. 2027-02-15 falls on a Monday, so no weekend/holiday adjustment is needed; the date stands as given. (Subsequent monthly contributions of the same amount fall due on the 15th of each following month, per the general rule stated in the letter, but only this first due date is explicitly fixed.)\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":735.63}],\"warnings\":[\"The letter states that a posted notice counts as delivered on the 4th day after dispatch, which is one day later than the standard 3-day postal delivery fiction under §37 SGB X; since this directly affects the Widerspruch deadline, it is worth double-checking this rule and the resulting deemed delivery date with the Rentenversicherung or a legal source.\",\"The 4th-day delivery-fiction date (25.12.2026) and the following two days fall on Christmas/weekend; I shifted the deemed delivery to the next business day (28.12.2026) by analogy with the standard rule, but this is not explicitly stated in the letter, so treat the Widerspruch deadline with medium confidence.\"]}",
+    "data": {
+      "amounts": [
+        735.63
+      ],
+      "contract": null,
+      "kind": "social_insurance",
+      "sender_name": "Rentenversicherung Beispielcoelestin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "23 140392 L 604"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the compulsory-insurance notice",
+          "quote": "Sie können gegen diesen Bescheid Widerspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "Versandtag (dispatch day) printed in the letter is Monday 2026-12-21. The letter's own delivery-fiction rule says the notice counts as delivered (bekannt gegeben) on the 4th day after the Versandtag: 21.12.+1=22.12.(Tue), +2=23.12.(Wed), +3=24.12.(Thu), +4=25.12.2026 (Fri) = 1. Weihnachtstag, a public holiday in NW. Applying the standard rule that if this fictional delivery day falls on a Saturday, Sunday or public holiday, delivery is deemed to occur on the next business day (analogous to §37 Abs. 2 SGB X): 26.12.2026 (Sat, also a holiday) and 27.12.2026 (Sun) are skipped, so deemed delivery (Bekanntgabe) = Monday 2026-12-28. The one-month Widerspruchsfrist then starts the day after Bekanntgabe (§187 Abs. 1 BGB), i.e. 2026-12-29, and ends, per §188 Abs. 2 BGB, on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 2027-01-28. That date (Thursday) is not a weekend or NW public holiday, so it stands as the deadline.",
+          "due_date": "2027-01-28",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the January 2027 pension-insurance contribution",
+          "quote": "den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027",
+          "computation": "The letter states the due date for the first (January 2027) monthly contribution explicitly as 15 February 2027. 2027-02-15 falls on a Monday, so no weekend/holiday adjustment is needed; the date stands as given. (Subsequent monthly contributions of the same amount fall due on the 15th of each following month, per the general rule stated in the letter, but only this first due date is explicitly fixed.)",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 735.63
+        }
+      ],
+      "warnings": [
+        "The letter states that a posted notice counts as delivered on the 4th day after dispatch, which is one day later than the standard 3-day postal delivery fiction under §37 SGB X; since this directly affects the Widerspruch deadline, it is worth double-checking this rule and the resulting deemed delivery date with the Rentenversicherung or a legal source.",
+        "The 4th-day delivery-fiction date (25.12.2026) and the following two days fall on Christmas/weekend; I shifted the deemed delivery to the next business day (28.12.2026) by analogy with the standard rule, but this is not explicitly stated in the letter, so treat the Widerspruch deadline with medium confidence."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4616,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2448,
+      "cost_usd": 0.056701600000000005,
+      "duration_ms": 43886,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

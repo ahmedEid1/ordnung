@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"c5fa75a3c407f193098f91584cc7bf2a06e32087d2e8a3e64107558adc495e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:53:35+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Anthrazit Wohnbau GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AW-31-5590\"}],\"amounts\":[1717.1,1860,142.9],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to raise objections to the operating-cost statement\",\"quote\":\"Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.\",\"computation\":\"The letter itself gives no deadline for objections, but § 556 Abs. 3 S. 5 BGB gives the tenant 12 months after the statement's delivery to raise objections, moved by § 193 BGB. Delivery is explicitly stated: 'Botenzustellung am Freitag, 18.12.2026 um 10:05 Uhr (Einwurf in den Hausbriefkasten)' - this is the actual day of arrival, 18.12.2026. Counting 12 months from that day under §§ 187, 188 BGB gives the same day-number one year later: 18.12.2027. That date is a Saturday. As an objection/declaration deadline, it is moved to the next working day under § 193 BGB. No public holiday (NW) falls between 18.12.2027 (Sat) and the next working day, so the deadline moves to Monday 20.12.2027.\",\"due_date\":\"2027-12-20\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Landlord's reimbursement of the credit balance\",\"quote\":\"Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.\",\"computation\":\"The letter only promises payment 'in den nächsten Tagen' (in the next few days) without naming an exact date or a fixed period to count from the statement's date (18.12.2026). No reliable exact due date can be derived from this wording, so it is left undetermined rather than guessed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":142.9}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The 12-month objection deadline (§ 556 Abs. 3 S. 5 BGB) is not stated in the letter itself; it is a statutory period computed from the stated hand-delivery date of 18.12.2026.\",\"The letter only says the credit of 142,90 € will be transferred 'in den nächsten Tagen' without giving an exact date; if it is not received within a reasonable time (e.g. two weeks), the tenant should follow up with the landlord.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Anthrazit Wohnbau GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AW-31-5590"
+        }
+      ],
+      "amounts": [
+        1717.1,
+        1860,
+        142.9
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to raise objections to the operating-cost statement",
+          "quote": "Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.",
+          "computation": "The letter itself gives no deadline for objections, but § 556 Abs. 3 S. 5 BGB gives the tenant 12 months after the statement's delivery to raise objections, moved by § 193 BGB. Delivery is explicitly stated: 'Botenzustellung am Freitag, 18.12.2026 um 10:05 Uhr (Einwurf in den Hausbriefkasten)' - this is the actual day of arrival, 18.12.2026. Counting 12 months from that day under §§ 187, 188 BGB gives the same day-number one year later: 18.12.2027. That date is a Saturday. As an objection/declaration deadline, it is moved to the next working day under § 193 BGB. No public holiday (NW) falls between 18.12.2027 (Sat) and the next working day, so the deadline moves to Monday 20.12.2027.",
+          "due_date": "2027-12-20",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Landlord's reimbursement of the credit balance",
+          "quote": "Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.",
+          "computation": "The letter only promises payment 'in den nächsten Tagen' (in the next few days) without naming an exact date or a fixed period to count from the statement's date (18.12.2026). No reliable exact due date can be derived from this wording, so it is left undetermined rather than guessed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 142.9
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The 12-month objection deadline (§ 556 Abs. 3 S. 5 BGB) is not stated in the letter itself; it is a statutory period computed from the stated hand-delivery date of 18.12.2026.",
+        "The letter only says the credit of 142,90 € will be transferred 'in den nächsten Tagen' without giving an exact date; if it is not received within a reasonable time (e.g. two weeks), the tenant should follow up with the landlord."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4776,
+      "cache_read_tokens": 33615,
+      "cache_creation_tokens": 5806,
+      "cost_usd": 0.07771499999999999,
+      "duration_ms": 43884,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

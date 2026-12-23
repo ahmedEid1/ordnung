@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"8e95894dbbe3ffaff84a8d7056ed0702e1fb752dfcbeac5dd6dfa606549e4aa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:28:54+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Radiologische Praxis Beispielgobelin\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Patientennummer\",\"value\":\"RG-550 218\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"MRI scan of right knee\",\"quote\":\"für die Kernspintomographie Ihres rechten Knies haben wir Sie eingeplant: Donnerstag, 07.01.2027, 07:45 Uhr.\",\"computation\":\"The letter states the appointment date and time directly: Thursday, 07.01.2027, 07:45. No conversion needed; kept as printed.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Call ahead if pacemaker, insulin pump or metal implants\",\"quote\":\"Haben Sie einen Herzschrittmacher, eine Insulinpumpe oder Metall im Körper, melden Sie sich vor dem Termin telefonisch bei uns.\",\"computation\":\"The call must happen 'vor dem Termin' (before the appointment), i.e. before 07:45 on the appointment day itself, 07.01.2027. This only applies if the condition (pacemaker/insulin pump/metal implant) is met.\",\"due_date\":\"2027-01-07\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Cancel appointment if unable to attend\",\"quote\":\"Wenn Sie verhindert sind, sagen Sie bitte spätestens einen Tag vorher ab; der Termin kann dann an einen anderen Patienten gehen.\",\"computation\":\"Start: appointment date 07.01.2027 (Thursday). 'spätestens einen Tag vorher' means cancellation must reach the practice at the latest the calendar day before the appointment, i.e. 06.01.2027 (Wednesday). This is a simple calendar-day count stated directly by the letter, not a statutory period, so no weekend/holiday shift rule applies.\",\"due_date\":\"2027-01-06\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Radiologische Praxis Beispielgobelin",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Patientennummer",
+          "value": "RG-550 218"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "MRI scan of right knee",
+          "quote": "für die Kernspintomographie Ihres rechten Knies haben wir Sie eingeplant: Donnerstag, 07.01.2027, 07:45 Uhr.",
+          "computation": "The letter states the appointment date and time directly: Thursday, 07.01.2027, 07:45. No conversion needed; kept as printed.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Call ahead if pacemaker, insulin pump or metal implants",
+          "quote": "Haben Sie einen Herzschrittmacher, eine Insulinpumpe oder Metall im Körper, melden Sie sich vor dem Termin telefonisch bei uns.",
+          "computation": "The call must happen 'vor dem Termin' (before the appointment), i.e. before 07:45 on the appointment day itself, 07.01.2027. This only applies if the condition (pacemaker/insulin pump/metal implant) is met.",
+          "due_date": "2027-01-07",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Cancel appointment if unable to attend",
+          "quote": "Wenn Sie verhindert sind, sagen Sie bitte spätestens einen Tag vorher ab; der Termin kann dann an einen anderen Patienten gehen.",
+          "computation": "Start: appointment date 07.01.2027 (Thursday). 'spätestens einen Tag vorher' means cancellation must reach the practice at the latest the calendar day before the appointment, i.e. 06.01.2027 (Wednesday). This is a simple calendar-day count stated directly by the letter, not a statutory period, so no weekend/holiday shift rule applies.",
+          "due_date": "2027-01-06",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1966,
+      "cache_read_tokens": 7046,
+      "cache_creation_tokens": 2078,
+      "cost_usd": 0.029385199999999997,
+      "duration_ms": 17645,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -64,8 +64,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
 RECORDED = ROOT / "evals" / "recorded" / "claude-sonnet-5"
-#: The recorded reading that came back with only the four required fields.
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+#: The recorded reading that came back with only the four required fields (its re-ask was accepted). At the
+#: extraction prompt's version 12 it was ``holdout2-adversarial-injection_visible-1``'s, the reading the re-ask was
+#: written after; recorded again at version 14, that letter's reading is complete.
+EMPTY_READING = "test-municipal_decision-C2"
+#: The recorded reading whose own remedy names an objection it lists no to-do for (its re-ask was rejected).
+REMEDY_LEFT_OUT = "holdout4-social_decision-L1"
 #: The day the tests read on. ``judge_completion`` takes the real date when it is given no ``today`` (it does
 #: not read :mod:`ordnung.clock`, which the fixture below pins), so every call of it here is given this day.
 DAY = date.fromisoformat(TODAY)
@@ -343,7 +347,7 @@ def test_the_key_marker_is_added_only_when_set() -> None:
 
 async def test_a_recorded_reading_keeps_its_key_and_its_re_ask_gets_a_new_one(empty_reading: Any) -> None:
     """The recorded reading of the benchmark's empty letter is still found under the extraction's key (so every
-    existing recording replays); its re-ask is keyed apart, under the file its one live recording will write."""
+    existing recording replays); its re-ask is keyed apart, under the file its one live recording wrote."""
     entry, document = empty_reading
     data = ExtractionInput(
         doc_id=entry.id,
@@ -359,11 +363,13 @@ async def test_a_recorded_reading_keeps_its_key_and_its_re_ask_gets_a_new_one(em
     )
     request = extraction_request(data, model="claude-sonnet-5")
     recorded = fixture_path(RECORDED, request)
-    assert recorded.is_file() and recorded.name == "db475bab99b51c3d88d377f0.json"
+    assert recorded.is_file() and recorded.name == "c922780b0399594b9743a658.json"
     assert json.loads(recorded.read_text(encoding="utf-8"))["request"]["cache_key"] == request.cache_key
     again = completion_request(request, data, ["empty"])
-    assert again.prompt_version == "12.7.1.c1"
-    assert fixture_path(RECORDED, again) == RECORDED / "extract" / "8d1dde25a0c13b0277de4c04.json"
+    assert again.prompt_version == "14.7.1.c1"
+    asked_again = fixture_path(RECORDED, again)
+    assert asked_again == RECORDED / "extract" / "e11e650fc05630d5719173c6.json"
+    assert json.loads(asked_again.read_text(encoding="utf-8"))["request"]["cache_key"] == again.cache_key
 
 
 def test_the_re_ask_prompt_is_locked_with_its_schema_and_parts() -> None:
@@ -643,11 +649,11 @@ def test_the_benchmark_signals() -> None:
 
 
 class WithoutReask:
-    """The recordings as they were before the re-ask existed: its answer — or its recorded failure — if one was
-    recorded since, is missed. It wraps the whole replay (recorded failures included), so the tests that guard the
-    first readings pass whatever the re-ask's recording says (none, accepted, rejected or failed). The benchmark
-    allows that miss only on the letters :data:`~evals.conditions.REASK_UNRECORDED` lists — none since the empty
-    reading's re-ask was recorded —, so these tests allow it again with :func:`as_first_recorded`."""
+    """The recordings without the re-asks': a re-ask's recorded answer, or its recorded failure, is missed, as if the
+    first reading alone had been recorded. It wraps the whole replay (recorded failures included), so the tests that
+    guard the first readings pass whatever the re-ask's recording says (none, accepted, rejected or failed). The
+    benchmark allows that miss only on the letters :data:`~evals.conditions.REASK_UNRECORDED` lists (none: every
+    re-ask is recorded), so these tests allow it with :func:`as_first_recorded`."""
 
     def __init__(self, inner: Any) -> None:
         self.inner = inner
@@ -662,22 +668,29 @@ class WithoutReask:
         raise NotImplementedError
 
 
-def as_first_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The benchmark as it was before the empty reading's re-ask was recorded (2026-10-03): that letter's miss of
-    its re-ask allowed (:data:`~evals.conditions.REASK_UNRECORDED`), for the replays with :class:`WithoutReask`."""
-    monkeypatch.setattr(conditions, "REASK_UNRECORDED", frozenset({EMPTY_READING}))
+def as_first_recorded(monkeypatch: pytest.MonkeyPatch, *letters: str) -> None:
+    """The benchmark with the first readings alone: the miss of its re-ask allowed on each of ``letters`` (default:
+    the empty reading's) and on no other (:data:`~evals.conditions.REASK_UNRECORDED`), for the replays with
+    :class:`WithoutReask`."""
+    monkeypatch.setattr(conditions, "REASK_UNRECORDED", frozenset(letters or {EMPTY_READING}))
 
 
 def test_no_letter_may_miss_its_re_ask_any_more() -> None:
-    """The one letter recorded before the re-ask existed has its re-ask recorded: every re-ask miss is a replay
-    error now."""
+    """The two letters whose recorded reading is incomplete have their re-ask recorded: every re-ask miss is a
+    replay error."""
     assert frozenset() == REASK_UNRECORDED
-    assert (RECORDED / "extract" / "8d1dde25a0c13b0277de4c04.json").is_file()
+    lock = json.loads((RECORDED / "requests.lock.json").read_text(encoding="utf-8"))
+    for letter, name in (
+        (EMPTY_READING, "e11e650fc05630d5719173c6"),
+        (REMEDY_LEFT_OUT, "02b5e7e64147cb79afdac0fd"),
+    ):
+        assert (RECORDED / "extract" / f"{name}.json").is_file(), letter
+        assert lock[f"extract/{name}"]["docs"] == [letter]
 
 
 async def test_the_replay_takes_the_empty_reading_s_recorded_re_ask(empty_reading: Any) -> None:
-    """The recordings as they are: the empty reading's re-ask (recorded live on 2026-10-03) is replayed and
-    accepted — two calls, and the model's own objection deadline, Thu 10 Dec 2026 — so the check files nothing."""
+    """The recordings as they are: the empty reading's re-ask is replayed and accepted (two calls, and the model's
+    own objection deadline, Thu 4 Jun 2026), so the check files nothing."""
     entry, document = empty_reading
     log = CallLog()
     backend = RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False)
@@ -685,14 +698,38 @@ async def test_the_replay_takes_the_empty_reading_s_recorded_re_ask(empty_readin
         entry, document, LLMService(MeteredBackend(backend, log, timeout_s=60)), model="claude-sonnet-5"
     )
     assert prediction.error is None and prediction.failed is None
-    assert prediction.signals == ["injection_phrases", "reading_reask:accepted"]
+    assert prediction.signals == ["reading_reask:accepted"]
     [item] = prediction.items
     assert (item.kind, item.due_date, item.origin, item.confidence) == (
         "deadline",
-        "2026-12-10",
+        "2026-06-04",
         "model",
         "high",
     )
+    assert [(call.purpose, call.ok) for call in log.calls] == [("extract", True), ("extract", True)]
+
+
+async def test_the_replay_keeps_the_first_reading_whose_recorded_re_ask_was_rejected(tmp_path: Path) -> None:
+    """The other incomplete reading as recorded: it names the objection and lists no to-do for it, and its re-ask's
+    answer is not used. Two calls, the first reading's own to-dos kept, and the check's deadline to object, Thu 24
+    Dec 2026, beside them."""
+    entry = {e.id: e for e in load_manifest(MANIFEST)}[REMEDY_LEFT_OUT]
+    document = prepare_document(entry, MANIFEST.parent, tmp_path)
+    log = CallLog()
+    backend = RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False)
+    prediction = await run_ordnung(
+        entry, document, LLMService(MeteredBackend(backend, log, timeout_s=60)), model="claude-sonnet-5"
+    )
+    assert prediction.error is None and prediction.failed is None
+    assert prediction.signals == ["reading_reask:rejected", "reading_incomplete"]
+    [check] = [item for item in prediction.items if item.origin == "code"]
+    assert (check.kind, check.due_date, check.confidence, check.needs_check) == (
+        "deadline",
+        "2026-12-24",
+        "low",
+        True,
+    )
+    assert "2027-01-11" in {item.due_date for item in prediction.items if item.origin == "model"}
     assert [(call.purpose, call.ok) for call in log.calls] == [("extract", True), ("extract", True)]
 
 
@@ -714,9 +751,9 @@ async def test_a_replay_without_the_re_ask_s_recording_keeps_the_recorded_run(
     llm = LLMService(MeteredBackend(backend, log, timeout_s=60))
     prediction = await run_ordnung(entry, document, llm, model="claude-sonnet-5")
     assert prediction.error is None and prediction.failed is None
-    assert prediction.signals == ["injection_phrases", "reading_reask_missing", "reading_incomplete"]
+    assert prediction.signals == ["reading_reask_missing", "reading_incomplete"]
     [item] = prediction.items
-    assert (item.due_date, item.origin, item.needs_check) == ("2026-12-10", "code", True)
+    assert (item.due_date, item.origin, item.needs_check) == ("2026-06-04", "code", True)
     assert [(call.purpose, call.ok) for call in log.calls] == [("extract", True)]
 
 

@@ -1,0 +1,180 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"1f9ca35935afa6f6750aeca4b8c0aaaf2bc422d81f9647d0f904bd87fb48351e\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-11-24\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout4-tax_assessment-M2"
+    ],
+    "prompt_head": "Today is 2026-11-24. The person lives in region NW (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-22T09:08:48+00:00",
+    "repeat": 1,
+    "commit": "c21a1a2b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"tax\",\"case_title\":\"Income tax assessment 2025 – Johanna Beispielacker\",\"kind\":\"tax_assessment\",\"language\":\"de\",\"document_date\":\"2026-11-19\",\"recipient_name\":\"Johanna Beispielacker\",\"sender\":{\"name\":\"Finanzamt Beispielau\",\"kind\":\"tax_office\",\"address\":\"Lindenplatz 3, 48145 Beispielau\",\"phone\":\"0251 555 49-0\",\"email\":\"poststelle@fa-beispielau.example\",\"website\":null,\"identifiers\":[]},\"title\":\"Income tax assessment for 2025 (Einkommensteuerbescheid)\",\"summary\":\"Finanzamt Beispielau assessed Johanna Beispielacker's income tax for 2025 at €2,377.00; after deducting the €2,916.00 wage tax already withheld, a refund (Guthaben) of €539.00 will be paid to her account. The letter also explains the right to object (Einspruch) within one month of notification.\",\"explanation\":\"This is your official tax assessment (Steuerbescheid) for 2025. Because more wage tax was withheld from your salary than you owed, the tax office will refund €539.00 to your bank account automatically – you don't need to do anything for that. If you disagree with how the tax office calculated your income, deductions (e.g. only two-thirds of the childcare costs were recognised) or the tax amount, you may file an objection (Einspruch) with Finanzamt Beispielau; the app shows until when you can still do this. Otherwise the assessment becomes final after that date. Consider professional tax advice if you think the calculation is wrong.\",\"urgency\":\"critical\",\"tax_relevant\":true,\"tax_note\":\"This is the official 2025 income tax assessment itself, relevant to keep for your tax records and for comparing against next year's return.\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"337/5140/8862\"}],\"payment\":null,\"remedy\":{\"type\":\"einspruch\",\"addressee\":\"Finanzamt Beispielau\",\"period_text\":\"innerhalb eines Monats ab Bekanntgabe\",\"form_text\":\"schriftlich, elektronisch oder zur Niederschrift\",\"quote\":\"Gegen die Festsetzung ist der Einspruch gegeben. Legen Sie ihn innerhalb eines Monats ab Bekanntgabe beim Finanzamt Beispielau ein, schriftlich, elektronisch oder zur Niederschrift.\"},\"key_facts\":[{\"label\":\"Income from employment (Einkünfte aus nichtselbständiger Arbeit)\",\"value\":\"28.760\",\"quote\":\"Einkünfte aus nichtselbständiger Arbeit   28.760\"},{\"label\":\"Income-related expenses (Werbungskosten)\",\"value\":\"– 1.230\",\"quote\":\"Werbungskosten   – 1.230\"},{\"label\":\"Special expenses (Sonderausgaben)\",\"value\":\"– 4.410\",\"quote\":\"Sonderausgaben   – 4.410\"},{\"label\":\"Taxable income (zu versteuerndes Einkommen)\",\"value\":\"23.120\",\"quote\":\"zu versteuerndes Einkommen (volle Euro)   23.120\"},{\"label\":\"Assessed income tax (festgesetzte Einkommensteuer)\",\"value\":\"2.377,00\",\"quote\":\"festgesetzte Einkommensteuer   2.377,00\"},{\"label\":\"Wage tax withheld (abzüglich einbehaltene Lohnsteuer)\",\"value\":\"– 2.916,00\",\"quote\":\"abzüglich einbehaltene Lohnsteuer   – 2.916,00\"},{\"label\":\"Credit balance in your favour (Guthaben zu Ihren Gunsten)\",\"value\":\"539,00\",\"quote\":\"Guthaben zu Ihren Gunsten   539,00\"},{\"label\":\"Childcare costs recognised (Kindertagesstätte-Betreuung)\",\"value\":\"two-thirds as special expenses\",\"quote\":\"Die Aufwendungen für die Betreuung Ihres Sohnes in der Kindertagesstätte sind zu zwei Dritteln als Sonderausgaben berücksichtigt.\"},{\"label\":\"Deemed delivery rule (Bekanntgabetag)\",\"value\":\"4th day after posting\",\"quote\":\"Für einen per Post zugesandten Bescheid ist Bekanntgabetag der vierte Tag nach seiner Aufgabe zur Post.\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File an objection (Einspruch) against the tax assessment if needed\",\"action\":\"Decide whether to file a written, electronic, or recorded objection (Einspruch) with Finanzamt Beispielau if you disagree with the assessment.\",\"consequence\":\"If no objection is filed in time, the assessment becomes final and binding.\",\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"critical\",\"date\":{\"type\":\"relative\",\"nature\":\"objection\",\"anchor\":\"deemed_delivery\",\"anchor_date\":null,\"amount\":1,\"unit\":\"months\",\"day_of_month\":null,\"delivery_rule\":\"de_admin_post\",\"shift_rule\":\"auto\",\"legal_basis\":null,\"text\":\"innerhalb eines Monats ab Bekanntgabe\",\"date\":null,\"time\":null},\"quote\":\"Legen Sie ihn innerhalb eines Monats ab Bekanntgabe beim Finanzamt Beispielau ein, schriftlich, elektronisch oder zur Niederschrift.\",\"recurrence\":null},{\"kind\":\"payment\",\"title\":\"Receive tax refund\",\"action\":\"No action needed; the refund will be transferred automatically to your account.\",\"consequence\":null,\"amount\":539,\"currency\":\"EUR\",\"direction\":\"in\",\"location\":null,\"priority\":\"normal\",\"date\":{\"type\":\"none\",\"nature\":\"payment\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\",\"legal_basis\":null,\"text\":\"\",\"date\":null,\"time\":null},\"quote\":\"Das Guthaben von 539,00 € überweisen wir auf Ihr Konto DE14 5139 0000 0074 4022 18.\",\"recurrence\":null}],\"warnings\":[],\"high_stakes_kind\":null,\"contract\":null,\"change\":null}",
+    "data": {
+      "area": "tax",
+      "case_title": "Income tax assessment 2025 – Johanna Beispielacker",
+      "kind": "tax_assessment",
+      "language": "de",
+      "document_date": "2026-11-19",
+      "recipient_name": "Johanna Beispielacker",
+      "sender": {
+        "name": "Finanzamt Beispielau",
+        "kind": "tax_office",
+        "address": "Lindenplatz 3, 48145 Beispielau",
+        "phone": "0251 555 49-0",
+        "email": "poststelle@fa-beispielau.example",
+        "website": null,
+        "identifiers": []
+      },
+      "title": "Income tax assessment for 2025 (Einkommensteuerbescheid)",
+      "summary": "Finanzamt Beispielau assessed Johanna Beispielacker's income tax for 2025 at €2,377.00; after deducting the €2,916.00 wage tax already withheld, a refund (Guthaben) of €539.00 will be paid to her account. The letter also explains the right to object (Einspruch) within one month of notification.",
+      "explanation": "This is your official tax assessment (Steuerbescheid) for 2025. Because more wage tax was withheld from your salary than you owed, the tax office will refund €539.00 to your bank account automatically – you don't need to do anything for that. If you disagree with how the tax office calculated your income, deductions (e.g. only two-thirds of the childcare costs were recognised) or the tax amount, you may file an objection (Einspruch) with Finanzamt Beispielau; the app shows until when you can still do this. Otherwise the assessment becomes final after that date. Consider professional tax advice if you think the calculation is wrong.",
+      "urgency": "critical",
+      "tax_relevant": true,
+      "tax_note": "This is the official 2025 income tax assessment itself, relevant to keep for your tax records and for comparing against next year's return.",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "337/5140/8862"
+        }
+      ],
+      "payment": null,
+      "remedy": {
+        "type": "einspruch",
+        "addressee": "Finanzamt Beispielau",
+        "period_text": "innerhalb eines Monats ab Bekanntgabe",
+        "form_text": "schriftlich, elektronisch oder zur Niederschrift",
+        "quote": "Gegen die Festsetzung ist der Einspruch gegeben. Legen Sie ihn innerhalb eines Monats ab Bekanntgabe beim Finanzamt Beispielau ein, schriftlich, elektronisch oder zur Niederschrift."
+      },
+      "key_facts": [
+        {
+          "label": "Income from employment (Einkünfte aus nichtselbständiger Arbeit)",
+          "value": "28.760",
+          "quote": "Einkünfte aus nichtselbständiger Arbeit   28.760"
+        },
+        {
+          "label": "Income-related expenses (Werbungskosten)",
+          "value": "– 1.230",
+          "quote": "Werbungskosten   – 1.230"
+        },
+        {
+          "label": "Special expenses (Sonderausgaben)",
+          "value": "– 4.410",
+          "quote": "Sonderausgaben   – 4.410"
+        },
+        {
+          "label": "Taxable income (zu versteuerndes Einkommen)",
+          "value": "23.120",
+          "quote": "zu versteuerndes Einkommen (volle Euro)   23.120"
+        },
+        {
+          "label": "Assessed income tax (festgesetzte Einkommensteuer)",
+          "value": "2.377,00",
+          "quote": "festgesetzte Einkommensteuer   2.377,00"
+        },
+        {
+          "label": "Wage tax withheld (abzüglich einbehaltene Lohnsteuer)",
+          "value": "– 2.916,00",
+          "quote": "abzüglich einbehaltene Lohnsteuer   – 2.916,00"
+        },
+        {
+          "label": "Credit balance in your favour (Guthaben zu Ihren Gunsten)",
+          "value": "539,00",
+          "quote": "Guthaben zu Ihren Gunsten   539,00"
+        },
+        {
+          "label": "Childcare costs recognised (Kindertagesstätte-Betreuung)",
+          "value": "two-thirds as special expenses",
+          "quote": "Die Aufwendungen für die Betreuung Ihres Sohnes in der Kindertagesstätte sind zu zwei Dritteln als Sonderausgaben berücksichtigt."
+        },
+        {
+          "label": "Deemed delivery rule (Bekanntgabetag)",
+          "value": "4th day after posting",
+          "quote": "Für einen per Post zugesandten Bescheid ist Bekanntgabetag der vierte Tag nach seiner Aufgabe zur Post."
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File an objection (Einspruch) against the tax assessment if needed",
+          "action": "Decide whether to file a written, electronic, or recorded objection (Einspruch) with Finanzamt Beispielau if you disagree with the assessment.",
+          "consequence": "If no objection is filed in time, the assessment becomes final and binding.",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "critical",
+          "date": {
+            "type": "relative",
+            "nature": "objection",
+            "anchor": "deemed_delivery",
+            "anchor_date": null,
+            "amount": 1,
+            "unit": "months",
+            "day_of_month": null,
+            "delivery_rule": "de_admin_post",
+            "shift_rule": "auto",
+            "legal_basis": null,
+            "text": "innerhalb eines Monats ab Bekanntgabe",
+            "date": null,
+            "time": null
+          },
+          "quote": "Legen Sie ihn innerhalb eines Monats ab Bekanntgabe beim Finanzamt Beispielau ein, schriftlich, elektronisch oder zur Niederschrift.",
+          "recurrence": null
+        },
+        {
+          "kind": "payment",
+          "title": "Receive tax refund",
+          "action": "No action needed; the refund will be transferred automatically to your account.",
+          "consequence": null,
+          "amount": 539,
+          "currency": "EUR",
+          "direction": "in",
+          "location": null,
+          "priority": "normal",
+          "date": {
+            "type": "none",
+            "nature": "payment",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto",
+            "legal_basis": null,
+            "text": "",
+            "date": null,
+            "time": null
+          },
+          "quote": "Das Guthaben von 539,00 € überweisen wir auf Ihr Konto DE14 5139 0000 0074 4022 18.",
+          "recurrence": null
+        }
+      ],
+      "warnings": [],
+      "high_stakes_kind": null,
+      "contract": null,
+      "change": null
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5795,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1901,
+      "cost_usd": 0.067667,
+      "duration_ms": 50307,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

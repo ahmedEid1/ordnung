@@ -47,7 +47,7 @@ dependencies = [
   # follow), python-dotenv and PyYAML (the tests' workflow reader, in the dev extras).
   "uvicorn>=0.31.1",
   "httptools>=0.6.4",
-  "pydantic>=2.8",
+  "pydantic>=2.12.4",  # older ones call a field left out when empty (exclude_if) required in the API's schema
   "typer>=0.19",  # older ones can't build the CLI's `Path | None` and `Literal` options
   "rich>=13.7",
   "pdfplumber>=0.11.9",
@@ -95,9 +95,6 @@ dev = [
   # the tests read the CI and release workflows (it came with uvicorn's "standard" extra, which the app dropped)
   "pyyaml>=6.0.1",
 ]
-eval = [
-  "matplotlib>=3.8",
-]
 
 [project.scripts]
 ordnung = "ordnung.cli:app"
@@ -120,21 +117,19 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 path = "src/ordnung/__init__.py"
 
-# PyPI shows the README without the repository around it, and gives its headings no ids: pictures load from
-# GitHub's raw files, and links and anchors open GitHub's pages (of main: the hook can't read the version).
-# tests/test_release_workflow.py checks that no relative link is left and that nothing else changes.
+# PyPI shows the README without the repository around it, gives its headings no ids and draws no Mermaid: the
+# diagram becomes a link to it on GitHub, pictures load from GitHub's raw files, and links and anchors open GitHub's
+# pages (of main: the hook can't read the version). tests/test_release_workflow.py checks that no relative link is
+# left and that nothing else changes.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
 
-# The evaluation's charts load from the report page's copy on GitHub Pages (python -m evals.present --site,
-# .github/workflows/demo.yml). Every other picture, the logo and the diagram's SVG files included, loads from
-# GitHub's raw files (the substitution after this one).
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '(src|srcset)="docs/assets/(eval-[a-z-]+-(?:light|dark)\.svg)"'
-replacement = '\1="https://ahmedeid1.github.io/ordnung/evals/\2"'
+pattern = '(?ms)^```mermaid\n.*?^```$'
+replacement = '*[How it works: the diagram, on GitHub](https://github.com/ahmedEid1/ordnung#how-it-works)*'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?![a-z][a-z0-9+.-]*:)([^"]+)"'
@@ -181,13 +176,10 @@ ignore = ["RUF001", "RUF002", "RUF003", "E501", "B008", "RUF012"]
 "tests/**" = ["B", "SIM", "PTH"]
 
 # The whole package, the benchmark code (evals/) and the scripts get every check of `mypy --strict` (the tests
-# aren't type-checked). CI installs only the dev extras, so evals/ has to pass without matplotlib too.
-# scripts/prereg_hashes.py is checked as scripts.prereg_hashes, the name scripts/prereg_published.py imports it by:
-# listed as a file as well, mypy would find it under two names.
+# aren't type-checked).
 [tool.mypy]
 python_version = "3.11"
 files = ["src/ordnung", "evals", "scripts"]
-exclude = ['^scripts/prereg_hashes\.py$']
 strict = true
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]

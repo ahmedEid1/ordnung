@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"7d82c0991f7abf23830c9c78bda98fa25db7b835dee25bb6f5fe0d773c7b0340\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mieterhoehung-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document>",
+    "recorded_at": "2026-12-22T11:07:59+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[504,576],\"contract\":null,\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to rent increase (§ 558b BGB)\",\"quote\":\"Ihre Zustimmung können Sie bis zum Ende des zweiten Kalendermonats erklären, der auf den Monat folgt, in dem Sie dieses Schreiben bekommen haben.\",\"computation\":\"Private landlord letter, personally handed over with signed receipt confirmation on Tuesday, 15.12.2026 ('Persönlich übergeben am Dienstag, 15.12.2026 im Treppenhaus; Frau Wegerich hat den Empfang auf unserer Durchschrift bestätigt.') → this stated delivery day counts as receipt. Month of receipt: December 2026. Consent period runs to the end of the second calendar month following the receipt month (§ 558b Abs. 2 BGB): first following month = January 2027, second = February 2027 → last day = 28.02.2027 (2027 is not a leap year). Checking the weekday: 21.12.2026 is a Monday; counting forward 69 days lands on 28.02.2027, which falls on a Sunday. Per § 193 BGB the end of a declaration period on a Sunday moves to the next working day → Monday, 01.03.2027 (not a public holiday in Brandenburg).\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Start date of the proposed higher rent (if consent is given)\",\"quote\":\"Wir bitten Sie daher, einer Erhöhung der Nettokaltmiete auf 576,00 € (8,00 € je m²) ab dem 01.03.2027 zuzustimmen.\",\"computation\":\"The letter itself names the effective start date for the higher rent, 01.03.2027, which is also the start of the third calendar month after the December 2026 receipt month, matching § 558b Abs. 1 BGB (higher rent owed from the start of the third month following receipt, here expressly named by the letter). As a calendar date named in the letter it is used as written and does not shift for weekends.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":576}],\"kind\":\"rent_lease\",\"references\":[],\"remedy_type\":\"none\",\"sender_name\":\"Malwine und Gero Sanddorn\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        504,
+        576
+      ],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to rent increase (§ 558b BGB)",
+          "quote": "Ihre Zustimmung können Sie bis zum Ende des zweiten Kalendermonats erklären, der auf den Monat folgt, in dem Sie dieses Schreiben bekommen haben.",
+          "computation": "Private landlord letter, personally handed over with signed receipt confirmation on Tuesday, 15.12.2026 ('Persönlich übergeben am Dienstag, 15.12.2026 im Treppenhaus; Frau Wegerich hat den Empfang auf unserer Durchschrift bestätigt.') → this stated delivery day counts as receipt. Month of receipt: December 2026. Consent period runs to the end of the second calendar month following the receipt month (§ 558b Abs. 2 BGB): first following month = January 2027, second = February 2027 → last day = 28.02.2027 (2027 is not a leap year). Checking the weekday: 21.12.2026 is a Monday; counting forward 69 days lands on 28.02.2027, which falls on a Sunday. Per § 193 BGB the end of a declaration period on a Sunday moves to the next working day → Monday, 01.03.2027 (not a public holiday in Brandenburg).",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Start date of the proposed higher rent (if consent is given)",
+          "quote": "Wir bitten Sie daher, einer Erhöhung der Nettokaltmiete auf 576,00 € (8,00 € je m²) ab dem 01.03.2027 zuzustimmen.",
+          "computation": "The letter itself names the effective start date for the higher rent, 01.03.2027, which is also the start of the third calendar month after the December 2026 receipt month, matching § 558b Abs. 1 BGB (higher rent owed from the start of the third month following receipt, here expressly named by the letter). As a calendar date named in the letter it is used as written and does not shift for weekends.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 576
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [],
+      "remedy_type": "none",
+      "sender_name": "Malwine und Gero Sanddorn",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4247,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 2187,
+      "cost_usd": 0.054089,
+      "duration_ms": 41796,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

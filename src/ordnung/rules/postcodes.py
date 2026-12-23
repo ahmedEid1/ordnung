@@ -2,7 +2,9 @@
 
 A sender's Land decides which public holidays move their dates, and whether their authority's letter counts
 as delivered after 3 or 4 days. Only the person sets it, in the sender's details; until then Ordnung counts
-nationwide holidays and 3 days, the earlier dates (SPEC § 21). This module reads the postcode on a letter and
+nationwide holidays, the earlier dates, and 4 days, the rule of federal law and of every Land but Hessen and the
+Saarland, naming the date from 3 (or 3 days, when the letter shows a sign of either: *Signs of a Land* below;
+SPEC § 21). This module reads the postcode on a letter and
 looks it up in GeoNames' postal codes (``data/postcodes_de.tsv``, CC BY 4.0, built by
 ``scripts/make_postcode_table.py``), so the app can ask "Is X in Bavaria? (80331 on their letter)". A wrong
 confirmed Land can make a date late, while an unknown one only makes it early, so the lookup is exact: a
@@ -28,6 +30,15 @@ postcode GeoNames lists in exactly one Land, with no prefix, range or fuzzy infe
    for themselves. The table and the person contradict each other, so nothing is asked. Before onboarding
    the person's Land is unknown (``Profile.known_region``) and never vetoes.
 9. Otherwise the first listed postcode's Land: ``suggested``.
+
+**Signs of a Land** (:func:`land_signs`). A looser reading, never a suggestion: every Land a postcode on the letter
+may be in (each Land GeoNames lists a postcode in, a postcode listed in several included), in the sender's address
+and anywhere in the letter's visible text where a town follows it; for a postcode GeoNames doesn't list (a
+Postfach's or a large customer's, "Postfach 3920, 65029 Wiesbaden"), Hessen or the Saarland by its first two digits
+(:data:`_THREE_DAY_ZONES`); and the Land a sender's name, e-mail or web address, or the visible text names for Hessen
+or the Saarland — the Land itself, or one of their larger towns ("Wiesbaden", "Saarbrücken"). It only ever keeps an
+earlier date: an authority whose Land isn't known counts the 3rd day when the letter shows a sign of a Land that may
+count it (:func:`ordnung.rules.delivery.resolve_delivery`). It neither asks about nor sets the sender's Land.
 """
 
 from __future__ import annotations
@@ -67,10 +78,12 @@ def _part(text: str) -> str:
     return " ".join(text.strip(_TRIM).split()).casefold()
 
 
-#: Countries other than Germany as an address names them, in English, German and their own languages.
-_COUNTRIES: Final = frozenset(
-    _part(name)
-    for line in """
+#: Countries other than Germany as an address names them — in English, German and their own languages — with the
+#: English name of each.
+_COUNTRIES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        _part(name): line.split(",")[0].strip()
+        for line in """
         Austria, Österreich
         Belgium, Belgien, Belgique, België
         Bulgaria, Bulgarien, България
@@ -103,12 +116,22 @@ _COUNTRIES: Final = frozenset(
         Switzerland, Schweiz, Suisse, Svizzera, Svizra
         Turkey, Türkei, Türkiye, Turkiye
         United Kingdom, UK, Great Britain, Großbritannien, Grossbritannien, Vereinigtes Königreich
-        England, Scotland, Schottland, Wales, Northern Ireland, Nordirland
-        USA, U.S.A., US, U.S., United States, United States of America
-        Vereinigte Staaten, Vereinigte Staaten von Amerika
+        England
+        Scotland, Schottland
+        Wales
+        Northern Ireland, Nordirland
+        USA, U.S.A., US, U.S., United States, United States of America, Vereinigte Staaten, Vereinigte Staaten von Amerika
     """.strip().splitlines()
-    for name in line.split(",")
+        for name in line.split(",")
+    }
 )
+
+
+def foreign_country(line: str) -> str | None:
+    """The English name of the country other than Germany that ``line`` consists of — the last line of an address
+    ("SPANIEN" → "Spain") —, else ``None``."""
+    return _COUNTRIES.get(_part(line))
+
 
 #: The top-level domains of those countries (not ``.eu`` or ``.com``, which German senders use too).
 _FOREIGN_DOMAINS: Final = frozenset(
@@ -269,3 +292,71 @@ def suggest_land(
 ) -> PostcodeLand | None:
     """The suggestion of :func:`suggest_land_why`, without its reason."""
     return suggest_land_why(address, email=email, website=website, visible_text=visible_text, home=home)[0]
+
+
+#: Words that name Hessen or the Saarland, the Länder whose authorities may count the 3rd day
+#: (:data:`ordnung.rules.delivery.MAY_COUNT_THREE_DAYS`): the Land ("Land Hessen", "Landesamt für Soziales
+#: Saarland"), its adjective ("Hessisches Ministerium", "saarländische Landesregierung"), its domain
+#: ("rp-darmstadt.hessen.de", "saarland.de") or its procedure act (HVwVfG, SVwVfG). Other Länder' words are not read:
+#: no date depends on them.
+_THREE_DAY_LAND_WORDS: Final[dict[str, re.Pattern[str]]] = {
+    "HE": re.compile(
+        r"\bhessen\b|\bhessisch|\bHVwVfG\b|(?-i:\b(?:Wiesbaden|Darmstadt|Kassel|Gießen|Giessen|Offenbach|Hanau"
+        r"|Marburg|Fulda|Wetzlar|Rüsselsheim|Bad\s+Homburg)\b|\bFrankfurt\s*(?:am\s+Main|a\.\s*M\.|/\s*Main|\(Main\)))"
+        r"|\b(?:wiesbaden|darmstadt|kassel|frankfurt)\.de\b",
+        re.I,
+    ),
+    "SL": re.compile(
+        r"\bsaarland|\bsaarländisch|\bsaarlaendisch|\bSVwVfG\b"
+        r"|(?-i:\b(?:Saarbrücken|Saarbruecken|Saarlouis|Völklingen|Merzig|St\.\s*Ingbert|Sankt\s+Ingbert)\b)"
+        r"|\bsaarbruecken\.de\b",
+        re.I,
+    ),
+}
+#: The first two digits of the postcodes of Hessen (34–36, 60–65) and the Saarland (66), for a postcode GeoNames
+#: doesn't list: a Postfach's or a large customer's ("65029 Wiesbaden", "66003 Saarbrücken"). Some of these zones
+#: reach into a neighbouring Land, which only ever keeps the earlier 3rd day: a sign, never a suggestion.
+_THREE_DAY_ZONES: Final[dict[str, str]] = {
+    **{zone: "HE" for zone in ("34", "35", "36", "60", "61", "62", "63", "64", "65")},
+    "66": "SL",
+}
+
+
+def _postcode_lands(text: str, *, town: bool) -> set[str]:
+    """Every Land a postcode in ``text`` may be in: a listed one's Länder, an unlisted one's by its first two digits
+    when they are Hessen's or the Saarland's (:data:`_THREE_DAY_ZONES`); with ``town``, only a postcode a town
+    follows (not a reference number)."""
+    lands: set[str] = set()
+    for code, after in _postcodes(text).items():
+        if after is None and town:
+            continue
+        listed = table().get(code)
+        if listed is not None:
+            lands |= listed
+        elif code[:2] in _THREE_DAY_ZONES:
+            lands.add(_THREE_DAY_ZONES[code[:2]])
+    return lands
+
+
+def land_signs(
+    address: str | None = None,
+    *,
+    name: str | None = None,
+    email: str | None = None,
+    website: str | None = None,
+    visible_text: str | None = None,
+) -> frozenset[str]:
+    """Every Land the letter gives a sign its sender may be in (the module's *Signs of a Land*): the Länder of the
+    postcodes in the sender's ``address`` (none for an address abroad) and of those a town follows in the letter's
+    ``visible_text`` (the person's own address and a court's in the remedy notice included: an authority that
+    writes to someone is most often of their own town or Land), an unlisted postcode by its first two digits (a
+    Postfach's), and Hessen or the Saarland where the sender's ``name``, ``email`` or ``website``, or the visible
+    text, names it or one of its larger towns. Only ever a reason to keep an earlier date."""
+    found: set[str] = set()
+    if address and not looks_foreign(address, email=email, website=website):
+        found |= _postcode_lands(address, town=False)
+    if visible_text:
+        found |= _postcode_lands(visible_text, town=True)
+    words = " ".join(part for part in (name, email, website, visible_text) if part)
+    found |= {land for land, pattern in _THREE_DAY_LAND_WORDS.items() if pattern.search(words)}
+    return frozenset(found)

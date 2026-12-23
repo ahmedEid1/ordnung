@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -21,15 +22,21 @@ from ordnung.models import DateSpec
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import RuleContext
 from ordnung.rules.delivery import (
+    ALL_SWITCHED,
+    FOURTH_DAY_COUNTED,
     LAND_DAYS_UNCONFIRMED,
     LAND_EMAIL_UNCONFIRMED,
     MAY_BE_PUBLIC_KINDS,
+    MAY_COUNT_THREE_DAYS,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     VWVFG_THREE_DAYS,
+    decides_other_dues,
     deemed_delivery,
     fiction_days,
+    is_federal_authority,
     is_private_sender,
+    notified_under_ao,
     resolve_delivery,
     scope_for_party_kind,
 )
@@ -186,22 +193,269 @@ def test_ao_shift_step_cites_bfh() -> None:
 
 
 def test_unknown_scope_uses_earliest_plausible_day() -> None:
-    # Unknown Land and unknown procedural law: 3rd day, never moved (SPEC § 21).
+    # Unknown Land and unknown procedural law: the 4th day of federal law and most Länder, never moved (SPEC § 21);
+    # the 3rd, which Hessen and the Saarland count, for the caller's note
     result = resolve_delivery(D("2026-09-29"), scope=None, region=None)
-    assert result.day == D("2026-10-02")
-    assert result.uncertainty
+    assert (result.day, result.third_day, result.uncertainty) == (D("2026-10-03"), D("2026-10-02"), None)
+    assert result.steps[0].rule_id == "delivery_scope_unknown"
+    # ... the 3rd day itself where the letter shows a sign of Hessen or the Saarland
+    result = resolve_delivery(D("2026-09-29"), scope=None, region=None, may_be_in={"NW", "HE"})
+    assert (result.day, result.third_day, result.uncertainty) == (
+        D("2026-10-02"),
+        None,
+        LAND_DAYS_UNCONFIRMED,
+    )
     assert result.steps[0].rule_id == "vwvfg_land_days"
     # Known 4-day Land: 4th day, not moved.
     result = resolve_delivery(D("2026-09-29"), scope=None, region="NW")
-    assert result.day == D("2026-10-03")
+    assert (result.day, result.third_day) == (D("2026-10-03"), None)
     assert result.steps[0].rule_id == "delivery_scope_unknown"
     assert "letters from this kind of sender" in result.steps[-1].label
 
 
-def test_vwvfg_unknown_land_uses_3rd_day_but_not_before_2025_rule() -> None:
-    assert resolve_delivery(D("2026-09-29"), scope="vwvfg", region=None).day == D("2026-10-02")
+def test_vwvfg_unknown_land_uses_the_4th_day_but_not_before_2025_rule() -> None:
+    unknown = resolve_delivery(D("2026-09-29"), scope="vwvfg", region=None)
+    assert (unknown.day, unknown.third_day, unknown.uncertainty) == (D("2026-10-03"), D("2026-10-02"), None)
+    assert unknown.steps[0].label == "Counts as delivered on the 4th day after posting: Sat 3 Oct 2026"
     # Before 2025 every scope used 3 days anyway.
-    assert resolve_delivery(D("2024-12-30"), scope="vwvfg", region=None).uncertainty is None
+    before = resolve_delivery(D("2024-12-30"), scope="vwvfg", region=None)
+    assert (before.day, before.third_day, before.uncertainty) == (D("2025-01-02"), None, None)
+
+
+#: A general authority whose Land isn't known (posted, the Länder the letter gives a sign of, the day, the 3rd day for
+#: the note, the warning). Federal law and every Land but Hessen and the Saarland count the 4th day; before Hamburg's
+#: switch on 14 May 2025, the last Land's, the 3rd day may count in more Länder, and so the 3rd day is kept.
+UNKNOWN_LAND_DAYS = [
+    pytest.param("2026-09-29", (), "2026-10-03", "2026-10-02", None, id="no-sign"),
+    pytest.param("2026-09-29", ("NW", "BY"), "2026-10-03", "2026-10-02", None, id="signs-of-4-day-lands"),
+    pytest.param("2026-09-29", ("HE",), "2026-10-02", None, LAND_DAYS_UNCONFIRMED, id="sign-of-hessen"),
+    pytest.param(
+        "2026-09-29", ("SL", "RP"), "2026-10-02", None, LAND_DAYS_UNCONFIRMED, id="sign-of-saarland"
+    ),
+    pytest.param("2025-05-13", (), "2025-05-16", None, LAND_DAYS_UNCONFIRMED, id="before-hamburg-switched"),
+    pytest.param("2025-05-14", (), "2025-05-18", "2025-05-17", None, id="hamburg-switched"),
+]
+
+
+@pytest.mark.parametrize(("posted", "signs", "day", "third", "warning"), UNKNOWN_LAND_DAYS)
+def test_an_unknown_land_counts_the_4th_day_unless_a_sign_points_to_the_3rd(
+    posted: str, signs: tuple[str, ...], day: str, third: str | None, warning: str | None
+) -> None:
+    result = resolve_delivery(D(posted), scope="vwvfg", region=None, may_be_in=signs)
+    assert (result.day, result.third_day, result.uncertainty) == (
+        D(day),
+        None if third is None else D(third),
+        warning,
+    )
+    assert result.steps[0].rule_id == ("vwvfg_41_2" if third else "vwvfg_land_days")
+    # a known Land decides alone: its signs are only for an unknown one
+    assert resolve_delivery(D(posted), scope="vwvfg", region="NW", may_be_in=("HE",)).third_day is None
+
+
+def test_the_lands_that_may_count_the_3rd_day() -> None:
+    """Hessen by its own law and the Saarland, whose rule could not be read; the last Land switched on 14 May 2025."""
+    assert MAY_COUNT_THREE_DAYS == VWVFG_THREE_DAYS | {"SL"} == set(REGION_NAMES) - set(VWVFG_FOUR_DAY_FROM)
+    assert ALL_SWITCHED == D("2025-05-14") == VWVFG_FOUR_DAY_FROM["HH"]
+    assert FOURTH_DAY_COUNTED.startswith("We counted the 4th day after posting")
+
+
+#: Federal authorities (§ 1 Abs. 1 Nr. 1 VwVfG) by their name, filed as a plain authority, as one of no kind or as an
+#: immigration office (the BAMF): the federal VwVfG wherever they sit.
+FEDERAL_AUTHORITIES = [
+    ("authority", "Bundesamt für Migration und Flüchtlinge"),
+    ("immigration_office", "BAMF – Außenstelle Gießen"),
+    ("authority", "Bundesamt für Justiz"),
+    ("other", "Kraftfahrt-Bundesamt"),
+    (None, "Luftfahrt-Bundesamt"),
+    ("authority", "Eisenbahn-Bundesamt"),
+    ("authority", "Bundesnetzagentur für Elektrizität, Gas, Telekommunikation, Post und Eisenbahnen"),
+    ("authority", "Bundesverwaltungsamt"),
+    ("authority", "Bundeskartellamt"),
+    ("authority", "Bundesamt für Kartographie und Geodäsie"),
+    ("authority", "Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin)"),
+    ("authority", "Bundesministerium des Innern"),
+    ("authority", "Bundespolizeidirektion Sankt Augustin"),
+    ("authority", "Bundeszentrale für politische Bildung"),
+    ("authority", "Bundesinstitut für Arzneimittel und Medizinprodukte"),
+    ("university", "Universität der Bundeswehr München"),
+]
+
+
+def test_a_federal_authority_counts_the_federal_4th_day_wherever_it_sits() -> None:
+    def check(kind: str | None, name: str) -> None:
+        scope = scope_for_party_kind(kind, name=name)
+        assert scope == "vwvfg" and is_federal_authority(name, scope=scope)
+        for region, signs in ((None, ()), (None, ("HE",)), ("HE", ()), ("SL", ())):
+            result = resolve_delivery(
+                D("2026-09-29"), scope=scope, region=region, federal=True, may_be_in=signs
+            )
+            assert (result.day, result.third_day, result.uncertainty) == (D("2026-10-03"), None, None)
+            assert result.steps[0].rule_id == "vwvfg_41_2"
+            assert result.steps[0].label == (
+                "A federal authority's letter counts as delivered on the 4th day after posting: Sat 3 Oct 2026"
+            )
+        # an e-mailed decision too: Brandenburg's own rule is for its own authorities
+        mail = resolve_delivery(D("2026-10-30"), scope=scope, channel="electronic", federal=True)
+        assert (mail.day, mail.uncertainty) == (D("2026-11-03"), None)
+        # before 2025 the federal law counted the 3rd day
+        assert resolve_delivery(D("2024-12-20"), scope=scope, federal=True).day == D("2024-12-23")
+
+    check_rows(FEDERAL_AUTHORITIES, check)
+
+
+#: Not federal authorities: social law (the employment agency, the pension insurance), tax law (the Bundeszentralamt für
+#: Steuern), a federal court, a town ("Bundesstadt Bonn"), a Land's own office, or a firm that only names one.
+NOT_FEDERAL = [
+    ("authority", "Bundesagentur für Arbeit, Agentur für Arbeit Köln", "sgbx"),
+    ("authority", "Bundesanstalt für Arbeit", "sgbx"),
+    ("authority", "Deutsche Rentenversicherung Bund", "sgbx"),
+    ("authority", "Familienkasse der Bundesagentur für Arbeit", "sgbx"),
+    ("authority", "Bundeszentralamt für Steuern", "ao"),
+    ("authority", "Bundesverwaltungsgericht", "vwvfg"),
+    ("authority", "Bundesstadt Bonn – Bürgeramt", "vwvfg"),
+    ("authority", "Landesamt für Bürger- und Ordnungsangelegenheiten", "vwvfg"),
+    ("company", "Bundesanstalt für Immobilienaufgaben", None),
+    ("landlord", "Bundesanstalt für Immobilienaufgaben", None),
+]
+
+
+def test_social_tax_and_other_senders_are_no_federal_authority() -> None:
+    def check(kind: str, name: str, scope: str | None) -> None:
+        assert scope_for_party_kind(kind, name=name) == scope
+        assert not is_federal_authority(name, scope=scope_for_party_kind(kind, name=name))  # type: ignore[arg-type]
+
+    check_rows(NOT_FEDERAL, check)
+    assert not is_federal_authority(None, scope="vwvfg")
+    assert not is_federal_authority("Bundesamt für Justiz", scope="ao")
+
+
+#: Tax law (§ 122 AO) by the sender's name or the letter's remedy notice, whatever kind the reader filed the sender as
+#: — a plain authority, one of no kind, or (by its name only) a firm: (kind, name, remedy, notice, scope).
+TAX_SCOPE = [
+    # tax authorities by their name: customs (motor vehicle tax), the federal tax office, a town's tax office
+    ("authority", "Hauptzollamt Köln", "einspruch", None, "ao"),
+    ("other", "HZA Bielefeld – Kraftfahrzeugsteuer", None, None, "ao"),
+    ("authority", "Generalzolldirektion", None, None, "ao"),
+    (None, "Bundeszentralamt für Steuern", "einspruch", None, "ao"),
+    ("authority", "BZSt", None, None, "ao"),
+    ("authority", "Stadt Musterstadt – Steueramt", "widerspruch", None, "ao"),
+    ("company", "Hauptzollamt Hannover", None, None, "ao"),
+    # a municipality's Realsteuer notice (§ 1 Abs. 2 AO): the name or the notice says so, whatever its remedy
+    ("authority", "Stadt Musterstadt", "widerspruch", "Widerspruch gegen den Grundsteuerbescheid", "ao"),
+    ("authority", "Gemeinde Beispiel, Gewerbesteuerstelle", "widerspruch", None, "ao"),
+    ("other", "Stadtkasse Musterstadt", "widerspruch", "gegen die Festsetzung der Grundsteuer B", "ao"),
+    # a remedy notice under the AO
+    ("authority", "Kreis Beispiel", "einspruch", "Einspruch nach § 347 AO beim Kreis Beispiel", "ao"),
+    (
+        "authority",
+        "Stadt Musterstadt",
+        "einspruch",
+        "Die Einspruchsfrist beträgt einen Monat (§ 355 Abs. 1 AO).",
+        "ao",
+    ),
+    ("authority", "Kirchensteueramt", "einspruch", None, "ao"),
+    ("authority", "Zweckverband", "einspruch", "gemäß der Abgabenordnung", "ao"),
+    ("authority", "Stadt Musterstadt", "einspruch", "Einspruch nach § 347 der Abgabenordnung", "ao"),
+    ("authority", "Muster-Amt", "klage", "Klage beim Finanzgericht Münster", "ao"),
+    ("authority", "Muster-Amt", "einspruch", "Einspruch beim Finanzamt Musterstadt", "ao"),
+    # not tax law: a fee under a Land KAG (its late-payment surcharge under the AO), the Grundsteuergesetz cited by
+    # another notice, a social agency, a tax adviser or a firm that files Grundsteuer returns, a firm quoting a notice
+    (
+        "authority",
+        "Stadt Musterstadt",
+        "widerspruch",
+        "Widerspruch gegen den Gebührenbescheid; Säumniszuschläge nach § 240 AO",
+        "vwvfg",
+    ),
+    ("authority", "IHK Musterstadt", "widerspruch", "Beitrag nach dem Gewerbesteuergesetz bemessen", "vwvfg"),
+    ("authority", "Stadt Musterstadt", "widerspruch", "Einspruch beim Finanzamt", "vwvfg"),
+    (
+        "authority",
+        "Jobcenter Musterstadt",
+        "widerspruch",
+        "Widerspruch; Grundsteuer ist in den Kosten der Unterkunft",
+        "sgbx",
+    ),
+    ("company", "Steuerberatung Müller", "einspruch", "Einspruch beim Finanzamt, § 347 AO", None),
+    ("company", "Grundsteuer-Service GmbH", None, None, None),
+    ("company", "Muster Steuerverwaltungs-GmbH", None, None, None),
+    ("landlord", "Muster Wohnen GmbH", None, "Grundsteuer anteilig umgelegt", None),
+    # the AO named only as another provision's law; a sender of unknown kind passing the Grundsteuer on; the tax
+    # office's Gewerbesteuermessbescheid an IHK's dues are measured by
+    (
+        "authority",
+        "Stadt Köln – Abfallwirtschaft",
+        "widerspruch",
+        "Widerspruch gegen den Gebührenbescheid; Säumniszuschläge nach § 240 der Abgabenordnung",
+        "vwvfg",
+    ),
+    ("other", "Hausverwaltung Schmidt", "widerspruch", "Die Grundsteuer wird anteilig umgelegt.", None),
+    ("authority", "IHK Köln", "widerspruch", "Beitrag nach dem Gewerbesteuermessbescheid bemessen", "vwvfg"),
+    # the Grundsteuer or Gewerbesteuer beside a fee or another local tax: the earlier date of a general authority
+    (
+        "authority",
+        "Gemeinde Beispielheim",
+        "widerspruch",
+        "Gegen die Festsetzung der Grundsteuer B und der Straßenreinigungsgebühr können Sie Widerspruch einlegen",
+        "vwvfg",
+    ),
+    ("authority", "Stadt Beispielau", "widerspruch", "gegen den Grundsteuer- und Gebührenbescheid", "vwvfg"),
+    ("authority", "Stadt Beispielau", "klage", "Klage gegen Grundsteuer und Gebühren 2028", "vwvfg"),
+    (
+        "authority",
+        "Stadt Beispielau, Gewerbesteuerstelle",
+        "widerspruch",
+        "gegen die Vergnügungssteuer",
+        "vwvfg",
+    ),
+    (
+        None,
+        "Stadt Beispielau",
+        "widerspruch",
+        "gegen den Grundsteuerbescheid und den Hundesteuerbescheid",
+        None,
+    ),
+    ("other", "Stadtkasse Beispielau", "widerspruch", "Grundsteuerbescheid mit Abfallgebühren", None),
+    # … not where the notice itself follows the AO, nor for the words any notice of the tax holds
+    (
+        "authority",
+        "Stadt Beispielau",
+        "einspruch",
+        "Einspruch gegen Grundsteuer und Abfallgebühren (§ 347 AO)",
+        "ao",
+    ),
+    (
+        "authority",
+        "Gemeinde Beispielheim, Steuern und Abgaben",
+        "widerspruch",
+        "Widerspruch gegen den Grundsteuerbescheid; die Zahlung öffentlicher Abgaben hält er nicht auf (§ 80 VwGO). "
+        "Säumniszuschläge nach § 240 der Abgabenordnung, Mahngebühren nach der Satzung.",
+        "ao",
+    ),
+    (
+        "authority",
+        "Stadt Müllheim",
+        "widerspruch",
+        "Widerspruch gegen die Grundsteuer bei der Stadt Müllheim",
+        "ao",
+    ),
+    (
+        "authority",
+        "Stadt Beispielau",
+        "widerspruch",
+        "Widerspruch gegen den Gewerbesteuerbescheid; gegen den Körperschaftsteuer- oder Messbescheid beim Finanzamt",
+        "ao",
+    ),
+]
+
+
+def test_tax_law_by_the_senders_name_or_its_remedy_notice() -> None:
+    def check(
+        kind: str | None, name: str, remedy_type: str | None, notice: str | None, expected: str | None
+    ) -> None:
+        assert scope_for_party_kind(kind, name=name, remedy_type=remedy_type, remedy_text=notice) == expected
+
+    check_rows(TAX_SCOPE, check)
 
 
 def test_fiction_days_and_scope_mapping() -> None:
@@ -253,9 +507,10 @@ _LAND_DAYS: list[tuple[str | None, str, str, str, str, str | tuple[str, ...] | N
     ("HB", "2025-01-01", "post", "2025-01-05", "vwvfg_41_2", None),
     ("HB", "2026-09-29", "post", "2026-10-03", "vwvfg_41_2", None),  # a Saturday, not moved
     ("HB", "2026-10-30", "electronic", "2026-11-03", "vwvfg_41_2", None),
-    # the Saarland (its 2025 act could not be read), or no Land: the earlier 3rd day, with the warning
+    # the Saarland (its 2025 act could not be read): the earlier 3rd day, with the warning; no Land: the 4th day of
+    # federal law and every other Land (the 3rd, for the caller's note: test_an_unknown_land_counts_the_4th_day...)
     ("SL", "2026-09-29", "post", "2026-10-02", "vwvfg_land_days", LAND_DAYS_UNCONFIRMED),
-    (None, "2026-09-29", "post", "2026-10-02", "vwvfg_land_days", LAND_DAYS_UNCONFIRMED),
+    (None, "2026-09-29", "post", "2026-10-03", "vwvfg_41_2", None),
     ("BE", "2026-10-30", "electronic", "2026-11-03", "vwvfg_41_2", None),
     # Brandenburg: an e-mailed decision counts from the day it arrived (§ 7 VwVfGBbg) — at the earliest the day sent
     # ... and names the fiction's day, how far after sending: not the deadline's gap, which weekends widen
@@ -410,7 +665,18 @@ def test_the_web_app_matches_the_engines_warnings() -> None:
     assert found is not None
     words = dict(re.findall(r'(\w+): "([^"]*)"', found.group(1)))
     assert words["threeDays"] in LAND_DAYS_UNCONFIRMED
+    assert words["fourthDay"] in FOURTH_DAY_COUNTED and words["fourthDay"] not in LAND_DAYS_UNCONFIRMED
+    assert words["threeDays"] not in FOURTH_DAY_COUNTED
     assert words["email"] in LAND_EMAIL_UNCONFIRMED
+
+
+def test_the_web_app_knows_the_lands_that_may_count_the_3rd_day() -> None:
+    """A date counted with the 4th day for an unknown Land may be a day late only in Hessen and the Saarland
+    (``THREE_DAY_LANDS`` in ``web/src/features/party/sender-land.ts``): the engine's :data:`MAY_COUNT_THREE_DAYS`."""
+    source = Path(__file__).resolve().parents[1] / "web" / "src" / "features" / "party" / "sender-land.ts"
+    found = re.search(r"THREE_DAY_LANDS\b[^=]*=\s*new Set\(\[([^\]]*)\]\)", source.read_text("utf-8"))
+    assert found is not None
+    assert set(re.findall(r'"([A-Z]{2})"', found.group(1))) == MAY_COUNT_THREE_DAYS
 
 
 _MONTHS = (
@@ -662,3 +928,210 @@ def test_the_document_page_knows_which_kinds_may_be_public() -> None:
     )
     assert found is not None
     assert set(re.findall(r'"([a-z_]+)"', found.group(1))) == MAY_BE_PUBLIC_KINDS
+
+
+MATTERS_BEGUN = [
+    # (Land, posted, the matter had begun by, the day it counts as delivered, the 4th day a newer matter would give)
+    ("BY", "2026-11-04", "2024-12-31", "2026-11-07", "2026-11-08"),
+    ("BW", "2026-11-04", "2025-02-06", "2026-11-07", "2026-11-08"),
+    ("MV", "2026-11-04", "2024-03-01", "2026-11-07", "2026-11-08"),
+    # begun on the day of the switch or later: the new rule, and the note on an older matter as before
+    ("BY", "2026-11-04", "2025-01-01", "2026-11-08", None),
+    ("BW", "2026-11-04", "2025-02-07", "2026-11-08", None),
+    # no old procedures kept elsewhere; the old rule itself before the switch
+    ("NW", "2026-11-04", "2024-03-01", "2026-11-08", None),
+    ("BY", "2024-11-04", "2024-03-01", "2024-11-07", None),
+]
+
+
+def test_a_matter_the_letter_dates_before_the_switch_keeps_the_3rd_day() -> None:
+    """§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V: a matter begun before the switch follows the old law. When
+    the letter shows that it did, the 3rd day itself counts and the 4th is kept for the note."""
+
+    def check(land: str, posted: str, begun: str, day: str, fourth: str | None) -> None:
+        result = resolve_delivery(D(posted), scope="vwvfg", region=land, begun=D(begun))
+        assert result.day == D(day)
+        assert result.newer_matter == (None if fourth is None else (land, D(fourth)))
+        assert ("the old rule, for a matter begun by" in result.steps[0].label) is (fourth is not None)
+        if fourth is not None:
+            assert result.older_matter is None
+            assert VWVFG_OLD_PROCEDURES[land][0] in result.steps[0].label
+            assert "vwvfg_land_old_procedures" not in {step.rule_id for step in result.steps}
+
+    check_rows(MATTERS_BEGUN, check)
+
+
+LETTERS_UNDER_THE_AO = [
+    # (a line of the letter, the laws read for its objection, under the AO)
+    ("Bescheid über die Grundsteuer B für das Jahr 2028", (), True),
+    ("Grundsteuerbescheid 2028", (), True),
+    ("Festsetzung der Gewerbesteuer für den Erhebungszeitraum 2027", (), True),
+    ("Die Bekanntgabe richtet sich nach § 122 Abs. 2 Nr. 1 der Abgabenordnung.", (), True),
+    ("Der Bescheid gilt als bekannt gegeben (§ 122a Abs. 4 AO).", (), True),
+    ("Bescheid", ("§ 355 Abs. 1 AO",), True),
+    ("Grundsteuerbescheid 2028\nFestsetzung der Grundsteuer B", (), True),
+    (
+        "Bescheid vom\n12.01.2028\n\nGrundsteuerbescheid für den Zeitraum vom 01.01.2028 bis 31.12.2028",
+        (),
+        True,
+    ),
+    # fees and dues decided with it follow the Land's KAG: the earlier date
+    ("Bescheid über Grundsteuer und Abfallgebühren 2028", (), False),
+    ("Grundsteuerbescheid 2028 mit Straßenreinigungsgebühr", (), False),
+    ("Bescheid über Hundesteuer 2028", (), False),
+    ("Bescheid über die Grundsteuer B\nund die Entwässerungsgebühren 2028", (), False),
+    ("Grundsteuerbescheid 2028\nKanalgebührenbescheid 2028", (), False),
+    ("Grundsteuerbescheid 2028\n\nHundesteuerbescheid 2028", (), False),
+    ("Bescheid über Hundesteuer 2028\n\nGrundsteuerbescheid 2028", (), False),
+    (
+        "Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nGrundsteuer B 310,00 €\nWinterdienstgebühr 41,00 €",
+        (),
+        False,
+    ),
+    # … also by the tax's or the service's own name, or in whole euros
+    ("Grundsteuer und Zweitwohnungsteuer 2028\nGrundsteuerbescheid 2028", (), False),
+    ("Grundsteuerbescheid 2028\nMüllabfuhr und Straßenreinigung", (), False),
+    ("Bescheid über Grundsteuer, Winterdienst und Niederschlagswasser 2028", (), False),
+    ("Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nHundesteuer 90 €", (), False),
+    ("Grundsteuerbescheid 2028\n\nSehr geehrte Frau Muster,\n\nAbfallentsorgung EUR 120", (), False),
+    # the tax alone, by the year or in parts, a reminder's fee, a street, a service named without an amount
+    (
+        "Grundsteuerbescheid 2028\nMüllerstraße 4\n\nSehr geehrte Frau Muster,\n\nJahressteuer 310,00 €\n"
+        "Mahngebühren 5 €\nÜber die Müllabfuhr erhalten Sie einen eigenen Bescheid.",
+        (),
+        True,
+    ),
+    # a line of a paragraph, a list or a table, another notice by its day, a sentence: no heading of this letter
+    ("Abfallbescheid 2028\n\nMit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028 zu.", (), False),
+    ("Mit gesonderter Post geht Ihnen der\nGrundsteuerbescheid 2028\nzu", (), False),
+    ("Ablehnung Ihres Antrags\n\nEs fehlen noch:\n\nGrundsteuerbescheid 2028", (), False),
+    ("Ablehnung Ihres Antrags\n\n- Grundsteuerbescheid 2028\n- Mietvertrag", (), False),
+    ("Ablehnung Ihres Antrags\n\n2. Grundsteuerbescheid 2028", (), False),
+    ("Grundsteuerbescheid vom 14.01.2028", (), False),
+    ("Grundsteuerbescheid 2028 liegt nicht vor", (), False),
+    ("Unterlage: Grundsteuerbescheid 2028", (), False),
+    # named in a sentence, not the letter's heading; another paragraph of the AO; another law's § 122
+    ("Ihre Anfrage zum Grundsteuerbescheid 2028 beantworten wir gern.", (), False),
+    ("Säumniszuschläge nach § 240 AO", (), False),
+    ("nach § 122 des Gesetzes; siehe die Auflagen", (), False),
+    ("Bescheid", ("§ 70 VwGO",), False),
+]
+
+
+def test_an_authority_s_letter_that_names_the_aos_delivery_rule_follows_it() -> None:
+    """A municipality's Grundsteuer notice is notified under the AO (§ 1 Abs. 2 Nr. 3, § 122 AO) even when the part of
+    its remedy section that was read names no tax: its 4th day moves off a weekend."""
+
+    def check(line: str, laws: tuple[str, ...], under: bool) -> None:
+        text = f"Gemeinde Beispielheim\nSteueramt\n\n{line}\n\nSehr geehrte Frau Muster,"
+        assert notified_under_ao(text, laws) is under
+
+    check_rows(LETTERS_UNDER_THE_AO, check)
+    # below the salutation it is the letter's text, however it stands there
+    for greeting in (
+        "Sehr geehrte Frau Muster,",
+        "Sehr geehrter Herr Muster,",
+        "Sehr geehrtes Ehepaar Muster,",
+    ):
+        body = f"Bauamt\n\nAblehnung\n\n{greeting}\n\nbeigefügt war\n\nGrundsteuerbescheid 2028\n\nIm Auftrag"
+        assert not notified_under_ao(body)
+
+
+OTHER_DUES = [
+    # (lines of a municipal notice below its letterhead, it decides a fee or another local tax)
+    ("Bescheid über Grundbesitzabgaben 2028\n\nSehr geehrter Herr Muster,", True),
+    ("Grundsteuer B und Müllabfuhr 2028\n\nSehr geehrter Herr Muster,", True),
+    ("Jahresbescheid 2028\nGrundsteuer,\nHundesteuer\n\nSehr geehrter Herr Muster,", True),
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nWinterdienst 37,40 €",
+        True,
+    ),
+    ("Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nGebühren 91,20 €", True),
+    ("Jahresbescheid 2028\n\nGrundsteuer B 288,00 €\nZweitwohnungsteuer EUR 410", True),
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nEntwässerung 64,90 €",
+        True,
+    ),
+    # an amount on the line below its due's; what one sentence sets, with a single total or none
+    (
+        "Jahresbescheid 2028\n\nSehr geehrte Frau Muster,\n\nGrundsteuer B 288,00 €\nHundesteuer, ein Hund\n\n84,00 €",
+        True,
+    ),
+    ("Jahresbescheid 2028\n\nWir setzen die Grundsteuer B und die\nAbwassergebühren wie folgt\nfest:", True),
+    ("Jahresbescheid 2028\n\nDie Grundsteuer B und die Müllgebühren werden auf 379,20 € festgesetzt.", True),
+    # … not the Grundsteuer's own amount, nor one below a sentence about another notice
+    (
+        "Jahresbescheid 2028\n\nSehr geehrte Frau Muster,\n\nAbfallgebühren: siehe Rückseite\nGrundsteuer B 288,00 €",
+        False,
+    ),
+    (
+        "Jahresbescheid 2028\n\nÜber die Abfallgebühren erhalten Sie einen eigenen Bescheid.\n288,00 € sind zu zahlen.",
+        False,
+    ),
+    # the tax alone: its amount, an office's name, a reminder's costs, a service another notice charges
+    (
+        "Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nGrundsteuer B 288,00 €\nJahressteuer 288,00 €",
+        False,
+    ),
+    ("Abgabenkonto 4711\nMüllheim, 14.01.2028\nJahresbescheid 2028\n\nSehr geehrter Herr Muster,", False),
+    ("Jahresbescheid 2028\n\nGrundsteuer B 288,00 €\nMahngebühren zur Abfallgebühr 2027 5,00 €", False),
+    ("Jahresbescheid 2028\n\nDie Abfallgebühren werden mit eigenem Bescheid festgesetzt.", False),
+    ("Jahresbescheid 2028\n\nSehr geehrter Herr Muster,\n\nanbei auch der\nPlan der Müllabfuhr.", False),
+]
+
+
+def test_a_letter_that_decides_a_fee_or_another_local_tax() -> None:
+    def check(lines: str, others: bool) -> None:
+        letter = f"Gemeinde Beispielheim\nFachbereich Finanzen – Steuern und Abgaben\n\n{lines}"
+        assert decides_other_dues(letter) is others
+
+    check_rows(OTHER_DUES, check)
+
+
+def test_fees_set_below_a_grundsteuer_heading_count_for_every_salutation() -> None:
+    """A "Grundsteuerbescheid" that sets a fee too, its amount on the next line or in one total: no longer the AO's
+    letter, whether it greets a "Herr" or a "Frau"."""
+    alone = "Grundsteuer B\n288,00 €"
+    for greeting, (body, tax_only) in product(
+        ("Sehr geehrter Herr Muster,", "Sehr geehrte Frau Muster,", "Sehr geehrte Damen und Herren,"),
+        (
+            (alone, True),
+            (f"{alone}\nStraßenreinigung, 14 m Straßenfront\nJahresbetrag: 39,20 €", False),
+            (f"{alone}\nHundesteuer, ein Hund\n84,00 €", False),
+            ("hiermit setzen wir die Grundsteuer B und die Kanalgebühren fest.\nSumme 402,10 €", False),
+        ),
+    ):
+        letter = f"Gemeinde Beispielheim\n\nGrundsteuerbescheid 2028\n\n{greeting}\n\n{body}"
+        assert notified_under_ao(letter) is tax_only, (greeting, body)
+
+
+def test_a_grundsteuer_in_the_remedy_notice_counts_only_alone() -> None:
+    """The same words in the remedy section: under the AO (its 4th day moves off a weekend), or with the earlier date of
+    a general authority once the letter decides other dues too."""
+
+    def scope(
+        kind: str | None, under_ao: bool | None, notice: str = "gegen den Grundsteuerbescheid"
+    ) -> str | None:
+        return scope_for_party_kind(
+            kind, name="Stadt Beispielau", remedy_type="widerspruch", remedy_text=notice, under_ao=under_ao
+        )
+
+    assert (scope("authority", None), scope("authority", False)) == ("ao", "vwvfg")
+    assert (scope("other", None), scope("other", False)) == ("ao", None)
+    assert scope("authority", False, "Einspruch nach § 347 AO gegen den Grundsteuerbescheid") == "ao"
+    # a heading of the tax alone, whose remedy section names a fee with it
+    heading = "Gemeinde Beispielheim\n\nGrundsteuerbescheid 2028\n\nSehr geehrter Herr Muster,"
+    assert notified_under_ao(heading, remedy_text="gegen den Grundsteuerbescheid")
+    assert not notified_under_ao(heading, remedy_text="gegen die Grundsteuer und die Kanalgebühren")
+
+
+def test_only_an_authority_s_own_letter_is_put_under_the_ao() -> None:
+    def scope(kind: str | None, name: str) -> str | None:
+        return scope_for_party_kind(
+            kind, name=name, remedy_type="widerspruch", remedy_text="binnen eines Monats", under_ao=True
+        )
+
+    assert scope("authority", "Gemeinde Beispielheim") == "ao"
+    # a tax adviser or a property manager who writes about such a notice is no authority
+    assert scope("company", "Steuerkanzlei Muster GmbH") is None
+    assert scope("landlord", "Hausverwaltung Muster") is None

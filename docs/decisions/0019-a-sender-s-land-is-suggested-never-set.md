@@ -6,10 +6,11 @@
 A sender's Land decides which regional public holidays move the dates of their letters and, for a Land
 authority, whether its letter counts as delivered after 3 or 4 days. Only the person sets it, in the
 sender's details (*Which state is this sender in?*); until then the engine counts nationwide holidays and
-3 days, so a date comes out early, or, counted backwards from an event, may come out a day late, which its
-receipt says (SPEC § 21). The benchmark shows what that costs: replayed
-without the sender's Land, Ordnung scores 84–91 % on the published splits instead of 98–100 %
-([evals.md](../evals.md#64-the-app-as-it-ships-without-the-senders-land)). Most people never open a sender's
+3 days (the 4th day since a later change, below), so a date comes out early, or, counted backwards from an event,
+may come out a day late, which its receipt says (SPEC § 21). The benchmark showed what that costs: replayed
+without the sender's Land in October 2026, Ordnung scored 84–91 % on the published splits instead of 98–100 %
+([`2026-10-08-claude-sonnet-5-without-land.json`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results/2026-10-08-claude-sonnet-5-without-land.json),
+kept at commit `46af6ec8`). Most people never open a sender's
 details, so the select alone is rarely answered.
 
 Almost every German letter prints its sender's postcode, and almost every postcode lies in one Land. But
@@ -29,7 +30,7 @@ Länder GeoNames lists for it: `src/ordnung/rules/data/postcodes_de.tsv`, 10,813
 in one Land, 32 in several and 1 in none. `scripts/make_postcode_table.py` builds it from a downloaded
 `DE.zip` (the lookup never downloads anything; `--check` says whether the table matches the download). The
 credit, the licence and the changes are in its header and in `LICENSE-GeoNames.txt`, which the wheel
-carries; the README credits GeoNames too.
+carries; the doc map's *Licences* ([docs/README.md](../README.md#licences)) credits GeoNames too.
 
 **The lookup** (`ordnung.rules.postcodes`, the policy in its docstring, ADR 0007). It is exact: a postcode
 GeoNames lists in exactly one Land, with no prefix, range or fuzzy inference. There is no suggestion for an
@@ -63,10 +64,12 @@ details keep asking. Nothing new is stored (the suggestion is computed on read),
 no new route and no migration, and *Ask* does not see it.
 
 ## Measured
-`scripts/eval_without_land.py` replays the benchmark's recorded readings a third time, giving the rules
+[`scripts/eval_without_land.py`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/scripts/eval_without_land.py) (retired after 0.4.0; kept at commit `46af6ec8`)
+replays the benchmark's recorded readings a third time, giving the rules
 engine the Land `suggest_land_why` suggests from the reading's sender address and the letter's visible
 text, as if the person said Yes to every suggestion
-(`evals/results/2026-10-08-claude-sonnet-5-without-land.json`, no model called). Every split scores what it
+([`evals/results/2026-10-08-claude-sonnet-5-without-land.json`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results/2026-10-08-claude-sonnet-5-without-land.json),
+no model called). Every split scores what it
 scores with the letterhead's Land: 55, 55, 55 and 56 of 56 on test, holdout, holdout2 and holdout3, 24 of 25
 on dev, none late, and no required date differs from the letterhead replay. On the 77 of the benchmark's
 280 letters whose letterhead names a Land, the postcode suggested that Land for 76, another Land for none,
@@ -120,3 +123,12 @@ only ever removes a question.
 ## Later changes
 - Since 0.4.0 a date also waits when an e-mailed decision was counted from the day it was sent and the
   suggested Land is not Brandenburg (§ 7 VwVfGBbg; `rules.delivery.LAND_EMAIL_UNCONFIRMED`).
+- After 0.5.0 a general authority's letter without its Land counts as delivered on the 4th day, the rule of
+  federal law and of every Land but Hessen and the Saarland, and its receipt names the date the 3rd day would
+  give (`rules.delivery.FOURTH_DAY_COUNTED`, one confidence level lower, "Please check"). A sign that the
+  authority may be in Hessen or the Saarland — a postcode in its address or next to a town in its text, their
+  names (`rules.postcodes.land_signs`, `RuleContext.sender_land_signs`), or the person's own Land — keeps the
+  3rd day, as does a period counted back from the delivery day. The sign only keeps the earlier day; it never sets the
+  Land, so this ADR's principle stands. Such a date now waits for the Land only when the suggested Land is
+  Hessen or the Saarland (`waits_for_sender_land`, "earlier"); a federal authority's delivery day, the federal
+  4th day wherever it sits, never waits for it (a regional holiday still may).

@@ -253,20 +253,23 @@ def _objection(api: Api, doc_id: str) -> Item:
 async def test_the_land_the_person_sets_for_a_sender_dates_its_letters(
     data_dir: Path, mid_october: None
 ) -> None:
-    """Reading never sets a sender's Land, so the objection counts nationwide holidays and the 3-day rule:
-    Tue 17 Nov 2026, at lower confidence. In Saxony (4-day rule) delivery is Sun 18 Oct and one month later is
-    Wed 18 Nov, Buß- und Bettag there: Thu 19 Nov. In Hamburg, where it is no holiday: Wed 18 Nov. The date
-    without the Land is never later than the law's in any Land, and "Don't know" brings it back."""
+    """Reading never sets a sender's Land, so the objection counts nationwide holidays and the 4th day of federal
+    law and every Land but Hessen and the Saarland (the letter shows no sign of either): delivered Sun 18 Oct, one
+    month later Wed 18 Nov 2026, at lower confidence, with a note naming Tue 17 Nov, the deadline from the 3rd day
+    in those two. In Saxony (4-day rule) Wed 18 Nov is Buß- und Bettag: Thu 19 Nov. In Hamburg, where it is no
+    holiday: Wed 18 Nov. The date without the Land is never later than the law's in any other Land, and "Don't
+    know" brings it back."""
     async with api_for(data_dir, router=_router(CITY)) as api:
         doc_id, party_id = await _read(api, CITY)
         party = api.ctx.store.get_party(party_id)
         assert party is not None and party.region is None
         unknown = _objection(api, doc_id)
-        assert unknown.due_date == "2026-11-17" and unknown.computation is not None
+        assert unknown.due_date == "2026-11-18" and unknown.computation is not None
         assert unknown.computation.holiday_calendar == NATIONWIDE_LABEL
         assert unknown.computation.confidence != "high"
         # the words the letter page's "Choose their state" keys on (web/src/features/document/WhyThisDate.tsx)
-        assert any("couldn't confirm this sender's" in w for w in unknown.computation.warnings)
+        [note] = [w for w in unknown.computation.warnings if "couldn't confirm this authority's Land" in w]
+        assert "the deadline is Tue 17 Nov 2026" in note
         assert REGION_UNKNOWN == "Holiday region unknown"
         # its postcode suggests Saxony: a question, and the Land stays unset
         asked = (await api.client.get(f"/api/parties/{party_id}")).json()
@@ -287,9 +290,13 @@ async def test_the_land_the_person_sets_for_a_sender_dates_its_letters(
         assert any("Buß- und Bettag" in step.label for step in saxony.computation.steps)
         assert (await set_land("Hamburg")).due_date == "2026-11-18"
         by_land = {code: (await set_land(code)).due_date for code in REGION_NAMES}
-        assert all(due is not None and due >= "2026-11-17" for due in by_land.values()), by_land
-        assert by_land["SN"] == "2026-11-19"
-        assert (await set_land(None)).due_date == "2026-11-17"
+        assert all(
+            due is not None and due >= "2026-11-18"
+            for code, due in by_land.items()
+            if code not in ("HE", "SL")
+        )
+        assert by_land["SN"] == "2026-11-19" and by_land["HE"] == by_land["SL"] == "2026-11-17"
+        assert (await set_land(None)).due_date == "2026-11-18"
 
 
 async def test_a_sender_s_land_recomputes_only_its_own_letters(data_dir: Path, mid_october: None) -> None:
@@ -300,7 +307,7 @@ async def test_a_sender_s_land_recomputes_only_its_own_letters(data_dir: Path, m
         response = await api.client.patch(f"/api/parties/{city_party}", json={"region": "SN"})
         assert response.status_code == 200
         assert _objection(api, city).due_date == "2026-11-19"
-        assert _objection(api, other).due_date == "2026-11-17"  # its sender's Land is still not known
+        assert _objection(api, other).due_date == "2026-11-18"  # its sender's Land is still not known
 
 
 async def test_a_sender_s_land_is_one_bundesland_or_not_known(data_dir: Path) -> None:
@@ -335,9 +342,10 @@ async def test_the_postcode_on_their_letter_asks_and_never_sets_the_land(
             "region": "SN",
             "postcode": "04109",
             "doc_id": doc_id,
-            "waiting": 1,  # Saxony's authorities count 4 days, Ordnung 3 until it is confirmed
+            # Saxony's authorities count 4 days, as Ordnung does without the Land; its Buß- und Bettag may move the date
+            "waiting": 1,
             "may_be_late": False,
-            "reason": "days",
+            "reason": "holiday",
             "idea_id": idea_id(party_id, "SN"),
             "declined": False,
         }

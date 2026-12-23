@@ -1,0 +1,99 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"f6c85f38f9a765710b074d7a00f98d9b2ba8b1abb4ff8b5e8be76178c2bdebc6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:29:59+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract_change\",\"sender_name\":\"Netzwerk Beispielvlies GmbH\",\"document_date\":\"2026-12-19\",\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2028-12-19\",\"cancel_by\":\"2028-11-19\"},\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NV-3 318 207\"}],\"amounts\":[44.99],\"warnings\":[\"The 1-month notice period ends on Sunday 2028-11-19; since post isn't delivered on a Sunday, send the cancellation early enough (e.g. by mid-November 2028) so it provably arrives in time.\",\"The letter only states the new monthly price (44,99 €); the previous price isn't given, so no old/new comparison could be made.\"]}",
+    "data": {
+      "kind": "contract_change",
+      "sender_name": "Netzwerk Beispielvlies GmbH",
+      "document_date": "2026-12-19",
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2028-12-19",
+        "cancel_by": "2028-11-19"
+      },
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NV-3 318 207"
+        }
+      ],
+      "amounts": [
+        44.99
+      ],
+      "warnings": [
+        "The 1-month notice period ends on Sunday 2028-11-19; since post isn't delivered on a Sunday, send the cancellation early enough (e.g. by mid-November 2028) so it provably arrives in time.",
+        "The letter only states the new monthly price (44,99 €); the previous price isn't given, so no old/new comparison could be made."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3588,
+      "cache_read_tokens": 27749,
+      "cache_creation_tokens": 6028,
+      "cost_usd": 0.06555380000000001,
+      "duration_ms": 38726,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 24,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-19",
+            "nature": "other",
+            "shift_rule": "none",
+            "legal_basis": "Mindestvertragslaufzeit",
+            "text": "Mindestvertragslaufzeit 24 Monate ab Umstellung"
+          },
+          "document_date": "2026-12-19",
+          "sender_kind": "telecom",
+          "sender_name": "Netzwerk Beispielvlies GmbH"
+        },
+        "result": "{\"due_date\":\"2028-12-19\",\"weekday\":\"Tuesday\",\"summary\":\"24 months after Sat 19 Dec 2026 is Tue 19 Dec 2028.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"24 months later: Tue 19 Dec 2028\",\"date\":\"2028-12-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-19\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -1,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2028-12-19",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Kündigungsfrist",
+            "text": "Kündigungsfrist 1 Monat zum Ende der Mindestvertragslaufzeit"
+          },
+          "sender_kind": "telecom",
+          "sender_name": "Netzwerk Beispielvlies GmbH"
+        },
+        "result": "{\"due_date\":\"2028-11-19\",\"weekday\":\"Sunday\",\"send_by\":\"2028-11-13\",\"safe_date\":\"2028-11-17\",\"summary\":\"One month before Tue 19 Dec 2028 is Sun 19 Nov 2028, a Sunday; notice deadlines don't move, so aim for Fri 17 Nov 2028.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Tue 19 Dec 2028: it must arrive by Sun 19 Nov 2028\",\"date\":\"2028-11-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sun 19 Nov 2028 is a Sunday, but notice deadlines never move to the next working day\",\"date\":\"2028-11-19\",\"rule_id\":\"notice_no_shift\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\"},{\"label\":\"Safe date: make sure it arrives by Fri 17 Nov 2028\",\"date\":\"2028-11-17\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Mon 13 Nov 2028 to allow 4 business days for a letter to arrive\",\"date\":\"2028-11-13\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"notice_no_shift\",\"title\":\"Notice periods never move to Monday\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

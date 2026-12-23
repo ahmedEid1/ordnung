@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2403009304d4c281f72adee3d75bdd8d716b53905771890dcca6bc36cd8b9a8f\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-municipal_decision-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T17:09:42+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[300],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Magistrat der Stadt Beispieldoline – Ordnungsamt, Straßenaufsicht\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-SA-0917/26\"}],\"remedy_type\":\"widerspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Cut back hedge to property line / sight triangle\",\"quote\":\"Sie schneiden die Hecke bis zum 26.02.2027 auf die Grundstücksgrenze zurück und\\nhalten im Sichtdreieck der Einmündung eine Höhe von höchstens 80 cm ein.\",\"computation\":\"The order states a fixed calendar date, 26.02.2027, as the deadline for completing the cutback. 26.02.2027 is a Friday and not a public holiday in Hessen, so no shift under § 31 Abs. 3 VwVfG is needed. Date used as written.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Widerspruch against the hedge-cutback order\",\"quote\":\"Gegen diese Verfügung können Sie innerhalb eines Monats nach ihrer Bekanntgabe Widerspruch erheben.\",\"computation\":\"Letter dated Wed 16.12.2026, sent by ordinary mail (einfacher Brief). The letter itself states, and Hessian law (§ 41 Abs. 2 HVwVfG) confirms, that such a letter counts as delivered (bekannt gegeben) on the 3rd day after posting, with no stated later posting day. Counting from 16.12.2026: day 1 = 17.12 (Thu), day 2 = 18.12 (Fri), day 3 = 19.12 (Sat). For 'other authorities' under the relevant Land law the delivery day is not shifted off a weekend, so Bekanntgabe = Sat 19.12.2026. The one-month Widerspruch period under § 70 VwGO runs from that delivery day and ends on the day of the following month bearing the same number, i.e. 19.01.2027 (a Tuesday, no Hessian holiday), so no further weekend/holiday shift under § 31 Abs. 3 VwVfG is required.\",\"due_date\":\"2027-01-19\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The letter threatens a conditional Zwangsgeld (coercive fine) of 300 € only if the hedge is not cut back by 26.02.2027; this amount is not currently due and has no payment deadline of its own, it is listed under 'amounts' only as a sum the decision sets.\"]}",
+    "data": {
+      "amounts": [
+        300
+      ],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Magistrat der Stadt Beispieldoline – Ordnungsamt, Straßenaufsicht",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-SA-0917/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Cut back hedge to property line / sight triangle",
+          "quote": "Sie schneiden die Hecke bis zum 26.02.2027 auf die Grundstücksgrenze zurück und\nhalten im Sichtdreieck der Einmündung eine Höhe von höchstens 80 cm ein.",
+          "computation": "The order states a fixed calendar date, 26.02.2027, as the deadline for completing the cutback. 26.02.2027 is a Friday and not a public holiday in Hessen, so no shift under § 31 Abs. 3 VwVfG is needed. Date used as written.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Widerspruch against the hedge-cutback order",
+          "quote": "Gegen diese Verfügung können Sie innerhalb eines Monats nach ihrer Bekanntgabe Widerspruch erheben.",
+          "computation": "Letter dated Wed 16.12.2026, sent by ordinary mail (einfacher Brief). The letter itself states, and Hessian law (§ 41 Abs. 2 HVwVfG) confirms, that such a letter counts as delivered (bekannt gegeben) on the 3rd day after posting, with no stated later posting day. Counting from 16.12.2026: day 1 = 17.12 (Thu), day 2 = 18.12 (Fri), day 3 = 19.12 (Sat). For 'other authorities' under the relevant Land law the delivery day is not shifted off a weekend, so Bekanntgabe = Sat 19.12.2026. The one-month Widerspruch period under § 70 VwGO runs from that delivery day and ends on the day of the following month bearing the same number, i.e. 19.01.2027 (a Tuesday, no Hessian holiday), so no further weekend/holiday shift under § 31 Abs. 3 VwVfG is required.",
+          "due_date": "2027-01-19",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The letter threatens a conditional Zwangsgeld (coercive fine) of 300 € only if the hedge is not cut back by 26.02.2027; this amount is not currently due and has no payment deadline of its own, it is listed under 'amounts' only as a sum the decision sets."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4060,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 2411,
+      "cost_usd": 0.0533576,
+      "duration_ms": 44987,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

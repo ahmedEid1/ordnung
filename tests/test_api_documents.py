@@ -15,7 +15,7 @@ from fixtures_llm import INVOICE_LETTER, TAX_LETTER
 from helpers_docs import photo
 from helpers_secretary import TODAY as TODAY_DATE
 from helpers_secretary import add_doc, add_item
-from helpers_sender_land import BACKWARDS, HOLIDAY, MUNICH, letter_from, to_do
+from helpers_sender_land import HOLIDAY, MUNICH, NEVER_MOVES, letter_from, to_do
 from ordnung import clock
 from ordnung.api.routes.documents import LEFT_OUT_OF_LIST, document_detail
 from ordnung.db.store import Store
@@ -855,7 +855,7 @@ def test_a_letter_asks_about_its_sender_s_land_with_its_own_dates(store: Store) 
     second = letter_from(store, party, MUNICH, day="2026-09-20")
     to_do(store, party, first, HOLIDAY)
     to_do(store, party, second, HOLIDAY)
-    to_do(store, party, second, BACKWARDS)
+    to_do(store, party, second, NEVER_MOVES)
     scam = letter_from(store, party, MUNICH, day="2026-09-25", warnings=["Possible scam: an account abroad."])
 
     asked = document_detail(store, first, TODAY_DATE).region_suggestion

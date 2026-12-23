@@ -69,8 +69,8 @@ from test_reading_reask_floor import (
 ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
-#: The benchmark letter whose recorded reading came back empty: the re-ask was written after it.
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+#: The benchmark letter whose recorded reading comes back empty (``tests/test_reading_reask.py``).
+EMPTY_READING = "test-municipal_decision-C2"
 
 
 @pytest.fixture(autouse=True)
@@ -276,11 +276,13 @@ async def test_a_tax_office_s_correct_answer_is_not_used_when_it_ends_after_the_
 ) -> None:
     """The reproduction: the answer is right in law (21.10), but later than the check's 19.10 the baseline
     gives — never later than the baseline, even when the later date is legally right. The shape of its date
-    passes; only the date computed in every Land shows it."""
+    passes; only the date computed in every Land shows it. A first answer that names the Finanzamt but files it as
+    a plain authority is tax law by the name (§ 122 AO, ``scope_for_party_kind``): its check dates the objection
+    from the tax office's own delivery day, so that answer is used."""
     again = {**TAX_HALF, "items": [TAX_OBJECTION]}
     await assert_baseline(tmp_path, TAX, BLANK, again, "later")
     first = {**TAX_HALF, "sender": {**TAX_SENDER, "kind": "authority"}}
-    await assert_baseline(tmp_path / "half", TAX, first, again, "later")
+    await assert_no_worse(tmp_path / "half", TAX, first, again)
 
 
 def test_the_shape_alone_passes_that_tax_answer() -> None:
@@ -294,8 +296,8 @@ def test_the_shape_alone_passes_that_tax_answer() -> None:
 
 
 #: Länder whose deemed delivery of an authority's letter is four days, as a tax office's is (§ 122 AO), read from the
-#: engine's own table so that a Land it adds is compared too; the others, and the nationwide calendar, still count
-#: three for a letter whose sender the reading doesn't name.
+#: engine's own table so that a Land it adds is compared too; the others (Hessen, the Saarland) still count three for
+#: a letter whose sender the reading doesn't name.
 FOUR_DAYS = tuple(sorted(VWVFG_FOUR_DAY_FROM))
 
 
@@ -321,14 +323,18 @@ def test_an_objection_date_later_in_some_land_only_is_not_used(monkeypatch: pyte
 
 
 def test_a_kept_to_do_later_in_some_land_only_counts_as_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Monday 19.01.2026, a payment two weeks after notification: read as an authority's letter it is due on
+    """Monday 19.01.2026, a payment two weeks after notification: read as a town's letter it is due on
     Thursday 05.02 where the Land counts three days, read anew as a tax office's on Friday 06.02 everywhere. The
     objection the answer adds ends on the letter's date plus its month, never after the check's."""
 
     def check(land: str) -> None:
         pages = pages_of(tax_letter("19.01.2026", PAY_AFTER))
         today = date(2026, 1, 24)
-        first = {**TAX_HALF, "sender": {**TAX_SENDER, "kind": "authority"}, "document_date": "2026-01-19"}
+        town = {
+            "name": "Stadt Musterhausen",
+            "kind": "authority",
+        }  # a Finanzamt so filed is tax law by its name
+        first = {**TAX_HALF, "sender": town, "document_date": "2026-01-19"}
         first["items"] = [PAY_RELATIVE]
         objection_by = {
             **TAX_OBJECTION,
@@ -660,8 +666,8 @@ REASK_ERRORS = [
 async def test_on_an_allowed_letter_only_a_replay_miss_is_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """On a letter :data:`REASK_UNRECORDED` lists (the empty reading's, before its re-ask was recorded) a
-    replay miss keeps the first reading; with nothing listed, as now, it is a replay error. A recorded failure
+    """On a letter :data:`REASK_UNRECORDED` lists (here the empty reading's, whose re-ask is recorded) a replay
+    miss keeps the first reading; with nothing listed, as now, it is a replay error. A recorded failure
     or a timeout is the same either way."""
     entry = {e.id: e for e in load_manifest(MANIFEST)}[EMPTY_READING]
     document = prepare_document(entry, MANIFEST.parent, tmp_path)

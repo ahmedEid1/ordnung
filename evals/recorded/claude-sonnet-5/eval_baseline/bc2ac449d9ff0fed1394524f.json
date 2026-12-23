@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"e885b62b7c7eaed7c3b3419d918570427d1ba031d41992c301cc79623ed6596b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:21:05+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit land registry extract and developer invoice\",\"quote\":\"Bitte reichen Sie beides binnen 7 Bankarbeitstagen nach dem Datum dieses Schreibens ein, gern über das Upload-Portal.\",\"computation\":\"Letter is dated Friday 2026-12-18 (document date = the triggering event). Period starts the day after, 2026-12-19, per the usual rule that the day of the triggering event is not counted. 'Bankarbeitstag' per the letter = Mon-Fri, excluding statutory public holidays and also excluding 24 and 31 December (bank closed). The bank's address (70173 Musterstuttwirk, i.e. Stuttgart postal code) places it in Baden-Württemberg, so BW public holidays apply (which include Epiphany, 6 Jan, unlike NW). Counting bank business days from 2026-12-19: Dec19 Sat(skip), Dec20 Sun(skip), Dec21 Mon=day1, Dec22 Tue=day2, Dec23 Wed=day3, Dec24 Thu excluded(bank closed), Dec25 Fri Christmas holiday(skip), Dec26 Sat(skip), Dec27 Sun(skip), Dec28 Mon=day4, Dec29 Tue=day5, Dec30 Wed=day6, Dec31 Thu excluded(bank closed), Jan1 Fri New Year holiday(skip), Jan2 Sat(skip), Jan3 Sun(skip), Jan4 Mon=day7. So the 7th bank business day is 2027-01-04.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"bank_letter\",\"references\":[{\"label\":\"Darlehensnummer\",\"value\":\"BG 4401 7730 02\"}],\"remedy_type\":\"none\",\"sender_name\":\"Beispielgarn Bank AG\",\"warnings\":[\"The bank's address (postal code 70173, Stuttgart) indicates it sits in Baden-Württemberg, not the user's home Land NW, so the Baden-Württemberg public holiday calendar (which includes Epiphany, 6 Jan) was used to compute the 'Bankarbeitstag' deadline instead of NW's.\",\"The letter warns that late submission pushes the payout to the following month, so double-check the exact portal delivery date counts, not just postmark/upload-click time.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit land registry extract and developer invoice",
+          "quote": "Bitte reichen Sie beides binnen 7 Bankarbeitstagen nach dem Datum dieses Schreibens ein, gern über das Upload-Portal.",
+          "computation": "Letter is dated Friday 2026-12-18 (document date = the triggering event). Period starts the day after, 2026-12-19, per the usual rule that the day of the triggering event is not counted. 'Bankarbeitstag' per the letter = Mon-Fri, excluding statutory public holidays and also excluding 24 and 31 December (bank closed). The bank's address (70173 Musterstuttwirk, i.e. Stuttgart postal code) places it in Baden-Württemberg, so BW public holidays apply (which include Epiphany, 6 Jan, unlike NW). Counting bank business days from 2026-12-19: Dec19 Sat(skip), Dec20 Sun(skip), Dec21 Mon=day1, Dec22 Tue=day2, Dec23 Wed=day3, Dec24 Thu excluded(bank closed), Dec25 Fri Christmas holiday(skip), Dec26 Sat(skip), Dec27 Sun(skip), Dec28 Mon=day4, Dec29 Tue=day5, Dec30 Wed=day6, Dec31 Thu excluded(bank closed), Jan1 Fri New Year holiday(skip), Jan2 Sat(skip), Jan3 Sun(skip), Jan4 Mon=day7. So the 7th bank business day is 2027-01-04.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "bank_letter",
+      "references": [
+        {
+          "label": "Darlehensnummer",
+          "value": "BG 4401 7730 02"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Beispielgarn Bank AG",
+      "warnings": [
+        "The bank's address (postal code 70173, Stuttgart) indicates it sits in Baden-Württemberg, not the user's home Land NW, so the Baden-Württemberg public holiday calendar (which includes Epiphany, 6 Jan) was used to compute the 'Bankarbeitstag' deadline instead of NW's.",
+        "The letter warns that late submission pushes the payout to the following month, so double-check the exact portal delivery date counts, not just postmark/upload-click time."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3777,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1844,
+      "cost_usd": 0.045895599999999995,
+      "duration_ms": 34438,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

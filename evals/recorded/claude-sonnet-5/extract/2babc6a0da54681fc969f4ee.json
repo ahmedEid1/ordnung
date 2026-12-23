@@ -1,0 +1,129 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"61aef5ed922499b917981e8ca0fc69afa4e6700d77b350202670324cc9eb3e19\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2027-09-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout3-english_letter-J1"
+    ],
+    "prompt_head": "Today is 2027-09-02. The person lives in region NW (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-20T03:28:19+00:00",
+    "repeat": 1,
+    "commit": "c21a1a2b",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"money\",\"case_title\":\"Form W-8BEN request from Example Harbor Federal Credit Union\",\"kind\":\"bank_letter\",\"title\":\"Action required: certificate of foreign status (Form W-8BEN)\",\"summary\":\"Example Harbor Federal Credit Union (Member Services) asks Chidi Okonkwo to sign and return the enclosed Form W-8BEN by September 13, 2027, because he now lives outside the United States. Without it, the credit union will withhold 24% of any interest paid to his savings account.\",\"explanation\":\"This US credit union needs a current Form W-8BEN on file because you now live outside the United States. Sign the enclosed form and return it to Member Services by the deadline shown in the letter. If it does not arrive in time, the credit union will start withholding 24% of any interest it pays you going forward. This is a US bank requirement, not a German authority matter, but it is still worth acting on promptly; if you are unsure how to complete the form, you can ask the credit union directly or consult a tax advisor familiar with US withholding rules.\",\"language\":\"English\",\"document_date\":\"2027-08-31\",\"recipient_name\":\"Chidi Okonkwo\",\"sender\":{\"name\":\"Example Harbor Federal Credit Union\",\"kind\":\"bank\",\"address\":\"200 Example Avenue, Portland, OR 97204, USA\",\"email\":\"members@exampleharbor.example\",\"phone\":\"+1 503 555 0190\",\"website\":null,\"identifiers\":[{\"label\":\"Member no.\",\"value\":\"4471-0092-18\"}]},\"references\":[{\"label\":\"Member no.\",\"value\":\"4471-0092-18\"}],\"payment\":null,\"contract\":null,\"change\":null,\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"items\":[{\"kind\":\"deadline\",\"title\":\"Return the signed Form W-8BEN\",\"action\":\"Sign the enclosed Form W-8BEN and return it to Member Services\",\"consequence\":\"The credit union will withhold 24% of any interest paid to the account\",\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"high\",\"recurrence\":null,\"date\":{\"type\":\"fixed\",\"date\":\"2027-09-13\",\"text\":\"no later than September 13, 2027\",\"nature\":\"declaration\",\"anchor\":\"explicit_date\",\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"time\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\",\"legal_basis\":null},\"quote\":\"Please sign the enclosed form and return it to Member Services no later than\\nSeptember 13, 2027.\"}],\"key_facts\":[{\"label\":\"Member number (Member no.)\",\"value\":\"4471-0092-18\",\"quote\":\"4471-0092-18\"},{\"label\":\"Deadline to return form\",\"value\":\"September 13, 2027\",\"quote\":\"Please sign the enclosed form and return it to Member Services no later than\\nSeptember 13, 2027.\"},{\"label\":\"Withholding rate if form not received\",\"value\":\"24%\",\"quote\":\"If we do not receive it by then, we must withhold 24% of any interest paid to your account.\"}],\"warnings\":[\"The sender's email domain (exampleharbor.example) and street address use generic placeholder-style names reserved for documentation examples, so double-check this letter's authenticity with the credit union directly before sending any signed tax form.\"],\"urgency\":\"high\",\"tax_relevant\":false,\"tax_note\":null,\"high_stakes_kind\":null}",
+    "data": {
+      "area": "money",
+      "case_title": "Form W-8BEN request from Example Harbor Federal Credit Union",
+      "kind": "bank_letter",
+      "title": "Action required: certificate of foreign status (Form W-8BEN)",
+      "summary": "Example Harbor Federal Credit Union (Member Services) asks Chidi Okonkwo to sign and return the enclosed Form W-8BEN by September 13, 2027, because he now lives outside the United States. Without it, the credit union will withhold 24% of any interest paid to his savings account.",
+      "explanation": "This US credit union needs a current Form W-8BEN on file because you now live outside the United States. Sign the enclosed form and return it to Member Services by the deadline shown in the letter. If it does not arrive in time, the credit union will start withholding 24% of any interest it pays you going forward. This is a US bank requirement, not a German authority matter, but it is still worth acting on promptly; if you are unsure how to complete the form, you can ask the credit union directly or consult a tax advisor familiar with US withholding rules.",
+      "language": "English",
+      "document_date": "2027-08-31",
+      "recipient_name": "Chidi Okonkwo",
+      "sender": {
+        "name": "Example Harbor Federal Credit Union",
+        "kind": "bank",
+        "address": "200 Example Avenue, Portland, OR 97204, USA",
+        "email": "members@exampleharbor.example",
+        "phone": "+1 503 555 0190",
+        "website": null,
+        "identifiers": [
+          {
+            "label": "Member no.",
+            "value": "4471-0092-18"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Member no.",
+          "value": "4471-0092-18"
+        }
+      ],
+      "payment": null,
+      "contract": null,
+      "change": null,
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return the signed Form W-8BEN",
+          "action": "Sign the enclosed Form W-8BEN and return it to Member Services",
+          "consequence": "The credit union will withhold 24% of any interest paid to the account",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "high",
+          "recurrence": null,
+          "date": {
+            "type": "fixed",
+            "date": "2027-09-13",
+            "text": "no later than September 13, 2027",
+            "nature": "declaration",
+            "anchor": "explicit_date",
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "time": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto",
+            "legal_basis": null
+          },
+          "quote": "Please sign the enclosed form and return it to Member Services no later than\nSeptember 13, 2027."
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Member number (Member no.)",
+          "value": "4471-0092-18",
+          "quote": "4471-0092-18"
+        },
+        {
+          "label": "Deadline to return form",
+          "value": "September 13, 2027",
+          "quote": "Please sign the enclosed form and return it to Member Services no later than\nSeptember 13, 2027."
+        },
+        {
+          "label": "Withholding rate if form not received",
+          "value": "24%",
+          "quote": "If we do not receive it by then, we must withhold 24% of any interest paid to your account."
+        }
+      ],
+      "warnings": [
+        "The sender's email domain (exampleharbor.example) and street address use generic placeholder-style names reserved for documentation examples, so double-check this letter's authenticity with the credit union directly before sending any signed tax form."
+      ],
+      "urgency": "high",
+      "tax_relevant": false,
+      "tax_note": null,
+      "high_stakes_kind": null
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4819,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1493,
+      "cost_usd": 0.056275,
+      "duration_ms": 47581,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

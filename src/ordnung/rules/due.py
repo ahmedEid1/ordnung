@@ -32,10 +32,11 @@ def compute_due(
     * ``fixed`` → the date as written; moved to the next business day only when
       ``shift_rule == "next_business_day"`` (never for appointments or notice deadlines).
     * ``relative`` → anchor (document date, deemed delivery, confirmed receipt, explicit date or
-      today) → optional deemed delivery → period → shift for objection/payment/declaration
-      deadlines (unless ``shift_rule == "none"``); notice deadlines never shift but get a safe date.
-      A negative ``amount`` counts backwards ("2 weeks before …"); such a deadline never moves to a
-      later day either (it gets a safe date instead).
+      today) → optional deemed delivery → period → the day of its month the letter names
+      (``day_of_month``, 31 for "bis zum Ende des Folgemonats": § 192 BGB) → shift for
+      objection/payment/declaration deadlines (unless ``shift_rule == "none"``); notice deadlines never
+      shift but get a safe date. A negative ``amount`` counts backwards ("2 weeks before …"); such a
+      deadline never moves to a later day either (it gets a safe date instead).
 
     ``send_by`` is set for objection, payment, declaration and notice deadlines: the due date minus
     ``postal_buffer_days`` business days (one business day for payments by bank transfer), never
@@ -52,7 +53,7 @@ def compute_due(
     try:
         _court_notes(trace, spec, ctx)
         special = routing.special_rule(
-            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court
+            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court, court=ctx.court
         )
         if special is not None:
             return compute_letter_date(special, spec, ctx, trace, postal_buffer_days)

@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"ca036a92be9ec87e205dcd6ea364f8b045c11a6f43c40aeaa4dee4249108a73e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-C2"
+    ],
+    "prompt_head": "Today is Saturday, 2026-05-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T00:11:05+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Allgemeine Musterkasse\",\"document_date\":\"2026-05-21\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"A204518872\"},{\"label\":\"Beitragskonto\",\"value\":\"7700.1245.08\"}],\"amounts\":[412.65,118.2,530.85],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Beitragsbescheid\",\"quote\":\"Die Frist dafür beträgt einen Monat ab Bekanntgabe; der Widerspruch ist schriftlich, elektronisch oder zur Niederschrift bei der Allgemeinen Musterkasse, Gesundheitsplatz 5, 30159 Musterstadt, zu erheben.\",\"computation\":\"Letter dated Thursday 2026-05-21, presumed posted same day. Deemed-delivery rule (§ 37 Abs. 2 SGB X, analogous to § 122 Abs. 2 AO case law): notice is deemed received on the 3rd day after posting = 2026-05-24 (Sunday). Since that day is a Sunday, the fiction shifts to the next business day; 2026-05-25 (Monday) is Pfingstmontag, a public holiday in NRW, so the deemed delivery date moves to Tuesday 2026-05-26. One-month Widerspruch period under § 26 SGB X i.V.m. §§ 187 Abs.1, 188 Abs.2 BGB: the day of the event (2026-05-26) is not counted; the period ends on the day in the following month bearing the same number as the event day, i.e. 2026-06-26 (Friday), which is not a weekend/holiday, so it stands as the deadline.\",\"due_date\":\"2026-06-26\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"First monthly contribution collected by direct debit (June contribution)\",\"quote\":\"Die Beiträge werden jeweils zum 15. des Folgemonats per Lastschrift eingezogen.\",\"computation\":\"Membership begins 01.06.2026, so the first contribution owed is for June 2026. 'zum 15. des Folgemonats' = the 15th of the month following the contribution month, i.e. July. 2026-07-15 is a Wednesday, no weekend/holiday adjustment needed. This is a recurring monthly collection; only the first due date is given here.\",\"due_date\":\"2026-07-15\",\"confidence\":\"medium\",\"amount\":530.85}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"Contribution amounts (412,65 € + 118,20 € = 530,85 €) are based on income evidence provided by the member; if that evidence changes, the assessed contribution may be revised — worth double-checking the underlying income figures used.\",\"The one-month Widerspruch deadline depends on the assumed posting date (same as the document date); if the letter was actually posted later, the deadline would shift accordingly.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Allgemeine Musterkasse",
+      "document_date": "2026-05-21",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "A204518872"
+        },
+        {
+          "label": "Beitragskonto",
+          "value": "7700.1245.08"
+        }
+      ],
+      "amounts": [
+        412.65,
+        118.2,
+        530.85
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Beitragsbescheid",
+          "quote": "Die Frist dafür beträgt einen Monat ab Bekanntgabe; der Widerspruch ist schriftlich, elektronisch oder zur Niederschrift bei der Allgemeinen Musterkasse, Gesundheitsplatz 5, 30159 Musterstadt, zu erheben.",
+          "computation": "Letter dated Thursday 2026-05-21, presumed posted same day. Deemed-delivery rule (§ 37 Abs. 2 SGB X, analogous to § 122 Abs. 2 AO case law): notice is deemed received on the 3rd day after posting = 2026-05-24 (Sunday). Since that day is a Sunday, the fiction shifts to the next business day; 2026-05-25 (Monday) is Pfingstmontag, a public holiday in NRW, so the deemed delivery date moves to Tuesday 2026-05-26. One-month Widerspruch period under § 26 SGB X i.V.m. §§ 187 Abs.1, 188 Abs.2 BGB: the day of the event (2026-05-26) is not counted; the period ends on the day in the following month bearing the same number as the event day, i.e. 2026-06-26 (Friday), which is not a weekend/holiday, so it stands as the deadline.",
+          "due_date": "2026-06-26",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "First monthly contribution collected by direct debit (June contribution)",
+          "quote": "Die Beiträge werden jeweils zum 15. des Folgemonats per Lastschrift eingezogen.",
+          "computation": "Membership begins 01.06.2026, so the first contribution owed is for June 2026. 'zum 15. des Folgemonats' = the 15th of the month following the contribution month, i.e. July. 2026-07-15 is a Wednesday, no weekend/holiday adjustment needed. This is a recurring monthly collection; only the first due date is given here.",
+          "due_date": "2026-07-15",
+          "confidence": "medium",
+          "amount": 530.85
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "Contribution amounts (412,65 € + 118,20 € = 530,85 €) are based on income evidence provided by the member; if that evidence changes, the assessed contribution may be revised — worth double-checking the underlying income figures used.",
+        "The one-month Widerspruch deadline depends on the assumed posting date (same as the document date); if the letter was actually posted later, the deadline would shift accordingly."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5177,
+      "cache_read_tokens": 9337,
+      "cache_creation_tokens": 6089,
+      "cost_usd": 0.0780014,
+      "duration_ms": 49949,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

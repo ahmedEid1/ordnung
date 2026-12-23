@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"674e788ed42a2b6d8b0941605333a9a0fed644248bf707530b2d5b23caf54e85\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T01:40:34+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispieldiabasbach\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"016 838 51924\"}],\"amounts\":[103],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the tax assessment\",\"quote\":\"Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Beispieldiabasbach eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.\",\"computation\":\"Letter dated 17.12.2026 (Thursday), sent by post. Per the letter's own rule ('Als bekannt gegeben gilt ein per Post verschickter Bescheid am vierten Tag nach seiner Aufgabe zur Post'), deemed delivery = 17.12.2026 + 4 days = 21.12.2026 (Monday, not a weekend/holiday, so no shift needed for the delivery fiction itself). The one-month Einspruchsfrist begins the day after deemed delivery (§108 Abs.1 AO i.V.m. §187 Abs.1 BGB), i.e. 22.12.2026, and ends, per §188 Abs.2 BGB, on the day of the following month whose number corresponds to the day of the triggering event (21), i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Hessen, so the deadline stands.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Refund of withheld capital gains tax to be transferred\",\"quote\":\"Die 103,00 € überweisen wir auf Ihr gemeinsames Konto.\",\"computation\":\"The letter states the Finanzamt will transfer the €103.00 refund to the joint account but gives no specific transfer date, so no exact due date can be fixed; this is an action by the tax office, not a deadline for the recipients.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":103}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispieldiabasbach",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "016 838 51924"
+        }
+      ],
+      "amounts": [
+        103
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the tax assessment",
+          "quote": "Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Beispieldiabasbach eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.",
+          "computation": "Letter dated 17.12.2026 (Thursday), sent by post. Per the letter's own rule ('Als bekannt gegeben gilt ein per Post verschickter Bescheid am vierten Tag nach seiner Aufgabe zur Post'), deemed delivery = 17.12.2026 + 4 days = 21.12.2026 (Monday, not a weekend/holiday, so no shift needed for the delivery fiction itself). The one-month Einspruchsfrist begins the day after deemed delivery (§108 Abs.1 AO i.V.m. §187 Abs.1 BGB), i.e. 22.12.2026, and ends, per §188 Abs.2 BGB, on the day of the following month whose number corresponds to the day of the triggering event (21), i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Hessen, so the deadline stands.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Refund of withheld capital gains tax to be transferred",
+          "quote": "Die 103,00 € überweisen wir auf Ihr gemeinsames Konto.",
+          "computation": "The letter states the Finanzamt will transfer the €103.00 refund to the joint account but gives no specific transfer date, so no exact due date can be fixed; this is an action by the tax office, not a deadline for the recipients.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 103
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5784,
+      "cache_read_tokens": 18122,
+      "cache_creation_tokens": 6984,
+      "cost_usd": 0.08941239999999999,
+      "duration_ms": 54444,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

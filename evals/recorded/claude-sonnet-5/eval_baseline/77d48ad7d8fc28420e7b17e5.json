@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6aff46625a6f2654d18561307b59c97dc79ec9cfc45205007aca087efd9095fa\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T04:08:19+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterglimmerberg\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"35/412/60871\"}],\"amounts\":[13884,13632,252],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against amended income tax assessment 2023\",\"quote\":\"Diesen Bescheid können Sie mit dem Einspruch anfechten, den Sie beim Finanzamt Musterglimmerberg, Glimmerberger Damm 12, 12681 Berlin, schriftlich, elektronisch oder zur Niederschrift einlegen. Frist: ein Monat ab Bekanntgabe.\",\"computation\":\"Letter (Bescheid) dated Friday 18.12.2026; no separate later posting date is stated, so posting day = letter date = 18.12.2026. Finanzamt letter → tax law (§ 122 Abs. 2 Nr. 1 AO): deemed delivered on the 4th day after posting (posted after 1 Jan 2025). Counting 4 calendar days from 18.12.2026 (not counting the posting day itself): 19.12 (Sat, day1), 20.12 (Sun, day2), 21.12 (Mon, day3), 22.12 (Tue, day4) → Bekanntgabe = Tue 22.12.2026. Tuesday is not a Saturday/Sunday/holiday, so no § 108 Abs. 3 AO shift of the delivery day is needed. One-month Einspruch period (§ 355 Abs. 1 AO) runs from Bekanntgabe per §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 108 Abs. 1 AO): the delivery day itself is excluded, and the period ends on the day of the following month bearing the same number, i.e. 22.01.2027 (a Friday). Friday 22.01.2027 is not a Saturday, Sunday, or Berlin public holiday, so no § 108 Abs. 3 AO shift is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterglimmerberg",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "35/412/60871"
+        }
+      ],
+      "amounts": [
+        13884,
+        13632,
+        252
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against amended income tax assessment 2023",
+          "quote": "Diesen Bescheid können Sie mit dem Einspruch anfechten, den Sie beim Finanzamt Musterglimmerberg, Glimmerberger Damm 12, 12681 Berlin, schriftlich, elektronisch oder zur Niederschrift einlegen. Frist: ein Monat ab Bekanntgabe.",
+          "computation": "Letter (Bescheid) dated Friday 18.12.2026; no separate later posting date is stated, so posting day = letter date = 18.12.2026. Finanzamt letter → tax law (§ 122 Abs. 2 Nr. 1 AO): deemed delivered on the 4th day after posting (posted after 1 Jan 2025). Counting 4 calendar days from 18.12.2026 (not counting the posting day itself): 19.12 (Sat, day1), 20.12 (Sun, day2), 21.12 (Mon, day3), 22.12 (Tue, day4) → Bekanntgabe = Tue 22.12.2026. Tuesday is not a Saturday/Sunday/holiday, so no § 108 Abs. 3 AO shift of the delivery day is needed. One-month Einspruch period (§ 355 Abs. 1 AO) runs from Bekanntgabe per §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 108 Abs. 1 AO): the delivery day itself is excluded, and the period ends on the day of the following month bearing the same number, i.e. 22.01.2027 (a Friday). Friday 22.01.2027 is not a Saturday, Sunday, or Berlin public holiday, so no § 108 Abs. 3 AO shift is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3533,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2115,
+      "cost_usd": 0.0469478,
+      "duration_ms": 34828,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

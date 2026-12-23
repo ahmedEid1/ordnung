@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6f4785db0a1fdd4dd0261568cab519a23ad425ab9dd995e7ff577f63209e7065\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:56:40+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Steuerberatung Corinna Beispielserge\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"BS-26-0905\"},{\"label\":\"Mandant\",\"value\":\"1127\"}],\"amounts\":[856.8],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay tax advisor's fee invoice\",\"quote\":\"Die Vergütung wird 30 Tage nach dem Rechnungsdatum zur Zahlung fällig;\",\"computation\":\"This is a private invoice (Steuerberater to client), so no deemed-delivery rule applies; the period runs from the stated Rechnungsdatum itself, 21.12.2026 (Monday), per §§ 187, 188 BGB (day of the event not counted, period runs from the following day). Adding 30 days to 21.12.2026: December has 10 remaining days after the 21st (22-31 Dec), leaving 20 days to run into January, landing on 20.01.2027. Checking the weekday: 23.12.2026 is a Wednesday (given), so 21.12.2026 is a Monday; 30 days later (4 full weeks + 2 days) falls on a Wednesday, i.e. 20.01.2027 is a Wednesday, not a weekend or public holiday, so no section 193 BGB shift is needed.\",\"due_date\":\"2027-01-20\",\"confidence\":\"high\",\"amount\":856.8}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Steuerberatung Corinna Beispielserge",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "BS-26-0905"
+        },
+        {
+          "label": "Mandant",
+          "value": "1127"
+        }
+      ],
+      "amounts": [
+        856.8
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay tax advisor's fee invoice",
+          "quote": "Die Vergütung wird 30 Tage nach dem Rechnungsdatum zur Zahlung fällig;",
+          "computation": "This is a private invoice (Steuerberater to client), so no deemed-delivery rule applies; the period runs from the stated Rechnungsdatum itself, 21.12.2026 (Monday), per §§ 187, 188 BGB (day of the event not counted, period runs from the following day). Adding 30 days to 21.12.2026: December has 10 remaining days after the 21st (22-31 Dec), leaving 20 days to run into January, landing on 20.01.2027. Checking the weekday: 23.12.2026 is a Wednesday (given), so 21.12.2026 is a Monday; 30 days later (4 full weeks + 2 days) falls on a Wednesday, i.e. 20.01.2027 is a Wednesday, not a weekend or public holiday, so no section 193 BGB shift is needed.",
+          "due_date": "2027-01-20",
+          "confidence": "high",
+          "amount": 856.8
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3277,
+      "cache_read_tokens": 53186,
+      "cache_creation_tokens": 4641,
+      "cost_usd": 0.0619832,
+      "duration_ms": 29354,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

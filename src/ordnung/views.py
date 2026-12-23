@@ -804,10 +804,14 @@ def _route_item(ledger: Ledger, item: Item, lanes: _Lanes) -> None:
 _ROLLING_REGIMES = frozenset({"bgb309_new", "tkg56", "stromgvv20", "sgbv175"})
 
 
-def renews_for_a_term(contract: Contract, comp: ContractComputation) -> bool:
-    """Whether an uncancelled contract really renews for a fixed term (otherwise it runs on and can be
-    cancelled at any time with its notice period — § 309 Nr. 9 BGB since 2022, § 56 TKG, …)."""
-    return comp.regime not in _ROLLING_REGIMES and bool(contract.renewal_term_months)
+def renewal_months(contract: Contract, comp: ContractComputation) -> int | None:
+    """The months an uncancelled contract really renews for: ``None`` when it runs on and can be cancelled at any time
+    with its notice period (§ 309 Nr. 9 BGB since 2022, § 56 TKG, …). One that can be left only at the end of a year
+    ("Der Austritt ist nur zum Jahresende möglich": it has a ``next_renewal`` but no term of its own) runs on for a year."""
+    if comp.regime in _ROLLING_REGIMES:
+        return None
+    once_a_year = comp.next_renewal is not None and comp.current_term_end is None
+    return 12 if once_a_year else contract.renewal_term_months or None
 
 
 _FIXED_TERM_CAVEATS = {
@@ -903,9 +907,9 @@ def continuation(contract: Contract, comp: ContractComputation, *, today: date |
             notice, caveat = _FIXED_TERM_NOTICE[comp.regime], _FIXED_TERM_CAVEATS[comp.regime]
             return f"Its fixed term ends on {fmt_date(end)}.{notice}{caveat}"
         return f"It ends by itself on {fmt_date(end)}; no cancellation is needed."
-    if not renews_for_a_term(contract, comp):
+    months = renewal_months(contract, comp)
+    if months is None:
         return "It continues with no fixed term and can then be cancelled at any time with its notice period."
-    months = contract.renewal_term_months
     return f"It renews for {months} months unless it is cancelled in time."
 
 
@@ -945,9 +949,9 @@ def fixed_term_summary(comp: ContractComputation, *, today: date, active: bool =
 
 def _continuation_label(contract: Contract, comp: ContractComputation) -> str:
     """What happens on ``next_renewal``: a real renewal for a fixed term, or running on month by month."""
-    if not renews_for_a_term(contract, comp):
+    months = renewal_months(contract, comp)
+    if months is None:
         return "Continues · cancel any time"
-    months = contract.renewal_term_months
     return f"Renews for {months} months" if months != 12 else "Renews for a year"
 
 

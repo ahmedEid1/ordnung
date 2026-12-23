@@ -5,6 +5,8 @@ its label, and a fee paid in person. The web app mirrors the same cases (``web/s
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 from helpers_tables import check_rows
@@ -374,3 +376,26 @@ def test_nothing_else_is_paid_on_site() -> None:
     assert not pays_on_site(payment(kind="task", action=at_desk))
     debit = payment(action="Ensure sufficient funds for the direct debit.")
     assert is_direct_debit(debit) and is_collected_or_incoming(debit) and not pays_on_site(debit)
+
+
+#: A to-do's title and action, by whether the action waves its transfer off or asks for it: the same rows as
+#: ``web/src/lib/payments.test.ts``.
+PAYMENT_ACTIONS = json.loads(
+    (Path(__file__).parent / "data" / "payment_actions.json").read_text(encoding="utf-8")
+)
+
+
+def test_a_transfer_the_action_waves_off_is_none() -> None:
+    """ "No separate transfer is needed" on a direct debit named a transfer, so the to-do got a "send by" day. A
+    transfer asked for with a negation about something else — the debit there is none of — stays one."""
+
+    def off(title: str, action: str) -> None:
+        assert not asks_for_transfer(action)
+        assert is_direct_debit(todo(title, action))
+
+    def asked(title: str, action: str) -> None:
+        assert asks_for_transfer(action)
+        assert not is_direct_debit(todo(title, action))
+
+    check_rows([tuple(row) for row in PAYMENT_ACTIONS["waved_off"]], off)
+    check_rows([tuple(row) for row in PAYMENT_ACTIONS["asked_for"]], asked)

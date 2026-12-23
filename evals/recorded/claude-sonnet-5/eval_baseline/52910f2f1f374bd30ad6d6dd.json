@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b0471f7fd1c0801ace358a3828c68e81fe42eccecb4f5f4bfafe167b02806ac7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:36:04+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Familienkasse Musterperidot\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kindergeldnummer\",\"value\":\"412FK880317\"}],\"amounts\":[259],\"items\":[{\"kind\":\"expiry\",\"title\":\"Kindergeld entitlement ends (cancellation effective)\",\"quote\":\"Wir heben die Festsetzung deshalb ab Januar 2027 auf.\",\"computation\":\"The Festsetzung (Kindergeld entitlement) is cancelled with effect from January 2027, i.e. from the first of that month, because the daughter finished her Ausbildung on 18.12.2026 and starts unlimited full-time work on 01.01.2027. December 2026 (259,00 €) is still paid in full.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Deadline to file Einspruch (objection) against the cancellation\",\"quote\":\"er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.\",\"computation\":\"Aufgabe zur Post (date of mailing) is stated as Montag, 21.12.2026. Per the letter's own Bekanntgabe clause ('gilt der Bescheid am vierten Tag nach dem oben angegebenen Tag der Aufgabe zur Post als bekannt gegeben'), counting the day after mailing as day 1 (§108 AO i.V.m. §187 Abs.1 BGB): 22.12. (day1), 23.12. (day2), 24.12. (day3), 25.12.2026 (day4) = 1. Weihnachtstag, a statutory public holiday in NRW. Under the general rule that the fictitious delivery date moves to the next working day if it would otherwise fall on a Saturday, Sunday or public holiday (analogous to §193 BGB / §108 Abs.3 AO), the next days (26.12. Sa/2. Weihnachtstag, 27.12. So) are also non-working, so Bekanntgabe shifts to Monday, 28.12.2026. The one-month Einspruchsfrist then runs under §108 Abs.1 AO i.V.m. §188 Abs.2 BGB from 28.12.2026, ending on the corresponding day of the following month: 28.01.2027. That day is a Thursday, not a weekend or NRW public holiday, so it stands as the final day.\",\"due_date\":\"2027-01-28\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The exact Bekanntgabe (deemed-delivery) date depends on applying the standard rule that a fictitious delivery date falling on a weekend or public holiday shifts to the next working day; this rule is not spelled out verbatim in the letter itself, so the resulting Einspruch deadline of 2027-01-28 is computed with medium confidence and should be double-checked, ideally by filing the objection well before this date.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Familienkasse Musterperidot",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kindergeldnummer",
+          "value": "412FK880317"
+        }
+      ],
+      "amounts": [
+        259
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Kindergeld entitlement ends (cancellation effective)",
+          "quote": "Wir heben die Festsetzung deshalb ab Januar 2027 auf.",
+          "computation": "The Festsetzung (Kindergeld entitlement) is cancelled with effect from January 2027, i.e. from the first of that month, because the daughter finished her Ausbildung on 18.12.2026 and starts unlimited full-time work on 01.01.2027. December 2026 (259,00 €) is still paid in full.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to file Einspruch (objection) against the cancellation",
+          "quote": "er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.",
+          "computation": "Aufgabe zur Post (date of mailing) is stated as Montag, 21.12.2026. Per the letter's own Bekanntgabe clause ('gilt der Bescheid am vierten Tag nach dem oben angegebenen Tag der Aufgabe zur Post als bekannt gegeben'), counting the day after mailing as day 1 (§108 AO i.V.m. §187 Abs.1 BGB): 22.12. (day1), 23.12. (day2), 24.12. (day3), 25.12.2026 (day4) = 1. Weihnachtstag, a statutory public holiday in NRW. Under the general rule that the fictitious delivery date moves to the next working day if it would otherwise fall on a Saturday, Sunday or public holiday (analogous to §193 BGB / §108 Abs.3 AO), the next days (26.12. Sa/2. Weihnachtstag, 27.12. So) are also non-working, so Bekanntgabe shifts to Monday, 28.12.2026. The one-month Einspruchsfrist then runs under §108 Abs.1 AO i.V.m. §188 Abs.2 BGB from 28.12.2026, ending on the corresponding day of the following month: 28.01.2027. That day is a Thursday, not a weekend or NRW public holiday, so it stands as the final day.",
+          "due_date": "2027-01-28",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The exact Bekanntgabe (deemed-delivery) date depends on applying the standard rule that a fictitious delivery date falling on a weekend or public holiday shifts to the next working day; this rule is not spelled out verbatim in the letter itself, so the resulting Einspruch deadline of 2027-01-28 is computed with medium confidence and should be double-checked, ideally by filing the objection well before this date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4741,
+      "cache_read_tokens": 9559,
+      "cache_creation_tokens": 5657,
+      "cost_usd": 0.0719578,
+      "duration_ms": 45393,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

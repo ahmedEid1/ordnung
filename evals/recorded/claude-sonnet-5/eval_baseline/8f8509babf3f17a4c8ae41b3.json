@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"78bd8e00f42d6f51e815c96a754b7ef506890d2d542e336f69f40c5946868606\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-relative_business_days-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T02:27:35+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Hausverwaltung Muster & Partner\",\"document_date\":\"2025-12-22\",\"references\":[{\"label\":\"Mieter-Nr.\",\"value\":\"0877-03\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Confirm which proposed appointment works for the heating-cost-meter reading / smoke-detector maintenance\",\"quote\":\"Bitte teilen Sie uns innerhalb von 7 Arbeitstagen (Mo.–Fr., ohne Feiertage) nach Briefdatum mit, an welchem der vorgeschlagenen Termine der Zugang zu Ihrer Wohnung möglich ist.\",\"computation\":\"Letter dated Monday 22.12.2025. Period is '7 Arbeitstage (Mo.–Fr., ohne Feiertage) nach Briefdatum', so counting starts the day after the letter date, i.e. 23.12.2025, and only Mon–Fri days that are not NRW public holidays count. Count: 23.12 (Tue, business day 1), 24.12 (Wed, not a legal holiday in NRW, day 2), 25.12 (Thu, Christmas Day – holiday, skip), 26.12 (Fri, 2nd Christmas Day – holiday, skip), 27.-28.12 (Sat/Sun, skip), 29.12 (Mon, day 3), 30.12 (Tue, day 4), 31.12 (Wed, not a legal holiday, day 5), 01.01.2026 (Thu, New Year's Day – holiday, skip), 02.01.2026 (Fri, day 6), 03.-04.01 (Sat/Sun, skip), 05.01.2026 (Mon, day 7). The 7th qualifying business day is 05.01.2026.\",\"due_date\":\"2026-01-05\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Hausverwaltung Muster & Partner",
+      "document_date": "2025-12-22",
+      "references": [
+        {
+          "label": "Mieter-Nr.",
+          "value": "0877-03"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Confirm which proposed appointment works for the heating-cost-meter reading / smoke-detector maintenance",
+          "quote": "Bitte teilen Sie uns innerhalb von 7 Arbeitstagen (Mo.–Fr., ohne Feiertage) nach Briefdatum mit, an welchem der vorgeschlagenen Termine der Zugang zu Ihrer Wohnung möglich ist.",
+          "computation": "Letter dated Monday 22.12.2025. Period is '7 Arbeitstage (Mo.–Fr., ohne Feiertage) nach Briefdatum', so counting starts the day after the letter date, i.e. 23.12.2025, and only Mon–Fri days that are not NRW public holidays count. Count: 23.12 (Tue, business day 1), 24.12 (Wed, not a legal holiday in NRW, day 2), 25.12 (Thu, Christmas Day – holiday, skip), 26.12 (Fri, 2nd Christmas Day – holiday, skip), 27.-28.12 (Sat/Sun, skip), 29.12 (Mon, day 3), 30.12 (Tue, day 4), 31.12 (Wed, not a legal holiday, day 5), 01.01.2026 (Thu, New Year's Day – holiday, skip), 02.01.2026 (Fri, day 6), 03.-04.01 (Sat/Sun, skip), 05.01.2026 (Mon, day 7). The 7th qualifying business day is 05.01.2026.",
+          "due_date": "2026-01-05",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3334,
+      "cache_read_tokens": 9232,
+      "cache_creation_tokens": 4292,
+      "cost_usd": 0.0523624,
+      "duration_ms": 29423,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

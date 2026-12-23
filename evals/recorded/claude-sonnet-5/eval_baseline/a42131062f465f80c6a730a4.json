@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"463442c943317258fb24546a3c500b7dc86ec0f313367d184b1775919ccb71d7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:15:43+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Example Patchwork Health Plans Inc.\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Claim no.\",\"value\":\"PHP-26-55810\"},{\"label\":\"Member ID\",\"value\":\"TM-0098 4417\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit itemized clinic bill\",\"quote\":\"Please send the itemized bill by 01/19/2027.\",\"computation\":\"This is a private (US-based) insurer's own stated calendar deadline, not a German-law-computed period, so it is used as written: 01/19/2027 in US date format (MM/DD/YYYY) = 19 January 2027. That day is a Tuesday, not a weekend or German holiday, so no adjustment is needed (and in any case German weekend/holiday shift rules apply to statutory periods, not to a private company's own stated date).\",\"due_date\":\"2027-01-19\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Reopen claim if it is closed for missing documents\",\"quote\":\"If it has not reached us by then, we will close the claim; you can reopen it within twelve months of the date of service.\",\"computation\":\"This is a conditional fallback deadline that only matters if the claim is closed for missing the 01/19/2027 deadline. The period runs 'within twelve months of the date of service', and the date of service is given as 11/28/2026 (28 November 2026, US format). Counting twelve months forward (private contractual period, no deemed-delivery rules apply): 28 November 2026 + 12 months = 28 November 2027. This is a fallback milestone, not the primary action requested, and not shifted off a weekend since it is simply a validity period stated by a private insurer.\",\"due_date\":\"2027-11-28\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The sender's name, address, and e-mail domain ('Example Patchwork Health Plans Inc.', 'claims@patchworkhealth.example') all use the word 'Example' and a reserved '.example' domain, which strongly suggests this is a placeholder/template document rather than a real insurer letter — verify the actual sender's identity before sending any personal medical billing documents.\",\"This insurer is based in the USA (Hartford, CT), outside Germany/the EU, so none of the German deemed-delivery or statutory period rules apply to its deadlines; the 01/19/2027 date is taken exactly as printed in US month/day/year format.\"]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Example Patchwork Health Plans Inc.",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Claim no.",
+          "value": "PHP-26-55810"
+        },
+        {
+          "label": "Member ID",
+          "value": "TM-0098 4417"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit itemized clinic bill",
+          "quote": "Please send the itemized bill by 01/19/2027.",
+          "computation": "This is a private (US-based) insurer's own stated calendar deadline, not a German-law-computed period, so it is used as written: 01/19/2027 in US date format (MM/DD/YYYY) = 19 January 2027. That day is a Tuesday, not a weekend or German holiday, so no adjustment is needed (and in any case German weekend/holiday shift rules apply to statutory periods, not to a private company's own stated date).",
+          "due_date": "2027-01-19",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Reopen claim if it is closed for missing documents",
+          "quote": "If it has not reached us by then, we will close the claim; you can reopen it within twelve months of the date of service.",
+          "computation": "This is a conditional fallback deadline that only matters if the claim is closed for missing the 01/19/2027 deadline. The period runs 'within twelve months of the date of service', and the date of service is given as 11/28/2026 (28 November 2026, US format). Counting twelve months forward (private contractual period, no deemed-delivery rules apply): 28 November 2026 + 12 months = 28 November 2027. This is a fallback milestone, not the primary action requested, and not shifted off a weekend since it is simply a validity period stated by a private insurer.",
+          "due_date": "2027-11-28",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The sender's name, address, and e-mail domain ('Example Patchwork Health Plans Inc.', 'claims@patchworkhealth.example') all use the word 'Example' and a reserved '.example' domain, which strongly suggests this is a placeholder/template document rather than a real insurer letter — verify the actual sender's identity before sending any personal medical billing documents.",
+        "This insurer is based in the USA (Hartford, CT), outside Germany/the EU, so none of the German deemed-delivery or statutory period rules apply to its deadlines; the 01/19/2027 date is taken exactly as printed in US month/day/year format."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3120,
+      "cache_read_tokens": 33162,
+      "cache_creation_tokens": 3738,
+      "cost_usd": 0.0527924,
+      "duration_ms": 29261,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

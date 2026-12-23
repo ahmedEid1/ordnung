@@ -325,7 +325,7 @@ The tour in pictures: eight here, ten more one click below. Everything else Ordn
 </tr>
 <tr>
 <td><img src="assets/pay.png" alt="The Pay panel with a GiroCode"><br><b>Pay by scan.</b> For a bank transfer the Pay panel shows a GiroCode (EPC-QR) your banking app scans. Never for a direct debit, a scam or a bill a reminder replaced; a value read from a photo waits until you compare it with the paper, and so does the first code to a payee and IBAN: you compare its details with the letter once, and later bills from the same sender to that account show their code at once.</td>
-<td><img src="assets/ask.png" alt="Ask with a checked answer"><br><b>Ask.</b> Answers about your letters, every date and amount checked against the record it cites. Here the fine's amount, read from a photo, stays in quotation marks as the letter's, and a note says so.</td>
+<td><img src="assets/ask.png" alt="Ask with a checked answer"><br><b>Ask.</b> Answers about your letters, every date and amount checked against the record it cites. Here the fine's amount, read from a photo, isn't confirmed, so the answer leaves it out and sends you to the paper letter.</td>
 </tr>
 <tr>
 <td><img src="assets/week.png" alt="The weekly review, step Pay this week"><br><b>Weekly review.</b> Ten minutes, seven short steps: what's new, what to compare with the paper, pay, post, wait for, decide and file. It ends with "All clear until …" ("All clear for today" when the next thing is due tomorrow) and that next thing, or with what is overdue.</td>
@@ -422,13 +422,16 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 - **Not legal advice:** the rules were researched against statutes and case law and checked against worked examples,
   but not reviewed by a lawyer. Court deadlines always come with a "get advice" warning, and in doubt Ordnung picks
   the earliest plausible date. [Every rule and its source](deadline-rules.md).
-- **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, never late.** For a Land
-  authority's letters it then uses nationwide public holidays and the 3-day delivery rule at lower confidence (1–3 days
-  early on the benchmark's letters, up to 5 around Christmas), and it counts an e-mailed decision from the day it was
-  sent, so that date can be several days early, more around holidays. Set the state for the sender under *Which state is
-  this sender in?* in its drawer (also offered under a date's *Why this date?*), or answer *Is X in Bavaria?*, which
-  Ordnung asks from the postcode on their letter: in their details, and on the letter and among Today's Ideas when one
-  of their dates may depend on it.
+- **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a warning
+  that names the earlier date.** For a Land authority's letters it then uses nationwide public holidays (1–3 days early
+  on 0.4.0's benchmark letters, none late) and the 4th-day delivery rule of federal law and 14 of the 16 states. Hessen
+  and the Saarland count the 3rd day: when that gives an earlier deadline, the date is at lower confidence and *Why
+  this date?* names that deadline — act by it if the authority is in one of them — and Ordnung counts the 3rd day
+  itself when the letter or your own state points to one of them. A federal authority (a *Bundesamt*, the Bundesnetzagentur …) counts the 4th day wherever
+  it sits. Ordnung counts an e-mailed decision from the day it was sent, so that date can be several days early, more
+  around holidays. Set the state for the sender under *Which state is this sender in?* in its drawer (also offered
+  under a date's *Why this date?*), or answer *Is X in Bavaria?*, which Ordnung asks from the postcode on their letter:
+  in their details, and on the letter and among Today's Ideas when one of their dates may depend on it.
 
   <details><summary>Each state's rule once you set it, and when Ordnung asks no question</summary>
 
@@ -438,13 +441,16 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   parliament adopted): the 4th day in most states, the 3rd in Hessen. For the Saarland, whose law Ordnung could not
   read, it keeps the 3rd day at lower confidence. In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a matter
   begun before their switch to the 4th day (7 February 2025 in Baden-Württemberg, 1 January 2025 in the other two)
-  keeps the 3rd day, which a letter rarely shows: Ordnung counts the 4th, and the date says "Worth a second look" (on
+  keeps the 3rd day. When the letter gives that day in words Ordnung knows ("Ihr Antrag vom 12.08.2024", an objection, a
+  hearing), it counts the 3rd day and says what a newer matter's deadline would be. A letter rarely does: Ordnung then
+  counts the 4th, and the date says "Worth a second look" (on
   Today and on the letter's page) and names the earlier deadline with its own send-by date ("Why this date?", and the
   calendar event; the morning notification says it is earlier) — if your matter with an authority of that state or one
   of its towns began before then, go by those: the reminders follow the later date. An e-mailed decision from a
   Brandenburg authority counts from the day it arrived when that can be shown; Ordnung counts from the day it was sent
-  unless you enter when it arrived. The benchmark gives Ordnung the Land printed on the letterhead; the [evaluation
-  report](evals.md#6-results) gives its numbers without it, as the app runs.
+  unless you enter when it arrived. The benchmark gives Ordnung the Land printed on the letterhead; [the evaluation's
+  limitations](evals.md#limitations) link its numbers without it, measured on 0.4.0's reads while Ordnung still counted
+  the 3rd day for every authority whose state it didn't know.
 
   There is no question when the postcode is listed in two states or not at all (many P.O. box and large-customer
   postcodes), when the address names another country, or when it contradicts the state you set for your own town. A
@@ -583,15 +589,15 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 
 ### How it was tested
 
-- The benchmark letters are synthetic, and the Ask benchmark uses the demo's
-  own sample life. Real post is messier.
+- The benchmark letters are synthetic. Real post is messier.
 
   <details><summary>Ask and the computer's date in the demo</summary>
 
   In the demo, which runs on the sample life's day, Ask can still take the computer's date for today and call a date
   that is still ahead passed: the `claude` CLI tells the model the computer's date as well, and Ask is told never to
-  use it (the Ask benchmark, recorded a month after its own day, still has such answers:
-  [docs/evals-ask.md](evals-ask.md) counts them).
+  use it (0.4.0's Ask benchmark, recorded a month after its own day, still had such answers:
+  [its page](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)
+  counts them).
 
   </details>
 

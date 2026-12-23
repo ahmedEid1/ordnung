@@ -18,16 +18,25 @@ Rule           Counts from                         Last day                     
                earliest end it can have, § 573c)
 ``bgb_355``    the contract, or the goods'         14 days later; sending in time is enough      next working day at the
                arrival                                                                            consumer's home (§ 193 BGB)
+``kschg_2``    the Änderungskündigung's arrival    3 weeks later, or the end of a shorter        next working day (§ 193 BGB)
+                                                   notice period (without notice period: the
+                                                   day it arrived, *unverzüglich*)
+``tzbfg_17``   the fixed-term contract's agreed    3 weeks later (a court action)                next working day where the
+               end                                                                                employer and person both
+                                                                                                  have the holiday
+``bgb_1944``   the probate court's letter's        6 weeks later (6 months for a person          next working day at the
+               arrival                             living abroad)                                court (§ 193 BGB)
 =============  ==================================  ============================================  ===========================
 
 Arrival days follow the engine's policy (SPEC § 21): a day stated in the letter or confirmed by the
 person counts (both: the earlier); otherwise the letter's date, the earliest plausible day, with ``low``
 confidence and the question "when did it arrive?". An end date the model read counts like a stated
 anchor only when the termination's own sentence writes it (``RuleContext.end_date_grounding``). When the letter also names its own date for one of these
-deadlines and it differs from the law's, the receipt says so; for the rent increase the law's date
-is shown (a landlord can't shorten it), for the others the earlier of the two — and a letter's date
-later than the law's is a soft failure there (worth a second look: the end it counts from may be
-misread). A withdrawal period
+deadlines and it differs from the law's, the receipt says so. For the rent increase, the reservation to an
+Änderungskündigung, the court action against a fixed term and the renunciation of an inheritance the law's date is
+shown (a letter can't shorten the period); for the registration and the objection to a landlord's notice the
+earlier of the two. A letter's date later than the law's is a soft failure for all but the rent increase (worth a
+second look: the end it counts from may be misread). A withdrawal period
 the letter states that isn't 14 days (a shop may grant 30) is shown next to the law's: the earlier
 date while it lasts, then the later one — never "passed" while either still runs. A passed objection
 date for a landlord's notice says when the tenant may still object (§ 574b Abs. 2 S. 2 BGB).
@@ -39,8 +48,8 @@ import re
 from collections.abc import Callable
 from datetime import date, timedelta
 
-from ordnung.models import ComputationReceipt, ComputationStep, DateSpec
-from ordnung.rules import calendar_de
+from ordnung.models import ComputationReceipt, ComputationStep, DateSpec, PeriodUnit
+from ordnung.rules import calendar_de, routing
 from ordnung.rules.consumer import WITHDRAWAL_DAYS, withdrawal_end
 from ordnung.rules.deadlines import (
     _BGB_COUNTING,
@@ -52,13 +61,14 @@ from ordnung.rules.deadlines import (
     _safe_date,
     _same_period,
     _send_by,
+    check_one_land_holidays,
     check_regional_holidays,
     parse_date,
     place_region,
     plan_send_by,
 )
 from ordnung.rules.employment import registration_deadline
-from ordnung.rules.explain import fmt_date, fmt_period, month_name
+from ordnung.rules.explain import capitalize_first, fmt_date, fmt_period, month_name
 from ordnung.rules.periods import add_period, shift_to_business_day
 from ordnung.rules.tenancy import consent_period, next_permissible_end, notice_objection_deadline
 
@@ -430,11 +440,211 @@ def _withdrawal(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> 
     return _receipt(trace, ctx, due=due, summary=summary, send_by=send_by, region=region)
 
 
+def _statutory_date(trace: Trace, spec: DateSpec, due: date, *, who: str, rule_id: str) -> None:
+    """A date the letter writes for a deadline the law sets that ``who`` can't move: the law's date is kept — an
+    earlier one is noted (answering by it is safest), a later one is a soft failure (:func:`_later_letter_date`). An
+    earlier one routed here by the rule's words alone, not its statute (:func:`ordnung.rules.routing.cites_statute`),
+    may be a date the letter sets for another step: the law's later date is shown, but as "please check"."""
+    written = _written_date(spec)
+    if written is not None and written < due:
+        _note_letter_date(
+            trace, written, due, keep=f"{who} can't shorten the law's period, so the law's date is shown"
+        )
+        if not routing.cites_statute(rule_id, spec):
+            trace.soft(
+                f"We read {fmt_date(written)} as the letter's date for this step, by its words. If the letter sets "
+                "it for something else, keep to that date as well — please check."
+            )
+    elif written is not None and written > due:
+        _later_letter_date(trace, written, due)
+
+
+def _weeks_after(trace: Trace, start: date, weeks: int, region: str | None, rule_id: str) -> date:
+    """``weeks`` weeks after ``start`` (§§ 187 Abs. 1, 188 Abs. 2 BGB), moved off a weekend or holiday at
+    ``region`` (§ 193 BGB) — a declaration or a court action within a period, as § 4 KSchG's."""
+    raw, steps = add_period(start, weeks, "weeks", region=region)
+    trace.step(f"Counting starts the day after {fmt_date(start)}", start, "bgb_187_1")
+    trace.extend(steps[1:])
+    due, shifted = shift_to_business_day(raw, region, "bgb_193")
+    trace.extend(shifted)
+    if region is None:
+        check_regional_holidays(trace, [due])
+    else:
+        check_one_land_holidays(trace, region, [due])
+    trace.step(capitalize_first(f"{fmt_period(weeks, 'weeks')} later: {fmt_date(due)}"), due, rule_id)
+    return due
+
+
+def _reservation(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> ComputationReceipt:
+    """The reservation to an *Änderungskündigung* (§ 2 S. 2 KSchG): within the notice period, at the latest within
+    three weeks after the dismissal arrived — so the end of the notice period when it comes first (the end the
+    letter announces, ``ctx.end_date``, checked like any end it counts from). A dismissal without notice period has
+    no notice period to run: the courts ask for the reservation without undue delay (*unverzüglich*), so the day it
+    arrived is shown, the earliest. A declaration to the employer: it must arrive in time, at the employer's seat
+    (§ 193 BGB there)."""
+    region = calendar_de.normalize_region(ctx.region)
+    trace.cite.update(_BGB_COUNTING)
+    arrived = _arrival(spec, ctx, trace)
+    if arrived is None:
+        return _receipt(trace, ctx, due=None, summary="No date could be computed: the start date is missing.")
+    trace.step(
+        f"The dismissal with the offer of new terms arrived on {fmt_date(arrived)}", arrived, "kschg_2"
+    )
+    if ctx.ends_on_arrival:
+        due = arrived
+        trace.soft(
+            "A dismissal without notice period: the reservation must reach your employer without undue delay "
+            "(unverzüglich) — the law gives no number of days, so we show the day it arrived. Answer at once and "
+            "get advice."
+        )
+    else:
+        due = _weeks_after(trace, arrived, 3, region, "kschg_2")
+        end = ctx.end_date
+        if end is None:
+            trace.soft(
+                "The reservation must also reach your employer before the notice period ends, if that comes first — "
+                "we couldn't read when it ends, so we show three weeks after the dismissal arrived. Please check the "
+                "end of the notice period in the letter."
+            )
+        elif end < due:
+            trace.step(
+                f"The notice period ends earlier, on {fmt_date(end)}: the reservation must reach your employer by then",
+                end,
+                "kschg_2",
+            )
+            _check_end(trace, ctx, end, "notice period")
+            due = end
+    _statutory_date(trace, spec, due, who="an employer", rule_id="kschg_2")
+    send_by = _send_by(trace, ctx, due, "declaration", region, buffer)
+    summary = (
+        f"To keep your job while a court checks the new terms, accept them under reservation by {fmt_date(due)} "
+        "(§ 2 KSchG)."
+    )
+    return _receipt(trace, ctx, due=due, summary=summary, send_by=send_by, region=region)
+
+
+#: A court action is no ordinary date: never ``high`` (a soft note, as for § 4 KSchG).
+FIXED_TERM_NOTE = (
+    "This is the deadline for a court action at the labour court (Entfristungsklage). Ordnung can't draft or file "
+    "it — get advice now from a union, an employment lawyer or the court's Rechtsantragstelle."
+)
+
+
+def _fixed_term_claim(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> ComputationReceipt:
+    """The claim that a fixed term is invalid (§ 17 S. 1 TzBfG): three weeks after the agreed end of the fixed-term
+    contract, counted and moved as § 4 KSchG's (§§ 187, 188, 193 BGB; the labour court of the employer's seat or the
+    place of work, :func:`~ordnung.rules.deadlines.place_region`). The end is the model's reading: one the letter
+    doesn't write is a hard failure (a later end than the real one gives a later date), like a termination's end."""
+    trace.cite.update(_BGB_COUNTING)
+    end = parse_date(spec.anchor_date) if spec.anchor == "explicit_date" else None
+    end = end or ctx.end_date
+    if end is None:
+        return _no_date(
+            trace, ctx, "We need the day the fixed-term contract ends to count three weeks from it."
+        )
+    region = calendar_de.joint_region(calendar_de.normalize_region(ctx.region), ctx.recipient_region)
+    trace.step(f"The fixed-term contract ends on {fmt_date(end)}", end, "tzbfg_17")
+    # the day after the end is the first without the job ("Ab dem 01.04.2027 besteht kein Arbeitsverhältnis mehr")
+    printed = end in ctx.printed_days or end + timedelta(days=1) in ctx.printed_days
+    if not printed and not (end == ctx.end_date and ctx.end_date_grounding != "none"):
+        trace.use("termination_end")
+        trace.hard(
+            f"We read {fmt_date(end)} as the end of the fixed-term contract, but that date isn't written in the "
+            "letter — check it: this date counts from it."
+        )
+    trace.soft(FIXED_TERM_NOTE)
+    due = _weeks_after(trace, end, 3, region, "tzbfg_17")
+    _statutory_date(trace, spec, due, who="a letter", rule_id="tzbfg_17")
+    send_by = _send_by(trace, ctx, due, "objection", region, buffer)
+    summary = (
+        f"A court action claiming the fixed term isn't valid must reach the labour court by {fmt_date(due)}, three "
+        f"weeks after the contract ends on {fmt_date(end)} (§ 17 TzBfG)."
+    )
+    return _receipt(trace, ctx, due=due, summary=summary, send_by=send_by, region=region)
+
+
+#: Six months instead of six weeks (§ 1944 Abs. 3 BGB): said on every renunciation's receipt.
+ABROAD_NOTE = (
+    "Six months instead of six weeks if the deceased's last residence was only abroad, or you were abroad when "
+    "the period began (§ 1944 Abs. 3 BGB)."
+)
+
+
+#: § 1944 Abs. 2 S. 1 BGB: a statutory heir's six weeks start when they learned of the death and that they are heir,
+#: which may be before the probate court's letter — a hard failure (``low``) on every renunciation not under a will.
+LEARNED_EARLIER_NOTE = (
+    "The six weeks run from when you learned of the death and that you are an heir (§ 1944 Abs. 2 BGB). We counted "
+    "from the probate court's letter; if you knew both before it arrived — as a child or spouse when there is no will, "
+    "for example — the period began then and ends six weeks after that day, which may already have passed. Get advice "
+    "now."
+)
+
+
+def _renunciation(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> ComputationReceipt:
+    """Renouncing an inheritance (§ 1944 BGB): six weeks from when the heir learned of it and why they are called
+    (Abs. 2 S. 1), six months when the deceased's last residence was only abroad or the heir is abroad when the period
+    begins (Abs. 3): for a person who lives abroad (``ctx.country``), and else the six weeks with a note, the earlier.
+    Counted from the probate court's letter's arrival: for an heir under a will it announces (``ctx.heir_by_will``)
+    the period doesn't start before (Abs. 2 S. 2), so that is the start; a statutory heir, or one the reading doesn't
+    show to be under a will, may have learned of it earlier — then the law's date is earlier than the one shown, so
+    the receipt says so and asks (a hard failure, :data:`LEARNED_EARLIER_NOTE`). A period the letter itself gives as
+    six months is noted next to it — a soft failure: the letter suggests the later date. The declaration must reach
+    the probate court (§ 1945 BGB); a last day on a weekend or holiday there moves to the next working day (§ 193
+    BGB)."""
+    region = calendar_de.normalize_region(ctx.region)
+    trace.cite.update(_BGB_COUNTING)
+    arrived = _arrival(spec, ctx, trace)
+    if arrived is None:
+        return _receipt(trace, ctx, due=None, summary="No date could be computed: the start date is missing.")
+    abroad = ctx.country != "DE"
+    if ctx.heir_by_will:
+        trace.step(
+            f"The probate court announced the will in its letter, which arrived on {fmt_date(arrived)}",
+            arrived,
+            "bgb_1944",
+        )
+    else:
+        trace.step(
+            f"Counted from the probate court's letter, which arrived on {fmt_date(arrived)}",
+            arrived,
+            "bgb_1944",
+        )
+        trace.hard(LEARNED_EARLIER_NOTE)
+    unit: PeriodUnit = "months" if abroad else "weeks"
+    raw, steps = add_period(arrived, 6, unit, region=region)
+    trace.step(f"Counting starts the day after {fmt_date(arrived)}", arrived, "bgb_187_1")
+    trace.extend(steps[1:])
+    due, shifted = shift_to_business_day(raw, region, "bgb_193")
+    trace.extend(shifted)
+    if region is None:
+        check_regional_holidays(trace, [due])
+    period = fmt_period(6, unit)
+    if abroad:
+        trace.step(f"You live abroad, so the period is {period}: {fmt_date(due)}", due, "bgb_1944")
+    else:
+        trace.step(capitalize_first(f"{period} later: {fmt_date(due)}"), due, "bgb_1944")
+        trace.warnings.append(ABROAD_NOTE)
+        if spec.type == "relative" and (spec.amount, spec.unit) == (6, "months"):
+            trace.soft(
+                "The letter gives six months: that is the period when the deceased's last residence was only abroad "
+                "or you were abroad when it began. We show the six weeks to be safe — check which applies."
+            )
+    _statutory_date(trace, spec, due, who="a letter", rule_id="bgb_1944")
+    send_by = _send_by(trace, ctx, due, "declaration", region, buffer)
+    summary = (
+        f"To renounce the inheritance, your declaration must reach the probate court by {fmt_date(due)}."
+    )
+    return _receipt(trace, ctx, due=due, summary=summary, send_by=send_by, region=region)
+
+
 _RULES: dict[str, _Compute] = {
     "sgb3_38": _registration,
     "bgb_558b": _rent_increase,
     "bgb_574b": _notice_objection,
     "bgb_355": _withdrawal,
+    "kschg_2": _reservation,
+    "tzbfg_17": _fixed_term_claim,
+    "bgb_1944": _renunciation,
 }
 
 

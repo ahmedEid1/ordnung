@@ -1,0 +1,91 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"67c363eb98f3cd8208f1492d05e10952ac2322863eb45c703d4be935eee0302b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:24:50+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Kinderhaus Musterknäuel gGmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vormerknummer\",\"value\":\"KM-27-0093\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Accept or decline the Krippenplatz offer\",\"quote\":\"Ob Sie den Platz annehmen, lassen Sie uns bitte binnen 5 Arbeitstagen nach dem Briefdatum wissen.\",\"computation\":\"Letter date (Briefdatum) is Friday 2026-12-18; the period of 5 Arbeitstage runs from the day after, counting only Monday-Friday and excluding public holidays and the provider's stated Christmas closure from 24.12. to 01.01. inclusive ('Tage unserer Weihnachtsschließung vom 24.12. bis zum 01.01.'). Counting: day 1 = Mon 21.12, day 2 = Tue 22.12, day 3 = Wed 23.12; 24.12-01.01 (Thu 24.12 through Fri 01.01, including the public holidays 25.12 and 26.12 and New Year's Day 01.01, plus the two intervening weekends) are all excluded per the letter's own rule; day 4 = Mon 04.01.2027 (first business day after the closure, 02.-03.01 being a weekend); day 5 = Tue 05.01.2027. So the reply must reach the provider by 2027-01-05.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"If no reply is given by the deadline, the letter states the place will be offered to the next family on the waiting list ('Bleibt eine Antwort aus, geht das Angebot an die Familie, die auf unserer Vormerkliste als nächste steht.') — worth double-checking the exact deadline with the provider if there is any doubt.\",\"The sender's address (34117/34119 Beispielfuldatal) suggests a Hessen location rather than NRW; Hessen's public holidays (same as nationwide ones in this period) were used to compute the deadline instead of NRW's.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Kinderhaus Musterknäuel gGmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vormerknummer",
+          "value": "KM-27-0093"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Accept or decline the Krippenplatz offer",
+          "quote": "Ob Sie den Platz annehmen, lassen Sie uns bitte binnen 5 Arbeitstagen nach dem Briefdatum wissen.",
+          "computation": "Letter date (Briefdatum) is Friday 2026-12-18; the period of 5 Arbeitstage runs from the day after, counting only Monday-Friday and excluding public holidays and the provider's stated Christmas closure from 24.12. to 01.01. inclusive ('Tage unserer Weihnachtsschließung vom 24.12. bis zum 01.01.'). Counting: day 1 = Mon 21.12, day 2 = Tue 22.12, day 3 = Wed 23.12; 24.12-01.01 (Thu 24.12 through Fri 01.01, including the public holidays 25.12 and 26.12 and New Year's Day 01.01, plus the two intervening weekends) are all excluded per the letter's own rule; day 4 = Mon 04.01.2027 (first business day after the closure, 02.-03.01 being a weekend); day 5 = Tue 05.01.2027. So the reply must reach the provider by 2027-01-05.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "If no reply is given by the deadline, the letter states the place will be offered to the next family on the waiting list ('Bleibt eine Antwort aus, geht das Angebot an die Familie, die auf unserer Vormerkliste als nächste steht.') — worth double-checking the exact deadline with the provider if there is any doubt.",
+        "The sender's address (34117/34119 Beispielfuldatal) suggests a Hessen location rather than NRW; Hessen's public holidays (same as nationwide ones in this period) were used to compute the deadline instead of NRW's."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4343,
+      "cache_read_tokens": 16180,
+      "cache_creation_tokens": 5461,
+      "cost_usd": 0.068518,
+      "duration_ms": 40586,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-18",
+          "days": 5,
+          "day_type": "business_days",
+          "region": "HE"
+        },
+        "result": "{\"start\":\"2026-12-18\",\"days\":5,\"day_type\":\"business_days\",\"date\":\"2026-12-28\",\"weekday\":\"Monday\",\"skipped\":[{\"date\":\"2026-12-19\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Business days: Monday to Friday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Hessen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2026,
+          "region": "HE"
+        },
+        "result": "{\"year\":2026,\"region\":\"HE\",\"calendar\":\"Hessen\",\"holidays\":[{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2026-04-03\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2026-04-06\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2026-05-01\",\"weekday\":\"Friday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2026-05-25\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2026-06-04\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2026-10-03\",\"weekday\":\"Saturday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "HE"
+        },
+        "result": "{\"year\":2027,\"region\":\"HE\",\"calendar\":\"Hessen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

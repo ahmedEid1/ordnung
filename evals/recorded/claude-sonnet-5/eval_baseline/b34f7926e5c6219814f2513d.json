@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e2ffc25fed01febccfd76bec24c05297c1d8938bb4daa53dd3e93194442c5b9d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-year_boundary-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:52:13+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[700,70],\"contract\":null,\"document_date\":\"2026-12-16\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit signed Wohnungsbauprämie application for 2024\",\"quote\":\"Der unterschriebene Antrag muss uns deshalb bis zum 31.12.2026 vorliegen; danach verfällt der Anspruch.\",\"computation\":\"The letter prints a fixed statutory deadline: the signed application must reach the Bausparkasse by 31.12.2026 (§ 4 Abs. 2 WoPG - the claim lapses after the second calendar year following the savings year 2024). 2026-12-31 is a Thursday and not a public holiday in NRW (checked NRW holiday calendar for 2026), so no weekend/holiday shift applies. The date is explicit and controls directly.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"bank_letter\",\"references\":[{\"label\":\"Bausparvertrag\",\"value\":\"BM 4 117 028-03\"}],\"remedy_type\":\"none\",\"sender_name\":\"Bausparkasse Beispielmulde AG\",\"warnings\":[\"This is a statutory expiry deadline (Ausschlussfrist under § 4 Abs. 2 WoPG), not an authority letter with deemed-delivery rules, so the printed calendar date 31.12.2026 governs directly and must physically arrive by then - sending it close to the deadline by post carries risk of late arrival.\"]}",
+    "data": {
+      "amounts": [
+        700,
+        70
+      ],
+      "contract": null,
+      "document_date": "2026-12-16",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit signed Wohnungsbauprämie application for 2024",
+          "quote": "Der unterschriebene Antrag muss uns deshalb bis zum 31.12.2026 vorliegen; danach verfällt der Anspruch.",
+          "computation": "The letter prints a fixed statutory deadline: the signed application must reach the Bausparkasse by 31.12.2026 (§ 4 Abs. 2 WoPG - the claim lapses after the second calendar year following the savings year 2024). 2026-12-31 is a Thursday and not a public holiday in NRW (checked NRW holiday calendar for 2026), so no weekend/holiday shift applies. The date is explicit and controls directly.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "bank_letter",
+      "references": [
+        {
+          "label": "Bausparvertrag",
+          "value": "BM 4 117 028-03"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Bausparkasse Beispielmulde AG",
+      "warnings": [
+        "This is a statutory expiry deadline (Ausschlussfrist under § 4 Abs. 2 WoPG), not an authority letter with deemed-delivery rules, so the printed calendar date 31.12.2026 governs directly and must physically arrive by then - sending it close to the deadline by post carries risk of late arrival."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1064,
+      "cache_read_tokens": 16330,
+      "cache_creation_tokens": 3213,
+      "cost_usd": 0.026765999999999998,
+      "duration_ms": 11082,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2026,
+          "region": "NW"
+        },
+        "result": "{\"year\":2026,\"region\":\"NW\",\"calendar\":\"Nordrhein-Westfalen\",\"holidays\":[{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2026-04-03\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2026-04-06\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2026-05-01\",\"weekday\":\"Friday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2026-05-25\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2026-06-04\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2026-10-03\",\"weekday\":\"Saturday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2026-11-01\",\"weekday\":\"Sunday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

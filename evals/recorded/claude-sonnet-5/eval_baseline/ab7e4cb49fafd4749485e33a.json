@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"3d3bec9d550a0d4eef7cdb86cb951b49689d5957afffcce058f267f5837b002f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:54:56+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Umzüge Beispielzwirn GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"UZ-4471-26\"},{\"label\":\"Kundennummer\",\"value\":\"20 918\"}],\"amounts\":[1582.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay moving invoice\",\"quote\":\"Überweisen Sie den vollen Betrag bitte innerhalb von 10 Tagen ab Rechnungsdatum auf unser\\nKonto.\",\"computation\":\"This is a private-law payment term, so §§ 187, 188 BGB apply. The invoice date (the triggering event, 'Rechnungsdatum') is 21.12.2026. Under § 187 Abs. 1 BGB, since the period is counted 'ab' (from) that event-day, the day of the event itself is not included and the period starts on the following day, 22.12.2026. A 10-day period starting 22.12.2026 runs 22,23,24,25,26,27,28,29,30,31.12.2026, ending on 31.12.2026 (§ 188 Abs. 1 BGB). 31.12.2026 is a Thursday and not a public holiday in NRW (Silvester is not a statutory holiday), so § 193 BGB does not shift the date. Final due date: 31.12.2026.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":1582.7}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Umzüge Beispielzwirn GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "UZ-4471-26"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "20 918"
+        }
+      ],
+      "amounts": [
+        1582.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay moving invoice",
+          "quote": "Überweisen Sie den vollen Betrag bitte innerhalb von 10 Tagen ab Rechnungsdatum auf unser\nKonto.",
+          "computation": "This is a private-law payment term, so §§ 187, 188 BGB apply. The invoice date (the triggering event, 'Rechnungsdatum') is 21.12.2026. Under § 187 Abs. 1 BGB, since the period is counted 'ab' (from) that event-day, the day of the event itself is not included and the period starts on the following day, 22.12.2026. A 10-day period starting 22.12.2026 runs 22,23,24,25,26,27,28,29,30,31.12.2026, ending on 31.12.2026 (§ 188 Abs. 1 BGB). 31.12.2026 is a Thursday and not a public holiday in NRW (Silvester is not a statutory holiday), so § 193 BGB does not shift the date. Final due date: 31.12.2026.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": 1582.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2298,
+      "cache_read_tokens": 9317,
+      "cache_creation_tokens": 3468,
+      "cost_usd": 0.0387234,
+      "duration_ms": 21004,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

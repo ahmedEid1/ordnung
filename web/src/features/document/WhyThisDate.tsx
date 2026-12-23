@@ -20,14 +20,23 @@ import { dueDateLabel, sendByLabel } from "./dateLabels";
  * How the rules engine says a date waits for the sender's Land: a regional holiday may move it
  * (`rules.deadlines.REGION_UNKNOWN`, how that warning starts; counted backwards it says `REGION_EARLIER`: the date
  * may then be a day late), or a Land authority's own delivery rule may (`rules.delivery`: "… we couldn't confirm
- * this sender's, so we counted 3 days"; an e-mailed decision counted from the day it was sent, `LAND_EMAIL_UNCONFIRMED`).
+ * this sender's, so we counted 3 days"; "We counted the 4th day after posting, as federal law and most Länder do, but
+ * couldn't confirm this authority's Land", `FOURTH_DAY_COUNTED`, a day late in Hessen and the Saarland; an e-mailed
+ * decision counted from the day it was sent, `LAND_EMAIL_UNCONFIRMED`).
  */
 export const LAND_UNKNOWN = {
   start: "Holiday region unknown",
   earlier: "where the deadline would be earlier",
   threeDays: "couldn't confirm this sender's",
+  fourthDay: "couldn't confirm this authority's Land",
   email: "Without this sender's Land",
 } as const;
+
+/** A receipt warning that says the date may be a day late until the sender's Land is known: counted backwards over a
+ * holiday of some Länder, or counted with the 4th day, which Hessen and the Saarland don't count. */
+export function mayBeLate(warning: string): boolean {
+  return warning.includes(LAND_UNKNOWN.earlier) || warning.includes(LAND_UNKNOWN.fourthDay);
+}
 
 /** The to-do a receipt belongs to: what kind of date it is, and its letter. */
 export type ReceiptItem = Pick<Item, "kind" | "direction" | "title" | "action" | "description" | "doc_id">;
@@ -66,14 +75,19 @@ function useLetter(docId: string | null | undefined): { docKind: DocumentKind | 
 /**
  * The sender whose Land the date waits for: the person hasn't said which state this sender in Germany is in,
  * and the engine says that matters here — it counted nationwide holidays where a Land's holiday may make the
- * date later, or a Land authority's 3-day delivery rule (`LAND_UNKNOWN`), at lower confidence. `null` when the
+ * date later, or a Land authority's 3-day delivery rule, or the 4th day, which a Land may not count (`LAND_UNKNOWN`),
+ * at lower confidence. `null` when the
  * Land is known, the sender looks abroad or the date doesn't depend on it (an appointment, a date read from a
  * photo whose only doubt is the photo).
  */
 export function senderLandUnknown(receipt: Pick<ComputationReceipt, "warnings">, party: Party | null): Party | null {
   if (!party || party.region || looksAbroad(party)) return null;
   const waits = receipt.warnings.some(
-    (w) => w.startsWith(LAND_UNKNOWN.start) || w.includes(LAND_UNKNOWN.threeDays) || w.includes(LAND_UNKNOWN.email),
+    (w) =>
+      w.startsWith(LAND_UNKNOWN.start) ||
+      w.includes(LAND_UNKNOWN.threeDays) ||
+      w.includes(LAND_UNKNOWN.fourthDay) ||
+      w.includes(LAND_UNKNOWN.email),
   );
   return waits ? party : null;
 }
@@ -81,13 +95,14 @@ export function senderLandUnknown(receipt: Pick<ComputationReceipt, "warnings">,
 /**
  * "Ordnung doesn't know which state … is in" and the way to choose it (the sender's drawer, with its State picker).
  * What that means follows the receipt's `warnings`: counted forward the date may be a few days early; counted
- * backwards over a holiday of some Länder (`LAND_UNKNOWN.earlier`) it may be a day late, so act a working day before.
+ * backwards over a holiday of some Länder, or with the 4th day where Hessen and the Saarland count the 3rd
+ * ({@link mayBeLate}), it may be a day late, so act a working day before.
  * The receipt closes first (`close`): on a phone it is a modal sheet, which would keep the keyboard from the drawer
  * opened over it (Tab went round the sheet's three buttons, never to the State picker).
  */
 export function SenderLandNote({ party, warnings, close }: { party: Party; warnings: readonly string[]; close?: () => void }) {
   const drawer = usePartyDrawer();
-  const late = warnings.some((w) => w.includes(LAND_UNKNOWN.earlier));
+  const late = warnings.some(mayBeLate);
   return (
     <p className="flex items-start gap-1.5 text-sm leading-relaxed text-muted">
       <MapPin className="mt-1 size-3.5 shrink-0" aria-hidden />

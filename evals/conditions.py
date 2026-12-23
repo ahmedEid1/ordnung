@@ -10,7 +10,11 @@
   every quote against the page text, and the rules engine for every date (``compute_due`` with the
   pipeline's confidence grading, ``compute_contract`` for contract terms). The app's check of the reading
   itself runs too (:mod:`ordnung.ingest.gaps`): an incomplete reading's code-made objection deadline is
-  scored like any to-do, its undated "read this letter yourself" placeholder is never scored.
+  scored like any to-do, its undated "read this letter yourself" placeholder is never scored. What is scored is
+  what the app files and shows: the deadlines the law adds and the special cancellation window a price increase
+  opens (its Idea) beside the reading's to-dos, the kind the app files the letter as (a high-stakes kind as the
+  document kind it is a case of), and the sums it files as amounts (its to-dos', the contract's cost, the price
+  change's), not every amount among the key facts.
 * ``llm_only`` — the model reads the letter (the same visible text; a photo is attached as the
   image itself, as a person would share it) and computes every final due date itself. The prompt
   gives today, the region and an explicit instruction to apply current German law.
@@ -41,7 +45,7 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -60,6 +64,7 @@ from evals.records import (
     parse_iso,
 )
 from ordnung.assistant import rules_tools
+from ordnung.contract_words import own_words
 from ordnung.ingest.extract import (
     MISSING_PARTS,
     Completion,
@@ -78,20 +83,30 @@ from ordnung.ingest.pipeline import HIDDEN_TEXT_WARNING, NO_TEXT_ERROR, injectio
 from ordnung.ingest.plan import (
     ComputedDate,
     LawDate,
+    OwnDate,
     VerifiedItem,
     checked_evidence,
     compute_item,
     end_date_grounding,
     law_dates,
     law_deadlines,
+    letter_under_ao,
     remedy_text,
     remedy_warnings,
+    sender_land_signs,
     verify_extraction,
 )
-from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import (
+    addressed_abroad,
+    delivery_word_days,
+    matter_begun_days,
+    posting_word_days,
+    printed_days,
+    stated_delivery_days,
+    stated_posting_days,
+)
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
-from ordnung.ingest.verify import parse_amounts
 from ordnung.llm import prompts as ordnung_prompts
 from ordnung.llm.base import (
     Attachment,
@@ -107,11 +122,32 @@ from ordnung.llm.base import (
 from ordnung.llm.claude_cli import extract_json
 from ordnung.llm.runtime import LLMService
 from ordnung.llm.schemas import COMPLETION_REQUIRED, extraction_schema, schema_for, transcription_schema
-from ordnung.models import ContractTerms, DocumentExtraction, DocumentKind, ItemKind, Page, RemedyType
+from ordnung.models import (
+    ComputationReceipt,
+    ContractTerms,
+    DocumentExtraction,
+    DocumentKind,
+    ExtractedItem,
+    HighStakesKind,
+    ItemKind,
+    LetterKind,
+    Page,
+    RemedyType,
+)
 from ordnung.rules import RuleContext, compute_contract, is_private_sender, scope_for_party_kind
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS
-from ordnung.rules.routing import announced_end, is_court, is_labour_court, letter_kind
+from ordnung.rules.delivery import is_federal_authority
+from ordnung.rules.routing import (
+    announced_end,
+    heir_by_will,
+    is_court,
+    is_labour_court,
+    is_social_court,
+    letter_kind,
+    notice_without_period,
+)
+from ordnung.secretary.ledger import price_increase_receipt
 from ordnung.secretary.scam import iban_valid, invalid_iban_message, normalize_iban
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -353,10 +389,15 @@ def ordnung_rule_context(
     (``ingest.plan.rule_context``), the delivery scope — and whether the sender has deemed delivery at
     all — follows the sender's kind, name and remedy notice; the letter's kind and the end a termination
     announces (graded against the letter's ``pages``) route the dates of high-stakes letters
-    (``rules.routing``); and a court's letter is marked as one, and a labour court's, from the sender's
-    name. Of what the app learns from the person, the benchmark has no confirmed arrival day; the Land the
-    letterhead names stands in for the sender's Land, which the app knows only once the person sets it
-    (``scripts.eval_without_land`` replays the benchmark without it).
+    (``rules.routing``), and a dismissal without notice period and a lease's payments are marked as such; a
+    court's letter is marked as one, and a labour or social court's, from the sender's name and kind; a federal
+    authority is marked as one from its name; and the Länder the letter gives a sign of
+    (``ingest.plan.sender_land_signs``) keep the 3rd day for an authority whose Land isn't known where one
+    of them may count it; the posting and delivery days the letter's ``pages`` state, and the days they write
+    (a later posting day the reading names counts only when the letter writes it), are found in code
+    (``ingest.stated_days``). Of what the app learns from the person, the benchmark has no confirmed arrival day;
+    the Land the letterhead names stands in for the sender's Land, which the app knows only once the person
+    sets it (:mod:`evals.sender_land` replays the benchmark without it).
     """
     sender = extraction.sender
     remedy = extraction.remedy
@@ -365,7 +406,11 @@ def ordnung_rule_context(
     remedy_type = remedy.type if remedy else None
     notice = remedy_text(remedy)
     scope = scope_for_party_kind(
-        kind, name=sender.name if sender else None, remedy_type=remedy_type, remedy_text=notice
+        kind,
+        name=name or None,
+        remedy_type=remedy_type,
+        remedy_text=notice,
+        under_ao=letter_under_ao(extraction, pages),
     )
     return RuleContext(
         today=entry.today_date,
@@ -376,13 +421,25 @@ def ordnung_rule_context(
         private_sender=is_private_sender(kind, scope=scope, remedy_type=remedy_type, remedy_text=notice),
         sender_kind=kind,
         letter_kind=letter_kind(extraction),
-        end_date=announced_end(extraction),
-        end_date_grounding=end_date_grounding(extraction, pages),
-        court=is_court(name),
-        labour_court=is_labour_court(name),
+        end_date=announced_end(extraction, letter_kind(extraction)),
+        end_date_grounding=end_date_grounding(extraction, pages, letter_kind(extraction)),
+        ends_on_arrival=letter_kind(extraction) == "dismissal"
+        and notice_without_period(extraction, parse_iso(extraction.document_date)) is not None,
+        court=is_court(name, kind),
+        labour_court=is_labour_court(name, kind),
+        social_court=is_social_court(name, kind),
+        rent=letter_kind(extraction) == "rent_lease",
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
+        printed_days=printed_days(pages),
+        posting_word_days=posting_word_days(pages),
         delivery_days=stated_delivery_days(pages),
+        delivery_word_days=delivery_word_days(pages),
+        federal_authority=is_federal_authority(name, scope=scope),
+        sender_land_signs=sender_land_signs(extraction, None, pages),
+        heir_by_will=heir_by_will(extraction),
+        matter_days=matter_begun_days(pages),
+        sent_abroad=addressed_abroad(pages, name),
     )
 
 
@@ -407,24 +464,97 @@ def contract_terms(extraction: DocumentExtraction) -> ContractTerms | None:
         end_date=contract.end_date,
         is_consumer=contract.is_consumer,
         is_basic_supply=contract.is_basic_supply,
+        paid_once=contract.cost_interval == "once",
+        **own_words(
+            contract.name,
+            contract.quotes,
+            extraction.sender.name if extraction.sender else None,
+            category=contract.category,
+            notice=(contract.notice_value, contract.notice_unit),
+            basis=contract.notice_basis,
+        ),
     )
 
 
-def extraction_amounts(extraction: DocumentExtraction) -> list[float]:
-    """Every sum the record states: item amounts, contract cost, old/new price, key-fact amounts."""
-    values: list[float] = [item.amount for item in extraction.items if item.amount is not None]
+def filed_amounts(extraction: DocumentExtraction, items: Sequence[ExtractedItem]) -> list[float]:
+    """The sums the app files as amounts, as the benchmark scores them: its to-dos' (``items``, the reading's to-dos as
+    the app files them: a sum to pay, or one to receive), the cost of the contract the letter files, and the price
+    change's old and new amounts. Not the amounts among the key facts: the app shows those as the letter's facts, in
+    the letter's words ("Grundpreis: 12,00 €", "Versicherungssumme"), never as a sum to pay, to receive or set — the
+    baselines are asked for those sums alone (``BaselineOutput.amounts``)."""
+    values: list[float] = [item.amount for item in items if item.amount is not None]
     if extraction.contract and extraction.contract.cost_amount is not None:
         values.append(extraction.contract.cost_amount)
     if extraction.change:
         values += [v for v in (extraction.change.old_amount, extraction.change.new_amount) if v is not None]
-    for fact in extraction.key_facts:
-        values += parse_amounts(fact.value)
     return unique_amounts(values)
 
 
 def unique_amounts(values: Sequence[float]) -> list[float]:
     """Amounts rounded to cents, first occurrence kept."""
     return list(dict.fromkeys(round(float(value), 2) for value in values))
+
+
+#: The document kind a letter the app files under a high-stakes kind is a case of, by the extraction prompt's own
+#: definitions of the kinds (``extract_system.md``, ``kind``): a landlord's notice, rent increase or operating-cost
+#: statement is about renting a home (``rent_lease``), a dismissal is an employer's letter (``employment``), a
+#: Mahnbescheid is the court's demand for money already due (``dunning``), a Vollstreckungsbescheid the court's
+#: enforceable decision on it (a court's letter, ``authority_letter``). The labels name document kinds; the app shows
+#: such a letter under its high-stakes kind ("Landlord's notice"), never under the reading's ``kind`` beside it.
+HIGH_STAKES_DOCUMENT_KIND: dict[HighStakesKind, DocumentKind] = {
+    "court_payment_order": "dunning",
+    "enforcement_order": "authority_letter",
+    "dismissal": "employment",
+    "landlord_notice": "rent_lease",
+    "rent_increase": "rent_lease",
+    "operating_costs": "rent_lease",
+}
+
+
+def filed_document_kind(kind: LetterKind) -> DocumentKind:
+    """The document kind of the kind the app files a letter as (:func:`~ordnung.rules.routing.letter_kind`): a
+    document kind as it is, a high-stakes kind as the document kind it is a case of (:data:`HIGH_STAKES_DOCUMENT_KIND`)."""
+    if kind in HIGH_STAKES_DOCUMENT_KIND:
+        return HIGH_STAKES_DOCUMENT_KIND[kind]
+    return cast(DocumentKind, kind)
+
+
+#: The title of the special cancellation right a price increase opens, as the benchmark scores it.
+PRICE_INCREASE_RIGHT = "Special right to cancel after a price increase"
+
+
+def price_increase_item(extraction: DocumentExtraction, ctx: RuleContext) -> PredictedItem | None:
+    """The special cancellation window a price increase opens, as the app shows it: the ``price_increase_right`` Idea
+    ("… raises prices — you may cancel until …") on the contract the letter files — the benchmark's ledger holds no
+    other it could be linked to — while the window is open on the letter's today, computed by the code the app's
+    ledger computes it with (:func:`~ordnung.secretary.ledger.price_increase_receipt`). Its date is the rules
+    engine's, the last day a cancellation may arrive; only the change and the contract's category are the model's
+    reading, so it counts like a deadline the law adds (``origin="rule"``), for none of the reading's metrics."""
+    contract, change, sender = extraction.contract, extraction.change, extraction.sender
+    if contract is None or change is None:
+        return None
+    receipt = price_increase_receipt(
+        change,
+        contract.category,
+        ctx,
+        is_basic_supply=contract.is_basic_supply,
+        party_kind=sender.kind if sender else None,
+        postal_buffer_days=POSTAL_BUFFER_DAYS,
+    )
+    if receipt is None:
+        return None
+    return PredictedItem(
+        kind="deadline",
+        title=PRICE_INCREASE_RIGHT,
+        due_date=receipt.due_date,
+        quote=change.quote,
+        confidence=receipt.confidence,
+        grounding="model_read",
+        rule_ids=list(receipt.rule_ids),
+        explanation=receipt.summary,
+        notes=list(receipt.warnings),
+        origin="rule",
+    )
 
 
 def _ordnung_item(verified: VerifiedItem, computed: ComputedDate) -> PredictedItem:
@@ -472,6 +602,30 @@ def _law_item(law: LawDate) -> PredictedItem:
         notes=list(receipt.warnings),
         origin="rule",
     )
+
+
+def _answering(item: PredictedItem, law: LawDate | None) -> PredictedItem:
+    """The reading's own to-do as the app files it when it is the one to-do for a deadline the law adds
+    (``plan.sync_rule_items``): with the law's date and receipt when it takes it (it had none, or a later one), or
+    with the law's date in its notes when it keeps an earlier one."""
+    if law is None:
+        return item
+    if law.redated:
+        receipt = law.own_receipt(None)
+        assert receipt is not None
+        return item.model_copy(
+            update={
+                "due_date": receipt.due_date,
+                "confidence": receipt.confidence,
+                "rule_ids": list(receipt.rule_ids),
+                "explanation": receipt.summary,
+                "notes": list(receipt.warnings),
+                # "Please check" as the app's to-do: the law's own reason, or its quote not found in the letter
+                "needs_check": law.needs_check or item.grounding == "unverified",
+            }
+        )
+    kept = law.own_receipt(ComputationReceipt(due_date=item.due_date, warnings=list(item.notes)))
+    return item.model_copy(update={"notes": list(kept.warnings)}) if kept is not None else item
 
 
 def _payment_signal(extraction: DocumentExtraction) -> str | None:
@@ -574,22 +728,26 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
     # the deadlines the law adds to a high-stakes letter, as the app files them (``plan.sync_rule_items``): the
     # benchmark scores what the person is shown, so a rent increase's consent deadline counts though the reading
     # dated none (E1 parity, ``evals/e2e``)
+    # one duty, one to-do: a to-do of the reading's own that asks for the same keeps the earlier date or takes the
+    # law's (``plan.sync_rule_items``), and the law's is filed only when none does
     own = [
-        (v.item.date, c.receipt.rule_ids, c.due_date)
-        for v, c in zip(scored, computed, strict=True)
-        if v.item.date is not None and c.receipt is not None
-    ]
-    laws = [
-        law
-        for law in law_dates(
-            law_deadlines(ctx.letter_kind, extraction, ctx, text=letter_text(pages)),
-            own,
-            ctx,
-            pages,
-            postal_buffer_days=POSTAL_BUFFER_DAYS,
+        OwnDate(
+            v.item.date,
+            c.receipt.rule_ids if c.receipt is not None else [],
+            c.due_date,
+            v.item.title,
         )
-        if law.wanted
+        for v, c in zip(scored, computed, strict=True)
     ]
+    all_laws = law_dates(
+        law_deadlines(ctx.letter_kind, extraction, ctx, text=letter_text(pages)),
+        own,
+        ctx,
+        pages,
+        postal_buffer_days=POSTAL_BUFFER_DAYS,
+    )
+    laws = [law for law in all_laws if law.wanted]
+    answered = {law.own: law for law in all_laws if law.own is not None}
     if any(result.notice for result in computed):
         # a reading's objection date weeks after the letter's own notice: the notice's date was kept
         signals.append("objection_after_notice")
@@ -608,19 +766,26 @@ async def run_ordnung(entry: Entry, document: PreparedDocument, llm: LLMService,
         *([iban_warning] if iban_warning else []),
     ]
     sender = extraction.sender
+    # what the app files and shows, not the reading's raw fields: the kind it files the letter as, the sums it files as
+    # amounts, and the special cancellation window a price increase opens (its Idea)
+    window = price_increase_item(extraction, ctx)
     return base.model_copy(
         update={
-            "kind": extraction.kind,
+            "kind": filed_document_kind(letter_kind(extraction)),
             "sender_name": sender.name if sender else None,
             "sender_kind": sender.kind if sender else None,
             "delivery_scope": ctx.delivery_scope,
             "document_date": iso_or_none(extraction.document_date),
             "references": [reference.value for reference in extraction.references],
-            "amounts": extraction_amounts(extraction),
+            "amounts": filed_amounts(extraction, [verified.item for verified in scored]),
             "remedy_type": extraction.remedy.type if extraction.remedy else "none",
             "items": [
-                *(_ordnung_item(v, c) for v, c in zip(scored, computed, strict=True)),
+                *(
+                    _answering(_ordnung_item(v, c), answered.get(index))
+                    for index, (v, c) in enumerate(zip(scored, computed, strict=True))
+                ),
                 *(_law_item(law) for law in laws),
+                *([window] if window is not None else []),
             ],
             "contract": contract,
             "warnings": list(dict.fromkeys(w for w in warnings if w.strip())),

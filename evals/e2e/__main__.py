@@ -148,7 +148,7 @@ def _meta(
         "dataset": _manifest_info(MANIFEST_PATH),
         "evals_version": evals_version,
         "checker_sha256": hashlib.sha256(CHECKER.read_bytes()).hexdigest(),
-        "parity_reference": "scripts/eval_without_land.py: the Ordnung condition without the sender's Land"
+        "parity_reference": "evals/sender_land.py: the Ordnung condition without the sender's Land"
         if parity
         else None,
         "persona": {

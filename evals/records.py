@@ -303,8 +303,9 @@ class PredictedItem(BaseModel):
     #: ``code``: the to-do Ordnung files itself for an incomplete reading (``ingest/gaps.py``), not one the
     #: model read — its date is scored (a wrong one has cause "check"), but it counts for none of the reading's
     #: extraction and grounding metrics, which match the reading's own to-dos alone. ``rule``: a deadline the law
-    #: adds to a high-stakes letter (``ingest.plan.law_dates``), filed by the app as it is here — scored the same
-    #: way, a wrong one with cause "computing".
+    #: adds to a high-stakes letter (``ingest.plan.law_dates``), filed by the app as it is here, or the special
+    #: cancellation window a price increase opens, which the app shows as an Idea
+    #: (``secretary.ledger.price_increase_receipt``) — scored the same way, a wrong one with cause "computing".
     origin: Literal["model", "code", "rule"] = "model"
 
     @property

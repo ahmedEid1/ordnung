@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"acb04564b59811118697fb6acb283fd6e74f3458bca1567a16e57591b8db7001\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:11:56+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Mobilfunk Musterseide GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MS-82 004 117\"}],\"amounts\":[19.99,21.99],\"items\":[{\"kind\":\"milestone\",\"title\":\"New monthly price takes effect\",\"quote\":\"ab dem 01.02.2027 kostet Ihr Tarif 21,99 € im Monat statt bisher 19,99 €.\",\"computation\":\"The letter states the new price of 21,99 € (up from 19,99 €) applies starting 01.02.2027. This is a fixed calendar date stated in the letter, no counting needed.\",\"due_date\":\"2027-02-01\",\"confidence\":\"high\",\"amount\":21.99},{\"kind\":\"deadline\",\"title\":\"Deadline to exercise special termination right due to price increase\",\"quote\":\"Dieses Recht haben Sie drei Monate lang, gerechnet ab dem Tag, an dem Sie diese Nachricht erhalten.\",\"computation\":\"Letter is dated Thursday 17.12.2026 and sent by a private company (no statutory access fiction as for authorities applies). Assuming ordinary German postal delivery of about 3 calendar days, nominal receipt would be Sunday 20.12.2026; since mail is not delivered on a Sunday, actual receipt is assumed to be Monday 21.12.2026. Per §187 Abs.1 BGB the day of receipt itself is not counted; the 3-month period begins the next day (22.12.2026). Per §188 Abs.2 BGB a period expressed in months ends with the expiry of the day in the final month bearing the same number as the day preceding the start day, i.e. the same calendar day-of-month as the receipt day: 21.03.2027. Counting forward 90 days from Monday 21.12.2026 (Dec:10+Jan:31+Feb:28+Mar:21=90 days, 90 mod 7 = 6) shows 21.03.2027 falls on a Sunday. Under §193 BGB, when the last day of a period for a declaration to reach the recipient falls on a Sunday, the period extends to the next business day: Monday 22.03.2027 (no NRW public holiday on that date).\",\"due_date\":\"2027-03-22\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The exact date Mr. Beispieldamast actually received this letter is not stated; the three-month special-termination deadline was estimated assuming ~3 days of standard postal delivery from the letter's date (17.12.2026), landing on Monday 21.12.2026 — please confirm the real receipt date, as this shifts the 22.03.2027 deadline.\",\"The provider explicitly notes the price rise is only partly in the customer's favour (extra data) and grants a special termination right; this is a standard, expected clause and shows no scam indicators, but the user should decide by the computed deadline whether to cancel if they do not want the new price.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Mobilfunk Musterseide GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MS-82 004 117"
+        }
+      ],
+      "amounts": [
+        19.99,
+        21.99
+      ],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "New monthly price takes effect",
+          "quote": "ab dem 01.02.2027 kostet Ihr Tarif 21,99 € im Monat statt bisher 19,99 €.",
+          "computation": "The letter states the new price of 21,99 € (up from 19,99 €) applies starting 01.02.2027. This is a fixed calendar date stated in the letter, no counting needed.",
+          "due_date": "2027-02-01",
+          "confidence": "high",
+          "amount": 21.99
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to exercise special termination right due to price increase",
+          "quote": "Dieses Recht haben Sie drei Monate lang, gerechnet ab dem Tag, an dem Sie diese Nachricht erhalten.",
+          "computation": "Letter is dated Thursday 17.12.2026 and sent by a private company (no statutory access fiction as for authorities applies). Assuming ordinary German postal delivery of about 3 calendar days, nominal receipt would be Sunday 20.12.2026; since mail is not delivered on a Sunday, actual receipt is assumed to be Monday 21.12.2026. Per §187 Abs.1 BGB the day of receipt itself is not counted; the 3-month period begins the next day (22.12.2026). Per §188 Abs.2 BGB a period expressed in months ends with the expiry of the day in the final month bearing the same number as the day preceding the start day, i.e. the same calendar day-of-month as the receipt day: 21.03.2027. Counting forward 90 days from Monday 21.12.2026 (Dec:10+Jan:31+Feb:28+Mar:21=90 days, 90 mod 7 = 6) shows 21.03.2027 falls on a Sunday. Under §193 BGB, when the last day of a period for a declaration to reach the recipient falls on a Sunday, the period extends to the next business day: Monday 22.03.2027 (no NRW public holiday on that date).",
+          "due_date": "2027-03-22",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The exact date Mr. Beispieldamast actually received this letter is not stated; the three-month special-termination deadline was estimated assuming ~3 days of standard postal delivery from the letter's date (17.12.2026), landing on Monday 21.12.2026 — please confirm the real receipt date, as this shifts the 22.03.2027 deadline.",
+        "The provider explicitly notes the price rise is only partly in the customer's favour (extra data) and grants a special termination right; this is a standard, expected clause and shows no scam indicators, but the user should decide by the computed deadline whether to cancel if they do not want the new price."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6325,
+      "cache_read_tokens": 9316,
+      "cache_creation_tokens": 6930,
+      "cost_usd": 0.0928412,
+      "duration_ms": 64269,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

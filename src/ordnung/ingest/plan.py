@@ -29,7 +29,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
@@ -60,27 +60,43 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
-from ordnung.ingest.stated_days import stated_delivery_days, stated_posting_days
+from ordnung.ingest.stated_days import (
+    addressed_abroad,
+    delivery_word_days,
+    matter_begun_days,
+    posting_word_days,
+    printed_days,
+    stated_delivery_days,
+    stated_posting_days,
+)
 from ordnung.ingest.verify import (
     AMOUNT_NOT_IN_QUOTE,
     DATE_NOT_IN_QUOTE,
     DATE_WITHOUT_YEAR,
     DAY_OF_MONTH_NOT_IN_QUOTE,
+    END_DAY_NOT_IN_QUOTE,
+    UNIT_PHRASES,
     WORKING_DAY_NOT_IN_QUOTE,
     DateMention,
     DueDay,
     PageInput,
     _iso_date,
+    anchor_written_for,
     check_quote,
+    counted_back,
     day_of_month_consistency,
+    direction_reasons,
     grade_reading,
     ground_evidence,
+    locate_quote,
     on_month_end,
     parse_amounts,
     parse_dates,
     payment_day_sentence,
+    quote_unit,
     spec_consistency,
     working_day_consistency,
+    wrongly_passed,
 )
 from ordnung.models import (
     DOCUMENT_KINDS,
@@ -98,6 +114,7 @@ from ordnung.models import (
     LetterKind,
     Party,
     PaymentDetails,
+    Priority,
     Recurrence,
     Remedy,
 )
@@ -124,14 +141,21 @@ from ordnung.rules.advice import (
     statement_arrival,
     statement_late,
 )
-from ordnung.rules.deadlines import parse_date
+from ordnung.rules.deadlines import grounded_delivery_day, parse_date, stated_delivery_day
+from ordnung.rules.delivery import decides_other_dues, is_federal_authority, notified_under_ao
 from ordnung.rules.explain import fmt_date
+from ordnung.rules.postcodes import land_signs
 from ordnung.rules.routing import (
+    UNSHORTENED,
     DerivedDeadline,
+    DutyMatch,
     alternative_notice,
     announced_end,
-    computed_under,
+    change_of_terms,
     derived_deadlines,
+    duty_match,
+    fixed_term_end,
+    heir_by_will,
     is_court,
     is_labour_court,
     is_social_court,
@@ -140,6 +164,8 @@ from ordnung.rules.routing import (
     notice_without_period,
     objection_dated,
     objection_excluded,
+    probate_heir,
+    termination_end,
 )
 from ordnung.secretary.scam import iban_from_page, iban_valid, invalid_iban_message, normalize_iban
 from ordnung.trace import facts
@@ -245,13 +271,18 @@ def _page_text(page: PageInput) -> str:
     return page.text
 
 
-def _stated_in_document(item: ExtractedItem, reason: str, pages: Sequence[PageInput]) -> bool:
+def _stated_in_document(
+    item: ExtractedItem, reason: str, pages: Sequence[PageInput], letter_date: date | None = None
+) -> bool:
     """Whether a value missing from the item's own sentence is written elsewhere in the letter
     (e.g. the invoice total two lines above "payable within 14 days", a monthly debit's day in the letter's
-    payment terms: :func:`day_evidence`), or is an occurrence of a schedule rather than a single stated date:
+    payment terms: :func:`day_evidence`, the day a period counts from: :func:`_anchor_written`), or is an
+    occurrence of a schedule rather than a single stated date:
     of one its quote dates (:func:`_on_schedule`: "fällig am 15.11.2026" every 3 months is 15.02.2027, never
     15.12.2026), or any one when the quote dates none ("Abbuchung zum Monatsanfang": the month is the reading's,
     its day is checked as the recurrence's day of the month)."""
+    if reason == DATE_NOT_IN_QUOTE and item.date.type == "relative":
+        return _anchor_written(item, pages, letter_date)
     if reason in (WORKING_DAY_NOT_IN_QUOTE, DAY_OF_MONTH_NOT_IN_QUOTE):
         return day_evidence("", item, pages) is not None
     if reason == AMOUNT_NOT_IN_QUOTE and item.amount is not None:
@@ -273,6 +304,27 @@ def _stated_in_document(item: ExtractedItem, reason: str, pages: Sequence[PageIn
                 if mention.as_date() == target:
                     return True
     return False
+
+
+_ELLIPSIS = re.compile(r"\s*(?:\.\.\.|…)\s*")
+
+
+def _anchor_written(item: ExtractedItem, pages: Sequence[PageInput], letter_date: date | None) -> bool:
+    """Whether the day a relative reading counts from (its ``explicit_date`` anchor), which its sentence doesn't
+    write, is the day the letter writes for the event the item's words count from
+    (:func:`~ordnung.ingest.verify.anchor_written_for`): "senden Sie es innerhalb von sieben Werktagen nach dem
+    Briefdatum zurück" from the letter's date (``letter_date``, as read, when the letter writes it), "läuft die Frist
+    ab dem Tag der Sofalieferung" from "mit der heutigen Lieferung am 17.12.2026" two paragraphs up. The item's
+    words are its quote and the parts of its spec's words the letter writes (a reading's paraphrase names no
+    event)."""
+    anchor = _iso_date(item.date.anchor_date) if item.date.anchor == "explicit_date" else None
+    if anchor is None:
+        return False
+    written = [
+        piece for piece in _ELLIPSIS.split(item.date.text) if piece.strip() and locate_quote(piece, pages)
+    ]
+    texts = [_page_text(page) for page in pages]
+    return anchor_written_for([item.quote, *written], anchor, texts, letter_date)
 
 
 def _on_schedule(target: date, anchor: DateMention, rule: Recurrence) -> bool:
@@ -351,10 +403,13 @@ def day_evidence(doc_id: str, item: ExtractedItem, pages: Sequence[PageInput]) -
     return None if evidence.grounding == "unverified" else evidence
 
 
-def consistency_reasons(item: ExtractedItem, pages: Sequence[PageInput]) -> tuple[str, ...]:
+def consistency_reasons(
+    item: ExtractedItem, pages: Sequence[PageInput], *, letter_date: date | None = None
+) -> tuple[str, ...]:
     """Why the item's quote doesn't state its DateSpec, amount, working day or day of the month — a date or
     amount written elsewhere in the letter excepted (the same grading when a letter is read and when its
-    dates are recomputed).
+    dates are recomputed), and the day a period counts from when the letter writes it for the event the item's
+    words count from (:func:`_anchor_written`; ``letter_date``: the letter's own date, for "nach dem Briefdatum").
 
     A working day (``recurrence.working_day``) counts only when the quote names that ordinal
     (:func:`~ordnung.ingest.verify.working_day_consistency`); otherwise the reason is
@@ -371,16 +426,24 @@ def consistency_reasons(item: ExtractedItem, pages: Sequence[PageInput]) -> tupl
     every three months whose fixed date is that middle and written in the letter ("in der Mitte eines
     Dreimonatszeitraums", the 15th: :func:`~ordnung.ingest.verify.mid_quarter_named`,
     :func:`first_date_written`). Either day counts as stated, too, when the letter's one sentence about when
-    the payment is due states it (:func:`day_evidence`, which the to-do gets as its evidence)."""
+    the payment is due states it (:func:`day_evidence`, which the to-do gets as its evidence).
+
+    A relative period runs the way its words say (:func:`~ordnung.ingest.verify.direction_reasons`): one read
+    forward that they count back from the date it names ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027") is
+    counted back (:func:`compute_item`) and ``PERIOD_COUNTED_BACK``, one level lower; one whose words leave the
+    direction open is ``PERIOD_DIRECTION_UNCLEAR``, ``low``. The day of the month a period ends on
+    (``DateSpec.day_of_month``, "bis zum Ende des Folgemonats") must be named by the quote, else
+    ``END_DAY_NOT_IN_QUOTE`` (and the date is never later than without it: :func:`compute_item`)."""
     found: list[str] = []
     if item.date.type != "none" or item.amount is not None:
         found = spec_consistency(item.quote, item.date, item.amount)[1]
+    found += direction_reasons(item.quote, item.date)
     working_day = item.recurrence.working_day if item.recurrence is not None else None
     found += working_day_consistency(item.quote, working_day)
     found += day_of_month_consistency(
         item.quote, rule_day_of_month(item.recurrence), item.recurrence, first_date_written(item, pages)
     )
-    return tuple(reason for reason in found if not _stated_in_document(item, reason, pages))
+    return tuple(reason for reason in found if not _stated_in_document(item, reason, pages, letter_date))
 
 
 def _verify_item(
@@ -392,10 +455,11 @@ def _verify_item(
     others: Sequence[ExtractedItem],
     index: int,
     trace: Span,
+    letter_date: date | None = None,
 ) -> VerifiedItem:
     with trace.span("verify", "Quote", key=f"item:{key}") as step:
         evidence, check = check_quote(doc_id, item.quote, pages)
-        reasons = consistency_reasons(item, pages)
+        reasons = consistency_reasons(item, pages, letter_date=letter_date)
         if is_check_slot(key):  # Ordnung's own to-do: graded as such (ordnung.ingest.gaps.check_reasons)
             reasons = check_reasons(reasons, key)
         evidence = evidence.model_copy(update={"value_consistent": not reasons})
@@ -458,9 +522,19 @@ def verify_extraction(
     ``trace`` gets a ``verify`` step with one step per quote (:func:`ordnung.trace.facts.quote`); a reading
     found incomplete adds what was wrong and which to-do it got (:func:`ordnung.trace.facts.reading_check`).
     """
+    letter_date = _iso_date(extraction.document_date)
     with trace.span("verify", "Check quotes", key="quotes", stage="verify") as step:
         items = [
-            _verify_item(doc_id, item, key, pages, others=extraction.items, index=index, trace=step)
+            _verify_item(
+                doc_id,
+                item,
+                key,
+                pages,
+                others=extraction.items,
+                index=index,
+                trace=step,
+                letter_date=letter_date,
+            )
             for index, (item, key) in enumerate(
                 zip(extraction.items, slot_keys(extraction.items), strict=True)
             )
@@ -501,7 +575,16 @@ def verify_extraction(
         dropped = deadline_items(extraction, pages, today=today) if check_reading else []
         for key, item in zip(deadline_slots(dropped), dropped, strict=True):
             items.append(
-                _verify_item(doc_id, item, key, pages, others=extraction.items, index=len(items), trace=step)
+                _verify_item(
+                    doc_id,
+                    item,
+                    key,
+                    pages,
+                    others=extraction.items,
+                    index=len(items),
+                    trace=step,
+                    letter_date=letter_date,
+                )
             )
         filed = found or (cross_check if check_reading else None)
         if filed is not None:
@@ -514,6 +597,7 @@ def verify_extraction(
                     others=extraction.items,
                     index=len(items),
                     trace=step,
+                    letter_date=letter_date,
                 )
             )
         if found is not None:
@@ -607,25 +691,82 @@ def remedy_text(remedy: Remedy | None) -> str:
     return " ".join(part for part in parts if part)
 
 
+def letter_under_ao(extraction: DocumentExtraction, pages: Sequence[PageInput]) -> bool | None:
+    """Whether the letter's own words, or the law the reading names for an objection's period, put its notification
+    under the AO (:func:`ordnung.rules.delivery.notified_under_ao`). ``False`` when they don't and the letter decides a
+    fee or another local tax (:func:`ordnung.rules.delivery.decides_other_dues`): then a Grundsteuer its remedy notice
+    names doesn't either. ``None`` when its words leave that open."""
+    text = "\n".join(_page_text(page) for page in pages)
+    bases = [
+        item.date.legal_basis
+        for item in extraction.items
+        if item.date.nature == "objection" and item.date.legal_basis
+    ]
+    if notified_under_ao(text, bases, remedy_text=remedy_text(extraction.remedy)):
+        return True
+    return False if decides_other_dues(text) else None
+
+
 def end_date_grounding(
-    extraction: DocumentExtraction, pages: Sequence[PageInput]
+    extraction: DocumentExtraction, pages: Sequence[PageInput], letter: str | None = None
 ) -> Literal["quote", "letter", "none"]:
-    """Where the end a termination announces (:func:`~ordnung.rules.routing.announced_end`, read by the
+    """Where the end a termination announces (:func:`~ordnung.rules.routing.termination_end`, read by the
     model) is written, as items' dates are checked (SPEC § 21): in the termination's own sentence, found
     on the page (``quote``); only elsewhere in the letter (``letter``); or nowhere in it (``none``: the
-    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). A reading without
-    an end has nothing to ground (``quote``)."""
-    end = announced_end(extraction)
-    if end is None or extraction.change is None:
+    model may have misread it, or worked it out from "gesetzliche Kündigungsfrist"). The termination's sentence is
+    the change's quote, or — for a reading that leaves ``change`` empty — the contract or key-fact quote the end is
+    read from (``letter``: the kind the letter is filed as, :func:`~ordnung.rules.routing.stated_end`). An end that
+    is the day before a change's effective date (:func:`~ordnung.rules.routing.change_end`) is written where that
+    date is. A reading without an end has nothing to ground (``quote``)."""
+    end = termination_end(extraction, letter)
+    if end is None:
         return "quote"
 
     def writes_end(text: str) -> bool:
-        return any(mention.as_date() == end for mention in parse_dates(text))
+        return any(mention.as_date() in end.written for mention in parse_dates(text))
 
-    quote = extraction.change.quote
-    if writes_end(quote) and ground_evidence("", quote, pages).grounding != "unverified":
+    if writes_end(end.quote) and ground_evidence("", end.quote, pages).grounding != "unverified":
         return "quote"
     return "letter" if any(writes_end(_page_text(page)) for page in pages) else "none"
+
+
+def termination_evidence(
+    extraction: DocumentExtraction, verification: Verification, letter: str | None = None
+) -> Evidence | None:
+    """The evidence of the sentence the end a termination announces is read from
+    (:func:`~ordnung.rules.routing.termination_end`): the change's quote, or the contract or key-fact quote of an
+    end the reading left out of ``change`` — as the letter was checked (``verification``). A to-do that counts from
+    an end the letter doesn't write shows it (:func:`sync_rule_items`)."""
+    end = termination_end(extraction, letter)
+    if end is None:
+        return verification.change_evidence
+    found = [
+        verification.change_evidence,
+        *verification.contract_evidence,
+        *(fact.evidence for fact in verification.key_facts),
+    ]
+    return next(
+        (evidence for evidence in found if evidence is not None and evidence.quote == end.quote),
+        verification.change_evidence,
+    )
+
+
+def sender_land_signs(
+    extraction: DocumentExtraction, party: Party | None, pages: Sequence[PageInput] = ()
+) -> frozenset[str]:
+    """The Länder the letter gives a sign its sender may be in (:func:`ordnung.rules.postcodes.land_signs`): the
+    postcode in the reading's sender address (else the sender's stored one), the sender's name, e-mail and web
+    address, and the postcodes and words in the letter's visible ``pages``. Never the sender's Land, which only the
+    person sets (ADR 0019): only a reason to keep the earlier 3rd day for an authority whose Land isn't known
+    (``RuleContext.sender_land_signs``)."""
+    sender = extraction.sender
+    return land_signs(
+        (sender.address if sender else None) or (party.address if party else None),
+        name=party.name if party else (sender.name if sender else None),
+        email=(sender.email if sender else None) or (party.email if party else None),
+        website=(sender.website if sender else None) or (party.website if party else None),
+        visible_text="\n".join(_page_text(page) for page in pages),
+    )
 
 
 def rule_context(
@@ -644,9 +785,12 @@ def rule_context(
     The holiday region is the sender's (``Party.region``; unknown → nationwide holidays only, the
     earlier date); ``recipient_region`` is where the person lives (``Profile.known_region``: only a
     Land they chose) and ``country`` their ``Profile.country`` (non-German → ``low`` confidence, as
-    for contracts). The delivery scope follows the sender's kind, name and remedy notice (tax office →
-    AO, health insurer or social-benefits agency → SGB X, other authorities → VwVfG; see
-    :func:`ordnung.rules.scope_for_party_kind`); a sender of a private kind (a company, a landlord, a
+    for contracts). The delivery scope follows the sender's kind, name and remedy notice (tax office, or
+    a tax authority or a notice under the AO → AO, health insurer or social-benefits agency → SGB X,
+    other authorities → VwVfG; see :func:`ordnung.rules.scope_for_party_kind`); a federal authority by its
+    name counts the federal 4th day whatever its Land (:func:`ordnung.rules.delivery.is_federal_authority`),
+    and the Länder the letter gives a sign of (:func:`sender_land_signs`) keep the 3rd day for an authority
+    whose Land isn't known where one of them may count it; a sender of a private kind (a company, a landlord, a
     bank, an employer …) whose letter shows no administrative act has no deemed delivery at all
     (:func:`ordnung.rules.is_private_sender`: an Einspruch, Widerspruch or Klage counts only with a
     remedy notice naming an administrative route; for a kind a public body may be filed as, or a period
@@ -657,7 +801,9 @@ def rule_context(
     date comes with it, graded against the letter's ``pages`` (:func:`end_date_grounding`; without pages
     it counts as not written). A court's letter is marked as one (and a labour court's), whatever kind it
     was filed as: its dates never use a delivery fiction and are never ``high``. A lease's payments are
-    rent (``RuleContext.rent``, :mod:`ordnung.recurrence` point 8).
+    rent (``RuleContext.rent``, :mod:`ordnung.recurrence` point 8). The posting and delivery days the letter's
+    ``pages`` state are found in code (:mod:`ordnung.ingest.stated_days`), and the days they write ground a later
+    posting day the reading names (``RuleContext.printed_days``).
     """
     sender = extraction.sender
     kind = party.kind if party else (sender.kind if sender else None)
@@ -667,9 +813,10 @@ def rule_context(
     notice = remedy_text(remedy)
     scope = scope_for_party_kind(
         kind,
-        name=party.name if party else (sender.name if sender else None),
+        name=name or None,
         remedy_type=remedy_type,
         remedy_text=notice,
+        under_ao=letter_under_ao(extraction, pages),
     )
     return RuleContext(
         today=today,
@@ -683,8 +830,8 @@ def rule_context(
         private_sender=is_private_sender(kind, scope=scope, remedy_type=remedy_type, remedy_text=notice),
         sender_kind=kind,
         letter_kind=filed_as or letter_kind(extraction),
-        end_date=announced_end(extraction),
-        end_date_grounding=end_date_grounding(extraction, pages),
+        end_date=announced_end(extraction, filed_as or letter_kind(extraction)),
+        end_date_grounding=end_date_grounding(extraction, pages, filed_as or letter_kind(extraction)),
         ends_on_arrival=(filed_as or letter_kind(extraction)) == "dismissal"
         and notice_without_period(extraction, parse_date(extraction.document_date)) is not None,
         court=is_court(name, kind),
@@ -693,7 +840,15 @@ def rule_context(
         rent=(filed_as or letter_kind(extraction)) == "rent_lease",
         formal_service=formally_served(pages),
         posting_days=stated_posting_days(pages),
+        printed_days=printed_days(pages),
+        posting_word_days=posting_word_days(pages),
         delivery_days=stated_delivery_days(pages),
+        delivery_word_days=delivery_word_days(pages),
+        federal_authority=is_federal_authority(name, scope=scope),
+        sender_land_signs=sender_land_signs(extraction, party, pages),
+        heir_by_will=heir_by_will(extraction),
+        matter_days=matter_begun_days(pages),
+        sent_abroad=addressed_abroad(pages, name),
     )
 
 
@@ -782,8 +937,59 @@ def grade_receipt(receipt: ComputationReceipt, verified: VerifiedItem) -> Comput
     return grade_reading(receipt, verified.evidence.grounding, verified.reasons)
 
 
+#: Words that make a period a time to wait, not one to act in: "frühestens nach Ablauf von drei Monaten", "nicht vor
+#: Ablauf von …", "no earlier than …".
+_EARLIEST = re.compile(
+    r"\bfrüh(?:e)?stens\b|\bnicht\s+(?:vor|früher\s+als)\b|\b(?:at\s+the\s+)?earliest\b"
+    r"|\bno[t]?\s+(?:before|earlier\s+than|sooner\s+than)\b",
+    re.IGNORECASE,
+)
+#: … for a remedy of the person's, open from that day on: the action for a decision that is late (§ 75 VwGO), by its
+#: name — "Untätigkeit" alone may be the person's own ("Bei weiterer Untätigkeit sperren wir Ihren Anschluss …") …
+_LATE_DECISION = re.compile(
+    r"untätigkeitsklage|§\s*75\s+(?:(?:abs\.|satz|s\.)\s*\d\s+)*vwgo|failure\s+to\s+(?:act|decide)",
+    re.IGNORECASE,
+)
+#: … or, unless the other side's (:data:`_THEIR_ACT`), any action or application …
+_OWN_RIGHT = re.compile(
+    r"klage|\bklagen\b|antrag|anträge|beantrag|\baction\b|application|\bapply\b",
+    re.IGNORECASE,
+)
+#: … never what the other side may do from then: "Klage werden wir … erheben", a court payment order, debt collection,
+#: cut off, enforce, evict, tow away, end the contract. The person has to act before that day.
+_THEIR_ACT = re.compile(
+    r"sperr|unterbrech|unterbroch|abschalt|abgeschalt|abstell|abgestell|einstell|eingestell|vollstreck|pfänd|räum|abschlepp"
+    r"|kündig|beitreib|verwert|versteiger|entzieh|entzug|ersatzvornahme|zwangs|disconnect|cut\s+off|power\s+cut|suspen[ds]"
+    r"|enforc|evict|tow(?:ed|ing)?\b|terminat|seiz|repossess|mahnbescheid|mahnverfahren|inkasso|collection|abschieb|deport"
+    r"|\b(?:werden|können|erheben|beantragen|stellen|reichen)\s+wir\b"
+    r"|\bwir\s+(?:werden|können|erheben|beantragen|stellen|reichen)\b|\bwe\s+(?:may|will|can|shall)\b",
+    re.IGNORECASE,
+)
+
+
+def only_opens(item: ExtractedItem) -> bool:
+    """Whether a to-do is a milestone whose period only says from when a right or a remedy of the person's opens
+    ("Eine Untätigkeitsklage wäre frühestens nach Ablauf von drei Monaten seit Einlegung zulässig", § 75 S. 2 VwGO):
+    its words call it the earliest day (:data:`_EARLIEST`) and name such a remedy (:data:`_LATE_DECISION`,
+    :data:`_OWN_RIGHT`). Nothing is due on that day, so it gets none — the engine's date, the earliest plausible end of
+    a period to act in, would be too early for it. Only a milestone's: a payment or a declaration keeps its date — and
+    so does the day from which the other side may act ("Die Unterbrechung erfolgt frühestens vier Wochen nach …", "Klage
+    werden wir frühestens …", :data:`_THEIR_ACT`), or anything else that is only possible from then: the person has
+    until then."""
+    spec = item.date
+    words = " ".join((item.title, spec.text or "", item.quote))
+    return (
+        item.kind == "milestone"
+        and spec.type == "relative"
+        and spec.nature == "other"
+        and bool(_EARLIEST.search(spec.text or ""))
+        and bool(_LATE_DECISION.search(words) or (_OWN_RIGHT.search(words) and not _THEIR_ACT.search(words)))
+    )
+
+
 def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days: int) -> ComputedDate:
-    """Due date, send-by date and receipt of one item (no receipt for undated items).
+    """Due date, send-by date and receipt of one item (no receipt for undated items, nor for a milestone whose period
+    only says from when something becomes possible: :func:`only_opens`).
 
     The item's quote — its whole sentence, where the spec's ``text`` holds only the date expression —
     is the period's own words too (``RuleContext.quote``): for a sender filed as private, one naming an
@@ -794,15 +1000,33 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     date of its own start and every earlier one the letter's dates as stored allow
     (:func:`~ordnung.ingest.gaps.start_variants`), so neither a corrected letter date nor an arrival day can
     move it later, and a note when the letter's own date is earlier than the one stored.
+
+    A period its words count back that the reading counts forward is counted back
+    (:func:`~ordnung.ingest.verify.counted_back`: the stored reading stays as read, so a recompute does the same),
+    and one its quote counts in another kind of day (Werktage, Arbeitstage, calendar days) in the quote's
+    (:func:`~ordnung.ingest.verify.quote_unit`, with a note);
+    a day of the month the period ends on that its quote doesn't name (``END_DAY_NOT_IN_QUOTE``) never makes the
+    date later than the period's own end (:func:`_without_unnamed_day`).
     """
-    spec = verified.item.date
-    if spec.type == "none":
+    read = counted_back(verified.item.date, verified.item.quote)
+    spec = quote_unit(read, verified.item.quote)
+    if spec.type == "none" or only_opens(verified.item):
         return ComputedDate(receipt=None, due_date=None, send_by=None, source="none")
     ctx = replace(ctx, quote=verified.item.quote)
     if verified.slot_key == CHECK_SLOT:
         receipt = _check_receipt(verified, ctx, postal_buffer_days=postal_buffer_days)
     else:
         receipt = grade_receipt(compute_due(spec, ctx, postal_buffer_days=postal_buffer_days), verified)
+        if spec.unit != read.unit and spec.unit is not None and read.unit is not None:
+            note = (
+                f"Counted in {UNIT_PHRASES[spec.unit]}, as the letter's sentence says — it was read as "
+                f"{UNIT_PHRASES[read.unit]}."
+            )
+            receipt = receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
+        if END_DAY_NOT_IN_QUOTE in verified.reasons:
+            receipt = _without_unnamed_day(
+                receipt, spec, verified, ctx, postal_buffer_days=postal_buffer_days
+            )
     fixed = spec.type == "fixed"
     notice = _notice_beside(verified, receipt, ctx, postal_buffer_days=postal_buffer_days)
     settled = settle(
@@ -827,6 +1051,32 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
         conflict=settled is not None,
         notice=bool(notice) and settled is not None,
     )
+
+
+def _without_unnamed_day(
+    receipt: ComputationReceipt,
+    spec: DateSpec,
+    verified: VerifiedItem,
+    ctx: RuleContext,
+    *,
+    postal_buffer_days: int,
+) -> ComputationReceipt:
+    """The receipt of a period that ends on a day of its month the item's quote doesn't name: the reading's day
+    ("Ende des Folgemonats" read from "innerhalb eines Monats") is no grounded later date, so when the period's own
+    end is earlier, that end counts — graded the same (``END_DAY_NOT_IN_QUOTE``), with a note naming the later day."""
+    plain = grade_receipt(
+        compute_due(
+            spec.model_copy(update={"day_of_month": None}), ctx, postal_buffer_days=postal_buffer_days
+        ),
+        verified,
+    )
+    if plain.due_date is None or receipt.due_date is None or plain.due_date >= receipt.due_date:
+        return receipt
+    note = (
+        f"Read as ending on {fmt_date(date.fromisoformat(receipt.due_date))}, a day of the month the letter's "
+        "sentence doesn't name: we show the earlier date the period itself ends on."
+    )
+    return plain.model_copy(update={"warnings": [*plain.warnings, note]})
 
 
 def _notice_beside(
@@ -1679,22 +1929,77 @@ def law_deadlines(
     An operating-cost statement (:func:`is_statement`: filed as one, or recognised from its reading unless the
     person chose another kind, ``chosen``) gets its objection period, from the statement's own date when the
     letter's ``text`` dates it before the letter with its year — a later letter about it
-    (:func:`~ordnung.rules.advice.statement_arrival`, as its card counts)."""
+    (:func:`~ordnung.rules.advice.statement_arrival`, as its card counts).
+
+    Whatever the kind, the reading may show a dismissal that offers new terms
+    (:func:`~ordnung.rules.routing.change_of_terms`), a fixed-term job's end
+    (:func:`~ordnung.rules.routing.fixed_term_end`) or a probate court's letter to an heir
+    (:func:`~ordnung.rules.routing.probate_heir`), each with its deadline. A deadline that counts from the letter's
+    arrival counts from the delivery day the letter states (the engine finds it, ``RuleContext.delivery_days``), else
+    from one the reading names when the letter writes it (:func:`reading_delivery_days`,
+    :func:`~ordnung.rules.deadlines.grounded_delivery_day`): it is written into the deadline's own start."""
     if is_statement(kind, extraction, chosen=chosen):
-        return derived_deadlines(
+        derived = derived_deadlines(
             "operating_costs", end=None, statement_date=statement_date(extraction, text, ctx)
         )
-    return derived_deadlines(
-        kind,
-        end=ctx.end_date,
-        letter_date=ctx.document_date,
-        arrived=ctx.received_date if ctx.received_confirmed else None,
-        region=ctx.recipient_region,
-        labour_court=ctx.labour_court,
-        extraordinary=extraction is not None and objection_excluded(extraction, ctx.document_date),
-        alternative=extraction is not None and alternative_notice(extraction),
-        dated=extraction is not None and any(objection_dated(item.date) for item in extraction.items),
-    )
+    else:
+        derived = derived_deadlines(
+            kind,
+            end=ctx.end_date,
+            letter_date=ctx.document_date,
+            arrived=ctx.received_date if ctx.received_confirmed else None,
+            region=ctx.recipient_region,
+            labour_court=ctx.labour_court,
+            extraordinary=extraction is not None and objection_excluded(extraction, ctx.document_date),
+            alternative=extraction is not None and alternative_notice(extraction),
+            dated=extraction is not None and any(objection_dated(item.date) for item in extraction.items),
+            change_of_terms=extraction is not None and change_of_terms(extraction),
+            fixed_term=fixed_term_end(extraction) if extraction is not None else None,
+            probate=extraction is not None and probate_heir(extraction),
+        )
+    if extraction is None or stated_delivery_day(ctx) is not None:
+        return derived
+    day = grounded_delivery_day(reading_delivery_days(extraction), ctx)
+    if day is None:
+        return derived
+    return [
+        replace(entry, spec=entry.spec.model_copy(update={"anchor_date": day.isoformat()}))
+        if entry.spec.anchor == "receipt" and entry.spec.anchor_date is None
+        else entry
+        for entry in derived
+    ]
+
+
+#: This letter, as a key fact's label may name it ("Zugang der Kündigung", "Delivery of the dismissal").
+_THIS_LETTER = (
+    r"(?:kündigung|kündigungsschreibens?|schreibens?|briefe?s?|bescheide?s?|beschlusses|erklärung|letter|dismissal"
+    r"|notice|termination)"
+)
+#: A key fact about the letter's own delivery, by its label: "Zugestellt am", "Zustellung", "Zugang der
+#: Kündigung", "Persönlich übergeben", "Durch Boten", "Date of service", "Delivered by hand", "Delivery of the
+#: dismissal" — never another thing's ("Zustellung des Arbeitszeugnisses", "Delivery of employment reference"),
+#: access ("Zugang zum Portal"), an "Eingang" stamp or a flat's handover.
+_DELIVERY_FACT = re.compile(
+    rf"\bzugestellt\b|\bzustell(?:ung|datum|tag|vermerk)\w*\b(?!\s+(?:der|des|von|vom|ihre[rs]?)\s+(?!{_THIS_LETTER}))"
+    rf"|\bzugang\s+(?:der|des|dieser|dieses)\s+{_THIS_LETTER}|\bzugegangen\b"
+    r"|persönlich\s+(?:übergeben|ausgehändigt|überreicht)|\b(?:durch|per)\s+boten?\b"
+    r"|\bdate\s+of\s+service\b|\bserved\s+on\b|\bhand-delivered\b|\bdelivered\s+(?:by\s+hand|personally|in\s+person)"
+    rf"|\bdelivery\s+of\s+(?:the|this)\s+{_THIS_LETTER}\b|\b{_THIS_LETTER}\s+(?:delivered|served|handed\s+over)\b",
+    re.IGNORECASE,
+)
+
+
+def reading_delivery_days(extraction: DocumentExtraction) -> tuple[date, ...]:
+    """The days the reading gives for the letter's arrival, each once: a period's ``receipt`` anchor date, and
+    the one date of a key fact about its delivery (:data:`_DELIVERY_FACT`). The model's reading: a deadline the law
+    adds counts from one only when it is grounded (:func:`~ordnung.rules.deadlines.grounded_delivery_day`: the letter
+    writes it beside a word for delivering it)."""
+    days = [parse_date(item.date.anchor_date) for item in extraction.items if item.date.anchor == "receipt"]
+    for fact in extraction.key_facts:
+        written = {mention.as_date() for mention in parse_dates(fact.value)}
+        if _DELIVERY_FACT.search(fact.label) and len(written) == 1:
+            days.append(written.pop())
+    return tuple(dict.fromkeys(day for day in days if day is not None))
 
 
 def sync_rule_items(
@@ -1711,10 +2016,16 @@ def sync_rule_items(
 ) -> list[Item]:
     """File the deadlines the law adds to a high-stakes letter as to-dos (``origin="rule"``).
 
-    A deadline is left out when one of the letter's own to-dos was computed under its rule
-    (:func:`~ordnung.rules.routing.computed_under`) — unless that to-do's date is later than the law's
-    (or has none): the law's own date is then filed next to it, never hidden behind a later one (the
-    earliest plausible date, SPEC § 21). Dates come straight from the rules engine: there
+    One duty, one to-do (:func:`law_dates`): a deadline is left out when one of the letter's own to-dos asks for
+    the same (:func:`~ordnung.rules.routing.duty_match`, by its rule, nature and the words of its title and date).
+    That to-do keeps its date when it is the law's or an earlier one that stands in for it (counted under the rule,
+    or a date of its own for a deadline a letter may shorten), and says the law's when it is earlier; one without a
+    date or with a later one takes the law's date, receipt and priority (and its action and consequence where it has
+    none), and says which date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one
+    (the earliest plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never
+    changed: the law's own to-do is then filed next to it when its date is later or missing, as it is next to an
+    earlier one that doesn't stand in for it. Dates come straight from the rules
+    engine: there
     is no quote to grade — except the end a termination announces, which the model read: a to-do that
     counts from an end the letter doesn't write (the engine cites ``termination_end``, ``low``) gets the
     termination's sentence (``end_evidence``) as evidence that doesn't state its value, so it is marked
@@ -1731,13 +2042,17 @@ def sync_rule_items(
     ``trace`` gets one ``rules`` step per deadline the law adds (:func:`ordnung.trace.facts.law_deadline`:
     filed, or why not) and the number of rule to-dos removed.
     """
-    own = [
-        (item.date_spec, item.computation.rule_ids, item.due_date)
+    mine = [
+        item
         for item in store.list_items(doc_id=document.id)
-        if item.origin == "extracted" and item.date_spec is not None and item.computation is not None
+        if item.origin == "extracted" and item.date_spec is not None
     ]
+    own = [own_date(item) for item in mine]
     pages = store.list_pages(document.id) if derived else []
     laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
+    for law in laws:
+        if law.own is not None:
+            _answer_for_the_law(store, mine[law.own], law)
     receipts = {law.entry.rule_id: law.receipt for law in laws}
     # per rule that counts from the letter's date: the other dates the letter gives for itself
     two_dates = {
@@ -1749,6 +2064,7 @@ def sync_rule_items(
         if law.rivals
     }
     wanted = [law.entry for law in laws if law.wanted]
+    answered = {law.entry.rule_id for law in laws if law.redated}
     slots = {RULE_SLOT_PREFIX + entry.rule_id for entry in wanted}
     existing: set[str | None] = set()
     removed = 0
@@ -1765,7 +2081,13 @@ def sync_rule_items(
         receipt = receipts[entry.rule_id]
         with trace.span("rules", "Deadline the law adds", key=f"law:{entry.rule_id}") as step:
             if entry not in wanted or (not create and slot not in existing):
-                reason = "covered" if entry not in wanted else "deleted_by_you"
+                reason = (
+                    "deleted_by_you"
+                    if entry in wanted
+                    else "answered"
+                    if entry.rule_id in answered
+                    else "covered"
+                )
                 step.set(**facts.law_deadline(entry.rule_id, receipt, filed=False, reason=reason))
                 continue
             evidence = []
@@ -1784,17 +2106,81 @@ def sync_rule_items(
     return filed
 
 
+class OwnDate(NamedTuple):
+    """One of the letter's own to-dos as :func:`law_dates` weighs it against the deadlines the law adds: its DateSpec,
+    its receipt's rule ids, its due date, its wording (its title: what it asks the person to do,
+    :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
+    acted on it — edited, done, dismissed or snoozed it)."""
+
+    spec: DateSpec
+    rule_ids: Sequence[str]
+    due: str | None
+    wording: str = ""
+    open: bool = True
+
+
+def own_date(item: Item) -> OwnDate:
+    """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
+    action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
+    acted on it."""
+    return OwnDate(
+        item.date_spec or DateSpec(type="none"),
+        item.computation.rule_ids if item.computation is not None else [],
+        item.due_date,
+        item.title,
+        item.status == "open" and not item.user_modified,
+    )
+
+
+_PRIORITIES: tuple[Priority, ...] = ("low", "normal", "high", "critical")
+
+
+def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
+    """Make the letter's own to-do the one to-do for a deadline the law adds (:func:`law_dates`): the law's date,
+    receipt and priority when it takes the law's date (``redated``), its action and consequence where it has none,
+    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date);
+    else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
+    if item.user_modified or item.status != "open":
+        return
+    receipt = law.own_receipt(item.computation)
+    if not law.redated:
+        if receipt is not None and receipt != item.computation:
+            store.update_item(item.id, computation=receipt)
+        return
+    assert receipt is not None  # a to-do takes the law's date only when the law gives one
+    entry = law.entry
+    fields: dict[str, Any] = {
+        "due_date": receipt.due_date,
+        "send_by": receipt.send_by,
+        "computation": receipt,
+        "due_date_source": "computed",
+        "priority": max(item.priority, entry.priority, key=_PRIORITIES.index),
+        "action": item.action or entry.action,
+        "consequence": item.consequence or entry.consequence,
+    }
+    if item.evidence:
+        first = item.evidence[0].model_copy(update={"value_consistent": not law.needs_check})
+        fields["evidence"] = [first, *item.evidence[1:]]
+    if any(getattr(item, name) != value for name, value in fields.items()):
+        store.update_item(item.id, **fields)
+
+
 @dataclass(frozen=True)
 class LawDate:
     """A deadline the law adds to a letter, computed (:func:`law_dates`): its ``receipt``; ``rivals``, the other
     dates the letter gives for itself when it was counted from each and the earlier kept
-    (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed, as no
-    to-do of the letter's own already gives it at that date or earlier."""
+    (:func:`~ordnung.ingest.conflicts.settle_law`; empty otherwise); and whether it is ``wanted`` — filed as a to-do
+    of its own, as no to-do of the letter's own asks for the same (``own``: the index of the one that does,
+    :func:`~ordnung.rules.routing.duty_match`). That one is the duty's only to-do: it keeps its own date when that is
+    the law's or earlier (``own_due``), and takes the law's date when it has none or a later one (``redated``)."""
 
     entry: DerivedDeadline
     receipt: ComputationReceipt
     rivals: tuple[Rival, ...]
     wanted: bool
+    own: int | None = None
+    redated: bool = False
+    own_due: str | None = None
 
     @property
     def needs_check(self) -> bool:
@@ -1802,10 +2188,34 @@ class LawDate:
         letter's two dates (:func:`sync_rule_items` gives either evidence that doesn't state its value)."""
         return END_NOT_WRITTEN in self.receipt.rule_ids or bool(self.rivals)
 
+    def own_receipt(self, receipt: ComputationReceipt | None) -> ComputationReceipt | None:
+        """The receipt of the letter's own to-do for this duty (``receipt``: as it was computed): the law's when it
+        takes the law's date, saying which date the letter's own reading gave; its own when it keeps an earlier date
+        than the law's, saying the law's — the date the to-do doesn't show is never dropped silently. ``None`` when
+        nothing changes."""
+        law = parse_date(self.receipt.due_date)
+        basis = self.entry.spec.legal_basis or "the law"
+        if self.redated and law is not None:
+            mine = parse_date(self.own_due)
+            note = (
+                f"The letter gives no date for this; {fmt_date(law)} is the law's date ({basis})."
+                if mine is None
+                else f"The letter's own wording gives {fmt_date(mine)} for this; by law the date is "
+                f"{fmt_date(law)} ({basis}) — we show the earlier."
+            )
+            return self.receipt.model_copy(update={"warnings": [*self.receipt.warnings, note]})
+        mine = parse_date(self.own_due)
+        if receipt is None or self.own is None or law is None or mine is None or mine >= law:
+            return None
+        note = f"By law the date is {fmt_date(law)} ({basis}); the letter's earlier date is kept."
+        if any(fmt_date(law) in warning for warning in receipt.warnings):
+            return None  # its own rule already compared the two (a letter rule's receipt)
+        return receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
+
 
 def law_dates(
     derived: Sequence[DerivedDeadline],
-    own: Sequence[tuple[DateSpec, Sequence[str], str | None]],
+    own: Sequence[OwnDate],
     ctx: RuleContext,
     pages: Sequence[PageInput],
     *,
@@ -1814,9 +2224,21 @@ def law_dates(
     """The deadlines the law adds to a letter (``derived``: :func:`law_deadlines`), computed as
     :func:`sync_rule_items` files them, without a store — the benchmark's Ordnung condition scores the same: each
     counted by the rules engine, and from each date the letter gives for itself when it gives two
-    (:func:`~ordnung.ingest.conflicts.settle_law`); wanted unless one of the letter's own to-dos (``own``: its
-    DateSpec, its receipt's rule ids, its due date) was computed under its rule and is not later than it."""
+    (:func:`~ordnung.ingest.conflicts.settle_law`).
+
+    One duty, one to-do (policy 3): when one of the letter's own to-dos (``own``) asks for what a deadline asks
+    (:func:`~ordnung.rules.routing.duty_match`: by its rule, its nature and the words of its title and date — not
+    by whether it cites the statute), that to-do is the duty's, and the law's is not filed (``wanted`` false). Where
+    the two dates agree, it is the law's date with the reading's own wording. Where they differ the earlier is kept
+    and the to-do says so (:meth:`LawDate.own_receipt`): an own to-do due before the law's date keeps it when it was
+    counted under the rule, or names the duty by a date of its own (not a period of its own, which is another duty's:
+    the works council's week) for a deadline a letter may shorten (:func:`_stands_in`); one without a date or with a
+    later one takes the law's (``redated``, the one counted under the rule first, else the first) — unless the person
+    acted on it, which keeps it as it is; the law's to-do is then filed next to it, as it is next to an own to-do
+    with an earlier date that doesn't stand in for it. Each own to-do answers for one deadline at most, the earliest
+    that is not later than the law's first."""
     laws = []
+    taken: set[int] = set()
     for entry in derived:
         receipt = compute_due(entry.spec, ctx, postal_buffer_days=postal_buffer_days)
         rivals = law_rivals(entry.spec, pages)
@@ -1824,12 +2246,48 @@ def law_dates(
         if settled is not None:
             receipt = settled.receipt
         others = tuple(rival for rival in rivals if rival.letter_date != ctx.document_date) if settled else ()
-        wanted = not any(
-            computed_under(spec, rule_ids, entry.rule_id) and not _later_than_the_law(due, receipt.due_date)
-            for spec, rule_ids, due in own
+        matches: dict[int, DutyMatch] = {}
+        for index, mine in enumerate(own):
+            how = (
+                None if index in taken else duty_match(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
+            )
+            if how is not None:
+                matches[index] = how
+        covering = sorted(
+            (index for index, how in matches.items() if _stands_in(own[index], how, receipt.due_date, entry)),
+            key=lambda index: own[index].due or "",
         )
-        laws.append(LawDate(entry, receipt, others, wanted))
+        redatable = sorted(
+            (
+                index
+                for index in matches
+                if own[index].open and _later_than_the_law(own[index].due, receipt.due_date)
+            ),
+            key=lambda index: (matches[index] != "rule", index),
+        )
+        if covering:
+            taken.add(covering[0])
+            laws.append(LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due))
+        elif redatable:
+            taken.add(redatable[0])
+            laws.append(LawDate(entry, receipt, others, False, redatable[0], True, own[redatable[0]].due))
+        else:
+            laws.append(LawDate(entry, receipt, others, True))
     return laws
+
+
+def _stands_in(own: OwnDate, how: DutyMatch, law: str | None, entry: DerivedDeadline) -> bool:
+    """Whether the letter's own to-do for a duty (``how`` it does it: :func:`~ordnung.rules.routing.duty_match`)
+    stands in for the law's to-do with its own date: it is the law's date or earlier, and it was counted under the
+    rule, is the law's date, or — for a deadline a letter may shorten, not one of
+    :data:`~ordnung.rules.routing.UNSHORTENED` — names the duty with a date of its own ("bis zum 20.12.2026
+    arbeitsuchend melden"), not a period of its own: a period the rule didn't count is another duty's (the works
+    council's week, § 3 KSchG), and the law's to-do is filed beside it."""
+    if _later_than_the_law(own.due, law):
+        return False
+    if how == "rule" or own.due == law:
+        return True
+    return entry.rule_id not in UNSHORTENED and own.spec.type == "fixed"
 
 
 def _later_than_the_law(own: str | None, law: str | None) -> bool:
@@ -1909,10 +2367,11 @@ def write_plan(
             ctx,
             today=today,
             postal_buffer_days=postal_buffer_days,
-            end_evidence=verification.change_evidence,
+            end_evidence=termination_evidence(extraction, verification, kind or letter_kind(extraction)),
             trace=step,
         )
-    items = [*items, *rule_items]
+    # an own to-do may have taken the date of a deadline the law adds (sync_rule_items): as stored
+    items = [*(store.get_item(item.id) or item for item in items), *rule_items]
     # the stored to-dos decide: one the person confirmed, paid or dismissed was kept and needs no check
     stored = store.list_items(doc_id=document.id)
     unsure = any(needs_check(item) for item in stored)
@@ -1921,6 +2380,7 @@ def write_plan(
     stamp = now_iso()
     doc_date = parse_date(extraction.document_date)
     payment = payment_details(extraction.payment, full_text)
+    read_warnings = [warning for warning in extraction.warnings if not wrongly_passed(warning, today)]
     updated = store.update_document(
         document.id,
         kind=kind or letter_kind(extraction),
@@ -1938,7 +2398,7 @@ def write_plan(
         references=extraction.references,
         # "Read again" after the person confirmed, dated or dismissed Ordnung's own to-do: its warning stays gone
         warnings=square_gap_warnings(
-            unique([*square_iban_claims(extraction.warnings, payment), *warnings]), stored
+            unique([*square_iban_claims(read_warnings, payment), *warnings]), stored
         ),
         tax_relevant=extraction.tax_relevant,
         tax_note=extraction.tax_note,

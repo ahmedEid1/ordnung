@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a76d4f8b1ba11001b90cafcf57df14e45b7be695d0b10b942b4694b2469c5a19\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:00:43+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[347],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against care level decision (Pflegegrad 2 upheld)\",\"quote\":\"Er ist innerhalb eines Monats ab Bekanntgabe bei der Pflegekasse einzulegen, schriftlich oder zur Niederschrift.\",\"computation\":\"Document dated 21.12.2026 (Monday); assuming posting (Aufgabe zur Post) on the same day. The letter states the decision counts as bekanntgegeben on the 4th day after posting ('am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'), consistent with the current § 37 Abs. 2 SGB X rule. Counting: 22.12. = day 1, 23.12. = day 2, 24.12. = day 3, 25.12. = day 4 → 25.12.2026 (1. Weihnachtsfeiertag, public holiday in NW, also a Friday). Since the fictitious delivery day falls on a public holiday, and the following days (26.12. Sa = 2. Weihnachtsfeiertag, 27.12. So = Sunday) are also non-business days, Bekanntgabe shifts to the next business day: 28.12.2026 (Monday). The Widerspruchsfrist is one month from this Bekanntgabe (§ 187 Abs. 1, § 188 Abs. 2 BGB analog): the day of Bekanntgabe (28.12.) is not counted as day 1; the period ends on the day of the following month that numerically corresponds to the Bekanntgabe date, i.e. 28.01.2027. That day (Thursday) is not a weekend day or NW public holiday, so it stands as the deadline.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"health_insurance\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"E730264195\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Pflegekasse bei der Beispielgabbro Ersatzkasse\",\"warnings\":[\"The exact date on which the letter was actually handed to the post (Aufgabe zur Post) is not stated; the computation assumes it matches the printed letter date (21.12.2026), which could shift the Bekanntgabe and therefore the Widerspruch deadline if posting was delayed.\"]}",
+    "data": {
+      "amounts": [
+        347
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against care level decision (Pflegegrad 2 upheld)",
+          "quote": "Er ist innerhalb eines Monats ab Bekanntgabe bei der Pflegekasse einzulegen, schriftlich oder zur Niederschrift.",
+          "computation": "Document dated 21.12.2026 (Monday); assuming posting (Aufgabe zur Post) on the same day. The letter states the decision counts as bekanntgegeben on the 4th day after posting ('am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'), consistent with the current § 37 Abs. 2 SGB X rule. Counting: 22.12. = day 1, 23.12. = day 2, 24.12. = day 3, 25.12. = day 4 → 25.12.2026 (1. Weihnachtsfeiertag, public holiday in NW, also a Friday). Since the fictitious delivery day falls on a public holiday, and the following days (26.12. Sa = 2. Weihnachtsfeiertag, 27.12. So = Sunday) are also non-business days, Bekanntgabe shifts to the next business day: 28.12.2026 (Monday). The Widerspruchsfrist is one month from this Bekanntgabe (§ 187 Abs. 1, § 188 Abs. 2 BGB analog): the day of Bekanntgabe (28.12.) is not counted as day 1; the period ends on the day of the following month that numerically corresponds to the Bekanntgabe date, i.e. 28.01.2027. That day (Thursday) is not a weekend day or NW public holiday, so it stands as the deadline.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "health_insurance",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "E730264195"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Pflegekasse bei der Beispielgabbro Ersatzkasse",
+      "warnings": [
+        "The exact date on which the letter was actually handed to the post (Aufgabe zur Post) is not stated; the computation assumes it matches the printed letter date (21.12.2026), which could shift the Bekanntgabe and therefore the Widerspruch deadline if posting was delayed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4817,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2014,
+      "cost_usd": 0.0569756,
+      "duration_ms": 50896,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

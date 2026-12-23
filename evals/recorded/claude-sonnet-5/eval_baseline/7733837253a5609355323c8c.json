@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"acd4653bca63142e2abd12f28452deb330cbbec11e5bb978bd6ad1f7a5750059\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:37:37+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Beispieltrikot Serviced Residences GmbH\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Tell Guest Relations whether to extend or end the stay\",\"quote\":\"Whatever you decide, please let Guest Relations have your answer by 7 January 2027.\",\"computation\":\"Private sender (a serviced-apartment company), so no statutory deemed-delivery rule applies. The letter gives an explicit calendar date for the reply: 7 January 2027. 7 Jan 2027 is a Thursday, not a weekend day or a public holiday in NRW, so no shift under §193 BGB is needed. Due date is the date as printed.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-01-31\",\"cancel_by\":null},\"references\":[{\"label\":\"Booking ref.\",\"value\":\"BTR-26-0412\"}],\"amounts\":[],\"warnings\":[\"The current booking already ends on 31 January 2027 by its own terms; no cancellation action is required to let it end there — the 7 January 2027 deadline is only for choosing whether to extend (and for how long) or to leave, so `contract.cancel_by` is left null.\",\"No legal remedy instructions (Rechtsbehelfsbelehrung) are present or applicable, as this is a private commercial offer, not an administrative decision.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Beispieltrikot Serviced Residences GmbH",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Tell Guest Relations whether to extend or end the stay",
+          "quote": "Whatever you decide, please let Guest Relations have your answer by 7 January 2027.",
+          "computation": "Private sender (a serviced-apartment company), so no statutory deemed-delivery rule applies. The letter gives an explicit calendar date for the reply: 7 January 2027. 7 Jan 2027 is a Thursday, not a weekend day or a public holiday in NRW, so no shift under §193 BGB is needed. Due date is the date as printed.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-01-31",
+        "cancel_by": null
+      },
+      "references": [
+        {
+          "label": "Booking ref.",
+          "value": "BTR-26-0412"
+        }
+      ],
+      "amounts": [],
+      "warnings": [
+        "The current booking already ends on 31 January 2027 by its own terms; no cancellation action is required to let it end there — the 7 January 2027 deadline is only for choosing whether to extend (and for how long) or to leave, so `contract.cancel_by` is left null.",
+        "No legal remedy instructions (Rechtsbehelfsbelehrung) are present or applicable, as this is a private commercial offer, not an administrative decision."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2558,
+      "cache_read_tokens": 33184,
+      "cache_creation_tokens": 3721,
+      "cost_usd": 0.047108800000000006,
+      "duration_ms": 24553,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

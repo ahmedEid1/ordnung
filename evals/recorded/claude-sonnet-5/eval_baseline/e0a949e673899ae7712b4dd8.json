@@ -1,0 +1,108 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"2912b71e9b0b4c4cd4b583d1f1bc4147fc44363fb93648fd0123b33e9b82d9ac\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T01:34:45+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielgranitz\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"227/261/40915\"}],\"amounts\":[6291,0,5758,533],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax balance\",\"quote\":\"Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.\",\"computation\":\"The letter states a fixed calendar due date: 21.01.2027. This is a Thursday and a regular business day in Sachsen, so no weekend/holiday shift applies. The date is used as printed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":533},{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the tax assessment\",\"quote\":\"Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen\",\"computation\":\"Posting day = letter date 17.12.2026 (Thursday). Under § 122 Abs. 2 Nr. 1 AO a letter sent by ordinary post counts as delivered on the 4th day after posting: 17.12.2026 + 4 days = 21.12.2026 (Monday; a working day, so no further shift). Under § 187 Abs. 1 BGB / § 108 Abs. 1 AO the one-month objection period (§ 355 Abs. 1 AO) starts the day after deemed delivery, i.e. 22.12.2026, and ends one month later on the day with the same number per § 188 Abs. 2 BGB: 21.01.2027 (Thursday). That day is a normal working day in Sachsen, so § 108 Abs. 3 AO causes no shift. The Einspruch must reach the Finanzamt by this date; send well before to allow for post.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (21.01.2027) and the Einspruch deadline (21.01.2027) happen to coincide; double-check both against the original letter.\",\"The IBAN DE13 8700 0000 0006 1002 00 is a well-formed German IBAN (checksum valid, BLZ 87000000), but this does not prove it genuinely belongs to the Landeshauptkasse Sachsen — verify against a known official source before paying, especially since the sender name is marked '(Muster)', suggesting this may be a template/sample letter rather than a real payee.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielgranitz",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "227/261/40915"
+        }
+      ],
+      "amounts": [
+        6291,
+        0,
+        5758,
+        533
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax balance",
+          "quote": "Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.",
+          "computation": "The letter states a fixed calendar due date: 21.01.2027. This is a Thursday and a regular business day in Sachsen, so no weekend/holiday shift applies. The date is used as printed.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 533
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the tax assessment",
+          "quote": "Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen",
+          "computation": "Posting day = letter date 17.12.2026 (Thursday). Under § 122 Abs. 2 Nr. 1 AO a letter sent by ordinary post counts as delivered on the 4th day after posting: 17.12.2026 + 4 days = 21.12.2026 (Monday; a working day, so no further shift). Under § 187 Abs. 1 BGB / § 108 Abs. 1 AO the one-month objection period (§ 355 Abs. 1 AO) starts the day after deemed delivery, i.e. 22.12.2026, and ends one month later on the day with the same number per § 188 Abs. 2 BGB: 21.01.2027 (Thursday). That day is a normal working day in Sachsen, so § 108 Abs. 3 AO causes no shift. The Einspruch must reach the Finanzamt by this date; send well before to allow for post.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (21.01.2027) and the Einspruch deadline (21.01.2027) happen to coincide; double-check both against the original letter.",
+        "The IBAN DE13 8700 0000 0006 1002 00 is a well-formed German IBAN (checksum valid, BLZ 87000000), but this does not prove it genuinely belongs to the Landeshauptkasse Sachsen — verify against a known official source before paying, especially since the sender name is marked '(Muster)', suggesting this may be a template/sample letter rather than a real payee."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3198,
+      "cache_read_tokens": 30247,
+      "cache_creation_tokens": 7463,
+      "cost_usd": 0.0678934,
+      "duration_ms": 26149,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 355 AO, § 122 Abs. 2 Nr. 1 AO",
+            "text": "Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen"
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "tax_office",
+          "sender_name": "Finanzamt Beispielgranitz",
+          "region": "SN",
+          "recipient_region": "SN"
+        },
+        "result": "{\"due_date\":\"2027-01-21\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-15\",\"summary\":\"Letter dated Thu 17 Dec 2026 counts as delivered on Mon 21 Dec; one month later is Thu 21 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Thu 17 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-17\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"ao_122_2_1\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\"},{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Thu 21 Jan 2027\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 21 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-21\",\"rule_id\":\"ao_108_3\",\"citation\":\"§ 108 Abs. 3 AO\"},{\"label\":\"Send by Fri 15 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"ao_122_2_1\",\"title\":\"Tax letters: delivered on the 4th day after posting\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"ao_355\",\"title\":\"Tax objection (Einspruch): one month\",\"citation\":\"§ 355 Abs. 1 AO; § 357 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__355.html\"},{\"id\":\"ao_108_3\",\"title\":\"Weekend and holiday shift (tax)\",\"citation\":\"§ 108 Abs. 3 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__108.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"delivery_law\":\"tax law (§ 122 AO)\",\"holiday_calendar\":\"Sachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"Look at the letter's address block: a tax letter posted to an address in another country counts as delivered one month after posting (§ 122 Abs. 2 Nr. 2 AO), and the deadline is Thu 18 Feb 2027. For a person who lives in Germany keep the date given here, the earlier one, and name that one.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE13 8700 0000 0006 1002 00"
+        },
+        "result": "{\"iban\":\"DE13 8700 0000 0006 1002 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"87000000\"},\"account_number\":\"0006100200\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

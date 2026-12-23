@@ -1,0 +1,56 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"54de96d75bf9bc601151d97c275c0a3eac25f3cdf1d23e48cb79c2a8cd1a22f1\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-contract_confirmation-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:37:59+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Funkwelle Beispieltuff Mobil GmbH\",\"document_date\":\"2026-12-18\",\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2028-12-17\",\"cancel_by\":\"2028-11-17\"},\"references\":[{\"label\":\"Kundennummer\",\"value\":\"FT-7 204 551\"}],\"amounts\":[24.99,39.99],\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Funkwelle Beispieltuff Mobil GmbH",
+      "document_date": "2026-12-18",
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2028-12-17",
+        "cancel_by": "2028-11-17"
+      },
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "FT-7 204 551"
+        }
+      ],
+      "amounts": [
+        24.99,
+        39.99
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1983,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1991,
+      "cost_usd": 0.0307454,
+      "duration_ms": 18848,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

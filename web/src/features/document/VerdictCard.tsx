@@ -81,7 +81,7 @@ import { GlossaryText } from "./Explained";
 import { englishInline, isGermanText } from "./fact-text";
 import { WhyThisDate } from "./WhyThisDate";
 import { GermanTerms } from "@/lib/germanTerms";
-import { keepCitations, protectRefs } from "@/lib/glue";
+import { asSentence, keepCitations, protectRefs } from "@/lib/glue";
 import { DEMO_NOTE } from "@/lib/mode";
 import { AnswerButton } from "@/features/inbox/AnswerButton";
 import { usePhoneCompanion } from "@/features/phone/client";
@@ -395,7 +395,7 @@ export function VerdictCard({ detail, primary, onAskArrival, onAnswered }: Verdi
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/80 wrap-break-word">
               {/* the whole action here, however long: it is the small print under "Nothing to do" */}
               <span className="font-medium">Only if you disagree:</span>{" "}
-              <GlossaryText text={keepCitations(withoutIfYouDisagree(words.body ?? words.lead))} inline markGerman />
+              <GlossaryText text={keepCitations(asSentence(withoutIfYouDisagree(words.body ?? words.lead)))} inline markGerman />
             </p>
             {words.quote ? <LetterSays text={words.quote} /> : null}
           </>
@@ -403,7 +403,7 @@ export function VerdictCard({ detail, primary, onAskArrival, onAnswered }: Verdi
           <>
             <p className="text-[16px] font-medium leading-snug text-ink">Your choice: agree to the new price — or don't.</p>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/80 wrap-break-word">
-              <span className="font-medium">If you agree:</span> <GlossaryText text={keepCitations(words.body ?? words.lead)} inline markGerman />
+              <span className="font-medium">If you agree:</span> <GlossaryText text={keepCitations(asSentence(words.body ?? words.lead))} inline markGerman />
             </p>
             {words.quote ? <LetterSays text={words.quote} /> : null}
           </>

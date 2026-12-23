@@ -1,0 +1,86 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b508953e93af9bfd4cefd57549bbb4239dd27ca2ff5e4e9a9d1ea17dc05b9b98\",\"mode\":\"text\",\"region\":\"ST\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen-Anhalt (ST), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-23T07:01:23+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Physiotherapie Mergelsee\",\"document_date\":\"2026-12-18\",\"references\":[],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage at the Arbeitsgericht\",\"quote\":\"Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.\",\"computation\":\"The letter was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis...'), a Friday, which is the stated receipt day for a private sender (employer). Under §187 Abs.1 BGB the day of receipt itself is not counted. The three-week period for a Kündigungsschutzklage (§4 KSchG) runs from the next day and ends on the same weekday three weeks later: 18.12.2026 + 3 weeks = Friday, 08.01.2027. This day is not a Saturday, Sunday or public holiday, so no shift under §193 BGB is needed.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Last day of employment\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"The letter's own sentence names the end date of the employment as 15.01.2027. Checking the four-week statutory notice period (§622 Abs.1 BGB) from the stated receipt/handover day 18.12.2026 (Friday): 18.12.2026 + 4 weeks = Friday, 15.01.2027, which is also the 15th of a month, a permissible end day under §622 BGB. This confirms the stated end date; it is used as given, not moved (notice-period ends are never shifted by §193 BGB).\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"§38 Abs.1 SGB III requires registering as job-seeking at the latest three months before the employment ends. Employment ends 15.01.2027, so the statutory three-month point would have been 15.10.2026 — already past when the dismissal was handed over on 18.12.2026. Because less time remains, the law instead requires registration within three calendar days of learning of the end of the employment (not moved for weekends/holidays). Learning occurred on the handover day 18.12.2026 (Friday); the day itself is not counted (§187 BGB), so day 1 = 19.12.2026, day 2 = 20.12.2026, day 3 = 21.12.2026. Due date: Monday, 21.12.2026.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Take remaining vacation days in early January\",\"quote\":\"die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen\",\"computation\":\"The letter only vaguely refers to 'den ersten Januartagen' (the first days of January 2027) without naming an exact date, so no precise due date can be computed from this wording.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The statutory deadline to register as job-seeking with the Agentur für Arbeit (computed as 21.12.2026) has already passed as of today (23.12.2026); this should be done immediately if not already done, and the missed deadline may be excused as 'unverzüglich nach Kenntnisnahme'.\",\"The employer states the practice employs only six people ('Meine Praxis beschäftigt nur sechs Personen'), which may mean general dismissal protection under the Kündigungsschutzgesetz (Kleinbetriebsklausel, §23 KSchG) does not apply — this affects the chances of success of a Kündigungsschutzklage and should be checked, e.g. with a lawyer or the Arbeitsgericht's Rechtsantragstelle.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Physiotherapie Mergelsee",
+      "document_date": "2026-12-18",
+      "references": [],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage at the Arbeitsgericht",
+          "quote": "Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.",
+          "computation": "The letter was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis...'), a Friday, which is the stated receipt day for a private sender (employer). Under §187 Abs.1 BGB the day of receipt itself is not counted. The three-week period for a Kündigungsschutzklage (§4 KSchG) runs from the next day and ends on the same weekday three weeks later: 18.12.2026 + 3 weeks = Friday, 08.01.2027. This day is not a Saturday, Sunday or public holiday, so no shift under §193 BGB is needed.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Last day of employment",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "The letter's own sentence names the end date of the employment as 15.01.2027. Checking the four-week statutory notice period (§622 Abs.1 BGB) from the stated receipt/handover day 18.12.2026 (Friday): 18.12.2026 + 4 weeks = Friday, 15.01.2027, which is also the 15th of a month, a permissible end day under §622 BGB. This confirms the stated end date; it is used as given, not moved (notice-period ends are never shifted by §193 BGB).",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "§38 Abs.1 SGB III requires registering as job-seeking at the latest three months before the employment ends. Employment ends 15.01.2027, so the statutory three-month point would have been 15.10.2026 — already past when the dismissal was handed over on 18.12.2026. Because less time remains, the law instead requires registration within three calendar days of learning of the end of the employment (not moved for weekends/holidays). Learning occurred on the handover day 18.12.2026 (Friday); the day itself is not counted (§187 BGB), so day 1 = 19.12.2026, day 2 = 20.12.2026, day 3 = 21.12.2026. Due date: Monday, 21.12.2026.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Take remaining vacation days in early January",
+          "quote": "die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen",
+          "computation": "The letter only vaguely refers to 'den ersten Januartagen' (the first days of January 2027) without naming an exact date, so no precise due date can be computed from this wording.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The statutory deadline to register as job-seeking with the Agentur für Arbeit (computed as 21.12.2026) has already passed as of today (23.12.2026); this should be done immediately if not already done, and the missed deadline may be excused as 'unverzüglich nach Kenntnisnahme'.",
+        "The employer states the practice employs only six people ('Meine Praxis beschäftigt nur sechs Personen'), which may mean general dismissal protection under the Kündigungsschutzgesetz (Kleinbetriebsklausel, §23 KSchG) does not apply — this affects the chances of success of a Kündigungsschutzklage and should be checked, e.g. with a lawyer or the Arbeitsgericht's Rechtsantragstelle."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9607,
+      "cache_read_tokens": 33561,
+      "cache_creation_tokens": 9884,
+      "cost_usd": 0.1423262,
+      "duration_ms": 91338,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

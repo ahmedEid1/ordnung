@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a21c9d197eb07823480c0326787f70bb2307de2091a64acbc8e3bdbf2a197aaa\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-03-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-D2"
+    ],
+    "prompt_head": "Today is Sunday, 2026-03-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T13:20:29+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielstadt\",\"document_date\":\"2026-02-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"007 842 51206\"}],\"amounts\":[8990,0,550],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to file objection (Einspruch) against the tax assessment\",\"quote\":\"Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.\",\"computation\":\"The letter states it was posted on 27.02.2026 ('Dieser Bescheid wurde am 27.02.2026 zur Post gegeben') and, per § 122 Abs. 2 Nr. 1 AO, counts as delivered on the 4th day after posting (day of posting not counted, § 108 Abs. 1 AO / § 187 BGB): Fri 27.02 (posting, day 0) -> Sat 28.02 (day 1) -> Sun 01.03 (day 2) -> Mon 02.03 (day 3) -> Tue 03.03.2026 (day 4, delivery). Tue 03.03.2026 is not a weekend/holiday, so the delivery day is not shifted. The one-month Einspruch period (§ 355 Abs. 1 AO) runs from delivery (day of delivery not counted, § 187 BGB) and ends on the day with the same calendar number one month later (§ 188 Abs. 2 BGB): 03.03.2026 + 1 month = Fri 03.04.2026. But 03.04.2026 is Good Friday (Easter Sunday 2026 = 05.04.2026, so Good Friday = 03.04.2026), a nationwide public holiday. Per § 108 Abs. 3 AO the period moves to the next working day: Sat 04.04 (weekend) -> Sun 05.04 (weekend/Easter Sunday) -> Mon 06.04 (Easter Monday, holiday) -> Tue 07.04.2026 (first working day).\",\"due_date\":\"2026-04-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielstadt",
+      "document_date": "2026-02-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "007 842 51206"
+        }
+      ],
+      "amounts": [
+        8990,
+        0,
+        550
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to file objection (Einspruch) against the tax assessment",
+          "quote": "Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.",
+          "computation": "The letter states it was posted on 27.02.2026 ('Dieser Bescheid wurde am 27.02.2026 zur Post gegeben') and, per § 122 Abs. 2 Nr. 1 AO, counts as delivered on the 4th day after posting (day of posting not counted, § 108 Abs. 1 AO / § 187 BGB): Fri 27.02 (posting, day 0) -> Sat 28.02 (day 1) -> Sun 01.03 (day 2) -> Mon 02.03 (day 3) -> Tue 03.03.2026 (day 4, delivery). Tue 03.03.2026 is not a weekend/holiday, so the delivery day is not shifted. The one-month Einspruch period (§ 355 Abs. 1 AO) runs from delivery (day of delivery not counted, § 187 BGB) and ends on the day with the same calendar number one month later (§ 188 Abs. 2 BGB): 03.03.2026 + 1 month = Fri 03.04.2026. But 03.04.2026 is Good Friday (Easter Sunday 2026 = 05.04.2026, so Good Friday = 03.04.2026), a nationwide public holiday. Per § 108 Abs. 3 AO the period moves to the next working day: Sat 04.04 (weekend) -> Sun 05.04 (weekend/Easter Sunday) -> Mon 06.04 (Easter Monday, holiday) -> Tue 07.04.2026 (first working day).",
+          "due_date": "2026-04-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4146,
+      "cache_read_tokens": 31635,
+      "cache_creation_tokens": 5401,
+      "cost_usd": 0.06939899999999999,
+      "duration_ms": 36386,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"c51a57df24de89e385c4729e2476807c37a8120bdc7d3f31b35cbff83e1200d3\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:01:46+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Hämatit Haustechnik GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"HH-2207\"}],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Employment ends (ordinary dismissal)\",\"quote\":\"Wir kündigen das zwischen uns seit dem 01.09.2023 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.01.2027.\",\"computation\":\"The letter states a fixed calendar date on which the employment relationship ends: 31.01.2027. This is a calendar date printed in the letter, so it is taken as given, not shifted for weekends (it is the contractual end date, not a deadline for an action).\",\"due_date\":\"2027-01-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage at the labour court\",\"quote\":\"Die Klage muss innerhalb von drei Wochen eingereicht werden, nachdem Ihnen dieses Schreiben zugegangen ist.\",\"computation\":\"The letter itself records personal delivery by messenger on Mon 21.12.2026 at 7:30 ('Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen'), so Zugang (actual receipt) = 21.12.2026, no deemed-delivery rule applies (this is not a postal delivery fiction, it is proven receipt). Under §4 KSchG the 3-week period to file suit at the Arbeitsgericht runs from Zugang. Per §187 Abs. 1 BGB the day of receipt itself is not counted, so counting starts 22.12.2026; three weeks (21 days) later, per §188 Abs. 1, 2 BGB, is Mon 11.01.2027. That day is a normal working day in Hessen, so no §193 BGB shift is needed. Confirmed with Ordnung's compute_deadline tool.\",\"due_date\":\"2027-01-11\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Register as arbeitsuchend with the Agentur für Arbeit\",\"quote\":\"Wir weisen Sie darauf hin, dass Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend melden und selbst aktiv nach einer neuen Beschäftigung suchen müssen.\",\"computation\":\"The letter only says 'unverzüglich' (without delay) but the binding statutory deadline is set by §38 Abs. 1 SGB III: if, when the employee learns the end date of the employment, less than three months remain until that end date, registration as arbeitsuchend must happen within three days of gaining that knowledge. Mr Zinkgraf learned the end date (31.01.2027) on the day of personal delivery, Mon 21.12.2026 — about 41 days before the end date, i.e. less than three months. Counting three calendar days from 21.12.2026 (the day of knowledge) gives a deadline of Thu 24.12.2026, which is not a Sunday or public holiday in Germany, so it stands. Confirmed with Ordnung's compute_deadline tool.\",\"due_date\":\"2026-12-24\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Return company vehicle, key and fuel card\",\"quote\":\"Das Firmenfahrzeug geben Sie an Ihrem letzten Arbeitstag mit Schlüssel und Tankkarte im Lager ab.\",\"computation\":\"The employment ends 31.01.2027, which falls on a Sunday (confirmed via the Hessen holiday calendar: 01.01.2027 is a Friday, so 31.01.2027, 30 days later, is a Sunday). Assuming a standard Monday-to-Friday working week for the office/administrative handover (actual Kundendienst shift patterns are not stated in the letter), the last working day before the Sunday end date would be Fri 29.01.2027. This is an assumption since the letter does not state the person's actual work days.\",\"due_date\":\"2027-01-29\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"This is a dismissal (Kündigung) with a 3-week deadline to sue at the labour court if you think it is invalid (Kündigungsschutzklage) — act now and get advice from a union, an employment lawyer, or the court's Rechtsantragstelle well before 11.01.2027, since court holidays around Christmas/New Year leave little working time.\",\"The letter only tells you to register 'unverzüglich' as arbeitsuchend; the actual statutory deadline under §38 Abs. 1 SGB III is much sooner (within 3 days of learning the end date) because the notice period is under 3 months — do this by 24.12.2026 to avoid a cut to your Arbeitslosengeld.\",\"The 'last working day' for returning the company car is not stated as a calendar date; 31.01.2027 itself is a Sunday, so confirm the actual last working day with your Teamleiter.\",\"No payment amounts, bank details or other suspicious requests appear in this letter.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Hämatit Haustechnik GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "HH-2207"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Employment ends (ordinary dismissal)",
+          "quote": "Wir kündigen das zwischen uns seit dem 01.09.2023 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.01.2027.",
+          "computation": "The letter states a fixed calendar date on which the employment relationship ends: 31.01.2027. This is a calendar date printed in the letter, so it is taken as given, not shifted for weekends (it is the contractual end date, not a deadline for an action).",
+          "due_date": "2027-01-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage at the labour court",
+          "quote": "Die Klage muss innerhalb von drei Wochen eingereicht werden, nachdem Ihnen dieses Schreiben zugegangen ist.",
+          "computation": "The letter itself records personal delivery by messenger on Mon 21.12.2026 at 7:30 ('Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen'), so Zugang (actual receipt) = 21.12.2026, no deemed-delivery rule applies (this is not a postal delivery fiction, it is proven receipt). Under §4 KSchG the 3-week period to file suit at the Arbeitsgericht runs from Zugang. Per §187 Abs. 1 BGB the day of receipt itself is not counted, so counting starts 22.12.2026; three weeks (21 days) later, per §188 Abs. 1, 2 BGB, is Mon 11.01.2027. That day is a normal working day in Hessen, so no §193 BGB shift is needed. Confirmed with Ordnung's compute_deadline tool.",
+          "due_date": "2027-01-11",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Register as arbeitsuchend with the Agentur für Arbeit",
+          "quote": "Wir weisen Sie darauf hin, dass Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend melden und selbst aktiv nach einer neuen Beschäftigung suchen müssen.",
+          "computation": "The letter only says 'unverzüglich' (without delay) but the binding statutory deadline is set by §38 Abs. 1 SGB III: if, when the employee learns the end date of the employment, less than three months remain until that end date, registration as arbeitsuchend must happen within three days of gaining that knowledge. Mr Zinkgraf learned the end date (31.01.2027) on the day of personal delivery, Mon 21.12.2026 — about 41 days before the end date, i.e. less than three months. Counting three calendar days from 21.12.2026 (the day of knowledge) gives a deadline of Thu 24.12.2026, which is not a Sunday or public holiday in Germany, so it stands. Confirmed with Ordnung's compute_deadline tool.",
+          "due_date": "2026-12-24",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Return company vehicle, key and fuel card",
+          "quote": "Das Firmenfahrzeug geben Sie an Ihrem letzten Arbeitstag mit Schlüssel und Tankkarte im Lager ab.",
+          "computation": "The employment ends 31.01.2027, which falls on a Sunday (confirmed via the Hessen holiday calendar: 01.01.2027 is a Friday, so 31.01.2027, 30 days later, is a Sunday). Assuming a standard Monday-to-Friday working week for the office/administrative handover (actual Kundendienst shift patterns are not stated in the letter), the last working day before the Sunday end date would be Fri 29.01.2027. This is an assumption since the letter does not state the person's actual work days.",
+          "due_date": "2027-01-29",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "This is a dismissal (Kündigung) with a 3-week deadline to sue at the labour court if you think it is invalid (Kündigungsschutzklage) — act now and get advice from a union, an employment lawyer, or the court's Rechtsantragstelle well before 11.01.2027, since court holidays around Christmas/New Year leave little working time.",
+        "The letter only tells you to register 'unverzüglich' as arbeitsuchend; the actual statutory deadline under §38 Abs. 1 SGB III is much sooner (within 3 days of learning the end date) because the notice period is under 3 months — do this by 24.12.2026 to avoid a cut to your Arbeitslosengeld.",
+        "The 'last working day' for returning the company car is not stated as a calendar date; 31.01.2027 itself is a Sunday, so confirm the actual last working day with your Teamleiter.",
+        "No payment amounts, bank details or other suspicious requests appear in this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5905,
+      "cache_read_tokens": 30589,
+      "cache_creation_tokens": 8304,
+      "cost_usd": 0.0983958,
+      "duration_ms": 59621,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 3,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "nature": "objection",
+            "legal_basis": "§4 KSchG",
+            "text": "Die Klage muss innerhalb von drei Wochen eingereicht werden, nachdem Ihnen dieses Schreiben zugegangen ist."
+          },
+          "sender_kind": "company",
+          "sender_name": "Hämatit Haustechnik GmbH",
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-21",
+          "region": "HE",
+          "recipient_region": "HE",
+          "remedy_type": "klage"
+        },
+        "result": "{\"due_date\":\"2027-01-11\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-05\",\"summary\":\"Three weeks after delivery on Mon 21 Dec 2026 (as stated on the letter) is Mon 11 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is the deadline for a court action at the labour court (Kündigungsschutzklage). Ordnung can't draft or file it — get advice now from a union, an employment lawyer or the court's Rechtsantragstelle.\"],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB\"},{\"label\":\"Three weeks later: Mon 11 Jan 2027\",\"date\":\"2027-01-11\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB\"},{\"label\":\"Mon 11 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-11\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Tue 5 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-05\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"kschg_4\",\"title\":\"Dismissal: three weeks to go to the labour court\",\"citation\":\"§ 4 S. 1 KSchG; § 7 KSchG\",\"url\":\"https://www.gesetze-im-internet.de/kschg/__4.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Hessen\",\"holidays_from\":\"region and recipient_region: the action may be filed at the labour court of the employer's seat or of the place of work (§ 48 Abs. 1a ArbGG), so only a holiday both Länder have counts (with either unknown, nationwide holidays only)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 3,
+            "unit": "days",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "nature": "declaration",
+            "legal_basis": "§38 Abs. 1 SGB III",
+            "text": "unverzüglich bei der Agentur für Arbeit arbeitsuchend melden"
+          },
+          "sender_kind": "company",
+          "sender_name": "Hämatit Haustechnik GmbH",
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-21",
+          "region": "HE",
+          "recipient_region": "HE",
+          "remedy_type": "none"
+        },
+        "result": "{\"due_date\":\"2026-12-24\",\"weekday\":\"Thursday\",\"summary\":\"Register as job-seeking by Thu 24 Dec 2026: three days after you learned the end date (Mon 21 Dec 2026).\",\"confidence\":\"medium\",\"warnings\":[\"We don't know when the job ends. If it ends more than three months after you learned of it, you have until three months before the end — we show the earlier date.\"],\"steps\":[{\"label\":\"Delivery on Mon 21 Dec 2026 (as stated on the letter)\",\"date\":\"2026-12-21\"},{\"label\":\"You learned when the job ends on Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"},{\"label\":\"As we don't know when the job ends, register within three days: by Thu 24 Dec 2026\",\"date\":\"2026-12-24\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"},{\"label\":\"Register online, by phone or in person — it counts the day you do it\",\"date\":\"2026-12-24\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"}],\"rules\":[{\"id\":\"sgb3_38\",\"title\":\"Register as job-seeking (arbeitsuchend)\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\",\"url\":\"https://www.gesetze-im-internet.de/sgb_3/__38.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "HE"
+        },
+        "result": "{\"year\":2027,\"region\":\"HE\",\"calendar\":\"Hessen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

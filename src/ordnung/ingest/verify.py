@@ -22,7 +22,7 @@ import calendar
 import functools
 import itertools
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
@@ -33,7 +33,7 @@ from ordnung.ingest.amounts import AmountMatch as AmountMatch
 from ordnung.ingest.amounts import amount_matches as amount_matches
 from ordnung.ingest.amounts import amount_mentions as amount_mentions
 from ordnung.ingest.amounts import parse_amounts as parse_amounts
-from ordnung.ingest.normalize import digit_tokens, fold_punctuation, normalise_with_map
+from ordnung.ingest.normalize import digit_tokens, fold_punctuation, join_hyphenated, normalise_with_map
 from ordnung.ingest.text import PageText, Word
 from ordnung.ingest.written_dates import MONTH_NUMBERS as MONTH_NUMBERS
 from ordnung.ingest.written_dates import DateMention as DateMention
@@ -65,6 +65,15 @@ INCOMPLETE_SPEC = "incomplete_spec"
 WORKING_DAY_NOT_IN_QUOTE = "working_day_not_in_quote"
 # Returned by day_of_month_consistency: the reading's ``recurrence.day_of_month`` is not named by its quote.
 DAY_OF_MONTH_NOT_IN_QUOTE = "day_of_month_not_in_quote"
+# Returned by spec_consistency: the day of the month a relative DateSpec ends on (``DateSpec.day_of_month``, "bis
+# zum Ende des Folgemonats") is not named by its quote (:func:`month_ends_named`, :func:`days_of_month_named`).
+END_DAY_NOT_IN_QUOTE = "end_day_not_in_quote"
+# Returned by direction_reasons: the reading counts a period forward that its words count back ("zwei Wochen vor
+# Kursbeginn"), so Ordnung counts it back (:func:`counted_back`) — one level lower, "Please check".
+PERIOD_COUNTED_BACK = "period_counted_back"
+# Returned by direction_reasons: the words leave open which way the period counts, or say the other way than the
+# reading without a date to count back from — the date is the reading's, ``low`` and "Please check".
+PERIOD_DIRECTION_UNCLEAR = "period_direction_unclear"
 # The to-do code files for a reading that came back incomplete (ordnung.ingest.gaps): its date is Ordnung's,
 # worked out from the letter's own words, never the reading's — always ``low`` and "Please check".
 READING_INCOMPLETE = "reading_incomplete"
@@ -278,11 +287,70 @@ _UNIT_QUALIFIERS = _BUSINESS_QUALIFIERS | {"calendar", "full", "volle", "vollen"
 _NUMBER_LOOKBACK = 3
 
 
+#: A reading's own words that a day is over ("has already passed as of today").
+_SAYS_PASSED = re.compile(
+    r"\b(?:has|have|is|are|already|likely)\s+(?:already\s+|likely\s+|now\s+)?(?:passed|expired|overdue|in\s+the\s+past)\b",
+    re.IGNORECASE,
+)
+
+
+#: Whose day that is, right before it ("The payment deadline (", "The deadline stated in this letter of ", "The
+#: registration deadline for the placement test (") …
+_DAY_NAMED = re.compile(
+    r"\b(?:deadline|due\s+date|date|day|time\s+limit|period|appointment|hearing)"
+    r"(?:\s+(?:stated|given|named|set|printed|mentioned|in|by|the|this|your|letter|notice|for|payment|objection|reply)){0,6}"
+    r"(?:\s*(?:\(|(?:of|on|until|by)\s+)?(?:the\s+)?|\s+for\s+(?:the|your|this)(?:\s+[^\W\d_]+){1,4}\s*\()$",
+    re.IGNORECASE,
+)
+#: … and what may stand between it and the words that call it over ("3 May 2027) stated in the letter appears to have").
+_TO_THE_VERB = re.compile(
+    r"\)?\s+(?:(?:stated|given|named|set|printed|mentioned|in|by|the|this|letter|notice|appears?|seems?|to|likely)\s+){0,6}",
+    re.IGNORECASE,
+)
+#: … or two days joined by "and" that a "both" takes up ("(9 May 2027 and 18 May 2027); both have already passed").
+_BOTH = re.compile(r"\bboth(?:\s+(?:days|dates|deadlines))?(?:\s+(?:appear|seem)\s+to)?\s+$", re.IGNORECASE)
+
+
+def wrongly_passed(warning: str, today: date) -> bool:
+    """Whether the model's warning says of a day that it has passed although it is today or later ("The payment deadline
+    (3 May 2027) has already passed", read on 20 April): comparing days is code's to do, and the to-do's own date says
+    what is left.
+
+    Only when that day is what the words call over (:data:`_DAY_NAMED`, right before the verb, or two days and
+    :data:`_BOTH`), and every other day the warning writes is still to come: something else that is over stays said, whatever day stands beside it ("The
+    discount period has passed, so pay by 15 January 2027"), as does a warning that names no day."""
+    days = date_spans(warning)
+    if any((day := mention.as_date()) is None or day < today for _, _, mention in days):
+        return False
+    verbs = [match.start() for match in _SAYS_PASSED.finditer(warning)]
+    pairs = [
+        after
+        for (_, end, _), (start, after, _) in itertools.pairwise(days)
+        if warning[end:start].strip() == "and"
+    ]
+    one = any(
+        _DAY_NAMED.search(warning[:start]) and _TO_THE_VERB.fullmatch(warning, end, verb)
+        for start, end, _ in days
+        for verb in verbs
+        if verb > end
+    )
+    both = any(_BOTH.search(warning, after, verb) for after in pairs for verb in verbs if verb > after)
+    return (one or both) and not re.search(r"\b(?:whether|if)\b", warning[: verbs[-1]], re.IGNORECASE)
+
+
 def parse_periods(text: str) -> list[tuple[int, PeriodUnit]]:
     """``(amount, unit)`` periods stated in ``text`` with digits or number words
-    ("innerhalb eines Monats" → ``(1, "months")``, "within 5 business days" → ``(5, "business_days")``)."""
-    tokens = re.findall(r"[^\W_]+", fold_punctuation(text).casefold())
-    periods: list[tuple[int, PeriodUnit]] = []
+    ("innerhalb eines Monats" → ``(1, "months")``, "within 5 business days" → ``(5, "business_days")``), and as
+    the end of the n-th month, year or week (:data:`_ORDINAL_PERIOD`: "bis zum Ablauf des zwölften Monats nach
+    Zugang" → ``(12, "months")``, as "des 12. Monats" is) — never of a calendar month ("des zweiten
+    Kalendermonats" ends on that month's last day: :func:`month_ends_named`)."""
+    folded = fold_punctuation(text)
+    tokens = re.findall(r"[^\W_]+", folded.casefold())
+    periods: list[tuple[int, PeriodUnit]] = [
+        (_ORDINAL_WORDS[(match["nth"] or match["e_nth"]).casefold()], _ORDINAL_UNITS[unit.casefold()])
+        for match in _ORDINAL_PERIOD.finditer(folded)
+        for unit in (match["unit"] or match["e_unit"],)
+    ]
     for index, token in enumerate(tokens):
         unit = _UNITS.get(token)
         if unit is None:
@@ -319,9 +387,30 @@ _ORDINAL_WORDS: dict[str, int] = {
     **dict.fromkeys(("acht", "eighth"), 8),
     **dict.fromkeys(("neunt", "ninth"), 9),
     **dict.fromkeys(("zehnt", "tenth"), 10),
+    **dict.fromkeys(("elft", "eleventh"), 11),
+    **dict.fromkeys(("zwölft", "zwoelft", "twelfth"), 12),
 }
 _GERMAN_ORDINAL = "erst|zweit|dritt|viert|fünft|fuenft|sechst|siebent|siebt|acht|neunt|zehnt"
 _ENGLISH_ORDINAL = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth"
+# The n-th month a period ends in: up to the twelfth ("bis zum Ablauf des zwölften Monats nach Zugang").
+_MONTH_ORDINAL = f"{_GERMAN_ORDINAL}|elft|zwölft|zwoelft"
+_ENGLISH_MONTH_ORDINAL = f"{_ENGLISH_ORDINAL}|eleventh|twelfth"
+_ORDINAL_UNITS: dict[str, PeriodUnit] = {
+    "monats": "months",
+    "jahres": "years",
+    "woche": "weeks",
+    "month": "months",
+    "year": "years",
+    "week": "weeks",
+}
+# A period stated as the end of its n-th month, year or week: "bis zum Ablauf des zwölften Monats nach Zugang"
+# (§ 556 Abs. 3 S. 5 BGB), "zum Ende der zweiten Woche", "by the end of the twelfth month after receipt" — the
+# same period as "zwölf Monate" (§ 188 Abs. 2 BGB). Never a calendar month's ("des zweiten Kalendermonats").
+_ORDINAL_PERIOD = re.compile(
+    rf"""\b(?:ablauf|ende|schluss)\s+(?:des|der)\s+(?P<nth>{_MONTH_ORDINAL})e[mnrs]?\s+(?P<unit>monats|jahres|woche)\b
+      | \b(?:end|expiry)\s+of\s+the\s+(?P<e_nth>{_ENGLISH_MONTH_ORDINAL})\s+(?P<e_unit>month|year|week)\b""",
+    re.IGNORECASE | re.VERBOSE,
+)
 _WORKING_DAY_PHRASE = re.compile(
     rf"""(?<![\w.,])
     (?: (?P<digits>10|[1-9])(?:\.|st|nd|rd|th)
@@ -872,6 +961,561 @@ def payment_day_sentence(
 
 
 # --------------------------------------------------------------------------------------------------
+# Which way a period counts, and the day of the month it ends on
+# --------------------------------------------------------------------------------------------------
+
+_PERIOD_MENTION = re.compile(
+    r"(?<![\w.,])(?P<number>\d+|"
+    + "|".join(sorted(map(re.escape, _NUMBER_WORDS), key=len, reverse=True))
+    + r")(?:\s+(?:\(\w+\)|"
+    + "|".join(sorted(_UNIT_QUALIFIERS))
+    + r")){0,2}\s+(?P<unit>"
+    + "|".join(sorted(map(re.escape, _UNITS), key=len, reverse=True))
+    + r")\b",
+    re.IGNORECASE,
+)
+# What may stand between a period and the word that says which way it runs: a comma, the period again in brackets
+# ("zwei Wochen (14 Tage) vor", read from either), and a word that bounds it ("spätestens", "at least").
+_BETWEEN = (
+    r"^\s*\)?\s*(?:\([^()]{0,40}\)\s*)?,?\s*"
+    r"(?:(?:spätestens|mindestens|jeweils|noch|bereits|rechtzeitig|also|at\s+least|at\s+the\s+latest"
+    r"|no\s+later\s+than|not\s+later\s+than)\s+)?"
+)
+# "vor" that counts back: not a separable verb's particle at a clause's end ("legen Sie 14 Tage vor."), not "vor
+# allem" or "vor Ort", and not the court or authority where something is lodged ("vor dem Sozialgericht").
+_BACK_WORD = (
+    r"(?:vor\b(?!\s*(?:[.;:!?,)]|$|allem\b|ort\b"
+    r"|(?:(?:dem|der|einem|einer)\s+(?:(?:örtlich|[^\W\d_]+(?:en|em|er|es))\s+){0,2}?)?\w*(?:gericht|behörde|kammer|amt)\b))"
+    r"|vorher\b|zuvor\b|vorab\b|früher\b|frueher\b|im\s+voraus\b|bevor\b"
+    r"|before\b(?!\s+(?:the\s+|an?\s+)?(?:\w+\s+){0,2}(?:court|tribunal|authority|agency)\b)"
+    r"|beforehand\b|earlier\b|prior\s+to\b|in\s+advance\b|ahead\s+of\b)"
+)
+_COUNTS_BACK = re.compile(_BETWEEN + _BACK_WORD, re.IGNORECASE)
+_COUNTS_ON = re.compile(
+    _BETWEEN + r"(?:nach\b|ab\b|seit\b|später\b|spaeter\b|nachdem\b|im\s+anschluss|after\b|from\b|of\b"
+    r"|following\b|later\b|since\b)",
+    re.IGNORECASE,
+)
+# A notice period "to" an end: "mit einer Frist von drei Monaten zum 31.03.2027", "3 Monate zum Monatsende",
+# "three months' notice to the end of the term" — counted back from that end by definition (§§ 573c, 622 BGB).
+_COUNTS_TO_END = re.compile(
+    _BETWEEN
+    + r"(?:zum\s+(?:\d|ende\b|ablauf\b|schluss\b|ultimo\b|letzten\b|(?:monats|quartals|jahres|halbjahres"
+    r"|kalendermonats|kalenderjahres|vertrags|laufzeit)\w*)|['’]?s?\s*notice\s+(?:to|at|for)\s+the\s+end\b)",
+    re.IGNORECASE,
+)
+# A word that counts back a few words after the period, before a comma ends its clause, but not right after it
+# ("zwei Wochen und damit rechtzeitig vor Kursbeginn") — never a comparison ("wie vorher vereinbart", "as before").
+_BACK_NEARBY = re.compile(
+    r"^[^.;:!?,\n]{0,60}?(?<!\bwie\s)(?<!\bas\s)\b" + _BACK_WORD,
+    re.IGNORECASE,
+)
+_NEARBY_WORDS = 5  # the words looked at after a period: a "vor" among its first four, and the word after it
+
+Direction = Literal["back", "on", "nearby", "to_end"]
+
+
+def period_directions(text: str, amount: int, unit: PeriodUnit) -> set[Direction]:
+    """Which way ``text`` counts the period ``abs(amount)`` ``unit`` (equal periods alike: 2 weeks ≡ 14 days):
+    ``back`` when a word that counts back follows it right away ("zwei Wochen vor Kursbeginn", "spätestens 14 Tage
+    vorher", "zwei Wochen (14 Tage) vor", "two weeks before", "7 days prior to", "in advance"), ``on`` when one that
+    counts on does ("14 Tage nach Zugang", "ab Rechnungsdatum", "within 14 days of"), ``nearby`` when a word that
+    counts back stands a few words after it in its clause ("zwei Wochen und damit rechtzeitig vor Kursbeginn"),
+    ``to_end`` for a notice period to an end ("mit einer Frist von drei Monaten zum 31.03.2027", "3 Monate zum
+    Monatsende", "three months' notice to the end of the term"), which counts back from that end.
+
+    "vor" that governs no period is none of these: before the period ("vor Ablauf von zwei Wochen nach Zugang"),
+    in another clause or sentence ("innerhalb von 14 Tagen ein, damit wir vor Ablauf …", "innerhalb von 14 Tagen.
+    Vor Ablauf der Frist …"), a comparison ("wie vorher vereinbart"), "vor allem", "vor Ort", the court or
+    authority something is lodged with ("innerhalb eines Monats Klage vor dem Sozialgericht", "vor Gericht"), or a
+    separable verb's particle at a clause's end ("legen Sie uns 14 Tage vor.")."""
+    plain = fold_punctuation(text)
+    wanted = _canonical_period(abs(amount), unit)
+    found: set[Direction] = set()
+    for match in _PERIOD_MENTION.finditer(plain):
+        number, word = match.group("number").casefold(), match.group("unit").casefold()
+        count = int(number) if number.isdecimal() else _NUMBER_WORDS[number]
+        if _canonical_period(count, _UNITS[word]) != wanted:
+            continue
+        rest = plain[match.end() :]
+        if _COUNTS_BACK.match(rest):
+            found.add("back")
+        elif _COUNTS_TO_END.match(rest):
+            found.add("to_end")
+        elif _COUNTS_ON.match(rest):
+            found.add("on")
+        elif _BACK_NEARBY.match(" ".join(rest.split()[:_NEARBY_WORDS])):
+            found.add("nearby")
+    return found
+
+
+def _direction(spec: DateSpec, quote: str) -> Literal["flip", "unclear"] | None:
+    """What the words of a relative spec (its ``text`` and its item's quote) say of its direction against its
+    amount: ``flip`` for a period they count back that the reading counts forward from a date it names
+    (``explicit_date``); ``unclear`` when they count it both ways or leave it open, count it back with no date to
+    count back from, or the reading counts back what they don't; ``None`` when they agree or say nothing. A notice
+    period to an end (``to_end``: "Frist von drei Monaten zum 31.03.2027") counts back too: it agrees with a backward
+    reading, and turns a notice read forward from the date it names; other dates "zum" an end are left as read."""
+    if spec.type != "relative" or spec.amount is None or spec.unit is None or spec.amount == 0:
+        return None
+    words = f"{spec.text}\n{quote}"
+    found = period_directions(words, spec.amount, spec.unit)
+    if spec.day_of_month is not None and _ends_back(words, spec.amount, spec.unit):
+        found.add("back")  # "bis zum Ende des Vormonats": the month before the event, counted back
+    if "to_end" in found and "on" not in found and not found & {"back", "nearby"}:
+        if spec.amount < 0:
+            return None
+        return "flip" if spec.nature == "notice" and spec.anchor == "explicit_date" else None
+    found.discard("to_end")
+    back = "back" in found and "on" not in found
+    if spec.amount < 0:
+        return None if back else "unclear"
+    if back:
+        return "flip" if spec.anchor == "explicit_date" else "unclear"
+    # both ways at once, or only a word a few words on: open (a word right after the period decides alone)
+    return "unclear" if "back" in found or found == {"nearby"} else None
+
+
+def _ends_back(text: str, amount: int, unit: PeriodUnit) -> bool:
+    """Whether ``text`` names the end of a month so many months (``abs(amount)`` ``unit``) back from the event the
+    period comes before (:func:`month_ends_named`: "bis zum Ende des Vormonats", "zum Monatsende vor Kursbeginn",
+    "bis zum 15. des vorangehenden Monats")."""
+    months, counted = _canonical_period(abs(amount), unit)
+    return counted == "months" and any(named == -months for named, _ in month_ends_named(text))
+
+
+def counted_back(spec: DateSpec, quote: str) -> DateSpec:
+    """``spec`` as the rules engine counts it: a period its words count back that the reading counts forward from a
+    date it names ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as +2 weeks from 14.01.2027) gets a
+    negative amount — counted back, it never ends later than the letter's day (§ 193 BGB extends only a period
+    that runs forward). Graded by :func:`direction_reasons` (``PERIOD_COUNTED_BACK``)."""
+    if _direction(spec, quote) != "flip":
+        return spec
+    return spec.model_copy(update={"amount": -(spec.amount or 0)})
+
+
+#: The kinds of day a period may be counted in, which a reading may mix up: calendar days, working days (Monday to
+#: Friday: "Arbeitstage", "business days") and Werktage (Monday to Saturday).
+_DAY_UNITS: tuple[PeriodUnit, ...] = ("days", "business_days", "werktage")
+UNIT_PHRASES: dict[PeriodUnit, str] = {
+    "days": "calendar days",
+    "business_days": "working days (Monday to Friday)",
+    "werktage": "Werktage (Monday to Saturday)",
+}
+
+
+def quote_unit(spec: DateSpec, quote: str) -> DateSpec:
+    """``spec`` as the rules engine counts it: a period of days its quote counts in another kind of day than the
+    reading ("innerhalb von 5 Werktagen" read as 5 business days, "binnen 10 Arbeitstagen" read as 10 days) is
+    counted in the quote's — the letter's own words: never the later end of a misread unit, and the law's when the
+    letter's is later. Only when the quote states that number of days in exactly one other kind and not in the
+    reading's (:func:`parse_periods`); graded as the period not stated (``PERIOD_NOT_IN_QUOTE``, one level lower)."""
+    if spec.type != "relative" or spec.amount is None or spec.unit not in _DAY_UNITS:
+        return spec
+    stated = {_canonical_period(n, u) for n, u in parse_periods(quote)}
+    amount = abs(spec.amount)
+    if (amount, spec.unit) in stated:
+        return spec
+    others = [unit for unit in _DAY_UNITS if unit != spec.unit and (amount, unit) in stated]
+    return spec.model_copy(update={"unit": others[0]}) if len(others) == 1 else spec
+
+
+def direction_reasons(quote: str, spec: DateSpec) -> list[str]:
+    """Whether a relative spec runs the way its words say (:func:`period_directions` over its ``text`` and
+    ``quote``): ``[PERIOD_COUNTED_BACK]`` when Ordnung counts it back instead of forward (:func:`counted_back`), one
+    level lower; ``[PERIOD_DIRECTION_UNCLEAR]`` when the words leave the direction open or say the other way
+    without a date to count back from (the reading's date, ``low``); ``[]`` otherwise."""
+    found = _direction(spec, quote)
+    if found == "flip":
+        return [PERIOD_COUNTED_BACK]
+    return [PERIOD_DIRECTION_UNCLEAR] if found == "unclear" else []
+
+
+_DAY_IN_A_MONTH = (
+    r"(?:(?P<end>ende|schluss|ultimo|letzten\s+tag)|(?P<lapse>ablauf)|(?P<middle>mitte)"
+    r"|(?P<start>anfang|beginn|ersten\s+tag)"
+    rf"|(?P<digits>{_DAY_NUMBER})\.(?:\s*tag)?|(?P<word>{_GERMAN_ORDINAL})e[mnrs]?\s+tag)"
+)
+# "vor" after a month that names the event it comes before ("bis zum Ende des Monats vor Kursbeginn"): not a separable
+# verb's particle at a clause's end ("legen Sie es bis Ende des Monats vor."), "vor Ort", "vor allem", nor the court
+# or authority something is lodged with (as :data:`_BACK_WORD`).
+_BEFORE_EVENT = (
+    r"\s+vor\b(?!\s*(?:[.;:!?,)]|$)|\s+(?:allem|ort)\b"
+    r"|\s+(?:(?:dem|der|einem|einer)\s+)?\w*(?:gericht|behörde|kammer|amt)\b)"
+)
+_MONTH_END_PHRASE = re.compile(
+    rf"""(?<![\w.])
+    (?: {_DAY_IN_A_MONTH}\s+(?:des|eines|dieses)\s+
+        (?:(?P<nth>{_MONTH_ORDINAL})e[mnrs]?\s+|(?P<nth_digits>\d{{1,2}})\.\s*)?
+        (?:auf\s+(?:[^\W\d_]+\s+){{1,4}}?)?
+        (?:(?P<next>folgenden|nächsten|naechsten|kommenden)|(?P<after_next>übernächsten|uebernaechsten)
+          |(?P<prev>vorangegangenen|vorangehenden|vorhergehenden|vorherigen|vorigen)
+          |laufenden|jeweiligen|gleichen|selben|betreffenden)?\s*
+        (?:(?P<following>folgemonats)|(?P<previous>vormonats)|(?P<calendar>kalender)?monats)\b
+        (?P<follows>,?\s+(?:der|welcher)\s+auf\s+(?:[^\W\d_]+\s+){{1,4}}?folgt)?
+        (?:(?P<open>\s+(?:nach|ab|seit)\b)|(?P<before>{_BEFORE_EVENT}))?
+      | (?P<english>(?P<e_end>end|last\s+day)|(?P<e_middle>middle)|(?P<e_start>beginning|start|first\s+day)
+          |(?P<e_digits>{_DAY_NUMBER})(?:st|nd|rd|th))
+        \s+of\s+(?:the\s+)?(?:(?P<e_nth>{_ENGLISH_MONTH_ORDINAL})\s+)?
+        (?:(?P<e_next>following|next|subsequent)|(?P<e_prev>previous|preceding|prior)|current|same)?\s*
+        (?:calendar\s+)?month\b
+        (?:(?P<e_after>\s+(?:following|after)\b)|(?P<e_before>\s+(?:before|preceding|prior\s+to)\b))?
+      | (?P<monatsende>monatsende|monatsletzten)(?P<m_before>{_BEFORE_EVENT})?
+    )""",
+    re.IGNORECASE | re.VERBOSE,
+)
+# The words that count a month end on from the period's start, or back from the event it comes before.
+_MONTHS_ON = ("next", "following", "follows", "e_next", "e_after")
+_MONTHS_BACK = ("prev", "previous", "before", "e_prev", "e_before", "m_before")
+
+
+def _named_day(match: re.Match[str]) -> int:
+    if match.group("end") or match.group("lapse") or match.group("e_end") or match.group("monatsende"):
+        return _MONTH_END
+    if match.group("middle") or match.group("e_middle"):
+        return _MONTH_MIDDLE
+    if match.group("start") or match.group("e_start"):
+        return _MONTH_START
+    digits = match.group("digits") or match.group("e_digits")
+    return int(digits) if digits else _ORDINAL_WORDS[match.group("word").casefold()]
+
+
+def _months_on(match: re.Match[str]) -> int | None:
+    """How many months on the month a period ends in is (negative: back, before the event it comes before);
+    ``None`` when the words don't say which month, or name a period rather than a month's end: "bis zum Ablauf
+    des zwölften Monats nach Zugang" (a plain month, no calendar month and no following one) is twelve months,
+    ending on the day of the same number (§ 188 Abs. 2 BGB: :func:`parse_periods`), not on the twelfth month's
+    last day — the earlier day the law counts."""
+    back = any(match.group(name) for name in _MONTHS_BACK)
+    nth = match.group("nth") or match.group("e_nth")
+    count = _ORDINAL_WORDS[nth.casefold()] if nth else None
+    if count is None and match.group("nth_digits"):
+        count = int(match.group("nth_digits"))
+    if count is not None:
+        named_month = match.group("calendar") or any(
+            match.group(name) for name in ("next", "after_next", "following", "follows", "prev", "previous")
+        )
+        if match.group("lapse") and not named_month:
+            return None
+        return -count if back else count
+    if match.group("after_next"):
+        return 2
+    if any(match.group(name) for name in _MONTHS_ON):
+        return 1
+    if back:
+        return -1
+    return None if match.group("open") else 0
+
+
+def month_ends_named(text: str) -> set[tuple[int, int]]:
+    """The ``(months, day)`` ``text`` names as the end of a period: so many months on from its start, then that day
+    of the month (a month's end is 31, its last day; its middle 15, its start 1: § 192 BGB) — "bis zum Ende des auf
+    den Zugang folgenden Monats" and "Ende des Folgemonats" are ``(1, 31)``, "am 15. des Folgemonats" ``(1, 15)``,
+    "zum Ende des dritten auf die Bekanntgabe folgenden Kalendermonats" ``(3, 31)``, "bis zum Ablauf des zweiten
+    Kalendermonats nach dem Zugang" and "bis zum Ablauf des übernächsten Monats" ``(2, 31)``, "bis zum Ende des
+    Monats" and "zum Monatsende" ``(0, 31)``, "by the end of the month following receipt" ``(1, 31)``. Months
+    counted back from the event the period comes before are negative: "bis zum Ende des Vormonats", "zum
+    Monatsende vor Kursbeginn" and "bis zum Ende des Monats vor dem Umzug" are ``(-1, 31)``, "am 15. des
+    vorangehenden Monats" ``(-1, 15)``, "by the end of the previous month" ``(-1, 31)``. "Ende des Monats nach
+    Zugang" names none: it doesn't say which month; nor does "bis zum Ablauf des zwölften Monats nach Zugang",
+    a period of twelve months (:func:`_months_on`)."""
+    named: set[tuple[int, int]] = set()
+    for match in _MONTH_END_PHRASE.finditer(fold_punctuation(text)):
+        months = _months_on(match)
+        if months is not None:
+            named.add((months, _named_day(match)))
+    return named
+
+
+def _end_day_reasons(
+    quote: str, signed: tuple[int, PeriodUnit], day: int, stated: set[tuple[int, PeriodUnit]]
+) -> list[str]:
+    """The reasons for a relative spec's period (``signed``, canonical: :func:`_canonical_period`, negative when
+    counted back) that ends on ``day`` of its month (``DateSpec.day_of_month``): none when its quote names its months
+    and that day together, the same way (:func:`month_ends_named`: "bis zum Ende des Vormonats" is one month back,
+    day 31); else the period's length must be stated as any other (``stated``: the quote's periods) or by those
+    words — which way it runs is :func:`direction_reasons`' — and the day named (:func:`month_ends_named`,
+    :func:`days_of_month_named`)."""
+    named = month_ends_named(quote)
+    if signed[1] == "months" and (signed[0], day) in named:
+        return []
+    months = {(abs(count), "months") for count, _ in named}
+    period = (abs(signed[0]), signed[1])
+    reasons = [] if period in stated | months else [PERIOD_NOT_IN_QUOTE]
+    if day not in {named_day for _, named_day in named} | days_of_month_named(quote):
+        reasons.append(END_DAY_NOT_IN_QUOTE)
+    return reasons
+
+
+# --------------------------------------------------------------------------------------------------
+# The day a period counts from, written elsewhere in the letter
+# --------------------------------------------------------------------------------------------------
+
+# The events a period counts from, as an item's words name them after the word that counts from them ("vierzehn
+# Tage ab dem Tag der Lieferung", "zwei Wochen vor Kursbeginn") and as a letter writes them beside the day they
+# happened ("mit der Lieferung am 17.12.2026", "Kursbeginn: 14.01.2027", "Das Mietverhältnis endet am 30.06.2027").
+_EVENT_WORDS: dict[str, str] = {
+    "delivery": (
+        r"\w*lieferung|geliefert|liefertag|lieferdatum|zugestellt|\w*zustell\w*|zugang|zugegangen|erhalt|erhalts"
+        r"|erhalten|empfang|empfangen|ankunft|angekommen|eingetroffen|eintreffen|übergabe|übergeben|ausgehändigt"
+        r"|aushändigung|einwurf|eingeworfen|eingelegt|(?<!post\s)gebracht|delivery|delivered|receipt|received"
+        r"|arrival|arrived"
+    ),
+    # the contract's conclusion: "ab Vertragsschluss", "mit dem Tag, an dem der Vertrag geschlossen wurde"
+    "conclusion": (
+        r"\w*vertragsschlus\w*|\w*vertragsabschlus\w*|abschluss|abgeschlossen|geschlossen|unterschrieben|unterzeichnet"
+        r"|unterschrift|unterzeichnung|vertragsdatum|conclu\w*|signed|signing"
+    ),
+    "order": r"bestell\w*|kaufdatum|auftragsdatum|order|ordered|orders|purchased?",
+    "start": (
+        r"\w*beginn|beginnt|begonnen|beginnend|\w*start|startet|anfang|\w*antritt|einzug|inkrafttreten|in\s+kraft"
+        r"|begins?|beginning|starts?|commence\w*"
+    ),
+    "end": (
+        r"ende|(?:vertrags|miet|arbeits|beschäftigungs|dienst|laufzeit|kurs|leasing|versicherungs|ausbildungs)ende"
+        r"|endet|enden|beendet|beendigung|\w*ablauf|ausläuft|auszug|kündig\w*|gekündigt|ends?|ending|expires?|expiry"
+        r"|terminat\w*"
+    ),
+    "appointment": (
+        r"termin|termine|termins|(?:gerichts|verhandlungs|untersuchungs|behandlungs|besichtigungs|beratungs|gesprächs"
+        r"|anhörungs|impf|arzt|vorstellungs|abhol|übergabe)termin\w*|veranstaltung\w*|sitzung\w*|verhandlung\w*"
+        r"|untersuchung\w*|besichtigung\w*|umzug\w*|appointment\w*|meeting\w*|hearing\w*"
+    ),
+    # the letter's own date ("nach dem Briefdatum", "ab heute", "within 14 days of the date of this letter")
+    "letter": (
+        r"briefdatum|ausstellungsdatum|datum\s+(?:dieses|des|unseres)\s+(?:schreibens|briefes|bescheides?)"
+        r"|heute|heutigen\s+(?:tag|datum)|date\s+of\s+(?:this|the|our)\s+(?:letter|notice)|letter\s+date|today"
+    ),
+    # an invoice's date ("14 Tage nach Rechnungsdatum", "within 14 days of the invoice date")
+    "invoice": (
+        r"rechnungsdatum|rechnungsstellung|datum\s+(?:dieser|der|unserer)\s+rechnung|invoice\s+date"
+        r"|date\s+of\s+(?:this|the|our)\s+invoice"
+    ),
+}
+_EVENTS = {
+    event: re.compile(rf"(?<![^\W\d_])(?:{words})(?![^\W\d_])", re.IGNORECASE)
+    for event, words in _EVENT_WORDS.items()
+}
+# Events that have happened when a period starts from them: a delivery, conclusion or order the letter writes as yet
+# to come or planned ("wird am 20.01.2027 geliefert", "Lieferung voraussichtlich am …") is no day it happened.
+_HAPPENED = frozenset({"delivery", "conclusion", "order"})
+_PENDING_EVENT = re.compile(
+    r"\b(?:wird|werden|würde|würden|soll|sollen|voraussichtlich|geplant\w*|erwartet\w*|will|shall|expected"
+    r"|planned|scheduled)\b",
+    re.IGNORECASE,
+)
+# … nor a day only a bound or a promise of it ("Lieferung bis spätestens 20.12.2026", "frühestens ab dem …", "delivered
+# by 20 December 2026", "Die Lieferung erfolgt am 20.12.2026", "kommt am …"): the event may come on another day.
+_BOUND_OR_PROMISE = re.compile(
+    r"\b(?:bis|spätestens|frühestens|innerhalb|binnen|ab|nach|vor|until|by|before|after|from|no\s+later\s+than)"
+    r"\s+(?:(?:zum|zur|dem|den|spätestens|frühestens|einschließlich|the)\s+)*$"
+    r"|\b(?:erfolgt|erfolgen|kommt|kommen)\s+(?:\S+\s+){0,2}?$",
+    re.IGNORECASE,
+)
+# The day of another document, not the day an end comes ("Ihre Kündigung vom 15.11.2026"): never the end's day.
+_DOCUMENT_DAY = re.compile(r"\b(?:vom|from|dated|seit|ab)\s*$", re.IGNORECASE)
+# A day that belongs to the word right before it ("Ihre Bestellung vom 26.11.2026", "Der Mahnbescheid vom
+# 16.10.2026 ist Ihnen zugestellt worden", "your order dated 26 November 2026"): that word's event, no other.
+_OWNED = re.compile(r"(?<![^\W\d_])([^\W\d_]+)\s+(?:vom|dated)\s*$", re.IGNORECASE)
+# The labels beside a letter's or invoice's own date on its page: "Datum: 18.12.2026", "Rechnungsdatum 10.12.2026".
+_DATE_LABELS = {
+    "letter": re.compile(r"(?<![^\W\d_])(?:datum|briefdatum|ausstellungsdatum|date)\s*:?\s*$", re.IGNORECASE),
+    "invoice": re.compile(
+        r"(?<![^\W\d_])(?:rechnungsdatum|datum\s+der\s+rechnung|invoice\s+date)\s*:?\s*$", re.IGNORECASE
+    ),
+}
+# A word that counts a period from an event, which its next words name ("ab dem Tag der Sofalieferung", "Die Frist
+# beginnt an dem Tag, an dem Sie die letzte Ware erhalten haben").
+_COUNTED_FROM = re.compile(
+    r"\b(?:nach|ab|seit|vor|mit|beginnt|beginnen|läuft|laufen|from|after|before|following|since|of|begins|runs)\b",
+    re.IGNORECASE,
+)
+# One that counts back to an event its sentence has already named, which is yet to come ("Können Sie den Termin nicht
+# wahrnehmen, sagen Sie ihn bitte drei Werktage vorher ab") — no comparison ("wie vorher").
+_COUNTED_BACK_TO = re.compile(
+    r"\b(?<!wie\s)(?:vorher|zuvor|davor|vorab|im\s+voraus|beforehand|in\s+advance)\b", re.IGNORECASE
+)
+_TO_COME = ("appointment", "start")
+_COUNTED_FROM_REACH = 80  # the characters after it looked at for the event's word, within its sentence
+# The words that pick one of several such days: "ab dem Tag, an dem die letzte Ware … angekommen ist".
+_PICK_LAST = re.compile(r"\b(?:letzte[mnrs]?|last|final)\b", re.IGNORECASE)
+_PICK_FIRST = re.compile(r"\b(?:erste[mnrs]?|first)\b", re.IGNORECASE)
+_BESIDE = 40  # the characters that may stand between an event's word and the day the letter writes beside it
+_WORDS_END = re.compile(r"[.;:!?](?=\s|$)")
+# Where a letter's text breaks: a column gap or a blank line (a cell barrier); a sentence's end before the next
+# sentence's capital (not "Nr. 4", "z. B. die"); a short line that ends no sentence (a heading, a subject line:
+# "Kündigung des Mietverhältnisses"), never one that runs on (",", ":", "-").
+_GAP = re.compile(r"[ \t]{3,}|\n[ \t]*\n")
+_BREAK = re.compile(r"\||[.;!?](?=\s+[\"„(]?[A-ZÄÖÜ]|\s*\||\s*$)|(?<=[^\n,:;-])\n")
+_SHORT_LINE = 60
+# A day written in a sentence's words, not as a line's date ("Berlin, 05.01.2027"): "am 20.11.2026", "Ihre
+# Bestellung vom 26.11.2026", "am Freitag, dem 18.12.2026", "on 5 December 2026".
+_IN_WORDS = re.compile(r"\b(?:am|vom|zum|on)\s+(?:[^\W\d_]+,?\s+){0,2}$", re.IGNORECASE)
+
+
+@dataclass(frozen=True, slots=True)
+class _Counted:
+    """An event an item's words count a period from, and which of several days of it they pick, if any."""
+
+    event: str
+    pick: Literal["last", "first"] | None
+
+
+@dataclass(frozen=True, slots=True)
+class _Written:
+    """A day a letter writes with a year, the words right before and after it (:func:`_written`), its sentence, and
+    whether it is the only day that sentence writes, in its words (:data:`_IN_WORDS`)."""
+
+    day: date
+    before: str
+    after: str
+    sentence: str
+    alone: bool
+
+
+def _events_counted_from(words: Sequence[str]) -> set[_Counted]:
+    """The events ``words`` (an item's quote, its spec's words the letter writes) count a period from: an event's word
+    in the sentence a few words after a word that counts from it ("nach dem Briefdatum", "ab dem Tag der
+    Sofalieferung", "vor Kursbeginn", "of the invoice date"), or an appointment's or a start's before one that counts
+    back to it ("Können Sie den Termin nicht wahrnehmen, … drei Werktage vorher")."""
+
+    def named(said: str, events: Iterable[str]) -> set[_Counted]:
+        pick: Literal["last", "first"] | None = (
+            "last" if _PICK_LAST.search(said) else "first" if _PICK_FIRST.search(said) else None
+        )
+        return {_Counted(event, pick) for event in events if _EVENTS[event].search(said)}
+
+    found: set[_Counted] = set()
+    for text in words:
+        folded = fold_punctuation(text)
+        for counted in _COUNTED_FROM.finditer(folded):
+            window = folded[counted.end() : counted.end() + _COUNTED_FROM_REACH]
+            stop = _WORDS_END.search(window)
+            found |= named(window[: stop.start()] if stop else window, _EVENTS)
+        for back in _COUNTED_BACK_TO.finditer(folded):
+            found |= named(_WORDS_END.split(folded[: back.start()])[-1], _TO_COME)
+    return found
+
+
+def _flow(text: str) -> str:
+    """A page's text with a column gap or a blank line as a barrier ("|"), its lines kept."""
+    return _GAP.sub(" | ", fold_punctuation(join_hyphenated(text).replace("\r\n", "\n").replace("\r", "\n")))
+
+
+def _written(texts: Sequence[str]) -> list[_Written]:
+    """Every day the letter's ``texts`` write with a year (not an ambiguous "03/05/2026"): the words right before it
+    and right after it on its line — at most :data:`_BESIDE` characters, within its cell and sentence, never past
+    another date — and its sentence (within its cell), and whether it is that sentence's only day, written in its
+    words (:data:`_IN_WORDS`: never a line's own date, "Berlin, 05.01.2027", before the next line's words)."""
+    found: list[_Written] = []
+    for text in texts:
+        flow = _flow(text)
+        spans = [span for span in date_spans(flow) if not span[2].ambiguous and span[2].year is not None]
+        masked = list(flow)
+        for span_start, span_end, _ in spans:
+            masked[span_start:span_end] = "0" * (span_end - span_start)
+        plain = "".join(masked)  # a date's own dots end no sentence
+        breaks = [
+            stop
+            for stop in _BREAK.finditer(plain)
+            if stop.group() != "\n" or _short_line(plain, stop.start())
+        ]
+        for index, (start, end, mention) in enumerate(spans):
+            day = mention.as_date()
+            if day is None:
+                continue
+            opens = max((stop.end() for stop in breaks if stop.end() <= start), default=0)
+            closes = next((stop.start() for stop in breaks if stop.start() >= end), len(flow))
+            sentence = (opens, closes)
+            alone = sum(sentence[0] <= other < sentence[1] for other, _, _ in spans) == 1
+            low = max(start - _BESIDE, opens, spans[index - 1][1] if index else 0)
+            line_end = flow.find("\n", end)
+            high = min(
+                end + _BESIDE,
+                sentence[1],
+                spans[index + 1][0] if index + 1 < len(spans) else len(flow),
+                line_end if line_end >= 0 else len(flow),
+            )
+            before = flow[low:start]
+            alone = alone and bool(_IN_WORDS.search(before))
+            found.append(_Written(day, before, flow[end:high], flow[sentence[0] : sentence[1]], alone))
+    return found
+
+
+def _short_line(text: str, newline: int) -> bool:
+    """Whether the line that ends at ``newline`` is short: a heading or a subject line, no wrapped sentence's."""
+    return newline - (text.rfind("\n", 0, newline) + 1) < _SHORT_LINE
+
+
+def _for_event(event: str, written: _Written, letter_date: date | None = None) -> bool:
+    """Whether the letter writes ``written`` as the day of ``event``: an event's word right beside it, or anywhere in
+    its sentence when it is the only day there ("Sie haben heute, am 20.11.2026, … den Wartungsvertrag
+    unterschrieben"); a day that belongs to the word before it only for that word's event (:data:`_OWNED`: "Der
+    Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden" is no delivery day); never a day yet to come of an
+    event that must have happened (:data:`_HAPPENED`: written as to come, :data:`_PENDING_EVENT`; after the letter's
+    own date, ``letter_date``, as read; or only as a bound or a promise, :data:`_BOUND_OR_PROMISE`: "Lieferung bis
+    spätestens 20.12.2026", "Die Lieferung erfolgt am …"), nor an end's day written as another document's ("Ihre
+    Kündigung vom 15.11.2026")."""
+    pattern = _EVENTS[event]
+    if event in _HAPPENED and (
+        _PENDING_EVENT.search(written.sentence)
+        or (letter_date is not None and written.day > letter_date)
+        or _BOUND_OR_PROMISE.search(written.before)
+    ):
+        return False
+    if event == "end" and _DOCUMENT_DAY.search(written.before):
+        return False
+    owner = _OWNED.search(written.before)
+    if owner is not None:
+        return bool(pattern.search(owner.group(1)))
+    beside = bool(pattern.search(written.before) or pattern.search(written.after))
+    return beside or (written.alone and bool(pattern.search(written.sentence)))
+
+
+def _event_days(event: str, texts: Sequence[str], letter_date: date | None) -> set[date]:
+    """The days the letter writes for ``event`` (:func:`_for_event`: one that must have happened never after the
+    letter's date, ``letter_date``, as read), or — for the letter's own date or its invoice's — beside its label, else
+    the letter's date when the letter writes it."""
+    written = _written(texts)
+    if event not in ("letter", "invoice"):
+        return {found.day for found in written if _for_event(event, found, letter_date)}
+    own = (
+        {letter_date}
+        if letter_date is not None and letter_date in {found.day for found in written}
+        else set()
+    )
+    labelled = {found.day for found in written if _DATE_LABELS[event].search(found.before)}
+    return (labelled or own) if event == "invoice" else (own or labelled)
+
+
+def anchor_written_for(
+    words: Sequence[str], anchor: date, texts: Sequence[str], letter_date: date | None
+) -> bool:
+    """Whether the day a period counts from (an ``explicit_date`` anchor its item's sentence doesn't write) is the day
+    the letter writes for the event its words count from — ``words``: the item's quote and its spec's words the letter
+    writes; ``texts``: the letter's visible text; ``letter_date``: the letter's own date as read.
+
+    The words name the event after a word that counts from it (:func:`_events_counted_from`): a delivery ("ab dem
+    Tag der Sofalieferung", "nach Erhalt der Ware"), the contract's conclusion ("ab Vertragsschluss"), an order, a
+    start ("vor Kursbeginn"), an end ("vor dem Ende des Mietverhältnisses"), an appointment ("vor dem Termin", or "den
+    Termin … drei Werktage vorher"), or the letter's own date ("nach dem Briefdatum", "nach Rechnungsdatum"). The
+    letter must write the day for that event (:func:`_for_event`: "mit der heutigen Lieferung am 17.12.2026", "Der Kurs
+    beginnt am 14.01.2027"), or — the letter's own date — as its date ("Musterauenhof, 18.12.2026" read as the letter's
+    date) or beside its label ("Rechnungsdatum: 10.12.2026"). It must be the only day the letter writes for that event, or the one the words
+    pick ("die letzte Ware": the latest of two deliveries, "the first": the earliest). Any other day — one the letter
+    doesn't write, writes for something else, or writes for the same event beside another the words don't choose
+    between — stays unconfirmed (``DATE_NOT_IN_QUOTE``)."""
+    for counted in _events_counted_from(words):
+        days = _event_days(counted.event, texts, letter_date)
+        if anchor not in days:
+            continue
+        picked = max(days) if counted.pick == "last" else min(days) if counted.pick == "first" else None
+        if len(days) == 1 or anchor == picked:
+            return True
+    return False
+
+
+# --------------------------------------------------------------------------------------------------
 # Spec consistency
 # --------------------------------------------------------------------------------------------------
 
@@ -917,10 +1561,15 @@ def _fixed_reasons(spec: DateSpec, mentions: list[DateMention]) -> list[str]:
 def _relative_reasons(quote: str, spec: DateSpec, mentions: list[DateMention]) -> list[str]:
     if spec.amount is None or spec.unit is None:
         return [INCOMPLETE_SPEC]
-    reasons: list[str] = []
     stated = {_canonical_period(n, u) for n, u in parse_periods(quote)}
-    if _canonical_period(spec.amount, spec.unit) not in stated:
-        reasons.append(PERIOD_NOT_IN_QUOTE)
+    # a period counted back is stated by its length ("zwei Wochen vor …" for -2 weeks)
+    period = _canonical_period(abs(spec.amount), spec.unit)
+    if spec.day_of_month is not None:
+        reasons = _end_day_reasons(
+            quote, _canonical_period(spec.amount, spec.unit), spec.day_of_month, stated
+        )
+    else:
+        reasons = [] if period in stated else [PERIOD_NOT_IN_QUOTE]
     if spec.anchor == "explicit_date":
         anchor = _iso_date(spec.anchor_date)
         if anchor is None or not any(m.as_date() == anchor for m in mentions):
@@ -985,6 +1634,9 @@ REASON_TEXT: dict[str, str] = {
     INCOMPLETE_SPEC: "Part of the date description is missing — please check it.",
     WORKING_DAY_NOT_IN_QUOTE: "The working day (e.g. “the 3rd working day”) doesn't appear in the sentence it was taken from — please check it.",
     DAY_OF_MONTH_NOT_IN_QUOTE: "The day of the month (e.g. “on the 1st of each month”) doesn't appear in the sentence it was taken from — please check it.",
+    END_DAY_NOT_IN_QUOTE: "The day of the month the period ends on (e.g. “the end of the following month”) doesn't appear in the sentence it was taken from — please check it.",
+    PERIOD_COUNTED_BACK: "The letter counts this period back from its date (“… before”), so Ordnung counted it back, to the earlier date — please check it.",
+    PERIOD_DIRECTION_UNCLEAR: "It isn't clear whether the letter counts this period forward or back from its date — please check the date against the letter.",
     READING_INCOMPLETE: "Ordnung took this deadline from the letter's own instructions on how to object, because Claude's reading left it out — check it against the letter.",
     DEADLINE_LEFT_OUT: "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.",
 }
@@ -998,6 +1650,8 @@ _NOTED_REASONS = {text: reason for reason, text in REASON_TEXT.items()} | {
     _EARLIER_READING_INCOMPLETE: READING_INCOMPLETE
 }
 _FAILURES: dict[Confidence, int] = {"high": 0, "medium": 1, "low": 2}
+#: Reasons that make a date ``low`` on their own (:func:`grade_reading`).
+_LOW_REASONS = frozenset({AMBIGUOUS_DATE, READING_INCOMPLETE, DEADLINE_LEFT_OUT, PERIOD_DIRECTION_UNCLEAR})
 
 
 def grade_reading(
@@ -1006,10 +1660,12 @@ def grade_reading(
     """Apply the § 21 confidence rubric's reading conditions on top of the engine's own grade.
 
     Each failed condition (quote not located in the page text, quote not stating the DateSpec, the
-    amount, the working day or the day of the month: any ``reasons``) lowers the confidence one level; an ambiguous numeric
-    date makes it ``low``, and so does a date Ordnung worked out itself because the reading left it out
-    (:data:`READING_INCOMPLETE`, :mod:`ordnung.ingest.gaps`) — however sure the engine is of a period with an
-    explicit start. Reasons are added to the receipt's warnings (:data:`REASON_TEXT`).
+    amount, the working day or the day of the month, a period counted back against the reading:
+    any ``reasons``) lowers the confidence one level; an ambiguous numeric date makes it ``low``, and so do a
+    period whose words leave open which way it counts (:data:`PERIOD_DIRECTION_UNCLEAR`) and a date Ordnung worked
+    out itself because the reading left it out (:data:`READING_INCOMPLETE`, :mod:`ordnung.ingest.gaps`) — however
+    sure the engine is of a period with an explicit start. Reasons are added to the receipt's warnings
+    (:data:`REASON_TEXT`).
     """
     failures = _FAILURES[receipt.confidence]
     notes: list[str] = []
@@ -1019,7 +1675,7 @@ def grade_reading(
     if reasons:
         failures += 1
         notes.extend(REASON_TEXT.get(reason, reason) for reason in reasons)
-    if AMBIGUOUS_DATE in reasons or READING_INCOMPLETE in reasons or DEADLINE_LEFT_OUT in reasons:
+    if any(reason in _LOW_REASONS for reason in reasons):
         failures = max(failures, 2)
     confidence: Confidence = "high" if failures == 0 else "medium" if failures == 1 else "low"
     return receipt.model_copy(update={"confidence": confidence, "warnings": [*receipt.warnings, *notes]})

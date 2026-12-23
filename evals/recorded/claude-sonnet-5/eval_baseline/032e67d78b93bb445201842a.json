@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6ba0bf9cafe6f85a1c5c8a2b88c1857d90d01e5e2ee4a92f051b576fb8ce6698\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:05:25+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[5000],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Bezirksamt Beispielchalcedon von Berlin\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WoA 21-ZwE-3307/26\"}],\"remedy_type\":\"widerspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the decision\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.\",\"computation\":\"The letter is dated Fri 2026-12-18 and names no separate, later posting date, so the posting day equals the letter's date, Fri 18 Dec 2026. The letter itself states the deemed-delivery rule applicable here: 'gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben' (§ 41 Abs. 2 VwVfG via the Berlin VwVfG, a non-tax, non-social-law authority, so the 4th day is not shifted off a weekend/holiday). Counting 4 days from Fri 18 Dec 2026: Sat 19, Sun 20, Mon 21, Tue 22 Dec 2026 -> deemed delivery (Bekanntgabe) = Tue 22 Dec 2026. The Widerspruchsfrist is one month after Bekanntgabe (§ 70 VwGO, matching the letter's own wording). One month after 22 Dec 2026, same day-of-month rule (§§ 187 Abs. 1, 188 Abs. 2 BGB), falls on 22 Jan 2027, a Friday, which is not a Berlin public holiday, so no shift under § 31 Abs. 3 VwVfG is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Stop short-term/holiday rental and resume residential use\",\"quote\":\"Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.\",\"computation\":\"The authority's order prints an explicit calendar deadline, 26.02.2027, by which the tourist letting must stop and residential use must resume. This is used as written; it is an administrative compliance order rather than an objection, payment or declaration, so no weekend/holiday shift rule applies to it.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Threatened coercive fine (Zwangsgeld) if the order is not followed\",\"quote\":\"Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.\",\"computation\":\"The 5,000 € Zwangsgeld is not currently owed; it becomes payable only if the compliance order (stop short-term letting / resume residential use by 26.02.2027) is not fulfilled by that same date. The trigger date is therefore identical to the compliance deadline above, 26.02.2027.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":5000}],\"warnings\":[\"The 5,000 € Zwangsgeld is only a threatened coercive fine (Zwangsgeldandrohung), not a sum currently due; it only becomes payable if the person fails to stop the holiday-letting and resume residential use by 26.02.2027.\"]}",
+    "data": {
+      "amounts": [
+        5000
+      ],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Bezirksamt Beispielchalcedon von Berlin",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WoA 21-ZwE-3307/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the decision",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.",
+          "computation": "The letter is dated Fri 2026-12-18 and names no separate, later posting date, so the posting day equals the letter's date, Fri 18 Dec 2026. The letter itself states the deemed-delivery rule applicable here: 'gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben' (§ 41 Abs. 2 VwVfG via the Berlin VwVfG, a non-tax, non-social-law authority, so the 4th day is not shifted off a weekend/holiday). Counting 4 days from Fri 18 Dec 2026: Sat 19, Sun 20, Mon 21, Tue 22 Dec 2026 -> deemed delivery (Bekanntgabe) = Tue 22 Dec 2026. The Widerspruchsfrist is one month after Bekanntgabe (§ 70 VwGO, matching the letter's own wording). One month after 22 Dec 2026, same day-of-month rule (§§ 187 Abs. 1, 188 Abs. 2 BGB), falls on 22 Jan 2027, a Friday, which is not a Berlin public holiday, so no shift under § 31 Abs. 3 VwVfG is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Stop short-term/holiday rental and resume residential use",
+          "quote": "Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.",
+          "computation": "The authority's order prints an explicit calendar deadline, 26.02.2027, by which the tourist letting must stop and residential use must resume. This is used as written; it is an administrative compliance order rather than an objection, payment or declaration, so no weekend/holiday shift rule applies to it.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Threatened coercive fine (Zwangsgeld) if the order is not followed",
+          "quote": "Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.",
+          "computation": "The 5,000 € Zwangsgeld is not currently owed; it becomes payable only if the compliance order (stop short-term letting / resume residential use by 26.02.2027) is not fulfilled by that same date. The trigger date is therefore identical to the compliance deadline above, 26.02.2027.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": 5000
+        }
+      ],
+      "warnings": [
+        "The 5,000 € Zwangsgeld is only a threatened coercive fine (Zwangsgeldandrohung), not a sum currently due; it only becomes payable if the person fails to stop the holiday-letting and resume residential use by 26.02.2027."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5378,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2527,
+      "cost_usd": 0.0670458,
+      "duration_ms": 52045,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

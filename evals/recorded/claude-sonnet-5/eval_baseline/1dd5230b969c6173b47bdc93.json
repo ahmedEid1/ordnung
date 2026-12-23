@@ -1,0 +1,91 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"99e91197ea6f4d365ed9071472eecd44d4145ecfebbe2e457ee28ab2575ee97d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:25:11+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Lapis Hausnotruf GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"LH-HN-31842\"}],\"amounts\":[29.9,49],\"items\":[{\"kind\":\"deadline\",\"title\":\"Withdraw from Hausnotruf contract (Widerruf)\",\"quote\":\"Sie können Ihre Vertragserklärung binnen vierzehn Tagen ohne Angabe von Gründen widerrufen.\",\"computation\":\"The letter states the withdrawal period starts on the day of contract conclusion, 19.12.2026 (Sat): 'Maßgeblich für den Beginn der Frist ist der Tag des Vertragsschlusses.' Under §187(1) BGB the day of the event itself is not counted, so counting begins 20.12.2026. 14 days later lands on 02.01.2027 (Sat). Because that day is a Saturday, §193 BGB shifts the deadline to the next business day, Monday 04.01.2027. Sending the withdrawal declaration (post or e-mail) by that date suffices; it need not arrive by then ('Sie wahren die Frist, wenn Sie die Erklärung vor ihrem Ablauf absenden').\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The contract itself is described as unbefristet and cancellable monthly ('unbefristet, monatlich kündbar'), so there is no fixed current term end or cancel-by date to report.\",\"If the Hausnotruf service was requested to start before the withdrawal period ends, a pro-rata fee becomes payable for the time until withdrawal ('zahlen Sie für die Zeit bis zum Widerruf einen anteiligen Betrag') — worth checking whether this applies and how much it would be.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Lapis Hausnotruf GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "LH-HN-31842"
+        }
+      ],
+      "amounts": [
+        29.9,
+        49
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Withdraw from Hausnotruf contract (Widerruf)",
+          "quote": "Sie können Ihre Vertragserklärung binnen vierzehn Tagen ohne Angabe von Gründen widerrufen.",
+          "computation": "The letter states the withdrawal period starts on the day of contract conclusion, 19.12.2026 (Sat): 'Maßgeblich für den Beginn der Frist ist der Tag des Vertragsschlusses.' Under §187(1) BGB the day of the event itself is not counted, so counting begins 20.12.2026. 14 days later lands on 02.01.2027 (Sat). Because that day is a Saturday, §193 BGB shifts the deadline to the next business day, Monday 04.01.2027. Sending the withdrawal declaration (post or e-mail) by that date suffices; it need not arrive by then ('Sie wahren die Frist, wenn Sie die Erklärung vor ihrem Ablauf absenden').",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The contract itself is described as unbefristet and cancellable monthly ('unbefristet, monatlich kündbar'), so there is no fixed current term end or cancel-by date to report.",
+        "If the Hausnotruf service was requested to start before the withdrawal period ends, a pro-rata fee becomes payable for the time until withdrawal ('zahlen Sie für die Zeit bis zum Widerruf einen anteiligen Betrag') — worth checking whether this applies and how much it would be."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2453,
+      "cache_read_tokens": 27690,
+      "cache_creation_tokens": 5357,
+      "cost_usd": 0.051508000000000005,
+      "duration_ms": 21581,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-19",
+            "delivery_rule": "none",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§355 BGB Widerruf",
+            "text": "Sie können Ihre Vertragserklärung binnen vierzehn Tagen ohne Angabe von Gründen widerrufen. Maßgeblich für den Beginn der Frist ist der Tag des Vertragsschlusses."
+          },
+          "document_date": "2026-12-19",
+          "sender_kind": "company",
+          "sender_name": "Lapis Hausnotruf GmbH",
+          "region": "BY",
+          "recipient_region": "BY"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-04\",\"summary\":\"You can withdraw until Mon 4 Jan 2027 (counted from Sat 19 Dec 2026, sending it in time is enough).\",\"confidence\":\"high\",\"warnings\":[\"For goods the 14 days only start when they arrive (the last item of a split delivery) — if they came later, you have longer.\"],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB\"},{\"label\":\"14 days later: Sat 2 Jan 2027\",\"date\":\"2027-01-02\",\"rule_id\":\"bgb_355\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\"},{\"label\":\"Sat 2 Jan 2027 is a Saturday, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Sending the withdrawal by Mon 4 Jan 2027 is enough — it doesn't have to arrive by then\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_355\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_355\",\"title\":\"Withdrawal (Widerruf): 14 days\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__355.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-19\",\"holiday_calendar\":\"Bayern\",\"holidays_from\":\"recipient_region: a withdrawal is declared where the consumer lives (§ 193 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

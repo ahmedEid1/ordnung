@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"82a4e0faa0922588db7bbbd7c2db49c2d11f9679ee4433ac8c33e676679fe53c\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T07:17:54+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Horst Granatzki\",\"document_date\":\"2026-12-19\",\"references\":[],\"amounts\":[720,792],\"items\":[{\"kind\":\"deadline\",\"title\":\"Consent to rent increase\",\"quote\":\"Mit Ihrer Antwort können Sie sich bis Ende Februar 2027 Zeit lassen.\",\"computation\":\"The rent-increase demand was handed over in person at the flat door on 19.12.2026 ('Am 19.12.2026 persönlich an der Wohnungstür übergeben'), so Zugang (receipt) is 19.12.2026. Under § 558b Abs. 2 BGB the tenant must declare consent to a § 558 rent increase by the end of the second calendar month following receipt: the month of receipt is December, the first following calendar month is January, the second is February 2027, so the period runs to the last day of February 2027. 2027 is not a leap year, so the last day of February is the 28th. This matches the landlord's own statement in the letter that the tenant may take time 'bis Ende Februar 2027'. As this is a calendar-month deadline rather than a period measured in days, no weekend/holiday shift applies to the statutory end of the period.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New rent takes effect\",\"quote\":\"Ich bitte Sie deshalb, einer neuen Kaltmiete von 792,00 € (13,20 € je m²) ab dem 01.03.2027 zuzustimmen.\",\"computation\":\"The letter fixes a calendar date on which the increased rent of 792,00 € is to start, namely 01.03.2027, which is the exact date printed and needs no further counting.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":792}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Horst Granatzki",
+      "document_date": "2026-12-19",
+      "references": [],
+      "amounts": [
+        720,
+        792
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Consent to rent increase",
+          "quote": "Mit Ihrer Antwort können Sie sich bis Ende Februar 2027 Zeit lassen.",
+          "computation": "The rent-increase demand was handed over in person at the flat door on 19.12.2026 ('Am 19.12.2026 persönlich an der Wohnungstür übergeben'), so Zugang (receipt) is 19.12.2026. Under § 558b Abs. 2 BGB the tenant must declare consent to a § 558 rent increase by the end of the second calendar month following receipt: the month of receipt is December, the first following calendar month is January, the second is February 2027, so the period runs to the last day of February 2027. 2027 is not a leap year, so the last day of February is the 28th. This matches the landlord's own statement in the letter that the tenant may take time 'bis Ende Februar 2027'. As this is a calendar-month deadline rather than a period measured in days, no weekend/holiday shift applies to the statutory end of the period.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New rent takes effect",
+          "quote": "Ich bitte Sie deshalb, einer neuen Kaltmiete von 792,00 € (13,20 € je m²) ab dem 01.03.2027 zuzustimmen.",
+          "computation": "The letter fixes a calendar date on which the increased rent of 792,00 € is to start, namely 01.03.2027, which is the exact date printed and needs no further counting.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 792
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4313,
+      "cache_read_tokens": 16439,
+      "cache_creation_tokens": 5801,
+      "cost_usd": 0.06962979999999999,
+      "duration_ms": 42533,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -62,6 +62,7 @@ from ordnung.recurrence import (
 )
 from ordnung.rules import RuleContext, compute_due
 from ordnung.rules.deadlines import postal_buffer
+from ordnung.rules.routing import termination_end
 
 MANUAL_SUMMARY = "You set this date yourself."
 _KIND_NATURES: dict[str, DateNature] = {"payment": "payment", "appointment": "appointment"}
@@ -87,7 +88,11 @@ def _extracted(item: Item, spec: DateSpec) -> ExtractedItem:
 
 
 def _verified(
-    item: Item, spec: DateSpec, pages: Sequence[Page], others: Sequence[ExtractedItem] = ()
+    item: Item,
+    spec: DateSpec,
+    pages: Sequence[Page],
+    others: Sequence[ExtractedItem] = (),
+    letter_date: date | None = None,
 ) -> VerifiedItem:
     """The stored item in the shape the pipeline grades: its evidence and quote problems (graded as
     when the letter was read, so values written elsewhere in the letter still count), and the letter's
@@ -96,13 +101,15 @@ def _verified(
     keeps the earlier one they confirmed (no reasons then: nothing is flagged again). The to-do code
     filed for an incomplete reading stays graded as Ordnung's own date (``READING_INCOMPLETE``: ``low`` and
     "Please check") until the person confirms it. The period the letter's own notice gives is set beside a
-    to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`)."""
+    to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`).
+    ``letter_date``: the letter's own date as stored, for a period counted from it ("nach dem Briefdatum":
+    :func:`~ordnung.ingest.plan.consistency_reasons`)."""
     evidence = item.evidence[0] if item.evidence else None
     extracted = _extracted(item, spec)
     reasons: tuple[str, ...] = ()
     rivals: tuple[Rival, ...] = ()
     if evidence is not None and item.grounding != "user":
-        reasons = consistency_reasons(extracted, pages)
+        reasons = consistency_reasons(extracted, pages, letter_date=letter_date)
         if is_check_slot(item.slot_key):
             reasons = check_reasons(reasons, item.slot_key or "")
     if evidence is not None:
@@ -160,6 +167,7 @@ def recompute_document_items(
     notices = remedy_notices(pages)
     with store.tx():
         stored = store.list_items(doc_id=document.id)
+        started = {item.id: item for item in stored}
         read = {
             other.id: _extracted(other, other.date_spec)
             for other in stored
@@ -173,7 +181,10 @@ def recompute_document_items(
             others = [extracted for other_id, extracted in read.items() if other_id != item.id]
             # a reading's objection date weeks after the letter's own notice: that notice beside it, as when read
             [verified] = with_notice(
-                [_verified(item, item.date_spec, pages, others)], extraction, pages, notices
+                [_verified(item, item.date_spec, pages, others, ctx.document_date)],
+                extraction,
+                pages,
+                notices,
             )
             result = with_payment_note(
                 compute_item(verified, item_ctx, postal_buffer_days=buffer), item, note
@@ -213,7 +224,27 @@ def recompute_document_items(
         changed.extend(
             _refresh_rule_items(store, document, ctx, today, buffer, create=refile_rules, pages=pages)
         )
-    return changed
+        final = store.list_items(doc_id=document.id)
+    return _changed_since(started, final, changed)
+
+
+def _changed_since(started: dict[str, Item], final: Sequence[Item], changed: Sequence[Item]) -> list[Item]:
+    """The to-dos a recompute changed, as they are now: those it updated or filed (``changed``, in that order) whose
+    dates or evidence differ from where they ``started``, then any other whose dates moved. An own to-do that answers
+    for a deadline the law adds is recomputed from its own DateSpec first and takes the law's date again when the
+    law's deadlines are synced (:func:`~ordnung.ingest.plan.sync_rule_items`): it counts once, as it ends up, and
+    not at all when it ends where it started."""
+    now = {item.id: item for item in final}
+    reported = list(dict.fromkeys(item.id for item in changed))
+    result: list[Item] = []
+    for item_id in dict.fromkeys([*reported, *now]):
+        item, before = now.get(item_id), started.get(item_id)
+        watched = (*SCHEDULE_FIELDS, "evidence") if item_id in reported else ("due_date", "send_by")
+        if item is not None and (
+            before is None or any(getattr(item, name) != getattr(before, name) for name in watched)
+        ):
+            result.append(item)
+    return result
 
 
 def _refresh_rule_items(
@@ -237,7 +268,7 @@ def _refresh_rule_items(
         text=store.get_document_text(document.id),
         chosen=kind_chosen(store, document),
     )
-    change = extraction.change if extraction is not None else None
+    end = termination_end(extraction, ctx.letter_kind) if extraction is not None else None
     after = sync_rule_items(
         store,
         document,
@@ -246,7 +277,7 @@ def _refresh_rule_items(
         today=today,
         postal_buffer_days=buffer,
         create=create,
-        end_evidence=ground_evidence(document.id, change.quote, pages) if change and change.quote else None,
+        end_evidence=ground_evidence(document.id, end.quote, pages) if end and end.quote else None,
     )
     dates = ("due_date", "send_by")
     return [

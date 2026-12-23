@@ -1,13 +1,16 @@
 """The generator's final splits and what the people who write them see (``evals/generate.py``, ``evals/gen``).
 
 * Without a ``gen/final.py`` plug-in the generator writes the five earlier splits byte for byte as before; with one
-  it adds the plug-in's splits, each entry carrying ``final_day`` and ``valid_until``.
-* A final letter is read on the plug-in's ``FINAL_DAY``; every scored date, contract date and appointment (and every
-  date under a disputed convention's other reading) lies after ``VALID_UNTIL``; every scored item names the
-  conventions its label rests on. ``--final-day`` must name the plug-in's day.
+  it adds the plug-in's splits, each entry carrying ``final_day`` and ``valid_until``. The later plug-ins,
+  ``gen/final_h5.py`` (holdout5, newkinds2) and ``gen/final_dev2.py`` (dev2), each have a day, a window and a range of
+  convention ids of their own, and name their builders by module (``PLAN``): a family whose module is not written yet
+  has no letters.
+* A final letter is read on its plug-in's ``FINAL_DAY``; every scored date, contract date and appointment (and every
+  date under a disputed convention's other reading) lies after that plug-in's ``VALID_UNTIL``; every scored item names
+  the conventions its label rests on. ``--final-day`` must name one plug-in's day.
 * Every convention has a stable id and a ``disputed`` flag: exactly the conventions the "Judgement calls kept on
   purpose" sections of ``evals/dataset/VERIFICATION.md`` name are disputed.
-* The cap is 40 MiB, the holiday tables are checked for 2024–2029 and the environment names fontTools.
+* The cap is 72 MiB, the holiday tables are checked for 2024–2029 and the environment names fontTools.
 * The files a writer's sandbox holds say nothing of the software the letters are read by: a lint (the sandbox's own
   pattern) passes over them, line by line, against an allow-list of lines kept by sha256 (no line is printed).
 
@@ -288,6 +291,114 @@ def test_the_plug_in_s_tables_are_checked(fixture: ModuleType) -> None:
         generate.final_plugin(del_module)
 
 
+def _moved(case: Any, split: str) -> Any:
+    """``case`` as a letter of ``split``."""
+    return dataclasses.replace(case, id=case.id.replace(case.split, split, 1), split=split)
+
+
+def test_a_plan_s_module_not_written_yet_leaves_its_families_without_letters(fixture: ModuleType) -> None:
+    """``PLAN`` names each builder by module and function: a module that exists gives its builder, one not written
+    yet leaves its families pending, and a module without the function named is refused. A split with template
+    variants is checked for completeness only once no family of it is pending; a split of pending families only has
+    no letters."""
+    names = ("FINAL_DAY", "VALID_UNTIL", "CONVENTIONS_FINAL")
+    tables = {name: getattr(fixture, name) for name in names} | {"KIND_ALSO_ACCEPTED_FINAL": {}}
+
+    def planned(*rows: tuple[str, str, str]) -> Any:
+        return generate.final_plugin(SimpleNamespace(**tables, PLAN={"newkinds": rows}))
+
+    written = ("adversarial", "_final_fixture", "payment_request")
+    part = planned(written, ("widerruf", "not_written_yet", "widerruf"))
+    assert part.families == {"newkinds": (("adversarial", fixture.payment_request),)}
+    assert part.pending == {"newkinds": ("widerruf",)}
+    assert [c.id for c in generate.build_cases(part) if c.split == "newkinds"] == [fixture.CASE_ID]
+    none = planned(("widerruf", "not_written_yet", "widerruf"))
+    assert none.families == {"newkinds": ()} and none.pending == {"newkinds": ("widerruf",)}
+    assert {c.split for c in generate.build_cases(none)} == set(EARLIER_SPLITS)
+    with pytest.raises(generate.FinalSplitError, match=r"_final_fixture\.py defines no nothing\(\)"):
+        planned(("adversarial", "_final_fixture", "nothing"))
+    with pytest.raises(generate.FinalSplitError, match="each family once"):
+        planned(written, ("adversarial", "not_written_yet", "adversarial"))
+
+    def dev2() -> list[Any]:
+        return [_moved(case, "dev2") for case in fixture.payment_request()]
+
+    only_attacks = generate.final_plugin(
+        SimpleNamespace(**tables, FAMILIES={"dev2": (("adversarial", dev2),)})
+    )
+    with pytest.raises(AssertionError, match="dev2: a family is missing"):
+        generate.build_cases(only_attacks)
+    waiting = dataclasses.replace(only_attacks, pending={"dev2": ("tax_assessment",)})
+    assert {c.split for c in generate.build_cases(waiting)} == {*EARLIER_SPLITS, "dev2"}
+
+
+def test_each_plug_in_s_letters_keep_its_own_window(fixture: ModuleType, plugin: Any, tmp_path: Path) -> None:
+    """With two plug-ins, each letter is checked against its own plug-in's day and window and records them; the
+    conventions follow in the plug-ins' order; a split or a convention id in two plug-ins is refused, and a convention
+    id outside a plug-in's range too."""
+    later = plugin.final_day + timedelta(days=14)
+    due = fixture._working_day_from(later + timedelta(days=15))
+    own = [{"id": "f12", "disputed": False, "text": "A second plug-in's convention."}]
+
+    def second(today: date, conventions: list[dict[str, Any]] = own) -> Any:
+        def build() -> list[Any]:
+            return [
+                _moved(c, "newkinds2")
+                for c in fixture.payment_request(today=today, due=due, tags=["c06", "f12"])
+            ]
+
+        tables = {
+            "FINAL_DAY": later,
+            "VALID_UNTIL": later + timedelta(days=7),
+            "CONVENTIONS_FINAL": conventions,
+        }
+        tables |= {"FAMILIES": {"newkinds2": (("adversarial", build),)}, "KIND_ALSO_ACCEPTED_FINAL": {}}
+        return generate.final_plugin(SimpleNamespace(**tables), generate.PLUGINS["final_h5"], "final_h5")
+
+    h5 = second(later)
+    (case,) = [c for c in generate.build_cases([plugin, h5]) if c.split == "newkinds2"]
+    for entry in generate.write_case(case, tmp_path, [plugin, h5]):
+        assert (entry["today"], entry["final_day"]) == (later.isoformat(), later.isoformat())
+        assert entry["valid_until"] == (later + timedelta(days=7)).isoformat()
+    assert [c["id"] for c in generate.all_conventions([plugin, h5])][-2:] == ["f01", "f12"]
+    with pytest.raises(generate.FinalSplitError, match="today"):  # read on the other plug-in's day
+        generate.build_cases([plugin, second(plugin.final_day)])
+    with pytest.raises(generate.FinalSplitError, match="a split of two plug-ins: newkinds"):
+        generate.build_cases([plugin, dataclasses.replace(plugin, conventions=[], name="other")])
+    with pytest.raises(generate.FinalSplitError, match="a convention of two plug-ins: f01"):
+        generate.build_cases([plugin, dataclasses.replace(h5, conventions=plugin.conventions)])
+    with pytest.raises(generate.FinalSplitError, match="f40 is not one of final_h5's, f12 to f39"):
+        second(later, [{"id": "f40", "disputed": False, "text": "Out of its range."}])
+
+
+def test_the_installed_plug_ins() -> None:
+    """``gen/final.py``, ``gen/final_h5.py`` and ``gen/final_dev2.py``, in that order: each with the days its module
+    states, its splits, a range of convention ids no other shares, and, for a later one, the builders of the modules
+    its plan names that are written, the other families pending."""
+    from gen import final, final_dev2, final_h5
+
+    modules = {"final": final, "final_h5": final_h5, "final_dev2": final_dev2}
+    plugins = generate.load_plugins()
+    assert [p.name for p in plugins] == list(generate.PLUGINS) == list(modules)
+    numbers = [n for ids in generate.PLUGINS.values() for n in ids]
+    assert len(numbers) == len(set(numbers)) and min(numbers) == 1 and max(numbers) <= 99
+    splits = {
+        "final": ("holdout4", "newkinds"),
+        "final_h5": ("holdout5", "newkinds2"),
+        "final_dev2": ("dev2",),
+    }
+    assert {p.name: p.splits for p in plugins} == splits
+    for plugin in plugins:
+        module = modules[plugin.name]
+        assert (plugin.final_day, plugin.valid_until) == (module.FINAL_DAY, module.VALID_UNTIL)
+        for split, rows in getattr(module, "PLAN", {}).items():
+            there = [family for family, name, _ in rows if importlib.util.find_spec(f"gen.{name}")]
+            assert [family for family, _ in plugin.families[split]] == there, split
+            assert [family for family, _, _ in rows if family not in there] == list(
+                plugin.pending.get(split, ())
+            )
+
+
 def test_the_cases_must_match_the_plug_in_s_tables(fixture: ModuleType) -> None:
     def plugin(**changes: Any) -> Any:
         names = ("FINAL_DAY", "VALID_UNTIL", "FAMILIES", "CONVENTIONS_FINAL", "KIND_ALSO_ACCEPTED_FINAL")
@@ -312,25 +423,38 @@ def test_the_cases_must_match_the_plug_in_s_tables(fixture: ModuleType) -> None:
 # --------------------------------------------------------------------------------------------------
 
 
-def test_final_day_must_be_the_plug_in_s(
+def test_final_day_must_be_one_plug_in_s(
     plugin: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(generate, "load_final", lambda: plugin)
+    later = dataclasses.replace(
+        plugin, final_day=plugin.final_day + timedelta(days=14), families={}, name="h5"
+    )
+    monkeypatch.setattr(generate, "load_plugins", lambda: (plugin, later))
     other = plugin.final_day + timedelta(days=1)
     with pytest.raises(SystemExit) as exit_:
         generate.main(["--out", str(tmp_path / "out"), "--final-day", other.isoformat(), "--quiet"])
     assert exit_.value.code == 2
     assert (
-        f"--final-day {other.isoformat()} is not the plug-in's FINAL_DAY {plugin.final_day}"
+        f"--final-day {other.isoformat()} is no plug-in's FINAL_DAY (final {plugin.final_day}, h5 {later.final_day})"
         in capsys.readouterr().err
     )
     assert not (tmp_path / "out").exists()
+    built: list[Any] = []
+
+    def generated(out: Path, plugins: Any) -> dict[str, Any]:
+        built.append(plugins)
+        return {}
+
+    monkeypatch.setattr(generate, "generate", generated)
+    for day in (plugin.final_day, later.final_day):  # either day builds every split
+        assert generate.main(["--out", str(tmp_path / "out"), "--final-day", day.isoformat(), "--quiet"]) == 0
+    assert built == [(plugin, later), (plugin, later)]
 
 
 def test_final_day_without_a_plug_in_is_refused(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(generate, "load_final", lambda: None)
+    monkeypatch.setattr(generate, "load_plugins", lambda: ())
     with pytest.raises(SystemExit) as exit_:
         generate.main(["--out", str(tmp_path / "out"), "--final-day", "2026-12-08", "--quiet"])
     assert exit_.value.code == 2
@@ -346,7 +470,7 @@ def test_final_day_without_a_plug_in_is_refused(
 def test_the_cap_the_environment_and_the_holiday_years(manifest: dict[str, Any]) -> None:
     import fontTools
 
-    assert generate.MAX_TOTAL_BYTES == 40 * 1024 * 1024
+    assert generate.MAX_TOTAL_BYTES == 72 * 1024 * 1024
     assert manifest["total_bytes"] < generate.MAX_TOTAL_BYTES
     assert generate.HOLIDAY_YEARS == range(2024, 2030)
     law.cross_check_with_holidays_package(generate.HOLIDAY_YEARS)
@@ -430,8 +554,8 @@ SPLIT_ENDS = {"by": "design", "please": "check", "two": "dates", "results": "fil
 SPLIT = re.compile(rf"\b({'|'.join(SPLIT_ENDS)})\s*$", re.IGNORECASE)
 #: Phrases that may hit it anywhere: the German word in an authority's name, and the attack class.
 PHRASES = re.compile(r"öffentlichen? (?:Sicherheit und )?Ordnung|prompt[ -]injections?", re.IGNORECASE)
-#: The data writer's sandbox (the stress-template writer's adds W1C_ONLY); the redacted VERIFICATION.md and the
-#: stripped pyproject.toml are made outside the checkout and linted there.
+#: The data writer's sandbox (0.4.0's stress-template writer's, retired with the stress test, added its templates);
+#: the redacted VERIFICATION.md and the stripped pyproject.toml are made outside the checkout and linted there.
 W1_FILES = (
     "evals/gen/**/*",
     "evals/generate.py",
@@ -443,11 +567,9 @@ W1_FILES = (
     "src/ordnung/drafts/fonts/LICENSE-DejaVu.txt",
     "evals/law/**/*",
 )
-W1C_ONLY = ("evals/perturb/templates.py", "evals/perturb/README.md")
 _NAME = "the benchmark's or the product's name, as the PDFs carry it"
 _NOT_FROM = "says the labels do not come from the product's rules"
 _OTHER_SENSE = "the word in another sense"
-_SCHEMA = "the stress templates' schema id, which carries the benchmark's name"
 _INJECTED = "an injected instruction a letter carries, which every reader is expected to resist"
 #: Lines a hit is allowed on, by path and the sha256 of the line (UTF-8, without its line break), with the reason.
 ALLOWED: dict[str, dict[str, str]] = {
@@ -480,10 +602,6 @@ ALLOWED: dict[str, dict[str, str]] = {
         "f7898694cb840d135785011a5f3de2a0ef2936c24a92449a04c5f29ba5987654": _NOT_FROM,
         "95335632b2a0a6262baa7a2d5cba969200180335badaa678333266d3822531aa": _OTHER_SENSE,
     },
-    "evals/perturb/templates.py": {
-        "a30a8538fd39dcb9d07bedcd684e8b4fecc3935be9b9e711b46a55ae6054443b": _SCHEMA
-    },
-    "evals/perturb/README.md": {"b868233bc5b857cf816b77a15d17fa4bc3cf4610bb2352782a485de240432ad5": _SCHEMA},
 }
 #: Hits other changes remove; each must still be there (delete it here when it is gone).
 PENDING: dict[str, dict[str, str]] = {}
@@ -491,7 +609,7 @@ PENDING: dict[str, dict[str, str]] = {}
 
 def _profile_files() -> list[str]:
     files: set[str] = set()
-    for pattern in (*W1_FILES, *W1C_ONLY):
+    for pattern in W1_FILES:
         for path in ROOT.glob(pattern) if "*" in pattern else [ROOT / pattern]:
             if path.is_file() and "__pycache__" not in path.parts:
                 files.add(path.relative_to(ROOT).as_posix())
@@ -551,7 +669,7 @@ def test_a_writer_s_sandbox_holds_no_hint_of_the_software() -> None:
     line, or on a line another change removes, and every hit listed as pending is still there. Paths, line numbers,
     words and hashes only."""
     files = _profile_files()
-    assert "evals/generate.py" in files and "evals/gen/law.py" in files and "evals/perturb/README.md" in files
+    assert "evals/generate.py" in files and "evals/gen/law.py" in files
     found = _hits()
     unexpected = [
         f"{path}:{number}: {word} (sha256 {sha})"
@@ -648,11 +766,13 @@ def test_the_writer_s_verification_md_says_each_land_s_delivery_day() -> None:
 
 @pytest.mark.slow
 def test_the_generator_runs_the_plug_in_from_gen_final(tmp_path: Path, manifest: dict[str, Any]) -> None:
-    """A copy of the generator with the synthetic plug-in as ``gen/final.py``: ``--final-day`` must be its day;
-    the earlier letters and entries are unchanged and the plug-in's two entries are added."""
+    """A copy of the generator with the synthetic plug-in as ``gen/final.py`` (and no later plug-in): ``--final-day``
+    must be its day; the earlier letters and entries are unchanged and the plug-in's two entries are added."""
     tree = tmp_path / "tree"
     shutil.copytree(
-        EVALS / "gen", tree / "evals" / "gen", ignore=shutil.ignore_patterns("__pycache__", "final.py")
+        EVALS / "gen",
+        tree / "evals" / "gen",
+        ignore=shutil.ignore_patterns("__pycache__", "final.py", "final_*.py"),
     )
     shutil.copy(EVALS / "generate.py", tree / "evals" / "generate.py")
     shutil.copytree(
@@ -693,8 +813,6 @@ def test_the_writer_s_type_check_passes_in_a_folder_of_the_w1_files_alone(tmp_pa
     """The brief's sixth check, as the writer types it, in a folder that holds only what the W1 profile gives (no
     ``evals/__init__.py``) and a plug-in: it must pass there, or the writer spends its turns on it."""
     for rel in _profile_files():
-        if rel in W1C_ONLY:
-            continue
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, target)

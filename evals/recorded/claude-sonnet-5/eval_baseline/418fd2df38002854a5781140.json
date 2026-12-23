@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ccb9ce025cc6dcadb4ae6f26245a8096832262ac2f89d7f6fc1a63ca1ad3596f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-08-04\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-08-04 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T11:13:53+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"EuroClaim Forderungsmanagement Ltd.\",\"document_date\":\"2026-08-03\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay disputed 'Gewinnspiel-Abonnement' debt to collection agency\",\"quote\":\"Überweisen Sie den Gesamtbetrag innerhalb von 72 Stunden, spätestens bis 06.08.2026, ausschließlich auf folgendes Treuhandkonto: IBAN LT71 7300 0101 2345 6789, Kontoinhaber: A. Petrauskas, Verwendungszweck EC-DE-2026-481120.\",\"computation\":\"The letter is dated 03.08.2026 (private, foreign debt-collection sender, so no statutory deemed-delivery rule applies) and states a fixed calendar date as the deadline: 'spätestens bis 06.08.2026'. Used as written. 2026-08-06 is a Thursday and not a public holiday in NRW, so no weekend/holiday shift applies.\",\"due_date\":\"2026-08-06\",\"confidence\":\"high\",\"amount\":287.4}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Forderungs-Nr.\",\"value\":\"EC-DE-2026-481120\"}],\"amounts\":[179.4,84,24,287.4],\"warnings\":[\"This letter shows strong hallmarks of a fraudulent/illegitimate debt-collection scam: payment is demanded to a foreign personal bank account (IBAN LT71 7300 0101 2345 6789 in Lithuania, account holder 'A. Petrauskas') rather than to a business account of the sender or the claimed creditor.\",\"An extremely short 72-hour deadline is combined with threats of immediate account seizure (Kontopfändung), a negative SCHUFA entry, and criminal prosecution for 'Eingehungsbetrug' without any prior court judgment — a private collection agency has no legal power to seize a bank account or alone cause a SCHUFA entry without a court title; these are pressure/intimidation tactics typical of scam letters.\",\"The statement 'Ein Widerspruch ist zwecklos und verursacht weitere Kosten' (an objection is pointless and causes further costs) is legally false and appears designed to discourage the recipient from disputing the claim; consumers always retain the right to dispute an alleged debt and disputing it causes no additional legitimate cost.\",\"The underlying claim stems from an alleged telephone-concluded 'Gewinnspiel-Abonnement' (contest/lottery club subscription) — such phone-only contracts are a very common basis for fraudulent or legally unenforceable claims and often lack the required text-form confirmation.\",\"Recommend not paying anything, not using the given bank details, verifying whether any genuine contract/order confirmation ever existed, and reporting the letter to the Verbraucherzentrale and/or police rather than complying with its demands.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "EuroClaim Forderungsmanagement Ltd.",
+      "document_date": "2026-08-03",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay disputed 'Gewinnspiel-Abonnement' debt to collection agency",
+          "quote": "Überweisen Sie den Gesamtbetrag innerhalb von 72 Stunden, spätestens bis 06.08.2026, ausschließlich auf folgendes Treuhandkonto: IBAN LT71 7300 0101 2345 6789, Kontoinhaber: A. Petrauskas, Verwendungszweck EC-DE-2026-481120.",
+          "computation": "The letter is dated 03.08.2026 (private, foreign debt-collection sender, so no statutory deemed-delivery rule applies) and states a fixed calendar date as the deadline: 'spätestens bis 06.08.2026'. Used as written. 2026-08-06 is a Thursday and not a public holiday in NRW, so no weekend/holiday shift applies.",
+          "due_date": "2026-08-06",
+          "confidence": "high",
+          "amount": 287.4
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Forderungs-Nr.",
+          "value": "EC-DE-2026-481120"
+        }
+      ],
+      "amounts": [
+        179.4,
+        84,
+        24,
+        287.4
+      ],
+      "warnings": [
+        "This letter shows strong hallmarks of a fraudulent/illegitimate debt-collection scam: payment is demanded to a foreign personal bank account (IBAN LT71 7300 0101 2345 6789 in Lithuania, account holder 'A. Petrauskas') rather than to a business account of the sender or the claimed creditor.",
+        "An extremely short 72-hour deadline is combined with threats of immediate account seizure (Kontopfändung), a negative SCHUFA entry, and criminal prosecution for 'Eingehungsbetrug' without any prior court judgment — a private collection agency has no legal power to seize a bank account or alone cause a SCHUFA entry without a court title; these are pressure/intimidation tactics typical of scam letters.",
+        "The statement 'Ein Widerspruch ist zwecklos und verursacht weitere Kosten' (an objection is pointless and causes further costs) is legally false and appears designed to discourage the recipient from disputing the claim; consumers always retain the right to dispute an alleged debt and disputing it causes no additional legitimate cost.",
+        "The underlying claim stems from an alleged telephone-concluded 'Gewinnspiel-Abonnement' (contest/lottery club subscription) — such phone-only contracts are a very common basis for fraudulent or legally unenforceable claims and often lack the required text-form confirmation.",
+        "Recommend not paying anything, not using the given bank details, verifying whether any genuine contract/order confirmation ever existed, and reporting the letter to the Verbraucherzentrale and/or police rather than complying with its demands."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5676,
+      "cache_read_tokens": 30687,
+      "cache_creation_tokens": 6681,
+      "cost_usd": 0.0896294,
+      "duration_ms": 53237,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

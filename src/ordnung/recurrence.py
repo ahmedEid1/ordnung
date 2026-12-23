@@ -112,6 +112,13 @@ limits, not bugs):
    single start date never does; and the middle of a month names the 15th, as does the middle of each
    quarter for a rule every three months from that middle, a date its letter writes
    (:func:`~ordnung.ingest.verify.mid_quarter_named`).
+11. A series whose own sentence names its last month ("die letzte im Oktober 2027", "letztmals zum
+   01.12.2027": :func:`last_month_named`) ends there: it never moves past that month. Marked done at its
+   last occurrence it is done, as a to-do that doesn't repeat is (point 4); not marked, its last
+   occurrence stays (as point 9's). Read from the to-do's quote and date wording each time (nothing is
+   stored), only with its year, and never a month before the series starts. A number of instalments alone
+   ("in sechs Raten") ends none, nor does the last payment of an old amount or from an old account ("letztmals am
+   01.12.2026, ab Januar 2027 buchen wir 36,00 € ab").
 """
 
 from __future__ import annotations
@@ -119,14 +126,17 @@ from __future__ import annotations
 import calendar
 import itertools
 import logging
+import re
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
+from ordnung.ingest.normalize import fold_punctuation
 from ordnung.ingest.verify import _iso_date as _parse
 from ordnung.ingest.verify import grade_reading, regrade
+from ordnung.ingest.written_dates import MONTH_NUMBERS, date_spans
 from ordnung.models import (
     LAST_WORKING_DAY,
     Activity,
@@ -607,13 +617,149 @@ def _moved(
     return found[1] if found is not None else None
 
 
+#: The last month of a series, as its sentence names it (point 11).
+_LAST = re.compile(
+    r"(?:\b(?:die|der|das)\s+letzte\w*(?:\s+(?:rate|teilrate|monatsrate|teilbetrag|zahlung|abschlag|beitrag|termin))?"
+    r"|\bletzte\s+(?:monats|teil)?(?:rate|zahlung)|\bletztmal(?:s|ig)"
+    r"|\b(?:the\s+)?last\s+(?:one|instal+ment|payment))"
+    r"\s*:?\s*(?:(?:ist|wird|is|fällig|due|payable|zahlbar)\s+){0,2}(?:(?:im|am|zum|bis\s+zum|für|in|on|by)\s+)?"
+    r"(?:den\s+)?(?:(?:monat|month)\s+)?",
+    re.IGNORECASE,
+)
+_MONTH_YEAR = re.compile(
+    rf"(?P<month>{'|'.join(sorted(MONTH_NUMBERS, key=len, reverse=True))})\s+(?P<year>[1-9]\d{{3}})", re.I
+)
+
+
+#: What says that the last one is a payment to come: "fällig", "zu zahlen", "is due", "abgebucht" …
+_FALLS_DUE = r"(?:fällig|zahlbar|(?:zu\s+)?(?:zahlen|leisten|entrichten|überweisen)|abgebucht|eingezogen|due|payable|to\s+be\s+paid)\b"
+#: … after its date, with nothing between but an amount ("beträgt 43,20 €") or small words; or the clause ends there.
+#: Any other word is about something else: "letztmals zum 01.01.2027 angepasst", "letzte Zahlung im Dezember 2026 haben
+#: wir erhalten", "letztmals am 01.12.2026 von Ihrem bisherigen Konto".
+_AFTER_LAST = re.compile(
+    r"\s*(?:(?:ist|sind|wird|werden|is|are|mit|über|in\s+höhe\s+von|von|of|je|noch"
+    r"|dann|zur\s+zahlung|(?:und\s+)?beträgt|will\s+be|eur|euro)\b\s*|[\d.,]*\d\s*|€\s*)*"
+    rf"(?:(?P<due>{_FALLS_DUE})|(?=[,;:!?()\n]|\.(?:\s|$)|$))",
+    re.IGNORECASE,
+)
+#: Where the payments go on after it, only another way: "…, ab Januar 2027 buchen wir 36,00 € ab", "…, danach monatlich
+#: 40,00 €", "…, then €36.00 per month" …
+_FROM = re.compile(
+    r"\b(?:ab|from|as\s+of|starting|beginning|(?P<on>zum|on))\s+(?:dem\s+|den\s+|on\s+)?"
+    rf"(?=(?P<day>\d{{1,2}}\.\s?\d{{1,2}}\b|(?:\d{{1,2}}\.?\s+)?(?:{'|'.join(MONTH_NUMBERS)})\b)?)",
+    re.IGNORECASE,
+)
+_AFTERWARDS = re.compile(
+    r"\b(?:danach|anschließend|sodann|dann|künftig|fortan|then|thereafter|afterwards|after\s+that)\b",
+    re.IGNORECASE,
+)
+#: … with a further payment, its amount or its account …
+_MONEY = re.compile(r"\d\s*(?:€|eur\b|euro\b)|(?:€|\beur)\s*\d|konto\b|\baccount\b", re.IGNORECASE)
+#: … unless there is none any more: "danach sind keine Raten mehr zu zahlen", "danach entfällt die Gebühr".
+_NO_MORE = re.compile(
+    r"\bkeine?\b|\bnichts\b|\bnicht\s+mehr\b|\bentf[aä]ll|\babbezahlt\b|\bgetilgt\b|\bno\s+(?:more|further)\b|\bnothing\b"
+    r"|\bpaid\s+off\b",
+    re.IGNORECASE,
+)
+#: Before it: "wurde letztmals …", "haben … die letzte": over. "Ihre letzte Zahlung" is the one made, unless its words
+#: say that it falls due.
+_OVER = re.compile(
+    r"\b(?:wurden?|erfolgten?|war(?:en)?|hat|haben|was|were|has|have)\b[^,;:.!?()\n]*$", re.IGNORECASE
+)
+_THE_ONE_MADE = re.compile(r"\b(?:ihre?|unsere?|your|our)\s*$", re.IGNORECASE)
+_DUE_WORD = re.compile(_FALLS_DUE, re.IGNORECASE)
+#: What the sentence must speak of: a payment.
+_PAYMENT_WORD = re.compile(
+    r"\w*rate(?:n)?\b|zahl|abschlag|abschläge|beitr[aä]g|miete|gebühr|abbuchung|lastschrift|instal+ment|payment|\bpay\b"
+    rf"|\brent\b|\bfee\b|{_FALLS_DUE}",
+    re.IGNORECASE,
+)
+_SENTENCE_BREAK = re.compile(r"[;!?\n]|(?<!\d)\.\s")
+#: Where a quote's sentence is wrapped: its next line goes on in lower case ("… am 01.01.2027,⏎die letzte am …").
+_WRAPPED = re.compile(r"[ \t]*\n[ \t]*(?=[a-zäöüß])")
+
+
+def _dated(text: str) -> tuple[int, date] | None:
+    """The day ``text`` starts with, and where it ends; the last of the month for a month and its year."""
+    month = _MONTH_YEAR.match(text)
+    if month is not None:
+        return month.end(), _month_end(int(month["year"]), MONTH_NUMBERS[month["month"].casefold()])
+    for start, end, mention in date_spans(text):
+        day = mention.as_date()
+        if start == 0 and day is not None:
+            return end, day
+    return None
+
+
+def _month_end(year: int, month: int) -> date:
+    return date(year, month, calendar.monthrange(year, month)[1])
+
+
+def _goes_on(text: str, after: int, last: date) -> bool:
+    """Whether ``text`` says that payments go on after the ``last`` one, whose date ends at ``after``: from a later day
+    it names (one without its year only after it), or from then on with a further payment."""
+
+    def paid(rest: str, *, sure: bool = False) -> bool:
+        further = sure or _MONEY.search(rest) or _PAYMENT_WORD.search(rest)
+        return bool(further) and not _NO_MORE.search(rest)
+
+    for start in _FROM.finditer(text):
+        rest = _SENTENCE_BREAK.split(text[start.end() :])[0]
+        dated = _dated(rest)
+        later = dated[1] > last if dated is not None else bool(start["day"]) and start.start() >= after
+        if later and paid(rest, sure=start["on"] is None):
+            return True
+    return any(
+        paid(_SENTENCE_BREAK.split(text[then.end() :])[0]) for then in _AFTERWARDS.finditer(text, after)
+    )
+
+
+def last_month_named(text: str) -> date | None:
+    """The last day of the month ``text`` names as the last of a series' payments (point 11); ``None`` when it names
+    none with its year, or two — nor when the last of something else is dated (the last time a rent was changed, a
+    payment that was received) or the payments go on after it with another amount or account (:func:`_goes_on`). A
+    series that isn't ended goes on, which costs a glance; one ended wrongly hides payments."""
+    folded = fold_punctuation(text)
+    named = set()
+    for last in _LAST.finditer(folded):
+        rest = folded[last.end() :]
+        dated = _dated(rest)
+        if dated is None:
+            continue
+        end, day = dated
+        after = _AFTER_LAST.match(rest, end)
+        before = _SENTENCE_BREAK.split(folded[: last.start()])[-1]
+        sentence = before + last.group() + rest[:end] + _SENTENCE_BREAK.split(rest[end:])[0]
+        if after is None or _OVER.search(before) or not _PAYMENT_WORD.search(sentence):
+            continue
+        if _THE_ONE_MADE.search(before) and not (after["due"] or _DUE_WORD.search(last.group())):
+            continue
+        if _goes_on(folded, last.end() + end, day):
+            return None
+        named.add(_month_end(day.year, day.month))
+    return named.pop() if len(named) == 1 else None
+
+
+def series_end(item: Item, first: date | None) -> date | None:
+    """Point 11: the last day of the month the item's own sentence names as its last; none before ``first``."""
+    said = [evidence.quote for evidence in item.evidence]
+    if item.date_spec is not None:
+        said.append(item.date_spec.text)
+    ends = last_month_named("\n".join(dict.fromkeys(_WRAPPED.sub(" ", words) for words in said)))
+    return ends if ends is not None and first is not None and ends >= first else None
+
+
 def _until(
     item: Item, ctx: RuleContext, on_or_after: date, postal_buffer_days: int, ends: date | None
 ) -> Item | None:
     """:func:`_moved`, but ``None`` also when that occurrence is scheduled on or after ``ends``, the first
-    day of the month a later rent replaces the item from (point 9: its series ends before it)."""
+    day of the month a later rent replaces the item from (point 9: its series ends before it), or after the
+    last month its own sentence names (point 11)."""
     found = _following(item, ctx, on_or_after, postal_buffer_days)
     if found is None or (ends is not None and found[0] >= ends):
+        return None
+    last = series_end(item, first_occurrence(item, ctx))
+    if last is not None and found[0] > last:
         return None
     return found[1]
 
@@ -1247,7 +1393,8 @@ def mark_done(
     ("Paid “Rent” — repeats every month"). A rent a later one ``replaced`` whose next occurrence would be in
     or past the month that one starts was at its last: it closes there (done), and the log says "Paid
     “Monthly rent” (Mon 5 Oct 2026) — replaced by “New monthly total rent €670” from Nov 2026" (point 9).
-    One with no next occurrence, past 31 Dec 9999, is done at its date (:func:`_ended`). ``None`` for an item
+    One with no next occurrence, past 31 Dec 9999 or after the last month its sentence names (point 11), is done
+    at its date (:func:`_ended`). ``None`` for an item
     that doesn't repeat: it is done like any to-do."""
     if item.recurrence is None:
         return None
@@ -1260,6 +1407,8 @@ def mark_done(
     if moved is None and was is not None and replaced is not None:  # its last occurrence (point 9)
         message = f"{_done_verb(item)} “{item.title}” ({_day(was)}) — {replaced.describe()}"
         return _close(store, item, item, replaced, message)
+    if moved is None and was is not None and series_end(item, first_occurrence(item, ctx)) is not None:
+        return _ended(store, item)  # the last its own sentence names (point 11)
     if moved is None or was is None or now is None:  # undated: no occurrence to move on to
         updated = store.update_item(item.id, status="open", snoozed_until=None, completed_at=None)
         message = f"{_done_verb(item)} “{item.title}” — repeats {describe(item.recurrence)}"

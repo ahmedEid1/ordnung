@@ -258,10 +258,8 @@ def test_the_package_summary_says_what_the_readme_s_hero_says() -> None:
 def test_pypi_links_the_online_demo_and_the_evaluation_report() -> None:
     """Beside the code, the docs and the changelog, the project's links on PyPI open the online demo (nothing to
     install) and the evaluation report."""
-    from evals.present import PAGES_URL
-
     urls = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["urls"]
-    assert urls["Demo"] == PAGES_URL.removesuffix("evals/")
+    assert urls["Demo"] == "https://ahmedeid1.github.io/ordnung/"
     assert urls["Evaluation report"] == "https://github.com/ahmedEid1/ordnung/blob/main/docs/evals.md"
     assert (ROOT / "docs" / "evals.md").is_file()
 

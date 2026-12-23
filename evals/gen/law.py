@@ -577,8 +577,10 @@ def deemed_delivery(
 
 def term_end(start: date, months: int) -> date:
     """A term starting at the beginning of ``start`` (counted, § 187 Abs. 2) ends the day before the
-    same day number ``months`` later (§ 188 Abs. 2 Alt. 2 BGB)."""
-    return add_months(start, months) - timedelta(days=1)
+    same day number ``months`` later (§ 188 Abs. 2 Alt. 2 BGB), or on the last day of a month without that day
+    (§ 188 Abs. 3 BGB: 31 May for six months ends on 30 November)."""
+    day = add_months(start, months)
+    return day if day.day < start.day else day - timedelta(days=1)
 
 
 def latest_notice_receipt(end: date, amount: int, unit: str) -> date:

@@ -954,10 +954,13 @@ def test_the_demo_numbers(demo_store: Store) -> None:
         "Marktlokation",
     }
     assert {n.kind for n in stadtwerke.their_numbers} == {"vat_id", "register", "creditor_id"}
-    # keyed by the case numbers: how a reading names an office ("Stadt Musterstadt, Ordnungsamt") may differ
+    # no number is one a reading copied wrong (the university's IBAN once stood here with a zero missing)
+    listed = [n for s in page.organisations for n in [*s.numbers, *s.their_numbers]]
+    assert [(n.label, n.value) for n in [*page.about_you, *listed] if n.check == "fails"] == []
+    # keyed by the case numbers: how a reading names an office ("Stadt Musterstadt - Ordnungsamt, …") may differ
     cases = {tuple(sorted(r.value for r in c.references)): c.party_name for c in page.open_cases}
     assert cases[("32.4-VW-2026-0184512", "5126 0184 5122")].startswith("Stadt Musterstadt")  # the fine
-    assert cases[("32.2-AE-24-08815",)].startswith("Stadt Musterstadt")  # the residence permit
+    assert cases[("32.2-AE-24-08815",)] == "Ausländerbehörde Musterstadt"  # the residence permit
     assert (
         "FunkNetz Mobil GmbH" not in cases.values()
     )  # a 2024 order number of a running contract is no open case

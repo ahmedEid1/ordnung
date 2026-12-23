@@ -177,15 +177,12 @@ async def test_a_replay_without_the_re_ask_s_recording_says_so_and_keeps_it_in_t
     as_first_recorded(monkeypatch)
     said: list[str] = []
     config = eval_run.RunConfig(
-        split="holdout2",
+        split="test",
         ids=[EMPTY_READING],
         conditions=["ordnung"],
         results_dir=tmp_path / "results",
         recorded_dir=RECORDED.parent,
-        docs_path=tmp_path / "evals.md",
-        chart_path=tmp_path / "chart.png",
         resamples=20,
-        write_docs=False,
         run_date="2026-10-02",
     )
     backend = WithoutReask(eval_run.RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False))
@@ -205,7 +202,7 @@ def test_the_warning_is_said_under_quiet_too(
     as_first_recorded(monkeypatch)
     args = [
         "--split",
-        "holdout2",
+        "test",
         "--ids",
         EMPTY_READING,
         "--conditions",
@@ -218,7 +215,6 @@ def test_the_warning_is_said_under_quiet_too(
         "2026-10-02",
         "--resamples",
         "20",
-        "--no-docs",
         "--quiet",
     ]
     backend = WithoutReask(eval_run.RecordedFailures(ReplayBackend(RECORDED), RECORDED, record=False))

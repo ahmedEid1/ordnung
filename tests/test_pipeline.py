@@ -128,6 +128,18 @@ async def test_the_tax_assessment_is_read_into_grounded_to_dos_linked_to_its_sen
     assert [call.purpose for call in backend(ctx).calls] == ["extract"]
 
 
+async def test_a_warning_that_calls_a_coming_day_past_is_not_filed(ctx: AppContext, router: Router) -> None:
+    """The model compared the days wrongly (today is 25 September 2026); its other warnings are kept."""
+    wrong = "The payment deadline (15 October 2026) has already passed as of today."
+    kept = "The discount period has already passed, so pay the full amount by 15 October 2026."
+    router.payloads[TAX_LETTER.marker]["warnings"] = [wrong, kept]
+    document = await add_file(ctx, TAX_LETTER.pdf(), "bescheid.pdf")
+    await ctx.worker.run_until_idle()
+    filed = ctx.store.get_document(document.id)
+    assert filed is not None and filed.status == "processed"
+    assert kept in filed.warnings and wrong not in filed.warnings
+
+
 async def test_extract_request_carries_wrapped_text_and_context(ctx: AppContext) -> None:
     document = await add_file(ctx, TAX_LETTER.pdf(), "bescheid.pdf")
     await ctx.worker.run_until_idle()

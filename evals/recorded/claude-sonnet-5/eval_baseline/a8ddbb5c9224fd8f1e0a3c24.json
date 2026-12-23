@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"67f7a257f2423fe89eb89d6cd93119e1ea7e2ec219f640a4bc548ee31650f066\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T18:00:12+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Gärtnerei Lavendelhof GmbH\",\"document_date\":null,\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PN-20418\"}],\"amounts\":[412.37,2318.44,1906.07],\"items\":[{\"kind\":\"payment\",\"title\":\"Repay salary overpayment\",\"quote\":\"Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.\",\"computation\":\"The sender is a private employer, so the 14-day period runs from Zugang (actual receipt) of the letter, not from any statutory deemed-delivery rule for authorities. The letter carries no document date and states no delivery or receipt day of its own anywhere in the text, so the start of the 14-day period cannot be established. Without a known start date, the exact last day cannot be computed, so due_date is left null with low confidence rather than guessed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":412.37}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter has no printed date and states no day it was sent or received, so the 14-day repayment deadline ('innerhalb von 14 Tagen nach Erhalt dieses Schreibens') cannot be calculated exactly; the person should note the actual day they received this letter and count 14 days from that day (moved to the next working day if it falls on a weekend or public holiday, § 193 BGB), or ask the employer to confirm the exact due date.\",\"The employer offers an installment option ('eine Verrechnung in Raten mit den nächsten Gehältern') if repaying the full amount at once is difficult; this is optional and not itself a deadline.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Gärtnerei Lavendelhof GmbH",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PN-20418"
+        }
+      ],
+      "amounts": [
+        412.37,
+        2318.44,
+        1906.07
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Repay salary overpayment",
+          "quote": "Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.",
+          "computation": "The sender is a private employer, so the 14-day period runs from Zugang (actual receipt) of the letter, not from any statutory deemed-delivery rule for authorities. The letter carries no document date and states no delivery or receipt day of its own anywhere in the text, so the start of the 14-day period cannot be established. Without a known start date, the exact last day cannot be computed, so due_date is left null with low confidence rather than guessed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 412.37
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter has no printed date and states no day it was sent or received, so the 14-day repayment deadline ('innerhalb von 14 Tagen nach Erhalt dieses Schreibens') cannot be calculated exactly; the person should note the actual day they received this letter and count 14 days from that day (moved to the next working day if it falls on a weekend or public holiday, § 193 BGB), or ask the employer to confirm the exact due date.",
+        "The employer offers an installment option ('eine Verrechnung in Raten mit den nächsten Gehältern') if repaying the full amount at once is difficult; this is optional and not itself a deadline."
+      ]
+    },
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 4867,
+      "cache_read_tokens": 94770,
+      "cache_creation_tokens": 6141,
+      "cost_usd": 0.09220800000000001,
+      "duration_ms": 46641,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

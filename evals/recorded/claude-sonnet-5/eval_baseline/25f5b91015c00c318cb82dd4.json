@@ -1,0 +1,124 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"cdcdc0a434ae55e38111edd0ac451b723f37d1006a09e2445f7076d8ff42e92e\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:10:29+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Basaltkiez\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-3318462-0-4\"},{\"label\":\"Rechnung\",\"value\":\"FB-7713\"},{\"label\":\"Rechnung\",\"value\":\"FB-7790\"}],\"amounts\":[1284.5,37.62,51,146.92,20,1540.04],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed total amount\",\"quote\":\"Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.\",\"computation\":\"The letter records substitute service (Ersatzzustellung) on Tuesday, 22.12.2026, with the document handed to an employee at the business premises and the date noted on the envelope by the delivery agent. For a court Mahnbescheid, the two-week period under § 692 ZPO runs from the day of service (Zustellung), not from a statutory deemed-delivery fiction (that applies to ordinary administrative post, not formal court service under § 180 ZPO). Under § 187 Abs. 1 BGB the day of service itself is not counted, so counting starts 23.12.2026. Under § 188 Abs. 2 BGB a two-week period ends on the day of the second week that bears the same name as the day of the triggering event: service was a Tuesday, so the period ends on the Tuesday two weeks later, i.e. 05.01.2027. That day is a normal working day in Berlin (not a weekend or public holiday), so under § 222 ZPO no shift is needed. Confirmed with the deadline tool.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":1540.04},{\"kind\":\"deadline\",\"title\":\"Object (Widerspruch) to the payment order, in whole or in part\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.\",\"computation\":\"Same two-week period as the payment obligation, running from the substitute service on Tuesday, 22.12.2026. Day of service not counted (§ 187 Abs. 1 BGB); the period of two weeks ends on the corresponding weekday two weeks later under § 188 Abs. 2 BGB, i.e. Tuesday 05.01.2027. 05.01.2027 is a working day in Berlin, no shift under § 222 ZPO applies. The objection (using the enclosed form) must reach the court by this date; no reasons need to be given.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The court has not checked whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.') — this is based solely on the applicant's statements.\",\"If neither payment nor objection is made in time, the applicant can request a Vollstreckungsbescheid (enforcement order), which could allow seizure of the business account or cash takings — but a late objection still counts until that order is actually issued (§ 694 ZPO).\",\"The letter is addressed to Grubenweg 3, 66333 Quarzweiler, which is outside Berlin; the person's stated residence in Berlin (BE) does not match the addressee's location on this letter — worth double-checking that this Mahnbescheid is indeed addressed to the right person/business.\",\"If an objection is filed, the case continues before the Amtsgericht Quarzweiler, not the Amtsgericht Basaltkiez — that court's own seat/Land may have different public holidays relevant to any future deadlines there.\",\"Use the enclosed official form for the objection; no reasons need to be stated, and the letter does not provide a court IBAN or bank details to verify independently.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Basaltkiez",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-3318462-0-4"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7713"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7790"
+        }
+      ],
+      "amounts": [
+        1284.5,
+        37.62,
+        51,
+        146.92,
+        20,
+        1540.04
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed total amount",
+          "quote": "Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.",
+          "computation": "The letter records substitute service (Ersatzzustellung) on Tuesday, 22.12.2026, with the document handed to an employee at the business premises and the date noted on the envelope by the delivery agent. For a court Mahnbescheid, the two-week period under § 692 ZPO runs from the day of service (Zustellung), not from a statutory deemed-delivery fiction (that applies to ordinary administrative post, not formal court service under § 180 ZPO). Under § 187 Abs. 1 BGB the day of service itself is not counted, so counting starts 23.12.2026. Under § 188 Abs. 2 BGB a two-week period ends on the day of the second week that bears the same name as the day of the triggering event: service was a Tuesday, so the period ends on the Tuesday two weeks later, i.e. 05.01.2027. That day is a normal working day in Berlin (not a weekend or public holiday), so under § 222 ZPO no shift is needed. Confirmed with the deadline tool.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": 1540.04
+        },
+        {
+          "kind": "deadline",
+          "title": "Object (Widerspruch) to the payment order, in whole or in part",
+          "quote": "Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.",
+          "computation": "Same two-week period as the payment obligation, running from the substitute service on Tuesday, 22.12.2026. Day of service not counted (§ 187 Abs. 1 BGB); the period of two weeks ends on the corresponding weekday two weeks later under § 188 Abs. 2 BGB, i.e. Tuesday 05.01.2027. 05.01.2027 is a working day in Berlin, no shift under § 222 ZPO applies. The objection (using the enclosed form) must reach the court by this date; no reasons need to be given.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The court has not checked whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.') — this is based solely on the applicant's statements.",
+        "If neither payment nor objection is made in time, the applicant can request a Vollstreckungsbescheid (enforcement order), which could allow seizure of the business account or cash takings — but a late objection still counts until that order is actually issued (§ 694 ZPO).",
+        "The letter is addressed to Grubenweg 3, 66333 Quarzweiler, which is outside Berlin; the person's stated residence in Berlin (BE) does not match the addressee's location on this letter — worth double-checking that this Mahnbescheid is indeed addressed to the right person/business.",
+        "If an objection is filed, the case continues before the Amtsgericht Quarzweiler, not the Amtsgericht Basaltkiez — that court's own seat/Land may have different public holidays relevant to any future deadlines there.",
+        "Use the enclosed official form for the objection; no reasons need to be stated, and the letter does not provide a court IBAN or bank details to verify independently."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5331,
+      "cache_read_tokens": 29804,
+      "cache_creation_tokens": 8517,
+      "cost_usd": 0.0933508,
+      "duration_ms": 46681,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-22",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 187, 188 BGB, § 692 ZPO",
+            "text": "Sie haben zwei Wochen, gerechnet ab dem Tag der Zustellung."
+          },
+          "document_date": "2026-12-18",
+          "received_date": "2026-12-22",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Basaltkiez",
+          "region": "BE",
+          "recipient_region": "BE",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-05\",\"weekday\":\"Tuesday\",\"send_by\":\"2026-12-29\",\"summary\":\"Two weeks after delivery on Tue 22 Dec 2026 (as stated on the letter) is Tue 5 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline. Ordnung's date is information, not legal advice — if you don't owe the money, object in time and get advice (see the card on this letter).\",\"A late objection still counts until the enforcement order is issued (§ 694 ZPO) — but don't rely on that.\"],\"steps\":[{\"label\":\"Counting starts the day after Tue 22 Dec 2026\",\"date\":\"2026-12-22\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Tue 5 Jan 2027\",\"date\":\"2027-01-05\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Tue 5 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-05\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Tue 29 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-29\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_692\",\"title\":\"Court payment order (Mahnbescheid): two weeks to pay or object\",\"citation\":\"§ 692 Abs. 1 Nr. 3 ZPO; § 694 ZPO; § 699 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__692.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"received_date\":\"2026-12-22\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BE"
+        },
+        "result": "{\"year\":2027,\"region\":\"BE\",\"calendar\":\"Berlin\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-08\",\"weekday\":\"Monday\",\"name\":\"Frauentag\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

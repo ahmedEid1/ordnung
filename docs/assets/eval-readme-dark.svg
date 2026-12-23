@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="251" viewBox="0 0 480 251" role="img" aria-labelledby="eval-readme-dark-t eval-readme-dark-d" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="eval-readme-dark-t">Deadlines dated exactly right, holdout5</title>
+<desc id="eval-readme-dark-d">Dot plot of deadlines dated exactly right on holdout5: 122 deadlines in 103 synthetic letters and 22 phone photos of them, each read three times; the mean over reads with its 95 % interval over letter clusters, on an axis from 80 % to 100 %. Ordnung 94.8 % (95 % CI 89.8–98.6); LLM only 89.1 % (95 % CI 84.7–93.1); LLM + rules text 97.8 % (95 % CI 95.3–99.7); LLM + rules tool 97.0 % (95 % CI 94.3–99.1).</desc>
+<rect width="480" height="251" style="fill:#1a1a19"/>
+<text x="16" y="26" style="fill:#f0efec" font-size="14" font-weight="600" text-anchor="start">Deadlines dated exactly right, holdout5</text>
+<text x="16" y="46" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="start">122 deadlines in 103 synthetic letters and 22 phone photos of them,</text>
+<text x="16" y="63" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="start">each read three times by claude-sonnet-5. Dot: the mean over reads;</text>
+<text x="16" y="80" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="start">line: its 95 % interval.</text>
+<line x1="150" y1="103" x2="150" y2="221" style="stroke:#2c2c2a;stroke-width:1"/>
+<text x="150" y="239" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="middle">80 %</text>
+<line x1="212.5" y1="103" x2="212.5" y2="221" style="stroke:#2c2c2a;stroke-width:1"/>
+<text x="212.5" y="239" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="middle">85 %</text>
+<line x1="275" y1="103" x2="275" y2="221" style="stroke:#2c2c2a;stroke-width:1"/>
+<text x="275" y="239" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="middle">90 %</text>
+<line x1="337.5" y1="103" x2="337.5" y2="221" style="stroke:#2c2c2a;stroke-width:1"/>
+<text x="337.5" y="239" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="middle">95 %</text>
+<line x1="400" y1="103" x2="400" y2="221" style="stroke:#2c2c2a;stroke-width:1"/>
+<text x="400" y="239" style="fill:#c3c2b7" font-size="12" font-weight="400" text-anchor="middle">100 %</text>
+<line x1="150" y1="221" x2="400" y2="221" style="stroke:#383835;stroke-width:1"/>
+<circle cx="22" cy="117" r="5" style="fill:#3987e5;stroke:#1a1a19;stroke-width:2"><title>Ordnung</title></circle>
+<text x="34" y="121.5" style="fill:#f0efec" font-size="13" font-weight="400" text-anchor="start">Ordnung</text>
+<line x1="272.1" y1="117" x2="382.5" y2="117" style="stroke:#3987e5;stroke-width:2;stroke-linecap:round"/>
+<circle cx="335.1" cy="117" r="5" style="fill:#3987e5;stroke:#1a1a19;stroke-width:2"><title>Ordnung: 94.8 % (95 % CI 89.8–98.6)</title></circle>
+<text x="464" y="121.5" style="fill:#f0efec" font-size="12" font-weight="400" text-anchor="end">94.8 %</text>
+<polygon points="22,140.2 28.8,152.4 15.2,152.4" style="fill:#d55181;stroke:#1a1a19;stroke-width:2"><title>LLM only</title></polygon>
+<text x="34" y="151.5" style="fill:#f0efec" font-size="13" font-weight="400" text-anchor="start">LLM only</text>
+<line x1="208.3" y1="147" x2="313.2" y2="147" style="stroke:#d55181;stroke-width:2;stroke-linecap:round"/>
+<polygon points="263.4,140.2 270.1,152.4 256.6,152.4" style="fill:#d55181;stroke:#1a1a19;stroke-width:2"><title>LLM only: 89.1 % (95 % CI 84.7–93.1)</title></polygon>
+<text x="464" y="151.5" style="fill:#f0efec" font-size="12" font-weight="400" text-anchor="end">89.1 %</text>
+<rect x="17.6" y="172.6" width="8.8" height="8.8" rx="1" style="fill:#c98500;stroke:#1a1a19;stroke-width:2"><title>LLM + rules text</title></rect>
+<text x="34" y="181.5" style="fill:#f0efec" font-size="13" font-weight="400" text-anchor="start">LLM + rules text</text>
+<line x1="341" y1="177" x2="396.6" y2="177" style="stroke:#c98500;stroke-width:2;stroke-linecap:round"/>
+<rect x="368.3" y="172.6" width="8.8" height="8.8" rx="1" style="fill:#c98500;stroke:#1a1a19;stroke-width:2"><title>LLM + rules text: 97.8 % (95 % CI 95.3–99.7)</title></rect>
+<text x="464" y="181.5" style="fill:#f0efec" font-size="12" font-weight="400" text-anchor="end">97.8 %</text>
+<polygon points="22,200 29,207 22,214 15,207" style="fill:#008300;stroke:#1a1a19;stroke-width:2"><title>LLM + rules tool</title></polygon>
+<text x="34" y="211.5" style="fill:#f0efec" font-size="13" font-weight="400" text-anchor="start">LLM + rules tool</text>
+<line x1="328.8" y1="207" x2="389.3" y2="207" style="stroke:#008300;stroke-width:2;stroke-linecap:round"/>
+<polygon points="362.4,200 369.4,207 362.4,214 355.4,207" style="fill:#008300;stroke:#1a1a19;stroke-width:2"><title>LLM + rules tool: 97.0 % (95 % CI 94.3–99.1)</title></polygon>
+<text x="464" y="211.5" style="fill:#f0efec" font-size="12" font-weight="400" text-anchor="end">97.0 %</text>
+</svg>

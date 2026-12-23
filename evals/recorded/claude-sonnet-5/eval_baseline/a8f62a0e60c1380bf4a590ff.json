@@ -1,0 +1,94 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"78bd8e00f42d6f51e815c96a754b7ef506890d2d542e336f69f40c5946868606\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-relative_business_days-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T02:27:57+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Hausverwaltung Muster & Partner\",\"document_date\":\"2025-12-22\",\"references\":[{\"label\":\"Mieter-Nr.\",\"value\":\"0877-03\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Confirm preferred appointment date for heating-cost meter reading / smoke-detector maintenance\",\"quote\":\"Bitte teilen Sie uns innerhalb von 7 Arbeitstagen (Mo.–Fr., ohne Feiertage) nach Briefdatum mit, an welchem der vorgeschlagenen Termine der Zugang zu Ihrer Wohnung möglich ist.\",\"computation\":\"Letter is dated Monday 22.12.2025; this is the triggering event. Under § 187 Abs. 1 BGB the day of the event itself is not counted, so counting starts 23.12.2025. The period is 7 'Arbeitstage' (Mo.–Fr., excluding public holidays) — i.e. German business days under § 193 BGB. Skipped non-business days: 25.12.2025 (1. Weihnachtsfeiertag), 26.12.2025 (2. Weihnachtsfeiertag), 27.12.2025 (Sat), 28.12.2025 (Sun), 01.01.2026 (Neujahr), 03.01.2026 (Sat), 04.01.2026 (Sun). Counting the remaining business days: 23.12, 24.12, 29.12, 30.12, 31.12, 02.01.2026, 05.01.2026 — the 7th business day is Monday 05.01.2026. Confirmed by the rules engine (NW holiday calendar).\",\"due_date\":\"2026-01-05\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Hausverwaltung Muster & Partner",
+      "document_date": "2025-12-22",
+      "references": [
+        {
+          "label": "Mieter-Nr.",
+          "value": "0877-03"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Confirm preferred appointment date for heating-cost meter reading / smoke-detector maintenance",
+          "quote": "Bitte teilen Sie uns innerhalb von 7 Arbeitstagen (Mo.–Fr., ohne Feiertage) nach Briefdatum mit, an welchem der vorgeschlagenen Termine der Zugang zu Ihrer Wohnung möglich ist.",
+          "computation": "Letter is dated Monday 22.12.2025; this is the triggering event. Under § 187 Abs. 1 BGB the day of the event itself is not counted, so counting starts 23.12.2025. The period is 7 'Arbeitstage' (Mo.–Fr., excluding public holidays) — i.e. German business days under § 193 BGB. Skipped non-business days: 25.12.2025 (1. Weihnachtsfeiertag), 26.12.2025 (2. Weihnachtsfeiertag), 27.12.2025 (Sat), 28.12.2025 (Sun), 01.01.2026 (Neujahr), 03.01.2026 (Sat), 04.01.2026 (Sun). Counting the remaining business days: 23.12, 24.12, 29.12, 30.12, 31.12, 02.01.2026, 05.01.2026 — the 7th business day is Monday 05.01.2026. Confirmed by the rules engine (NW holiday calendar).",
+          "due_date": "2026-01-05",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2263,
+      "cache_read_tokens": 16103,
+      "cache_creation_tokens": 3992,
+      "cost_usd": 0.0418266,
+      "duration_ms": 20502,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "document_date": "2025-12-22",
+          "sender_kind": "landlord",
+          "sender_name": "Hausverwaltung Muster &amp; Partner",
+          "recipient_region": "NW",
+          "region": "NW",
+          "remedy_type": "none",
+          "spec": {
+            "type": "relative",
+            "amount": 7,
+            "unit": "business_days",
+            "anchor": "document_date",
+            "anchor_date": "2025-12-22",
+            "nature": "other",
+            "shift_rule": "auto",
+            "legal_basis": null,
+            "text": "Bitte teilen Sie uns innerhalb von 7 Arbeitstagen (Mo.–Fr., ohne Feiertage) nach Briefdatum mit, an welchem der vorgeschlagenen Termine der Zugang zu Ihrer Wohnung möglich ist."
+          }
+        },
+        "result": "{\"due_date\":\"2026-01-05\",\"weekday\":\"Monday\",\"summary\":\"7 business days after the letter's date (Mon 22 Dec 2025) is Mon 5 Jan 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 22 Dec 2025\",\"date\":\"2025-12-22\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"7 business days later: Mon 5 Jan 2026\",\"date\":\"2026-01-05\",\"rule_id\":\"unit_business_days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_business_days\",\"title\":\"Counting business days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"}],\"assumed\":{\"today\":\"2025-12-25\",\"letter_date\":\"2025-12-22\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2025-12-22",
+          "days": 7,
+          "day_type": "business_days",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2025-12-22\",\"days\":7,\"day_type\":\"business_days\",\"date\":\"2026-01-05\",\"weekday\":\"Monday\",\"skipped\":[{\"date\":\"2025-12-25\",\"weekday\":\"Thursday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2025-12-26\",\"weekday\":\"Friday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2025-12-27\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2025-12-28\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"reason\":\"Neujahr\"},{\"date\":\"2026-01-03\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-01-04\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Business days: Monday to Friday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      }
+    ]
+  }
+}

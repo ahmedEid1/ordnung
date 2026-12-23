@@ -1,0 +1,169 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"bfa28a19ff993899ccc8ff51707815cfca5c7af2ead60f636f5697491dea2973\",\"language\":\"en\",\"pages\":[[1,\"transcript\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_qyh8m6fzk4w9"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- Ausländerbehörde Musterstadt (immigration_office)\n- Beitragsservice Musterstadt (public_broadcaster)\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (tel"
+  },
+  "response": {
+    "text": "{\"area\":\"mobility\",\"case_title\":\"Parking Warning Fine (Verwarnungsgeld) - Lindenstraße 14\",\"change\":null,\"contract\":null,\"document_date\":\"2026-09-23\",\"explanation\":\"The city's traffic enforcement office (Ordnungsamt/Bußgeldstelle) sent you a formal warning (Verwarnung) for parking without a valid ticket for over an hour. The €30 warning fine (Verwarnungsgeld) only becomes binding if you agree and pay it by the deadline shown (the app will show the exact date). If you miss it or don't pay, the warning becomes void and a full fine proceeding (Bußgeldverfahren) can follow, adding at least €28.50 in extra fees and costs. If you disagree with the accusation, you may instead fill in and return the enclosed hearing form (Anhörungsbogen) - there's no fixed deadline stated for that. Consider professional advice if you want to contest the facts.\",\"high_stakes_kind\":null,\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the warning fine (Verwarnungsgeld)\",\"action\":\"If you agree with the warning, transfer €30.00 to the Stadtkasse Musterstadt by the deadline shown\",\"consequence\":\"If you don't pay in time, the warning becomes void and a Bußgeldverfahren (fine proceeding) will be opened with additional fees and costs of at least €28.50\",\"amount\":30,\"currency\":\"EUR\",\"direction\":\"out\",\"priority\":\"critical\",\"location\":null,\"quote\":\"Die Verwarnung wird nur wirksam, wenn Sie mit ihr einverstanden sind und das Verwarnungsgeld innerhalb einer Woche nach Zugang dieses Schreibens auf das unten genannte Konto der Stadtkasse Musterstadt überweisen.\",\"date\":{\"type\":\"relative\",\"nature\":\"payment\",\"anchor\":\"receipt\",\"anchor_date\":null,\"amount\":1,\"unit\":\"weeks\",\"day_of_month\":null,\"date\":null,\"time\":null,\"text\":\"innerhalb einer Woche nach Zugang dieses Schreibens\",\"legal_basis\":\"§ 56 OWiG\",\"delivery_rule\":\"none\",\"shift_rule\":\"auto\"},\"recurrence\":null},{\"kind\":\"task\",\"title\":\"Respond if you disagree with the warning\",\"action\":\"If you don't agree with the accusation or want to comment, fill in and return the enclosed hearing form (Anhörungsbogen) instead of paying\",\"consequence\":null,\"amount\":null,\"currency\":null,\"direction\":null,\"priority\":\"normal\",\"location\":null,\"quote\":\"Wenn Sie mit der Verwarnung nicht einverstanden sind oder sich zu dem Vorwurf äußern möchten, verwenden Sie bitte den beigefügten Anhörungsbogen.\",\"date\":{\"type\":\"none\",\"nature\":\"declaration\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"date\":null,\"time\":null,\"text\":\"\",\"legal_basis\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\"},\"recurrence\":null}],\"key_facts\":[{\"label\":\"Warning fine (Verwarnungsgeld)\",\"value\":\"30,00 €\",\"quote\":\"Das Verwarnungsgeld beträgt 30,00 €.\"},{\"label\":\"Additional fees if unpaid in time\",\"value\":\"mindestens 28,50 €\",\"quote\":\"Wird das Verwarnungsgeld nicht fristgerecht gezahlt, wird ein Bußgeldverfahren eingeleitet; dabei entstehen zusätzlich Gebühren und Auslagen von mindestens 28,50 €.\"},{\"label\":\"Violation time (Tatzeit)\",\"value\":\"12.09.2026, 14:37 Uhr bis 16:05 Uhr\",\"quote\":\"Tatzeit | 12.09.2026, 14:37 Uhr bis 16:05 Uhr\"},{\"label\":\"Violation location (Tatort)\",\"value\":\"Musterstadt, Lindenstraße 14 (gebührenpflichtiger Parkplatz)\",\"quote\":\"Tatort | Musterstadt, Lindenstraße 14 (gebührenpflichtiger Parkplatz)\"},{\"label\":\"Vehicle (Fahrzeug)\",\"value\":\"Pkw, amtliches Kennzeichen MU-CS 482\",\"quote\":\"Fahrzeug | Pkw, amtliches Kennzeichen MU-CS 482\"},{\"label\":\"Accusation (Tatvorwurf)\",\"value\":\"Parken ohne gültigen Parkschein, Parkdauer länger als 1 Stunde, aber nicht länger als 2 Stunden\",\"quote\":\"Tatvorwurf | Sie parkten ohne gültigen Parkschein. Parkdauer: länger als 1 Stunde, aber nicht länger als 2 Stunden.\"}],\"kind\":\"fine\",\"language\":\"de\",\"payment\":{\"iban\":\"DE51123456000000100017\",\"iban_valid\":null,\"payee\":\"Stadtkasse Musterstadt\",\"reference\":\"Kassenzeichen 5126 0184 5122\"},\"recipient_name\":\"Sam Rivera\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-VW-2026-0184512\"},{\"label\":\"Kassenzeichen\",\"value\":\"5126 0184 5122\"}],\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"sender\":{\"name\":\"Stadt Musterstadt - Ordnungsamt, Verkehrsüberwachung/Bußgeldstelle\",\"kind\":\"authority\",\"address\":\"Stadt Musterstadt · Ordnungsamt · Postfach 10 01 00 · 12345 Musterstadt\",\"email\":null,\"phone\":\"0123 400-3290\",\"website\":\"www.musterstadt.example\",\"identifiers\":[]},\"summary\":\"Stadt Musterstadt's traffic enforcement office (Ordnungsamt/Bußgeldstelle) issued Sam Rivera a formal warning (Verwarnung) with a €30.00 warning fine (Verwarnungsgeld) for parking without a valid ticket on 12 September 2026 at Lindenstraße 14, Musterstadt. The fine must be paid within one week of receiving the letter for the warning to take effect; otherwise a fine proceeding with extra costs of at least €28.50 can follow.\",\"tax_note\":null,\"tax_relevant\":false,\"title\":\"Parking Warning Fine (Verwarnungsgeld) - €30.00\",\"urgency\":\"critical\",\"warnings\":[]}",
+    "data": {
+      "area": "mobility",
+      "case_title": "Parking Warning Fine (Verwarnungsgeld) - Lindenstraße 14",
+      "change": null,
+      "contract": null,
+      "document_date": "2026-09-23",
+      "explanation": "The city's traffic enforcement office (Ordnungsamt/Bußgeldstelle) sent you a formal warning (Verwarnung) for parking without a valid ticket for over an hour. The €30 warning fine (Verwarnungsgeld) only becomes binding if you agree and pay it by the deadline shown (the app will show the exact date). If you miss it or don't pay, the warning becomes void and a full fine proceeding (Bußgeldverfahren) can follow, adding at least €28.50 in extra fees and costs. If you disagree with the accusation, you may instead fill in and return the enclosed hearing form (Anhörungsbogen) - there's no fixed deadline stated for that. Consider professional advice if you want to contest the facts.",
+      "high_stakes_kind": null,
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the warning fine (Verwarnungsgeld)",
+          "action": "If you agree with the warning, transfer €30.00 to the Stadtkasse Musterstadt by the deadline shown",
+          "consequence": "If you don't pay in time, the warning becomes void and a Bußgeldverfahren (fine proceeding) will be opened with additional fees and costs of at least €28.50",
+          "amount": 30,
+          "currency": "EUR",
+          "direction": "out",
+          "priority": "critical",
+          "location": null,
+          "quote": "Die Verwarnung wird nur wirksam, wenn Sie mit ihr einverstanden sind und das Verwarnungsgeld innerhalb einer Woche nach Zugang dieses Schreibens auf das unten genannte Konto der Stadtkasse Musterstadt überweisen.",
+          "date": {
+            "type": "relative",
+            "nature": "payment",
+            "anchor": "receipt",
+            "anchor_date": null,
+            "amount": 1,
+            "unit": "weeks",
+            "day_of_month": null,
+            "date": null,
+            "time": null,
+            "text": "innerhalb einer Woche nach Zugang dieses Schreibens",
+            "legal_basis": "§ 56 OWiG",
+            "delivery_rule": "none",
+            "shift_rule": "auto"
+          },
+          "recurrence": null
+        },
+        {
+          "kind": "task",
+          "title": "Respond if you disagree with the warning",
+          "action": "If you don't agree with the accusation or want to comment, fill in and return the enclosed hearing form (Anhörungsbogen) instead of paying",
+          "consequence": null,
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "priority": "normal",
+          "location": null,
+          "quote": "Wenn Sie mit der Verwarnung nicht einverstanden sind oder sich zu dem Vorwurf äußern möchten, verwenden Sie bitte den beigefügten Anhörungsbogen.",
+          "date": {
+            "type": "none",
+            "nature": "declaration",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "date": null,
+            "time": null,
+            "text": "",
+            "legal_basis": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto"
+          },
+          "recurrence": null
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Warning fine (Verwarnungsgeld)",
+          "value": "30,00 €",
+          "quote": "Das Verwarnungsgeld beträgt 30,00 €."
+        },
+        {
+          "label": "Additional fees if unpaid in time",
+          "value": "mindestens 28,50 €",
+          "quote": "Wird das Verwarnungsgeld nicht fristgerecht gezahlt, wird ein Bußgeldverfahren eingeleitet; dabei entstehen zusätzlich Gebühren und Auslagen von mindestens 28,50 €."
+        },
+        {
+          "label": "Violation time (Tatzeit)",
+          "value": "12.09.2026, 14:37 Uhr bis 16:05 Uhr",
+          "quote": "Tatzeit | 12.09.2026, 14:37 Uhr bis 16:05 Uhr"
+        },
+        {
+          "label": "Violation location (Tatort)",
+          "value": "Musterstadt, Lindenstraße 14 (gebührenpflichtiger Parkplatz)",
+          "quote": "Tatort | Musterstadt, Lindenstraße 14 (gebührenpflichtiger Parkplatz)"
+        },
+        {
+          "label": "Vehicle (Fahrzeug)",
+          "value": "Pkw, amtliches Kennzeichen MU-CS 482",
+          "quote": "Fahrzeug | Pkw, amtliches Kennzeichen MU-CS 482"
+        },
+        {
+          "label": "Accusation (Tatvorwurf)",
+          "value": "Parken ohne gültigen Parkschein, Parkdauer länger als 1 Stunde, aber nicht länger als 2 Stunden",
+          "quote": "Tatvorwurf | Sie parkten ohne gültigen Parkschein. Parkdauer: länger als 1 Stunde, aber nicht länger als 2 Stunden."
+        }
+      ],
+      "kind": "fine",
+      "language": "de",
+      "payment": {
+        "iban": "DE51123456000000100017",
+        "iban_valid": null,
+        "payee": "Stadtkasse Musterstadt",
+        "reference": "Kassenzeichen 5126 0184 5122"
+      },
+      "recipient_name": "Sam Rivera",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-VW-2026-0184512"
+        },
+        {
+          "label": "Kassenzeichen",
+          "value": "5126 0184 5122"
+        }
+      ],
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "sender": {
+        "name": "Stadt Musterstadt - Ordnungsamt, Verkehrsüberwachung/Bußgeldstelle",
+        "kind": "authority",
+        "address": "Stadt Musterstadt · Ordnungsamt · Postfach 10 01 00 · 12345 Musterstadt",
+        "email": null,
+        "phone": "0123 400-3290",
+        "website": "www.musterstadt.example",
+        "identifiers": []
+      },
+      "summary": "Stadt Musterstadt's traffic enforcement office (Ordnungsamt/Bußgeldstelle) issued Sam Rivera a formal warning (Verwarnung) with a €30.00 warning fine (Verwarnungsgeld) for parking without a valid ticket on 12 September 2026 at Lindenstraße 14, Musterstadt. The fine must be paid within one week of receiving the letter for the warning to take effect; otherwise a fine proceeding with extra costs of at least €28.50 can follow.",
+      "tax_note": null,
+      "tax_relevant": false,
+      "title": "Parking Warning Fine (Verwarnungsgeld) - €30.00",
+      "urgency": "critical",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7480,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 2824,
+      "cost_usd": 0.088209,
+      "duration_ms": 64149,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

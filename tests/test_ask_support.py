@@ -1088,6 +1088,258 @@ def test_demo_payment_answers_name_the_rent_and_the_scam_demand(demo_records: De
     assert sum(any('"do_not_pay":[{' in r for r in record["results"]) for record, _ in payments) >= 4
 
 
+SAFE_DAY_RESULT = render_result(
+    ToolAnswer(
+        {
+            "today": "2026-09-28",
+            "contracts": [
+                {
+                    "id": "ctr_power0000001",
+                    "category": "energy",
+                    "party_id": "pty_power0000001",
+                    "special_cancellation": {
+                        "doc_id": "doc_power0000001",
+                        "contract_id": "ctr_power0000001",
+                        "must_arrive_by": "2026-10-31",
+                        "safer_to_arrive_by": "2026-10-30",
+                        "send_by": "2026-10-26",
+                        "please_check": "Not confirmed against the letter's own text.",
+                    },
+                }
+            ],
+            "items": [
+                {
+                    "id": "itm_nursery00001",
+                    "doc_id": "doc_nursery00001",
+                    "kind": "payment",
+                    "due_date": "2026-10-30",
+                },
+                {
+                    "id": "itm_appeal000001",
+                    "doc_id": "doc_appeal000001",
+                    "kind": "deadline",
+                    "due_date": "2026-11-02",
+                    "send_by": "2026-10-30",
+                },
+            ],
+        }
+    )
+)
+
+
+def _checked_safe_day(answer: str) -> CheckedAnswer:
+    evidence = TurnEvidence.from_results([SAFE_DAY_RESULT], today=TODAY)
+    return check_answer(answer, evidence, citable=evidence.seen_ids)
+
+
+def test_an_answer_that_states_the_safe_day_gets_the_day_to_post_by() -> None:
+    """The safe day is one to arrive by: a sentence that states it — recorded answers gave it as "safe by" and as
+    the day to post — gets a note with the earlier day to post by, unless it gives that day itself and calls the safe
+    day one to arrive by. An answer that gives the last day and the day to post alone needs none."""
+
+    def check(answer: str, note: str | None) -> None:
+        shown = _checked_safe_day(answer).note()
+        assert (shown or "").removeprefix("Checked by Ordnung: ").removeprefix("Von Ordnung geprüft: ") == (
+            note or ""
+        )
+
+    posting = "Fri 30 Oct 2026 is the day it should have arrived by, not the day to send it: send it by Mon 26 Oct 2026."
+    check_rows(
+        [
+            ("Post your cancellation by Fri 30 Oct 2026 [contract:ctr_power0000001].", posting),
+            ("Send it by 26 Oct 2026, safe by 30 Oct 2026 [contract:ctr_power0000001].", posting),
+            (
+                "Schicken Sie die Kündigung bis zum 30.10.2026 ab [contract:ctr_power0000001].",
+                "Fr. 30.10.2026 ist der Tag, an dem es angekommen sein sollte, nicht der Tag zum Absenden: Senden "
+                "Sie es bis Mo. 26.10.2026 ab.",
+            ),
+            ("Post it by 26 Oct 2026, so that it arrives by 31 Oct 2026 [contract:ctr_power0000001].", None),
+            # a sentence that has both days right, in either language and order, is not corrected …
+            (
+                "The cancellation must arrive by Sat 31 Oct 2026 (better if it arrives by Fri 30 Oct 2026), so post it "
+                "by Mon 26 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Post it by 26 Oct 2026; it should have arrived by 30 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Schicken Sie die Kündigung bis 26.10.2026 ab, damit sie am 30.10.2026 ankommt "
+                "[contract:ctr_power0000001].",
+                None,
+            ),
+            # … one that says it arrives in time when sent that day is, and so is one without the day to post
+            (
+                "It arrives by 31 Oct 2026 if you send it by 30 Oct 2026, or better by 26 Oct 2026 "
+                "[contract:ctr_power0000001].",
+                posting,
+            ),
+            ("Your cancellation should arrive by 30 Oct 2026 [contract:ctr_power0000001].", posting),
+            # the price letter's record gives the same days as the contract's
+            ("Send the letter to end it by Fri 30 Oct 2026 [doc:doc_power0000001].", posting),
+            # a day another cited to-do has of its own, as its last day or the day to send it
+            (
+                "The nursery fee is due on Fri 30 Oct 2026 [item:itm_nursery00001], and the power contract can be "
+                "cancelled until Sat 31 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+            (
+                "Send your objection by Fri 30 Oct 2026 [item:itm_appeal000001]; the cancellation has to be there by "
+                "Sat 31 Oct 2026 [contract:ctr_power0000001].",
+                None,
+            ),
+        ],
+        check,
+    )
+
+
+def _arrival_note(answer: str, today: date = TODAY) -> str:
+    evidence = TurnEvidence.from_results([SAFE_DAY_RESULT], today=today)
+    shown = check_answer(answer, evidence, citable=evidence.seen_ids).note() or ""
+    return shown.removeprefix("Checked by Ordnung: ").removeprefix("Von Ordnung geprüft: ")
+
+
+def test_an_answer_that_has_the_day_to_post_elsewhere_or_another_way_isn_t_corrected() -> None:
+    """The safe day called one to arrive, and the day to post in the next bullet or sentence, is right; so is that day
+    for a way that arrives at once. The note would read as a correction of what is right."""
+    ref = "[contract:ctr_power0000001]"
+    check_rows(
+        [
+            (f"- **Safer to arrive by:** Fri 30 Oct 2026 {ref}\n- **Post it by:** Mon 26 Oct 2026 {ref}",),
+            (f"Send the letter by Mon 26 Oct 2026 {ref}. It is best delivered by Fri 30 Oct 2026 {ref}.",),
+            (
+                f"Your letter should reach the supplier by Fri 30 Oct 2026, so post it by Mon 26 Oct 2026 {ref}.",
+            ),
+            (f"Mail it by Mon 26 Oct 2026 so that it gets there by Fri 30 Oct 2026 {ref}.",),
+            (
+                f"Schicken Sie den Brief bis 26.10.2026 ab {ref}. Er sollte bis 30.10.2026 zugegangen sein {ref}.",
+            ),
+            (f"Give it to them in person by Fri 30 Oct 2026 {ref}.",),
+        ],
+        lambda answer: _equal(_arrival_note(answer), ""),
+    )
+    # … but not where the safe day is given as the one to post on, whatever stands elsewhere
+    wrong = f"Post your letter by Fri 30 Oct 2026 {ref}. The usual day is Mon 26 Oct 2026 {ref}."
+    assert "not the day to send it: send it by Mon 26 Oct 2026." in _arrival_note(wrong)
+
+
+def _equal(left: str, right: str) -> None:
+    assert left == right
+
+
+def test_an_answer_that_says_to_post_on_the_last_day_gets_the_day_to_post_by() -> None:
+    """Posted on the last day, a letter arrives too late. Told only for a day the sentence says to send on."""
+    power, appeal = "[contract:ctr_power0000001]", "[item:itm_appeal000001]"
+    last = "{} is the last day it may arrive, not the day to send it: send it by {}."
+    check_rows(
+        [
+            (
+                f"Post your letter by Sat 31 Oct 2026 {power}.",
+                last.format("Sat 31 Oct 2026", "Mon 26 Oct 2026"),
+            ),
+            (
+                f"Send your objection no later than Mon 2 Nov 2026 {appeal}.",
+                last.format("Mon 2 Nov 2026", "Fri 30 Oct 2026"),
+            ),
+            (
+                f"Der Widerspruch muss bis zum 02.11.2026 abgeschickt werden {appeal}.",
+                "Mo. 02.11.2026 ist der letzte Tag, an dem es ankommen darf, nicht der Tag zum Absenden: Senden Sie es "
+                "bis Fr. 30.10.2026 ab.",
+            ),
+            (f"- **Post by:** Sat 31 Oct 2026 {power}", last.format("Sat 31 Oct 2026", "Mon 26 Oct 2026")),
+            (f"Your objection must arrive by Mon 2 Nov 2026 {appeal}.", ""),
+            (f"It has to arrive by post by Mon 2 Nov 2026 {appeal}.", ""),
+            (f"You can object until Mon 2 Nov 2026 {appeal}.", ""),
+            (f"Post it by Fri 30 Oct 2026: the last day is Mon 2 Nov 2026 {appeal}.", ""),
+            (f"Allow time for the post, since Mon 2 Nov 2026 is the last day {appeal}.", ""),
+            (f"Send your objection by e-mail by Mon 2 Nov 2026 {appeal}.", ""),
+        ],
+        lambda answer, note: _equal(_arrival_note(answer), note),
+    )
+    # a to-do to cancel something is one to send too; the day of a payment is told by what it is
+    for kind, noted in (("task", True), ("payment", False), ("appointment", False)):
+        row = {"id": "itm_other0000001", "kind": kind, "due_date": "2026-11-30", "send_by": "2026-11-25"}
+        evidence = TurnEvidence.from_results([render_result(ToolAnswer({"items": [row]}))], today=TODAY)
+        answer = "Send it by Mon 30 Nov 2026 [item:itm_other0000001]."
+        note = check_answer(answer, evidence, citable=evidence.seen_ids).note() or ""
+        assert ("send it by Wed 25 Nov 2026" in note) is noted, (kind, note)
+
+
+def test_once_the_day_to_post_has_passed_the_note_says_today_and_the_fastest_way() -> None:
+    """On 28 Oct "send it by Mon 26 Oct" would be a day that is over."""
+    for today, passed in (
+        (date(2026, 10, 25), False),
+        (date(2026, 10, 26), True),
+        (date(2026, 10, 28), True),
+    ):
+        for answer in (
+            "Post your letter by Fri 30 Oct 2026 [contract:ctr_power0000001].",
+            "Post your letter by Sat 31 Oct 2026 [contract:ctr_power0000001].",
+        ):
+            note = _arrival_note(answer, today)
+            assert ("send it today by the fastest way allowed" in note) is passed, (today, note)
+            assert ("26 Oct" in note) is not passed, (today, note)
+    assert _arrival_note("Post it by Sat 31 Oct 2026 [contract:ctr_power0000001].", date(2026, 11, 2)) == ""
+    german = _arrival_note(
+        "Schicken Sie den Brief bis 30.10.2026 ab [contract:ctr_power0000001].", date(2026, 10, 28)
+    )
+    assert "heute auf dem schnellsten erlaubten Weg" in german and "26.10." not in german
+
+
+def test_the_tools_own_field_names_never_reach_the_person() -> None:
+    """Recorded answers wrote "cancel_by Wed 14 Oct", 'this date "needs_check"' and "(do_not_pay is empty)": the
+    check writes such a name in words, in the answer's language, and leaves a citation's id, a file's or an
+    address's name that only holds one as it is."""
+
+    def check(answer: str, shown: str) -> None:
+        assert _checked_safe_day(answer).text == shown
+
+    check_rows(
+        [
+            (
+                "Your cancellation must_arrive_by 31 Oct 2026, send_by 26 Oct 2026 [contract:ctr_power0000001].",
+                "Your cancellation must arrive by 31 Oct 2026, send by 26 Oct 2026 [contract:ctr_power0000001].",
+            ),
+            (
+                'The date is marked "needs_check" and `please_check`.',
+                'The date is marked "please check" and please check.',
+            ),
+            (
+                "None of these is a scam (do\\_not\\_pay is empty).",
+                "None of these is a scam (do not pay is empty).",
+            ),
+            ("Das Datum ist mit please_check markiert.", "Das Datum ist mit bitte prüfen markiert."),
+            ("Its special_cancellation ends soon.", "Its special cancellation ends soon."),
+            (
+                "Write to send_by@example.org about send_by_plan.",
+                "Write to send_by@example.org about send_by_plan.",
+            ),
+            (
+                "Open https://example.org/plan?due_date=1&send_by=2#send_by and due_date.pdf; mind the due_date.",
+                "Open https://example.org/plan?due_date=1&send_by=2#send_by and due_date.pdf; mind the due date.",
+            ),
+            ("See the letter [doc:doc_power0000001].", "See the letter [doc:doc_power0000001]."),
+        ],
+        check,
+    )
+
+
+def test_demo_answers_never_give_the_safe_day_as_a_day_to_post_by(demo_records: DemoRecords) -> None:
+    """A special cancellation has three days: it is posted by ``send_by``, arrives safely by ``safer_to_arrive_by``
+    (the last working day before the end; ``safe_date`` in older recordings) and counts until ``must_arrive_by``.
+    Posted on the safe day it could arrive too late, so no demo answer says to."""
+    safe_day = r'"(?:safe_date|safer_to_arrive_by)":"([\d-]+)"'
+    listed = 0
+    for name, record, answer in demo_records:
+        for safe in {day for r in record["results"] for day in re.findall(safe_day, r)}:
+            listed += 1
+            day = date.fromisoformat(safe)
+            posted = rf"\b(?:send|sent|post|posted|posting)\b[^.;:,()]*\b{day.day} {day:%b} {day.year}"
+            assert not re.search(posted, answer.text, re.IGNORECASE), (name, answer.text)
+    assert listed >= 4  # the price rise's letter is in four of the eight tray states
+
+
 # --------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------
 
@@ -3534,6 +3786,27 @@ def test_a_year_no_cited_record_holds_is_left_out(tools: LedgerTools, ids: dict[
         assert "2027" not in checked.text and "'27" not in checked.text
 
     check_rows(INJECTED_YEAR_FORMS, check_row)
+
+
+def test_a_paragraph_number_is_not_a_year(tools: LedgerTools, ids: dict[str, str]) -> None:
+    """The BGB's inheritance law runs from § 1922 to § 2385: "§ 1944 BGB" names a paragraph, not the year
+    1944, so a sentence that cites a record keeps it; a year after other words is still checked."""
+    evidence = evidence_of(tools, ("list_items", {}))
+    item = ids["tax_objection"]
+    for law in (
+        "§ 1944 BGB",
+        "§ 1944 Abs. 2 BGB",
+        "§§ 1943–1945 BGB",
+        "§§ 1943, 1944 BGB",
+        "§§ 1943 bis 1945 BGB",
+    ):
+        sentence = f"Your deadline is Wed 21 Oct 2026 ({law}) [item:{item}]."
+        assert check(sentence, evidence) == (sentence, ["kept"]), sentence
+    for sentence in (
+        f"Your deadline is Wed 21 Oct 2026 (§ 193 BGB), or late 2027 [item:{item}].",
+        f"Under § 1944 BGB the deadline moves to 2027 [item:{item}].",
+    ):
+        assert "2027" not in check(sentence, evidence)[0], sentence
 
 
 def test_a_list_number_is_read_as_the_web_shows_it(tools: LedgerTools, ids: dict[str, str]) -> None:

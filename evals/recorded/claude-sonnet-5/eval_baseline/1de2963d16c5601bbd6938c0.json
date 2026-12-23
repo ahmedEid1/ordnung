@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a43136f76276b554c97ee46216a607f5f931b041c110335b503d5ff1ca579610\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-09-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-appointment-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T16:48:28+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"residence_permit\",\"sender_name\":\"Landesamt für Einwanderung Muster\",\"document_date\":\"2026-09-21\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"IV B 22 - 4412/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Personal appearance for residence permit extension\",\"quote\":\"laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.\",\"computation\":\"The letter states a fixed calendar date and time for the appointment itself: Thursday, 15.10.2026, 10:45. Appointments keep their stated date and time; no period calculation or weekend/holiday shift applies.\",\"due_date\":\"2026-10-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "residence_permit",
+      "sender_name": "Landesamt für Einwanderung Muster",
+      "document_date": "2026-09-21",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "IV B 22 - 4412/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Personal appearance for residence permit extension",
+          "quote": "laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.",
+          "computation": "The letter states a fixed calendar date and time for the appointment itself: Thursday, 15.10.2026, 10:45. Appointments keep their stated date and time; no period calculation or weekend/holiday shift applies.",
+          "due_date": "2026-10-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2302,
+      "cache_read_tokens": 51075,
+      "cache_creation_tokens": 3475,
+      "cost_usd": 0.047147,
+      "duration_ms": 21867,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

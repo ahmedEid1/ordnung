@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1895a27dcb843ad404a99d9481342356db1067e2e095978f5474db0c8f52934b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-11\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-11 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:44:20+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Example Student Health Plan, Inc.\",\"document_date\":\"2026-09-08\",\"references\":[{\"label\":\"Member ID\",\"value\":\"ESHP-88120-04\"},{\"label\":\"Claim no.\",\"value\":\"CLM-2026-55181\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit itemized bill and proof of payment for claim\",\"quote\":\"Your claim documents must be received by September 30, 2026.\",\"computation\":\"The letter is from a private US-based health plan provider (not a German authority), so no deemed-delivery or statutory period rules apply. It states an explicit calendar date by which the documents must be received: September 30, 2026. This date is used as written. September 30, 2026 falls on a Wednesday, so no weekend/holiday adjustment is needed.\",\"due_date\":\"2026-09-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Example Student Health Plan, Inc.",
+      "document_date": "2026-09-08",
+      "references": [
+        {
+          "label": "Member ID",
+          "value": "ESHP-88120-04"
+        },
+        {
+          "label": "Claim no.",
+          "value": "CLM-2026-55181"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit itemized bill and proof of payment for claim",
+          "quote": "Your claim documents must be received by September 30, 2026.",
+          "computation": "The letter is from a private US-based health plan provider (not a German authority), so no deemed-delivery or statutory period rules apply. It states an explicit calendar date by which the documents must be received: September 30, 2026. This date is used as written. September 30, 2026 falls on a Wednesday, so no weekend/holiday adjustment is needed.",
+          "due_date": "2026-09-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1679,
+      "cache_read_tokens": 33115,
+      "cache_creation_tokens": 2800,
+      "cost_usd": 0.034621,
+      "duration_ms": 15388,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

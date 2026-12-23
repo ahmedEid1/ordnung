@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"d1458e8efbafb8ccd5553cb0e29d5c6499dd4e94e7f93c8b4cc27d8bcd0265bc\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-30\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-relative_business_days-C1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-04-30 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T00:07:40+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-04-28\",\"kind\":\"employment\",\"items\":[{\"kind\":\"task\",\"title\":\"Return signed remote-work addendum\",\"quote\":\"Wir bitten Sie, die unterschriebene Zusatzvereinbarung innerhalb von 10 Werktagen (Mo–Sa, ohne Feiertage) nach dem Datum dieses Schreibens an die Personalabteilung zurückzusenden.\",\"computation\":\"Letter dated Tue 28.04.2026. Period is 10 Werktage (Mon–Sat, excluding public holidays) starting the day after the letter's date (§ 187 Abs. 1 BGB, day of the event not counted). Counting working days Mon–Sat from 29.04.2026: 29.04 (Wed, 1), 30.04 (Thu, 2), 01.05 is a public holiday in NW (Tag der Arbeit) and skipped, 02.05 (Sat, 3), 04.05 (Mon, 4), 05.05 (Tue, 5), 06.05 (Wed, 6), 07.05 (Thu, 7), 08.05 (Fri, 8), 09.05 (Sat, 9), 11.05 (Mon, 10) — 10.05 is a Sunday and not counted as a Werktag. The 10th working day is Monday 11.05.2026.\",\"due_date\":\"2026-05-11\",\"confidence\":\"high\",\"amount\":null}],\"references\":[{\"label\":\"Personalnummer\",\"value\":\"40718\"}],\"remedy_type\":\"none\",\"sender_name\":\"Beispiel Logistik GmbH\",\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-04-28",
+      "kind": "employment",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed remote-work addendum",
+          "quote": "Wir bitten Sie, die unterschriebene Zusatzvereinbarung innerhalb von 10 Werktagen (Mo–Sa, ohne Feiertage) nach dem Datum dieses Schreibens an die Personalabteilung zurückzusenden.",
+          "computation": "Letter dated Tue 28.04.2026. Period is 10 Werktage (Mon–Sat, excluding public holidays) starting the day after the letter's date (§ 187 Abs. 1 BGB, day of the event not counted). Counting working days Mon–Sat from 29.04.2026: 29.04 (Wed, 1), 30.04 (Thu, 2), 01.05 is a public holiday in NW (Tag der Arbeit) and skipped, 02.05 (Sat, 3), 04.05 (Mon, 4), 05.05 (Tue, 5), 06.05 (Wed, 6), 07.05 (Thu, 7), 08.05 (Fri, 8), 09.05 (Sat, 9), 11.05 (Mon, 10) — 10.05 is a Sunday and not counted as a Werktag. The 10th working day is Monday 11.05.2026.",
+          "due_date": "2026-05-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "40718"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Beispiel Logistik GmbH",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1286,
+      "cache_read_tokens": 16023,
+      "cache_creation_tokens": 3099,
+      "cost_usd": 0.028468600000000004,
+      "duration_ms": 11574,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 10,
+            "unit": "werktage",
+            "anchor": "document_date",
+            "nature": "other",
+            "shift_rule": "auto",
+            "legal_basis": "Vertragliche Frist",
+            "text": "innerhalb von 10 Werktagen (Mo–Sa, ohne Feiertage) nach dem Datum dieses Schreibens"
+          },
+          "document_date": "2026-04-28",
+          "sender_kind": "employer",
+          "sender_name": "Beispiel Logistik GmbH",
+          "region": "NW",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2026-05-11\",\"weekday\":\"Monday\",\"summary\":\"10 working days (Mon–Sat) after the letter's date (Tue 28 Apr 2026) is Mon 11 May 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Tue 28 Apr 2026\",\"date\":\"2026-04-28\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"10 working days (Mon–Sat) later: Mon 11 May 2026\",\"date\":\"2026-05-11\",\"rule_id\":\"unit_werktage\",\"citation\":\"BGH VIII ZR 206/04\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_werktage\",\"title\":\"Counting working days (Werktage)\",\"citation\":\"BGH VIII ZR 206/04\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=27.04.2005&Aktenzeichen=VIII+ZR+206/04\"}],\"assumed\":{\"today\":\"2026-04-30\",\"letter_date\":\"2026-04-28\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

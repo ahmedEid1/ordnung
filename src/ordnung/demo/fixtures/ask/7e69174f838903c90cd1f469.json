@@ -1,0 +1,458 @@
+{
+  "request": {
+    "purpose": "ask",
+    "model": "sonnet",
+    "prompt_version": "13+1",
+    "cache_key": "ask:{\"history\":null,\"ledger\":\"5ea0221194adbb8013b664af80cae320c71c1726e5ce009569f90c50a8b83e00\",\"question\":\"Which deadlines are coming up in October?\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_5c5axexztnw6",
+      "doc_9t9tmrv1ypba",
+      "doc_hynqaw58f550",
+      "doc_wtjskffj1vfq",
+      "doc_245408s5e3ga"
+    ],
+    "prompt_head": "The person asks:\nWhich deadlines are coming up in October?\n"
+  },
+  "response": {
+    "text": "Here are the deadlines falling in October 2026:\n\n**To-do deadlines**\n- **Return overdue library items** to Stadtbibliothek Musterstadt [party:pty_d2ymm5s3htd0] — due Fri 2 Oct 2026 [item:itm_ghq58jjdz149]. Fees rise the longer you wait, so act quickly.\n- **Decide on an objection (Widerspruch)** to the contribution notice from Muster BKK [party:pty_eatxsexnt9s3] — due Wed 14 Oct 2026, so post it by Thu 8 Oct 2026 [item:itm_tj3z83ve4hfg].\n- **Decide on an objection (Einspruch)** to the tax assessment from Finanzamt Musterstadt [party:pty_mcq97yavgqjy] — due Wed 21 Oct 2026, so send it by Thu 15 Oct 2026 [item:itm_mtehckcf6q7a].\n\n**Contract cancellation deadlines**\n- **Mobile contract** \"FunkNetz Smart M\" with FunkNetz Mobil GmbH [party:pty_gjsv4q2d3ajw] — cancellation must arrive by Wed 14 Oct 2026, so post it by Thu 8 Oct 2026 [contract:ctr_fyt9k994t9q2].\n- **Energy contract** \"MusterStrom Flex\" with Stadtwerke Musterstadt GmbH [party:pty_fh8cf155ffm3] — there's a special cancellation window because of a price increase: cancel so it arrives by Sat 31 Oct 2026 (it would be safer if it arrives by Fri 30 Oct 2026), so post it by Mon 26 Oct 2026 [contract:ctr_bbzemyapzvm5].\n\nLet me know if you'd like details on any of these.",
+    "data": null,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 772,
+      "cache_read_tokens": 13568,
+      "cache_creation_tokens": 2802,
+      "cost_usd": 0.021649599999999998,
+      "duration_ms": 7692,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  },
+  "stream": [
+    {
+      "type": "tool_use",
+      "name": "mcp__ordnung__list_items",
+      "input": {
+        "from_date": "2026-10-01",
+        "to_date": "2026-10-31",
+        "kind": "deadline"
+      },
+      "tool_use_id": "toolu_01QSYsf5HYQoGabUgLMzG4cS"
+    },
+    {
+      "type": "tool_result",
+      "text": "<ordnung_record>\n{\"today\":\"2026-09-28\",\"items\":[{\"id\":\"itm_ghq58jjdz149\",\"kind\":\"deadline\",\"status\":\"open\",\"due_date\":\"2026-10-02\",\"date_source\":\"fixed\",\"priority\":\"critical\",\"area\":\"leisure\",\"party_id\":\"pty_d2ymm5s3htd0\",\"doc_id\":\"doc_5c5axexztnw6\"},{\"id\":\"itm_tj3z83ve4hfg\",\"kind\":\"deadline\",\"status\":\"open\",\"due_date\":\"2026-10-14\",\"send_by\":\"2026-10-08\",\"date_source\":\"computed\",\"priority\":\"high\",\"area\":\"health\",\"party_id\":\"pty_eatxsexnt9s3\",\"doc_id\":\"doc_9t9tmrv1ypba\"},{\"id\":\"itm_mtehckcf6q7a\",\"kind\":\"deadline\",\"status\":\"open\",\"due_date\":\"2026-10-21\",\"send_by\":\"2026-10-15\",\"date_source\":\"computed\",\"priority\":\"normal\",\"area\":\"tax\",\"party_id\":\"pty_mcq97yavgqjy\",\"doc_id\":\"doc_hynqaw58f550\"}],\"contract_deadlines\":[{\"id\":\"ctr_fyt9k994t9q2\",\"category\":\"mobile\",\"status\":\"active\",\"party_id\":\"pty_gjsv4q2d3ajw\",\"must_arrive_by\":\"2026-10-14\",\"send_by\":\"2026-10-08\",\"current_term_end\":\"2026-11-14\",\"confidence\":\"high\"},{\"id\":\"ctr_bbzemyapzvm5\",\"category\":\"energy\",\"status\":\"active\",\"party_id\":\"pty_fh8cf155ffm3\",\"special_cancellation\":{\"doc_id\":\"doc_asph8a6ddy4e\",\"contract_id\":\"ctr_bbzemyapzvm5\",\"effective_date\":\"2026-11-01\",\"must_arrive_by\":\"2026-10-31\",\"safer_to_arrive_by\":\"2026-10-30\",\"safer_to_arrive_by_note\":\"The working day before the last day: it should have arrived by then. This is never the day to send it: that is send_by, which is earlier.\",\"send_by\":\"2026-10-26\",\"confidence\":\"high\",\"summary\":\"The price goes up on Sun 1 Nov 2026: cancel without notice so it arrives by Sat 31 Oct 2026, and the new price never applies.\"}}]}\n</ordnung_record>\n<untrusted_document>\n{\"itm_ghq58jjdz149\":{\"title\":\"Return the overdue library items\",\"action\":\"Return both overdue items (via the service desk, ticket machine, or the 24-hour return box) or extend the loan online if no reservation exists.\",\"consequence\":\"Fees increase by €0.50 per item per opening day, and the library account is blocked from further loans once fees reach €10.\"},\"pty_d2ymm5s3htd0\":{\"name\":\"Stadtbibliothek Musterstadt\"},\"itm_tj3z83ve4hfg\":{\"title\":\"Decide whether to object (Widerspruch) to the contribution notice\",\"action\":\"If you disagree with the new contribution calculation, file a written, electronic, or in-person objection with Muster BKK by the deadline shown.\",\"consequence\":\"If you do not object by the deadline, the notice becomes final; note that even if you do object, you must keep paying the set contribution in the meantime since objections have no suspensive effect.\"},\"pty_eatxsexnt9s3\":{\"name\":\"Muster BKK\"},\"itm_mtehckcf6q7a\":{\"title\":\"Decide on filing an objection (Einspruch)\",\"action\":\"Decide whether to file an objection (Einspruch) in writing or electronically with Finanzamt Musterstadt if you disagree with the assessment\",\"consequence\":\"the assessment becomes final and can no longer be challenged\"},\"pty_mcq97yavgqjy\":{\"name\":\"Finanzamt Musterstadt\"},\"pty_gjsv4q2d3ajw\":{\"name\":\"FunkNetz Mobil GmbH\"},\"ctr_fyt9k994t9q2\":{\"name\":\"FunkNetz Smart M\"},\"pty_fh8cf155ffm3\":{\"name\":\"Stadtwerke Musterstadt GmbH\"},\"ctr_bbzemyapzvm5\":{\"name\":\"MusterStrom Flex (Stromliefervertrag)\"}}\n</untrusted_document>",
+      "tool_use_id": "toolu_01QSYsf5HYQoGabUgLMzG4cS"
+    },
+    {
+      "type": "text",
+      "text": "Here are the de"
+    },
+    {
+      "type": "text",
+      "text": "adlines fal"
+    },
+    {
+      "type": "text",
+      "text": "ling in October 2026:"
+    },
+    {
+      "type": "text",
+      "text": "\n\n**"
+    },
+    {
+      "type": "text",
+      "text": "To-do"
+    },
+    {
+      "type": "text",
+      "text": " deadlines**"
+    },
+    {
+      "type": "text",
+      "text": "\n- **Return overdue"
+    },
+    {
+      "type": "text",
+      "text": " library items** to"
+    },
+    {
+      "type": "text",
+      "text": " Stadtbiblioth"
+    },
+    {
+      "type": "text",
+      "text": "ek Musterstadt ["
+    },
+    {
+      "type": "text",
+      "text": "party:pty_d2"
+    },
+    {
+      "type": "text",
+      "text": "ymm5s3htd0"
+    },
+    {
+      "type": "text",
+      "text": "] — due"
+    },
+    {
+      "type": "text",
+      "text": " Fri 2 Oct"
+    },
+    {
+      "type": "text",
+      "text": " 2026 [item:it"
+    },
+    {
+      "type": "text",
+      "text": "m_ghq58jj"
+    },
+    {
+      "type": "text",
+      "text": "dz149]. Fees"
+    },
+    {
+      "type": "text",
+      "text": " r"
+    },
+    {
+      "type": "text",
+      "text": "ise the"
+    },
+    {
+      "type": "text",
+      "text": " longer you wait, so"
+    },
+    {
+      "type": "text",
+      "text": " act"
+    },
+    {
+      "type": "text",
+      "text": " qu"
+    },
+    {
+      "type": "text",
+      "text": "ickly.\n- **Dec"
+    },
+    {
+      "type": "text",
+      "text": "ide on"
+    },
+    {
+      "type": "text",
+      "text": " an"
+    },
+    {
+      "type": "text",
+      "text": " objection (Widerspru"
+    },
+    {
+      "type": "text",
+      "text": "ch)"
+    },
+    {
+      "type": "text",
+      "text": "** to the contribution notice"
+    },
+    {
+      "type": "text",
+      "text": " from Muster BKK ["
+    },
+    {
+      "type": "text",
+      "text": "party:pty_eatx"
+    },
+    {
+      "type": "text",
+      "text": "sexnt9s3]"
+    },
+    {
+      "type": "text",
+      "text": " — due W"
+    },
+    {
+      "type": "text",
+      "text": "ed 14 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026, so"
+    },
+    {
+      "type": "text",
+      "text": " post it by Thu 8"
+    },
+    {
+      "type": "text",
+      "text": " Oct 2026 "
+    },
+    {
+      "type": "text",
+      "text": "[item:itm_tj"
+    },
+    {
+      "type": "text",
+      "text": "3z83ve4hf"
+    },
+    {
+      "type": "text",
+      "text": "g]."
+    },
+    {
+      "type": "text",
+      "text": "\n- **Decide on an"
+    },
+    {
+      "type": "text",
+      "text": " objection (Einspruch"
+    },
+    {
+      "type": "text",
+      "text": ")** to the tax assess"
+    },
+    {
+      "type": "text",
+      "text": "ment from Finanzamt"
+    },
+    {
+      "type": "text",
+      "text": " Musterstadt [party"
+    },
+    {
+      "type": "text",
+      "text": ":pty_mcq97"
+    },
+    {
+      "type": "text",
+      "text": "yavgqjy] —"
+    },
+    {
+      "type": "text",
+      "text": " due Wed 21 "
+    },
+    {
+      "type": "text",
+      "text": "Oct 2026, so send"
+    },
+    {
+      "type": "text",
+      "text": " it by Thu 15 "
+    },
+    {
+      "type": "text",
+      "text": "Oct 2026 ["
+    },
+    {
+      "type": "text",
+      "text": "item:itm_mteh"
+    },
+    {
+      "type": "text",
+      "text": "ckcf6q7a]."
+    },
+    {
+      "type": "text",
+      "text": "\n\n**Contract cancell"
+    },
+    {
+      "type": "text",
+      "text": "ation deadlines**\n-"
+    },
+    {
+      "type": "text",
+      "text": " **"
+    },
+    {
+      "type": "text",
+      "text": "Mobile contract**"
+    },
+    {
+      "type": "text",
+      "text": " \"FunkNetz"
+    },
+    {
+      "type": "text",
+      "text": " Smart M\" with Funk"
+    },
+    {
+      "type": "text",
+      "text": "Netz Mobil G"
+    },
+    {
+      "type": "text",
+      "text": "mbH [party:pty"
+    },
+    {
+      "type": "text",
+      "text": "_gjsv4q2"
+    },
+    {
+      "type": "text",
+      "text": "d3ajw] —"
+    },
+    {
+      "type": "text",
+      "text": " c"
+    },
+    {
+      "type": "text",
+      "text": "ancellation must arrive by"
+    },
+    {
+      "type": "text",
+      "text": " Wed 14 O"
+    },
+    {
+      "type": "text",
+      "text": "ct 2026, so post it"
+    },
+    {
+      "type": "text",
+      "text": " by Thu 8 "
+    },
+    {
+      "type": "text",
+      "text": "Oct 2026 [cont"
+    },
+    {
+      "type": "text",
+      "text": "ract:ctr_fy"
+    },
+    {
+      "type": "text",
+      "text": "t9k994t9q2"
+    },
+    {
+      "type": "text",
+      "text": "].\n- **Energy cont"
+    },
+    {
+      "type": "text",
+      "text": "ract** \"MusterStr"
+    },
+    {
+      "type": "text",
+      "text": "om Flex\" with St"
+    },
+    {
+      "type": "text",
+      "text": "adtwerke Muster"
+    },
+    {
+      "type": "text",
+      "text": "stadt GmbH ["
+    },
+    {
+      "type": "text",
+      "text": "party:pty_fh8"
+    },
+    {
+      "type": "text",
+      "text": "cf155ffm3]"
+    },
+    {
+      "type": "text",
+      "text": " — there"
+    },
+    {
+      "type": "text",
+      "text": "'s a special cancellation window"
+    },
+    {
+      "type": "text",
+      "text": " because"
+    },
+    {
+      "type": "text",
+      "text": " of"
+    },
+    {
+      "type": "text",
+      "text": " a price increase: c"
+    },
+    {
+      "type": "text",
+      "text": "ancel so"
+    },
+    {
+      "type": "text",
+      "text": " it arrives by Sat"
+    },
+    {
+      "type": "text",
+      "text": " 31 Oct 2"
+    },
+    {
+      "type": "text",
+      "text": "026 (it would be safer"
+    },
+    {
+      "type": "text",
+      "text": " if"
+    },
+    {
+      "type": "text",
+      "text": " it arrives"
+    },
+    {
+      "type": "text",
+      "text": " by F"
+    },
+    {
+      "type": "text",
+      "text": "ri 30 Oct "
+    },
+    {
+      "type": "text",
+      "text": "2026), so post it by"
+    },
+    {
+      "type": "text",
+      "text": " Mon 26 Oct"
+    },
+    {
+      "type": "text",
+      "text": " 2026 [contract:"
+    },
+    {
+      "type": "text",
+      "text": "ctr_bbzem"
+    },
+    {
+      "type": "text",
+      "text": "yapzvm5]."
+    },
+    {
+      "type": "text",
+      "text": "\n\nLet me know if you'd"
+    },
+    {
+      "type": "text",
+      "text": " like details on any of these."
+    },
+    {
+      "type": "done",
+      "response": {
+        "text": "Here are the deadlines falling in October 2026:\n\n**To-do deadlines**\n- **Return overdue library items** to Stadtbibliothek Musterstadt [party:pty_d2ymm5s3htd0] — due Fri 2 Oct 2026 [item:itm_ghq58jjdz149]. Fees rise the longer you wait, so act quickly.\n- **Decide on an objection (Widerspruch)** to the contribution notice from Muster BKK [party:pty_eatxsexnt9s3] — due Wed 14 Oct 2026, so post it by Thu 8 Oct 2026 [item:itm_tj3z83ve4hfg].\n- **Decide on an objection (Einspruch)** to the tax assessment from Finanzamt Musterstadt [party:pty_mcq97yavgqjy] — due Wed 21 Oct 2026, so send it by Thu 15 Oct 2026 [item:itm_mtehckcf6q7a].\n\n**Contract cancellation deadlines**\n- **Mobile contract** \"FunkNetz Smart M\" with FunkNetz Mobil GmbH [party:pty_gjsv4q2d3ajw] — cancellation must arrive by Wed 14 Oct 2026, so post it by Thu 8 Oct 2026 [contract:ctr_fyt9k994t9q2].\n- **Energy contract** \"MusterStrom Flex\" with Stadtwerke Musterstadt GmbH [party:pty_fh8cf155ffm3] — there's a special cancellation window because of a price increase: cancel so it arrives by Sat 31 Oct 2026 (it would be safer if it arrives by Fri 30 Oct 2026), so post it by Mon 26 Oct 2026 [contract:ctr_bbzemyapzvm5].\n\nLet me know if you'd like details on any of these.",
+        "usage": {
+          "input_tokens": 4,
+          "output_tokens": 772,
+          "cache_read_tokens": 13568,
+          "cache_creation_tokens": 2802,
+          "cost_usd": 0.021649599999999998,
+          "duration_ms": 7692,
+          "turns": 2
+        },
+        "model": "claude-sonnet-5",
+        "cache_hit": false,
+        "backend": "claude",
+        "tool_calls": []
+      }
+    }
+  ]
+}

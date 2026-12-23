@@ -132,6 +132,9 @@ export const CONSISTENCY_REASON: Record<string, string> = {
   amount_not_in_quote: "the quote doesn't state the amount",
   working_day_not_in_quote: "the quote doesn't state the working day",
   day_of_month_not_in_quote: "the quote doesn't state the day of the month",
+  end_day_not_in_quote: "the quote doesn't state the day of the month the period ends on",
+  period_counted_back: "counted back, as the letter's words say, not forward as read",
+  period_direction_unclear: "the letter's words leave open which way the period counts",
   reading_incomplete: "added by Ordnung because Claude's reading came back incomplete",
   deadline_left_out: "a date Ordnung took from the letter because Claude's reading left it out",
 };
@@ -140,6 +143,7 @@ const reason = (code: unknown) => (typeof code === "string" ? (CONSISTENCY_REASO
 const LAW_REASON: Record<string, string> = {
   filed: "Filed as a to-do",
   covered: "Not filed: the letter's own date is the same or earlier",
+  answered: "Not filed again: the letter's own to-do for it now has the law's date",
   deleted_by_you: "Not filed again: you deleted it",
 };
 
@@ -173,7 +177,11 @@ export function specText(spec: Partial<DateSpec> | null | undefined): string {
     const anchor =
       spec.anchor === "explicit_date" && spec.anchor_date ? formatDate(spec.anchor_date, { style: "medium" }) : (ANCHOR[spec.anchor ?? ""] ?? "a day it names");
     const delivery = spec.delivery_rule && spec.delivery_rule !== "none" ? ` (${DELIVERY[spec.delivery_rule] ?? spec.delivery_rule})` : "";
-    return `${spec.amount} ${spec.amount === 1 ? one : many} after ${anchor}${delivery}`;
+    const count = Math.abs(spec.amount);
+    const way = spec.amount < 0 ? "before" : "after";
+    // the day of the month the period ends on (31: the month's last day, § 192 BGB)
+    const day = spec.day_of_month == null ? "" : spec.day_of_month === 31 ? ", to the end of that month" : `, to day ${spec.day_of_month} of that month`;
+    return `${count} ${count === 1 ? one : many} ${way} ${anchor}${delivery}${day}`;
   }
   return "No date";
 }

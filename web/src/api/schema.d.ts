@@ -3186,10 +3186,18 @@ export interface components {
             anchor: ("document_date" | "deemed_delivery" | "receipt" | "explicit_date" | "today") | null;
             /** Anchor Date */
             anchor_date: string | null;
-            /** Amount */
+            /**
+             * Amount
+             * @description the period's length; negative when counted back ('2 Wochen vor …' is -2)
+             */
             amount: number | null;
             /** Unit */
             unit: ("days" | "weeks" | "months" | "years" | "business_days" | "werktage") | null;
+            /**
+             * Day Of Month
+             * @description the day of the month the period ends on, once counted: 31 for a month's end ('Ende des Folgemonats': amount 1, unit months), 15 for 'am 15. des Folgemonats'; else empty
+             */
+            day_of_month?: number | null;
             /**
              * Delivery Rule
              * @default none

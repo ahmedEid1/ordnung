@@ -1,0 +1,136 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"66558d0cff6b709e7189c044842a3f9ba40a34d879dba31805f69e58d9a657db\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2025-10-17\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-C1"
+    ],
+    "prompt_head": "Today is Friday, 2025-10-17 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_documen",
+    "recorded_at": "2026-12-19T23:47:52+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Landkreis Beispielheide – Bußgeldstelle\",\"document_date\":\"2025-10-13\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.2-OWi-25-064411\"},{\"label\":\"Kennzeichen\",\"value\":\"BH-AM 204\"}],\"amounts\":[70,25,3.5,98.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File objection (Einspruch) against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift beim Landkreis Beispielheide eingelegt werden.\",\"computation\":\"Page 2 is a copy of the formal Zustellungsurkunde (§ 182 ZPO) showing 'zugestellt am 17.10.2025' — the person's acknowledged, formally served delivery date, so the statutory 3/4-day postal deemed-delivery fiction does not apply; the actual service date (17.10.2025, Friday) is the anchor. Counting starts the day after service (§ 187 Abs. 1 BGB). Two weeks later is Friday 31.10.2025, which is Reformationstag, a public holiday in Niedersachsen. Under § 43 StPO (applied via § 46 Abs. 1 OWiG) the deadline moves to the next day that is not a Saturday, Sunday or holiday: Monday 03.11.2025.\",\"due_date\":\"2025-11-03\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine, fee and costs (Gesamtbetrag)\",\"quote\":\"Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.\",\"computation\":\"Payment falls due two weeks after the Bescheid becomes rechtskräftig (final). Absent an Einspruch, the decision becomes final the day after the two-week objection period ends, i.e. the day after 03.11.2025 = 04.11.2025. Counting the payment period from the day after that (§ 187 Abs. 1 BGB), two weeks later is Tuesday 18.11.2025, a normal business day, so no shift is needed. This date assumes no Einspruch is filed by 03.11.2025; if one is filed, this payment obligation does not arise on this schedule.\",\"due_date\":\"2025-11-18\",\"confidence\":\"medium\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"Page 2 is a scan/copy of the delivery envelope's Zustellungsurkunde showing the formal service date '17.10.2025'; I used that actual service date as the start of the Einspruch period rather than the ordinary 3/4-day deemed-delivery rule for authority letters sent by regular post.\",\"The payment due date (18.11.2025) is conditional: it only applies if no Einspruch is filed by 03.11.2025; if an objection is filed, the fine is not yet enforceable and this payment deadline does not apply.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Landkreis Beispielheide – Bußgeldstelle",
+      "document_date": "2025-10-13",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.2-OWi-25-064411"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BH-AM 204"
+        }
+      ],
+      "amounts": [
+        70,
+        25,
+        3.5,
+        98.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File objection (Einspruch) against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift beim Landkreis Beispielheide eingelegt werden.",
+          "computation": "Page 2 is a copy of the formal Zustellungsurkunde (§ 182 ZPO) showing 'zugestellt am 17.10.2025' — the person's acknowledged, formally served delivery date, so the statutory 3/4-day postal deemed-delivery fiction does not apply; the actual service date (17.10.2025, Friday) is the anchor. Counting starts the day after service (§ 187 Abs. 1 BGB). Two weeks later is Friday 31.10.2025, which is Reformationstag, a public holiday in Niedersachsen. Under § 43 StPO (applied via § 46 Abs. 1 OWiG) the deadline moves to the next day that is not a Saturday, Sunday or holiday: Monday 03.11.2025.",
+          "due_date": "2025-11-03",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine, fee and costs (Gesamtbetrag)",
+          "quote": "Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.",
+          "computation": "Payment falls due two weeks after the Bescheid becomes rechtskräftig (final). Absent an Einspruch, the decision becomes final the day after the two-week objection period ends, i.e. the day after 03.11.2025 = 04.11.2025. Counting the payment period from the day after that (§ 187 Abs. 1 BGB), two weeks later is Tuesday 18.11.2025, a normal business day, so no shift is needed. This date assumes no Einspruch is filed by 03.11.2025; if one is filed, this payment obligation does not arise on this schedule.",
+          "due_date": "2025-11-18",
+          "confidence": "medium",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "Page 2 is a scan/copy of the delivery envelope's Zustellungsurkunde showing the formal service date '17.10.2025'; I used that actual service date as the start of the Einspruch period rather than the ordinary 3/4-day deemed-delivery rule for authority letters sent by regular post.",
+        "The payment due date (18.11.2025) is conditional: it only applies if no Einspruch is filed by 03.11.2025; if an objection is filed, the fine is not yet enforceable and this payment deadline does not apply."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5139,
+      "cache_read_tokens": 30041,
+      "cache_creation_tokens": 7972,
+      "cost_usd": 0.0892982,
+      "duration_ms": 46048,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2025-10-17",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "delivery_rule": "none",
+            "legal_basis": "§ 41 Abs. 1 i.V.m. Anlage 2, § 49 StVO; § 24 Abs. 1, 3 Nr. 5 StVG; § 67 OWiG",
+            "text": "Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift beim Landkreis Beispielheide eingelegt werden."
+          },
+          "document_date": "2025-10-13",
+          "received_date": "2025-10-17",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Beispielheide – Bußgeldstelle",
+          "region": "NI",
+          "recipient_region": "NI",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2025-11-03\",\"weekday\":\"Monday\",\"send_by\":\"2025-10-27\",\"summary\":\"Two weeks after delivery on Fri 17 Oct 2025 (as stated on the letter) is Fri 31 Oct 2025, a public holiday, Reformationstag, so the deadline moves to Mon 3 Nov 2025.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 17 Oct 2025\",\"date\":\"2025-10-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Fri 31 Oct 2025\",\"date\":\"2025-10-31\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Fri 31 Oct 2025 is a public holiday, Reformationstag, so the deadline moves to Mon 3 Nov 2025\",\"date\":\"2025-11-03\",\"rule_id\":\"stpo_43\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\"},{\"label\":\"Send by Mon 27 Oct 2025 to allow 4 business days for a letter to arrive\",\"date\":\"2025-10-27\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"owig_67\",\"title\":\"Objection to a fine (Einspruch gegen Bußgeldbescheid): two weeks\",\"citation\":\"§ 67 Abs. 1 OWiG; § 43 StPO\",\"url\":\"https://www.gesetze-im-internet.de/owig_1968/__67.html\"},{\"id\":\"stpo_43\",\"title\":\"Week periods in fine and criminal proceedings\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\",\"url\":\"https://www.gesetze-im-internet.de/stpo/__43.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2025-10-17\",\"letter_date\":\"2025-10-13\",\"received_date\":\"2025-10-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE61 2585 1660 0000 0055 66"
+        },
+        "result": "{\"iban\":\"DE61 2585 1660 0000 0055 66\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"25851660\"},\"account_number\":\"0000005566\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "explicit_date",
+            "anchor_date": "2025-11-04",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "delivery_rule": "none",
+            "legal_basis": "§ 93 Abs. 1 OWiG",
+            "text": "Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig"
+          },
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Beispielheide – Bußgeldstelle",
+          "region": "NI",
+          "recipient_region": "NI"
+        },
+        "result": "{\"due_date\":\"2025-11-18\",\"weekday\":\"Tuesday\",\"send_by\":\"2025-11-17\",\"summary\":\"Two weeks after Tue 4 Nov 2025 is Tue 18 Nov 2025.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Tue 4 Nov 2025\",\"date\":\"2025-11-04\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Tue 18 Nov 2025\",\"date\":\"2025-11-18\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Tue 18 Nov 2025 is a working day, so it stays\",\"date\":\"2025-11-18\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Mon 17 Nov 2025 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2025-11-17\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2025-10-17\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

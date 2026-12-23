@@ -39,12 +39,14 @@ from typing import TYPE_CHECKING, Annotated, Any, NamedTuple, TypeVar, get_args
 from pydantic import Field
 
 from ordnung.assistant.channels import (
+    PLEASE_CHECK,
     LetterText,
     ToolAnswer,
     currency_code,
     is_verified,
     language_code,
     render_tool_result,
+    safer_arrival,
 )
 
 if TYPE_CHECKING:
@@ -55,6 +57,7 @@ if TYPE_CHECKING:
         CallSheet,
         ComputationReceipt,
         Contract,
+        ContractComputation,
         Document,
         IdentityDocument,
         Item,
@@ -392,6 +395,7 @@ class LedgerTools:
             letter = self.store.get_document(item.doc_id) if item.doc_id else None
             return _explain_item(
                 item,
+                today=ledger.today,
                 in_person=in_person,
                 withheld=letter is not None and not _shareable(letter),
                 scam=_scam_signs(ledger, item),
@@ -410,7 +414,7 @@ class LedgerTools:
     # ---------------------------------------------------------------------------------- contracts
 
     def list_contracts(self, status: str = "active") -> ToolAnswer:
-        """Contracts with costs and their rule-computed cancellation dates (cancel_by, send_by …).
+        """Contracts with costs and their rule-computed cancellation dates (must_arrive_by, send_by …).
 
         A letter that says a contract is cancelled is only the letter's claim until the person
         confirms it in Ordnung (ADR 0006): the record names the letter and says the confirmation is
@@ -669,7 +673,8 @@ class LedgerTools:
                 _item_row(ledger, item, letters)
                 for item in ledger.active_items()
                 if _pays_out(item) and ledger.is_suspicious_item(item)
-            ],
+            ]
+            or None,  # an empty list was once told to the person by its name
             "fixed_cost_contracts": fixed,
         }
         decide = [
@@ -694,7 +699,7 @@ class LedgerTools:
 
         The record holds what code decided: each number's kind and group, its check-digit result, the
         letter and party it came from, an identity document's expiry (its to-do's due date, flagged
-        ``needs_check`` when not confirmed against the letter) and an open case's next to-do. Labels,
+        ``please_check`` when not confirmed against the letter) and an open case's next to-do. Labels,
         values, names, contact details and titles are letter text, under the id of the letter (or
         organisation) they come from; a row's ``ref`` names its value there.
 
@@ -735,7 +740,8 @@ class LedgerTools:
         record: dict[str, Any] = {"today": page.today}
         if "about_you" in wanted:
             record["about_you"] = [rows.number(found) for found in page.about_you]
-            record["documents"] = [rows.document(doc) for doc in page.documents]
+            ledger = self.ledger()
+            record["documents"] = [rows.document(doc, _visit_before(ledger, doc)) for doc in page.documents]
             if page.household:  # only with numbers of someone of the household: else as it always was
                 rows.whose = True
                 record["household"] = [
@@ -743,7 +749,9 @@ class LedgerTools:
                         "id": person.id,
                         "name": person.name,
                         "about": [rows.number(found, member=True) for found in person.about],
-                        "documents": [rows.document(doc) for doc in person.documents],
+                        "documents": [
+                            rows.document(doc, _visit_before(ledger, doc)) for doc in person.documents
+                        ],
                     }
                     for person in page.household
                 ]
@@ -861,20 +869,31 @@ class _NumberRows:
         )
         return ref
 
-    def document(self, doc: IdentityDocument) -> dict[str, Any]:
+    def document(self, doc: IdentityDocument, visit: Item | None = None) -> dict[str, Any]:
         """An identity document's row: its expiry to-do, the expiry's date and status (code), the letter, and
-        its number by ``ref``."""
-        return {
+        its number by ``ref``; ``appointment``, the ``visit`` the same letter gives first, if any."""
+        row: dict[str, Any] = {
             "id": doc.item_id,
             "kind": "expiry" if doc.item_id else None,
             "document": doc.kind,
             "due_date": doc.valid_until,
-            "needs_check": doc.needs_check or None,
+            "please_check": PLEASE_CHECK if doc.needs_check else None,
             "status": doc.status,
             "note": doc.note,
             "doc_id": doc.letter.id if doc.letter else None,
             "number": self.number(doc.number) if doc.number else None,
         }
+        if visit is not None:
+            self.letters.add(visit.id, title=visit.title, location=visit.location)
+            row["appointment"] = {
+                "id": visit.id,
+                "kind": visit.kind,
+                "due_date": visit.due_date,
+                "due_time": _clock_time(visit.due_time, self.letters, visit.id),
+                "please_check": PLEASE_CHECK if visit.grounding == "unverified" else None,
+                "note": VISIT_NOTE,
+            }
+        return row
 
     def case(self, found: OpenCase) -> dict[str, Any] | str:
         """The case's row the first time, its ``ref`` after that."""
@@ -897,7 +916,7 @@ class _NumberRows:
                 "send_by": nxt.send_by,
                 "at_appointment": nxt.at_appointment or None,
                 "direction": "in" if nxt.direction == "in" else None,
-                "needs_check": nxt.needs_check or None,
+                "please_check": PLEASE_CHECK if nxt.needs_check else None,
             }
             if nxt
             else None,
@@ -923,6 +942,26 @@ class _NumberRows:
         )
         row["open_items"] = sheet.open_items
         return row
+
+
+VISIT_NOTE = (
+    "Booked already, in the same letter: name it, with its day and time, among what to do before the expiry."
+)
+
+
+def _visit_before(ledger: Ledger, doc: IdentityDocument) -> Item | None:
+    """The next open appointment of the letter an identity document's expiry comes from, up to that day ("your permit
+    expires on 30 Nov; come on 14 Oct at 10:30"): what to do before the expiry starts with it."""
+    if doc.item_id is None or doc.letter is None or doc.valid_until is None:
+        return None
+    visits = [
+        item
+        for item in ledger.active_items()
+        if item.doc_id == doc.letter.id
+        and item.kind == "appointment"
+        and ledger.today.isoformat() <= (item.due_date or "") <= doc.valid_until
+    ]
+    return min(visits, key=lambda item: (item.due_date or "", item.due_time or "", item.id), default=None)
 
 
 PARTY_FIELDS = {"id", "name", "kind", "aliases", "address", "email", "phone", "website", "region", "ibans"}
@@ -1053,7 +1092,7 @@ def _item_row(ledger: Ledger, item: Item, letters: LetterText) -> dict[str, Any]
         "party_id": item.party_id,
         "doc_id": item.doc_id,
         "contract_id": item.contract_id,
-        "needs_check": item.grounding == "unverified" or None,
+        "please_check": PLEASE_CHECK if item.grounding == "unverified" else None,
         "scam_warning": bool(scam) or None,
         "payment_note": payment_note(item),
     }
@@ -1255,7 +1294,7 @@ def _contract_deadlines(
     """The cancellation deadlines of active contracts in a range — a contract's is no to-do, so a question
     about the deadlines in October listed the to-dos alone (the phone contract's,
     which Today and the weekly review flag, was missing). A deadline counts when its send-by or must-arrive
-    day is in the range: the ordinary one (``cancel_by``, ``send_by``) and the special one a price increase
+    day is in the range: the ordinary one (``must_arrive_by``, ``send_by``) and the special one a price increase
     opened (``special_cancellation``; of several letters' windows in the range, the one that closes first,
     :func:`_first_closing`), in one row per contract; a contract whose cancellation was sent or confirmed
     has none left (:meth:`~ordnung.secretary.ledger.Ledger.decided_contracts`)."""
@@ -1276,10 +1315,7 @@ def _contract_deadlines(
         row: dict[str, Any] = {}
         if is_decision(comp) and in_range(comp.send_by, comp.cancel_by):
             row.update(
-                cancel_by=comp.cancel_by,
-                send_by=comp.send_by,
-                current_term_end=comp.current_term_end,
-                confidence=comp.confidence,
+                **_contract_days(comp), current_term_end=comp.current_term_end, confidence=comp.confidence
             )
         window = _first_closing(
             found
@@ -1297,7 +1333,7 @@ def _contract_deadlines(
 def _first_deadline(row: Mapping[str, Any]) -> tuple[str, str]:
     """A ``contract_deadlines`` row's sort key: its first send-by (else must-arrive) day, then its id."""
     special = row.get("special_cancellation") or {}
-    days = [part.get("send_by") or part.get("cancel_by") for part in (row, special)]
+    days = [part.get("send_by") or part.get("must_arrive_by") for part in (row, special)]
     return min((day for day in days if day), default=""), row["id"]
 
 
@@ -1324,7 +1360,7 @@ def _first_closing(windows: Iterable[PriceIncreaseWindow]) -> PriceIncreaseWindo
 
 class _WindowDay(NamedTuple):
     """A day of a special cancellation window on Ask's timeline (:func:`_window_days`): its ``send_by`` or
-    its ``cancel_by`` (``deadline``)."""
+    its ``must_arrive_by`` (``deadline``)."""
 
     date: str
     deadline: str
@@ -1339,7 +1375,10 @@ def _window_days(ledger: Ledger, start: date, end: date) -> list[_WindowDay]:
     return [
         _WindowDay(day, deadline, window)
         for window in _price_windows(ledger)
-        for deadline, day in (("send_by", window.receipt.send_by), ("cancel_by", window.receipt.due_date))
+        for deadline, day in (
+            ("send_by", window.receipt.send_by),
+            ("must_arrive_by", window.receipt.due_date),
+        )
         if day is not None and first <= day <= last
     ]
 
@@ -1347,7 +1386,7 @@ def _window_days(ledger: Ledger, start: date, end: date) -> list[_WindowDay]:
 def _window_day_row(day: _WindowDay, letters: LetterText, ledger: Ledger) -> dict[str, Any]:
     """A window's day on the timeline, as the contract's (``id``) and its price letter's (``doc_id``):
     ``special_cancellation_send_by`` (the day to post the cancellation by) or
-    ``special_cancellation_cancel_by`` (the last day it may arrive), with its window's ``needs_check``
+    ``special_cancellation_must_arrive_by`` (the last day it may arrive), with its window's ``please_check``
     (:func:`_window_needs_check`). The letter text words it as the contract's other timeline entries."""
     window = day.window
     contract = window.contract
@@ -1366,7 +1405,7 @@ def _window_day_row(day: _WindowDay, letters: LetterText, ledger: Ledger) -> dic
         "id": contract.id,
         "doc_id": window.letter.id,
         "past": day.date < ledger.today.isoformat() or None,
-        "needs_check": _window_needs_check(ledger, window) or None,
+        "please_check": PLEASE_CHECK if _window_needs_check(ledger, window) else None,
     }
 
 
@@ -1394,8 +1433,9 @@ def _special_cancellation(
 ) -> dict[str, Any]:
     """A price increase's special cancellation window for the record: the price letter and its contract,
     the day the new price applies as the letter was read (``effective_date``) and the rules engine's
-    receipt — the last day a cancellation may arrive (``cancel_by``), the day to post it by, the safe day,
-    its confidence, summary and warnings (code-written) — ``needs_check`` when it rests on a day the
+    receipt — the last day a cancellation may arrive (``must_arrive_by``), the working day before it when that
+    is safer (:func:`~ordnung.assistant.channels.safer_arrival`), the day to post it by,
+    its confidence, summary and warnings (code-written) — ``please_check`` when it rests on a day the
     letter's text does not write (:func:`_window_needs_check`). ``steps``: with the receipt's steps and
     rules (``explain_date``)."""
     receipt = window.receipt
@@ -1403,11 +1443,11 @@ def _special_cancellation(
         "doc_id": window.letter.id,
         "contract_id": window.contract.id,
         "effective_date": window.effective.isoformat(),
-        "cancel_by": receipt.due_date,
+        "must_arrive_by": receipt.due_date,
+        **safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by),
         "send_by": receipt.send_by,
-        "safe_date": receipt.safe_date,
         "confidence": receipt.confidence,
-        "needs_check": _window_needs_check(ledger, window) or None,
+        "please_check": PLEASE_CHECK if _window_needs_check(ledger, window) else None,
         "summary": receipt.summary,
         "warnings": receipt.warnings,
     }
@@ -1415,6 +1455,17 @@ def _special_cancellation(
         block["steps"] = receipt.model_dump(include={"steps"})["steps"]
         block["rules"] = _rules(receipt.rule_ids, receipt.steps)
     return block
+
+
+def _contract_days(comp: ContractComputation) -> dict[str, Any]:
+    """The days of a contract's cancellation in a tool result, each named by what happens on it: the last day it
+    may arrive (the engine's ``cancel_by``), the working day before it when that is safer
+    (:func:`~ordnung.assistant.channels.safer_arrival`) and the day to post it."""
+    return {
+        "must_arrive_by": comp.cancel_by,
+        **safer_arrival(comp.cancel_by, comp.safe_date, comp.send_by),
+        "send_by": comp.send_by,
+    }
 
 
 def _contract_ref(contract: Contract, letters: LetterText) -> dict[str, Any]:
@@ -1502,11 +1553,9 @@ def _contract_row(ledger: Ledger, contract: Contract, letters: LetterText) -> di
     row: dict[str, Any] = {
         **_contract_ref(contract, letters),
         "party_id": contract.party_id,
-        "dates": comp.model_dump(
+        "dates": _contract_days(comp)
+        | comp.model_dump(
             include={
-                "cancel_by",
-                "send_by",
-                "safe_date",
                 "current_term_end",
                 "next_renewal",
                 "earliest_exit",
@@ -1584,6 +1633,7 @@ def _cites_document(contract: Contract, doc_id: str) -> bool:
 def _explain_item(
     item: Item,
     *,
+    today: date,
     in_person: bool = False,
     withheld: bool = False,
     scam: Sequence[str] = (),
@@ -1618,11 +1668,11 @@ def _explain_item(
         "doc_id": item.doc_id,
         "how": _DATE_SOURCES[item.due_date_source],
         "grounding": [ev.grounding for ev in item.evidence],
-        "needs_check": item.grounding == "unverified" or None,
+        "please_check": PLEASE_CHECK if item.grounding == "unverified" else None,
         "scam_warning": bool(scam) or None,
         "payment_note": payment_note(item),
         **(repeat or {}),
-        "receipt": _receipt(receipt) if receipt is not None else None,
+        "receipt": _receipt(receipt, today) if receipt is not None else None,
         "rules": _rules(receipt.rule_ids, receipt.steps) if receipt is not None else [],
         "disclaimer": _disclaimer(),
     }
@@ -1653,7 +1703,7 @@ def _explain_contract(
 
     comp, today = ledger.computation(contract), ledger.today
     letters = LetterText()
-    computation = comp.model_dump()
+    computation = _contract_days(comp) | comp.model_dump(exclude={"cancel_by", "send_by", "safe_date"})
     if not _terms_verified(contract):
         letters.add(contract.id, steps=[step.get("label") for step in computation.pop("steps", [])])
     record: dict[str, Any] = {**_contract_ref(contract, letters), "computation": computation}
@@ -1677,8 +1727,11 @@ def _explain_contract(
     return ToolAnswer(record, letters.by_id)
 
 
-def _receipt(receipt: ComputationReceipt) -> dict[str, Any]:
-    return receipt.model_dump(exclude={"rule_ids"})
+def _receipt(receipt: ComputationReceipt, today: date) -> dict[str, Any]:
+    """A to-do's receipt, its safe day named as the day to arrive by that it is
+    (:func:`~ordnung.assistant.channels.safer_arrival`)."""
+    fields = receipt.model_dump(exclude={"rule_ids", "safe_date"})
+    return fields | safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by, today)
 
 
 def _rules(rule_ids: Iterable[str], steps: Iterable[Any]) -> list[dict[str, Any]]:
@@ -1952,8 +2005,8 @@ def build_server(
     def list_contracts(
         status: Annotated[str, Field(description="active, cancelled, ended or all")] = "active",
     ) -> str:
-        """Contracts with costs, terms and the rules engine's dates: cancel_by (must arrive by),
-        send_by (post by), current term end, next renewal, earliest exit. A rent contract's rent is the rent
+        """Contracts with costs, terms and the rules engine's dates: must_arrive_by (the last day a
+        cancellation may arrive), send_by (the day to post it by), current term end, next renewal, earliest exit. A rent contract's rent is the rent
         in force (its to-do: id, amount, next due date) with next_rent, the rent that replaces it: its
         to-do, amount, from_month (the month it starts in) and first due date — and proposed_rent, a rent
         increase the person hasn't agreed to yet, which replaces nothing until they do (see its note and

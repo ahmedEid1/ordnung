@@ -1,48 +1,40 @@
 """.github/workflows/ci.yml: lint and types run once, coverage on one backend leg, the slow tests (in two jobs that
 share their files) and the replays each in a job of their own, the end-to-end groups beside the backend's legs, a
-push to main never cuts off a running run, macOS and Windows must pass, every published benchmark number is
-replayed with a gate at that number, coverage has floors, the weekly run checks the rules' age and the real Claude
-Code's flags, a real Tesseract is installed only where a test needs it (ADR 0024), and each job that runs the
-pre-registration's tests checks out the whole history."""
+push to main never cuts off a running run, macOS and Windows must pass, the recorded splits are replayed with a gate
+at every date right (what Ordnung's replay gives), the evaluation report is checked, coverage has floors, the weekly
+run checks the rules' age and the real Claude Code's flags, and a real Tesseract is installed only where a test needs
+it (ADR 0024)."""
 
 from __future__ import annotations
 
 import ast
 import functools
 import json
+import math
 import os
 import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tomllib
 from collections import Counter
 from fnmatch import fnmatch
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 import pytest
-from evals.present.build import HISTORY_INPUTS
+from evals import splits
 
 from helpers_tables import check_rows
 from ordnung.doctor import native_install, tesseract_install
 from ordnung.llm.claude_cli import MIN_CLAUDE_VERSION, version_text
-from test_final_gates import FINAL, workflow_gates
 
 ROOT = Path(__file__).resolve().parents[1]
-#: The splits whose numbers the README and docs/evals.md publish as replayed on the current code (holdout3 is
-#: replayed letter by letter in tests/test_holdout3_replay.py).
-GATED_SPLITS = ("test", "holdout", "holdout2", "dev")
-#: The published without-Land replay of the earlier splits that the code is held to: the newest
-#: (``<date>-claude-sonnet-5-without-land.json``; a final split's reads have files of their own), the one
-#: ``evals.reproduce`` checks and the report renders. A fix that moves its numbers writes a newer one; the docs keep
-#: citing the file they cite by name (the history page's 0.3.0 report, ``evals.present.build.HISTORY_INPUTS``, and
-#: tests/test_docs_claims.py).
-WITHOUT_LAND = max(
-    path.name for path in (ROOT / "evals" / "results").glob("*-claude-sonnet-5-without-land.json")
-)
-assert isinstance(HISTORY_INPUTS["without_land"], str) and HISTORY_INPUTS["without_land"] <= WITHOUT_LAND
+#: The splits CI replays with a gate on read 1, Ordnung alone on all but the test split: the current code gives Ordnung
+#: every date of their recordings right and none dangerously late. Every retired split is among them (held out by
+#: earlier runs, the code tuned on them since: ``evals/splits.py``).
+GATED_SPLITS = ("test", "holdout", "holdout2", "holdout3", "dev", "dev2", "holdout4", "newkinds")
 
 
 @functools.cache
@@ -76,17 +68,15 @@ def _weekly(job: dict[str, Any]) -> bool:
 def test_each_check_runs_on_pull_requests_in_a_job_of_its_own() -> None:
     """A run's time is its longest job's. The slow tests and the replays took a backend leg to 36 of its 45
     minutes; in a job of their own (``backend-slow``) they took 27 to 41 (November 2026), the slow tests alone 21
-    of them, and ``make eval-reproduce`` took 6 of the replays' 12 to 13. So the slow tests (in two jobs, see
-    below), the gates' replays (with ``demo --check``), ``make eval-reproduce`` and lint with the type check (the
-    same on every Python: pyproject.toml gives ruff and mypy 3.11 as their target) each have a job, all on pull
-    requests, and every check still runs. The gates' replays keep the job id ``backend-slow`` (tests/test_present.py
-    looks for the presenter's check there); evals/reproduce.py reads the gates of every job."""
+    of them. So the slow tests (in two jobs, see below), the gates' replays (with the evaluation report's check and
+    ``demo --check``) and lint with the type check (the same on every Python: pyproject.toml gives ruff and mypy 3.11
+    as their target) each have a job, all on pull requests, and every check still runs."""
     jobs = _jobs()
     lint, backend, tests, replays = jobs["lint"], jobs["backend"], jobs["slow-tests"], jobs["backend-slow"]
-    reproduce, longest = jobs["reproduce"], jobs["slow-long"]
-    assert all(_on_pull_requests(job) for job in (lint, backend, tests, longest, replays, reproduce))
-    assert {job["runs-on"] for job in (backend, tests, longest, replays, reproduce)} == {"ubuntu-24.04"}
-    for job in (lint, tests, longest, replays, reproduce):
+    longest = jobs["slow-long"]
+    assert all(_on_pull_requests(job) for job in (lint, backend, tests, longest, replays))
+    assert {job["runs-on"] for job in (backend, tests, longest, replays)} == {"ubuntu-24.04"}
+    for job in (lint, tests, longest, replays):
         assert any(step.get("with", {}).get("python-version") == "3.12" for step in job["steps"])
     where = {
         "ruff check": lint,
@@ -97,15 +87,13 @@ def test_each_check_runs_on_pull_requests_in_a_job_of_its_own() -> None:
         "--cov=ordnung.rules": tests,
         "--cov-fail-under=100": tests,  # the rules engine's gate
         "ordnung eval": replays,
-        "evals.ask": replays,
-        "evals.present --check": replays,
-        "make eval-reproduce": reproduce,
+        "evals.summary --check": replays,
         "ordnung demo --check": replays,
     }
     for check, job in where.items():
         assert check in _script(job), check
         assert job is backend or check not in _script(backend), check  # once, not in each leg
-    assert "pytest" not in _script(replays) and "pytest" not in _script(reproduce)
+    assert "pytest" not in _script(replays)
 
 
 def test_the_samples_must_regenerate_byte_for_byte_in_the_job_that_runs_their_check() -> None:
@@ -154,22 +142,20 @@ def _e2e_groups() -> list[str]:
 
 def _e2e_legs(e2e: dict[str, Any]) -> list[tuple[str, int, int]]:
     """The Playwright runs of the end-to-end job's legs: each one's group, its part and how many parts its group runs
-    in. A leg with ``then`` runs that group whole after its own part."""
+    in."""
     runs = []
     for leg in e2e["strategy"]["matrix"]["include"]:
-        assert set(leg) <= {"group", "shard", "shards", "then"}, leg
+        assert set(leg) == {"group", "shard", "shards"}, leg
         runs.append((leg["group"], leg["shard"], leg["shards"]))
-        if "then" in leg:
-            runs.append((leg["then"], 1, 1))
     return runs
 
 
-def _playwright_steps(e2e: dict[str, Any]) -> tuple[tuple[int, dict[str, Any]], tuple[int, dict[str, Any]]]:
-    """The end-to-end job's two Playwright steps, and where they are: the leg's group, then its ``then`` group."""
+def _playwright_step(e2e: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """The end-to-end job's Playwright step, and where it is."""
     steps = [(index, step) for index, step in enumerate(e2e["steps"]) if "npm run e2e" in step.get("run", "")]
-    assert len(steps) == 2, "the e2e job runs its group, then matrix.then's group: two Playwright steps"
-    first, then = steps
-    return first, then
+    assert len(steps) == 1, "the e2e job runs its leg's group: one Playwright step"
+    (found,) = steps
+    return found
 
 
 def _legs_cover_their_groups(legs: list[tuple[str, int, int]], groups: list[str]) -> list[str]:
@@ -232,23 +218,11 @@ def test_the_end_to_end_groups_start_at_once_and_together_run_every_project() ->
         "each group in web/e2e/env.ts needs legs for parts 1..N of one N in the e2e job's matrix"
     )
     assert ("layout", 4, 4) in legs
-    (playwright_at, playwright), (then_at, then) = _playwright_steps(e2e)
+    playwright_at, playwright = _playwright_step(e2e)
     assert playwright["env"]["E2E_GROUP"] == "${{ matrix.group }}"
     # a leg runs its part of its group: 1/1 is the whole group
     assert playwright["run"] == "cd web && npm run e2e -- --shard=${{ matrix.shard }}/${{ matrix.shards }}"
     assert "format(' {0}/{1}', matrix.shard, matrix.shards)" in e2e["name"]
-    # More jobs start than the account runs at once, so the report page's group (about 3 minutes) runs after
-    # layout 4/4, the shortest part, in its leg: whole, whether the first group passed or failed, with its results
-    # and report in folders of their own (a failure of the first group stays in the uploaded report)
-    assert [leg["then"] for leg in e2e["strategy"]["matrix"]["include"] if "then" in leg] == ["report"]
-    assert "format(', then {0}', matrix.then)" in e2e["name"]
-    assert then_at == playwright_at + 1 and playwright["id"] == "playwright"
-    assert then["if"] == "${{ !cancelled() && matrix.then && steps.playwright.outcome != 'skipped' }}"
-    assert then["env"] == {
-        "E2E_GROUP": "${{ matrix.then }}",
-        "PLAYWRIGHT_HTML_OUTPUT_DIR": "playwright-report/${{ matrix.then }}",
-    }
-    assert then["run"] == "cd web && npm run e2e -- --shard=1/1 --output=test-results/${{ matrix.then }}"
     (upload,) = [step for step in e2e["steps"] if "upload-artifact" in step.get("uses", "")]
     assert upload["with"]["name"] == "playwright-report-${{ matrix.group }}-${{ matrix.shard }}"
     (checks,) = [step for step in e2e["steps"] if "ORDNUNG_REQUIRE_MOCK_CHECK" in step.get("env", {})]
@@ -322,6 +296,14 @@ def test_every_end_to_end_test_runs_in_exactly_one_leg() -> None:
     assert sorted(seen) == sorted(whole), "a test runs in no leg or in two: compare the two lists"
 
 
+def test_ci_runs_on_pull_requests_on_pushes_to_main_and_on_a_schedule() -> None:
+    """CI runs on every pull request, on a push to ``main`` (a merge) and on a Monday schedule that checks the
+    newest dependencies; no other branch's push starts it."""
+    triggers = _workflow()[True]  # PyYAML reads the key ``on:`` as True
+    assert triggers["push"] == {"branches": ["main"]}
+    assert "pull_request" in triggers and "schedule" in triggers
+
+
 def test_only_a_pull_request_s_older_run_is_cancelled() -> None:
     """A newer push to a pull request cancels that pull request's older run. A push to main never cancels a run
     that is going on: release.yml releases a tag only when CI's push run on its commit passed, and a cancelled run
@@ -385,18 +367,17 @@ def test_a_hung_test_is_named_and_no_unread_coverage_report_is_written() -> None
 def test_the_type_check_covers_the_scripts_each_under_one_name() -> None:
     """CI's type check (``mypy`` with pyproject.toml's list) covers scripts/ too: they write data the tests and the
     static demo pin (the sample life, the postcode table, the mock data). evals/ never imports scripts/, so every
-    script is checked under its file name but scripts/prereg_hashes.py, which is checked as
-    ``scripts.prereg_hashes``, the name scripts/prereg_published.py imports it by: listed as a file as well, mypy
-    would find it under two names and stop before checking anything."""
+    script is checked under its file name: a script imported by its module name as well (``scripts.x``) would be
+    found under two names, and mypy would stop before checking anything."""
     mypy = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
     assert mypy["files"] == ["src/ordnung", "evals", "scripts"]
-    assert mypy["exclude"] == [r"^scripts/prereg_hashes\.py$"]
+    assert "exclude" not in mypy
     evals = ROOT / "evals"
-    data = {"dataset", "recorded", "prompts", "results", "retakes"}
+    data = {"dataset", "recorded", "prompts", "results"}
     from_scripts = []
     for path in sorted(evals.rglob("*.py")):
         parts = path.relative_to(evals).parts
-        if data & set(parts[:-1]) or parts[:2] == ("ask", "heldout"):
+        if data & set(parts[:-1]):
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
@@ -409,8 +390,14 @@ def test_the_type_check_covers_the_scripts_each_under_one_name() -> None:
                 f"{path.relative_to(ROOT)}: {name}" for name in names if name.split(".")[0] == "scripts"
             ]
     assert from_scripts == [], "evals/ imports scripts/"
-    published = (ROOT / "scripts" / "prereg_published.py").read_text(encoding="utf-8")
-    assert re.search(r"^from scripts\.prereg_hashes import ", published, re.M)
+    imported = [
+        path.name
+        for path in sorted((ROOT / "scripts").glob("*.py"))
+        if re.search(r"^\s*(?:from scripts[.\s]|import scripts\b)", path.read_text(encoding="utf-8"), re.M)
+    ]
+    assert imported == [], (
+        "a script imports another as scripts.<name>: mypy would find that one under two names"
+    )
     assert [step["run"] for step in _jobs()["lint"]["steps"] if "mypy" in step.get("run", "")] == [
         ".venv/bin/mypy"
     ]
@@ -508,8 +495,8 @@ def test_a_pull_request_tests_python_3_11_in_the_lowest_versions_job_alone() -> 
     ]
 
 
-#: the tests that read the git history from the pre-registration's freeze commit on
-PREREGISTRATION_TESTS = "tests/test_preregistration.py"
+#: a test file with slow and not-slow tests, as the parser's cases below read it
+A_TEST_FILE = "tests/test_request_lock.py"
 #: pytest's options whose value is the next argument (``-m "not slow"``, ``--deselect tests/x.py::y``,
 #: ``--durations 20``)
 _PYTEST_OPTION_VALUES = (
@@ -609,7 +596,7 @@ def _paths(args: list[str]) -> tuple[list[str], list[str]]:
 
 def _can_run(args: list[str], test_file: str) -> bool:
     """Whether a pytest run with ``args`` can include ``test_file``: one that names no test path runs the whole
-    suite, whatever its ``-m`` (the pre-registration's file has slow and not-slow tests); one that names paths runs
+    suite, whatever its ``-m`` (a file may have slow and not-slow tests); one that names paths runs
     what they match; an ``--ignore`` that matches leaves it out. An argument that names no test (an option's value,
     as in ``--durations 20``) is not read as a path."""
     paths, ignored = _paths(args)
@@ -623,11 +610,11 @@ PYTEST_RUNS = [
     ("-m slow", True),
     ('-m "not slow" --deselect tests/test_openapi_contract.py::test_web_openapi_json_is_current', True),
     ("-q tests", True),
-    ("tests/test_pre*.py", True),
-    ("tests/test_preregistration.py::test_every_required_field_is_there", True),
+    ("tests/test_req*.py", True),
+    ("tests/test_request_lock.py::test_x", True),
     ("tests/test_rules_*.py --cov=ordnung.rules --cov-branch", False),
     ("-q tests/test_mock_numbers.py tests/test_docs_claims.py::test_x", False),
-    ('-m "not slow" --ignore=tests/test_preregistration.py', False),
+    ('-m "not slow" --ignore=tests/test_request_lock.py', False),
     # an option's value is no test path, whether or not the option is known to take one
     ('-m "not slow" --durations 20', True),
     ("-m slow -n auto --dist loadfile --durations=15", True),
@@ -642,9 +629,9 @@ PYTEST_RUNS = [
 ]
 
 
-def test_a_pytest_run_is_read_as_running_the_pre_registration_s_tests_or_not() -> None:
+def test_a_pytest_run_is_read_as_running_a_test_file_or_not() -> None:
     def check(command: str, runs_it: bool) -> None:
-        assert _can_run(shlex.split(command), PREREGISTRATION_TESTS) is runs_it
+        assert _can_run(shlex.split(command), A_TEST_FILE) is runs_it
 
     check_rows(PYTEST_RUNS, check)
 
@@ -652,39 +639,15 @@ def test_a_pytest_run_is_read_as_running_the_pre_registration_s_tests_or_not() -
 def test_a_make_target_s_pytest_runs_are_read_as_the_job_s() -> None:
     """A step that runs a Makefile target runs that target's recipe (and its prerequisites'): `make test` runs the
     whole suite twice (not slow, then slow), each in parallel processes that take whole files (a module's shared
-    fixtures are built once), `make eval-reproduce` runs no pytest."""
+    fixtures are built once), `make eval` runs no pytest."""
     assert _pytest_runs({"steps": [{"run": "make test"}]}) == [
         shlex.split(
             '-m "not slow" -n auto --dist loadfile --cov=ordnung --cov-report=term-missing:skip-covered'
         ),
         shlex.split("-m slow -n auto --dist loadfile"),
     ]
-    assert _pytest_runs({"steps": [{"run": "make eval-reproduce"}]}) == []
-    assert any(
-        _can_run(args, PREREGISTRATION_TESTS) for args in _pytest_runs({"steps": [{"run": "make test"}]})
-    )
-
-
-def test_every_job_that_runs_the_pre_registration_s_tests_checks_out_the_whole_history() -> None:
-    """tests/test_preregistration.py reads the git history from the freeze commit on (the paths changed since, the
-    files written once, each deviation recorded at the time). A clone without that commit skips those checks only
-    until a final result is published, and fails them from then on: CI's clone must hold the history.
-    actions/checkout fetches one commit unless ``fetch-depth: 0`` asks for all of them, so each job whose pytest run
-    can include that file asks for all: the backend's legs, the slow checks and the lowest and newest versions (and
-    any job that comes to run it). The macOS and Windows job, the end-to-end job and the job of the longest slow
-    tests name their tests, and it is not among them today; the parser's cases above hold that reading."""
-    jobs = _jobs()
-    history = {
-        name
-        for name, job in jobs.items()
-        if any(_can_run(args, PREREGISTRATION_TESTS) for args in _pytest_runs(job))
-    }
-    assert {"backend", "slow-tests", "lowest", "latest"} <= history
-    for name in sorted(history):
-        (checkout,) = [
-            step for step in jobs[name]["steps"] if step.get("uses", "").startswith("actions/checkout@")
-        ]
-        assert checkout.get("with", {}).get("fetch-depth") == 0, name
+    assert _pytest_runs({"steps": [{"run": "make eval"}]}) == []
+    assert all(_can_run(args, A_TEST_FILE) for args in _pytest_runs({"steps": [{"run": "make test"}]}))
 
 
 #: the two jobs that share the slow tests: ``slow-tests`` runs every slow test file but those ``slow-long`` names
@@ -735,9 +698,8 @@ def test_the_slow_tests_run_in_two_jobs_that_share_their_files() -> None:
     twice, and a new slow test file runs in ``slow-tests`` without an edit to the workflow (it names no path). So
     ``slow-long`` names whole files (a node id would leave the file's other slow tests in neither job), and neither
     job narrows its selection further (``-k``, ``--deselect``, ``--ignore-glob``, ``--lf``, a second ``-m``, which
-    pytest reads instead of the first, or any of them in ``PYTEST_ADDOPTS``) or only collects (``--co``). The
-    pre-registration's file stays in ``slow-tests``, where the whole history is checked out. ``slow-long`` keeps its files in the order
-    given (pytest-xdist would sort them by their number of tests), with the kill test's file fourth: of the 4
+    pytest reads instead of the first, or any of them in ``PYTEST_ADDOPTS``) or only collects (``--co``).
+    ``slow-long`` keeps its files in the order given (pytest-xdist would sort them by their number of tests), with the kill test's file fourth: of the 4
     processes, each takes one file and then a second while it has at most 2 tests waiting, in turn, so with at
     most 2 slow tests in each of the first three files and at most 7 files the kill test's process, the fourth,
     gets no file after it."""
@@ -763,7 +725,6 @@ def test_the_slow_tests_run_in_two_jobs_that_share_their_files() -> None:
     assert len(named) == len(set(named)) and len(left_out) == len(set(left_out))
     assert sorted(named) == sorted(left_out), "the files slow-long names are the files slow-tests leaves out"
     assert all(re.fullmatch(r"tests/test_\w+\.py", name) for name in named), named
-    assert _can_run(rest, PREREGISTRATION_TESTS) and not _can_run(longest, PREREGISTRATION_TESTS)
     assert "--no-loadscope-reorder" in longest and named.index(KILL_TEST_FILE) == 3
     assert len(named) <= 7 and all(len(_slow_tests(ROOT / name)) <= 2 for name in named[:3]), named
     assert (
@@ -803,222 +764,132 @@ def test_both_jobs_of_slow_tests_run_on_the_same_events_and_name_their_slowest_t
         assert "--durations=15" in args, name
 
 
-def _final_gate(line: str) -> bool:
-    """Whether ``line`` is a gate of the final run (a replay of one of its reads: a final split's, or a held-out Ask
-    run's), found as tests/test_final_gates.py finds them. That test, frozen with the pre-registration, holds each
-    to its own read's replay and INDEX.json; the checks here are of every other gate."""
-    return bool(workflow_gates({"jobs": {"backend-slow": {"steps": [{"run": line}]}}}))
+def _defeated(command: str) -> str | None:
+    """The shell operator or redirection in a gate's line (it would let the step pass when the gate fails), or
+    ``None``."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    for token in lexer:
+        if token and all(char in "();<>|&" for char in token):
+            return f"{token!r} in the line"
+    return None
 
 
-def _gates(script: str) -> dict[str, tuple[float, float]]:
-    """Each ``ordnung eval`` gate in ``script`` but the final run's: its split's minimum accuracy and maximum
-    dangerous-late rate."""
+def _all_gates(script: str) -> dict[tuple[str, int], tuple[float, float]]:
+    """Each ``ordnung eval`` gate in ``script``, by its split and read: its minimum accuracy and maximum
+    dangerous-late rate. A gate on a split other than the test split replays Ordnung alone, the cheap replay. A gate's
+    line is its command alone: nothing before it, and no shell operator or redirection that would swallow its
+    failure."""
     gates = {}
-    for line in script.splitlines():
-        if "ordnung eval" not in line or _final_gate(line):
+    for line in script.replace("\\\n", " ").splitlines():
+        if "ordnung eval" not in line:
             continue
+        assert line.strip().startswith(".venv/bin/ordnung eval "), line
+        assert _defeated(line) is None, (_defeated(line), line)
         args = shlex.split(line.split("ordnung eval", 1)[1])
         option = {
             name: args[args.index(name) + 1] for name in args if name.startswith("--") and name != "--quiet"
         }
-        if "--split" in option:  # a held-out split: Ordnung alone, the cheap replay
+        if "--split" in option:
             assert option["--conditions"] == "ordnung", line
-        gates[option.get("--split", "test")] = (
-            float(option["--min-accuracy"]),
-            float(option["--max-dangerous-late"]),
-        )
+        key = (option.get("--split", "test"), int(option.get("--repeat", 1)))
+        assert key not in gates, f"a second gate for {key}"
+        gates[key] = (float(option["--min-accuracy"]), float(option["--max-dangerous-late"]))
     return gates
 
 
-def _published() -> dict[str, Any]:
-    return json.loads((ROOT / "evals" / "results" / WITHOUT_LAND).read_text(encoding="utf-8"))
+def _gates(script: str) -> dict[str, tuple[float, float]]:
+    """Each ``ordnung eval`` gate in ``script`` on read 1 of a split that is not final, by split."""
+    return {
+        split: gate
+        for (split, repeat), gate in _all_gates(script).items()
+        if not splits.is_final(split) and repeat == 1
+    }
 
 
-def test_every_published_split_is_replayed_with_a_gate_at_its_published_number() -> None:
-    """A code change could quietly lower a held-out number: CI replays the recordings of each split whose
-    number is published (no model call) and fails when Ordnung gets fewer dates right than the published
-    replay, or any date dangerously late."""
+def test_every_development_split_is_replayed_with_a_gate_at_every_date_right() -> None:
+    """A code change could quietly lower a split's number: CI replays read 1 of each gated split that is not final
+    (no model call), every retired split among them, and fails when Ordnung gets a single date wrong or any date
+    dangerously late, which is what the current code gives on them. No other read of theirs is gated: a retired split
+    is recorded again with read 1 alone (0.4.0's reads 2 and 3 of holdout4 no longer replay)."""
+    all_gates = _all_gates(_script(_jobs()["backend-slow"]))
     gates = _gates(_script(_jobs()["backend-slow"]))
-    assert set(gates) == set(GATED_SPLITS)
-    for split in GATED_SPLITS:
-        published = _published()["splits"][split]["with_land"]
-        right, letters = published["due_date_accuracy"]["k"], published["due_date_accuracy"]["n"]
-        minimum, late = gates[split]
-        assert (right - 1) / letters < minimum <= right / letters, (split, minimum, right, letters)
-        assert late == 0 == published["dangerous_late_rate"]["k"], split
+    assert gates == dict.fromkeys(GATED_SPLITS, (1.0, 0.0))
+    assert set(gates) == {split.name for split in splits.REGISTRY if not splits.is_final(split.name)}
+    other_reads = [key for key in all_gates if not splits.is_final(key[0]) and key[1] != 1]
+    assert other_reads == [], "a gate on a read other than read 1 of a split that is not final"
+    retired = {split.name for split in splits.REGISTRY if split.role == "retired"}
+    assert retired == {"holdout", "holdout2", "holdout3", "holdout4", "newkinds"}
+    assert retired <= set(gates), "a retired split without its read-1 gate"
 
 
-def _ask_line() -> str:
-    """The development set's Ask gate: the one ``-m evals.ask`` line of backend-slow that is not the final run's."""
-    (line,) = [
-        line
-        for line in _script(_jobs()["backend-slow"]).splitlines()
-        if "-m evals.ask" in line and not _final_gate(line)
-    ]
-    return line
+#: What read 1 of each of 0.4.0's final splits recorded for Ordnung, as its live results file held it: exact dates
+#: right out of the scored ones, and those dangerously late. The files are kept unchanged at commit 46af6ec8:
+#: https://github.com/ahmedEid1/ordnung/tree/46af6ec8b5684d811309e6f595baa23e667b349b/evals/results
+FINAL_READS = {
+    ("holdout4", 1): {"right": (104, 112), "late": (1, 112)},
+    ("newkinds", 1): {"right": (21, 28), "late": (0, 28)},
+}
 
 
-def _newest_ask() -> Path:
-    """The development set's newest Ask results file: a day's re-scoring (``-rescored``) after that day's live run."""
-    from evals.ask.report import latest_results
-
-    latest = latest_results(ROOT / "evals" / "results", "claude-sonnet-5")
-    assert latest is not None
-    return latest
-
-
-def test_the_ask_benchmark_gates_each_score_at_its_recorded_number() -> None:
-    """The Ask benchmark's household group (whose a number is) is gated at the share its newest recording
-    measured, as each reading split is: a change that loses one of its answers fails the build. The headline
-    thresholds hold for that recording too (its notes say why each is where it is). The strict scores of the newest
-    Ask file (schema 2, the re-scoring of E2's recording) are gated at the values it measured too: one more strictly
-    wrong answer, or one more harmful answer (a date still open called passed, a later date or a wrong amount given
-    as Ordnung's), fails the build. Never a gate the published numbers fail."""
-    args = shlex.split(_ask_line().split("-m evals.ask", 1)[1])
-    option = {name: args[args.index(name) + 1] for name in args if name.startswith(("--min-", "--max-"))}
-    latest = _newest_ask()
-    data = json.loads(latest.read_text(encoding="utf-8"))
-    summary = data["summary"]
-    right, asked = summary["household"]["attribution"]["k"], summary["household"]["attribution"]["n"]
-    assert (right - 1) / asked < float(option["--min-household"]) <= right / asked
-    assert float(option["--min-accuracy"]) <= summary["accuracy"]["value"]
-    assert float(option["--min-abstention"]) <= summary["abstention"]["value"]
-    assert int(option["--max-unsupported"]) == 0 == summary["guard"]["unsupported_in_final"]
-    assert data["schema"] == 2
-    right, asked = summary["strict_accuracy"]["k"], summary["strict_accuracy"]["n"]
-    assert (right - 1) / asked < float(option["--min-strict-accuracy"]) <= right / asked
-    assert int(option["--max-harmful"]) == len(summary["harmful_answers"]) == summary["harmful"]["k"]
+def test_read_1_of_0_4_0_s_final_splits_is_replayed_with_a_gate_never_below_what_it_recorded() -> None:
+    """The splits of 0.4.0's final run are retired (the code was tuned on their misses) and gated as the other retired
+    splits are: read 1 is replayed (Ordnung alone, no model call) with a gate at what the current code gives on its
+    recordings, every date right and none dangerously late. That is never below what the read recorded at 0.4.0 (its
+    exact-date accuracy floored to 3 decimals, its dangerously-late rate rounded up at 4)."""
+    gates = _all_gates(_script(_jobs()["backend-slow"]))
+    assert not any(splits.is_final(split) for split, _ in FINAL_READS)
+    for (split, repeat), recorded in FINAL_READS.items():
+        (right_k, right_n), (late_k, late_n) = recorded["right"], recorded["late"]
+        minimum, maximum = gates[(split, repeat)]
+        assert (minimum, maximum) == (1.0, 0.0), (split, repeat)
+        assert minimum >= math.floor(Fraction(right_k, right_n) * 1000) / 1000, (split, repeat)
+        assert maximum <= math.ceil(Fraction(late_k, late_n) * 10000) / 10000, (split, repeat)
 
 
-def _comparison(script: str) -> str:
-    """The Python the without-Land step runs to compare its replay with the published file."""
-    return script.split("<<'EOF'\n", 1)[1].split("\nEOF", 1)[0]
-
-
-def _without_land_step() -> dict[str, Any]:
-    """The step that replays the benchmark without the sender's Land and compares it with the published file: in the
-    second part of the job ``reproduce`` (it took the benchmarks' job, whose steps run one after another, to 7.5 to
-    8.5 minutes), once."""
-    found = [
-        (name, step)
-        for name, job in _jobs().items()
-        for step in job["steps"]
-        if "eval_without_land" in step.get("run", "")
-    ]
-    assert [name for name, _ in found] == ["reproduce"], found
-    ((_, step),) = found
-    assert step["if"] == "matrix.part == 2"
-    return dict(step)
-
-
-def test_the_without_land_replay_goes_to_a_temporary_folder_and_must_match_the_published_file(
-    tmp_path: Path,
-) -> None:
-    step = _without_land_step()
-    assert step["env"]["PUBLISHED"] == f"evals/results/{WITHOUT_LAND}"
-    run = step["run"]
-    assert '--out "$RUNNER_TEMP/without-land"' in run and "--date" in run
-    compare = _comparison(run)
-    published = ROOT / step["env"]["PUBLISHED"]
-    changed = _published()
-    changed["splits"]["dev"]["without_land"]["due_date_accuracy"]["k"] -= 1
-    other = tmp_path / WITHOUT_LAND
-    other.write_text(json.dumps(changed), encoding="utf-8")
-    for replayed, code in ((published, 0), (other, 1)):
-        done = subprocess.run(
-            [sys.executable, "-c", compare, str(published), str(replayed)], capture_output=True, text=True
+def test_every_read_of_the_held_out_run_is_replayed_with_a_gate_at_what_it_recorded() -> None:
+    """Each published read of a final split has a gate (Ordnung alone, no model call) at what its results file holds for
+    Ordnung, the letter set aside included: its exact-date accuracy floored to 3 decimals, its dangerously-late rate
+    rounded up at 4. So no change to the code gets a date fewer right, or one more dangerously late, unseen."""
+    recorded = {}
+    for path in sorted((ROOT / "evals" / "results").glob("*.json")):
+        results = json.loads(path.read_text(encoding="utf-8"))
+        ordnung = results["metrics"]["ordnung"]
+        right, late = ordnung["due_date_accuracy"], ordnung["dangerous_late_rate"]
+        recorded[(results["meta"]["split"], results["meta"]["repeat"])] = (
+            math.floor(Fraction(int(right["k"]), int(right["n"])) * 1000) / 1000,
+            math.ceil(Fraction(int(late["k"]), int(late["n"])) * 10000) / 10000,
         )
-        assert done.returncode == code, done.stderr
-    assert "dev" in done.stderr
+    finals = {split.name for split in splits.REGISTRY if splits.is_final(split.name)}
+    assert set(recorded) == {(split, read) for split in finals for read in (1, 2, 3)}
+    gates = _all_gates(_script(_jobs()["backend-slow"]))
+    assert {key: gate for key, gate in gates.items() if splits.is_final(key[0])} == recorded
 
 
-def test_make_eval_reproduce_replays_every_published_number_in_a_job_of_its_own() -> None:
-    """One command reproduces every published number: every split, condition, Ask set, end-to-end,
-    ablation and stress cell that exists replayed with no model call, the analysis and the presenter checked, all
-    compared with ``evals/results/INDEX.json``. It runs in a job of its own, beside backend-slow's gates, which
-    stay; like them it gets no ``claude`` and no secret (``evals/reproduce.py`` points any stray call at a path that
-    doesn't exist). The job runs in two parts (the next test says how they share the commands)."""
+def test_no_gate_s_failure_is_swallowed() -> None:
+    """A gate fails its step when it fails: its line is the command alone (no shell operator or redirection that
+    would let the step pass, nothing before it), and neither its step nor its job continues on error."""
+    job = _jobs()["backend-slow"]
+    steps = [step for step in job["steps"] if "ordnung eval" in step.get("run", "")]
+    assert len(steps) == 4 and not job.get("continue-on-error")
+    assert not any(step.get("continue-on-error") for step in steps)
+    # read 1 of each split that is not final, and the three reads of the two final ones
+    assert len(GATED_SPLITS) == 8 and len(_all_gates(_script(job))) == 8 + 6
+    gate = ".venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0"
+    for line in (f"{gate} || true", f"{gate}; true", f"{gate} | tee log", f"{gate} > log", f"{gate} 2>/dev/null",
+                 f"{gate} &", f"true || {gate}", f"! {gate}"):  # fmt: skip
+        with pytest.raises(AssertionError):
+            _all_gates(line)
+
+
+def test_the_evaluation_report_is_checked_with_the_replays() -> None:
+    """``python -m evals.summary --check`` fails when the README block, docs/evals.md or the chart is not what the
+    protocol and the results files render: once, in the replays' job, beside the gates."""
     jobs = _jobs()
-    slow, reproduce = jobs["backend-slow"], jobs["reproduce"]
-    assert reproduce["if"] == "github.event_name != 'schedule'"  # on pull requests and main, not weekly
-    _, step = _step(reproduce, "make eval-reproduce")
-    assert step["run"].strip() == "make eval-reproduce" and set(step["env"]) == {"REPRODUCE_ARGS"}
-    assert "if" not in step, "both parts replay: a condition on the step loses its part's commands"
-    # the without-Land gate runs in one part only (the gate's own test); every other step runs in both
-    assert [
-        s.get("name") for s in reproduce["steps"] if "if" in s and "eval_without_land" not in s.get("run", "")
-    ] == [], "only the without-Land gate runs in one part: a condition on another step loses that part's work"
-    assert [name for name, job in jobs.items() if "make eval-reproduce" in _script(job)] == ["reproduce"]
-    assert set(_gates(_script(slow))) == set(GATED_SPLITS)  # the gates stay
-    workflow = json.dumps([slow, reproduce])
-    assert "secrets." not in workflow and "ANTHROPIC_API_KEY" not in workflow and "install.sh" not in workflow
-    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    assert "eval-reproduce" in makefile.split(".PHONY:", 1)[1].splitlines()[0]
-    recipe = makefile.split("\neval-reproduce:", 1)[1].split("\n\n", 1)[0]
-    assert "$(PY) -m evals.reproduce --check $(REPRODUCE_ARGS)" in recipe and "--live" not in recipe
-    assert re.search(r"^REPRODUCE_ARGS \?=$", makefile, re.M), (
-        "make takes REPRODUCE_ARGS from the environment"
-    )
-
-
-def _reproduce_parts() -> list[list[str]]:
-    """The arguments each leg of the job ``reproduce`` gives ``python -m evals.reproduce --check`` (its step's
-    ``REPRODUCE_ARGS``, with the leg's ``select``), part 1 first."""
-    job = _jobs()["reproduce"]
-    _, step = _step(job, "make eval-reproduce")
-    legs = sorted(job["strategy"]["matrix"]["include"], key=lambda leg: leg["part"])
-    return [
-        shlex.split(step["env"]["REPRODUCE_ARGS"].replace("${{ matrix.select }}", leg["select"]))
-        for leg in legs
-    ]
-
-
-def test_the_two_parts_of_the_published_numbers_replay_every_command_once(tmp_path: Path) -> None:
-    """As one job the replay of every published number took 8.2 to 9.2 minutes (25 Nov 2026), its 4 processes busy
-    throughout: it runs in two parts side by side. Both legs name the same cells, one with ``--only`` and the other
-    with ``--skip``, so every command of the plan runs in exactly one of them, and a cell added later runs in the
-    second without an edit here; each part checks the rows of its own commands and keeps what the index says of the
-    others. Neither part is empty, and the job's name says which part a leg is."""
-    from evals import reproduce
-
-    job = _jobs()["reproduce"]
-    assert [leg["part"] for leg in job["strategy"]["matrix"]["include"]] == [1, 2], (
-        "reproduce runs as part 1 (--only) and part 2 (--skip): a missing part loses its commands"
-    )
-    # a failure in one part must not cancel the other: its gates' and comparisons' failures would go unreported
-    assert job["strategy"]["fail-fast"] is False
-    assert "${{ matrix.part }}/2" in job["name"]
-    first, second = _reproduce_parts()
-    assert first[0] == "--only" and second[0] == "--skip" and first[1:] == second[1:] and first[1:]
-    cells = first[1:]
-    tasks = [task.name for task in reproduce.plan(reproduce.static_index(), reproduce.RESULTS_DIR, tmp_path)]
-    assert len(tasks) == len(set(tasks))
-    parts = [
-        [name for name in tasks if reproduce.named(name, cells)],
-        [n for n in tasks if not reproduce.named(n, cells)],
-    ]
-    assert all(parts), parts
-    assert sorted(parts[0] + parts[1]) == sorted(tasks) and not set(parts[0]) & set(parts[1])
-    # each cell names a kind of command the plan has: a misspelt one would leave its commands in the second part
-    assert all(any(reproduce.named(name, [cell]) for name in tasks) for cell in cells), cells
-
-
-def test_reproduce_holds_the_replays_to_the_gates_this_workflow_runs() -> None:
-    """evals/reproduce.py reads the gates from this file (it shows them on its scoreboard and in INDEX.json), so the
-    two can't disagree."""
-    from evals import reproduce
-
-    gates = reproduce.ci_gates(ROOT / ".github/workflows/ci.yml")
-    parsed = _gates(_script(_jobs()["backend-slow"]))
-    # the final splits' gates are tests/test_final_gates.py's
-    assert {
-        name.split("/", 1)[1]: (gate["min_accuracy"], gate["max_dangerous_late"])
-        for name, gate in gates.items()
-        if name.startswith("benchmark/") and name.split("/")[1] not in FINAL
-    } == parsed
-    assert gates["ask/dev"]["args"] == shlex.split(_ask_line().split("-m evals.ask", 1)[1])
-    without_land = _without_land_step()
-    assert gates["without-land"] == {"published": Path(without_land["env"]["PUBLISHED"]).name}
+    assert [name for name, job in jobs.items() if "evals.summary" in _script(job)] == ["backend-slow"]
+    _, step = _step(jobs["backend-slow"], "evals.summary")
+    assert step["run"] == ".venv/bin/python -m evals.summary --check"
+    assert "reproduce" not in jobs and "eval-reproduce" not in (ROOT / "Makefile").read_text(encoding="utf-8")
 
 
 def test_the_weekly_run_fails_once_the_rules_were_last_checked_more_than_ninety_days_ago() -> None:
@@ -1138,9 +1009,9 @@ def test_the_other_systems_job_runs_the_tests_whose_subject_differs_per_system()
     assert "if" not in job
     assert "continue-on-error" not in job and all("continue-on-error" not in step for step in job["steps"])
     assert "tests/test_platform_smoke.py" in tests
-    # the run is read as its list, not as the whole suite (which would need the whole history checked out)
+    # the run is read as its list, not as the whole suite
     (args,) = _pytest_runs(job)
-    assert _can_run(args, "tests/test_sync_crash.py") and not _can_run(args, PREREGISTRATION_TESTS)
+    assert _can_run(args, "tests/test_sync_crash.py") and not _can_run(args, A_TEST_FILE)
 
 
 def test_each_per_system_test_runs_in_exactly_one_part_on_each_system() -> None:
@@ -1245,7 +1116,7 @@ def test_tesseract_is_installed_only_where_a_real_binary_test_needs_it() -> None
     e2e = jobs["e2e"]
     at, install = _step(e2e, "tesseract")
     assert install["run"].strip() == APT_TESSERACT and install["if"] == "matrix.group == 'real'"
-    (playwright_at, playwright), _ = _playwright_steps(e2e)
+    playwright_at, playwright = _playwright_step(e2e)
     assert at < playwright_at
     assert ("real", 1, 1) in _e2e_legs(e2e)
     assert playwright["env"] == {

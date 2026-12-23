@@ -17,12 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from evals import harness, report, splits
+from evals import harness, splits
 from evals import run as eval_run
 from evals.gen.common import SPLIT_VARIANTS
 from evals.records import load_manifest
 
-from helpers_publication import FINAL_SPLITS, final_published
 from helpers_tables import check_rows
 from ordnung.llm.base import Attachment, LLMRequest, LLMResponse, StreamEvent
 from ordnung.llm.claude_cli import ClaudeCLIBackend, build_user_message
@@ -131,7 +130,6 @@ async def test_repeats_get_new_keys_and_send_the_cli_the_same_bytes(
         split="dev",
         ids=list(REAL_IDS),
         results_dir=tmp_path,
-        write_docs=False,
         resamples=20,
         run_date="2026-10-29",
     )
@@ -155,7 +153,7 @@ def test_a_repeat_is_never_answered_from_run_one_s_recordings(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     args = ["--split", "dev", "--ids", *REAL_IDS, "--results-dir", str(tmp_path), "--date", "2026-10-29"]
-    args += ["--resamples", "20", "--no-docs", "--quiet"]
+    args += ["--resamples", "20", "--quiet"]
     assert eval_run.run_cli([*args, "--repeat", "2"]) == 1
     err = capsys.readouterr().err
     assert "no recorded response" in err and "prediction(s) failed to run" in err
@@ -167,7 +165,7 @@ def test_a_repeat_is_never_answered_from_run_one_s_recordings(
 
 async def test_a_repeat_has_its_own_cache_results_file_recordings_and_meta(tmp_path: Path) -> None:
     fake = FakeBackend(Responder())
-    config = make_config(tmp_path, live=True, write_docs=False, repeat=2, live_backend=fake)
+    config = make_config(tmp_path, live=True, repeat=2, live_backend=fake)
     outcome = await eval_run.run_benchmark(config)
     assert outcome.ok
     run = outcome.runs[0]
@@ -190,9 +188,7 @@ async def test_a_repeat_has_its_own_cache_results_file_recordings_and_meta(tmp_p
         assert entry["repeat"] == 2
         assert entry["of"] != key and entry["of"].split("/")[0] == key.split("/")[0]
     # run 1 of the same letters is still to record: nothing of run 2 answers it
-    again = await eval_run.run_benchmark(
-        make_config(tmp_path, live=True, write_docs=False, live_backend=fake)
-    )
+    again = await eval_run.run_benchmark(make_config(tmp_path, live=True, live_backend=fake))
     assert again.ok
     assert len(fake.calls) == 2 * len(cassettes)
 
@@ -245,7 +241,7 @@ def _answering_claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 #: The smoke's UTC clock in these tests, pinned: a live run takes the UTC day it starts on as its recording day and
 #: starts no call on a later one (``harness.RecordingDayOver``), so on the wall clock a smoke whose recording ran
-#: across midnight UTC was cut (``recording_exit`` or ``ask_exit`` 1) and these tests failed, at that hour only. A
+#: across midnight UTC was cut (``recording_exit`` 1) and these tests failed, at that hour only. A
 #: second before midnight: pinned, the day cannot end mid-run, however near midnight the run is.
 SMOKE_NOW = datetime(2026, 11, 10, 23, 59, 59, tzinfo=UTC)
 
@@ -299,7 +295,6 @@ def test_the_live_smoke_checks_a_repeat_against_run_one(
     assert checks["keys_differ_from_run_1"] and checks["requests_identical_to_run_1"]
     assert checks["one_ledger_line_per_call"] and checks["within_budget"] and checks["spent_usd"] == 0.002
     assert checks["answers_compared"] == checks["answers_that_differ_from_run_1"] == 2  # a fake is not run 1
-    assert report["ask"] == "not asked"
     # recorded on the pinned day (the children ran on the test's clock, not the wall clock)
     assert _recorded_on(scratch / "recorded" / eval_run.DEFAULT_MODEL) == {SMOKE_NOW.date().isoformat()}
     assert len(log.read_text(encoding="utf-8").splitlines()) == 2  # the refusals asked nothing
@@ -308,68 +303,9 @@ def test_the_live_smoke_checks_a_repeat_against_run_one(
         harness.run_smoke(scratch, ids=REAL_IDS, recorder_lock=tmp_path / "recording.lock")
 
 
-#: Three Ask questions of the development set, recorded at run 1.
-ASK_IDS = ["deadline-steuerbescheid_2025-0", "cross-pay-this-week", "none-car-insurance"]
-
-
-@pytest.mark.slow  # replays or records a whole run: once, in backend-slow, without coverage
-def test_the_live_smoke_asks_its_ask_turns_and_judges_them(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """With Ask turns, the smoke records them at run 2 into its scratch folder (``--recorded-dir``) and is ok only
-    when Ask ran: every turn asked once, under keys of its own, with run 1's request, one ledger line per call."""
-    log = _answering_claude(tmp_path, monkeypatch)
-    _pin_the_smoke_clock(monkeypatch)
-    scenario = json.loads(Path(tmp_path / "answer.json").read_text(encoding="utf-8"))
-    benchmark = scenario["calls"][0]
-    text = "I could not find that in your letters."  # an Ask answer that calls no tool
-    said = {
-        "type": "assistant",
-        "message": {
-            "model": eval_run.DEFAULT_MODEL,
-            "id": "m",
-            "type": "message",
-            "role": "assistant",
-            "content": [{"type": "text", "text": text}],
-            "stop_reason": None,
-            "usage": {"input_tokens": 1, "output_tokens": 1},
-        },
-    }
-    done = {
-        "type": "result",
-        "subtype": "success",
-        "is_error": False,
-        "duration_ms": 5,
-        "num_turns": 1,
-        "result": text,
-        "total_cost_usd": 0.001,
-        "usage": {"input_tokens": 1, "output_tokens": 1},
-        "modelUsage": {eval_run.DEFAULT_MODEL: {}},
-    }
-    scenario["calls"] = [benchmark, benchmark, {"lines": [json.dumps(said), json.dumps(done)]}]
-    (tmp_path / "answer.json").write_text(json.dumps(scenario), encoding="utf-8")
-    scratch = tmp_path / "smoke"
-    report = harness.run_smoke(
-        scratch,
-        ids=REAL_IDS,
-        conditions=["llm_only"],
-        ask_only=ASK_IDS,
-        cap=0.5,
-        recorder_lock=tmp_path / "recording.lock",
-    )
-    assert report["ask_exit"] == 0, report
-    ask = report["ask"]
-    assert ask["calls"] == ask["cassettes"] == ask["locked"] == ask["repeated"] == len(ASK_IDS)
-    assert ask["keys_differ_from_run_1"] and ask["requests_identical_to_run_1"]
-    assert ask["one_ledger_line_per_call"] and report["ok"], report
-    assert len(log.read_text(encoding="utf-8").splitlines()) == 2 + len(ASK_IDS)
-    assert (scratch / "ask" / eval_run.DEFAULT_MODEL).is_dir()  # recorded where the smoke said, nowhere else
-    assert _recorded_on(scratch / "ask" / eval_run.DEFAULT_MODEL) == {SMOKE_NOW.date().isoformat()}
-    assert not (tmp_path / "recording.lock").exists()
-
-
-def test_the_smoke_is_not_ok_when_its_ask_turns_do_not_run() -> None:
-    """A smoke asked for Ask turns is ok only with the Ask checks passed (never on the benchmark's alone)."""
+def test_the_smoke_is_ok_only_when_every_check_passes() -> None:
+    """The recorder lock refused a second recording, a zero budget started no call, and the repeat recorded every
+    letter under keys of its own with run 1's requests, one ledger line per call, within the budget."""
     benchmark = {
         "keys_differ_from_run_1": True,
         "repeated": 2,
@@ -383,16 +319,20 @@ def test_the_smoke_is_not_ok_when_its_ask_turns_do_not_run() -> None:
         "recording_exit": 0,
         "benchmark": benchmark,
     }
-    assert harness.smoke_ok(report, ids=["a", "b"], ask_only=[])
-    failed = {
-        **report,
-        "ask_exit": 2,
-        "ask": {**benchmark, "calls": 0, "repeated": 0, "keys_differ_from_run_1": False},
-    }
-    assert not harness.smoke_ok(failed, ids=["a", "b"], ask_only=["q1", "q2", "q3"])
-    passed = {**report, "ask_exit": 0, "ask": {**benchmark, "calls": 3, "repeated": 3}}
-    assert harness.smoke_ok(passed, ids=["a", "b"], ask_only=["q1", "q2", "q3"])
-    assert not harness.smoke_ok({**report, "ask": "not run"}, ids=["a", "b"], ask_only=["q1"])
+    assert harness.smoke_ok(report, ids=["a", "b"])
+    assert not harness.smoke_ok(report, ids=["a", "b", "c"])  # a letter not repeated
+    for check in ("recorder_lock_refuses_a_second_recording", "zero_budget_stops_before_any_call"):
+        assert not harness.smoke_ok({**report, check: False}, ids=["a", "b"]), check
+    assert not harness.smoke_ok({**report, "recording_exit": 1}, ids=["a", "b"])
+    for check in (
+        "keys_differ_from_run_1",
+        "requests_identical_to_run_1",
+        "one_ledger_line_per_call",
+        "within_budget",
+    ):
+        assert not harness.smoke_ok({**report, "benchmark": {**benchmark, check: False}}, ids=["a", "b"]), (
+            check
+        )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -617,60 +557,33 @@ def test_a_smoke_that_judges_nothing_fails(tmp_path: Path) -> None:
     assert not checks["requests_identical_to_run_1"]
 
 
-def _ask_calls(question: str, answer: str) -> list[tuple[LLMRequest, Any]]:
-    """An Ask turn as the smoke's Ask part records it: no letter of its own, the answer as text."""
-    turn = LLMRequest(
-        purpose="ask",
-        prompt=question,
-        system="ask",
-        allowed_tools=["mcp__ordnung__search"],
-        cache_key=f"ask|{question}",
-    )
-    return [(turn, answer)]
-
-
-def test_the_smoke_judges_every_ask_turn(tmp_path: Path) -> None:
-    committed = _record_smoke(tmp_path / "run1", _ask_calls("q1", "a1") + _ask_calls("q2", "a2"), repeat=1)
-    same = _record_smoke(tmp_path / "same", _ask_calls("q1", "b1") + _ask_calls("q2", "b2"), repeat=2)
-    checks = harness.smoke_checks(same, committed, cap=0.3)
-    assert checks["requests_identical_to_run_1"] and checks["repeated"] == 2
-    assert (
-        checks["built_on_answers_that_differ_from_run_1"] == 0
-        and checks["answers_that_differ_from_run_1"] == 2
-    )
-    asked, answer = _ask_calls("q2", "b2")[0]
-    changed = [*_ask_calls("q1", "b1"), (asked.model_copy(update={"prompt": "q2, asked otherwise"}), answer)]
-    checks = harness.smoke_checks(_record_smoke(tmp_path / "other", changed, repeat=2), committed, cap=0.3)
-    assert checks["repeated"] == 2 and not checks["requests_identical_to_run_1"]
-
-
-def test_the_ask_command_takes_a_recordings_folder(tmp_path: Path) -> None:
-    from evals.ask.__main__ import parse_args
-
-    args = parse_args(["--live", "--recorded-dir", str(tmp_path), "--recorder-lock", str(tmp_path / "lock")])
-    assert args.recorded_dir == tmp_path and args.recorder_lock == tmp_path / "lock"
-
-
 # --------------------------------------------------------------------------------------------------
 # The split registry
 # --------------------------------------------------------------------------------------------------
 
 
 def test_the_registry_declares_every_split_and_the_final_ones_before_their_letters() -> None:
-    assert splits.names() == ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert splits.names() == (
+        *("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds"),
+        *("dev2", "holdout5", "newkinds2"),
+    )
     # a run over every split replays the recorded ones (a script that replays every split iterates SPLITS); --split takes all
     assert eval_run.SPLITS == splits.recorded()
     split_option = next(a for a in eval_run.build_parser()._actions if a.dest == "split")
     assert tuple(split_option.choices or ()) == splits.names()
-    # the final splits once the final run is published (the publish PR adds their reads with its analysis)
-    earlier = ("dev", "test", "holdout", "holdout2", "holdout3")
-    assert splits.recorded() == earlier + (FINAL_SPLITS if final_published() else ())
-    assert [s.name for s in splits.REGISTRY if s.role == "final"] == ["holdout4", "newkinds"]
-    assert splits.get("holdout4").variants == ("K", "L", "M", "N")
-    assert all(
-        splits.is_held_out(name) for name in ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    # every split recorded so far (its request lock names its letters): 0.4.0's final splits included, retired now
+    earlier = ("dev", "test", "holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert splits.recorded()[: len(earlier)] == earlier
+    finals = ["holdout5", "newkinds2"]
+    assert [s.name for s in splits.REGISTRY if s.role == "final"] == finals
+    assert (
+        splits.get("holdout4").variants == ("K", "L", "M", "N") and splits.get("holdout4").role == "retired"
     )
-    assert not splits.is_held_out("dev") and not splits.is_held_out("test") and not splits.is_held_out("nope")
+    assert splits.get("holdout5").variants == ("O", "P", "Q", "R")
+    assert splits.get("dev2").variants == ("S", "T") and splits.get("dev2").role == "development"
+    assert all(splits.is_held_out(name) for name in finals)
+    retired = ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
+    assert not any(splits.is_held_out(name) for name in ("dev", "test", "dev2", *retired, "nope"))
 
 
 def variants_problems(
@@ -695,20 +608,19 @@ def variants_problems(
     return problems
 
 
-def test_the_registry_agrees_with_the_page_and_the_generator() -> None:
-    """The page's held-out splits are the registry's. holdout4's letters are written after the code freeze and
-    recorded later: the generator gets its variants (``SPLIT_VARIANTS``) with its letters, while the split is not
-    recorded yet. The generator names only splits of the registry, with the registry's variants, and every recorded
-    split whose letters are variants."""
-    assert report.HELD_OUT_SPLITS == tuple(s.name for s in splits.REGISTRY if s.role == "held-out")
+def test_the_registry_agrees_with_the_generator() -> None:
+    """A final split's letters are written after the code freeze and recorded later (holdout4's were, for 0.4.0): the
+    generator gets its variants (``SPLIT_VARIANTS``) with its letters, while the split is not recorded yet. The
+    generator names only splits of the registry, with the registry's variants, and every recorded split whose letters
+    are variants."""
     recorded = splits.recorded()
     assert variants_problems(SPLIT_VARIANTS, recorded) == []
     assert variants_problems({**SPLIT_VARIANTS, "holdout4": ("K", "L", "M", "N")}, recorded) == []
     assert variants_problems({**SPLIT_VARIANTS, "holdout4": ("K", "L")}, recorded) == [
         "holdout4: the generator writes variants K, L, the registry says K, L, M, N"
     ]
-    assert variants_problems({**SPLIT_VARIANTS, "holdout5": ("O", "P")}, recorded) == [
-        "holdout5: not in the registry"
+    assert variants_problems({**SPLIT_VARIANTS, "holdout6": ("U", "V")}, recorded) == [
+        "holdout6: not in the registry"
     ]
     without = {name: variants for name, variants in SPLIT_VARIANTS.items() if name != "holdout3"}
     assert variants_problems(without, recorded) == [
@@ -725,16 +637,14 @@ def test_a_final_split_follows_the_held_out_rules_before_its_letters_exist(
     manifest["entries"] = [entry for entry in manifest["entries"] if entry["split"] == "dev"]
     own = tmp_path / "manifest.json"
     own.write_text(json.dumps(manifest), encoding="utf-8")
-    with pytest.raises(SystemExit):  # its replay must not land beside its recording
-        eval_run.run_cli(["--split", "holdout4", "--manifest", str(own), "--quiet"])
-    with pytest.raises(SystemExit):  # it never rewrites docs/evals.md
-        eval_run.run_cli(
-            ["--split", "newkinds", "--docs", "--manifest", str(own), "--results-dir", str(tmp_path)]
+    for split in ("holdout5", "newkinds2"):
+        with pytest.raises(SystemExit):  # its replay must not land beside its recording
+            eval_run.run_cli(["--split", split, "--manifest", str(own), "--quiet"])
+        assert "pass --results-dir <dir>" in capsys.readouterr().err
+        assert (
+            eval_run.run_cli(
+                ["--split", split, "--manifest", str(own), "--results-dir", str(tmp_path), "--quiet"]
+            )
+            == 1
         )
-    assert (
-        eval_run.run_cli(
-            ["--split", "holdout4", "--manifest", str(own), "--results-dir", str(tmp_path), "--quiet"]
-        )
-        == 1
-    )
-    assert "holdout4 has no letters yet" in capsys.readouterr().err
+        assert f"{split} has no letters yet" in capsys.readouterr().err

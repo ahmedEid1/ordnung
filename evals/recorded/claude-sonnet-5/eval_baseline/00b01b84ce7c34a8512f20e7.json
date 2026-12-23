@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3b8575fa588b89208353d066aadeae830dafebbfd1b267017f114435652b4072\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:49:13+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against reduced GdB\",\"quote\":\"Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.\",\"computation\":\"The letter states an explicit later posting day ('Zur Post gegeben: Samstag, 19.12.2026'), so that day (not the letter's date 17.12.2026) is the start for the deemed-delivery count. This is a Schwerbehindertenrecht decision under SGB IX, procedurally governed by SGB X with remedy via Widerspruch/Sozialgericht, so § 37 Abs. 2 SGB X applies: delivery is deemed on the 4th day after posting and is NOT moved off a weekend/holiday. 19.12.2026 (Sat) + 4 days = 23.12.2026 (Wed) = deemed Bekanntgabe. The one-month Widerspruch period (§ 84 SGG / § 26 SGB X with §§ 187 Abs.1, 188 Abs.2 BGB) excludes the day of Bekanntgabe and ends on the same day-of-month one month later: 23.01.2027. That day is a Saturday, so under § 193 BGB / § 26 Abs. 3 SGB X the deadline shifts to the next working day: Monday 25.01.2027 (no NRW holiday intervenes).\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New, lower GdB of 30 takes effect\",\"quote\":\"Ab 01.01.2027 stellen wir bei Ihnen einen Grad der Behinderung von 30 fest (bisher 50).\",\"computation\":\"The letter states the new GdB applies 'ab 01.01.2027'; this is the stated effective date, taken as written.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Return Schwerbehindertenausweis once the decision is final\",\"quote\":\"Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.\",\"computation\":\"This duty is conditional on the Bescheid becoming 'bindend', i.e. the Widerspruch period expiring without an objection being filed. The Widerspruch deadline computed above is 25.01.2027; if no Widerspruch is lodged, the decision becomes final (bindend) the following day, 26.01.2027. This date is only an estimate contingent on no appeal being filed, and the letter sets no fixed calendar date for returning the card.\",\"due_date\":\"2027-01-26\",\"confidence\":\"low\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"50.3-SB 33 918\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Kreis Beispielanatas (Schwerbehindertenrecht)\",\"warnings\":[\"The task of returning the Schwerbehindertenausweis is only due once the decision becomes final (bindend); the date given (26.01.2027) is an estimate assuming no Widerspruch is filed by the 25.01.2027 deadline, and will not apply if an objection is lodged in time.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against reduced GdB",
+          "quote": "Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.",
+          "computation": "The letter states an explicit later posting day ('Zur Post gegeben: Samstag, 19.12.2026'), so that day (not the letter's date 17.12.2026) is the start for the deemed-delivery count. This is a Schwerbehindertenrecht decision under SGB IX, procedurally governed by SGB X with remedy via Widerspruch/Sozialgericht, so § 37 Abs. 2 SGB X applies: delivery is deemed on the 4th day after posting and is NOT moved off a weekend/holiday. 19.12.2026 (Sat) + 4 days = 23.12.2026 (Wed) = deemed Bekanntgabe. The one-month Widerspruch period (§ 84 SGG / § 26 SGB X with §§ 187 Abs.1, 188 Abs.2 BGB) excludes the day of Bekanntgabe and ends on the same day-of-month one month later: 23.01.2027. That day is a Saturday, so under § 193 BGB / § 26 Abs. 3 SGB X the deadline shifts to the next working day: Monday 25.01.2027 (no NRW holiday intervenes).",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New, lower GdB of 30 takes effect",
+          "quote": "Ab 01.01.2027 stellen wir bei Ihnen einen Grad der Behinderung von 30 fest (bisher 50).",
+          "computation": "The letter states the new GdB applies 'ab 01.01.2027'; this is the stated effective date, taken as written.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Return Schwerbehindertenausweis once the decision is final",
+          "quote": "Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.",
+          "computation": "This duty is conditional on the Bescheid becoming 'bindend', i.e. the Widerspruch period expiring without an objection being filed. The Widerspruch deadline computed above is 25.01.2027; if no Widerspruch is lodged, the decision becomes final (bindend) the following day, 26.01.2027. This date is only an estimate contingent on no appeal being filed, and the letter sets no fixed calendar date for returning the card.",
+          "due_date": "2027-01-26",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "50.3-SB 33 918"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Kreis Beispielanatas (Schwerbehindertenrecht)",
+      "warnings": [
+        "The task of returning the Schwerbehindertenausweis is only due once the decision becomes final (bindend); the date given (26.01.2027) is an estimate assuming no Widerspruch is filed by the 25.01.2027 deadline, and will not apply if an objection is lodged in time."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7347,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2034,
+      "cost_usd": 0.08476380000000001,
+      "duration_ms": 71177,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

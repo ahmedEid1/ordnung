@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"76fdd7108eece8b35d50e150d7a34f8471546302ed66fa7c81d81fe903a0498c\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T02:04:07+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage (unfair dismissal lawsuit) at the Arbeitsgericht\",\"quote\":\"Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.\",\"computation\":\"The letter was handed over in person on 18.12.2026 (Friday) at 13:45 in the presence of a witness, so Zugang (receipt) occurred on that day. Per § 187 Abs. 1 BGB, because the period's start depends on an event occurring during that day, the day of the event (18.12.2026) itself is not counted; counting begins on 19.12.2026. Per § 188 Abs. 2 BGB, a period measured in weeks that started under § 187 Abs. 1 ends with the expiry of the day in the last week that corresponds by name to the day of the triggering event, i.e. a Friday. Counting three weeks of Fridays from 18.12.2026: 25.12.2026 (week 1), 01.01.2027 (week 2), 08.01.2027 (week 3) → the three-week period ends on Friday, 08.01.2027. This day is not a Saturday, Sunday or statutory holiday in Thüringen (Epiphany on 06.01 is not a holiday in TH), so no further shift under § 193 BGB is needed. This is also the statutory deadline under § 4 Satz 1 KSchG.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Immediate (fristlos) end of employment\",\"quote\":\"Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.\",\"computation\":\"The letter states the extraordinary termination takes effect immediately upon the stated 'sofortige Wirkung', which coincides with the date of delivery/Zugang, 18.12.2026.\",\"due_date\":\"2026-12-18\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Fallback ordinary (hilfsweise ordentliche) termination date\",\"quote\":\"Hilfsweise, für den Fall, dass die fristlose Kündigung unwirksam sein sollte, kündigen wir ordentlich zum 30.06.2027.\",\"computation\":\"The letter gives an explicit calendar date for the fallback ordinary termination, which applies only if the immediate termination is later found invalid.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PB-0416\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Seniorenresidenz Am Bimssteinhang gGmbH\",\"warnings\":[\"This is a dismissal letter for alleged time-fraud; the three-week deadline to sue (Kündigungsschutzklage) is a strict statutory limitation period under § 4 KSchG — missing it generally makes both the immediate and the fallback ordinary termination effective regardless of their merits, so the recipient should consult a lawyer or union representative immediately and confirm the exact time of hand-delivery (13:45 on 18.12.2026) with the witness named in the letter, Gudrun Quarzlich, since that moment fixes the deadline.\",\"The letter references an enclosed Betriebsrat (works council) statement ('seine Stellungnahme fügen wir bei') — verify this enclosure was actually included, as its absence or content could be relevant to the validity of the termination.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage (unfair dismissal lawsuit) at the Arbeitsgericht",
+          "quote": "Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.",
+          "computation": "The letter was handed over in person on 18.12.2026 (Friday) at 13:45 in the presence of a witness, so Zugang (receipt) occurred on that day. Per § 187 Abs. 1 BGB, because the period's start depends on an event occurring during that day, the day of the event (18.12.2026) itself is not counted; counting begins on 19.12.2026. Per § 188 Abs. 2 BGB, a period measured in weeks that started under § 187 Abs. 1 ends with the expiry of the day in the last week that corresponds by name to the day of the triggering event, i.e. a Friday. Counting three weeks of Fridays from 18.12.2026: 25.12.2026 (week 1), 01.01.2027 (week 2), 08.01.2027 (week 3) → the three-week period ends on Friday, 08.01.2027. This day is not a Saturday, Sunday or statutory holiday in Thüringen (Epiphany on 06.01 is not a holiday in TH), so no further shift under § 193 BGB is needed. This is also the statutory deadline under § 4 Satz 1 KSchG.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Immediate (fristlos) end of employment",
+          "quote": "Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.",
+          "computation": "The letter states the extraordinary termination takes effect immediately upon the stated 'sofortige Wirkung', which coincides with the date of delivery/Zugang, 18.12.2026.",
+          "due_date": "2026-12-18",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Fallback ordinary (hilfsweise ordentliche) termination date",
+          "quote": "Hilfsweise, für den Fall, dass die fristlose Kündigung unwirksam sein sollte, kündigen wir ordentlich zum 30.06.2027.",
+          "computation": "The letter gives an explicit calendar date for the fallback ordinary termination, which applies only if the immediate termination is later found invalid.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PB-0416"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Seniorenresidenz Am Bimssteinhang gGmbH",
+      "warnings": [
+        "This is a dismissal letter for alleged time-fraud; the three-week deadline to sue (Kündigungsschutzklage) is a strict statutory limitation period under § 4 KSchG — missing it generally makes both the immediate and the fallback ordinary termination effective regardless of their merits, so the recipient should consult a lawyer or union representative immediately and confirm the exact time of hand-delivery (13:45 on 18.12.2026) with the witness named in the letter, Gudrun Quarzlich, since that moment fixes the deadline.",
+        "The letter references an enclosed Betriebsrat (works council) statement ('seine Stellungnahme fügen wir bei') — verify this enclosure was actually included, as its absence or content could be relevant to the validity of the termination."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3521,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2154,
+      "cost_usd": 0.04457559999999999,
+      "duration_ms": 35832,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

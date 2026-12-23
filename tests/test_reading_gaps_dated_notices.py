@@ -292,14 +292,14 @@ WRAPPED_NOTICES = [
 
 def test_a_wrapped_notice_keeps_the_decision_it_names_and_its_whole_sentence() -> None:
     """Wrapped after "innerhalb", the decision's date was lost — never later than the
-    decision's own date allows (08.10: 2026-11-11; 01.10: undated, two dates weeks apart)."""
+    decision's own date allows (08.10: 2026-11-12; 01.10: undated, two dates weeks apart)."""
 
     def check(first: str, rest: str) -> None:
         reading = blank(sender=SENDER, document_date="2026-10-20", items=[payment()])
         pages = [page(*REMINDER, first, rest)]
         [found_notice] = remedy_notices(pages)
         assert found_notice.quote.startswith("Gegen den Bescheid")
-        allowed = "2026-11-11" if "08.10" in first else "2026-11-04"
+        allowed = "2026-11-12" if "08.10" in first else "2026-11-05"
         got = check_due(pages, reading)
         assert got is None or got <= allowed
 

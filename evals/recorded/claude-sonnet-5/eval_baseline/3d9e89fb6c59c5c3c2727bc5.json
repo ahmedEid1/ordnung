@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"252ef6ca0e3283abbdce577fd6a8c5bf8f7dd535e8c8a6e54df1e10c148f5098\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T02:37:20+00:00",
+    "repeat": 2,
+    "commit": "9d1b4e5b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Findlingsheide – Ordnungsamt, Sachgebiet Gefahrenabwehr (Der Landrat)\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-GA-0377/26\"},{\"label\":\"Transpondernummer\",\"value\":\"276098100441772\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the leash order\",\"quote\":\"Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe beim Landkreis Findlingsheide, Der Landrat, Am Hünengrab 2, 17033 Gneisdorf, schriftlich oder zur Niederschrift erhoben werden.\",\"computation\":\"The letter is a written administrative act sent by post. Under the Landes-Verwaltungsverfahrensgesetz M-V (mirroring § 41 Abs. 2 VwVfG), a letter sent by post is deemed received (Bekanntgabe) on the third day after it was handed to the postal service (Aufgabe zur Post). The only date given for issuance of this notification is the letterhead date 21.12.2026 (Monday); the body text inconsistently refers to a 'Bescheid vom 17.12.2026', but no separate posting date is stated, so 21.12.2026 is used as the date of posting. Counting the 3rd day after 21.12.2026 (day 0): 22.12. (day1), 23.12. (day2), 24.12. (day3) → fictive Bekanntgabe = 24.12.2026 (Thursday, not a Sunday/holiday in MV, so no shift needed for the fiction itself). The one-month Widerspruchsfrist (§ 70 VwGO) begins the day after Bekanntgabe per §§ 187 Abs.1, 188 Abs.2 BGB (analogously applied via Landes-VwVfG): start 25.12.2026, ending one month later on the day with the same number as the triggering day (24.12.) → 24.01.2027. That date, 24.01.2027, is a Sunday; under § 193 BGB the deadline moves to the next working day, 25.01.2027 (Monday), which is not a public holiday in MV.\",\"due_date\":\"2027-01-25\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Keep dog Brutus on a leash of max. 2 m outside the fenced property\",\"quote\":\"ordne ich an, dass Sie Ihren Hund „Brutus“ (Rottweiler-Mischling, Transpondernummer 276098100441772) außerhalb Ihres eingefriedeten Grundstücks ständig an einer höchstens zwei Meter langen Leine führen. Die Anordnung gilt ab der Bekanntgabe dieses Bescheids.\",\"computation\":\"The leash requirement takes legal effect from the moment the order is deemed delivered (Bekanntgabe), not from the body-text decision date of 17.12.2026. Using the same 3-day postal fiction as above from the letterhead date 21.12.2026 (posting), Bekanntgabe = 24.12.2026 (Thursday). This is the first day the ongoing duty applies, and it continues indefinitely thereafter (no end date given).\",\"due_date\":\"2026-12-24\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter contains a contradiction: the printed letterhead date is 21.12.2026, but the body text refers to 'diesem Bescheid vom 17.12.2026' as if it were issued four days earlier; since the exact posting date determines the legal notification (Bekanntgabe) date and thus the Widerspruchsfrist, please check the envelope postmark or confirm the actual send/receipt date with the Landkreis.\",\"A separate cost decision (Kostenbescheid) is announced ('Die Kosten dieses Verfahrens setze ich mit gesondertem Bescheid fest.') but not yet issued with this letter, so no amount or deadline could be set for it.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Findlingsheide – Ordnungsamt, Sachgebiet Gefahrenabwehr (Der Landrat)",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-GA-0377/26"
+        },
+        {
+          "label": "Transpondernummer",
+          "value": "276098100441772"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the leash order",
+          "quote": "Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe beim Landkreis Findlingsheide, Der Landrat, Am Hünengrab 2, 17033 Gneisdorf, schriftlich oder zur Niederschrift erhoben werden.",
+          "computation": "The letter is a written administrative act sent by post. Under the Landes-Verwaltungsverfahrensgesetz M-V (mirroring § 41 Abs. 2 VwVfG), a letter sent by post is deemed received (Bekanntgabe) on the third day after it was handed to the postal service (Aufgabe zur Post). The only date given for issuance of this notification is the letterhead date 21.12.2026 (Monday); the body text inconsistently refers to a 'Bescheid vom 17.12.2026', but no separate posting date is stated, so 21.12.2026 is used as the date of posting. Counting the 3rd day after 21.12.2026 (day 0): 22.12. (day1), 23.12. (day2), 24.12. (day3) → fictive Bekanntgabe = 24.12.2026 (Thursday, not a Sunday/holiday in MV, so no shift needed for the fiction itself). The one-month Widerspruchsfrist (§ 70 VwGO) begins the day after Bekanntgabe per §§ 187 Abs.1, 188 Abs.2 BGB (analogously applied via Landes-VwVfG): start 25.12.2026, ending one month later on the day with the same number as the triggering day (24.12.) → 24.01.2027. That date, 24.01.2027, is a Sunday; under § 193 BGB the deadline moves to the next working day, 25.01.2027 (Monday), which is not a public holiday in MV.",
+          "due_date": "2027-01-25",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Keep dog Brutus on a leash of max. 2 m outside the fenced property",
+          "quote": "ordne ich an, dass Sie Ihren Hund „Brutus“ (Rottweiler-Mischling, Transpondernummer 276098100441772) außerhalb Ihres eingefriedeten Grundstücks ständig an einer höchstens zwei Meter langen Leine führen. Die Anordnung gilt ab der Bekanntgabe dieses Bescheids.",
+          "computation": "The leash requirement takes legal effect from the moment the order is deemed delivered (Bekanntgabe), not from the body-text decision date of 17.12.2026. Using the same 3-day postal fiction as above from the letterhead date 21.12.2026 (posting), Bekanntgabe = 24.12.2026 (Thursday). This is the first day the ongoing duty applies, and it continues indefinitely thereafter (no end date given).",
+          "due_date": "2026-12-24",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter contains a contradiction: the printed letterhead date is 21.12.2026, but the body text refers to 'diesem Bescheid vom 17.12.2026' as if it were issued four days earlier; since the exact posting date determines the legal notification (Bekanntgabe) date and thus the Widerspruchsfrist, please check the envelope postmark or confirm the actual send/receipt date with the Landkreis.",
+        "A separate cost decision (Kostenbescheid) is announced ('Die Kosten dieses Verfahrens setze ich mit gesondertem Bescheid fest.') but not yet issued with this letter, so no amount or deadline could be set for it."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5998,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2089,
+      "cost_usd": 0.0690856,
+      "duration_ms": 62195,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

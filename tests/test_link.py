@@ -30,6 +30,7 @@ from ordnung.ingest.link import (
 )
 from ordnung.models import Contract, Document, DocumentExtraction, Evidence, ExtractedParty, Identifier
 from ordnung.rules import RuleContext
+from ordnung.secretary.ledger import contract_computation
 
 
 def extraction(**fields: Any) -> DocumentExtraction:
@@ -328,6 +329,44 @@ def test_upsert_contract_copies_the_notice_terms_a_period_cant_say(
     assert (computed.cancel_by, computed.earliest_exit, computed.current_term_end) == dates
     if contract.notice_statutory:  # the four weeks the contract names, not ones the rules assumed
         assert computed.confidence == "high" and not any("No notice period" in w for w in computed.warnings)
+
+
+def test_a_club_s_membership_follows_its_statutes_by_the_club_s_name(store: Store) -> None:
+    """§ 39 BGB: nothing in the contract's own words says that it is an association's, only the sender's name does.
+    Filed with its letter and worked out again for the ledger, notice runs to the year's end — not the consumer
+    rules' month to any day."""
+    club = store.add_party(name="Ruderclub Musterstadt e. V.", kind="other")
+    company = store.add_party(name="Ruderhalle Musterstadt GmbH", kind="other")
+    quote = "Die Kündigung ist mit einer Frist von drei Monaten zum Jahresende möglich."
+    terms = {
+        "name": "Rudern",
+        "category": "membership",
+        "concluded_date": "2024-02-01",
+        "start_date": "2024-02-01",
+        "notice_value": 3,
+        "notice_unit": "months",
+        "quotes": [quote],
+    }
+    today = date(2026, 9, 25)
+    found = [Evidence(doc_id="doc_x", quote=quote, grounding="verified")]
+    for party, mark, regime, by, leaves in (
+        (club, "a", "as_written", "2026-09-30", "2026-12-31"),
+        (company, "b", "bgb309_new", None, "2026-11-01"),  # posted today, it arrives by 1 Oct
+    ):
+        contract = upsert_contract(
+            store,
+            document=add_doc(store, mark),
+            extraction=extraction(contract=terms),
+            party=party,
+            case=None,
+            evidence=found,
+            rule_ctx=RuleContext(today=today),
+            postal_buffer_days=4,
+        )
+        assert contract is not None and contract.computed is not None
+        again = contract_computation(contract, party, today, store.get_profile())
+        for computed in (contract.computed, again):
+            assert (computed.regime, computed.cancel_by, computed.earliest_exit) == (regime, by, leaves)
 
 
 def test_upsert_contract_never_overwrites_a_contract_from_elsewhere(store: Store) -> None:

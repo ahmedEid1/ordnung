@@ -52,6 +52,9 @@ describe("trace copy", () => {
       "1 month after the day it counts as delivered (posted by an authority)",
     );
     expect(specText({ type: "relative", amount: 3, unit: "months", anchor: "explicit_date", anchor_date: "2026-04-01" })).toBe("3 months after 1 Apr 2026");
+    expect(specText({ type: "relative", amount: -2, unit: "weeks", anchor: "explicit_date", anchor_date: "2027-01-14" })).toBe("2 weeks before 14 Jan 2027");
+    expect(specText({ type: "relative", amount: 1, unit: "months", anchor: "receipt", day_of_month: 31 })).toBe("1 month after the day it reached you, to the end of that month");
+    expect(specText({ type: "relative", amount: 1, unit: "months", anchor: "receipt", day_of_month: 15 })).toBe("1 month after the day it reached you, to day 15 of that month");
     expect(specText({ type: "fixed", date: "2026-10-09" })).toBe("A fixed date: 9 Oct 2026");
     expect(specText({ type: "none" })).toBe("No date");
     expect(specText(null)).toBe("—");
@@ -166,6 +169,10 @@ describe("trace copy", () => {
     // a recurrence's day of the month its quote doesn't name (graded like a working day)
     const fee = spanCopy(span({ kind: "verify", label: "Monthly gym fee", attributes: { target: "item", grounding: "verified", best_score: 100, reasons: ["day_of_month_not_in_quote"] } }));
     expect(fee.summary).toMatch(/· the quote doesn't state the day of the month$/);
+    // a period counted back against the reading
+    const course = spanCopy(span({ kind: "verify", label: "Course fee", attributes: { target: "item", grounding: "verified", best_score: 100, reasons: ["period_counted_back"] } }));
+    expect(course.summary).toBe("To-do · Found in the letter · counted back, as the letter's words say, not forward as read");
+    expect(course.flag?.text).toBe("Please check");
     expect(spanCopy(span({ kind: "verify", attributes: { target: "key_fact", grounding: "model_read", page: 1 } })).summary).toBe(
       "Key fact · Found in the transcript of page 1",
     );
@@ -300,6 +307,15 @@ describe("trace copy", () => {
     // a refund coming in: nobody transfers it
     expect(spanDetails(date("payment", { send_by: "2026-10-05" }), undefined, undefined, false).map((r) => r.label)).toContain("Send by");
     expect(spanCopy(date("objection", { send_by: "2026-10-05" })).summary).toBe("→ Thu 8 Oct 2026 · send by Mon 5 Oct 2026");
+  });
+
+  it("says why a deadline the law adds was or wasn't filed (ingest/plan.py sync_rule_items)", () => {
+    const law = (reason: string, filed: boolean) =>
+      span({ kind: "rules", name: "Deadline the law adds", attributes: { rule_id: "sgb3_38", due_date: "2026-10-12", filed, reason } });
+    expect(spanCopy(law("covered", false)).summary).toBe("Deadline the law adds · Not filed: the letter's own date is the same or earlier");
+    // the letter's own to-do for the same duty named no date or a later one: it takes the law's, and no second to-do is filed
+    expect(spanCopy(law("answered", false)).summary).toBe("Deadline the law adds · Not filed again: the letter's own to-do for it now has the law's date");
+    expect(spanDetails(law("answered", false))).toContainEqual({ label: "Outcome", value: "Not filed again: the letter's own to-do for it now has the law's date" });
   });
 
   it("names a newer model of the same family by its full id", () => {

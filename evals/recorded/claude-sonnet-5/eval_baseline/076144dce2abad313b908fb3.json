@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"92ed6a1c6ba13bb481c0ed2b780ebbf0f720abec36ca82f7082ac79593f1108c\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-invoice_relative-C2"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-04-28 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T17:46:31+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Sanitär Beispiel & Söhne\",\"document_date\":\"2026-04-22\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"S-26-0448\"},{\"label\":\"Kundennummer\",\"value\":\"10492\"}],\"amounts\":[208.73],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay plumbing invoice\",\"quote\":\"Zahlungsziel: 10 Tage nach Rechnungsdatum, netto ohne Abzug.\",\"computation\":\"Private sender, no deemed-delivery rule; period runs from the invoice date 22.04.2026 (§187 Abs.1 BGB, that day not counted). 10 calendar days later: 23,24,25,26,27,28,29,30 Apr + 1,2 May = day 10 is Sat 02.05.2026. A payment deadline falling on a Saturday moves to the next working day (§193 BGB); Fri 01.05.2026 is a nationwide public holiday (Tag der Arbeit), so the next working day is Mon 04.05.2026.\",\"due_date\":\"2026-05-04\",\"confidence\":\"high\",\"amount\":208.73}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Sanitär Beispiel & Söhne",
+      "document_date": "2026-04-22",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "S-26-0448"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "10492"
+        }
+      ],
+      "amounts": [
+        208.73
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay plumbing invoice",
+          "quote": "Zahlungsziel: 10 Tage nach Rechnungsdatum, netto ohne Abzug.",
+          "computation": "Private sender, no deemed-delivery rule; period runs from the invoice date 22.04.2026 (§187 Abs.1 BGB, that day not counted). 10 calendar days later: 23,24,25,26,27,28,29,30 Apr + 1,2 May = day 10 is Sat 02.05.2026. A payment deadline falling on a Saturday moves to the next working day (§193 BGB); Fri 01.05.2026 is a nationwide public holiday (Tag der Arbeit), so the next working day is Mon 04.05.2026.",
+          "due_date": "2026-05-04",
+          "confidence": "high",
+          "amount": 208.73
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2295,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1808,
+      "cost_usd": 0.0333398,
+      "duration_ms": 22915,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

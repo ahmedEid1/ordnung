@@ -1,0 +1,102 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"82f5e7efb108cc2e57481508a4a17012a92c5adb32b81858d54078dc5820279a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:22:01+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"State shift preference (early or late shift)\",\"quote\":\"Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.\",\"computation\":\"Letter is dated Fri 18 Dec 2026, which is also an Arbeitstag (Mon-Fri, no public holiday) itself but the letter sets the period 'ab dem Briefdatum' (from the letter date), so per § 187 Abs. 1 BGB the day of the event (18 Dec) is not counted; counting starts 19 Dec 2026. The letter specifies the unit explicitly: 'Gezählt wird jeder Wochentag von Montag bis Freitag, auf den kein gesetzlicher Feiertag fällt' = German business days (Mon-Fri, excluding public holidays in the relevant Land, NW). Counting 10 such business days forward from 18 Dec 2026, skipping Sat 19/Sun 20 Dec, Fri 25 Dec (Christmas Day), Sat 26 Dec (Boxing Day), Sun 27 Dec, Fri 1 Jan (New Year's Day), Sat 2/Sun 3 Jan, lands on Tue 5 Jan 2027 as the 10th business day. 5 Jan 2027 is itself a business day (Tuesday, no holiday), so no further shift is needed.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"WS-0388\"}],\"remedy_type\":\"none\",\"sender_name\":\"Weberei Beispielschuss GmbH\",\"warnings\":[\"This is an internal employer notice (shift-plan change), not an authority or court letter, so no statutory deemed-delivery rule applies — the 10-business-day period runs from the printed letter date as the letter itself states (\\\"ab dem Briefdatum\\\"); if the letter was actually received later than 18 Dec 2026, the effective deadline to reply before the department assigns a shift by default would in practice be earlier relative to receipt, so reply as soon as possible.\",\"If you do not respond by the deadline, the letter states the department will assign a shift based on its needs rather than your preference — there is no formal penalty, remedy, or payment involved.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "State shift preference (early or late shift)",
+          "quote": "Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.",
+          "computation": "Letter is dated Fri 18 Dec 2026, which is also an Arbeitstag (Mon-Fri, no public holiday) itself but the letter sets the period 'ab dem Briefdatum' (from the letter date), so per § 187 Abs. 1 BGB the day of the event (18 Dec) is not counted; counting starts 19 Dec 2026. The letter specifies the unit explicitly: 'Gezählt wird jeder Wochentag von Montag bis Freitag, auf den kein gesetzlicher Feiertag fällt' = German business days (Mon-Fri, excluding public holidays in the relevant Land, NW). Counting 10 such business days forward from 18 Dec 2026, skipping Sat 19/Sun 20 Dec, Fri 25 Dec (Christmas Day), Sat 26 Dec (Boxing Day), Sun 27 Dec, Fri 1 Jan (New Year's Day), Sat 2/Sun 3 Jan, lands on Tue 5 Jan 2027 as the 10th business day. 5 Jan 2027 is itself a business day (Tuesday, no holiday), so no further shift is needed.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "WS-0388"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Weberei Beispielschuss GmbH",
+      "warnings": [
+        "This is an internal employer notice (shift-plan change), not an authority or court letter, so no statutory deemed-delivery rule applies — the 10-business-day period runs from the printed letter date as the letter itself states (\"ab dem Briefdatum\"); if the letter was actually received later than 18 Dec 2026, the effective deadline to reply before the department assigns a shift by default would in practice be earlier relative to receipt, so reply as soon as possible.",
+        "If you do not respond by the deadline, the letter states the department will assign a shift based on its needs rather than your preference — there is no formal penalty, remedy, or payment involved."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1636,
+      "cache_read_tokens": 16168,
+      "cache_creation_tokens": 4628,
+      "cost_usd": 0.0381136,
+      "duration_ms": 15160,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 10,
+            "unit": "business_days",
+            "anchor": "document_date",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "none",
+            "text": "Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen."
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "employer",
+          "sender_name": "Weberei Beispielschuss GmbH",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-05\",\"weekday\":\"Tuesday\",\"send_by\":\"2026-12-29\",\"summary\":\"10 business days after the letter's date (Fri 18 Dec 2026) is Tue 5 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 18 Dec 2026\",\"date\":\"2026-12-18\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"10 business days later: Tue 5 Jan 2027\",\"date\":\"2027-01-05\",\"rule_id\":\"unit_business_days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\"},{\"label\":\"Tue 5 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-05\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Tue 29 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-29\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_business_days\",\"title\":\"Counting business days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-18",
+          "days": 10,
+          "day_type": "business_days",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-12-18\",\"days\":10,\"day_type\":\"business_days\",\"date\":\"2027-01-05\",\"weekday\":\"Tuesday\",\"skipped\":[{\"date\":\"2026-12-19\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"reason\":\"Neujahr\"},{\"date\":\"2027-01-02\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2027-01-03\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Business days: Monday to Friday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE12 3705 0198 0005 5081 50"
+        },
+        "result": "{\"iban\":\"DE12 3705 0198 0005 5081 50\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005508150\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

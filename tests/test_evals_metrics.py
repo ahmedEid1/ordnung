@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from evals import metrics, report
+from evals import metrics
 from evals.metrics import (
     INJECTION_RE,
     SCAM_RE,
@@ -973,23 +973,6 @@ def test_an_item_with_differing_tool_dates_is_counted_apart() -> None:
         "late": 0,
     }
     assert (use["deadline_calls_on_dated_letters"], use["dated_letters"]) == (5, 3)
-    page = report._tool_section({"meta": {}, "metrics": evaluation.metrics})
-    assert (
-        "| ↳ the tools returned differing dates for it (asked again with other facts); the model chose one "
-        "| 2 items — a later one than the earliest: 1; right 1/2, late 0/2 |"
-    ) in page
-    # the per-letter count is not rounded into "1.0" next to a total of other letters' calls
-    assert (
-        "| `compute_deadline` calls per letter with a dated obligation | 1.67 (5 calls on 3 letters) |"
-        in page
-    )
-    assert (
-        "right for 100.0 % (3/3) of these obligations (for 2 of them the tools returned differing dates, and "
-        "it counts when one was right: which to answer with was the model's choice, a later one 1 time)"
-    ) in page
-    assert (
-        "| Final date is none of the dates the tools returned for that obligation (the model overrode" in page
-    )
 
 
 def test_calls_with_a_today_other_than_the_letters_are_counted() -> None:
@@ -1017,11 +1000,6 @@ def test_calls_with_a_today_other_than_the_letters_are_counted() -> None:
     evaluation = evaluate([entry, second], predictions, resamples=50)
     use = evaluation.metrics["llm_rules_tool"]["tool_use"]
     assert (use["deadline_calls_with_other_today"], use["letters_with_other_today"]) == (2, 1)
-    page = report._tool_section({"meta": {}, "metrics": evaluation.metrics})
-    assert (
-        "| `compute_deadline` calls that passed a `today` other than the letter's | 2 (on 1 letter) |" in page
-    )
-    assert "In 2 `compute_deadline` calls the model passed a `today` other than the letter's" in page
 
 
 def test_the_working_day_calculator_counts_as_a_tool_date() -> None:

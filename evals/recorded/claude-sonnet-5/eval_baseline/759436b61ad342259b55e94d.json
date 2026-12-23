@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"ac2e28eb65cdc1afab316ed002884556f6d4cd55d511c82c400d2e70d86ab0f9\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-widerruf-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-19T22:50:30+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Wohnwerk Rosmarin GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Bestellnummer\",\"value\":\"WR-26-118734\"},{\"label\":\"Lieferschein\",\"value\":\"LS-2-118734\"}],\"amounts\":[2238],\"items\":[{\"kind\":\"deadline\",\"title\":\"Send withdrawal (Widerruf) declaration\",\"quote\":\"Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.\",\"computation\":\"Order was delivered in two partial shipments (table on 09.12.2026, sofa on 17.12.2026). Under §356(2) Satz 1 Nr. 1 lit. b BGB, for goods delivered in several partial deliveries the 14-day withdrawal period begins only when the last partial delivery is received by the consumer. The last delivery (the sofa) arrived on 17.12.2026 (Thursday) — this is the triggering event, so under §187(1) BGB this day itself is not counted; the period starts the next day. Per §188(2) BGB a 14-day (two-week) period ends on the day of the second week that bears the same name as the day of the triggering event, i.e. 17.12.2026 + 14 days = 31.12.2026, also a Thursday. 31.12.2026 is not a Saturday, Sunday or statutory holiday in Thüringen, so no shift under §193 BGB is needed. The letter states it is enough to send (\\\"abschicken\\\") the declaration before the end of the period, so this is the last day the revocation may be dispatched.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Refund of purchase price if withdrawal is exercised\",\"quote\":\"Widerrufen Sie, holen wir Sofa und Tisch bei Ihnen ab und erstatten Ihnen den Kaufpreis spätestens vierzehn Tage nach Eingang Ihrer Erklärung.\",\"computation\":\"This refund obligation is conditional: it only arises if and when the customer actually sends a withdrawal declaration, and the 14-day refund period then runs from the date the seller receives that declaration. Since no withdrawal has (yet) been declared and its date is unknown, no fixed calendar due date can be computed at this time; it would be 14 days after the (future) receipt of the withdrawal declaration.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2238}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Wohnwerk Rosmarin GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Bestellnummer",
+          "value": "WR-26-118734"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-2-118734"
+        }
+      ],
+      "amounts": [
+        2238
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Send withdrawal (Widerruf) declaration",
+          "quote": "Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.",
+          "computation": "Order was delivered in two partial shipments (table on 09.12.2026, sofa on 17.12.2026). Under §356(2) Satz 1 Nr. 1 lit. b BGB, for goods delivered in several partial deliveries the 14-day withdrawal period begins only when the last partial delivery is received by the consumer. The last delivery (the sofa) arrived on 17.12.2026 (Thursday) — this is the triggering event, so under §187(1) BGB this day itself is not counted; the period starts the next day. Per §188(2) BGB a 14-day (two-week) period ends on the day of the second week that bears the same name as the day of the triggering event, i.e. 17.12.2026 + 14 days = 31.12.2026, also a Thursday. 31.12.2026 is not a Saturday, Sunday or statutory holiday in Thüringen, so no shift under §193 BGB is needed. The letter states it is enough to send (\"abschicken\") the declaration before the end of the period, so this is the last day the revocation may be dispatched.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Refund of purchase price if withdrawal is exercised",
+          "quote": "Widerrufen Sie, holen wir Sofa und Tisch bei Ihnen ab und erstatten Ihnen den Kaufpreis spätestens vierzehn Tage nach Eingang Ihrer Erklärung.",
+          "computation": "This refund obligation is conditional: it only arises if and when the customer actually sends a withdrawal declaration, and the 14-day refund period then runs from the date the seller receives that declaration. Since no withdrawal has (yet) been declared and its date is unknown, no fixed calendar due date can be computed at this time; it would be 14 days after the (future) receipt of the withdrawal declaration.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2238
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3998,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2325,
+      "cost_usd": 0.050029599999999994,
+      "duration_ms": 41195,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

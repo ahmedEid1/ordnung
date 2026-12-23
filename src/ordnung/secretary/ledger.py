@@ -43,6 +43,7 @@ from ordnung.models import (
     CancellationSent,
     ComputationReceipt,
     Contract,
+    ContractCategory,
     ContractComputation,
     Document,
     DocumentExtraction,
@@ -59,7 +60,7 @@ from ordnung.models import (
     SuggestionRef,
 )
 from ordnung.rules import RuleContext, compute_contract, price_increase_window
-from ordnung.rules.deadlines import postal_buffer
+from ordnung.rules.deadlines import POSTAL_BUFFER_DAYS, postal_buffer
 from ordnung.rules.explain import fmt_date
 
 if TYPE_CHECKING:
@@ -184,8 +185,14 @@ def english(text: str | None) -> str | None:
     return None if german >= 2 and german > len(_ENGLISH_WORDS.findall(text)) else text
 
 
+#: A sentence that has its end: a full stop, "!", "?", ":" or "…", also before a closing bracket or quotation mark.
+_ENDED = re.compile(r"[.!?:…][)\]\"'”“’»«]*$")
+
+
 def _sentences(*parts: str | None) -> str:
-    return " ".join(part.strip() for part in parts if part and part.strip())
+    """``parts`` as one text: one without its full stop (a reading's own words may have none) gets it before the next."""
+    *said, last = [part.strip() for part in parts if part and part.strip()] or [""]
+    return " ".join([*(part if _ENDED.search(part) else f"{part}." for part in said), last])
 
 
 #: A reading's own verdict at the end of a title: "… (Likely Scam)", "… [possible scam]".
@@ -342,7 +349,7 @@ def contract_computation(
 ) -> ContractComputation:
     """Fresh cancellation dates for ``contract`` as of ``today`` (regional holidays of the party's Land)."""
     ctx = RuleContext(today=today, country=profile.country, region=party.region if party else None)
-    terms = contract.terms(party.kind if party else None)
+    terms = contract.terms(party.kind if party else None, party.name if party else None)
     return compute_contract(terms, ctx, postal_buffer_days=postal_buffer(profile))
 
 
@@ -1005,10 +1012,11 @@ class Ledger:
 
         A letter opens one when its reading is a price increase with an effective date and it belongs to
         an active contract (:meth:`linked_contract`); the rules engine computes the window
-        (:func:`~ordnung.rules.price_increase_window`, with the letter's own date as the earliest possible
-        arrival), and it counts while its last day has not passed. A health insurer's opens only with a
-        higher Zusatzbeitrag stated as numbers (:func:`zusatzbeitrag_raised`). The ``price_increase_right``
-        Idea and Ask's record read these same windows, so Ask never states a right the Idea withholds.
+        (:func:`price_increase_receipt`, from the confirmed arrival, else the letter's own date as the earliest), and it
+        counts while its last day has not passed. A health insurer's opens only with a higher Zusatzbeitrag
+        stated as numbers (:func:`zusatzbeitrag_raised`). The ``price_increase_right`` Idea and Ask's record
+        read these same windows, so Ask never states a right the Idea withholds, and the benchmark's Ordnung
+        condition scores the window this computes (``evals.conditions``).
         """
         if self._price_windows is None:
             self._price_windows = []
@@ -1030,22 +1038,20 @@ class Ledger:
                     country=self.profile.country,
                     region=party.region if party else None,
                     document_date=parse_day(doc.doc_date),
+                    received_date=parse_day(doc.received_date),
+                    received_confirmed=doc.received_date is not None,
                 )
-                # notified_on=None: the letter's own date is the earliest possible arrival (safety policy)
-                receipt = price_increase_window(
-                    effective,
+                receipt = price_increase_receipt(
+                    change,
                     contract.category,
-                    None,
                     ctx,
                     is_basic_supply=contract.is_basic_supply,
                     party_kind=party.kind if party else None,
                     postal_buffer_days=postal_buffer(self.profile),
                 )
-                due = parse_day(receipt.due_date)
-                if due is None or due < self.today:
+                due = parse_day(receipt.due_date) if receipt is not None else None
+                if receipt is None or due is None:
                     continue
-                if "sgbv_175_4_zb" in receipt.rule_ids and not zusatzbeitrag_raised(change):
-                    continue  # no higher Zusatzbeitrag stated as numbers: no special right claimed
                 self._price_windows.append(
                     PriceIncreaseWindow(doc, contract, change, effective, due, receipt)
                 )
@@ -1100,6 +1106,43 @@ def zusatzbeitrag_raised(change: ExtractedChange) -> bool:
     that as the letter's own to-do)."""
     old, new = contribution_rate(change.unit_price_old), contribution_rate(change.unit_price_new)
     return old is not None and new is not None and new > old
+
+
+def price_increase_receipt(
+    change: ExtractedChange | None,
+    category: ContractCategory,
+    ctx: RuleContext,
+    *,
+    is_basic_supply: bool = False,
+    party_kind: str | None = None,
+    postal_buffer_days: int = POSTAL_BUFFER_DAYS,
+) -> ComputationReceipt | None:
+    """The statutory special cancellation window a letter's price increase opens on a contract of ``category``
+    while it is still open (:meth:`Ledger.price_increase_windows`; the benchmark's Ordnung condition scores the
+    same, ``evals.conditions``), or ``None``: the reading must be a price increase with an effective date, the
+    category must give a special right (:func:`~ordnung.rules.price_increase_window`, counted from the day
+    the person confirmed the letter arrived, else from the letter's own date in ``ctx`` as the earliest possible
+    arrival — the safety policy), its last day must not have passed
+    (``ctx.today``), and a health insurer's must state a higher Zusatzbeitrag as numbers
+    (:func:`zusatzbeitrag_raised`)."""
+    effective = parse_day(change.effective_date) if change is not None else None
+    if change is None or change.type != "price_increase" or effective is None:
+        return None
+    receipt = price_increase_window(
+        effective,
+        category,
+        ctx.received_date if ctx.received_confirmed else None,
+        ctx,
+        is_basic_supply=is_basic_supply,
+        party_kind=party_kind,
+        postal_buffer_days=postal_buffer_days,
+    )
+    due = parse_day(receipt.due_date)
+    if due is None or due < ctx.today:
+        return None
+    if "sgbv_175_4_zb" in receipt.rule_ids and not zusatzbeitrag_raised(change):
+        return None  # no higher Zusatzbeitrag stated as numbers: no special right claimed
+    return receipt
 
 
 RESIDENCE_EXTENSION_LAW = "§ 81 Abs. 4 AufenthG"

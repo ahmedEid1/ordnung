@@ -300,9 +300,11 @@ test.describe.serial("high-stakes letters", () => {
   });
 
   for (const width of WIDTHS) {
-    // the demo's dismissal (a March letter) has law deadlines that were long past when it was
-    // added — they were listed twice, as "Also: … 171 days overdue" in red and as "Still open? … probably dealt
-    // with". Said once now, quietly, each row whole inside the card (the countdown of a current one: unit tests)
+    // the demo's dismissal (a March letter) has a law deadline that was long past when it was
+    // added — it was listed twice, as "Also: … 171 days overdue" in red and as "Still open? … probably dealt
+    // with". Said once now, quietly, each row whole inside the card (the countdown of a current one: unit tests).
+    // Registering as job-seeking is not one of them: the job ends on 31 March 2027, so it is due three months
+    // before that (§ 38 Abs. 1 SGB III) and is the letter's own date
     test(`a dismissal at ${width}px: a law deadline past when it was added is said once, as probably dealt with`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 768 ? 844 : 800 });
       await open(page, "/");
@@ -312,7 +314,9 @@ test.describe.serial("high-stakes letters", () => {
       await expect(verdict.getByRole("list", { name: "Also due by law" })).toHaveCount(0);
       const rows = verdict.getByRole("list", { name: "Probably dealt with" }).getByRole("listitem");
       await expect(rows.filter({ hasText: /Kündigungsschutzklage/ })).toHaveCount(1);
-      await expect(rows.filter({ hasText: /job-seeking/ })).toHaveCount(1);
+      await expect(rows).toHaveCount(1);
+      await expect(verdict.getByText(/Register as job-seeking/)).toHaveCount(1);
+      await expect(verdict.getByRole("time").filter({ hasText: "Thu 31 Dec" })).toBeVisible();
       await expect(verdict.getByText(/overdue/)).toHaveCount(0);
       const vbox = (await verdict.boundingBox())!;
       for (const row of await rows.all()) {

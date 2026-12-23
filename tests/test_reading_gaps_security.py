@@ -68,12 +68,12 @@ CONDITIONAL_NOTICES_IN_THE_PERFECT = [
     (
         "Ist innerhalb eines Monats nach Bekanntgabe dieses Bescheides kein Widerspruch erhoben worden, wird er "
         "bestandskräftig.",
-        "2026-12-09",
+        "2026-12-10",
     ),
     (
         "Der Bescheid wird bestandskräftig, wenn nicht innerhalb eines Monats nach seiner Bekanntgabe Widerspruch "
         "erhoben wurde.",
-        "2026-12-09",
+        "2026-12-10",
     ),
 ]
 

@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"6ab077878f3a4ed340b81a02c3c6e61f2400846f8ea9fb6f9e39c574f3c6aafa\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T05:07:35+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Smaragd Relocation Services GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Our reference\",\"value\":\"SR-HV-2611\"},{\"label\":\"Booking reference\",\"value\":\"SR-HV-2611\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Residence registration (Anmeldung) appointment at Bürgeramt Zinnoberplatz\",\"quote\":\"Tuesday, 14 January 2027, at 09:40\",\"computation\":\"The letter states a fixed calendar date and time for the appointment ('Your appointment Tuesday, 14 January 2027, at 09:40'). This is a specific appointment date printed in the letter, so it is used as-is without further period calculation.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter urges calling 'as soon as possible' if the time does not suit, framed with mild urgency ('free appointments at the Bürgeramt are hard to get at short notice') — a normal scheduling note from a relocation company, not an authority deadline.\",\"The required documents (passport, signed rental contract, Wohnungsgeberbestätigung) should be double-checked and brought to the appointment; the letter does not set a separate deadline for preparing them beyond the appointment date itself.\"]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Smaragd Relocation Services GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Our reference",
+          "value": "SR-HV-2611"
+        },
+        {
+          "label": "Booking reference",
+          "value": "SR-HV-2611"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Residence registration (Anmeldung) appointment at Bürgeramt Zinnoberplatz",
+          "quote": "Tuesday, 14 January 2027, at 09:40",
+          "computation": "The letter states a fixed calendar date and time for the appointment ('Your appointment Tuesday, 14 January 2027, at 09:40'). This is a specific appointment date printed in the letter, so it is used as-is without further period calculation.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter urges calling 'as soon as possible' if the time does not suit, framed with mild urgency ('free appointments at the Bürgeramt are hard to get at short notice') — a normal scheduling note from a relocation company, not an authority deadline.",
+        "The required documents (passport, signed rental contract, Wohnungsgeberbestätigung) should be double-checked and brought to the appointment; the letter does not set a separate deadline for preparing them beyond the appointment date itself."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1947,
+      "cache_read_tokens": 16080,
+      "cache_creation_tokens": 3290,
+      "cost_usd": 0.035854000000000004,
+      "duration_ms": 18062,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

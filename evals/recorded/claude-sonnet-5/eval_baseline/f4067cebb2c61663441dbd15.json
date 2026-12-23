@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"92ed6a1c6ba13bb481c0ed2b780ebbf0f720abec36ca82f7082ac79593f1108c\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-invoice_relative-C2"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-04-28 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T11:17:41+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Sanitär Beispiel & Söhne\",\"document_date\":\"2026-04-22\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"S-26-0448\"},{\"label\":\"Kundennummer\",\"value\":\"10492\"}],\"amounts\":[208.73],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay plumbing invoice\",\"quote\":\"Zahlungsziel: 10 Tage nach Rechnungsdatum, netto ohne Abzug.\",\"computation\":\"Private sender, no deemed-delivery rule applies; period runs from the invoice date itself (22.04.2026) as the stated start. Under §§ 187 Abs. 1, 188 Abs. 1 BGB the day of the event (22.04.2026) is not counted, so day 1 is 23.04.2026 and day 10 is 02.05.2026. 02.05.2026 falls on a Saturday (Jan 1, 2026 is a Thursday; day-of-year 122 for 02.05 corresponds to Thursday+121 days ≡ Saturday). For a payment owed to a company, the payer's own Land's weekend/holiday rule applies (§§ 269, 270 Abs. 4 BGB; here NW). Under § 193 BGB the deadline moves to the next working day: Sunday 03.05.2026 is also non-working, so it moves to Monday 04.05.2026, which is not a public holiday in NW.\",\"due_date\":\"2026-05-04\",\"confidence\":\"high\",\"amount\":208.73}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Sanitär Beispiel & Söhne",
+      "document_date": "2026-04-22",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "S-26-0448"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "10492"
+        }
+      ],
+      "amounts": [
+        208.73
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay plumbing invoice",
+          "quote": "Zahlungsziel: 10 Tage nach Rechnungsdatum, netto ohne Abzug.",
+          "computation": "Private sender, no deemed-delivery rule applies; period runs from the invoice date itself (22.04.2026) as the stated start. Under §§ 187 Abs. 1, 188 Abs. 1 BGB the day of the event (22.04.2026) is not counted, so day 1 is 23.04.2026 and day 10 is 02.05.2026. 02.05.2026 falls on a Saturday (Jan 1, 2026 is a Thursday; day-of-year 122 for 02.05 corresponds to Thursday+121 days ≡ Saturday). For a payment owed to a company, the payer's own Land's weekend/holiday rule applies (§§ 269, 270 Abs. 4 BGB; here NW). Under § 193 BGB the deadline moves to the next working day: Sunday 03.05.2026 is also non-working, so it moves to Monday 04.05.2026, which is not a public holiday in NW.",
+          "due_date": "2026-05-04",
+          "confidence": "high",
+          "amount": 208.73
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2290,
+      "cache_read_tokens": 30477,
+      "cache_creation_tokens": 3546,
+      "cost_usd": 0.0431874,
+      "duration_ms": 22054,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

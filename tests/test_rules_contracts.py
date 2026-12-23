@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,7 @@ from ordnung.rules.contracts import (
     third_werktag,
 )
 from ordnung.rules.deadlines import RuleContext
-from ordnung.rules.explain import ordinal
+from ordnung.rules.explain import fmt_date, ordinal
 from ordnung.rules.send import send_guidance
 
 D = date.fromisoformat
@@ -331,7 +332,8 @@ EMPLOYMENT_NOTICE_EXAMPLES = [
         "2026-09-30",
         "2026-10-31",
     ),
-    ({"notice_value": 2, "notice_unit": "weeks", "notice_basis": "any_time"}, None, "2026-10-15"),
+    # shorter than the law's four weeks, with no sign of a probation period that still runs
+    ({"notice_value": 2, "notice_unit": "weeks", "notice_basis": "any_time"}, "2026-10-03", "2026-10-31"),
 ]
 
 
@@ -685,10 +687,186 @@ def test_a_job_left_before_its_end_gets_at_least_the_statutory_notice() -> None:
         ctx(today=SAM_TODAY),
     )
     assert (longer.cancel_by, longer.earliest_exit) == ("2026-09-30", "2026-12-31")
-    # an open-ended job keeps its terms as read
+    # the same job without an end date: a letter posted now arrives on Fri 2 Oct, after its first six months
     open_ended = {**WERKSTUDENT, "end_date": None, "notice_value": 2, "notice_unit": "weeks"}
-    as_read = compute_contract(terms(**open_ended, notice_basis="any_time"), ctx(today=SAM_TODAY))
-    assert (as_read.cancel_by, as_read.earliest_exit) == (None, "2026-10-16")
+    lasting = compute_contract(terms(**open_ended, notice_basis="any_time"), ctx(today=SAM_TODAY))
+    assert (lasting.cancel_by, lasting.earliest_exit) == ("2026-10-03", "2026-10-31")
+    assert lasting.confidence == probation.confidence == "high"
+
+
+SHORT_NOTICE_IN_A_LASTING_JOB: list[tuple[dict[str, Any], str, str, str]] = [
+    # (the open-ended job, today, notice must arrive by, the job ends): four weeks to the 15th or a month's end
+    ({"start_date": "2021-05-01"}, "2026-12-02", "2026-12-03", "2026-12-31"),
+    ({"start_date": "2021-05-01", "notice_basis": "end_of_month"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    ({"start_date": "2021-05-01", "notice_basis": "any_time"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    # signed two years ago or more: the job has long begun
+    ({"concluded_date": "2021-04-12"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    ({"concluded_date": "2024-10-05"}, "2026-10-05", "2026-10-18", "2026-11-15"),
+    (
+        {"start_date": "2021-05-01", "notice_value": 27, "notice_unit": "days"},
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-31",
+    ),
+    # to the quarter's end the contract names
+    ({"start_date": "2021-05-01", "notice_to": "quarter"}, "2026-10-05", "2026-12-03", "2026-12-31"),
+    # to any day: its first six months end on Tue 6 Oct, a letter posted on Thu 1 Oct arrives a day later
+    ({"start_date": "2026-04-07", "notice_basis": "any_time"}, "2026-10-01", "2026-10-03", "2026-10-31"),
+]
+
+
+def test_a_lasting_job_gets_at_least_the_statutory_notice() -> None:
+    """ "Die Kündigungsfrist beträgt zwei Wochen" in a contract with no end date: after a probation period of six months
+    at most (§ 622 Abs. 3 BGB) the law asks four weeks (Abs. 1), and a contract can rarely agree less (Abs. 4, 5).
+    Counted as written, the last day for Thu 31 Dec was Thu 17 Dec, two weeks late."""
+
+    def check(own: dict[str, Any], today: str, by: str, end: str) -> None:
+        job = {"category": "employment", "notice_value": 2, "notice_unit": "weeks", **own}
+        plan = compute_contract(terms(**job), ctx(today=today))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, "high")
+        (said,) = [w for w in plan.warnings if "§ 622 Abs. 3 BGB" in w]
+        assert said.startswith("We used four weeks' notice (§ 622 Abs. 1 BGB), not the contract's ")
+
+    check_rows(SHORT_NOTICE_IN_A_LASTING_JOB, check)
+    # four weeks, a month or more are the contract's own: nothing to say
+    for value, unit in ((28, "days"), (4, "weeks"), (1, "months"), (6, "weeks")):
+        job = terms(category="employment", start_date="2021-05-01", notice_value=value, notice_unit=unit)
+        assert not any("§ 622 Abs. 3 BGB" in w for w in compute_contract(job, ctx()).warnings)
+
+
+OPEN_SHORT_NOTICE: list[tuple[dict[str, Any], str, tuple[str, str], tuple[str, str]]] = [
+    # (the open-ended job, today, the last day for notice and the job's end, the other notice's)
+    # two weeks to a month's end come first: Thu 17 Dec, a day before the four weeks to mid-January
+    (
+        {"notice_basis": "end_of_month"},
+        "2026-12-10",
+        ("2026-12-17", "2026-12-31"),
+        ("2026-12-18", "2027-01-15"),
+    ),
+    # … or the four weeks do, to the same day
+    (
+        {"notice_basis": "end_of_month"},
+        "2026-12-01",
+        ("2026-12-03", "2026-12-31"),
+        ("2026-12-17", "2026-12-31"),
+    ),
+    ({}, "2026-12-03", ("2026-12-03", "2026-12-31"), ("2026-12-17", "2026-12-31")),
+    # two weeks to any day have no last day: the four weeks count, a letter posted now arrives by Wed 16 Dec
+    ({"notice_basis": "any_time"}, "2026-12-10", ("2026-12-18", "2027-01-15"), ("2026-12-16", "2026-12-30")),
+    # a signing day, six months to two years ago: the job may have begun months later
+    (
+        {"concluded_date": "2026-05-20", "notice_basis": "end_of_month"},
+        "2026-12-10",
+        ("2026-12-17", "2026-12-31"),
+        ("2026-12-18", "2027-01-15"),
+    ),
+    (
+        {"concluded_date": "2024-12-11", "notice_basis": "end_of_month"},
+        "2026-12-10",
+        ("2026-12-17", "2026-12-31"),
+        ("2026-12-18", "2027-01-15"),
+    ),
+    # years in the job, and a collective agreement that may allow the two weeks (§ 622 Abs. 4 BGB)
+    (
+        {"start_date": "2019-03-01", "notice_basis": "end_of_month", "collective_agreement": True},
+        "2026-12-10",
+        ("2026-12-17", "2026-12-31"),
+        ("2026-12-18", "2027-01-15"),
+    ),
+]
+
+
+def test_a_short_notice_that_may_still_count_is_planned_beside_the_four_weeks() -> None:
+    """Whether the job is in its first six months, or a collective agreement allows less (§ 622 Abs. 3, 4 BGB), is
+    open: the notice that must arrive first counts, and the warning names the other one's days."""
+
+    def check(own: dict[str, Any], today: str, first: tuple[str, str], other: tuple[str, str]) -> None:
+        job = {"category": "employment", "notice_value": 2, "notice_unit": "weeks", **own}
+        plan = compute_contract(terms(**job), ctx(today=today))
+        assert ((plan.cancel_by, plan.earliest_exit), plan.confidence) == (first, "medium")
+        (said,) = [w for w in plan.warnings if "§ 622 Abs. 1, 3, 4 BGB" in w]
+        assert said.startswith("We used ") and "to be on the safe side" in said
+        by, end = (fmt_date(D(day)) for day in other)
+        assert said.endswith(f" weeks, notice that arrives by {by} ends the job on {end}.")
+
+    check_rows(OPEN_SHORT_NOTICE, check)
+
+
+def test_an_unknown_start_never_gives_a_later_day_than_either_notice() -> None:
+    """Each day of a year: no day later than the one of the job's first six months, nor than the four weeks'."""
+    for length, basis in product((6, 14, 27), (None, "end_of_month")):
+        job = {
+            "category": "employment",
+            "notice_value": length,
+            "notice_unit": "days",
+            "notice_basis": basis,
+        }
+        for step in range(0, 366, 3):
+            today = D("2026-01-01") + timedelta(days=step)
+            open_start, new, old = (
+                compute_contract(terms(**job, start_date=start), ctx(today=today)).cancel_by
+                for start in (None, today.isoformat(), "2019-03-01")
+            )
+            assert open_start is not None and new is not None and old is not None
+            assert open_start == min(new, old)
+
+
+IN_ITS_FIRST_SIX_MONTHS: list[tuple[dict[str, Any], str, str | None, str]] = [
+    # (the job, today, notice must arrive by, the job ends): the written two weeks
+    ({"start_date": "2026-09-01"}, "2026-10-05", "2026-10-17", "2026-10-31"),
+    ({"start_date": "2026-09-01", "notice_basis": "end_of_month"}, "2026-10-19", "2026-11-16", "2026-11-30"),
+    ({"start_date": "2026-09-01", "notice_basis": "any_time"}, "2026-10-05", None, "2026-10-23"),
+    ({"start_date": "2027-01-01"}, "2026-10-05", "2026-10-17", "2026-10-31"),
+    # the first six months end on Wed 14 Oct: a notice that arrives on Sat 17 Oct is too late for the end of October
+    ({"start_date": "2026-04-15"}, "2026-10-05", "2026-10-14", "2026-10-31"),
+    ({"start_date": "2026-04-10"}, "2026-10-05", "2026-10-09", "2026-10-31"),
+    # … on Fri 2 Oct: a letter posted now comes too late, but one handed over today ends the job in mid-October
+    ({"start_date": "2026-04-03"}, "2026-10-01", "2026-10-01", "2026-10-15"),
+    # … where four weeks before the end come after them, those four weeks count
+    ({"start_date": "2026-04-03"}, "2026-10-02", "2026-10-03", "2026-10-31"),
+    ({"start_date": "2026-04-15", "notice_to": "quarter"}, "2026-10-05", "2026-12-03", "2026-12-31"),
+    ({"start_date": "2026-07-01", "notice_basis": "end_of_month"}, "2026-12-22", "2027-01-03", "2027-01-31"),
+]
+
+
+def test_a_short_notice_counts_while_the_probation_period_may_run() -> None:
+    def check(own: dict[str, Any], today: str, by: str | None, end: str) -> None:
+        job = {"category": "employment", "notice_value": 2, "notice_unit": "weeks", **own}
+        plan = compute_contract(terms(**job), ctx(today=today))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, "high")
+        # the warning names the notice that gave the day: the contract's by the end of the six months, then four weeks
+        (said,) = [w for w in plan.warnings if "§ 622 Abs. 3 BGB" in w]
+        over = by is not None and D(by) > term_end(D(own["start_date"]), 6)
+        assert said.startswith(
+            "We used four weeks' notice " if over else "We used the contract's two weeks: "
+        )
+
+    check_rows(IN_ITS_FIRST_SIX_MONTHS, check)
+    ending = compute_contract(
+        terms(category="employment", start_date="2026-04-15", notice_value=2, notice_unit="weeks"),
+        ctx(today="2026-10-05"),
+    )
+    assert "here until Wed 14 Oct 2026" in ending.warnings[0]
+    assert any(
+        "two weeks' notice (four weeks if it arrives after Wed 14 Oct 2026)" in s.label for s in ending.steps
+    )
+
+
+def test_a_job_s_last_day_for_notice_is_never_later_than_the_law_s() -> None:
+    """Each day of a year, for a job of five months and one of years: notice that arrives on the day shown ends the
+    job on the day shown, by § 622 Abs. 1 BGB or, in its first six months, by the contract's shorter period."""
+    for back, length in product((150, 175, 2000), (6, 14, 27)):
+        for step in range(0, 366, 5):
+            today = D("2026-01-02") + timedelta(days=step)
+            start = today - timedelta(days=back)
+            job = terms(
+                category="employment", start_date=start.isoformat(), notice_value=length, notice_unit="days"
+            )
+            plan = compute_contract(job, ctx(today=today))
+            assert plan.cancel_by is not None and plan.earliest_exit is not None
+            by, end = D(plan.cancel_by), D(plan.earliest_exit)
+            needed = length if by <= term_end(start, 6) else 28
+            assert today <= by <= end - timedelta(days=needed)
 
 
 def test_a_job_notice_cant_end_sooner_than_its_end_date() -> None:
@@ -1647,3 +1825,644 @@ def test_a_contract_notice_counted_back_over_a_partial_holiday_is_named() -> Non
         "this deadline does not move off it, so the safe date is a working day earlier" in w
         for w in window.warnings
     )
+
+
+# ------------------------------------------------------------------- what the contract's own words say
+
+GARAGE: dict[str, Any] = {
+    "category": "rent",
+    "own_let": True,
+    "concluded_date": "2025-03-12",
+    "start_date": "2025-04-01",
+    "renewal_term_months": 0,
+}
+
+
+def test_a_garage_let_on_its_own_follows_its_contract_not_the_law_for_flats() -> None:
+    """§ 573c BGB protects tenants of a home: "sechs Wochen zum Ende eines Quartals" counts for a garage. From 25 Sep
+    2026: 30 Sep needed 19 Aug, so 31 Dec 2026, six weeks before is 19 Nov 2026."""
+    quarter = compute_contract(
+        terms(**GARAGE, notice_value=6, notice_unit="weeks", notice_to="quarter"), ctx()
+    )
+    assert quarter.regime == "as_written"
+    assert (quarter.cancel_by, quarter.earliest_exit) == ("2026-11-19", "2026-12-31")
+    assert quarter.confidence == "medium"
+    assert any("no home" in warning for warning in quarter.warnings)
+    # to a month's end by its own basis
+    monthly = compute_contract(
+        terms(**GARAGE, notice_value=1, notice_unit="months", notice_basis="end_of_month"), ctx()
+    )
+    assert (monthly.cancel_by, monthly.earliest_exit) == ("2026-09-30", "2026-10-31")
+    # without a stated notice the law's own gives the same dates as a flat's (§ 580a Abs. 1 Nr. 3 BGB)
+    assert compute_contract(terms(**GARAGE), ctx()).regime == "rent573c"
+    assert regime_for(terms(category="rent", notice_value=6, notice_unit="weeks")) == "rent573c"
+
+
+GARAGE_NOTICES = [
+    # (the garage's own words, notice must arrive by, the lease ends, confidence, the other day named)
+    # three months without the end they run to: from 25 Sep to a month's end 30 Sep for 31 Dec; the law's days
+    # (§ 580a Abs. 1 Nr. 3 BGB) 5 Oct for 31 Dec
+    (
+        {"own_let": True, "notice_value": 3, "notice_unit": "months"},
+        "2026-09-30",
+        "2026-12-31",
+        "medium",
+        "5 Oct",
+    ),
+    # one month: 30 Sep for 31 Oct; the law's 5 Oct for 31 Dec
+    (
+        {"own_let": True, "notice_value": 1, "notice_unit": "months"},
+        "2026-09-30",
+        "2026-10-31",
+        "medium",
+        "5 Oct",
+    ),
+    # six months: 30 Sep for 31 Mar 2027
+    (
+        {"own_let": True, "notice_value": 6, "notice_unit": "months"},
+        "2026-09-30",
+        "2027-03-31",
+        "medium",
+        "5 Oct",
+    ),
+    # "für mindestens ein Jahr": over on 31 Mar 2026, and no renewal is stated (0 or unread) — it runs on
+    (
+        {"own_let": True, "notice_value": 2, "notice_unit": "months", "initial_term_months": 12},
+        "2026-09-30",
+        "2026-11-30",
+        "medium",
+        "5 Oct",
+    ),
+    (
+        {
+            "own_let": True,
+            "notice_value": 2,
+            "notice_unit": "months",
+            "initial_term_months": 12,
+            "renewal_term_months": None,
+            "notice_basis": "end_of_term",
+        },
+        "2026-09-30",
+        "2026-11-30",
+        "medium",
+        "5 Oct",
+    ),
+    # … or still runs to 31 Oct, too soon for two months' notice
+    (
+        {"own_let": True, "notice_value": 2, "notice_unit": "months", "initial_term_months": 19},
+        "2026-09-30",
+        "2026-11-30",
+        "medium",
+        "5 Oct",
+    ),
+    # "to the end of the term" on a garage without one says no day either
+    (
+        {"own_let": True, "notice_value": 2, "notice_unit": "months", "notice_basis": "end_of_term"},
+        "2026-09-30",
+        "2026-11-30",
+        "medium",
+        "5 Oct",
+    ),
+    # not sure whether it is let on its own, and no end named: a month's end before a flat's day
+    (
+        {"own_let_unsure": True, "notice_value": 2, "notice_unit": "months"},
+        "2026-09-30",
+        "2026-11-30",
+        "low",
+        "5 Oct",
+    ),
+    # named with an address or beside a home: six weeks to a quarter's end is 19 Nov, a flat's day 5 Oct
+    (
+        {"own_let_unsure": True, "notice_value": 6, "notice_unit": "weeks", "notice_to": "quarter"},
+        "2026-10-05",
+        "2026-12-31",
+        "low",
+        "19 Nov",
+    ),
+    # three months to a quarter's end: 30 Sep, before the flat's 5 Oct
+    (
+        {"own_let_unsure": True, "notice_value": 3, "notice_unit": "months", "notice_to": "quarter"},
+        "2026-09-30",
+        "2026-12-31",
+        "low",
+        "5 Oct",
+    ),
+]
+
+
+def test_a_garage_whose_notice_can_be_read_two_ways_takes_the_earlier_day() -> None:
+    def check(own: dict[str, Any], by: str, end: str, confidence: str, other: str) -> None:
+        plan = compute_contract(terms(**{**GARAGE, "own_let": False, **own}), ctx())
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, confidence)
+        assert sum("We used the earlier day" in warning for warning in plan.warnings) == 1
+        assert any(other in warning for warning in plan.warnings)
+
+    check_rows(GARAGE_NOTICES, check)
+    # a first term that notice can still end, or years it renews for: its own end, one day
+    for term in ({"initial_term_months": 24}, {"initial_term_months": 12, "renewal_term_months": 12}):
+        bound = compute_contract(
+            terms(**{**GARAGE, "notice_value": 3, "notice_unit": "months", **term}), ctx()
+        )
+        assert (bound.cancel_by, bound.earliest_exit) == ("2026-12-31", "2027-03-31")
+        assert not any("We used the earlier day" in warning for warning in bound.warnings)
+    # one with an end date ends then: nothing runs on
+    dated = {**GARAGE, "renewal_term_months": None, "end_date": "2026-11-30"}
+    fixed = compute_contract(terms(**dated, notice_value=3, notice_unit="months"), ctx())
+    assert not any("We used the earlier day" in warning for warning in fixed.warnings)
+    # not sure and no notice stated: the law's days either way, and nothing to say
+    silent = compute_contract(terms(**{**GARAGE, "own_let": False}, own_let_unsure=True), ctx())
+    assert silent == compute_contract(terms(**{**GARAGE, "own_let": False}), ctx())
+
+
+CALENDAR_ENDS = [
+    # (terms, today, notice must arrive by, the contract ends)
+    (
+        {"notice_to": "half_year", "notice_value": 3, "notice_unit": "months"},
+        "2026-09-25",
+        "2026-09-30",
+        "2026-12-31",
+    ),
+    (
+        {"notice_to": "half_year", "notice_value": 3, "notice_unit": "months"},
+        "2026-10-01",
+        "2027-03-31",
+        "2027-06-30",
+    ),
+    (
+        {"notice_to": "calendar_year", "notice_value": 3, "notice_unit": "months"},
+        "2026-10-01",
+        "2027-09-30",
+        "2027-12-31",
+    ),
+    # to 30 June alone: this year's while notice is in time, else the next one's
+    (
+        {"notice_to": "mid_year", "notice_value": 3, "notice_unit": "months"},
+        "2026-03-31",
+        "2026-03-31",
+        "2026-06-30",
+    ),
+    (
+        {"notice_to": "mid_year", "notice_value": 3, "notice_unit": "months", "renewal_term_months": 12},
+        "2026-09-25",
+        "2027-03-31",
+        "2027-06-30",
+    ),
+    # to the end of a business year by its month: 31 Mar, and in October the next one's
+    (
+        {
+            "notice_to": "business_year",
+            "notice_to_month": 3,
+            "notice_value": 6,
+            "notice_unit": "months",
+            "renewal_term_months": 12,
+        },
+        "2026-09-30",
+        "2026-09-30",
+        "2027-03-31",
+    ),
+    (
+        {"notice_to": "business_year", "notice_to_month": 3, "notice_value": 6, "notice_unit": "months"},
+        "2026-10-01",
+        "2027-09-30",
+        "2028-03-31",
+    ),
+    # a year that ends in February ends on the 28th in a leap year too, the earlier day ("endet am 28.02."); three
+    # months to it, not to the 29th (which would leave until 30 Nov)
+    (
+        {"notice_to": "business_year", "notice_to_month": 2, "notice_value": 3, "notice_unit": "months"},
+        "2027-09-25",
+        "2027-11-28",
+        "2028-02-28",
+    ),
+    # never before the contract starts, nor before its first term ends
+    (
+        {"notice_to": "quarter", "notice_value": 1, "notice_unit": "months", "start_date": "2027-02-01"},
+        "2026-09-25",
+        "2027-02-28",
+        "2027-03-31",
+    ),
+    (
+        {
+            "notice_to": "quarter",
+            "notice_value": 1,
+            "notice_unit": "months",
+            "start_date": "2026-06-01",
+            "initial_term_months": 12,
+        },
+        "2026-09-25",
+        "2027-05-31",
+        "2027-06-30",
+    ),
+]
+
+
+def test_notice_to_the_end_of_a_quarter_half_year_or_year() -> None:
+    def check(own: dict[str, Any], today: str, by: str, end: str) -> None:
+        base = {"category": "other", "is_consumer": False, "start_date": "2024-01-01"}
+        result = compute_contract(terms(**{**base, **own}), ctx(today=today))
+        assert (result.regime, result.cancel_by, result.earliest_exit) == ("as_written", by, end)
+
+    check_rows(CALENDAR_ENDS, check)
+
+
+YEAR_ENDS: list[tuple[dict[str, Any], str, str, str]] = [
+    # (the contract, notice must arrive by, the contract ends, confidence); today 25 Sep 2026
+    # a year from 1 May: "zum Ablauf eines Jahres" is its own (30 Apr) or the calendar's (31 Dec 2026: 30 Sep)
+    (
+        {"notice_to": "year", "initial_term_months": 12, "renewal_term_months": 12},
+        "2026-09-30",
+        "2026-12-31",
+        "low",
+    ),
+    # … with four months to 31 Dec missed, the contract year comes first: 31 Dec 2026 for 30 Apr 2027
+    (
+        {"notice_to": "year", "notice_value": 4, "initial_term_months": 12, "renewal_term_months": 12},
+        "2026-12-31",
+        "2027-04-30",
+        "low",
+    ),
+    (
+        {"notice_to": "year_end", "notice_value": 4, "renewal_term_months": 12},
+        "2026-12-31",
+        "2027-04-30",
+        "low",
+    ),
+    # by its start alone a year is counted only where the words may mean the contract's own
+    ({"notice_to": "year", "notice_value": 4}, "2026-12-31", "2027-04-30", "low"),
+    ({"notice_to": "year_end", "notice_value": 4}, "2027-08-31", "2027-12-31", "medium"),
+    # the calendar year by its name, or a contract whose years are the calendar's: one day
+    (
+        {
+            "notice_to": "calendar_year",
+            "notice_value": 4,
+            "initial_term_months": 12,
+            "renewal_term_months": 12,
+        },
+        "2027-08-31",
+        "2027-12-31",
+        "medium",
+    ),
+    (
+        {
+            "notice_to": "year",
+            "start_date": "2024-01-01",
+            "initial_term_months": 12,
+            "renewal_term_months": 12,
+        },
+        "2026-09-30",
+        "2026-12-31",
+        "medium",
+    ),
+    # to the end of a business year nobody dates: the calendar's or the contract's own term's …
+    (
+        {"notice_to": "business_year", "initial_term_months": 12, "renewal_term_months": 12},
+        "2026-09-30",
+        "2026-12-31",
+        "low",
+    ),
+    (
+        {"notice_to": "business_year", "notice_value": 4, "renewal_term_months": 12},
+        "2026-12-31",
+        "2027-04-30",
+        "low",
+    ),
+    # by its stated end: 30 Apr 2027
+    ({"notice_to": "year", "notice_value": 4, "end_date": "2027-04-30"}, "2026-12-31", "2027-04-30", "low"),
+    # a quarter's end on a contract that renews for years: 31 Mar 2027 (30 Nov) or its own 30 Apr (31 Dec); one day
+    # when its years end with a quarter
+    (
+        {"notice_to": "quarter", "notice_value": 4, "initial_term_months": 12, "renewal_term_months": 12},
+        "2026-11-30",
+        "2027-03-31",
+        "low",
+    ),
+    (
+        {
+            "notice_to": "quarter",
+            "start_date": "2024-01-01",
+            "renewal_term_months": 12,
+            "initial_term_months": 12,
+        },
+        "2026-09-30",
+        "2026-12-31",
+        "medium",
+    ),
+    # a term that can't be right gives no day of its own: the quarter's, and both are said
+    (
+        {"notice_to": "quarter", "notice_value": 4, "initial_term_months": 5000, "renewal_term_months": 12},
+        "2026-11-30",
+        "2027-03-31",
+        "low",
+    ),
+]
+
+
+def test_a_business_year_nobody_dates_on_a_contract_without_a_term_is_a_guess_that_says_so() -> None:
+    club = {"category": "membership", "association": True, "notice_value": 3, "notice_unit": "months"}
+    plan = compute_contract(terms(**club, start_date="2021-05-01", notice_to="business_year"), ctx())
+    assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == ("2026-09-30", "2026-12-31", "low")
+    assert any("We counted with the calendar year" in warning for warning in plan.warnings)
+
+
+def test_every_day_the_words_leave_open_is_planned_and_the_earliest_counts() -> None:
+    """Four weeks' notice: "(30.11.)" beside the club year's end may be that end (2 Nov) or the last day to give notice
+    (30 Nov); 31 December, always one of them, may be either too (3 Dec). Never before a first term ends."""
+    club = {"category": "membership", "association": True, "notice_value": 4, "notice_unit": "weeks"}
+
+    def check(days: tuple[tuple[int, int], ...], today: str, own: dict[str, Any], by: str, end: str) -> None:
+        contract = {**club, "start_date": "2021-05-01", "notice_left_open": days, **own}
+        plan = compute_contract(terms(**contract), ctx(today))
+        assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == (by, end, "low")
+        assert plan.next_renewal is not None
+
+    both = ((11, 30), (12, 31))
+    check_rows(
+        [
+            (both, "2026-10-20", {}, "2026-11-02", "2026-11-30"),
+            (both, "2026-11-20", {}, "2026-11-30", "2026-12-31"),
+            (both, "2026-12-01", {}, "2026-12-03", "2026-12-31"),
+            (both, "2026-12-04", {}, "2026-12-31", "2027-12-31"),
+            # the contract's own term: 30 April
+            (both, "2027-01-10", {"initial_term_months": 12}, "2027-04-02", "2027-04-30"),
+            # a first term until 30 April 2028: no day that would end it sooner, and the last 30 November before its end
+            (
+                both,
+                "2027-01-10",
+                {"start_date": "2026-05-01", "initial_term_months": 24, "renewal_term_months": 12},
+                "2027-11-30",
+                "2028-04-30",
+            ),
+            # a year that begins on 1 October ends the day before: four weeks to 30 September, not to 1 October
+            (((10, 1),), "2026-08-01", {}, "2026-09-02", "2026-09-30"),
+            (((10, 1),), "2026-09-03", {}, "2026-09-03", "2026-10-01"),
+        ],
+        check,
+    )
+
+
+def test_words_left_open_beside_a_right_to_leave_on_any_day_name_both() -> None:
+    """Read as "any day with three months' notice", a contract has no last day; its words may still mean one. The
+    earliest day they may mean counts, and the note says that it may be left on any day as well."""
+    club = {
+        "category": "membership",
+        "association": True,
+        "start_date": "2021-05-01",
+        "notice_basis": "any_time",
+    }
+    words = {"notice_value": 3, "notice_unit": "months", "notice_left_open": ((9, 30),)}
+    alone = compute_contract(terms(**club, notice_value=3, notice_unit="months"), ctx())
+    # posted today, it should arrive by Thu 1 Oct: three months later
+    assert (alone.cancel_by, alone.earliest_exit) == (None, "2027-01-01")
+    plan = compute_contract(terms(**club, **words), ctx())
+    assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == ("2026-09-30", "2026-12-31", "low")
+    (note,) = [warning for warning in plan.warnings if "more than one way" in warning]
+    assert "or you can leave on any day with notice, the first being Fri 1 Jan 2027" in note
+
+
+def test_words_left_open_without_a_notice_period_give_no_day_and_say_what_is_missing() -> None:
+    club = {"category": "membership", "association": True, "notice_basis": "any_time"}
+    plan = compute_contract(terms(**club, notice_left_open=((9, 30),)), ctx())
+    assert (plan.cancel_by, plan.earliest_exit) == (None, None)
+    assert "The contract's notice period is missing." in plan.warnings
+
+
+def test_notice_to_a_year_s_end_that_may_be_the_contract_s_own_takes_the_earlier_day() -> None:
+    def check(own: dict[str, Any], by: str, end: str, confidence: str) -> None:
+        club = {"category": "membership", "association": True, "notice_value": 3, "notice_unit": "months"}
+        plan = compute_contract(terms(**{**club, "start_date": "2021-05-01", **own}), ctx())
+        assert (plan.regime, plan.cancel_by, plan.earliest_exit) == ("as_written", by, end)
+        assert plan.confidence == confidence
+        assert any("We used the earlier day" in warning for warning in plan.warnings) is (confidence == "low")
+        said = sum("can't be right" in warning for warning in plan.warnings)
+        assert said == (own.get("initial_term_months") == 5000)
+
+    check_rows(YEAR_ENDS, check)
+
+
+TERM_AND_CALENDAR_END: list[tuple[dict[str, Any], str, str, str]] = [
+    # "drei Monate zum Ende der Mindestlaufzeit und danach drei Monate zum …"; two years from 1 Sep 2025; (the contract,
+    # today, notice must arrive by, the contract ends). While its first term runs, that end comes first …
+    ({"notice_to": "calendar_year"}, "2026-12-22", "2027-05-31", "2027-08-31"),
+    ({"notice_to": "quarter"}, "2026-12-22", "2027-05-31", "2027-08-31"),
+    ({"notice_to": "year_end"}, "2026-12-22", "2027-05-31", "2027-08-31"),
+    ({"notice_to": "calendar_year", **GARAGE}, "2026-12-22", "2027-05-31", "2027-08-31"),
+    # … as does each term it renews for
+    ({"notice_to": "calendar_year", "renewal_term_months": 12}, "2028-01-10", "2028-05-31", "2028-08-31"),
+    # once that notice is too late, or the term over, the calendar's end
+    ({"notice_to": "quarter"}, "2027-06-10", "2027-06-30", "2027-09-30"),
+    ({"notice_to": "calendar_year"}, "2028-01-10", "2028-09-30", "2028-12-31"),
+    ({"notice_to": "calendar_year", **GARAGE}, "2028-01-10", "2028-09-30", "2028-12-31"),
+    # a job's notice runs to the quarter whatever its trial or first term is called
+    ({"notice_to": "quarter", "category": "employment"}, "2026-12-22", "2026-12-31", "2027-03-31"),
+]
+
+
+def test_the_term_s_own_end_counts_beside_the_calendar_s_while_it_is_in_reach() -> None:
+    def check(own: dict[str, Any], today: str, by: str, end: str) -> None:
+        contract = {
+            "category": "other",
+            "is_consumer": False,
+            "notice_value": 3,
+            "notice_unit": "months",
+            "notice_to_term": True,
+            **own,
+            "start_date": "2025-09-01",
+            "initial_term_months": 24,
+        }
+        plan = compute_contract(terms(**contract), ctx(today=today))
+        assert (plan.cancel_by, plan.earliest_exit) == (by, end)
+        both = end.endswith("08-31")
+        assert any("or to the end of its own term" in warning for warning in plan.warnings) is both
+        assert not both or plan.confidence == "low"
+
+    check_rows(TERM_AND_CALENDAR_END, check)
+
+
+def test_the_reading_s_own_basis_wins_over_a_calendar_end_found_in_the_words() -> None:
+    """ "Zum Monatsende", "bis zum 10. des Monats": a year's end beside them bounds something else — and a phone
+    contract's month's notice to any day is the law's (§ 56 TKG)."""
+    job = {"category": "employment", "start_date": "2024-01-01", "notice_value": 4, "notice_unit": "weeks"}
+    mobile = {
+        "category": "mobile",
+        "concluded_date": "2020-01-01",
+        "start_date": "2020-01-01",
+        "notice_value": 1,
+        "notice_unit": "months",
+    }
+    for contract, basis in (
+        (job, {"notice_basis": "end_of_month"}),
+        (mobile, {"notice_basis": "any_time"}),
+        (mobile, {"notice_basis": "end_of_month", "notice_day": 10}),
+        ({**mobile, "category": "other", "is_consumer": False}, {"notice_basis": "end_of_month"}),
+    ):
+        plain = compute_contract(terms(**contract, **basis), ctx())
+        assert plain.earliest_exit is not None and plain.earliest_exit < "2026-12-01"
+        assert compute_contract(terms(**contract, **basis, notice_to="year_end"), ctx()) == plain
+
+
+ANY_DAY_TO_AN_END: list[tuple[dict[str, Any], str]] = [
+    ({**GARAGE}, "as_written"),
+    ({"category": "other", "is_consumer": False, "start_date": "2024-01-01"}, "as_written"),
+    ({"category": "gym", "concluded_date": "2020-01-01", "start_date": "2020-01-01"}, "bgb309_old"),
+    ({"category": "employment", "start_date": "2020-01-01"}, "employment622"),
+]
+
+
+def test_notice_any_day_to_a_quarter_s_end_gives_the_quarter_s_day() -> None:
+    """ "Jederzeit mit einer Frist von zwei Monaten zum Quartalsende": the reading says any day, the sentence an end.
+    From 25 Sep 2026: 31 Oct for 31 Dec, and a warning names the other reading."""
+    notice: dict[str, Any] = {"notice_basis": "any_time", "notice_value": 2, "notice_unit": "months"}
+
+    def check(contract: dict[str, Any], regime: str) -> None:
+        plan = compute_contract(terms(**contract, **notice, notice_to="quarter"), ctx())
+        assert (plan.regime, plan.cancel_by, plan.earliest_exit) == (regime, "2026-10-31", "2026-12-31")
+        assert plan.confidence != "high" and any("or to any day" in warning for warning in plan.warnings)
+        # without such an end in its words, any day: no last day to cancel
+        assert compute_contract(terms(**contract, **notice), ctx()).cancel_by is None
+
+    check_rows(ANY_DAY_TO_AN_END, check)
+    # a fixed-term job ends on its day, whatever the notice runs to
+    job = {"category": "employment", "start_date": "2024-01-01", "end_date": "2026-11-15", **notice}
+    assert compute_contract(terms(**job, notice_to="quarter"), ctx()) == compute_contract(terms(**job), ctx())
+
+
+def test_a_calendar_end_never_comes_before_what_binds_the_contract_first() -> None:
+    """An old consumer contract's first term counts for two years at most (§ 309 Nr. 9 lit. a BGB), so its quarter's
+    ends start there; a fixed-term job ends on its day whatever the notice runs to."""
+    quarter: dict[str, Any] = {"notice_to": "quarter", "notice_value": 1, "notice_unit": "months"}
+    old = {"category": "gym", "concluded_date": "2022-02-10", "start_date": "2022-02-10"}
+    capped = compute_contract(terms(**old, initial_term_months=60, **quarter), ctx(today="2023-06-01"))
+    assert (capped.regime, capped.cancel_by, capped.earliest_exit) == (
+        "bgb309_old",
+        "2024-02-29",
+        "2024-03-31",
+    )
+    job = {"category": "employment", "start_date": "2024-01-01", **quarter}
+    fixed = compute_contract(terms(**job, end_date="2026-11-15"), ctx())
+    assert fixed == compute_contract(terms(**{**job, "notice_to": None}, end_date="2026-11-15"), ctx())
+    assert compute_contract(terms(**job), ctx()).earliest_exit == "2026-12-31"
+
+
+def test_notice_to_a_quarter_end_in_other_regimes() -> None:
+    """A job's "drei Monate zum Quartalsende" and an old consumer contract's count; the consumer rules since March
+    2022 cap the notice at a month to any day, insurance ends with its year; without a stated notice period, the
+    words alone set nothing."""
+    quarter: dict[str, Any] = {"notice_to": "quarter", "notice_value": 3, "notice_unit": "months"}
+    job = compute_contract(terms(category="employment", start_date="2020-01-01", **quarter), ctx())
+    assert (job.cancel_by, job.earliest_exit) == ("2026-09-30", "2026-12-31")
+    old = compute_contract(terms(category="gym", concluded_date="2020-01-01", **quarter), ctx())
+    assert (old.regime, old.cancel_by, old.earliest_exit) == ("bgb309_old", "2026-09-30", "2026-12-31")
+    new = compute_contract(terms(category="gym", concluded_date="2024-01-01", **quarter), ctx())
+    assert new.regime == "bgb309_new" and new.cancel_by is None
+    alone = {"category": "other", "is_consumer": False, "start_date": "2024-01-01", "notice_to": "quarter"}
+    assert compute_contract(terms(**alone), ctx()).earliest_exit is None
+    job = compute_contract(terms(category="employment", start_date="2020-01-01", notice_to="quarter"), ctx())
+    assert job.earliest_exit == "2026-10-31"  # the statutory four weeks to the 15th or a month's end
+
+
+def test_an_association_s_membership_follows_its_statutes() -> None:
+    """§ 39 BGB, § 310 Abs. 4 BGB: a club may ask for three months to its year's end; the consumer rules' month's notice
+    to any day (§ 309 Nr. 9 BGB) would come months too late."""
+    club: dict[str, Any] = {
+        "category": "membership",
+        "concluded_date": "2024-02-01",
+        "start_date": "2024-02-01",
+        "notice_value": 3,
+        "notice_unit": "months",
+        "notice_to": "year_end",
+    }
+    result = compute_contract(terms(**club, association=True), ctx())
+    assert (result.regime, result.confidence) == ("as_written", "medium")
+    assert (result.cancel_by, result.earliest_exit) == ("2026-09-30", "2026-12-31")
+    assert any("§ 39 BGB" in warning for warning in result.warnings)
+    assert regime_for(terms(**club)) == "bgb309_new"
+    assert regime_for(terms(**{**club, "category": "streaming"}, association=True)) == "bgb309_new"
+
+
+def test_a_contract_that_started_soon_after_march_2022_without_its_conclusion_date() -> None:
+    """Art. 229 § 60 EGBGB: concluded before 1 March 2022 its yearly renewal and three months' notice are valid. The
+    letter gives only the start, 1 May 2022: the older rules' date, "please check"."""
+    own: dict[str, Any] = {
+        "category": "gym",
+        "start_date": "2022-05-01",
+        "initial_term_months": 12,
+        "renewal_term_months": 12,
+        "notice_value": 3,
+        "notice_unit": "months",
+    }
+    result = compute_contract(terms(**own), ctx())
+    assert (result.regime, result.confidence) == ("bgb309_old", "low")
+    assert (result.cancel_by, result.earliest_exit) == ("2027-01-31", "2027-04-30")
+    assert sum("signed" in warning for warning in result.warnings) == 1
+    assert not any("we used the start date" in warning for warning in result.warnings)
+    for other in (
+        {**own, "concluded_date": "2022-04-20"},  # signed under the new law
+        {**own, "start_date": "2022-09-01"},  # half a year later
+        {**own, "renewal_term_months": 0},  # its own terms run on month by month
+        {**own, "renewal_term_months": 1, "notice_value": 1},  # by the month: nothing the new law forbids
+        {**own, "renewal_term_months": 1, "notice_value": 4, "notice_unit": "weeks"},
+        {**own, "renewal_term_months": 1, "notice_value": None, "notice_unit": None},
+    ):
+        assert regime_for(terms(**other)) == "bgb309_new"
+    for other in (
+        {**own, "renewal_term_months": 1},  # by the month, but with three months' notice
+        {**own, "renewal_term_months": 1, "notice_value": 6, "notice_unit": "weeks"},
+        {**own, "renewal_term_months": 3, "notice_value": 1},
+    ):
+        assert regime_for(terms(**other)) == "bgb309_old"
+    assert regime_for(terms(**{**own, "start_date": "2022-02-28"})) == "bgb309_old"
+
+
+def test_a_notice_to_the_end_of_a_term_that_was_not_read_gives_no_day() -> None:
+    """ "Einen Monat zum Ende der Laufzeit" without the term: a first term may still run for two years from the start
+    (§ 309 Nr. 9 lit. a BGB), so "any day" would be too good; an older contract is past it."""
+    own: dict[str, Any] = {"notice_value": 1, "notice_unit": "months", "notice_basis": "end_of_term"}
+    for category in ("gym", "internet"):
+        result = compute_contract(
+            terms(category=category, concluded_date="2025-06-01", start_date="2025-06-01", **own), ctx()
+        )
+        assert (result.cancel_by, result.earliest_exit, result.confidence) == (None, None, "low")
+        assert any("its length wasn't found" in warning for warning in result.warnings)
+        past = compute_contract(
+            terms(category=category, concluded_date="2023-06-01", start_date="2023-06-01", **own), ctx()
+        )
+        assert past.earliest_exit is not None
+    nothing = compute_contract(terms(category="internet", **own), ctx())
+    assert (nothing.earliest_exit, nothing.confidence) == (None, "low")
+
+
+def test_thirty_days_notice_before_the_end_of_february_keeps_the_contracts_earlier_day() -> None:
+    """One month before Sun 28 Feb 2027 is Sun 31 Jan; the contract's 30 days ask for Fri 29 Jan. The clause may well
+    be valid, so its earlier day is shown; six weeks are more than a month: capped as before."""
+    own: dict[str, Any] = {
+        "category": "gym",
+        "concluded_date": "2026-02-20",
+        "start_date": "2026-03-01",
+        "initial_term_months": 12,
+        "renewal_term_months": 0,
+        "notice_basis": "end_of_term",
+    }
+    result = compute_contract(terms(**own, notice_value=30, notice_unit="days"), ctx())
+    assert (result.cancel_by, result.earliest_exit) == ("2027-01-29", "2027-02-28")
+    assert any("which is earlier" in " ".join(w.split()) for w in result.warnings)
+    month = compute_contract(terms(**own, notice_value=1, notice_unit="months"), ctx())
+    assert month.cancel_by == "2027-01-31" and month.warnings == []
+    weeks = compute_contract(terms(**own, notice_value=6, notice_unit="weeks"), ctx())
+    assert weeks.cancel_by == "2027-01-31"
+
+
+def test_a_course_paid_once_has_no_right_to_cancel_any_day() -> None:
+    """A course's fee and start, and no word of a term, a renewal or a notice: no month's notice is made up for it."""
+    course: dict[str, Any] = {"category": "other", "start_date": "2026-11-02", "paid_once": True}
+    result = compute_contract(terms(**course), ctx())
+    assert (result.cancel_by, result.earliest_exit, result.warnings) == (None, None, [])
+    assert result.confidence == "high" and result.summary.startswith("Paid once")
+    # terms the letter states, or a price paid every month: a contract that runs on
+    for own in (
+        {"paid_once": False},
+        {"renewal_term_months": 0},
+        {"notice_value": 1, "notice_unit": "months"},
+        {"initial_term_months": 12},
+        {"notice_statutory": True},
+    ):
+        assert compute_contract(terms(**{**course, **own}), ctx()).earliest_exit is not None

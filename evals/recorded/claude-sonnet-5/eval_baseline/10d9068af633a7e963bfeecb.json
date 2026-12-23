@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"705361950614b2d8f15d7024ab1600795d5430a7f91cde0f550af59313932974\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-english_letter-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:38:35+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Beispielgrotte International School gGmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Student ID\",\"value\":\"BIS-2291-G4\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Sign and return re-enrollment agreement\",\"quote\":\"Please sign the enclosed re-enrollment agreement and return it to the Admissions Office no later than January 15, 2027.\",\"computation\":\"Private sender (a school gGmbH) states an explicit calendar date for returning the signed agreement: January 15, 2027. No statutory deemed-delivery rule applies to a private sender's calendar date; it is used as written. Checking the weekday: Jan 1, 2027 falls on a Friday, so Jan 15, 2027 (14 days later, same weekday) is also a Friday - a normal working day, so no weekend/holiday shift under §193 BGB is needed.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter notes that agreements received after January 15, 2027 can only be accepted if a place is still free, so returning it earlier is safer than waiting until the deadline.\",\"No amount is given yet for tuition or the enrollment deposit; the letter states these will follow separately in February 2027.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Beispielgrotte International School gGmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Student ID",
+          "value": "BIS-2291-G4"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Sign and return re-enrollment agreement",
+          "quote": "Please sign the enclosed re-enrollment agreement and return it to the Admissions Office no later than January 15, 2027.",
+          "computation": "Private sender (a school gGmbH) states an explicit calendar date for returning the signed agreement: January 15, 2027. No statutory deemed-delivery rule applies to a private sender's calendar date; it is used as written. Checking the weekday: Jan 1, 2027 falls on a Friday, so Jan 15, 2027 (14 days later, same weekday) is also a Friday - a normal working day, so no weekend/holiday shift under §193 BGB is needed.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter notes that agreements received after January 15, 2027 can only be accepted if a place is still free, so returning it earlier is safer than waiting until the deadline.",
+        "No amount is given yet for tuition or the enrollment deposit; the letter states these will follow separately in February 2027."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1392,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1684,
+      "cost_usd": 0.0236074,
+      "duration_ms": 13106,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

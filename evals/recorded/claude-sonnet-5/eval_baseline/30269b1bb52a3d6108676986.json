@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"8faea1cb8bb1e8d46c330a50e24927cbfb222ddda4b6e146d31bbde50fd4d5cf\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:32:16+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Beispielvelours Payments GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"BV-7 730 218\"},{\"label\":\"Bestellung\",\"value\":\"WF-118 4402\"}],\"amounts\":[89.9,2.5,92.4],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding balance for order\",\"quote\":\"Bitte überweisen Sie den offenen Betrag so, dass er spätestens am Montag, 04.01.2027 auf unserem Konto gutgeschrieben ist.\",\"computation\":\"The letter states an explicit calendar due date: Monday, 04.01.2027. This is already a business day (not a Saturday, Sunday, or public holiday in NW), so no weekend/holiday adjustment under §193 BGB is needed. Note the amount must be credited (gutgeschrieben) by this date, not merely instructed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":92.4}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private debt-collection style reminder (Zahlungserinnerung) from a payment/factoring company for an order allegedly placed on 15.11.2026 at a third-party shop; verify that the order and the claimed assignment of the debt (Forderungsabtretung) are genuine before paying, especially if you do not recognize this purchase.\",\"No Rechtsbehelfsbelehrung is present and none is expected, as this is a private commercial reminder, not an administrative act.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Beispielvelours Payments GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "BV-7 730 218"
+        },
+        {
+          "label": "Bestellung",
+          "value": "WF-118 4402"
+        }
+      ],
+      "amounts": [
+        89.9,
+        2.5,
+        92.4
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding balance for order",
+          "quote": "Bitte überweisen Sie den offenen Betrag so, dass er spätestens am Montag, 04.01.2027 auf unserem Konto gutgeschrieben ist.",
+          "computation": "The letter states an explicit calendar due date: Monday, 04.01.2027. This is already a business day (not a Saturday, Sunday, or public holiday in NW), so no weekend/holiday adjustment under §193 BGB is needed. Note the amount must be credited (gutgeschrieben) by this date, not merely instructed.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 92.4
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private debt-collection style reminder (Zahlungserinnerung) from a payment/factoring company for an order allegedly placed on 15.11.2026 at a third-party shop; verify that the order and the claimed assignment of the debt (Forderungsabtretung) are genuine before paying, especially if you do not recognize this purchase.",
+        "No Rechtsbehelfsbelehrung is present and none is expected, as this is a private commercial reminder, not an administrative act."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2134,
+      "cache_read_tokens": 9406,
+      "cache_creation_tokens": 3517,
+      "cost_usd": 0.0372972,
+      "duration_ms": 20396,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

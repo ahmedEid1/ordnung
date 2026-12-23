@@ -1,0 +1,97 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a6d07c2670b0cd34ddce764f809f6fef89e9e67b2636db5d8617971f3fc2a546\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:16:41+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Basaltpark Wohnen GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"BP-17-0773\"}],\"amounts\":[588,651,63],\"items\":[{\"kind\":\"deadline\",\"title\":\"Consent to rent increase (§ 558b BGB)\",\"quote\":\"Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.\",\"computation\":\"The letter was delivered by messenger and the envelope itself records receipt: 'Durch Boten zugestellt: Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr.' Receipt day = Thu 17 Dec 2026. Under § 558b Abs. 1, 2 BGB the tenant has until the end of the second calendar month following the month of receipt. Month of receipt = December 2026; first following month = January 2027; second following month = February 2027. End of February 2027 = Sun 28 Feb 2027. Because § 193 BGB shifts a deadline falling on a Sunday to the next business day, and a landlord cannot shorten the tenant's statutory decision period, the deadline moves to Mon 1 Mar 2027.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter states the deadline falls on Sunday 28 Feb 2027 without noting the §193 BGB weekend shift; the legally correct last day is Monday 1 March 2027 — use that date, not the calendar end-of-month date, when deciding or acting.\",\"This is only a request for the tenant's consent to a rent increase under §558b BGB, not a binding order: no reply (or a refusal) does not itself raise the rent — the landlord would need to sue for consent (Zustimmungsklage) after the deadline, and the tenant may also just not reply and wait.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Basaltpark Wohnen GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "BP-17-0773"
+        }
+      ],
+      "amounts": [
+        588,
+        651,
+        63
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Consent to rent increase (§ 558b BGB)",
+          "quote": "Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.",
+          "computation": "The letter was delivered by messenger and the envelope itself records receipt: 'Durch Boten zugestellt: Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr.' Receipt day = Thu 17 Dec 2026. Under § 558b Abs. 1, 2 BGB the tenant has until the end of the second calendar month following the month of receipt. Month of receipt = December 2026; first following month = January 2027; second following month = February 2027. End of February 2027 = Sun 28 Feb 2027. Because § 193 BGB shifts a deadline falling on a Sunday to the next business day, and a landlord cannot shorten the tenant's statutory decision period, the deadline moves to Mon 1 Mar 2027.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter states the deadline falls on Sunday 28 Feb 2027 without noting the §193 BGB weekend shift; the legally correct last day is Monday 1 March 2027 — use that date, not the calendar end-of-month date, when deciding or acting.",
+        "This is only a request for the tenant's consent to a rent increase under §558b BGB, not a binding order: no reply (or a refusal) does not itself raise the rent — the landlord would need to sue for consent (Zustimmungsklage) after the deadline, and the tenant may also just not reply and wait."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4502,
+      "cache_read_tokens": 29783,
+      "cache_creation_tokens": 7722,
+      "cost_usd": 0.0818766,
+      "duration_ms": 43700,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-02-28",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§ 558b Abs. 2 BGB",
+            "text": "Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt."
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "sender_kind": "landlord",
+          "sender_name": "Basaltpark Wohnen GmbH",
+          "region": "BE",
+          "recipient_region": "BE"
+        },
+        "result": "{\"due_date\":\"2027-03-01\",\"weekday\":\"Monday\",\"send_by\":\"2027-02-23\",\"summary\":\"You have until Mon 1 Mar 2027 to decide whether to agree; if you agree, the higher rent is owed from Mon 1 Mar 2027.\",\"confidence\":\"high\",\"warnings\":[\"The letter names Sun 28 Feb 2027; by law the date is Mon 1 Mar 2027 — a landlord can't shorten the time you have to decide, so the law's date is shown.\"],\"steps\":[{\"label\":\"The request arrived on Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"The end of the second calendar month after December: Sun 28 Feb 2027\",\"date\":\"2027-02-28\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"Sun 28 Feb 2027 is a Sunday, so the deadline moves to Mon 1 Mar 2027\",\"date\":\"2027-03-01\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Only if you agree, the higher rent is owed from Mon 1 Mar 2027\",\"date\":\"2027-03-01\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"Send by Tue 23 Feb 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-02-23\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_558b\",\"title\":\"Rent increase request: decide by the end of the second month\",\"citation\":\"§ 558b Abs. 1, 2 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__558b.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"received_date\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BE"
+        },
+        "result": "{\"year\":2027,\"region\":\"BE\",\"calendar\":\"Berlin\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-08\",\"weekday\":\"Monday\",\"name\":\"Frauentag\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

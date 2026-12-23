@@ -302,8 +302,9 @@ FEE = (
     "Rechtsbehelfsbelehrung",
 )
 NOTICE = "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden."
-#: That notice from a letter dated Fri 6 Nov 2026: delivered Mon 9 Nov, due Wed 9 Dec.
-NOTICE_DUE = "2026-12-09"
+#: That notice from a letter dated Fri 6 Nov 2026, the Land unknown: delivered Tue 10 Nov (the 4th day of federal law
+#: and every Land but Hessen and the Saarland), due Thu 10 Dec.
+NOTICE_DUE = "2026-12-10"
 
 
 DATE_LINES_AFTER_THE_ADDRESS = [
@@ -510,7 +511,7 @@ def test_a_week_before_a_hearing_at_a_court_stays_counted_back() -> None:
 
 
 TIPS_COUNTED_BACK_AND_THE_DUE = [
-    ("Wir empfehlen, das Schreiben einige Tage vor Fristablauf abzusenden.", "2026-12-09"),
+    ("Wir empfehlen, das Schreiben einige Tage vor Fristablauf abzusenden.", NOTICE_DUE),
     ("Wir empfehlen, den Widerspruch spätestens eine Woche vor Fristablauf abzusenden.", None),
 ]
 
@@ -570,7 +571,7 @@ def test_list_lines_without_a_full_stop_above_the_notice_heading_never_switch_it
     ("sollten wir", "späteren …bescheid") made it not live — a silent miss."""
     pages = [page(*HEAD[:-1], *LIST_ABOVE, "Rechtsbehelfsbelehrung", NOTICE)]
     assert fires(pages)
-    assert check_due(pages, blank(**COMPLETE, items=[payment()])) == "2026-12-09"
+    assert check_due(pages, blank(**COMPLETE, items=[payment()])) == NOTICE_DUE
 
 
 def test_a_list_line_s_period_above_the_heading_never_moves_a_correct_reading_earlier() -> None:
@@ -579,7 +580,7 @@ def test_a_list_line_s_period_above_the_heading_never_moves_a_correct_reading_ea
     lines = ("Bitte beachten Sie:", "- Wenn Sie umziehen, teilen Sie uns dies innerhalb von zwei Wochen mit")
     pages = [page(*HEAD[:-1], *lines, "Rechtsbehelfsbelehrung", NOTICE)]
     got, computed = objection_due(pages, ONE_MONTH, quote=NOTICE)
-    assert got == "2026-12-09" and not computed.conflict
+    assert got == NOTICE_DUE and not computed.conflict
 
 
 WAYS_OF_SENDING_RULED_OUT = [
@@ -697,7 +698,7 @@ def test_this_decision_keeps_its_date_beside_another_decision_it_names() -> None
     its body names."""
     body = "mit diesem Bescheid heben wir den Bewilligungsbescheid vom 12.03.2026 auf."
     pages = [page(*TOP, "Datum: 06.11.2026", BODY[0], BODY[1], body, BODY[3], NOTICE)]
-    assert check_due(pages) == "2026-12-09"
+    assert check_due(pages) == NOTICE_DUE
 
 
 PAYMENT_INSTRUCTIONS_NAMING_A_REMEDY = [
@@ -716,7 +717,7 @@ def test_a_payment_instruction_naming_a_remedy_is_no_notice() -> None:
     def check(line: str) -> None:
         assert not [notice for notice in remedy_notices([page(*HEAD[:-1], line)]) if notice.live]
         got, computed = objection_due([page(*HEAD, NOTIFIED, line)], ONE_MONTH)
-        assert got == "2026-12-09" and not computed.conflict
+        assert got == NOTICE_DUE and not computed.conflict
 
     check_rows(PAYMENT_INSTRUCTIONS_NAMING_A_REMEDY, check)
 
@@ -798,7 +799,7 @@ def test_a_condition_on_a_lodged_remedy_with_this_letter_s_start_never_moves_a_c
         "dieses Schreibens nach."
     )
     got, computed = objection_due([page(*HEAD, NOTIFIED, line)], ONE_MONTH)
-    assert got == "2026-12-09" and not computed.conflict
+    assert got == NOTICE_DUE and not computed.conflict
 
 
 PERIODS_FOR_THE_REASONS = [
@@ -812,7 +813,7 @@ def test_a_period_for_the_reasons_never_moves_a_correct_reading_earlier() -> Non
 
     def check(line: str) -> None:
         got, computed = objection_due([page(*HEAD, NOTIFIED, line)], ONE_MONTH)
-        assert got == "2026-12-09" and not computed.conflict
+        assert got == NOTICE_DUE and not computed.conflict
 
     check_rows(PERIODS_FOR_THE_REASONS, check)
 
@@ -988,9 +989,59 @@ def test_the_notice_s_two_dates_say_which_is_the_reading_s() -> None:
     """Beside the letter's own notice the other date is Claude's reading's — never "the
     letter also gives" or "the date as read from the letter"."""
     got, computed = objection_due([page(*HEAD, NOTIFIED, WHERE)], THREE_MONTHS)
-    assert got == "2026-12-09" and computed.notice and computed.receipt is not None
+    assert got == NOTICE_DUE and computed.notice and computed.receipt is not None
     assert "Claude's reading also gives" in computed.receipt.summary
     assert "The letter also gives" not in computed.receipt.summary
     labels = [step.label for step in computed.receipt.steps]
     assert any(label.startswith("Claude's reading gives") for label in labels)
     assert not any(label.startswith("The date as read from the letter") for label in labels)
+
+
+# --------------------------------------------------------------------------------------------------
+# What a notice counts from, when it also speaks of a service
+# --------------------------------------------------------------------------------------------------
+
+WITHIN_A_MONTH = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben "
+    "werden."
+)
+#: The fiction written out beside a word for service, in several orders.
+DEEMED = [
+    "Wird er Ihnen über das Postfach zugestellt, gilt er am vierten Tag nach dem Bereitstellen als bekannt gegeben.",
+    "Bei Zustellung durch einfachen Brief gilt dieser Bescheid als am vierten Tag nach Aufgabe zur Post bekannt gegeben.",
+    "Auch ohne Nachweis des Zugangs gilt der Brief als am 4. Tag nach seiner Absendung bekanntgegeben.",
+    "Bei elektronischer Zustellung gilt die Bekanntgabe als am vierten Tag nach der Absendung bewirkt.",
+    "Mit der Zustellung per E-Mail sind Sie einverstanden; sie gilt daher mit dem vierten Tag nach dem Versand als "
+    "bekannt gegeben.",
+]
+STARTS_AFTER = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.",
+    "Die Frist beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
+)
+AFTER_SERVICE = (
+    "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Zustellung Widerspruch erhoben "
+    "werden. Ein einfacher Brief gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben."
+)
+
+
+def test_a_notice_that_writes_out_deemed_delivery_counts_from_it() -> None:
+    """A consent to electronic service, or the start of the period in the sentence after, leaves the notice's month
+    counted from notification (the 4th day); its own "nach Zustellung" counts from the letter's date, the safe start."""
+    written_out = [((f"{WITHIN_A_MONTH} {fiction}",), True) for fiction in DEEMED]
+    for body, notified in (*written_out, (STARTS_AFTER, True), ((AFTER_SERVICE,), False)):
+        pages = [page(*TOP, "Datum: 06.11.2026", *BODY, *body)]
+        [notice] = remedy_notices(pages)[:1]
+        assert notice.notified is notified, body
+        rival = notice_rival(blank(**COMPLETE), pages)
+        assert rival is not None and rival.served is not notified
+        assert (rival.spec.delivery_rule == "de_admin_post") is notified
+
+
+def test_an_objection_counted_from_its_own_posting_day_needs_no_letter_date() -> None:
+    from ordnung.ingest.gaps.reading import _computable
+    from ordnung.models import DateSpec
+
+    counted: dict[str, Any] = {**ONE_MONTH, "nature": "objection"}
+    assert _computable(DateSpec(**counted, anchor_date="2026-11-06"), dated=False)
+    assert not _computable(DateSpec(**counted), dated=False)
+    assert _computable(DateSpec(**counted), dated=True)

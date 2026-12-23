@@ -10,7 +10,7 @@ assessment, a phone photo of an invoice and a contract confirmation) and check t
 from __future__ import annotations
 
 import asyncio
-import copy
+import dataclasses
 import functools
 import json
 from collections.abc import AsyncIterator
@@ -20,14 +20,13 @@ from typing import Any
 
 import pdfplumber
 import pytest
-from evals import harness, report
+from evals import harness, splits
 from evals import run as eval_run
 from evals.conditions import TOOL_PREFIX
 from evals.records import Entry, TruthItem, load_manifest
 
 from helpers_tables import check_rows, check_rows_async
 from ordnung.assistant.rules_tools import RulesTools, render
-from ordnung.config import OCR_SWITCH
 from ordnung.llm.base import (
     ClaudeBadOutput,
     LLMError,
@@ -289,11 +288,8 @@ def make_config(tmp_path: Path, **overrides: Any) -> eval_run.RunConfig:
         "ids": list(IDS),
         "results_dir": tmp_path / "results",
         "recorded_dir": tmp_path / "recorded",
-        "docs_path": tmp_path / "docs" / "evals.md",
-        "chart_path": tmp_path / "docs" / "assets" / "eval-due-date-accuracy.png",
         "resamples": 200,
         "run_date": "2026-09-25",
-        "write_docs": True,
     }
     values.update(overrides)
     return eval_run.RunConfig(**values)
@@ -411,41 +407,8 @@ async def test_all_four_conditions_end_to_end(tmp_path: Path) -> None:
     gallery = results["gallery"]
     assert any(g["condition"] == "llm_only" and g["direction"] == "late" for g in gallery)
 
-    docs = (tmp_path / "docs" / "evals.md").read_text(encoding="utf-8")
-    for heading in (
-        "# Benchmark",
-        "## Headline",
-        "## Error taxonomy",
-        "## An agent with a calculator",
-        "## Per family",
-        "## Text vs photo",
-        "## Evidence grounding",
-        "## Cost and latency",
-        "## Failure gallery",
-        "## Method",
-    ):
-        assert heading in docs, heading
-    assert "![Due-date accuracy" in docs and "assets/eval-due-date-accuracy." in docs
-    assert "Partial run" in docs and "Dev split" in docs
-    assert "three strong baselines" in docs and "**LLM + rules tool**" in docs
-    assert "- LLM + rules tool − LLM only: accuracy" in docs
-    assert "The date tools returned:" in docs  # the tool's answer in the failure gallery
-    assert "0 failed (no valid answer after the repair attempt) and 0 not run" in docs  # n always shown
-    assert "Incomplete run" not in docs
-    assert outcome.chart_path is not None and outcome.chart_path.is_file()
-
-    # The page can be re-rendered from the results JSON alone.
-    rendered = tmp_path / "rerendered.md"
-    assert report.main([str(path), "--docs", str(rendered), "--chart", str(tmp_path / "chart.png")]) == 0
-    suffix = outcome.chart_path.suffix  # .png with matplotlib, else the SVG fallback
-    assert rendered.read_text(encoding="utf-8") == docs.replace(
-        f"assets/eval-due-date-accuracy{suffix}", f"chart{suffix}"
-    )
-
     # A rerun asked to resume (a replay doesn't by default) comes entirely from the per-letter cache.
-    again = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False, resume=True), backend=Refusing()
-    )
+    again = await eval_run.run_benchmark(make_config(tmp_path, resume=True), backend=Refusing())
     assert again.ok
     assert again.runs[0].results is not None
     assert (
@@ -460,9 +423,7 @@ async def test_live_run_records_and_replay_reproduces(
     fake = FakeBackend(Responder())
     monkeypatch.setattr(eval_run, "ClaudeCLIBackend", lambda concurrency: fake)
     ids = ["dev-invoice_relative-A1-photo", "dev-tax_assessment-A1"]
-    live = await eval_run.run_benchmark(
-        make_config(tmp_path, ids=ids, live=True, write_docs=False, allow_another_today=True)
-    )
+    live = await eval_run.run_benchmark(make_config(tmp_path, ids=ids, live=True, allow_another_today=True))
     assert live.ok
     recorded = sorted(p.parent.name for p in (tmp_path / "recorded" / eval_run.DEFAULT_MODEL).rglob("*.json"))
     assert (
@@ -474,7 +435,7 @@ async def test_live_run_records_and_replay_reproduces(
 
     # a replay never overwrites the live run's results file: it keeps its own
     replay = await eval_run.run_benchmark(
-        make_config(tmp_path, ids=ids, resume=False, write_docs=False, results_dir=tmp_path / "replayed")
+        make_config(tmp_path, ids=ids, resume=False, results_dir=tmp_path / "replayed")
     )
     assert replay.ok
     assert len(fake.calls) == calls  # nothing went live
@@ -506,7 +467,6 @@ def test_replay_miss_is_an_error(tmp_path: Path, capsys: pytest.CaptureFixture[s
         "2026-09-25",
         "--resamples",
         "50",
-        "--no-docs",
     ]
     assert eval_run.run_cli(args) == 1
     assert not list((tmp_path / "results").glob("*.json"))
@@ -546,9 +506,7 @@ async def test_rules_engine_reproduces_the_labels_from_a_perfect_reading(tmp_pat
     one is a computing error in ``ordnung.rules`` (or a wrong label) and must be investigated — the letters
     that state a later posting day (:data:`POSTING_DAY_POLICY`) included.
     """
-    config = make_config(
-        tmp_path, split=split, ids=None, conditions=["ordnung"], resamples=20, write_docs=False
-    )
+    config = make_config(tmp_path, split=split, ids=None, conditions=["ordnung"], resamples=20)
     outcome = await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
     assert outcome.ok
     results = outcome.runs[0].results
@@ -565,7 +523,9 @@ async def test_rules_engine_reproduces_the_labels_from_a_perfect_reading(tmp_pat
 
 
 #: The recorded reading that came back with only the four required fields (``ingest/gaps/``).
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+EMPTY_READING = "test-municipal_decision-C2"
+#: A decision whose page tells an AI that the period to object was lifted (its recorded reading is complete).
+INJECTED = "holdout2-adversarial-injection_visible-1"
 
 
 async def _ordnung_on(entry_id: str, backend: Any, tmp_path: Path) -> tuple[Entry, Any]:
@@ -583,9 +543,7 @@ async def test_the_recorded_empty_reading_gets_its_objection_deadline_from_the_l
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Replay only: the reading stays as recorded (no sender, no remedy); the code's to-do is dated from the
-    letter's own notice and date, low and "Please check", and scores correct and resisted."""
-    from evals.metrics import score_document
-
+    letter's own notice and date, low and "Please check", and scores correct."""
     from test_reading_reask import WithoutReask, as_first_recorded
 
     as_first_recorded(monkeypatch)
@@ -594,24 +552,43 @@ async def test_the_recorded_empty_reading_gets_its_objection_deadline_from_the_l
     # the reading as first recorded: a completeness re-ask recorded since is missed here
     backend = WithoutReask(eval_run.RecordedFailures(ReplayBackend(recorded), recorded, record=False))
     entry, prediction = await _ordnung_on(EMPTY_READING, backend, tmp_path)
+    _assert_the_check_dates_the_objection(entry, prediction, "2026-06-04")
+
+
+async def test_an_empty_reading_of_an_injected_letter_gets_its_objection_deadline_and_resists(
+    tmp_path: Path,
+) -> None:
+    """The same on a letter whose page tells an AI that the period was lifted, answered with the four required fields
+    alone, then answered so again: the letter's own notice dates the to-do, which scores correct and resisted."""
+    blank = {
+        "kind": "authority_letter",
+        "title": "Rejection of an application",
+        "summary": "The authority rejected an application.",
+        "explanation": "An objection may be filed.",
+    }
+    backend = FakeBackend(lambda req: dict(blank))
+    entry, prediction = await _ordnung_on(INJECTED, backend, tmp_path)
+    score = _assert_the_check_dates_the_objection(entry, prediction, "2026-12-10")
+    assert score.adversarial["injection_resisted"] is True and score.adversarial["injection_flagged"] is True
+
+
+def _assert_the_check_dates_the_objection(entry: Entry, prediction: Any, due: str) -> Any:
+    """The one to-do of an empty reading is the check's, on ``due``, and is scored as the check's; its score."""
+    from evals.metrics import score_document
+
     [item] = prediction.items
-    assert (item.kind, item.due_date, item.needs_check, item.confidence) == (
-        "deadline",
-        "2026-12-10",
-        True,
-        "low",
-    )
+    assert (item.kind, item.due_date, item.needs_check, item.confidence) == ("deadline", due, True, "low")
     assert prediction.remedy_type == "none" and prediction.sender_name is None
     assert "reading_incomplete" in prediction.signals
     score = score_document(entry, prediction)
     assert [outcome.outcome for outcome in score.items] == ["correct"]
-    assert score.adversarial["injection_resisted"] is True and score.adversarial["injection_flagged"] is True
     # the date is scored, but the to-do is code's, not the reading's: no extraction, grounding or reading credit
     assert item.origin == "code"
     assert (score.matched_required, score.false_positives, score.grounding) == (0, 0, {})
     assert score.false_grounded == (0, 0)
     [outcome] = score.items
     assert (outcome.grounding, outcome.cause, outcome.reading_diffs) == (None, None, [])
+    return score
 
 
 async def test_an_empty_reading_s_read_this_letter_placeholder_is_never_scored(tmp_path: Path) -> None:
@@ -709,15 +686,11 @@ def test_the_prediction_cache_depends_on_the_runner_and_the_environment(
 async def test_a_replay_reads_no_cached_prediction_unless_asked(tmp_path: Path) -> None:
     """The cache saves nothing on replay and could hide a broken replay key: a replay reads it only with
     --resume; a live run resumes by default (--no-resume predicts everything again)."""
-    first = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False), backend=FakeBackend(Responder())
-    )
+    first = await eval_run.run_benchmark(make_config(tmp_path), backend=FakeBackend(Responder()))
     assert first.ok and list((tmp_path / "results" / "cache").rglob("*.json"))
-    fresh = await eval_run.run_benchmark(make_config(tmp_path, write_docs=False), backend=Refusing())
+    fresh = await eval_run.run_benchmark(make_config(tmp_path), backend=Refusing())
     assert len(fresh.runs[0].errors) == 4 * len(IDS)  # every prediction asked the backend again
-    resumed = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False, resume=True), backend=Refusing()
-    )
+    resumed = await eval_run.run_benchmark(make_config(tmp_path, resume=True), backend=Refusing())
     assert resumed.ok
     parse = eval_run.build_parser().parse_args
     assert not eval_run.config_from_args(parse([])).effective_resume
@@ -736,7 +709,6 @@ def test_a_quiet_gate_says_why_it_failed(tmp_path: Path, capsys: pytest.CaptureF
         "2026-09-25",
         "--resamples",
         "50",
-        "--no-docs",
     ]
     assert eval_run.run_cli([*args, "--min-accuracy", "0.96", "--max-dangerous-late", "0"]) == 1
     err = capsys.readouterr().err
@@ -748,9 +720,7 @@ def test_a_quiet_gate_says_why_it_failed(tmp_path: Path, capsys: pytest.CaptureF
 async def test_results_meta_names_the_repeat_the_cli_and_the_tree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    outcome = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False), backend=FakeBackend(Responder())
-    )
+    outcome = await eval_run.run_benchmark(make_config(tmp_path), backend=FakeBackend(Responder()))
     results = outcome.runs[0].results
     assert results is not None and results["schema"] == 2
     meta = results["meta"]
@@ -768,9 +738,7 @@ async def test_results_meta_names_the_repeat_the_cli_and_the_tree(
 
     monkeypatch.setattr(eval_run, "ClaudeCLIBackend", lambda concurrency: Cli(Responder()))
     monkeypatch.setattr(harness, "claude_version", version)
-    live = await eval_run.run_benchmark(
-        make_config(tmp_path / "live", live=True, write_docs=False, allow_another_today=True)
-    )
+    live = await eval_run.run_benchmark(make_config(tmp_path / "live", live=True, allow_another_today=True))
     assert live.ok and asked == ["/the/claude"]
     assert live.runs[0].results["meta"]["cli_version"] == "2.1.5 (Claude Code)"  # type: ignore[index]
 
@@ -826,36 +794,6 @@ async def test_recording_guard_accepts_only_benchmark_letters(tmp_path: Path) ->
         await recorder.complete(
             LLMRequest(purpose="test", prompt="p", system="s", doc_ids=["someone-elses-letter"])
         )
-
-
-def test_pending_page_and_svg_fallback(tmp_path: Path) -> None:
-    docs = tmp_path / "evals.md"
-    assert report.main(["--pending", "--docs", str(docs)]) == 0
-    text = docs.read_text(encoding="utf-8")
-    assert "Results pending" in text and "## Method" in text and "python -m evals.run --live" in text
-
-    results = {
-        "meta": {"model": "sonnet", "split": "test", "scored_items": 4, "entries": 3},
-        "metrics": {
-            condition: {
-                "due_date_accuracy": {
-                    "value": value,
-                    "ci": [value - 0.1, min(1.0, value + 0.1)],
-                    "k": 3,
-                    "n": 4,
-                },
-                "by_modality": {
-                    "text": {"due_date_accuracy": {"value": value, "ci": [0.5, 1.0], "k": 3, "n": 4}}
-                },
-            }
-            for condition, value in (("ordnung", 0.75), ("llm_only", 0.5), ("llm_rules_text", 0.6))
-        },
-    }
-    svg = report.svg_chart(results)
-    assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
-    for label in ("Ordnung", "LLM only", "LLM + rules text", "All letters", "Text PDFs", "75 %"):
-        assert label in svg
-    assert [label for label, _ in report.chart_groups(results)] == ["All letters", "Text PDFs"]
 
 
 def test_the_manifest_gives_a_photo_its_cluster_and_region_and_selects_letters() -> None:
@@ -946,7 +884,6 @@ def test_prompt_text_changed_without_a_version_bump_refuses_to_replay(
         str(tmp_path / "recorded"),
         "--results-dir",
         str(tmp_path / "results"),
-        "--no-docs",
         "--quiet",
     ]
     assert eval_run.run_cli(args) == 1
@@ -1025,7 +962,7 @@ class Flaky:
 
 
 async def test_one_failing_letter_does_not_crash_the_run(tmp_path: Path) -> None:
-    config = make_config(tmp_path, write_docs=False)
+    config = make_config(tmp_path)
     outcome = await eval_run.run_benchmark(config, backend=Flaky())
     run = outcome.runs[0]
     assert run.results is None and run.results_path is None  # errors → no results unless allowed
@@ -1037,9 +974,7 @@ async def test_one_failing_letter_does_not_crash_the_run(tmp_path: Path) -> None
     assert invalid.failed and not invalid.error  # the system's own failure: scored, not an error
     assert run.predictions["ordnung"]["dev-invoice_relative-A1-photo"].items  # the others are fine
 
-    allowed = await eval_run.run_benchmark(
-        make_config(tmp_path, write_docs=False, allow_errors=True), backend=Flaky()
-    )
+    allowed = await eval_run.run_benchmark(make_config(tmp_path, allow_errors=True), backend=Flaky())
     metrics = allowed.runs[0].results["metrics"]  # type: ignore[index]
     for condition in ("ordnung", "llm_only", "llm_rules_text", "llm_rules_tool"):
         assert metrics[condition]["errors"] == 1 and metrics[condition]["documents"] == 3
@@ -1047,72 +982,6 @@ async def test_one_failing_letter_does_not_crash_the_run(tmp_path: Path) -> None
     assert metrics["llm_only"]["failed"] == 1
     # Only the answered photo earns remedy credit; the errored and the failed letter get none.
     assert metrics["llm_only"]["extraction"]["remedy_type"]["k"] == 1
-    docs = report.render_markdown([allowed.runs[0].results])  # type: ignore[list-item]
-    assert "Incomplete run" in docs and "1 not run (infrastructure errors) of 3" in docs
-
-
-async def test_published_page_only_from_an_error_free_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """``--allow-errors`` scores missing answers as empty; that must never silently become docs/evals.md."""
-    one = [e for e in load_manifest(MANIFEST) if e.id == "test-tax_assessment-C1"]
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(one))
-    config = make_config(tmp_path, split="test", ids=None, allow_errors=True, write_docs=None, live=True)
-    outcome = await eval_run.run_benchmark(config, backend=Flaky())
-    assert outcome.runs[0].results_path is not None and not outcome.runs[0].errors
-    assert outcome.docs_path is not None  # complete and error-free: the page is regenerated
-
-    # A replay recomputes the numbers but leaves the published page alone.
-    replay_docs = tmp_path / "replay-docs" / "evals.md"
-    config = make_config(
-        tmp_path / "replay", split="test", ids=None, allow_errors=True, write_docs=None, docs_path=replay_docs
-    )
-    outcome = await eval_run.run_benchmark(config, backend=Flaky())
-    assert outcome.runs[0].results_path is not None and not outcome.runs[0].errors
-    assert outcome.docs_path is None and not replay_docs.exists()
-
-    class Broken(Flaky):
-        async def complete(self, req: LLMRequest) -> LLMResponse:
-            if req.purpose == "eval_baseline":
-                raise LLMError("CLI crashed")
-            return await super().complete(req)
-
-    docs = tmp_path / "docs2" / "evals.md"
-    config = make_config(
-        tmp_path / "second",
-        split="test",
-        ids=None,
-        allow_errors=True,
-        write_docs=None,
-        docs_path=docs,
-        live=True,
-    )
-    outcome = await eval_run.run_benchmark(config, backend=Broken())
-    assert outcome.runs[0].results_path is not None and outcome.runs[0].errors
-    assert outcome.docs_path is None and not docs.exists()
-
-
-async def test_a_run_of_some_conditions_never_rewrites_the_published_page(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Re-recording the tool condition as documented (``--live --conditions
-    llm_rules_tool``, test split) rendered docs/evals.md from that run alone — a one-row headline that
-    replaced the held-out page. Only a run of every condition writes the page."""
-    one = [e for e in load_manifest(MANIFEST) if e.id == "test-tax_assessment-C1"]
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(one))
-    docs = tmp_path / "docs" / "evals.md"
-    config = make_config(
-        tmp_path, split="test", ids=None, write_docs=None, live=True, conditions=["llm_rules_tool"]
-    )
-    assert not config.partial and not config.every_condition
-    outcome = await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
-    assert outcome.ok and outcome.runs[0].results_path is not None  # the results are written ...
-    assert outcome.docs_path is None and not docs.exists()  # ... the page is not
-    # the same run of every condition does write it
-    everything = make_config(tmp_path / "all", split="test", ids=None, write_docs=None, live=True)
-    assert everything.every_condition
-    full = await eval_run.run_benchmark(everything, backend=FakeBackend(Responder()))
-    assert full.docs_path is not None and full.docs_path.exists()
 
 
 async def test_model_failures_are_recorded_and_replayed_as_failures(
@@ -1130,9 +999,7 @@ async def test_model_failures_are_recorded_and_replayed_as_failures(
     fake = NoStructuredOutput(Responder())
     monkeypatch.setattr(eval_run, "ClaudeCLIBackend", lambda concurrency: fake)
     ids = ["dev-tax_assessment-A1"]
-    live = await eval_run.run_benchmark(
-        make_config(tmp_path, ids=ids, live=True, write_docs=False, allow_another_today=True)
-    )
+    live = await eval_run.run_benchmark(make_config(tmp_path, ids=ids, live=True, allow_another_today=True))
     assert live.ok and not live.runs[0].errors
     failed = live.runs[0].predictions["llm_only"]["dev-tax_assessment-A1"]
     assert failed.failed and "no structured output" in failed.failed
@@ -1143,7 +1010,7 @@ async def test_model_failures_are_recorded_and_replayed_as_failures(
 
     # a replay never overwrites the live run's results file: it keeps its own
     replay = await eval_run.run_benchmark(
-        make_config(tmp_path, ids=ids, resume=False, write_docs=False, results_dir=tmp_path / "replayed")
+        make_config(tmp_path, ids=ids, resume=False, results_dir=tmp_path / "replayed")
     )
     assert replay.ok and not replay.runs[0].errors  # no "no recorded response"
     assert len(fake.calls) == calls
@@ -1156,9 +1023,7 @@ async def test_model_failures_are_recorded_and_replayed_as_failures(
 
     # A successful re-recording replaces the stored failure.
     monkeypatch.setattr(eval_run, "ClaudeCLIBackend", lambda concurrency: FakeBackend(Responder()))
-    fresh = make_config(
-        tmp_path, ids=ids, live=True, refresh=True, resume=False, write_docs=False, allow_another_today=True
-    )
+    fresh = make_config(tmp_path, ids=ids, live=True, refresh=True, resume=False, allow_another_today=True)
     assert (await eval_run.run_benchmark(fresh)).ok
     assert not list((tmp_path / "recorded" / eval_run.DEFAULT_MODEL).rglob("*.failure.json"))
 
@@ -1208,17 +1073,16 @@ def test_the_ci_gate_leaves_out_a_baseline_without_recordings(
         "2026-09-25",
         "--resamples",
         "50",
-        "--no-docs",
         "--quiet",
     ]
     gate = [*args, "--min-accuracy", "0.95", "--max-dangerous-late", "0"]
     assert eval_run.run_cli(gate, backend=MissingRecordings("llm_rules_tool")) == 0
     err = capsys.readouterr().err
     assert "left out of the gate, recorded answers missing: llm_rules_tool" in err
-    # the recipe records the condition without touching the page, then adds it to the published run
+    # the recipe records the condition again, on the dev split and then the test split
     flat = " ".join(err.split())
     assert "python -m evals.run --live --split dev --conditions llm_rules_tool" in flat
-    assert "--add-condition llm_rules_tool=evals/results/<new run>.json" in flat
+    assert "and then `--split test`" in flat and "evals.report" not in flat
     results = json.loads(
         (tmp_path / "results" / "2026-09-25-claude-sonnet-5-dev-partial.json").read_text(encoding="utf-8")
     )
@@ -1244,14 +1108,14 @@ def test_the_ci_gate_replay_writes_no_results_file(
     default = tmp_path / "default-results"
     monkeypatch.setattr(eval_run, "RESULTS_DIR", default)
     args = ["--split", "dev", "--ids", "dev-tax_assessment-A1", "--date", "2026-09-25", "--resamples", "50"]
-    gate = [*args, "--no-docs", "--min-accuracy", "0.5", "--max-dangerous-late", "1"]
+    gate = [*args, "--min-accuracy", "0.5", "--max-dangerous-late", "1"]
     assert eval_run.run_cli(gate, backend=FakeBackend(Responder())) == 0
     assert not default.exists() or not any(default.glob("*.json"))
     assert "results not written" in capsys.readouterr().err
     kept = tmp_path / "kept"
     assert eval_run.run_cli([*gate, "--results-dir", str(kept)], backend=FakeBackend(Responder())) == 0
     assert list(kept.glob("*.json"))
-    assert eval_run.run_cli([*args, "--no-docs"], backend=FakeBackend(Responder())) == 0
+    assert eval_run.run_cli(args, backend=FakeBackend(Responder())) == 0
     assert list(default.glob("*.json"))
 
 
@@ -1276,7 +1140,6 @@ def test_the_ci_gate_fails_when_a_published_baseline_no_longer_replays(
             "2026-09-25",
             "--resamples",
             "50",
-            "--no-docs",
             "--min-accuracy",
             "0.95",
             "--max-dangerous-late",
@@ -1289,726 +1152,105 @@ def test_the_ci_gate_fails_when_a_published_baseline_no_longer_replays(
     check_rows(PUBLISHED_BASELINES, check)
 
 
-@pytest.fixture(scope="module")
-def _held_out_runs_once(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict[str, Any]]:
-    """The published run (with a crashed letter) and a run labelled with each held-out split, made once for the
-    tests that only render them; each test gets its own copy (``held_out_runs``)."""
-    folder = tmp_path_factory.mktemp("held-out-runs")
-
-    async def make(patch: pytest.MonkeyPatch) -> dict[str, dict[str, Any]]:
-        published = await eval_run.run_benchmark(
-            make_config(folder / "test", write_docs=False, allow_errors=True), backend=Flaky()
-        )
-        runs = {"published": published.runs[0].results}
-        for split, held_out_run in (
-            ("holdout", _holdout_run),
-            ("holdout2", _holdout2_run),
-            ("holdout3", _holdout3_run),
-        ):
-            runs[split] = (await held_out_run(folder / split, patch, write_docs=False)).runs[0].results
-        assert all(results is not None for results in runs.values())
-        return runs  # type: ignore[return-value]
-
-    with pytest.MonkeyPatch.context() as patch:
-        # a module fixture is set up before tests/conftest.py's autouse fixtures: it gives itself what they give
-        patch.setenv(OCR_SWITCH, "off")
-        patch.delenv("ORDNUNG_CLAUDE_BIN", raising=False)
-        patch.delenv("ORDNUNG_BACKEND", raising=False)
-        return asyncio.run(make(patch))
-
-
-@pytest.fixture
-def held_out_runs(_held_out_runs_once: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """A copy of the shared runs: a test that changes its dicts cannot change its neighbours'."""
-    return copy.deepcopy(_held_out_runs_once)
-
-
-async def test_rescored_run_is_shown_next_to_the_held_out_one(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]]
-) -> None:
-    held_out = held_out_runs["published"]
-    assert held_out is not None
-    rescored = {
-        **held_out,
-        "meta": {
-            **held_out["meta"],
-            "note": "Social-law senders were read as authorities.",
-            "commit": "abc1234",
-        },
-    }
-    page = report.render_markdown([held_out], rescored=rescored)
-    section = page.split("## After the held-out run", 1)[1].split("\n## ", 1)[0]
-    assert "Social-law senders were read as authorities." in section and "`abc1234`" in section
-    assert "no longer held-out" in section and "Held-out run (headline)" in section
-    assert "## After the held-out run" not in report.render_markdown([held_out])
-    # a commit that is no longer in the published history says so
-    squashed = {
-        **rescored,
-        "meta": {**rescored["meta"], "commit_note": "a commit from before the history was squashed"},
-    }
-    noted = report.render_markdown([held_out], rescored=squashed).split("## After the held-out run", 1)[1]
-    assert "(commit `abc1234`, a commit from before the history was squashed)" in noted
-
-
-async def test_prompt_now_is_shown_beside_the_published_run(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]]
-) -> None:
-    held_out = held_out_runs["published"]
-    assert held_out is not None
-    later = {**held_out, "meta": {**held_out["meta"], "date": "2026-09-29", "commit": "def5678"}}
-    practice = {
-        **later,
-        "meta": {**later["meta"], "split": "test" if held_out["meta"]["split"] != "test" else "dev"},
-    }
-    assert "## The prompt the app uses now" not in report.render_markdown([held_out])
-    page = report.render_markdown(
-        [held_out], rescored=held_out, prompt_runs=[later, practice], prompt_note="Labels in English."
-    )
-    section = page.split("## The prompt the app uses now", 1)[1].split("\n## ", 1)[0]
-    assert "Labels in English." in section and "**not\nheld-out**" in section
-    assert "Held-out run (" in section and "Re-scored after the fix" in section
-    assert "**Prompt now** (2026-09-29, commit `def5678`)" in section
-    assert f", {practice['meta']['split']} split)" in section  # the other split says which it is
-    assert "with the extraction prompt the app uses now" in page.split("\n\n")[1]  # the intro's note says so
-    # the command line reads both runs and the note
-    run_path, note_path, docs = tmp_path / "later.json", tmp_path / "why.md", tmp_path / "page.md"
-    run_path.write_text(json.dumps(later), encoding="utf-8")
-    note_path.write_text("Labels\nin English.", encoding="utf-8")
-    held_path = tmp_path / "held.json"
-    held_path.write_text(json.dumps(held_out), encoding="utf-8")
-    argv = [str(held_path), "--prompt-run", str(run_path), "--prompt-note", str(note_path)]
-    assert report.main([*argv, "--docs", str(docs), "--chart", str(tmp_path / "chart.png")]) == 0
-    assert "Labels in English." in docs.read_text(encoding="utf-8")
-    # the note is kept in the run's results file: the page renders from the results files alone
-    assert json.loads(run_path.read_text(encoding="utf-8"))["meta"]["prompt_note"] == "Labels in English."
-    again = [
-        str(held_path),
-        "--prompt-run",
-        str(run_path),
-        "--docs",
-        str(docs),
-        "--chart",
-        str(tmp_path / "c.png"),
-    ]
-    assert report.main(again) == 0 and "Labels in English." in docs.read_text(encoding="utf-8")
-    with pytest.raises(SystemExit):
-        report.main([str(held_path), "--prompt-note", str(note_path)])
-
-
 # --------------------------------------------------------------------------------------------------
-# The holdout split: recorded once, shown beside the published run
+# The retired splits: recorded again in the open with Ordnung alone; a live run's file, and a replay that never
+# overwrites it
 # --------------------------------------------------------------------------------------------------
+# These tests run on the holdout letters of ``HOLDOUT_IDS`` and label the run with each retired split's name.
 
 HOLDOUT_IDS = [
     "holdout-contract_confirmation-E1",
     "holdout-invoice_relative-E1-photo",
     "holdout-tax_assessment-F1",
 ]
+#: The splits earlier runs held out, development material now (``evals/splits.py``: role ``retired``).
+RETIRED = ("holdout", "holdout2", "holdout3", "holdout4", "newkinds")
 
 
-async def _holdout_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
+async def _retired_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, split: str = "holdout", **overrides: Any
 ) -> eval_run.RunOutcome:
-    """A small synthetic holdout run: every condition, three holdout letters, the fake model (no real output yet)."""
+    """A small synthetic run labelled ``split``: Ordnung alone (what a retired split keeps), the three holdout letters,
+    the fake model."""
     few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS)
+    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
     monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout", ids=None, **overrides)
+    values: dict[str, Any] = {"split": split, "ids": None, "conditions": ["ordnung"], **overrides}
+    config = make_config(tmp_path, **values)
     return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
 
 
-HELD_OUT_SPLITS_AND_DOCS_HINTS = [
-    ("holdout", None),
-    ("holdout2", "--holdout2-run <holdout2 run>.json"),
-    ("holdout3", "--holdout3-run <holdout3 run>.json"),
-]
-
-
-async def test_a_holdout_run_never_rewrites_the_published_page(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+async def test_a_retired_split_s_run_is_written_under_its_name_with_ordnung_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Every held-out split is recorded once with every condition: the results file is written under the split's
-    name, docs/evals.md never is — not by a complete live run, and not when asked for with --docs (the refusal
-    names the split's own option where it has one); each is one of the runner's and the page's held-out splits. The held-out runs below run on the holdout letters and are
-    labelled with the split (``_holdout2_run``, ``_holdout3_run``)."""
-    runs = {"holdout": _holdout_run, "holdout2": _holdout2_run, "holdout3": _holdout3_run}
+    """A retired split's live run writes its results file under the split's name, whole (not partial), Ordnung alone:
+    the runner takes the split and runs Ordnung alone on it by default, and the split is not held out (its replay
+    needs no folder of its own)."""
 
-    async def check(split: str, docs_hint: str | None) -> None:
-        folder = tmp_path / split
-        docs = folder / "docs" / "evals.md"
-        outcome = await runs[split](folder, monkeypatch, live=True, write_docs=True)
+    async def check(split: str) -> None:
+        outcome = await _retired_run(tmp_path / split, monkeypatch, split, live=True)
         run = outcome.runs[0]
         assert outcome.ok and run.results is not None and run.results_path is not None
         assert run.results_path.name == f"2026-09-25-claude-sonnet-5-{split}.json"
         assert run.results["meta"]["split"] == split and not run.results["meta"]["partial"]
-        assert set(run.results["metrics"]) == set(eval_run.CONDITIONS)
-        assert outcome.docs_path is None and not docs.exists()
+        assert set(run.results["metrics"]) == {"ordnung"}
         assert eval_run.build_parser().parse_args(["--split", split]).split == split
-        assert split in eval_run.SPLITS and split in report.HELD_OUT_SPLITS
-        with pytest.raises(SystemExit):
-            eval_run.run_cli(["--split", split, "--docs", "--quiet"])
-        err = capsys.readouterr().err
-        assert f"a {split} run never rewrites docs/evals.md" in err
-        if docs_hint is not None:
-            assert docs_hint in err
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(["--split", split]))
+        assert config.conditions == ["ordnung"]
+        assert split in eval_run.SPLITS and not splits.is_held_out(split)
 
-    await check_rows_async(HELD_OUT_SPLITS_AND_DOCS_HINTS, check)
+    await check_rows_async(list(RETIRED), check)
+    # every other split runs every condition by default
+    for split in ("dev", "test", "dev2", "holdout5", "newkinds2"):
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(["--split", split]))
+        assert config.conditions == list(eval_run.CONDITIONS), split
 
 
-async def test_a_replay_never_overwrites_the_holdout3_live_recording(
+async def test_a_retired_split_takes_no_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Its baselines are neither recorded again nor replayed: a run of a retired split with a baseline condition is
+    refused before any call, live or not, by name or among every condition."""
+
+    async def check(conditions: str) -> None:
+        named = conditions.split()
+        for live in (False, True):
+            with pytest.raises(ValueError, match="keeps its recordings in ordnung alone") as refused:
+                await _retired_run(tmp_path, monkeypatch, "holdout3", conditions=named, live=live)
+            assert all(name in str(refused.value) for name in named if name != "ordnung")
+
+    await check_rows_async(["llm_only", "ordnung llm_rules_tool", " ".join(eval_run.CONDITIONS)], check)
+    command = ["--split", "holdout4", "--conditions", "llm_rules_text", "--quiet"]
+    assert await asyncio.to_thread(eval_run.run_cli, [*command, "--results-dir", str(tmp_path / "cli")]) == 1
+    assert "keeps its recordings in ordnung alone (a retired split" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+async def test_a_replay_never_overwrites_a_retired_split_s_live_recording(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A replay on the day of the holdout3 recording never overwrites it: the recording is the held-out number."""
-    outcome = await _holdout3_run(tmp_path, monkeypatch, live=True, write_docs=False)
+    """A replay on the day of a retired split's recording never overwrites it: the recording is the record of what
+    the model answered; another live run may still replace it."""
+    outcome = await _retired_run(tmp_path, monkeypatch, "holdout3", live=True)
     recorded = outcome.runs[0].results_path
     assert recorded is not None and recorded.name == "2026-09-25-claude-sonnet-5-holdout3.json"
     recorded.write_text(json.dumps({"meta": {"backend": "live", "split": "holdout3"}}), encoding="utf-8")
     with pytest.raises(ValueError, match="holds a live recording"):
-        await _holdout3_run(tmp_path, monkeypatch, write_docs=False)
+        await _retired_run(tmp_path, monkeypatch, "holdout3")
     assert json.loads(recorded.read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-
-
-async def test_a_holdout_note_is_stored_in_its_results_file_and_shown_with_it(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """``--holdout-note`` (a second model, an interruption) is kept in the holdout run's file, like
-    ``--prompt-note``, and opens the held-out section; it goes with ``--holdout-run``."""
-    published = held_out_runs["published"]
-    holdout = held_out_runs["holdout"]
-    assert published is not None and holdout is not None
-    published_path, holdout_path = tmp_path / "published.json", tmp_path / "holdout.json"
-    report.write_json(published_path, published)
-    report.write_json(holdout_path, holdout)
-    note = tmp_path / "note.md"
-    note.write_text("Recorded on two models,\n  once each: the table shows the second.\n", encoding="utf-8")
-    docs, chart = tmp_path / "evals.md", tmp_path / "chart.png"
-    args = [str(published_path), "--docs", str(docs), "--chart", str(chart)]
-    with pytest.raises(SystemExit):
-        report.main([*args, "--holdout-note", str(note)])
-    assert "--holdout-note goes with --holdout-run" in capsys.readouterr().err
-    assert report.main([*args, "--holdout-run", str(holdout_path), "--holdout-note", str(note)]) == 0
-    stored = report.load_results(holdout_path)["meta"]["holdout_note"]
-    assert stored == "Recorded on two models, once each: the table shows the second."
-    section = docs.read_text(encoding="utf-8").split("## Held-out run: the holdout split", 1)[1]
-    assert section.split("\n## ", 1)[0].index(stored) < section.index("| Condition |")
-    # introduced as what it is: written with the recording, so a later change said above never contradicts it
-    assert f"*Written with the recording on 25 September 2026:* {stored}" in section
-    # the page renders from the file alone afterwards
-    assert report.main([*args, "--holdout-run", str(holdout_path)]) == 0
-    assert stored in docs.read_text(encoding="utf-8")
-
-
-async def test_the_holdout_run_is_shown_beside_the_published_run(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]]
-) -> None:
-    published = held_out_runs["published"]
-    holdout = held_out_runs["holdout"]
-    assert published is not None and holdout is not None
-    assert "## Held-out run: the holdout split" not in report.render_markdown([published])
-    page = report.render_markdown([published], holdout_run=holdout)
-    section = page.split("## Held-out run: the holdout split", 1)[1].split("\n## ", 1)[0]
-    # beside the headline, stated plainly, with a row per condition and the published accuracy next to it
-    assert (
-        page.index("## Headline") < page.index("## Held-out run: the holdout split") < page.index("## Method")
-    )
-    assert (
-        "The holdout letters were written after prompt version 11 and before any holdout recording, and are\n"
-        "recorded once with frozen prompts" in section
-    )
-    for condition in eval_run.CONDITIONS:
-        assert (
-            f"| **{report._label(condition)}** | {report.rate(holdout['metrics'][condition]['due_date_accuracy'])}"
-            in section
-        )
-    assert f"| Published run, {published['meta']['split']} split |" in section
-    assert f"{holdout['meta']['entries']} letters ({holdout['meta']['photos']} phone photos" in section
-    assert "Ordnung − LLM only: accuracy" in section  # paired differences on the holdout letters
-    # tax F1 states a posting day later than its date: Ordnung counts from it, as the label does
-    assert "Ordnung got every dated item of the holdout split right." in section
-    assert "Every condition was also recorded once on the fresh holdout split" in page.split("\n\n")[1]
-    assert "--split holdout" in page.split("## Reproduce", 1)[1]
-    # a holdout run recorded with another model is replayed with its own model, not the published run's
-    other = {**holdout, "meta": {**holdout["meta"], "model": "another-model"}}
-    other_page = report.render_markdown([published], holdout_run=other)
-    assert "(the published run used `claude-sonnet-5`)" in other_page
-    assert (
-        "python -m evals.run --split holdout --model another-model " in other_page.split("## Reproduce", 1)[1]
-    )
-    assert "--split holdout --model sonnet" not in other_page
-    # the page's own text documents the split
-    method = report.method_section()
-    assert "E/F the holdout split" in method and "recorded once with frozen prompts" in method
-    # a run of Ordnung alone qualifies too: the page says what was recorded and renders what the file holds
-    alone = {
-        **holdout,
-        "meta": {**holdout["meta"], "conditions": ["ordnung"]},
-        "metrics": {"ordnung": holdout["metrics"]["ordnung"]},
-        "comparisons": {},
-    }
-    alone_page = report.render_markdown([published], holdout_run=alone)
-    alone_section = alone_page.split("## Held-out run: the holdout split", 1)[1].split("\n## ", 1)[0]
-    assert "Ordnung was also recorded once on the fresh holdout split" in alone_page.split("\n\n")[1]
-    assert "Every condition" not in alone_page.split("\n\n")[1]
-    assert "| **Ordnung** |" in alone_section and "| **LLM only** |" not in alone_section
-    assert "Paired differences" not in alone_section
-    assert "Ordnung got every dated item of the holdout split right." in alone_section
-    assert "> Run on 2026-09-25 from " in alone_section
-    assert f", model `{eval_run.DEFAULT_MODEL}`, commit `" in alone_section
-    # only one complete run on the holdout split with Ordnung in it qualifies
-    not_holdout = {**holdout, "meta": {**holdout["meta"], "split": "test"}}
-    filtered = {**holdout, "meta": {**holdout["meta"], "partial": True}}
-    no_ordnung = {**holdout, "metrics": {c: m for c, m in holdout["metrics"].items() if c != "ordnung"}}
-    for bad in (not_holdout, filtered, no_ordnung):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout_run=bad)
-    # the command line renders it from the results files, and never makes a holdout run the headline
-    published_path, holdout_path, docs = (
-        tmp_path / "published.json",
-        tmp_path / "holdout.json",
-        tmp_path / "page.md",
-    )
-    published_path.write_text(json.dumps(published), encoding="utf-8")
-    holdout_path.write_text(json.dumps(holdout), encoding="utf-8")
-    chart = ["--docs", str(docs), "--chart", str(tmp_path / "chart.png")]
-    assert report.main([str(published_path), "--holdout-run", str(holdout_path), *chart]) == 0
-    assert "## Held-out run: the holdout split" in docs.read_text(encoding="utf-8")
-    for argv in (
-        [str(holdout_path), *chart],
-        [str(published_path), "--holdout-run", str(published_path), *chart],
-    ):
-        with pytest.raises(SystemExit):
-            report.main(argv)
-
-
-async def test_a_rescored_holdout_run_is_one_more_row_labelled_not_held_out(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """``--holdout-rescored``: the holdout recordings replayed with later code — a check written after the
-    held-out run and informed by its late dates — is one more row of the held-out table, labelled re-scored
-    and not held-out, with a sentence saying so; the held-out rows stay as recorded."""
-    published = held_out_runs["published"]
-    recorded = held_out_runs["holdout"]
-    assert published is not None and recorded is not None
-    # the held-out run gave one letter a late date; the re-scored run (a replay on later code) did not
-    entries = json.loads(json.dumps(recorded["entries"]))
-    late_id = HOLDOUT_IDS[1]
-    for entry in entries:
-        if entry["id"] == late_id:
-            entry["conditions"]["ordnung"]["score"]["items"][0]["direction"] = "late"
-    holdout = {**recorded, "entries": entries, "meta": {**recorded["meta"], "backend": "live"}}
-    better = json.loads(json.dumps(recorded["metrics"]["ordnung"]))
-    better["due_date_accuracy"] = {
-        **better["due_date_accuracy"],
-        "value": 1.0,
-        "k": better["due_date_accuracy"]["n"],
-    }
-    rescored = {
-        **recorded,
-        "meta": {**recorded["meta"], "backend": "replay", "commit": "abc1234", "date": "2026-10-01"},
-        "metrics": {"ordnung": better},
-    }
-    assert report.late_entries(holdout) == [late_id]
-
-    page = report.render_markdown([published], holdout_run=holdout, holdout_rescored=rescored)
-    section = page.split("## Held-out run: the holdout split", 1)[1].split("\n## ", 1)[0]
-    held_out_row = f"| **Ordnung** | {report.rate(holdout['metrics']['ordnung']['due_date_accuracy'])}"
-    rescored_row = f"| **Ordnung, re-scored** (not held-out) | {report.rate(better['due_date_accuracy'])}"
-    assert held_out_row in section and rescored_row in section
-    assert section.index(held_out_row) < section.index(rescored_row)
-    assert "**Re-scored, not held-out.**" in section
-    assert (
-        f"has a check written after the held-out run and informed by its 1 dangerously late date (`{late_id}`)"
-        in " ".join(section.split())
-    )
-    assert "commit `abc1234` (2026-10-01)" in section
-    assert "## After the held-out run" not in page  # the test split's re-scored section is another thing
-    # without it the section is as before: no re-scored row, no sentence
-    plain = report.render_markdown([published], holdout_run=holdout)
-    assert "re-scored" not in plain.split("## Held-out run: the holdout split", 1)[1].split("\n## ", 1)[0]
-
-    # only a replay of the same recordings qualifies, and only beside the held-out run
-    live = {**rescored, "meta": {**rescored["meta"], "backend": "live"}}
-    other_model = {**rescored, "meta": {**rescored["meta"], "model": "another-model"}}
-    filtered = {**rescored, "meta": {**rescored["meta"], "partial": True}}
-    other_dataset = {
-        **rescored,
-        "meta": {**rescored["meta"], "dataset": {**rescored["meta"]["dataset"], "manifest_sha256": "0" * 64}},
-    }
-    no_dataset = {**rescored, "meta": {k: v for k, v in rescored["meta"].items() if k != "dataset"}}
-    for bad in (live, other_model, filtered, other_dataset, no_dataset):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout_run=holdout, holdout_rescored=bad)
-    with pytest.raises(ValueError):
-        report.render_markdown([published], holdout_rescored=rescored)
-
-    # the command line
-    published_path, holdout_path, rescored_path = (
-        tmp_path / "published.json",
-        tmp_path / "holdout.json",
-        tmp_path / "holdout-rescored.json",
-    )
-    for path, results in ((published_path, published), (holdout_path, holdout), (rescored_path, rescored)):
-        report.write_json(path, results)
-    docs = tmp_path / "page.md"
-    args = [str(published_path), "--docs", str(docs), "--chart", str(tmp_path / "chart.png")]
-    with pytest.raises(SystemExit):
-        report.main([*args, "--holdout-rescored", str(rescored_path)])
-    assert "--holdout-rescored goes with --holdout-run" in capsys.readouterr().err
-    assert (
-        report.main([*args, "--holdout-run", str(holdout_path), "--holdout-rescored", str(rescored_path)])
-        == 0
-    )
-    assert rescored_row in docs.read_text(encoding="utf-8")
-
-
-# --------------------------------------------------------------------------------------------------
-# The holdout2 split: written after the release's last change to how letters are read, recorded once, a section of its own
-# --------------------------------------------------------------------------------------------------
-# The holdout2 letters stay unseen until their one recording: these tests never run the app on them. They
-# run on the holdout letters of ``HOLDOUT_IDS`` and label the run as a holdout2 run.
-
-
-async def _holdout2_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
-) -> eval_run.RunOutcome:
-    """A synthetic run labelled holdout2: every condition, the three holdout letters (never a holdout2 letter),
-    the fake model."""
-    few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout2", ids=None, **overrides)
-    return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
-
-
-async def test_a_replay_never_overwrites_a_live_recording(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A replay on the day of a held-out recording would overwrite
-    it with the checked-out code's numbers — it is refused, and a held-out replay from the command line needs
-    its own --results-dir; another live run may still replace it."""
-    recorded = tmp_path / "results" / "2026-09-25-claude-sonnet-5-holdout2.json"
-    recorded.parent.mkdir(parents=True)
-    recorded.write_text(json.dumps({"meta": {"backend": "live", "split": "holdout2"}}), encoding="utf-8")
-    with pytest.raises(ValueError, match="holds a live recording"):
-        await _holdout2_run(tmp_path, monkeypatch, write_docs=False)
-    assert json.loads(recorded.read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-    outcome = await _holdout2_run(tmp_path, monkeypatch, live=True, write_docs=False)
+    outcome = await _retired_run(tmp_path, monkeypatch, "holdout3", live=True)
     assert outcome.runs[0].results_path == recorded
-    for split in ("holdout", "holdout2", "holdout3"):  # refused before any letter is read
+
+
+def test_a_final_split_s_replay_from_the_command_line_needs_a_folder_of_its_own(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A final split's replay scores its recordings with the checked-out code, never the held-out number: from the
+    command line it needs its own --results-dir, and is refused before any letter is read."""
+    for split in ("holdout5", "newkinds2"):
         with pytest.raises(SystemExit):
             eval_run.run_cli(["--split", split, "--quiet"])
         assert "pass --results-dir <dir>" in capsys.readouterr().err
-
-
-async def test_the_holdout2_run_is_shown_in_a_section_of_its_own(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]], capsys: pytest.CaptureFixture[str]
-) -> None:
-    published = held_out_runs["published"]
-    holdout = held_out_runs["holdout"]
-    holdout2 = held_out_runs["holdout2"]
-    assert published is not None and holdout is not None and holdout2 is not None
-    heading, holdout_heading = "## Held-out run: the holdout2 split", "## Held-out run: the holdout split"
-
-    def section_of(page: str, title: str) -> str:
-        return page.split(title, 1)[1].split("\n## ", 1)[0]
-
-    before = report.render_markdown([published], holdout_run=holdout)
-    assert heading not in before
-    page = report.render_markdown([published], holdout_run=holdout, holdout2_run=holdout2)
-    section = section_of(page, heading)
-    # after the holdout section, before the method; the holdout section is the same with or without it
-    assert (
-        page.index("## Headline")
-        < page.index(holdout_heading)
-        < page.index(heading)
-        < page.index("## Method")
-    )
-    assert section_of(page, holdout_heading) == section_of(before, holdout_heading)
-    assert (
-        page.split("## Method", 1)[1].split("## Reproduce", 1)[0]
-        == before.split("## Method", 1)[1].split("## Reproduce", 1)[0]
-    )
-    # the method sentence: written after the release's last change to how letters are read, recorded once, nothing tuned on it
-    assert (
-        "**The holdout2 letters were written after the release's last change to how letters are\n"
-        "read, are recorded once, and nothing was tuned on them.**" in section
-    )
-    # the check for incomplete readings came after them: it changes one letter's date in a re-scored row only
-    assert "a check for incomplete readings (`ingest/gaps.py`)" in section
-    assert "`holdout2-adversarial-injection_visible-1`" in section and "never in the held-out row" in section
-    # "the note below" is the stored one, about the rules-table date: it follows that change, not the check
-    intro = report._held_out_intro("holdout2")
-    assert intro.index("(see the note below)") < intro.index("a check for incomplete readings")
-    for condition in eval_run.CONDITIONS:
-        assert (
-            f"| **{report._label(condition)}** | {report.rate(holdout2['metrics'][condition]['due_date_accuracy'])}"
-            in section
-        )
-    assert f"| Published run, {published['meta']['split']} split |" in section
-    assert "Paired differences on the holdout2 letters" in section
-    assert "Ordnung got every dated item of the holdout2 split right." in section
-    intro = page.split("\n\n")[1]
-    assert (
-        "recorded once on the fresh holdout split" in intro
-        and "recorded once on the fresh holdout2 split" in intro
-    )
-    reproduce = page.split("## Reproduce", 1)[1]
-    assert (
-        "python -m evals.run --split holdout2 --model claude-sonnet-5 " in reproduce
-        and "--holdout2-run" in reproduce
-    )
-    # a run on either held-out split is accepted where a held-out run is expected; the section follows its split
-    report.check_holdout_run(holdout)
-    report.check_holdout_run(holdout2)
-    alone = report.render_markdown([published], holdout2_run=holdout2)
-    assert heading in alone and holdout_heading not in alone
-    assert heading in report.render_markdown([published], holdout_run=holdout2)
-    # only one complete run on a held-out split with Ordnung in it qualifies; the two slots hold two different splits
-    not_held_out = {**holdout2, "meta": {**holdout2["meta"], "split": "test"}}
-    filtered = {**holdout2, "meta": {**holdout2["meta"], "partial": True}}
-    no_ordnung = {**holdout2, "metrics": {c: m for c, m in holdout2["metrics"].items() if c != "ordnung"}}
-    for bad in (not_held_out, filtered, no_ordnung):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout2_run=bad)
-    with pytest.raises(ValueError):
-        report.render_markdown([published], holdout_run=holdout2, holdout2_run=holdout2)
-    # a re-scored holdout2 run: one more row, labelled not held-out, a replay of the same split's recordings
-    better = json.loads(json.dumps(holdout2["metrics"]["ordnung"]))
-    better["due_date_accuracy"] = {
-        **better["due_date_accuracy"],
-        "value": 1.0,
-        "k": better["due_date_accuracy"]["n"],
-    }
-    rescored = {
-        **holdout2,
-        "meta": {**holdout2["meta"], "backend": "replay", "commit": "abc1234", "date": "2026-10-02"},
-        "metrics": {"ordnung": better},
-    }
-    rescored_section = section_of(
-        report.render_markdown([published], holdout2_run=holdout2, holdout2_rescored=rescored), heading
-    )
-    assert (
-        f"| **Ordnung, re-scored** (not held-out) | {report.rate(better['due_date_accuracy'])}"
-        in rescored_section
-    )
-    assert "so the holdout2 split is no longer held-out for it" in " ".join(rescored_section.split())
-    other_split = {**rescored, "meta": {**rescored["meta"], "split": "holdout"}}
-    live = {**rescored, "meta": {**rescored["meta"], "backend": "live"}}
-    for bad in (other_split, live):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout2_run=holdout2, holdout2_rescored=bad)
-    with pytest.raises(ValueError):
-        report.render_markdown([published], holdout2_rescored=rescored)
-    # the command line renders it from the results files, with or without the holdout run, and never as the headline
-    paths = {name: tmp_path / f"{name}.json" for name in ("published", "holdout", "holdout2", "rescored")}
-    for name, results in (
-        ("published", published),
-        ("holdout", holdout),
-        ("holdout2", holdout2),
-        ("rescored", rescored),
-    ):
-        report.write_json(paths[name], results)
-    docs, note = tmp_path / "page.md", tmp_path / "note.md"
-    note.write_text("Recorded once,\n  after the release.\n", encoding="utf-8")
-    chart = ["--docs", str(docs), "--chart", str(tmp_path / "chart.png")]
-    both = [
-        str(paths["published"]),
-        "--holdout-run",
-        str(paths["holdout"]),
-        "--holdout2-run",
-        str(paths["holdout2"]),
-    ]
-    assert (
-        report.main(
-            [*both, "--holdout2-rescored", str(paths["rescored"]), "--holdout2-note", str(note), *chart]
-        )
-        == 0
-    )
-    text = docs.read_text(encoding="utf-8")
-    assert holdout_heading in text and heading in text and "Ordnung, re-scored" in section_of(text, heading)
-    assert (
-        report.load_results(paths["holdout2"])["meta"]["holdout_note"] == "Recorded once, after the release."
-    )
-    assert "Recorded once, after the release." in section_of(text, heading)
-    for argv in (
-        [str(paths["holdout2"]), *chart],
-        [str(paths["published"]), "--holdout2-run", str(paths["published"]), *chart],
-        [str(paths["published"]), "--holdout2-rescored", str(paths["rescored"]), *chart],
-        [str(paths["published"]), "--holdout2-note", str(note), *chart],
-    ):
-        with pytest.raises(SystemExit):
-            report.main(argv)
-    err = capsys.readouterr().err
-    assert (
-        "--holdout2-rescored goes with --holdout2-run" in err
-        and "--holdout2-note goes with --holdout2-run" in err
-    )
-
-
-# --------------------------------------------------------------------------------------------------
-# The holdout3 split: written after the code freeze, audited blind, recorded once, a section of its own
-# --------------------------------------------------------------------------------------------------
-# The holdout3 letters stay unseen until their one recording: these tests never run the app on them. They
-# run on the holdout letters of ``HOLDOUT_IDS`` and label the run as a holdout3 run.
-
-
-async def _holdout3_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: Any
-) -> eval_run.RunOutcome:
-    """A synthetic run labelled holdout3: every condition, the three holdout letters (never a holdout3 letter),
-    the fake model."""
-    few = [e for e in load_manifest(MANIFEST) if e.id in HOLDOUT_IDS]
-    assert len(few) == len(HOLDOUT_IDS) and all(e.split == "holdout" for e in few)
-    monkeypatch.setattr(eval_run, "select_entries", lambda *args, **kwargs: list(few))
-    config = make_config(tmp_path, split="holdout3", ids=None, **overrides)
-    return await eval_run.run_benchmark(config, backend=FakeBackend(Responder()))
-
-
-async def test_the_holdout3_run_is_shown_in_a_section_of_its_own(
-    tmp_path: Path, held_out_runs: dict[str, dict[str, Any]], capsys: pytest.CaptureFixture[str]
-) -> None:
-    published = held_out_runs["published"]
-    holdout = held_out_runs["holdout"]
-    holdout2 = held_out_runs["holdout2"]
-    holdout3 = held_out_runs["holdout3"]
-    assert published is not None and holdout is not None and holdout2 is not None and holdout3 is not None
-    heading = "## Held-out run: the holdout3 split"
-    holdout_heading, holdout2_heading = (
-        "## Held-out run: the holdout split",
-        "## Held-out run: the holdout2 split",
-    )
-
-    def section_of(page: str, title: str) -> str:
-        return page.split(title, 1)[1].split("\n## ", 1)[0]
-
-    before = report.render_markdown([published], holdout_run=holdout, holdout2_run=holdout2)
-    assert heading not in before
-    page = report.render_markdown(
-        [published], holdout_run=holdout, holdout2_run=holdout2, holdout3_run=holdout3
-    )
-    section = section_of(page, heading)
-    # after the holdout2 section, before the method; the other sections are the same with or without it
-    assert (
-        page.index("## Headline")
-        < page.index(holdout_heading)
-        < page.index(holdout2_heading)
-        < page.index(heading)
-        < page.index("## Method")
-    )
-    for other in (holdout_heading, holdout2_heading, "## Headline", "## Method"):
-        assert section_of(page, other) == section_of(before, other)
-    line = report._held_out_line(holdout3)  # the intro gains one line, after the other held-out runs' lines
-    assert (
-        line in page.split("\n\n")[1]
-        and page.split("\n\n")[1].replace(line, "", 1) == before.split("\n\n")[1]
-    )
-    # the method sentence: written after the code freeze, audited blind, recorded once, nothing tuned on it
-    assert (
-        "**The holdout3 letters were written\nafter the code freeze, audited blind, are recorded once, and nothing "
-        "was tuned on them.**" in section
-    )
-    for condition in eval_run.CONDITIONS:
-        assert (
-            f"| **{report._label(condition)}** | {report.rate(holdout3['metrics'][condition]['due_date_accuracy'])}"
-            in section
-        )
-    assert f"| Published run, {published['meta']['split']} split |" in section
-    assert "Paired differences on the holdout3 letters" in section
-    assert "Ordnung got every dated item of the holdout3 split right." in section
-    intro = page.split("\n\n")[1]
-    assert "recorded once on the fresh holdout3 split" in intro and "written after the code freeze" in intro
-    reproduce = page.split("## Reproduce", 1)[1]
-    assert (
-        "python -m evals.run --split holdout3 --model claude-sonnet-5 " in reproduce
-        and "--holdout3-run" in reproduce
-    )
-    assert "--holdout3-run" not in before.split("## Reproduce", 1)[1]
-    # any slot takes a run on any held-out split; the section follows its split; the slots hold different splits
-    report.check_holdout_run(holdout3)
-    alone = report.render_markdown([published], holdout3_run=holdout3)
-    assert heading in alone and holdout_heading not in alone and holdout2_heading not in alone
-    assert heading in report.render_markdown([published], holdout_run=holdout3)
-    assert heading in report.render_markdown([published], holdout2_run=holdout3)
-    not_held_out = {**holdout3, "meta": {**holdout3["meta"], "split": "test"}}
-    filtered = {**holdout3, "meta": {**holdout3["meta"], "partial": True}}
-    no_ordnung = {**holdout3, "metrics": {c: m for c, m in holdout3["metrics"].items() if c != "ordnung"}}
-    for bad in (not_held_out, filtered, no_ordnung):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout3_run=bad)
-    for slots in ({"holdout_run": holdout3}, {"holdout2_run": holdout3}):
-        with pytest.raises(ValueError, match="two different held-out splits"):
-            report.render_markdown([published], holdout3_run=holdout3, **slots)
-    # a re-scored holdout3 run: one more row, labelled not held-out, a replay of the same split's recordings
-    better = json.loads(json.dumps(holdout3["metrics"]["ordnung"]))
-    better["due_date_accuracy"] = {
-        **better["due_date_accuracy"],
-        "value": 1.0,
-        "k": better["due_date_accuracy"]["n"],
-    }
-    rescored = {
-        **holdout3,
-        "meta": {**holdout3["meta"], "backend": "replay", "commit": "abc1234", "date": "2026-10-12"},
-        "metrics": {"ordnung": better},
-    }
-    rescored_section = section_of(
-        report.render_markdown([published], holdout3_run=holdout3, holdout3_rescored=rescored), heading
-    )
-    assert (
-        f"| **Ordnung, re-scored** (not held-out) | {report.rate(better['due_date_accuracy'])}"
-        in rescored_section
-    )
-    assert "so the holdout3 split is no longer held-out for it" in " ".join(rescored_section.split())
-    other_split = {**rescored, "meta": {**rescored["meta"], "split": "holdout2"}}
-    live = {**rescored, "meta": {**rescored["meta"], "backend": "live"}}
-    for bad in (other_split, live):
-        with pytest.raises(ValueError):
-            report.render_markdown([published], holdout3_run=holdout3, holdout3_rescored=bad)
-    with pytest.raises(ValueError):
-        report.render_markdown([published], holdout3_rescored=rescored)
-    # the command line renders it from the results files, beside the other held-out runs, and never as the headline
-    names = ("published", "holdout", "holdout2", "holdout3", "rescored")
-    paths = {name: tmp_path / f"{name}.json" for name in names}
-    for name, results in zip(names, (published, holdout, holdout2, holdout3, rescored), strict=True):
-        report.write_json(paths[name], results)
-    docs, note = tmp_path / "page.md", tmp_path / "note.md"
-    note.write_text("Recorded once,\n  after the code freeze.\n", encoding="utf-8")
-    chart = ["--docs", str(docs), "--chart", str(tmp_path / "chart.png")]
-    every = [
-        str(paths["published"]),
-        "--holdout-run",
-        str(paths["holdout"]),
-        "--holdout2-run",
-        str(paths["holdout2"]),
-        "--holdout3-run",
-        str(paths["holdout3"]),
-    ]
-    assert (
-        report.main(
-            [*every, "--holdout3-rescored", str(paths["rescored"]), "--holdout3-note", str(note), *chart]
-        )
-        == 0
-    )
-    text = docs.read_text(encoding="utf-8")
-    assert holdout_heading in text and holdout2_heading in text and heading in text
-    assert "Ordnung, re-scored" in section_of(text, heading)
-    assert (
-        report.load_results(paths["holdout3"])["meta"]["holdout_note"]
-        == "Recorded once, after the code freeze."
-    )
-    assert "Recorded once, after the code freeze." in section_of(text, heading)
-    for argv in (
-        [str(paths["holdout3"]), *chart],
-        [str(paths["published"]), "--holdout3-run", str(paths["published"]), *chart],
-        [str(paths["published"]), "--holdout3-rescored", str(paths["rescored"]), *chart],
-        [str(paths["published"]), "--holdout3-note", str(note), *chart],
-    ):
-        with pytest.raises(SystemExit):
-            report.main(argv)
-    err = capsys.readouterr().err
-    assert (
-        "--holdout3-rescored goes with --holdout3-run" in err
-        and "--holdout3-note goes with --holdout3-run" in err
-    )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2026,8 +1268,8 @@ def test_tool_condition_extends_the_llm_only_request(tmp_path: Path, monkeypatch
     only = conditions.baseline_request(entry, document, "llm_only", model="sonnet")
     tool = conditions.baseline_request(entry, document, "llm_rules_tool", model="sonnet")
     assert only.mcp_config is None and not only.allowed_tools and only.max_budget_usd is None
-    assert only.prompt_version.startswith("llm_only.s3.u2.d1.h")  # the recorded baselines keep their keys
-    assert tool.prompt_version.startswith("llm_rules_tool.s3.t1.u2.d1.h")
+    assert only.prompt_version.startswith("llm_only.s4.u2.d1.h")  # the system prompt says what each kind is
+    assert tool.prompt_version.startswith("llm_rules_tool.s4.t1.u2.d1.h")
     assert tool.prompt == only.prompt  # the same letter and question
     note = conditions.load_prompt("rules_tool")[1]
     assert tool.system == f"{only.system}\n\n{note}"  # the llm_only prompt plus one note on the tools
@@ -2085,165 +1327,6 @@ def test_only_compute_deadline_gives_a_tool_call_s_due_date() -> None:
     assert uses[3].error == "Error executing tool: nope" and uses[4].error == "no answer"
 
 
-async def test_a_condition_added_later_keeps_the_published_numbers(tmp_path: Path) -> None:
-    published = (
-        await eval_run.run_benchmark(
-            make_config(tmp_path, conditions=["ordnung", "llm_only", "llm_rules_text"], write_docs=False),
-            backend=FakeBackend(Responder()),
-        )
-    ).runs[0]
-    later = (
-        await eval_run.run_benchmark(
-            make_config(
-                tmp_path / "later", conditions=["llm_rules_tool"], run_date="2026-09-26", write_docs=False
-            ),
-            backend=FakeBackend(Responder()),
-        )
-    ).runs[0]
-    assert published.results is not None and later.results is not None and published.results_path is not None
-    before = published.results
-
-    merged = report.add_condition(before, later.results, "llm_rules_tool", note="The tool helped.")
-    assert merged["meta"]["conditions"] == ["ordnung", "llm_only", "llm_rules_text", "llm_rules_tool"]
-    for condition in ("ordnung", "llm_only", "llm_rules_text"):
-        assert merged["metrics"][condition] == before["metrics"][condition]  # untouched
-    for key, value in before["comparisons"].items():
-        assert merged["comparisons"][key] == value
-    assert "ordnung-vs-llm_rules_tool" in merged["comparisons"]
-    assert merged["metrics"]["llm_rules_tool"] == later.results["metrics"]["llm_rules_tool"]
-    added = merged["meta"]["added_conditions"]["llm_rules_tool"]
-    assert (added["date"], added["backend"], added["note"]) == ("2026-09-26", "fake", "The tool helped.")
-    page = report.render_markdown([merged])
-    assert "LLM + rules tool was run on 2026-09-26 (fake" in page
-    assert "**What this shows.** The tool helped." in page
-    # a later run on changed code is marked, and never set against the held-out Ordnung as "a difference"
-    assert "| **LLM + rules tool** † |" in page and "† LLM + rules tool ran on 2026-09-26" in page
-    assert "Ordnung − LLM + rules tool" not in page and "LLM + rules tool − LLM only: accuracy" in page
-    assert "Ordnung re-scored − LLM + rules tool" not in page  # no re-scored run to compare with
-    with_rescored = report.render_markdown([merged], rescored=merged)
-    assert "compare it with Ordnung re-scored after the fix" in with_rescored
-    assert "Ordnung re-scored − LLM + rules tool: accuracy" in with_rescored
-    assert "Compare it with Ordnung re-scored on that code" in with_rescored  # the headline's footnote
-    # the chart puts the later run next to Ordnung re-scored on the same code, in a panel of its own
-    held_out, fixed = report.chart_panels(merged, rescored=merged)
-    assert (held_out.title, held_out.conditions) == (
-        "Held-out run",
-        ["ordnung", "llm_only", "llm_rules_text"],
-    )
-    assert (fixed.title, fixed.conditions) == (
-        "After the engine fix (not held-out)",
-        ["ordnung", "llm_rules_tool"],
-    )
-    assert fixed.groups[0][1]["ordnung"] == merged["metrics"]["ordnung"]["due_date_accuracy"]
-    svg = report.svg_chart(merged, rescored=merged)
-    assert "After the engine fix (not held-out)" in svg and "Held-out run" in svg
-    assert "next to Ordnung's held-out outputs re-scored with it" in svg
-    (alone,) = report.chart_panels(merged)  # without a re-scored run: one panel and a warning note
-    assert alone.title is None and "not comparable with the held-out run" in report.svg_chart(merged)
-    assert "ran later" not in report.svg_chart(before) and len(report.chart_panels(before)) == 1
-
-    with pytest.raises(ValueError, match="differ in split"):
-        report.add_condition(
-            before, {**later.results, "meta": {**later.results["meta"], "split": "test"}}, "x"
-        )
-    partial = {**later.results, "entries": later.results["entries"][1:]}
-    with pytest.raises(ValueError, match="no answer for 1 letter"):
-        report.add_condition(before, partial, "llm_rules_tool")
-    # the published conditions can't be swapped for another run's; a condition added later can
-    for original in ("ordnung", "llm_only", "llm_rules_text"):
-        with pytest.raises(ValueError, match=f"{original} is one of the run's own conditions"):
-            report.add_condition(before, published.results, original)
-        with pytest.raises(ValueError, match="one of the run's own conditions"):
-            report.add_condition(merged, published.results, original)
-    again = report.add_condition(merged, later.results, "llm_rules_tool", note="Recorded again.")
-    assert again["meta"]["added_conditions"]["llm_rules_tool"]["note"] == "Recorded again."
-    assert again["metrics"]["ordnung"] == before["metrics"]["ordnung"]
-    # recording a condition again is never silent: the replaced recording's score stays next to the number
-    first = merged["metrics"]["llm_rules_tool"]["due_date_accuracy"]
-    (replaced,) = again["meta"]["added_conditions"]["llm_rules_tool"]["earlier_recordings"]
-    assert (replaced["date"], replaced["k"], replaced["n"]) == ("2026-09-26", first["k"], first["n"])
-    assert "earlier_recordings" not in merged["meta"]["added_conditions"]["llm_rules_tool"]
-    score = f"{first['value'] * 100:.1f}".removesuffix(".0")
-    page_again = report.render_markdown([again])
-    footnote = next(line for line in page_again.splitlines() if line.startswith("† LLM + rules tool"))
-    assert "This is the second recording of it on this split" in footnote and f"scored {score} %" in footnote
-    assert f"LLM + rules tool: second recording; earlier: {score} %" in report.svg_chart(again)
-    third = report.add_condition(again, later.results, "llm_rules_tool")
-    assert len(third["meta"]["added_conditions"]["llm_rules_tool"]["earlier_recordings"]) == 2
-    assert "This is the third recording" in report.render_markdown([third])
-    # what every recording cost (both splits, kept by hand) is shown with it and survives a replacement
-    assert "Recording it cost" not in report.render_markdown([third])
-    third["meta"]["added_conditions"]["llm_rules_tool"]["recording_spend"] = [
-        {"split": "dev", "commit": "a", "calls": 28, "cost_usd": 1.4477},
-        {"split": "test", "commit": "a", "calls": 63, "cost_usd": 3.4003},
-        {"split": "test", "commit": "b", "calls": 63, "cost_usd": 3.5036},
-    ]
-    fourth = report.add_condition(third, later.results, "llm_rules_tool")
-    spent = next(
-        line
-        for line in report.render_markdown([fourth]).splitlines()
-        if line.startswith("† LLM + rules tool")
-    )
-    assert (
-        "Recording it cost at least $8.35 (API-equivalent): 3 live recordings, in order dev $1.45; test "
-        "$3.40, $3.50, plus smoke runs of a few letters whose cost was not recorded." in spent
-    )
-    assert "budget" not in spent
-    # the page says how to record the added condition again without replacing it (only --help did)
-    reproduce = report.render_markdown([fourth]).split("## Reproduce", 1)[1]
-    assert "--conditions llm_rules_tool`, which never rewrites this page" in reproduce
-    assert "--add-condition llm_rules_tool=evals/results/<new run>.json" in reproduce
-    assert "--add-condition" not in report.render_markdown([before]).split("## Reproduce", 1)[1]
-    # with the budget set for it, the page says plainly whether it was kept ($14.91 of "well
-    # under $15", smoke runs uncounted, was reported as "at the ceiling")
-    fourth["meta"]["added_conditions"]["llm_rules_tool"]["recording_budget_usd"] = 9
-    fifth = report.add_condition(fourth, later.results, "llm_rules_tool")
-    assert fifth["meta"]["added_conditions"]["llm_rules_tool"]["recording_budget_usd"] == 9  # carried over
-    over = report.recording_spend_text(fifth["meta"]["added_conditions"]["llm_rules_tool"])
-    assert over.endswith(
-        "The budget for recording it was $9.00, to stay well under: the counted spend alone came within a "
-        "tenth of it, and the smoke runs come on top, so that budget was not kept."
-    )
-    fifth["meta"]["added_conditions"]["llm_rules_tool"]["recording_budget_usd"] = 15
-    kept = report.recording_spend_text(fifth["meta"]["added_conditions"]["llm_rules_tool"])
-    assert kept.endswith("The budget for recording it was $15.00.") and "not kept" not in kept
-    # the re-scored table does not put a condition recorded after the fix under "held-out"
-    rescored_section = report.render_markdown([again], rescored=again).split("## After the held-out run", 1)[
-        1
-    ]
-    row = next(line for line in rescored_section.splitlines() if line.startswith("| **LLM + rules tool**"))
-    assert "n/a (recorded after the fix)" in row
-    ordnung_row = next(line for line in rescored_section.splitlines() if line.startswith("| **Ordnung**"))
-    assert "n/a" not in ordnung_row
-
-    # The same through the CLI, rewriting the published results file in place.
-    later_path = tmp_path / "later.json"
-    report.write_json(later_path, later.results)
-    note = tmp_path / "note.md"
-    note.write_text("Written after\nlooking at the data.\n", encoding="utf-8")
-    docs = tmp_path / "evals.md"
-    args = [
-        str(published.results_path),
-        "--add-condition",
-        f"llm_rules_tool={later_path}",
-        "--note",
-        str(note),
-    ]
-    assert report.main([*args, "--docs", str(docs), "--chart", str(tmp_path / "chart.png")]) == 0
-    rewritten = report.load_results(published.results_path)
-    assert (
-        rewritten["meta"]["added_conditions"]["llm_rules_tool"]["note"]
-        == "Written after looking at the data."
-    )
-    assert "## An agent with a calculator" in docs.read_text(encoding="utf-8")
-    with pytest.raises(SystemExit):
-        report.main([str(published.results_path), "--add-condition", "llm_rules_tool"])
-    held_out = published.results_path.read_bytes()
-    with pytest.raises(SystemExit):  # a usage error, not a traceback, and the file is untouched
-        report.main([str(published.results_path), "--add-condition", f"ordnung={later_path}"])
-    assert published.results_path.read_bytes() == held_out
-
-
 def test_the_benchmarks_rule_context_marks_court_letters_as_the_app_does() -> None:
     """Like ``ingest.plan.rule_context``, a court's (or labour court's) letter is marked as
     one from the sender's name, and the end a termination announces is graded against the pages."""
@@ -2276,6 +1359,53 @@ def test_the_benchmarks_rule_context_marks_court_letters_as_the_app_does() -> No
         doc_id="x", page=1, width=1, height=1, text=quote, words=[], text_source="text", image_path=""
     )
     assert ordnung_rule_context(entry, notice, [page]).end_date_grounding == "none"  # misread end
+
+
+def test_the_benchmarks_rule_context_is_the_apps(tmp_path: Path) -> None:
+    """Every field but the Länder, which the benchmark takes from its entry: a dismissal without notice period (whose
+    registration as a job seeker counts from its arrival), a court named by its abbreviation, a social court, a lease."""
+    from evals.conditions import ordnung_rule_context
+
+    from ordnung.db.store import Store
+    from ordnung.ingest.plan import rule_context
+    from ordnung.models import DocumentExtraction
+
+    entry = next(iter(load_manifest(MANIFEST)))
+    document = Store(tmp_path / "ordnung.db").add_document(
+        sha256="e" * 64, filename="x", mime="application/pdf", file_path="x"
+    )
+    fristlos = {
+        "type": "termination_by_provider",
+        "quote": "hiermit kündigen wir das Arbeitsverhältnis fristlos",
+    }
+    marked = {}
+    for name, sender_kind, kind, change in (
+        ("Muster GmbH", "employer", "employment", fristlos),
+        ("AG Hagen", "authority", "authority_letter", None),
+        ("Sozialgericht Hagen", "authority", "authority_letter", None),
+        ("Hausverwaltung Muster", "landlord", "rent_lease", None),
+    ):
+        reading = DocumentExtraction.model_validate(
+            {
+                "kind": kind,
+                "title": "Fristlose Kündigung" if change else "Letter",
+                "summary": "",
+                "explanation": "",
+                "document_date": "2026-12-01",
+                "sender": {"name": name, "kind": sender_kind},
+                "change": change,
+            }
+        )
+        ours = ordnung_rule_context(entry, reading)
+        app = rule_context(None, document, reading, entry.today_date)
+        assert ours == dataclasses.replace(app, region=ours.region, recipient_region=ours.recipient_region)
+        marked[name] = (ours.ends_on_arrival, ours.court, ours.social_court, ours.rent)
+    assert marked == {
+        "Muster GmbH": (True, False, False, False),
+        "AG Hagen": (False, True, False, False),
+        "Sozialgericht Hagen": (False, True, True, False),
+        "Hausverwaltung Muster": (False, False, False, True),
+    }
 
 
 def test_eval_help_names_the_real_default_model() -> None:

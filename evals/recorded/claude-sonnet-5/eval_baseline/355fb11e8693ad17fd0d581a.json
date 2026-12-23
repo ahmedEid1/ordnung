@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"be0ece5642d19258ee4d9bbaf8365773ce7c7ead6cd297f317099213a322f6b6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T07:14:48+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Amtsgericht Tonsteinbach – Zentrales Mahngericht\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-2290385-0-9\"}],\"amounts\":[2265,28.4,57.5,219.7,2570.6],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the total claimed amount (if considered justified)\",\"quote\":\"Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.\",\"computation\":\"Service of the Mahnbescheid was by Ersatzzustellung to an adult family member (the husband) on Monday, 21.12.2026, and the letter itself states the period begins on the day of that hand-over, not on later actual receipt. Under §187 Abs. 1 BGB the day of the triggering event (21.12.2026) is not counted, so the two-week period starts 22.12.2026. Under §188 Abs. 2 BGB a period specified in weeks ends with the expiry of the day of the second week bearing the same name as the day of the triggering event, i.e. the Monday two weeks after 21.12.2026, which is 04.01.2027. 04.01.2027 is a Monday and not a public holiday in NW, so no shift under §193 BGB is needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":2570.6},{\"kind\":\"deadline\",\"title\":\"File Widerspruch with the court (if the claim is contested)\",\"quote\":\"Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.\",\"computation\":\"Same two-week period as the payment deadline above, running from the Ersatzzustellung on Monday, 21.12.2026 (day of delivery excluded per §187 Abs. 1 BGB, period starts 22.12.2026) and ending, per §188 Abs. 2 BGB, on the corresponding weekday two weeks later: 04.01.2027 (Monday), which is not a weekend day or NW public holiday, so it is the final day the Widerspruch must reach the court.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The time limit began running on 21.12.2026 when the document was handed to the addressee's husband (Ersatzzustellung), not when the addressee herself actually saw it, so the 04.01.2027 deadline applies even if she only read the letter later; she should verify the exact hand-over date with her husband.\",\"Payment, if made, goes to the Hausverwaltung (landlord's managing agent) rather than the court — double-check the payee and account details stated on the official form before transferring any money.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Amtsgericht Tonsteinbach – Zentrales Mahngericht",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-2290385-0-9"
+        }
+      ],
+      "amounts": [
+        2265,
+        28.4,
+        57.5,
+        219.7,
+        2570.6
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the total claimed amount (if considered justified)",
+          "quote": "Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.",
+          "computation": "Service of the Mahnbescheid was by Ersatzzustellung to an adult family member (the husband) on Monday, 21.12.2026, and the letter itself states the period begins on the day of that hand-over, not on later actual receipt. Under §187 Abs. 1 BGB the day of the triggering event (21.12.2026) is not counted, so the two-week period starts 22.12.2026. Under §188 Abs. 2 BGB a period specified in weeks ends with the expiry of the day of the second week bearing the same name as the day of the triggering event, i.e. the Monday two weeks after 21.12.2026, which is 04.01.2027. 04.01.2027 is a Monday and not a public holiday in NW, so no shift under §193 BGB is needed.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 2570.6
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch with the court (if the claim is contested)",
+          "quote": "Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.",
+          "computation": "Same two-week period as the payment deadline above, running from the Ersatzzustellung on Monday, 21.12.2026 (day of delivery excluded per §187 Abs. 1 BGB, period starts 22.12.2026) and ending, per §188 Abs. 2 BGB, on the corresponding weekday two weeks later: 04.01.2027 (Monday), which is not a weekend day or NW public holiday, so it is the final day the Widerspruch must reach the court.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The time limit began running on 21.12.2026 when the document was handed to the addressee's husband (Ersatzzustellung), not when the addressee herself actually saw it, so the 04.01.2027 deadline applies even if she only read the letter later; she should verify the exact hand-over date with her husband.",
+        "Payment, if made, goes to the Hausverwaltung (landlord's managing agent) rather than the court — double-check the payee and account details stated on the official form before transferring any money."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5186,
+      "cache_read_tokens": 9734,
+      "cache_creation_tokens": 6298,
+      "cost_usd": 0.0790068,
+      "duration_ms": 50259,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

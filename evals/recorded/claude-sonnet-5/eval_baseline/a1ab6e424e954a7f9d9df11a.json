@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"16e1d6ab27b300cedf33b7d69945efd5507e0abfeca120ae7f7b74f5169eaac7\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T04:03:46+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musteropalroda\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"GrESt 162/2611/04473\"}],\"amounts\":[9300],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay Grunderwerbsteuer\",\"quote\":\"Die Steuer von 9.300,00 € wird einen Monat nach der Bekanntgabe dieses Bescheids fällig (§ 15 Satz 1 GrEStG).\",\"computation\":\"Letter is dated Fri 18.12.2026 (Finanzamt, tax law, §122 Abs.2 Nr.1 AO); no separate 'zur Post gegeben' date is stated, so posting day = letter date, 18.12.2026. Delivery (Bekanntgabe) = 4th day after posting (§122 Abs.2 Nr.1 AO): 19.,20.,21.,22.12.2026 → Tue 22.12.2026. 22.12. is not a Saturday, Sunday or holiday in Thüringen, so §108 Abs.3 AO does not shift it. The tax is due one month after Bekanntgabe (§108 Abs.1 AO with §§187 Abs.1, 188 Abs.2 BGB): start day 22.12.2026 not counted, same-numbered day one month later = 22.01.2027 (Friday). Not a weekend/holiday, no further shift.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":9300},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the tax assessment\",\"quote\":\"Ihr Einspruch muss beim Finanzamt Musteropalroda binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen;\",\"computation\":\"Same deemed delivery (Bekanntgabe) as above: posted 18.12.2026, deemed delivered 4th day after = Tue 22.12.2026 (§122 Abs.2 Nr.1 AO), no weekend/holiday shift needed for that day. Einspruch period is one month after Bekanntgabe (§355 Abs.1 AO, §108 Abs.1 AO with §§187 Abs.1, 188 Abs.2 BGB): 22.12.2026 + 1 month = 22.01.2027 (Friday), which is not a Saturday, Sunday or holiday in Thüringen (the Finanzamt's seat), so no shift under §108 Abs.3 AO applies.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musteropalroda",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "GrESt 162/2611/04473"
+        }
+      ],
+      "amounts": [
+        9300
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay Grunderwerbsteuer",
+          "quote": "Die Steuer von 9.300,00 € wird einen Monat nach der Bekanntgabe dieses Bescheids fällig (§ 15 Satz 1 GrEStG).",
+          "computation": "Letter is dated Fri 18.12.2026 (Finanzamt, tax law, §122 Abs.2 Nr.1 AO); no separate 'zur Post gegeben' date is stated, so posting day = letter date, 18.12.2026. Delivery (Bekanntgabe) = 4th day after posting (§122 Abs.2 Nr.1 AO): 19.,20.,21.,22.12.2026 → Tue 22.12.2026. 22.12. is not a Saturday, Sunday or holiday in Thüringen, so §108 Abs.3 AO does not shift it. The tax is due one month after Bekanntgabe (§108 Abs.1 AO with §§187 Abs.1, 188 Abs.2 BGB): start day 22.12.2026 not counted, same-numbered day one month later = 22.01.2027 (Friday). Not a weekend/holiday, no further shift.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": 9300
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the tax assessment",
+          "quote": "Ihr Einspruch muss beim Finanzamt Musteropalroda binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen;",
+          "computation": "Same deemed delivery (Bekanntgabe) as above: posted 18.12.2026, deemed delivered 4th day after = Tue 22.12.2026 (§122 Abs.2 Nr.1 AO), no weekend/holiday shift needed for that day. Einspruch period is one month after Bekanntgabe (§355 Abs.1 AO, §108 Abs.1 AO with §§187 Abs.1, 188 Abs.2 BGB): 22.12.2026 + 1 month = 22.01.2027 (Friday), which is not a Saturday, Sunday or holiday in Thüringen (the Finanzamt's seat), so no shift under §108 Abs.3 AO applies.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4224,
+      "cache_read_tokens": 33802,
+      "cache_creation_tokens": 5119,
+      "cost_usd": 0.0694844,
+      "duration_ms": 38558,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

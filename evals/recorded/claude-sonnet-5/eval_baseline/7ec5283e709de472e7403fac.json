@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6a12ce144dccdd4269cc6d60517bebfb0778daf7fe8870461666118f15fd3381\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-19\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-relative_business_days-C2"
+    ],
+    "prompt_head": "Today is Friday, 2025-12-19 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T00:07:59+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"bank_letter\",\"sender_name\":\"Muster Bank AG\",\"document_date\":\"2025-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"7712 0045 88\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Submit ID copy and self-disclosure form\",\"quote\":\"Bitte reichen Sie die Unterlagen binnen 8 Werktagen (Montag bis Samstag, ohne Feiertage) nach dem Datum dieses Schreibens ein.\",\"computation\":\"This is a private-law request from a bank, so §187 Abs. 1 BGB applies: the day of the triggering event (the letter's date, 2025-12-18) is not counted; the period starts the next day, 2025-12-19. 'Werktage' are defined by the letter itself as Monday–Saturday excluding public holidays, so Sundays and NW public holidays are skipped when counting. Counting 8 such days from 2025-12-19: Fri 19.12 (1), Sat 20.12 (2), Sun 21.12 skipped, Mon 22.12 (3), Tue 23.12 (4), Wed 24.12 (5) [24.12 is not a statutory holiday in NW], Thu 25.12 Christmas Day skipped (holiday), Fri 26.12 2nd Christmas Day skipped (holiday), Sat 27.12 (6), Sun 28.12 skipped, Mon 29.12 (7), Tue 30.12 (8). The 8th working day is Tuesday, 2025-12-30.\",\"due_date\":\"2025-12-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "bank_letter",
+      "sender_name": "Muster Bank AG",
+      "document_date": "2025-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "7712 0045 88"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit ID copy and self-disclosure form",
+          "quote": "Bitte reichen Sie die Unterlagen binnen 8 Werktagen (Montag bis Samstag, ohne Feiertage) nach dem Datum dieses Schreibens ein.",
+          "computation": "This is a private-law request from a bank, so §187 Abs. 1 BGB applies: the day of the triggering event (the letter's date, 2025-12-18) is not counted; the period starts the next day, 2025-12-19. 'Werktage' are defined by the letter itself as Monday–Saturday excluding public holidays, so Sundays and NW public holidays are skipped when counting. Counting 8 such days from 2025-12-19: Fri 19.12 (1), Sat 20.12 (2), Sun 21.12 skipped, Mon 22.12 (3), Tue 23.12 (4), Wed 24.12 (5) [24.12 is not a statutory holiday in NW], Thu 25.12 Christmas Day skipped (holiday), Fri 26.12 2nd Christmas Day skipped (holiday), Sat 27.12 (6), Sun 28.12 skipped, Mon 29.12 (7), Tue 30.12 (8). The 8th working day is Tuesday, 2025-12-30.",
+          "due_date": "2025-12-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2082,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1724,
+      "cost_usd": 0.0284656,
+      "duration_ms": 18397,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

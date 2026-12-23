@@ -21,7 +21,7 @@ EMPTY = {"members": [], "filed": {}, "mine": [], "suggested": {}, "version": "4f
 SAM, ALEX, MIA = "Sam Rivera", "Alex Rivera", "Mia Rivera"
 DEMO_DB = Path(__file__).resolve().parents[1] / "src" / "ordnung" / "demo" / "demo_db"
 #: Ask's ledger fingerprint of the demo without a household, the one its answers were recorded with.
-DEMO_FINGERPRINT = "6d63e0d2ead937a6c8e4fd974c537b368c20101035bd70fc8f1038096a550b08"
+DEMO_FINGERPRINT = "66dba63a60401c008b7f91d8c1bec4227a63b528682ad86e2bfba5ab8e39f031"
 
 
 def _letter(store: Store, name: str, recipient: str | None, *, source: str = "upload") -> str:

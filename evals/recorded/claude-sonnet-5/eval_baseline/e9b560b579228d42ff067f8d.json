@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5620ec7fe7c725284d206d2dde81eee48c6ad5571d6203a32b11f2ada8a3552b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-invoice_relative-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T18:02:22+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1777.26,1741.71],\"contract\":null,\"document_date\":\"2026-12-16\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay electrician's invoice for wallbox installation\",\"quote\":\"Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.\",\"computation\":\"Private sender (a company), so the 30-day payment period runs from the stated start, the invoice date 16.12.2026 (Wednesday) (§ 187 Abs. 1 BGB: the day of the event itself is not counted). 16.12.2026 + 30 days = 15.01.2027, a Friday. This is a normal working day, so no shift under § 193 BGB is needed. (An optional 2% early-payment discount applies only if paid within 8 days of the invoice date, i.e. by 24.12.2026, reducing the amount to €1,741.71 — this is a voluntary Skonto option, not a separate deadline.)\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":1777.26}],\"kind\":\"invoice\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"EM-26-1207\"},{\"label\":\"Kundennummer\",\"value\":\"40915\"}],\"remedy_type\":\"none\",\"sender_name\":\"Elektrotechnik Musterbuhne GmbH\",\"warnings\":[\"The 'Kundennummer' value (40915) is inferred from a garbled address block where the customer number label and postal code appear to have been merged in the source text — please verify this against the original invoice.\",\"Two postal codes appear in the address block (40915 and 26802 Musterbuhnhafen); the sender's and customer's city (26802 Musterbuhnhafen) was used as the actual location, consistent with both parties being in the same town for a home installation job.\"]}",
+    "data": {
+      "amounts": [
+        1777.26,
+        1741.71
+      ],
+      "contract": null,
+      "document_date": "2026-12-16",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay electrician's invoice for wallbox installation",
+          "quote": "Der Betrag ist ohne Abzug fällig 30 Tage nach Rechnungsdatum.",
+          "computation": "Private sender (a company), so the 30-day payment period runs from the stated start, the invoice date 16.12.2026 (Wednesday) (§ 187 Abs. 1 BGB: the day of the event itself is not counted). 16.12.2026 + 30 days = 15.01.2027, a Friday. This is a normal working day, so no shift under § 193 BGB is needed. (An optional 2% early-payment discount applies only if paid within 8 days of the invoice date, i.e. by 24.12.2026, reducing the amount to €1,741.71 — this is a voluntary Skonto option, not a separate deadline.)",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": 1777.26
+        }
+      ],
+      "kind": "invoice",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "EM-26-1207"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "40915"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Elektrotechnik Musterbuhne GmbH",
+      "warnings": [
+        "The 'Kundennummer' value (40915) is inferred from a garbled address block where the customer number label and postal code appear to have been merged in the source text — please verify this against the original invoice.",
+        "Two postal codes appear in the address block (40915 and 26802 Musterbuhnhafen); the sender's and customer's city (26802 Musterbuhnhafen) was used as the actual location, consistent with both parties being in the same town for a home installation job."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3351,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1995,
+      "cost_usd": 0.044647799999999994,
+      "duration_ms": 34825,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

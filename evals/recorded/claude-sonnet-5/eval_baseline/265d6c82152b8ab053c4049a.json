@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"e540a273bcf74126bc9889edd35aca54b31dd29e234c7c0ee245fd2e80301fc3\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T02:07:39+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Gesine und Arne Tonhausen\",\"document_date\":\"2026-12-21\",\"references\":[],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Tenancy ends (ordinary termination for owner's own use)\",\"quote\":\"Wir kündigen das Mietverhältnis daher ordentlich zum 31.05.2027.\",\"computation\":\"The letter states the termination date explicitly in writing as 31.05.2027. This is the calendar date on which the tenancy (and thus the tenant's obligation to vacate) ends; no period calculation is required since the date is given directly.\",\"due_date\":\"2027-05-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Tenant's deadline to object to the termination (§§574-574b BGB)\",\"quote\":\"Ihr Widerspruch muss uns in Textform, also etwa als Brief oder E-Mail, bis spätestens 31.03.2027 erreichen.\",\"computation\":\"The landlords explicitly name 31.03.2027 as the last day the tenant's objection (Widerspruch) in text form must reach them, invoking §§574-574b BGB. The date is stated directly in the letter, so no separate period calculation is needed; 31.03.2027 falls on a Wednesday, a regular business day in Niedersachsen, so no weekend/holiday shift applies.\",\"due_date\":\"2027-03-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Gesine und Arne Tonhausen",
+      "document_date": "2026-12-21",
+      "references": [],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Tenancy ends (ordinary termination for owner's own use)",
+          "quote": "Wir kündigen das Mietverhältnis daher ordentlich zum 31.05.2027.",
+          "computation": "The letter states the termination date explicitly in writing as 31.05.2027. This is the calendar date on which the tenancy (and thus the tenant's obligation to vacate) ends; no period calculation is required since the date is given directly.",
+          "due_date": "2027-05-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Tenant's deadline to object to the termination (§§574-574b BGB)",
+          "quote": "Ihr Widerspruch muss uns in Textform, also etwa als Brief oder E-Mail, bis spätestens 31.03.2027 erreichen.",
+          "computation": "The landlords explicitly name 31.03.2027 as the last day the tenant's objection (Widerspruch) in text form must reach them, invoking §§574-574b BGB. The date is stated directly in the letter, so no separate period calculation is needed; 31.03.2027 falls on a Wednesday, a regular business day in Niedersachsen, so no weekend/holiday shift applies.",
+          "due_date": "2027-03-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2117,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2047,
+      "cost_usd": 0.0301076,
+      "duration_ms": 21194,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

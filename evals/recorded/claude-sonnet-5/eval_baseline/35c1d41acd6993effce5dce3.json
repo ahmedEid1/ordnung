@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1e2b102bc96b149e2677313442ba5a27cfc6adaf9d76ec3c44fa7ab4d27304b1\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T02:35:06+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Möbelwerk Spinell GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Auftrag\",\"value\":\"SP-2-60418\"},{\"label\":\"Lieferschein\",\"value\":\"LS-3/3\"}],\"amounts\":[2320],\"items\":[{\"kind\":\"deadline\",\"title\":\"Withdraw from wardrobe purchase contract (Widerruf)\",\"quote\":\"Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen.\",\"computation\":\"This is a goods purchase delivered in three partial shipments (Spedition 10.12.2026, Paketdienst 15.12.2026, final assembly/Innenausstattung 21.12.2026). Per the letter's own Widerrufsbelehrung, for goods delivered in several partial shipments the 14-day withdrawal period only starts on the day the last partial shipment is received ('beginnt die Frist erst an dem Tag, an dem Sie die letzte davon erhalten haben; bei Ihnen ist das die heutige Lieferung'), i.e. 21.12.2026, the date on which the letter was handed over at acceptance ('Dieses Schreiben haben Sie bei der Abnahme erhalten'). This is a private seller, so no deemed-delivery rule applies; the stated receipt day governs directly (§ 356 Abs. 2 BGB). Under § 187 Abs. 1 BGB the day of receipt (21.12.2026) is not counted; counting 14 days: 22 Dec=1 ... 4 Jan 2027=14th day. 4 January 2027 is a Monday (23 Dec 2026 given as Wednesday → 28 Dec Mon, 4 Jan Mon), not a Saturday/Sunday/holiday, so § 193 BGB causes no shift. Sending the withdrawal notice before the end of this period suffices ('Es genügt, wenn Sie den Widerruf vor dem Ende der Frist auf den Weg bringen.').\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Möbelwerk Spinell GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "SP-2-60418"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-3/3"
+        }
+      ],
+      "amounts": [
+        2320
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Withdraw from wardrobe purchase contract (Widerruf)",
+          "quote": "Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen.",
+          "computation": "This is a goods purchase delivered in three partial shipments (Spedition 10.12.2026, Paketdienst 15.12.2026, final assembly/Innenausstattung 21.12.2026). Per the letter's own Widerrufsbelehrung, for goods delivered in several partial shipments the 14-day withdrawal period only starts on the day the last partial shipment is received ('beginnt die Frist erst an dem Tag, an dem Sie die letzte davon erhalten haben; bei Ihnen ist das die heutige Lieferung'), i.e. 21.12.2026, the date on which the letter was handed over at acceptance ('Dieses Schreiben haben Sie bei der Abnahme erhalten'). This is a private seller, so no deemed-delivery rule applies; the stated receipt day governs directly (§ 356 Abs. 2 BGB). Under § 187 Abs. 1 BGB the day of receipt (21.12.2026) is not counted; counting 14 days: 22 Dec=1 ... 4 Jan 2027=14th day. 4 January 2027 is a Monday (23 Dec 2026 given as Wednesday → 28 Dec Mon, 4 Jan Mon), not a Saturday/Sunday/holiday, so § 193 BGB causes no shift. Sending the withdrawal notice before the end of this period suffices ('Es genügt, wenn Sie den Widerruf vor dem Ende der Frist auf den Weg bringen.').",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4574,
+      "cache_read_tokens": 33736,
+      "cache_creation_tokens": 5784,
+      "cost_usd": 0.0756312,
+      "duration_ms": 42443,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

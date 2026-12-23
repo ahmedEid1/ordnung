@@ -1,0 +1,135 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"9049e4d7552f74de544969358f0ec22f4858c4f3aa89bab12440a33a33a5945f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:34:56+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417092-0-3\"},{\"label\":\"Rechnungsnummer\",\"value\":\"U-26-0812\"}],\"amounts\":[1180,23.61,108,41,25,1377.61],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Mahnbescheid (or pay)\",\"quote\":\"Frist: zwei Wochen ab Zustellung.\",\"computation\":\"The letter itself states the actual delivery date on the envelope: 'Dieser Bescheid wurde am Samstag, 19.12.2026 in den Briefkasten der Empfängerin eingelegt; dasselbe Datum hat der Zusteller auf dem Umschlag vermerkt.' This is a documented formal service (no deemed-delivery fiction needed). Per § 187 Abs. 1 BGB / § 222 Abs. 1 ZPO, the day of delivery (Sat 19.12.2026) is not counted; counting starts 20.12.2026. Two weeks later (§ 188 Abs. 1, 2 BGB) falls on Saturday 02.01.2027. Since that is a Saturday, § 222 Abs. 2 ZPO shifts the deadline to the next business day: Monday 04.01.2027. (New Year's Day, 01.01.2027, a public holiday, falls within the same weekend window.)\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total claimed amount to the Antragstellerin (if the claim is accepted)\",\"quote\":\"Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.\",\"computation\":\"Same two-week period as the objection deadline: delivery on Sat 19.12.2026 (stated on the letter and the envelope) is not counted (§ 187 Abs. 1 BGB); two weeks later is Sat 02.01.2027; as a private-law payment deadline this shifts under § 193 BGB to the next business day, Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":1377.61}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is a court-issued Mahnbescheid: the court has NOT checked whether the claimed debt is actually justified — before paying, verify the underlying invoice (U-26-0812) and the claimed interest/collection fees are correct, or file the enclosed Widerspruch form (no reason needs to be given) by 2027-01-04.\",\"The letter states delivery occurred on a Saturday (19.12.2026) with the date noted by the postal carrier on the envelope; this unusual but explicitly documented delivery date was used as the start of the two-week period — double-check the actual envelope/postmark if you have it.\",\"No IBAN or bank details for the Antragstellerin appear on this page; before transferring any money, obtain and verify the payee's account details independently rather than trusting any payment instructions that might appear elsewhere in the full document.\",\"A late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued, per the letter itself ('Ein verspäteter Widerspruch wird noch beachtet, solange kein Vollstreckungsbescheid verfügt worden ist.') — but do not rely on this and aim to meet 2027-01-04.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417092-0-3"
+        },
+        {
+          "label": "Rechnungsnummer",
+          "value": "U-26-0812"
+        }
+      ],
+      "amounts": [
+        1180,
+        23.61,
+        108,
+        41,
+        25,
+        1377.61
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Mahnbescheid (or pay)",
+          "quote": "Frist: zwei Wochen ab Zustellung.",
+          "computation": "The letter itself states the actual delivery date on the envelope: 'Dieser Bescheid wurde am Samstag, 19.12.2026 in den Briefkasten der Empfängerin eingelegt; dasselbe Datum hat der Zusteller auf dem Umschlag vermerkt.' This is a documented formal service (no deemed-delivery fiction needed). Per § 187 Abs. 1 BGB / § 222 Abs. 1 ZPO, the day of delivery (Sat 19.12.2026) is not counted; counting starts 20.12.2026. Two weeks later (§ 188 Abs. 1, 2 BGB) falls on Saturday 02.01.2027. Since that is a Saturday, § 222 Abs. 2 ZPO shifts the deadline to the next business day: Monday 04.01.2027. (New Year's Day, 01.01.2027, a public holiday, falls within the same weekend window.)",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total claimed amount to the Antragstellerin (if the claim is accepted)",
+          "quote": "Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.",
+          "computation": "Same two-week period as the objection deadline: delivery on Sat 19.12.2026 (stated on the letter and the envelope) is not counted (§ 187 Abs. 1 BGB); two weeks later is Sat 02.01.2027; as a private-law payment deadline this shifts under § 193 BGB to the next business day, Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 1377.61
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is a court-issued Mahnbescheid: the court has NOT checked whether the claimed debt is actually justified — before paying, verify the underlying invoice (U-26-0812) and the claimed interest/collection fees are correct, or file the enclosed Widerspruch form (no reason needs to be given) by 2027-01-04.",
+        "The letter states delivery occurred on a Saturday (19.12.2026) with the date noted by the postal carrier on the envelope; this unusual but explicitly documented delivery date was used as the start of the two-week period — double-check the actual envelope/postmark if you have it.",
+        "No IBAN or bank details for the Antragstellerin appear on this page; before transferring any money, obtain and verify the payee's account details independently rather than trusting any payment instructions that might appear elsewhere in the full document.",
+        "A late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued, per the letter itself ('Ein verspäteter Widerspruch wird noch beachtet, solange kein Vollstreckungsbescheid verfügt worden ist.') — but do not rely on this and aim to meet 2027-01-04."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4746,
+      "cache_read_tokens": 16726,
+      "cache_creation_tokens": 7027,
+      "cost_usd": 0.0789212,
+      "duration_ms": 44396,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-19",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 187, 188, 193 BGB; § 692 ZPO",
+            "text": "Frist: zwei Wochen ab Zustellung."
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-19",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Holunderfleet – Zentrales Mahngericht",
+          "region": "HH",
+          "recipient_region": "HH",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-28\",\"summary\":\"Two weeks after delivery on Sat 19 Dec 2026 (as stated on the letter) is Sat 2 Jan 2027, a Saturday, so the deadline moves to Mon 4 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline. Ordnung's date is information, not legal advice — if you don't owe the money, object in time and get advice (see the card on this letter).\",\"A late objection still counts until the enforcement order is issued (§ 694 ZPO) — but don't rely on that.\"],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Sat 2 Jan 2027\",\"date\":\"2027-01-02\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Sat 2 Jan 2027 is a Saturday, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Mon 28 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-28\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_692\",\"title\":\"Court payment order (Mahnbescheid): two weeks to pay or object\",\"citation\":\"§ 692 Abs. 1 Nr. 3 ZPO; § 694 ZPO; § 699 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__692.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-19\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Hamburg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-19",
+            "delivery_rule": "none",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 187, 188, 193 BGB",
+            "text": "Frist: zwei Wochen ab Zustellung."
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-19",
+          "sender_kind": "company",
+          "sender_name": "Umzüge Ginsterkamp e. K.",
+          "region": "HH",
+          "recipient_region": "HH"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-30\",\"summary\":\"Two weeks after delivery on Sat 19 Dec 2026 (as stated on the letter) is Sat 2 Jan 2027, a Saturday, so the deadline moves to Mon 4 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Sat 2 Jan 2027\",\"date\":\"2027-01-02\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sat 2 Jan 2027 is a Saturday, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Wed 30 Dec 2026 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2026-12-30\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-19\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Hamburg\",\"holidays_from\":\"recipient_region: a payment to a company or person is made where the payer lives (§§ 269, 270 Abs. 4 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

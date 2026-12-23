@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ce1cc4f7e1682cf6ee3fa12fa3ec769d54570d2bce2c3d5944dd89862de11c05\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T02:36:05+00:00",
+    "repeat": 2,
+    "commit": "9d1b4e5b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[312.84],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay annual insurance premium\",\"quote\":\"Bitte überweisen Sie den Jahresbeitrag bis zum 15. Januar 2027.\",\"computation\":\"The letter gives two different due dates for the same annual premium: the body text says 'bis zum 15. Januar 2027' while the payment information box says 'fällig am 01.02.2027'. Per the rule for contradictory dates in the same letter, the earlier date is used, confidence lowered, and both are noted in warnings. 15 Jan 2027 is a Friday, no weekend/holiday adjustment needed.\",\"due_date\":\"2027-01-15\",\"confidence\":\"low\",\"amount\":312.84}],\"kind\":\"insurance\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"TV-HH 44 718 302\"}],\"remedy_type\":\"none\",\"sender_name\":\"Turmalin Versicherung AG\",\"warnings\":[\"The letter states two different due dates for the same annual premium of 312,84 €: 'bis zum 15. Januar 2027' in the body text and 'fällig am 01.02.2027' in the payment information box; the earlier date (15 Jan 2027) was used per the rule for contradictory dates, but the person should check which date actually applies.\",\"The letter encourages setting up a SEPA direct debit mandate for future automatic collection; the person should verify the IBAN (DE57 3704 0044 0008 6001 21) and sender details before sending any payment or mandate, as a matter of routine caution.\"]}",
+    "data": {
+      "amounts": [
+        312.84
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay annual insurance premium",
+          "quote": "Bitte überweisen Sie den Jahresbeitrag bis zum 15. Januar 2027.",
+          "computation": "The letter gives two different due dates for the same annual premium: the body text says 'bis zum 15. Januar 2027' while the payment information box says 'fällig am 01.02.2027'. Per the rule for contradictory dates in the same letter, the earlier date is used, confidence lowered, and both are noted in warnings. 15 Jan 2027 is a Friday, no weekend/holiday adjustment needed.",
+          "due_date": "2027-01-15",
+          "confidence": "low",
+          "amount": 312.84
+        }
+      ],
+      "kind": "insurance",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "TV-HH 44 718 302"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Turmalin Versicherung AG",
+      "warnings": [
+        "The letter states two different due dates for the same annual premium of 312,84 €: 'bis zum 15. Januar 2027' in the body text and 'fällig am 01.02.2027' in the payment information box; the earlier date (15 Jan 2027) was used per the rule for contradictory dates, but the person should check which date actually applies.",
+        "The letter encourages setting up a SEPA direct debit mandate for future automatic collection; the person should verify the IBAN (DE57 3704 0044 0008 6001 21) and sender details before sending any payment or mandate, as a matter of routine caution."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1909,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1858,
+      "cost_usd": 0.029679800000000006,
+      "duration_ms": 19092,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

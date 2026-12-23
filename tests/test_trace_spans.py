@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from helpers_tables import check_rows
 from ordnung.config import Paths
 from ordnung.db.store import Store
-from ordnung.llm.base import DEFAULT_MODEL, ClaudeTimeout, LLMRequest, LLMResponse, Usage
+from ordnung.llm.base import DEFAULT_MODEL, ClaudeBadOutput, ClaudeTimeout, LLMRequest, LLMResponse, Usage
 from ordnung.llm.fake import FakeBackend
 from ordnung.llm.runtime import LLMService, call_outcome, request_key
 from ordnung.models import ComputationReceipt, DateSpec, Evidence, TraceSpan
@@ -304,6 +304,17 @@ async def test_a_repair_that_is_still_invalid_failed(usage_store: Store) -> None
     second = await llm.complete(_request(cache_key="k2"), validate=_check, repair_of=first.call_id)
     outcomes = {row.id: row.outcome for row in usage_store.usage_stats().recent}
     assert (outcomes[first.call_id or 0], outcomes[second.call_id or 0]) == ("invalid", "failed")
+
+
+async def test_a_call_without_a_usable_answer_logs_what_it_cost(usage_store: Store) -> None:
+    def no_form(req: LLMRequest) -> LLMResponse:
+        raise ClaudeBadOutput("no form", Usage(cost_usd=0.1, output_tokens=565))
+
+    llm = LLMService(FakeBackend(no_form), usage_store)
+    with pytest.raises(ClaudeBadOutput):
+        await llm.complete(_request())
+    [row] = usage_store.usage_stats().recent
+    assert (row.ok, row.outcome, row.cost_usd, row.output_tokens) == (False, "failed", 0.1, 565)
 
 
 async def test_an_erroring_call_is_logged_as_failed_on_its_step(usage_store: Store) -> None:

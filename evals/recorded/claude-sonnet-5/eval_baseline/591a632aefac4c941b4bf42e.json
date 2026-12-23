@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"245f2f211c9b77216513c514472efc02f0960841a09216b2dbf0493bac5bb9f8\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-10-31\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-price_increase-A1"
+    ],
+    "prompt_head": "Today is Friday, 2025-10-31 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T10:59:25+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Beispiel Energie AG\",\"document_date\":\"2025-10-28\",\"references\":[{\"label\":\"Vertragskonto\",\"value\":\"BE-3301 8812\"}],\"amounts\":[31.48,34.92,12.9,13.9,72,81],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special right to cancel due to price increase\",\"quote\":\"Sie haben das Recht, Ihren Vertrag ohne Einhaltung einer Kündigungsfrist zum Zeitpunkt des Wirksamwerdens der Preisänderung zu kündigen (§ 41 Abs. 5 EnWG).\",\"computation\":\"The price change takes effect on 01.01.2026. For an energy price increase, the special termination right under § 41 Abs. 5 EnWG runs until the day before the new price applies, i.e. 31.12.2025. This deadline for an energy price-increase cancellation right is never moved by weekend/holiday rules, so it stays 31.12.2025 (a Wednesday, so no adjustment needed anyway).\",\"due_date\":\"2025-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Beispiel Energie AG",
+      "document_date": "2025-10-28",
+      "references": [
+        {
+          "label": "Vertragskonto",
+          "value": "BE-3301 8812"
+        }
+      ],
+      "amounts": [
+        31.48,
+        34.92,
+        12.9,
+        13.9,
+        72,
+        81
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special right to cancel due to price increase",
+          "quote": "Sie haben das Recht, Ihren Vertrag ohne Einhaltung einer Kündigungsfrist zum Zeitpunkt des Wirksamwerdens der Preisänderung zu kündigen (§ 41 Abs. 5 EnWG).",
+          "computation": "The price change takes effect on 01.01.2026. For an energy price increase, the special termination right under § 41 Abs. 5 EnWG runs until the day before the new price applies, i.e. 31.12.2025. This deadline for an energy price-increase cancellation right is never moved by weekend/holiday rules, so it stays 31.12.2025 (a Wednesday, so no adjustment needed anyway).",
+          "due_date": "2025-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2244,
+      "cache_read_tokens": 30456,
+      "cache_creation_tokens": 3474,
+      "cost_usd": 0.042435200000000006,
+      "duration_ms": 19365,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

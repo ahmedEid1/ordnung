@@ -1726,7 +1726,14 @@ def test_an_earlier_envelope_date_the_person_entered_beats_a_start_the_reading_n
         date_spec = spec(
             anchor=anchor, anchor_date="2026-09-24", text="binnen zwei Wochen seit der Zustellung"
         )
-        base = ctx(region="NW", document_date="2026-09-18", letter_kind=letter_kind, court=court)
+        # the hand-written envelope date, written beside "Zugestellt am" (as misread: 24 for 22)
+        base = ctx(
+            region="NW",
+            document_date="2026-09-18",
+            letter_kind=letter_kind,
+            court=court,
+            delivery_word_days=frozenset({D("2026-09-24")}),
+        )
         assert compute_due(date_spec, base).due_date == "2026-10-08"
         receipt = compute_due(
             date_spec, replace(base, received_date=D("2026-09-22"), received_confirmed=True)
@@ -1759,6 +1766,7 @@ def test_a_later_envelope_date_keeps_the_earlier_start_the_reading_names_and_say
                 received_confirmed=True,
                 letter_kind="court_payment_order",
                 court=True,
+                delivery_word_days=frozenset({D("2026-09-22")}),
             ),
         )
         assert receipt.due_date == "2026-10-06"
@@ -1802,7 +1810,12 @@ def test_the_letter_rules_count_from_an_earlier_arrival_day_the_person_entered()
         amount=None,
         unit=None,
     )
-    base = ctx(region="BE", document_date="2026-09-25", letter_kind="rent_increase")
+    base = ctx(
+        region="BE",
+        document_date="2026-09-25",
+        letter_kind="rent_increase",
+        delivery_word_days=frozenset({D("2026-10-01")}),  # "Zugegangen am 01.10.2026"
+    )
     assert compute_due(date_spec, base).due_date == "2026-12-31"  # October + 2 months
     entered = compute_due(date_spec, replace(base, received_date=D("2026-09-29"), received_confirmed=True))
     assert entered.due_date == "2026-11-30"  # September + 2 months
@@ -4695,3 +4708,76 @@ def test_a_court_deadlines_receipt_cites_the_court_counting_rules() -> None:
         ctx(document_date="2026-09-21", delivery_scope="ao"),
     )
     assert {step.rule_id: step.citation for step in tax.steps}["bgb_187_1"] == catalog.citation("bgb_187_1")
+
+
+STATEMENTS_ANNOUNCED_OR_SENT = [
+    # still to come: no statement, whatever tenancy or billing period the letter names
+    ("Die Nebenkostenabrechnung für 2027 erhalten Sie spätestens Ende 2028.", False),
+    (
+        "Ihre Betriebskostenabrechnung folgt, sobald alle Rechnungen vorliegen; Abrechnungszeitraum 2027.",
+        False,
+    ),
+    ("Wir lesen am 11.01.2028 die Zähler für die Heizkostenabrechnung ab, Abrechnungsjahr 2027.", False),
+    ("You will receive the service charge statement by December 2028.", False),
+    ("Bis zum Jahresende bekommen Sie die Nebenkostenabrechnung für 2027.", False),
+    ("Die Betriebskostenabrechnung 2027 folgt.", False),
+    ("Die Betriebskostenabrechnung 2027 wird Ihnen im Herbst zugesandt.", False),
+    ("Für die Heizkostenabrechnung 2027 lesen wir am 11.01.2028 die Zähler ab.", False),
+    ("Die Nebenkostenabrechnung 2027 erhalten Sie gesondert.", False),
+    ("Die Nebenkostenabrechnung 2027 erhalten Sie nach Ablauf des Abrechnungszeitraums.", False),
+    ("Ihre Heizkostenabrechnung 2027 erhalten Sie im Herbst 2028.", False),
+    ("Einen Teil der Kaution behalten wir bis zur Nebenkostenabrechnung 2027 ein.", False),
+    # sent with the letter, or its result: a statement
+    ("Anbei erhalten Sie die Nebenkostenabrechnung 2027; zahlen Sie bis zum 01.03.2029.", True),
+    (
+        "Die Betriebskostenabrechnung 2027 ergibt eine Nachzahlung von 84,10 €, die wir bis 01.03.2029 erhalten.",
+        True,
+    ),
+    ("Einwendungen gegen die Heizkostenabrechnung 2027 richten Sie bitte schriftlich an uns.", True),
+    # the end of the period it settles is no day it comes by
+    (
+        "Sie erhalten die Nebenkostenabrechnung für die Zeit vom 01.07.2026 bis zum 30.06.2027 und zahlen 84,10 €.",
+        True,
+    ),
+    ("Für den Zeitraum 1. Juli 2026 bis 30. Juni 2027 erhalten Sie die Heizkostenabrechnung.", True),
+    ("Nach Ablauf des Abrechnungszeitraums übersenden wir Ihnen die Nebenkostenabrechnung 2027.", True),
+    # a day to pay or to object by is not the day it comes
+    (
+        "Wir übersenden Ihnen die Betriebskostenabrechnung 2027 mit der Bitte um Zahlung bis zum 01.03.2029.",
+        True,
+    ),
+    (
+        "Betriebskostenabrechnung 2027: Bitte überweisen Sie bis 01.03.2029, damit wir den Betrag pünktlich erhalten.",
+        True,
+    ),
+    (
+        "Nach der Betriebskostenabrechnung 2027 wird ein Betrag von 84,10 € fällig, den wir bis 01.03.2029 erhalten.",
+        True,
+    ),
+    ("Sie erhalten die Nebenkostenabrechnung 2027, aus der sich 84,10 EUR ergeben, bis 01.03.2029.", True),
+    (
+        "Sie erhalten die Betriebskostenabrechnung für 2027, Einwendungen nehmen wir bis zum 31.12.2029 entgegen.",
+        True,
+    ),
+    ("You receive the operating cost statement for 2027 and must pay €84.10 by 1 March 2029.", True),
+    # read meters, or a law, named in one that was sent
+    ("In der Betriebskostenabrechnung 2027 sind die Zählerstände vom 31.12.2027 aufgeführt.", True),
+    ("Die Ablesung vom 11.01.2028 ist in der Heizkostenabrechnung 2027 berücksichtigt.", True),
+    ("Die Betriebskostenabrechnung 2027 folgt den Vorgaben der Betriebskostenverordnung.", True),
+]
+
+
+def test_a_statement_only_announced_is_none() -> None:
+    """A landlord's letter that says when the next Nebenkostenabrechnung will come, or reads the meters for it, brings
+    no twelve months to object (§ 556 Abs. 3 S. 5 BGB start with the statement)."""
+
+    def check(quote: str, statement: bool) -> None:
+        landlord = ExtractedParty(name="Muster Wohnen", kind="landlord")
+        extraction = reading(kind="other", title="Ihr Mietverhältnis", sender=landlord, items=[item(quote)])
+        assert routing.names_statement(extraction) is statement
+        # its title, or the model's own answer, names it one: as before
+        named = extraction.model_copy(update={"title": "Nebenkostenabrechnung 2027"})
+        assert routing.names_statement(named)
+        assert routing.names_statement(extraction.model_copy(update={"high_stakes_kind": "operating_costs"}))
+
+    check_rows(STATEMENTS_ANNOUNCED_OR_SENT, check)

@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"823aad1f0a693d0b96916cdd08884c1a71878f1f7932d73d5c39474af7529976\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-08-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-08-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T17:41:35+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Malerbetrieb Muster\",\"document_date\":null,\"references\":[{\"label\":\"Rechnung Nr.\",\"value\":\"26/077\"}],\"amounts\":[950,180.5,1130.5],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay painting invoice\",\"quote\":\"Bitte überweisen Sie den Betrag innerhalb von 14 Tagen nach Erhalt dieser Rechnung auf unser Konto.\",\"computation\":\"This is a private sender's invoice, so the 14-day payment period runs from the day the invoice was actually received (§ 130 BGB), not from any deemed-delivery rule. The letter itself carries no printed date (no 'Datum' or issue date field appears anywhere on it, only the 12.08.2026 date of the completed painting work, which is not the invoice date), and no receipt date is stated either. Without a known start day, the 14-day period cannot be anchored to any date, so per the applicable rule the due date cannot reliably be determined and must be left open rather than guessed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":1130.5}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The invoice carries no printed issue date and does not state when it was received, so the 14-day payment deadline ('innerhalb von 14 Tagen nach Erhalt dieser Rechnung') cannot be computed; the user should check the envelope/receipt date or ask the sender for the invoice date to establish the exact due date themselves.\",\"The date 12.08.2026 only marks when the painting work was completed, not the invoice's own date — do not confuse it with the start of the 14-day period.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Malerbetrieb Muster",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Rechnung Nr.",
+          "value": "26/077"
+        }
+      ],
+      "amounts": [
+        950,
+        180.5,
+        1130.5
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay painting invoice",
+          "quote": "Bitte überweisen Sie den Betrag innerhalb von 14 Tagen nach Erhalt dieser Rechnung auf unser Konto.",
+          "computation": "This is a private sender's invoice, so the 14-day payment period runs from the day the invoice was actually received (§ 130 BGB), not from any deemed-delivery rule. The letter itself carries no printed date (no 'Datum' or issue date field appears anywhere on it, only the 12.08.2026 date of the completed painting work, which is not the invoice date), and no receipt date is stated either. Without a known start day, the 14-day period cannot be anchored to any date, so per the applicable rule the due date cannot reliably be determined and must be left open rather than guessed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 1130.5
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The invoice carries no printed issue date and does not state when it was received, so the 14-day payment deadline ('innerhalb von 14 Tagen nach Erhalt dieser Rechnung') cannot be computed; the user should check the envelope/receipt date or ask the sender for the invoice date to establish the exact due date themselves.",
+        "The date 12.08.2026 only marks when the painting work was completed, not the invoice's own date — do not confuse it with the start of the 14-day period."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2413,
+      "cache_read_tokens": 33250,
+      "cache_creation_tokens": 3399,
+      "cost_usd": 0.04438400000000001,
+      "duration_ms": 21637,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

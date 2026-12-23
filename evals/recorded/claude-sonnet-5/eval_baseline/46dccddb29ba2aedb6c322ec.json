@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5af156686898245263dda5b97f53a5f93515314cabb4f49d25afaac15ab4aba3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-09-06\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-invoice_relative-B1"
+    ],
+    "prompt_head": "Today is Saturday, 2025-09-06 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T17:00:55+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Zahnarztpraxis Dr. Beispiel\",\"document_date\":\"2025-09-04\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"PL-25-0913\"},{\"label\":\"Kundennummer\",\"value\":\"Pat. 4471\"}],\"amounts\":[197.93],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay dental treatment invoice\",\"quote\":\"Bitte begleichen Sie den Rechnungsbetrag spätestens 30 Tage nach dem Rechnungsdatum\\nauf das unten angegebene Konto.\",\"computation\":\"Private sender (dentist), so the period runs from the stated invoice date itself, not from any deemed-delivery rule. Invoice date: 04.09.2025. Under § 187 Abs. 1 BGB the day of the event (04.09.2025) is not counted, so counting starts 05.09.2025. 30 days from 04.09.2025 lands on 04.10.2025 (September has 30 days, so adding 30 days to 04.09 gives 04.10). 04.10.2025 is a Saturday. As this is a payment deadline, § 193 BGB applies: when the last day is a Saturday, Sunday or public holiday, the deadline moves to the next working day. 05.10.2025 is a Sunday, so the deadline moves to Monday 06.10.2025. The relevant holidays for a payment to a private company are those of the payer's own Land (NW); no NW holiday falls in this window.\",\"due_date\":\"2025-10-06\",\"confidence\":\"high\",\"amount\":197.93}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Zahnarztpraxis Dr. Beispiel",
+      "document_date": "2025-09-04",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "PL-25-0913"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "Pat. 4471"
+        }
+      ],
+      "amounts": [
+        197.93
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay dental treatment invoice",
+          "quote": "Bitte begleichen Sie den Rechnungsbetrag spätestens 30 Tage nach dem Rechnungsdatum\nauf das unten angegebene Konto.",
+          "computation": "Private sender (dentist), so the period runs from the stated invoice date itself, not from any deemed-delivery rule. Invoice date: 04.09.2025. Under § 187 Abs. 1 BGB the day of the event (04.09.2025) is not counted, so counting starts 05.09.2025. 30 days from 04.09.2025 lands on 04.10.2025 (September has 30 days, so adding 30 days to 04.09 gives 04.10). 04.10.2025 is a Saturday. As this is a payment deadline, § 193 BGB applies: when the last day is a Saturday, Sunday or public holiday, the deadline moves to the next working day. 05.10.2025 is a Sunday, so the deadline moves to Monday 06.10.2025. The relevant holidays for a payment to a private company are those of the payer's own Land (NW); no NW holiday falls in this window.",
+          "due_date": "2025-10-06",
+          "confidence": "high",
+          "amount": 197.93
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2505,
+      "cache_read_tokens": 32934,
+      "cache_creation_tokens": 3687,
+      "cost_usd": 0.0463928,
+      "duration_ms": 22526,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

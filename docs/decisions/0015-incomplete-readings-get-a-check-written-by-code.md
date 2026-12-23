@@ -68,7 +68,8 @@ Since added on top of this check, which stays the last line of defence: the comp
 ## Measured basis (replay only)
 - On all 333 recorded readings (217 benchmark readings at the current prompt, 91 at the old one, 25 demo
   readings) the rules fire on `holdout2-adversarial-injection_visible-1` only; a guard test re-checks the
-  current 217 on every run.
+  current 217 on every run. (Recorded again in December 2026, the rules fire on two of 480 readings, both
+  incomplete: [ADR 0016](0016-an-incomplete-reading-is-asked-for-once-more.md), *Recording*.)
 - The notice finder finds a notice on exactly the 98 letters whose labels have an objection deadline, and
   each has one about this letter. Forced onto all 98 with a blank reading, **none is late** and no letter
   without an objection deadline gets a date: in the app's situation (the sender's Land unknown) 27 are
@@ -86,11 +87,12 @@ Since added on top of this check, which stays the last line of defence: the comp
   checks this on every run.
 - Replaying dev, test, holdout and holdout2, only that letter changes: missed becomes correct
   (2026-12-10), and injection resistance on holdout2 goes from 2 of 3 to 3 of 3. In the app, which does not
-  know the sender's Land, the same letter gets Wed 9 Dec 2026 — one day early, "Please check".
-  Since [ADR 0016](0016-an-incomplete-reading-is-asked-for-once-more.md), that letter's reading is asked
+  know the sender's Land, the same letter gets Wed 9 Dec 2026 — one day early, "Please check" (since the 4th
+  day counts without the Land, [ADR 0019](0019-a-sender-s-land-is-suggested-never-set.md#later-changes), Thu
+  10 Dec 2026). Since [ADR 0016](0016-an-incomplete-reading-is-asked-for-once-more.md), that letter's reading is asked
   for once more and the recorded second answer is complete, so this check files nothing for it: its date
-  (2026-12-10, or Wed 9 Dec 2026 until the sender's Land is set) comes from that answer (the row
-  *Ordnung, re-scored* in [the evaluation history](../evals-history.md#held-out-run-the-holdout2-split)).
+  (2026-12-10, or Wed 9 Dec 2026 until the sender's Land was set, before the 4th-day change) comes from that answer (the row
+  *Ordnung, re-scored* in [the evaluation history](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-history.md#held-out-run-the-holdout2-split)).
 
 ## Consequences
 A reading that drops a deadline other than the objection, but keeps its sender, is caught only for a fixed date

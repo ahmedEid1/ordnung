@@ -4,6 +4,7 @@ dates it may change, and the ``sender_land`` Idea that asks about it — a quest
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from helpers_sender_land import (
     ERFURT,
     HOLIDAY,
     MUNICH,
+    NEVER_MOVES,
     NUREMBERG,
     QUIET,
     WIESBADEN,
@@ -32,7 +34,7 @@ from ordnung.models import ContractComputation, Party, RegionSuggestion, Suggest
 from ordnung.rules import normalize_region
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import REGION_EARLIER, REGION_UNKNOWN, RuleContext, waits_for_sender_land
-from ordnung.rules.delivery import LAND_DAYS_UNCONFIRMED, LAND_EMAIL_UNCONFIRMED
+from ordnung.rules.delivery import FOURTH_DAY_COUNTED, LAND_DAYS_UNCONFIRMED, LAND_EMAIL_UNCONFIRMED
 from ordnung.rules.due import compute_due
 from ordnung.secretary import sender_land
 from ordnung.secretary.sender_land import (
@@ -47,6 +49,8 @@ from ordnung.secretary.triggers import TRIGGERS, Ledger, fingerprint, run_and_re
 
 #: Sam's town in the persona: 12345 is a Berlin postcode
 HOME = "Beispielweg 5\n12345 Musterstadt"
+#: A sign of Hessen on a letter (``RuleContext.sender_land_signs``): without the Land the 3rd day is kept.
+HESSEN = frozenset({"HE"})
 
 
 def _sender(store: Store, name: str = "Stadtwerke Beispiel", **fields: Any) -> Party:
@@ -165,7 +169,9 @@ def test_the_sender_s_open_dates_a_land_may_move_are_counted(store: Store) -> No
     party = _sender(store)
     letter = letter_from(store, party, MUNICH)
     to_do(store, party, letter, HOLIDAY)
-    to_do(store, party, letter, DELIVERY)  # Bavaria uses the 4-day rule: confirming it may move this one
+    # counted with 3 days, as a sign of Hessen on the letter keeps it (the person lives there, say): Bavaria uses the
+    # 4-day rule, so confirming it may move this one
+    to_do(store, party, letter, DELIVERY, signs=HESSEN)
     to_do(store, party, letter, QUIET)
     to_do(store, party, letter, HOLIDAY, status="done")
     to_do(store, party, letter, HOLIDAY, filed_on="2027-01-20")  # history when it was read: set aside
@@ -177,13 +183,13 @@ def test_the_sender_s_open_dates_a_land_may_move_are_counted(store: Store) -> No
     assert found is not None and (found.waiting, found.may_be_late, found.reason) == (2, False, "days")
 
 
-def test_a_date_counted_backwards_may_be_late(store: Store) -> None:
-    receipt = compute_due(BACKWARDS, without_land(BACKWARDS))
+def test_a_safe_day_counted_back_from_a_date_that_never_moves_may_be_late(store: Store) -> None:
+    receipt = compute_due(NEVER_MOVES, without_land(NEVER_MOVES))
     assert any(REGION_EARLIER in warning for warning in receipt.warnings)
     party = _sender(store)
     letter = letter_from(store, party, MUNICH)
     to_do(store, party, letter, HOLIDAY)
-    early = to_do(store, party, letter, BACKWARDS)
+    early = to_do(store, party, letter, NEVER_MOVES)
 
     found = _suggest(store, party)
 
@@ -195,17 +201,37 @@ def test_a_date_counted_backwards_may_be_late(store: Store) -> None:
         "until you answer, act a working day before them."
     )
     item = store.get_item(early)
-    assert item is not None and idea.due_date == item.send_by == "2026-11-09"  # the earliest day to act
+    assert item is not None and idea.due_date == item.send_by == "2026-11-12"  # the earliest day to act
+
+
+def test_a_period_counted_backwards_waits_but_is_never_late(store: Store) -> None:
+    """Counted back over a holiday of some Länder (Buß- und Bettag, Saxony's), the date is the earliest any Land
+    gives: Thu 12 Nov 2026, not Sun 15 Nov with nationwide holidays. Confirming the Land may move it later, never
+    earlier: it waits, but is no date that may be late."""
+    receipt = compute_due(BACKWARDS, without_land(BACKWARDS))
+    assert receipt.due_date == "2026-11-12" and receipt.confidence == "medium"
+    assert [
+        w for w in receipt.warnings if w.startswith(REGION_UNKNOWN) and REGION_EARLIER not in w
+    ] == receipt.warnings
+    party = _sender(store)
+    letter = letter_from(store, party, MUNICH)
+    to_do(store, party, letter, HOLIDAY)
+    to_do(store, party, letter, BACKWARDS)
+
+    found = _suggest(store, party)
+
+    assert found is not None and (found.waiting, found.may_be_late, found.reason) == (2, False, "holiday")
 
 
 def test_the_3_or_4_day_rule_waits_only_for_a_land_that_uses_the_4th_day(store: Store) -> None:
-    """Hessen's authorities count 3 days by its own law, as Ordnung does without the Land: confirming it changes
-    nothing. Thuringia's count 4 since 2025 (§ 1 ThürVwVfG): confirming it may."""
-    receipt = compute_due(DELIVERY, without_land(DELIVERY))
+    """Hessen's authorities count 3 days by its own law, as Ordnung does without the Land when the letter shows a
+    sign of Hessen (here the person's own Land): confirming it changes nothing. Thuringia's count 4 since 2025
+    (§ 1 ThürVwVfG): confirming it may."""
+    receipt = compute_due(DELIVERY, without_land(DELIVERY, HESSEN))
     assert receipt.warnings == [LAND_DAYS_UNCONFIRMED]
     wiesbaden, erfurt = _sender(store, name="Stadt Wiesbaden"), _sender(store, name="Stadt Erfurt")
-    to_do(store, wiesbaden, letter_from(store, wiesbaden, WIESBADEN), DELIVERY)
-    to_do(store, erfurt, letter_from(store, erfurt, ERFURT), DELIVERY)
+    to_do(store, wiesbaden, letter_from(store, wiesbaden, WIESBADEN), DELIVERY, signs=HESSEN)
+    to_do(store, erfurt, letter_from(store, erfurt, ERFURT), DELIVERY, signs=HESSEN)
 
     in_hessen, in_thuringia = _suggest(store, wiesbaden), _suggest(store, erfurt)
 
@@ -223,6 +249,33 @@ def test_the_3_or_4_day_rule_waits_only_for_a_land_that_uses_the_4th_day(store: 
         "99084 is on their letter. Their state decides whether their letters count as delivered after 3 or 4 days, "
         "and its rules may change 1 of your dates with them; until you answer, Ordnung counts 3, so it may be a day "
         "early, more around weekends and holidays."
+    )
+
+
+def test_the_4th_day_without_the_land_waits_only_for_hessen_and_the_saarland(store: Store) -> None:
+    """Without a sign of a Land on the letter, an authority's letter counts the 4th day, the rule of federal law and
+    every Land but Hessen and the Saarland: confirming Thuringia changes nothing, confirming Hessen makes the date a
+    day earlier — until then it may be a day late, and the question says to act a working day before it."""
+    receipt = compute_due(DELIVERY, without_land(DELIVERY))
+    assert len(receipt.warnings) == 1 and receipt.warnings[0].startswith(FOURTH_DAY_COUNTED)
+    wiesbaden, erfurt = _sender(store, name="Stadt Wiesbaden"), _sender(store, name="Stadt Erfurt")
+    to_do(store, wiesbaden, letter_from(store, wiesbaden, WIESBADEN), DELIVERY)
+    to_do(store, erfurt, letter_from(store, erfurt, ERFURT), DELIVERY)
+
+    in_hessen, in_thuringia = _suggest(store, wiesbaden), _suggest(store, erfurt)
+
+    assert in_hessen is not None and (in_hessen.region, in_hessen.waiting, in_hessen.may_be_late) == (
+        "HE",
+        1,
+        True,
+    )
+    assert in_hessen.reason == "earlier"
+    assert in_thuringia is not None and (in_thuringia.region, in_thuringia.waiting) == ("TH", 0)
+    [idea] = _ideas(store)
+    assert idea.title == "Is Stadt Wiesbaden in Hesse?"
+    assert idea.body == (
+        "65183 is on their letter. Their state's rules and public holidays may change 1 of your dates with them; "
+        "until you answer, act a working day before it."
     )
 
 
@@ -249,7 +302,7 @@ def test_a_letter_counts_only_its_own_dates(store: Store) -> None:
     second = letter_from(store, party, MUNICH, day="2026-09-20")
     to_do(store, party, first, HOLIDAY)
     to_do(store, party, second, HOLIDAY)
-    to_do(store, party, second, BACKWARDS)
+    to_do(store, party, second, NEVER_MOVES)
 
     by_letter = _suggest(store, party, doc_id=first)
     by_sender = _suggest(store, party)
@@ -363,7 +416,7 @@ def test_the_idea_says_why_an_emailed_decision_waits(store: Store) -> None:
     an e-mailed decision may count from the 3rd or 4th day after it: several days, not a holiday's day or two. The
     Idea and the question in their details say why, as the letter's own question does, of that decision only: the
     sender's other waiting dates (here a holiday's) are no e-mailed decision, so the count is the state's rules'. A
-    date counted backwards still says to act a working day before."""
+    safe day counted back from a date that never moves still says to act a working day before."""
     assert compute_due(EMAILED, without_land(EMAILED)).warnings == [LAND_EMAIL_UNCONFIRMED]
     party = _sender(store, name="Stadt München")
     letter = letter_from(store, party, MUNICH)
@@ -380,7 +433,7 @@ def test_the_idea_says_why_an_emailed_decision_waits(store: Store) -> None:
         "answer, Ordnung counts such a decision from the day it was sent, or from the arrival day you entered, so "
         "they may be several days early, more around weekends and holidays."
     )
-    to_do(store, party, letter, BACKWARDS)
+    to_do(store, party, letter, NEVER_MOVES)
     [late] = _ideas(store)
     assert late.body == (
         "80331 is on their letter. Their state's rules and public holidays may change 3 of your dates with them; "
@@ -390,17 +443,21 @@ def test_the_idea_says_why_an_emailed_decision_waits(store: Store) -> None:
 
 def test_a_land_authority_s_letter_counted_with_3_days_may_be_more_than_a_day_early() -> None:
     """One day more before the delivery day can push a period's end over a weekend and the holidays: a Thuringian
-    authority's letter posted Fri 27 Nov 2026 with a month to object is due Wed 30 Dec 2026 with 3 days, Mon 4 Jan
-    2027 with Thuringia's 4, five days later, while its only warning is the 3 days' (the Idea's ``days``)."""
+    authority's letter posted Fri 27 Nov 2026 with a month to object is due Wed 30 Dec 2026 with 3 days (counted
+    without the Land where the letter shows a sign of Hessen), Mon 4 Jan 2027 with Thuringia's 4, five days later,
+    while its only warning is the 3 days' (the Idea's ``days``)."""
+    context = RuleContext(
+        today=TODAY,
+        region=None,
+        document_date=date(2026, 11, 27),
+        delivery_scope="vwvfg",
+        sender_land_signs=HESSEN,
+    )
 
     def due(region: str | None) -> str | None:
-        context = RuleContext(
-            today=TODAY, region=region, document_date=date(2026, 11, 27), delivery_scope="vwvfg"
-        )
-        return compute_due(DELIVERY, context).due_date
+        return compute_due(DELIVERY, replace(context, region=region)).due_date
 
     assert (due(None), due("TH")) == ("2026-12-30", "2027-01-04")
-    context = RuleContext(today=TODAY, region=None, document_date=date(2026, 11, 27), delivery_scope="vwvfg")
     warnings = compute_due(DELIVERY, context).warnings
     assert waits_for_sender_land(warnings, "TH").reason == "days"
     assert "more around weekends and holidays" in sender_land.IDEA_REASONS["days"]

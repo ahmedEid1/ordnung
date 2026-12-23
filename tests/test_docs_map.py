@@ -30,7 +30,7 @@ def _linked() -> set[Path]:
 
 def test_the_doc_map_lists_every_doc() -> None:
     pages = [page for page in sorted(DOCS.glob("*.md")) if page != MAP]
-    assert len(pages) >= 8, pages  # the search still finds them (SPEC, architecture, … releasing)
+    assert len(pages) >= 7, pages  # the search still finds them (SPEC, architecture, … releasing)
     wanted = [
         *pages,
         DOCS / "decisions" / "README.md",

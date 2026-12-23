@@ -12,14 +12,109 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   sentence on the letter's card. Every letter Ordnung recognises as a statement now gets *Check the
   operating-cost statement (objections)*, dated twelve months after it arrived — from the delivery day the
   letter states, else from its date until you enter the day it arrived (ADR 0010, updated).
+- **Deadlines the law adds for three more letters.** An *Änderungskündigung* gets the reservation to accept the
+  new terms (within the notice period, at the latest three weeks after it arrived, § 2 KSchG) and the court action
+  against the change (§ 4 S. 2 KSchG); the end of a fixed-term job gets three weeks after it to challenge the fixed
+  term (§ 17 TzBfG); a probate court's letter to an heir gets six weeks to renounce the inheritance (§ 1944 BGB).
+  Each is filed only when the letter doesn't already give that deadline itself (ADR 0010, updated).
+- **"Bis zum Ende des Folgemonats" and "am 15. des Folgemonats" are computed.** A period that ends on a day of a
+  month is counted to that day (§ 192 BGB) before any weekend shift; a day the letter's sentence doesn't name
+  never makes the date later.
 
 ### Changed
 
+- **An older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern counts the 3rd day.** Those Länder keep
+  the old rule for a matter begun before their switch in 2025. When the letter gives that day in words Ordnung knows
+  ("Ihr Antrag vom 12.08.2024", "Sie haben am … einen Antrag auf … gestellt", an objection, a hearing), it now counts
+  the 3rd day and names a newer matter's later deadline; before, it counted the 4th and only warned, so the date shown
+  could be a day or more late. With other wordings it still counts the 4th and names the earlier deadline.
+- **A letter's own page decides two more things about a tax notice.** A heading that names only the Grundsteuer or
+  Gewerbesteuer puts the notice under tax law (§ 1 Abs. 2 Nr. 3 AO) — the letter's own heading, not a line of its text
+  or a list of enclosures, and never a notice that also decides a fee or another local tax. A tax letter whose address block names another
+  country counts one month after posting (§ 122 Abs. 2 Nr. 2 AO) — not when another address in Germany stands there,
+  and not for you if your profile says you live in Germany: then the earlier, domestic date stays and the later one is
+  named.
+- **"Frühestens" is a time to wait only for what you may do.** The day your court action or application becomes possible
+  gives no deadline; the first day a supplier may cut off the power, sue or pass the debt on, or an eviction may start,
+  keeps its date.
+- **A contract's own words count where the law lets them.** A garage or parking space let on its own follows the notice
+  in its contract, not the law for flats; "zum Quartalsende", "zum Ende eines Kalenderhalbjahres", "zum Jahresende" and
+  "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
+  sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
+  late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day; "Mitglieder
+  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* are.
+  Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
+  der Mindestlaufzeit und danach zum 31.12." —
+  Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
+  after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
+  signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
+  the term gives no date instead of "any day".
+- **A club's membership that can be left once a year is on the brief.** "Zum Jahresende", "zum Ende des Vereinsjahres":
+  its last day to send a cancellation now stands in the brief, the calendar and Ideas, as for a contract that renews;
+  before, it was shown on the contract's card alone, as one you can cancel any month.
+  A Turkish "ı" or "İ" in such a sentence no longer stops the brief.
+- **Unclear words on a contract's end now show the earliest day they allow.** Ordnung now understands only a few plain sentences
+  on when you can leave ("mit drei Monaten Frist zum Jahresende möglich"). Any other that names a year's end or a day
+  of the year ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag ist der 30.09.") may mean the
+  day the contract ends or the last day to give notice, so every such day is worked out, beside the calendar year's end
+  and the end of your own term. You see the earliest that is still ahead, "Please check", and the others by name. Before,
+  one of them could stand alone, months too late. A contract with its own term and no such words keeps its date. So for
+  an insurance: "zum Ende des Kalenderjahres" and "Hauptfälligkeit ist der 1. Januar" were not read, and a car insurance
+  from 15 March showed 14 February as its last day instead of 30 November. Another word for the year's end
+  ("Jahresultimo", "Jahreswende"), a school year's, "bis Mitte August" and a last day printed with its year ("Kündigung
+  spätestens bis 30.09.2026") count too. A contract that ends by itself still says so, and so does one you can leave on
+  any day; a sentence on something else ("Im Dezember erscheint unser Jahresrückblick") changes nothing. A feast or the
+  holidays ("bis Michaeli", "vor den Sommerferien") count from the earliest day they can fall on. Still not read, and so
+  without a warning: a last day in words that name no day at all ("bis zum Trainingsbeginn").
+- **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
+  gets a right to cancel it at a month's notice.
+- **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
+  im November 2026") is done once that one is paid, instead of asking for another every month; a rent "letztmals zum
+  01.01.2027 angepasst" goes on, and so does one whose old amount or account ends ("letztmals am 01.12.2026, ab Januar
+  2027 buchen wir 36,00 € ab").
+- **An insurer's premium increase counts from the day its letter arrived** once you confirm it (§ 40 VVG); before, always
+  from the letter's date.
+- **An heir who isn't one under a will is asked when they learned of the inheritance.** A statutory heir's six
+  weeks to renounce run from when they learned of the death and that they are heir (§ 1944 Abs. 2 BGB), often before
+  the probate court writes: the date from the court's letter is now `low` with a note saying so. The renunciation and
+  the reservation to an *Änderungskündigung* are no longer applied to another letter's date by a word alone (a
+  bank's request for "Ihre Ausschlagungserklärung", a payment "unter dem Vorbehalt"); an *Änderungskündigung* or a
+  job's end read as the first day of new terms ends the day before; a reservation whose notice period's end isn't
+  read says "Please check"; "mit einer Frist von drei Monaten zum 31.03.2027" is understood as counted back; and
+  "§ 240 der Abgabenordnung" or a Hausverwaltung's Grundsteuer no longer makes a notice one under the AO.
+- **A period the letter counts back is counted back.** "Spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read
+  as two weeks *after* that day is now counted back to Wed 30 Dec 2026 and says "Please check"; words that leave
+  the direction open make the date `low`. The letter reading is also asked for a posting day the letter states
+  and for periods counted back, and told truly what happens to a written date on a weekend (extraction prompt
+  version 13).
+
+- **More ways of saying when a letter was delivered are understood.** "Persönlich übergeben am …", "Übergabe am
+  …", "Zugang der Kündigung am …", "Zustellung per Bote", an acknowledgement ("Erhalten am …", "Ich habe die
+  Kündigung am … erhalten") and English "delivered by hand", "handed over" now count — never the sender's own
+  receipt, a condition, a flat's handover or an *Eingang* stamp, nor an appointment or another thing's handover
+  ("bei der Übergabe am … um 10:00 Uhr", "Wohnung: Übergabe am …", "Zugang am … nur nach Voranmeldung"). The
+  deadlines the law adds also count from a delivery day only the reading names, when the letter writes that date
+  beside a word for delivering it, within two weeks of its own date.
+- **Without an authority's Land, its letter counts as delivered on the 4th day.** That is the rule of federal law
+  and of every Land but Hessen and the Saarland, which count the 3rd: when the 3rd day would give an earlier
+  deadline, the date says "Please check" and *Why this date?* names that deadline. A sign on the letter that the
+  authority may be in one of them (a postcode, also a Postfach's, their names or larger towns), or your living
+  there, keeps the 3rd day. A federal authority (a Bundesamt, the
+  Bundesnetzagentur …) counts the federal 4th day wherever it sits. A tax authority by its name, a town's
+  Grundsteuer or Gewerbesteuer notice and a notice naming the AO now count under the Abgabenordnung (§ 122 AO).
 - **A posting day the letter states is counted from.** A decision that says when it went to the post ("Zur Post
   gegeben am 20.11.2026", an info block's *Aufgabe zur Post*) counts as notified from that day, as the law says,
   not from the earlier date printed on it; a warning still names the earlier date, so acting by then is on time
   either way. Ordnung finds the day itself in the letter's visible text and uses it only when it is the one such
   day, at most two weeks after the letter's date, and the reading doesn't name another.
+- **More ways of naming the posting day are understood, and a doubtful one says "Please check".** "Datum der
+  Absendung: …", "Postausgang: …", "Der Versand erfolgte am …" and the like now count, never a day the letter was
+  received, an e-mail's header or a planned sending ("Voraussichtlicher Versand: …"). A later day the reading names
+  counts, as "Please check", when the letter writes it beside a word for sending it (never only as its
+  deemed-delivery day, a due day or an e-mail's header) and states no other; a later day Ordnung can't count from,
+  or a day before the letter's date, makes the date "Please check" instead of a quiet note.
+- **A deadline on a weekend or holiday says "Please check".** A fixed objection, payment or declaration date stays
+  as written, the safe day, but may legally be the next working day.
 - **A delivery day the letter states is counted from.** A court order with the server's note ("Zugestellt am
   23.11.2026") or a letter a messenger put in your letter box ("am 19.11.2026 … in Ihren Briefkasten
   eingeworfen") counts its periods from that day when the reading gives none. A Mahnbescheid or
@@ -28,37 +123,244 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 - **A head of an authority's own decision is a date the letter gives for itself.** "Mit Bescheid vom … ordne ich
   an" (a Landrat or a mayor signing in the first person) now counts like an office's "setzen wir … fest": when the
   letter gives two dates for itself, its periods count from the earlier.
+- **The benchmark's rules-text baseline is told today's rules.** Its prompt (`evals/prompts/rules_text.md`)
+  still held the rules of September 2026; at version 11 it condenses every rule the engine applies — the stated
+  posting and delivery days, the Länder and federal authorities, tax law by name, periods counted back and to a
+  month's end, the deadlines the law adds to court orders, dismissals, tenancy letters and an heir's letter, and the
+  contract rules — so the comparison can't win by withholding one. Its answers are recorded again on test, dev and
+  dev2.
 - **The benchmark's Ordnung condition scores the deadlines the law adds.** They are filed exactly as the app files
-  them (`ingest.plan.law_dates`, shared by both) and counted apart in the report (`law_deadlines`: filed, and
-  unmatched by any label), never in the reading's extraction metrics. Replayed at this version, Ordnung gets every
-  scored date of every split right (the published 0.4.0 run and its numbers are unchanged; `evals/results/INDEX.json`
-  declares each date the replay moved and why).
-- **The final run's replays are re-scored beside its files.** What this version moves in the replays of 0.4.0's
-  final run (the stress test, the end-to-end run, and each read replayed without the sender's Land and with the
-  checks off) is written to files of its own, `…-rescored.json`; the published files stay byte for byte, checked
-  by their hash, and the final run's own sections of the report show them alone. The earlier splits' replays are
-  written again for this version, and CI's gates on the earlier splits rise to what it gets right. A final read's
-  replay may differ from its file only by dates INDEX.json declares, each for the better
-  (`tests/test_final_gates.py`).
-- **The README's evaluation is shorter (written after the results).** Its generated block drops the chart and
-  keeps, word for word in the registered layout, the final run's accuracy family whole (the headline and its decision
-  against the model alone, the model with the rules pasted in, the agent), S-conv (which the pre-registration prints
-  in the README whatever it shows) and the letters' writer; the build refuses a block that says anything else about
-  the run (`evals.present.build.readme_problems`). Left to the report, with results on both sides, and named in the
-  README's lead with a link to section 6.1: the late or missed family with its tests, the test on stability, where it
-  falls short (the "please check" flag, the run from letter to reminder) and Ask with its scope; the ambiguous-date
-  count is left to it too. Every 0.4.x release said every registered sentence, as pledged; all of them stay in the report's section
-  6.1. A generated note after the block, headed as written after the results and not held out, gives the accuracy of
-  the holdout4 answers replayed with this version's code, written after the results with the final run's misses in
-  view: every answer it changes had given the other side of a disputed reading the labels take (where a letter
-  states a later posting day, or gives two dates for itself), and it says so, as it says that which side the code
-  takes is a choice. The report's new section 6.5 gives the replay of every split beside the final run's numbers,
-  scored by the final analysis's own function, with what each changed answer had been (compared with the same to-do
-  when the scorer pairs a label with another one) and why it changed, as INDEX.json declares it
-  (`evals.present.rescored`).
+  them (`ingest.plan.law_dates`, shared by both) and counted apart in the results (`law_deadlines`: filed, and
+  unmatched by any label), never in the reading's extraction metrics. The published 0.4.0 run and its numbers are
+  unchanged, at the commit linked below.
+- **The benchmark scores what the app files, not the reading's raw fields.** Ordnung's condition was scored on the
+  model's `kind`, on every amount among a letter's key facts, and without the special cancellation window a price
+  increase opens. It now scores the kind the app files and shows the letter as (a high-stakes kind as the document
+  kind it is a case of: a landlord's notice as `rent_lease`, a dismissal as `employment`, a Mahnbescheid as
+  `dunning`, a Vollstreckungsbescheid as `authority_letter`), the window the app shows as an Idea for a letter that
+  files its contract (computed by the ledger's own code, now `secretary.ledger.price_increase_receipt`, and counted
+  with the law's to-dos), and the sums the app files as amounts: its to-dos', the contract's cost, the price
+  change's old and new. The key facts are the letter's words, never a sum to pay, so their line items no longer
+  count against Ordnung, and a sum only they hold (a Bußgeldbescheid's Geldbuße beside the total to pay, a benefit
+  granted) is no longer found. Replayed on the recordings made at extraction prompt version 14, newkinds has the
+  labelled kind on 32 of 32 letters and the labelled amounts, 25 of 25, with no other sum; holdout4 finds 77 of its
+  91 labelled amounts, and 77 of the 85 it files are labelled. The baselines are scored as before; no
+  date of a required label moves. Since the kind is scored for every condition, the baselines' system prompt
+  (`evals/prompts/llm_only_system.md`, version 4, sent by all three) now defines every kind in the words of
+  Ordnung's extraction prompt, where it named the allowed list only; their answers on test, dev and dev2 are
+  recorded again.
+- **0.4.0's evaluation stays where it was published, and the next one starts afresh.** 0.4.0's pre-registered
+  final run (112 deadlines in 126 synthetic letters written after the code freeze, each read three times) gave
+  Ordnung 92.9 % of its dates exactly right, against 97.9 % for the model with the rules pasted in, 98.8 % for the
+  model with Ordnung's engine as a tool and 87.8 % for the model alone. In its report's words, Ordnung against the
+  model alone: "no clear difference" (+5.1 points, 95 % CI −2.4 to +12.2); against the model with the rules pasted
+  in: "a difference of −5.1 points not confirmed by the pre-registered test" (Holm p = 0.180; 95 % CI −11.0 to
+  −0.3); and the agent, the model with the engine as a tool, "is ahead of Ordnung" (−6.0 points for Ordnung, 95 % CI
+  −11.1 to −1.1). That result, its report, its pre-registration and every earlier run are kept unchanged, as
+  pledged, at commit
+  [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md).
+  Its machinery is gone from the repository: the pre-registration's checks, the presenter and its report page on
+  GitHub Pages (whose address now sends to that report), the Ask benchmark and the stress test with their
+  recordings, `make eval-reproduce`, every earlier run's results file (`evals/results/`, with `INDEX.json` and
+  `items.csv`), the replays built on them (the checks switched off in turn, the app without the sender's Land)
+  and `python -m evals.report`'s pages, with the `eval` extra (matplotlib) their charts needed; `ordnung eval` no
+  longer takes `--docs` or `--no-docs`, as no run writes the report. The splits the earlier runs held out
+  (holdout to holdout4, and newkinds) are development material now: the code was tuned on them, so a number on
+  them says nothing about letters it has not seen.
+  This version's held-out run followed a protocol, `evals/PROTOCOL.md`, committed before its first recording: 122
+  deadlines in 103 new synthetic letters and 22 phone photos of them, each read three times (the protocol says in what
+  they were less than blind). Ordnung dated 94.8 % exactly right, the model alone 89.1 %, the model with the rules
+  pasted in 97.8 % and the model with the engine as a tool 97.0 %. The verdict is "no clear difference" against all
+  three: +5.7 points against the model alone (95 % CI +0.3 to +10.9, Holm p = 0.142), −3.0 against the rules pasted in
+  (−8.0 to +1.1, Holm p = 0.516) and −2.2 against the engine as a tool (−6.1 to +1.1, Holm p = 0.516). On the 29
+  deadlines of the newer kinds of letters (operating costs, rent increases, terminations, payment and enforcement
+  orders; reported apart, without a test) Ordnung had 82.8 % exactly right and none late or missed, against 79.3 %,
+  97.7 % and 85.1 %.
+  `python -m evals.summary` writes the report (`docs/evals.md` and the README's block) from the protocol and the
+  results files alone.
+  `python -m evals.run --check` still compares a replay with its results file.
+  A letter the protocol sets aside (`set_aside`) is read like the others, counted in no number and reported apart.
+- **The splits earlier runs held out can be recorded again.** holdout to holdout4 and newkinds have a role of their
+  own in `evals/splits.py`, *retired*: development material, recorded again in the open on their letters' own days
+  as dev and test are (`python -m evals.run --live --split holdout3 --conditions ordnung --allow-another-today`),
+  with Ordnung alone. A run of one takes Ordnung alone by default and refuses a baseline, whose recordings are
+  neither made again nor replayed (`lock-requests` replays each split in the conditions it keeps); its replay needs
+  no `--results-dir` of its own. holdout4 and newkinds are no longer final splits, so their letters keep the
+  manifest's day, the day 0.4.0 recorded them on; 0.4.0's units stay in `final-days.json`, unread. Only holdout5 and
+  newkinds2 are held out now. CI gates read 1 of every retired split, holdout3's included; the gates on 0.4.0's
+  reads 2 and 3 of holdout4 are gone, as those reads are not recorded again.
 
 ### Fixed
 
+- **An answer never sends you to post on a day that is over or too late.** Where Ask names the day a letter should have
+  arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
+  by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has
+  both days right, or hands the letter over in person, none.
+- **What to do before your permit expires starts with the visit booked for it.** When the same letter invites you to the
+  office first, Ask now sees that appointment beside the expiry; one answer on what to do before then had left it out.
+- **The daily note names today's appointment too.** Beside three urgent to-dos for the same day, a visit without a
+  priority stood last and was only counted ("and 1 more"); tomorrow's already came first.
+- **An Idea's "Could save …" is what giving up that contract saves.** The weekly review could put a whole year's price
+  beside a letter that raises it by 24 €. The sum now has to be the yearly cost of a contract the Idea is about, and an
+  Idea about a price rise shows none. Nor does it say that something has ended while its last day is still ahead.
+- **Ask tells the day to post a letter from the day it should arrive.** Its tools gave the working day a cancellation
+  should have *arrived* by as a bare "safe date", and some answers offered it as a day to post, which can be days too
+  late. It now comes under a name and with a note that say what it is, and an answer that states it gets the earlier day
+  to send it by from Ordnung itself. Ordnung's internal words ("needs_check", "cancel_by", "do_not_pay") no longer
+  reach an answer: they are written out in its language.
+- **A tax letter to a man abroad counts the longer period too.** The address block of a letter that starts "Sehr geehrter
+  Herr" was read on into its text, so an office in Germany the text names hid the address abroad (§ 122 Abs. 2 Nr. 2 AO).
+- **A club whose year may end on any day gets the earlier last day.** Rules that let a member leave "zum Ende des
+  Geschäftsjahres" were planned to the end of the member's own term, which can be months too late. The year's end the
+  words give counts ("Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
+  plans the calendar year and the member's own term, keeps the earlier day and names the other. The day to give notice
+  by ("Die Kündigung zum Geschäftsjahresende ist zum 30.09. zu erklären") or a fee's day is not taken for the year's end.
+- **"Der Austritt ist zum 31.12. möglich" has a last day, also where the reading says "any day".** So has "nur zum 31.12.
+  kündigen"; no last day was shown before. A right to leave for a reason ("Bei Umzug … zum Jahresende möglich") is no
+  such day.
+- **An invoice's own payment period counts also after an amount with its tax.** "Wir bitten um Zahlung von 119,00 € inkl.
+  MwSt. innerhalb von 10 Tagen" (or "einschl. gesetzl. MwSt.", "inkl. MwSt. (19 %)") was not read as a period, so a
+  later date on the same invoice stood alone.
+- **The daily note names what matters before what is collected anyway.** A group's to-dos were told by day alone, so two
+  fees by direct debit on Thursday stood before a fine to pay and library books to return by Friday, and the note left
+  those out. The critical ones and an appointment tomorrow come first now, and a direct debit, for which there is
+  nothing to do, last.
+- **An Idea's sentences are told apart.** A to-do's text without a full stop ran into the next sentence ("… by the
+  deadline shown Send it by Thu 1 Oct").
+- **"Sagen Sie den Termin drei Werktage vorher ab" no longer says "Please check".** The appointment it counts back from
+  stands in the letter, but only "drei Werktage vor dem Termin" was matched with it, so a courtesy reminder put the
+  whole letter under "Please check", with a high-priority Idea.
+- **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
+  section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
+  (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after
+  posting (§ 122 Abs. 2 Nr. 2 AO) and says "Please check".
+- **A yearly municipal notice with fees counts the earlier day, whatever its remedy section calls it.** A notice that
+  decides waste, street-cleaning or other fees or a dog or second-home tax beside the Grundsteuer or Gewerbesteuer moved
+  its delivery day off a weekend or holiday when the remedy section said "gegen diesen Grundsteuerbescheid", so the
+  objection's date could be up to a few days late. Its 4th day now stays, as it already did when the heading named the
+  fees, also when a fee's amount stands on the next line or one sentence sets it with the Grundsteuer. A letter that
+  starts "Sehr geehrter Herr" is now read as one to "Sehr geehrte Frau" is: a paper its text lists is not its heading.
+- **Leaving a job takes at least four weeks' notice.** A contract without an end date that says "zwei Wochen" gave Thu 17
+  Dec 2026 as the last day to leave on Thu 31 Dec; it is Thu 3 Dec (§ 622 Abs. 1 BGB). A shorter notice is usually the
+  probation period's and counts now only in the job's first six months. Where the letter doesn't say when the job began,
+  or names a collective agreement, Ordnung works out both notices, keeps the one that must arrive first and names the
+  other's day. *Why these dates?* says which notice was used. A fixed-term job already worked this way.
+- **A letter without its own date counts from the delivery day it states.** A judgment marked "zugestellt am …" whose own
+  date wasn't found had no deadline.
+- **No date for "frühestens".** A milestone that only says when something becomes possible ("frühestens nach Ablauf von
+  drei Monaten", § 75 VwGO) was dated at its earliest end; it keeps its words and gets no date.
+- **A notice that writes out deemed delivery is not read as formal service.** "Da Sie der elektronischen Zustellung
+  zugestimmt haben, gilt der Bescheid … als bekannt gegeben" set an earlier second date beside a right one.
+- **Two payment dates in more wordings are seen.** "Innerhalb von 10 Tagen ab Ausstellung bezahlen", "bis zum … auf
+  unserem Konto" or, on an invoice, "Zahlbar innerhalb von 10 Tagen" or "Bitte überweisen Sie 87,30 € innerhalb von 10
+  Tagen" beside a later date in the payment box now keeps the earlier and names both, also after "inkl. MwSt."; the later
+  stood at `high`.
+- **No operating-cost objection for a statement only announced.** "Die Nebenkostenabrechnung erhalten Sie Ende 2028" or a
+  meter reading brought the twelve months' to-do.
+- **No "send by" day on a direct debit that says no transfer is needed.** "No separate transfer is needed", "you don't
+  need to make a transfer" or "the automatic monthly debit" was read as a transfer to make.
+- **A warning that calls a coming day past is dropped.** Claude's reading sometimes says a deadline "has already passed"
+  while its day is still ahead; comparing days is the code's to do.
+- **A dismissal's job-seeking registration counts from the end it states.** When the reading wrote the end of the
+  job or tenancy elsewhere than the termination (its contract's end, a key fact), the registration was dated three
+  days after the letter arrived — already past when you read it — and a landlord's notice's objection counted from
+  the earliest end the law allows (`low`).
+  The end the notice's own sentence writes ("kündigen wir … zum 31.05.2027", also followed by "hilfsweise zum
+  nächstzulässigen Termin"; "endet er erst am …") now counts, checked like the termination's quote (`medium` when
+  it is written elsewhere in the letter). Never for a notice without notice period or one "zum nächstmöglichen
+  Termin" — not even a day the letter expects for it ("voraussichtlich am …") or the end of the fixed term it
+  ends ("Ihr bis zum 31.12.2027 befristetes Arbeitsverhältnis kündigen wir …"), which would put the registration
+  months late — nor a day only bounded ("spätestens am …") or another thing's end ("Die Sozialbindung der Wohnung
+  endet am …"): those count from the arrival or the earliest end the law allows, as before. The letter reading is
+  also told that a dismissal or a landlord's notice is the termination, with its stated end (extraction prompt
+  version 14).
+- **One duty, one to-do.** A deadline the law adds was filed next to the letter's own to-do for the same thing
+  ("melden Sie sich umgehend arbeitsuchend", a court action in three weeks) unless that one cited the law. The
+  letter's own to-do now stands for it, matched by what its title and date say it asks — never by the rest of its
+  sentence, so the objection to the works council within a week (§ 3 KSchG: "die Klagefrist bleibt unberührt"),
+  registering as unemployed or a reply the employer asks for about a fixed term never takes the place of the court
+  action or the registration. With the same date it stays as it is; with an earlier one too when it was counted
+  under the rule or is a date of its own for that duty (*Why this date?* names the law's date) — but next to an
+  earlier period of its own, or an earlier date for the consent to a rent increase, the reservation, the fixed-term
+  action or the renunciation (whose period a letter can't shorten), the law's to-do is filed. With no date or a
+  later one it takes the law's date, keeps its own wording and says its own date. A to-do you changed or closed
+  keeps its date, and the law's is filed next to it. A dismissal's own court action in three weeks follows § 4
+  KSchG, as a court deadline (never `high`). The reading's trace says when the letter's to-do took the law's date.
+  The benchmark's rules-text baseline is told which duties are another (`rules_text.md` version 7).
+- **A correct date counted from a day the letter writes elsewhere no longer says "Please check".** A period
+  "14 Tage nach Rechnungsdatum", "innerhalb von sieben Werktagen nach dem Briefdatum" or "zehn Tage ab heute" read
+  from the date printed on the letter, a right to withdraw counted from the delivery day two paragraphs up ("ab dem
+  Tag, an dem Sie die letzte Ware erhalten haben"), a fee "zwei Wochen vor Kursbeginn" from the course start in
+  the sentence before: each was flagged because its own sentence doesn't write the day. The day now counts when the
+  letter writes it for that event — beside the event's words, its label or as the letter's date — and it is the only
+  such day or the one the words pick (the last delivery). A day the letter doesn't write, writes for something else
+  ("Der Mahnbescheid vom …"), plans, or writes beside another of the same event still says "Please check" — as does
+  a delivery, contract or order the letter dates after its own date, only promises ("Die Lieferung erfolgt am …")
+  or bounds ("Lieferung bis spätestens 20.12.2026"): the goods may come earlier, and the withdrawal period with
+  them.
+- **"Bis zum Ablauf des zweiten Kalendermonats", "Ende des übernächsten Monats" and "bis zum Ende des Vormonats"
+  are understood.** A month's end named by its number or counted back before an event ("zum Monatsende vor
+  Kursbeginn") no longer says "Please check" when read right, and one read the wrong way still does. "Bis zum Ablauf
+  des zwölften Monats nach Zugang" counts twelve months to the day (§ 188 Abs. 2 BGB): a reading that takes the
+  later month's end says "Please check" and keeps the earlier date.
+- **The end of the month before an event on the 1st is that month's last day.** "Bis zum Ende des Vormonats"
+  before a course starting Mon 1 Mar 2027 was dated Sun 31 Jan 2027, a month early; it is now Sun 28 Feb 2027 — when
+  the words name that month. A length counted back to a month's end ("spätestens zwei Monate vor Kursbeginn zum
+  Monatsende") is counted back, then takes the month's end on or before it: Sun 31 Jan 2027 before Thu 1 Apr 2027,
+  never Sun 28 Feb, which leaves less than two months, and never a day later than the count (the day of the month
+  could move a mid-month count later before). Words that don't say which give the earlier, "Please check". The
+  letter reading is told how to read these month ends and a period from the letter's own date (extraction prompt
+  version 14), and the benchmark's rules-text baseline the backward month end (`rules_text.md` version 7).
+- **A period counted back in working days is never a day late without the sender's Land.** "Fünf Arbeitstage vor
+  dem Termin" over a holiday of some Länder (Reformationstag, All Saints') was counted with nationwide holidays only,
+  a working day later than where the holiday holds, with a warning only. Such a period is now counted in every Land's
+  calendar and shows the earliest date any Land gives (`medium`, naming the holiday); choosing the sender's Land can
+  only make it later. A safe day before a deadline that never moves still says "act a working day before it". The
+  benchmark's rules-text baseline states it (`rules_text.md` version 6).
+- **A delivery day only the reading names counts only when the letter writes it.** A period "nach Zugang" counted
+  from any day the reading gave on or after the letter's date, as stated on the letter, at `high` — a due day or an
+  appointment taken for it made the deadline late. That day now counts when the letter writes it beside a word for
+  delivering it, within two weeks of its date; otherwise the day the letter states, else its date asking when it
+  arrived, with a note naming the day read and why it wasn't counted.
+- **A letter served with a Postzustellungsurkunde counts from the day it was served, however it was read.** A
+  Bescheid whose notice says "nach Bekanntgabe", read as counted from the 4th day, was counted from the letter's
+  date at `high`, ignoring the date on the yellow envelope. It now counts from the day it was served — the date the
+  envelope's note gives, the one you enter, else the letter's date asking for it — "Please check", as the reading
+  said otherwise; a fine or court order read that way counts from the served day it states too. Ordnung now reads
+  the date the server wrote on a scan of the envelope ("Zugestellt am" beside the date written by hand, also when the
+  page's text splits the note or the date), and a page that shows the envelope marks the letter as served formally.
+- **Fields of the reading that would change a date by law are checked.** A period read as never moving off a
+  weekend (`shift_rule: none`) still moves when the law moves it — a period the law sets, a court's, an authority's
+  objection period; one read as of no particular kind whose words name a remedy (*Einspruch*, *Widerspruch*,
+  *Klage*) is an objection's period; one read from the letter's date whose words count from its arrival says
+  "Please check"; and one read in another kind of day than its sentence ("5 Werktage" read as Monday-to-Friday
+  days) is counted in the sentence's. Each says so, one level lower.
+- **More ways of stating the posting or delivery day are understood.** "Am Donnerstag, dem 17.12.2026 zur Post
+  gegeben", "Zur Post gegeben am: …", "Zur Post gegeben am (Datum) …", "Tag der Absendung: Donnerstag, der …", an
+  office's "Ab-Vermerk", "Absendevermerk" or "Abgangsvermerk", "Zugestellt am Freitag, dem …", "Zugestellt am
+  (Datum) …", "Delivered on …", "Received on …" and a handover noted with its witness ("Übergeben am … im Büro in
+  Anwesenheit von … (Zeuge)") now count; never "Gegeben am …" (the day a decision is issued), an appointment, the
+  sender's own receipt or a delivery to come. A debit or payment day in the sentence of a sending word ("Versand:
+  16.12.2026, Abbuchung am 21.12.2026") no longer grounds a later posting day the reading names.
+- **An early-payment discount is a chance, not a payment that goes overdue.** A bill's *Skonto* ("Wer innerhalb von
+  8 Tagen überweist, darf 2 % Skonto abziehen") was left out, or read as a second payment that would show as overdue
+  on a bill still within its terms. It is now filed as a reminder of low priority with the discounted amount and its
+  date — never overdue, never counted in the month's payments, its date passing quietly — beside the full price,
+  which stays the payment owed with its own date. Ordnung files it so whichever way the reading put it, when the
+  letter's own sentence offers the discount for paying early and its own bill's full price is beside it, due later
+  and larger by a percentage the letter states — never another invoice of the same letter, the next instalment or a
+  Skonto taken back ("ohne Skonto", "die Skontofrist ist abgelaufen", "den abgezogenen Skonto können wir nicht
+  anerkennen" and a discount already taken off are none); a discount read as the letter's only payment stays as
+  read.
+- **An offer you haven't accepted is no contract.** A parking space or another contract a letter only offers ("senden
+  Sie uns ein unterschriebenes Exemplar zurück") was stored as an active contract, its price among your costs and a
+  cancellation date in the calendar. The letter reading now leaves the contract empty for an offer: accepting it by
+  its date is a to-do, its price a key fact, and the contract is filed from its confirmation.
+- **Letters are filed under the kind they are, and number plates are kept.** The letter reading is told what each
+  kind of letter is — a Jobcenter's, Familienkasse's or Elterngeld office's letter is social insurance, anything about
+  renting a flat, garage or parking space is rent, a payment reminder is one whoever sends it, a delivery note with
+  withdrawal information is a contract's — and keeps a vehicle's *Kennzeichen* and a meter number among the letter's
+  numbers (extraction prompt version 14, with a little less text elsewhere).
 - **Reading a letter on Windows no longer fails with "The command line is too long".** npm installs Claude Code
   on Windows as `claude.cmd`, which runs through cmd.exe, and cmd.exe starts no command line over 8,191
   characters. A reading's command line carried Claude Code's instructions (about 12,700 characters) and the
@@ -75,10 +377,17 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   operating-cost statement's card needs the day — it says what the letter states. The card of a court order or a
   dismissal then doesn't ask for the day either, and *Why this date?* of a rent increase and of the registration as
   job-seeking names the stated day too. No date changes.
+- **A reading Claude Code gave up on is asked for once more.** When Claude's tries at the form Ordnung asks for run
+  out, Claude Code ends the call with an error of its own, and the letter failed at once with
+  "structured_output_retry_exhausted". Ordnung now asks once more, as for any answer it can't use, and says so in
+  plain words if that fails too. What the first call cost is counted, in *Settings → Privacy* and in the
+  benchmark's cost per letter.
 - **An objection to a fine is sent under the law on fines.** *How to send it* cited § 70 VwGO for a
   Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
   offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine
   (Zwangsgeld) — its objection is a Widerspruch, runs for months or names another law — keeps its sender's law.
+- **A sentence on a letter's card starts with a capital and ends with a full stop.** Where Claude left them out ("the
+  assessment becomes final"), the card and Top 3 now add them.
 
 ### Security
 
@@ -512,7 +821,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
 ### Added
 
 - **The final evaluation, pre-registered in [#54](https://github.com/ahmedEid1/ordnung/issues/54).** Its result is the
-  README block and [§ 6.1 of the report](docs/evals.md#61-the-final-run). Recorded on real 17 Nov 2026 with the
+  README block and [§ 6.1 of the report](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#61-the-final-run). Recorded on real 17 Nov 2026 with the
   recording clock 7 days ahead (amendment K29 on #54): its recording and analysis dates are on that clock, 7 days
   after the commits that hold them; deviation times are real. Newkinds recorded after holdout4, and the stress check
   fixed before recording (amendment K30 and deviation D001 on #54).
@@ -587,10 +896,10 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
   still open passed, the day it was recorded leaking in as today), citation precision 104/105 → 98/99,
   abstention 8/8 → 7/8, injected claims the person sees 0/21 → 0/21; new, answers that call a date still open
   passed: 6/73, and whose a number is: 4/5. The scorer now counts such an answer wrong and reads an abstention
-  by one general rule ([docs/evals-ask.md](docs/evals-ask.md)).
+  by one general rule ([docs/evals-ask.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 - In the demo, adding someone to your household or marking a letter for taxes makes the suggested questions'
   recorded answers stop fitting, as changing a letter does; Ask says how to start the demo over.
-- **The evaluation is one generated report.** The README's evaluation section, [docs/evals.md](docs/evals.md)
+- **The evaluation is one generated report.** The README's evaluation section, [docs/evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md)
   and the [report page](https://ahmedeid1.github.io/ordnung/evals/) are written from the results files by
   `python -m evals.present`, never by hand. They pool the held-out splits with exact confidence intervals and a
   paired test against the same model doing the date arithmetic itself, and add what the checks are worth (each
@@ -730,7 +1039,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
   drops a citation that names no record, saying so in its note. In the Ask benchmark this changes one recorded
   answer (five such citations dropped) and no number: the three recorded answers with a wrong weekday had been
   corrected by the check as recorded already. The recording stays as recorded and its re-scoring of 2026-10-31
-  says so ([docs/evals-ask.md](docs/evals-ask.md)).
+  says so ([docs/evals-ask.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 - Evaluation: an Ask benchmark run cut short — by `--max-cost-usd`, by a usage limit it did not wait out, or by
   midnight UTC — or with a turn that failed part-way (a usage limit met after the turn's first request, a timeout, a
   CLI error) no longer writes a results file that scores the questions without an answer as errors; it says how to
@@ -762,7 +1071,7 @@ macOS and Windows required in CI; and a short README with a guide for the rest.
 
 ## 0.3.0 — 2026-10-29
 
-The second numbered release. [Updating](README.md#updating) says how to install it; *Upgrading* below says
+The second numbered release. [Updating](docs/guide.md#updating) says how to install it; *Upgrading* below says
 what a computer still on 0.2.0 does with what this version adds, if you use hand-off sync between the two.
 
 In short: your household, your tax year and your letters as files, a moving checklist, a sender's state
@@ -892,7 +1201,7 @@ version tag builds, checks and publishes on GitHub.
   Release with this changelog's section. Publishing to PyPI waits until the owner has set it up
   ([docs/releasing.md](docs/releasing.md)): until then a release goes to GitHub only. It uses PyPI's
   Trusted Publishing, so no token is stored anywhere, and a pull request never publishes. On PyPI the
-  README's links and pictures point to GitHub. [Updating](README.md#updating) says how to install one release
+  README's links and pictures point to GitHub. [Updating](docs/guide.md#updating) says how to install one release
   by its tag.
 - **CI checks more.** It replays the holdout, holdout2 and dev splits too, and the numbers without the
   sender's Land, each gated at the published number (no model calls); its slow checks run in a job of their
@@ -902,7 +1211,7 @@ version tag builds, checks and publishes on GitHub.
   signing in.
 - **The benchmark page pools the three held-out splits** into one table with tighter intervals, and each
   held-out split now also shows how the rest of each letter was read, the adversarial letters and what its one
-  recording cost ([docs/evals.md](docs/evals.md)). Scam letters are scored as the app decides too, beside the
+  recording cost ([docs/evals.md](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md)). Scam letters are scored as the app decides too, beside the
   benchmark's looser rule: in the app, an IBAN that only fails its checksum is no scam sign on its own.
 - README's Limitations now say that the app's own text is in English only, that Google Calendar and Outlook.com
   get the calendar file rather than live sync, and how much one hand-off sync save can upload on a large library.
@@ -1084,7 +1393,7 @@ tools; and a demo with recorded answers and zero tokens.
 
 - Updates install: the version now goes up with each release (the Python package reads it from
   `src/ordnung/__init__.py`; tests check that the web app and the demo say the same), and
-  [Updating](README.md#updating) says how to update.
+  [Updating](docs/guide.md#updating) says how to update.
 - Claude Code setup advice follows Anthropic's installer for each system and names the Claude plans that
   include it. A Claude Code older than 2.1.0 no longer counts as ready: letters wait, and nothing is sent,
   until it is updated.
@@ -1112,7 +1421,7 @@ tools; and a demo with recorded answers and zero tokens.
 
 ### Upgrading
 
-- Follow [Updating](README.md#updating): `pipx reinstall ordnung` (or `uv tool upgrade ordnung`), then
+- Follow [Updating](docs/guide.md#updating): `pipx reinstall ordnung` (or `uv tool upgrade ordnung`), then
   `ordnung doctor`. With hand-off sync, update both computers.
 - Ordnung now needs Claude Code 2.1.0 or newer; `claude update` updates it. Until then letters wait.
 - `ordnung backup` and the download in Settings → Data refuse a passphrase under about 70 bits by

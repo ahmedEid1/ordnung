@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"361b73671c39126e46bd6cabfc665bc544d4aeefbf4da7fa6c847523597e3482\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-02-26\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-appointment-D1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-02-26 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-19T23:39:28+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Kreis Beispielförde – Zulassungsstelle\",\"document_date\":\"2026-02-24\",\"references\":[{\"label\":\"Buchungsnummer\",\"value\":\"ZUL-26-07731\"}],\"amounts\":[37.6],\"items\":[{\"kind\":\"appointment\",\"title\":\"Vehicle re-registration appointment (Saturday service)\",\"quote\":\"wir bestätigen Ihren Termin im Samstagsservice am 7. März 2026 (Samstag) um 10:00 Uhr, Schalter 2.\",\"computation\":\"The letter states a fixed calendar appointment date and time directly: 7 March 2026 (Saturday) at 10:00, counter 2. No period calculation is needed; the date is used exactly as written and appointments are not moved for weekends/holidays.\",\"due_date\":\"2026-03-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Kreis Beispielförde – Zulassungsstelle",
+      "document_date": "2026-02-24",
+      "references": [
+        {
+          "label": "Buchungsnummer",
+          "value": "ZUL-26-07731"
+        }
+      ],
+      "amounts": [
+        37.6
+      ],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Vehicle re-registration appointment (Saturday service)",
+          "quote": "wir bestätigen Ihren Termin im Samstagsservice am 7. März 2026 (Samstag) um 10:00 Uhr, Schalter 2.",
+          "computation": "The letter states a fixed calendar appointment date and time directly: 7 March 2026 (Saturday) at 10:00, counter 2. No period calculation is needed; the date is used exactly as written and appointments are not moved for weekends/holidays.",
+          "due_date": "2026-03-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1303,
+      "cache_read_tokens": 28732,
+      "cache_creation_tokens": 2536,
+      "cost_usd": 0.0289284,
+      "duration_ms": 11362,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

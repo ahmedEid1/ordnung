@@ -28,9 +28,9 @@ KEPT_UNANSWERED = re.compile(r"unanswered-r\d+\.json")
 def _recordings(benchmark: Path = BENCHMARK, demo: Path = DEMO) -> Iterator[tuple[Path, str, dict[str, Any]]]:
     """Each recording (not a recorded model failure, not a lock, the day index or the turns kept unanswered), the model
     its folder is for, and its content. A recording is ``<model>/<purpose>/<key>.json`` in its set's folder:
-    ``evals/recorded/`` for the reading benchmark, ``evals/recorded/<set>/`` for every other set (``ask``, and at the
-    final run ``ask-heldout`` and ``stress``), so its model is the folder two above it, whatever the set; the demo's
-    are the app's pinned model's."""
+    ``evals/recorded/`` for the reading benchmark, ``evals/recorded/<set>/`` for any other set (0.4.0's Ask benchmark
+    and stress test had theirs, retired with them), so its model is the folder two above it, whatever the set; the
+    demo's are the app's pinned model's."""
     for root in (benchmark, demo):
         for path in sorted(root.rglob("*.json")):
             if (
@@ -79,11 +79,10 @@ def test_every_committed_recording_was_answered_by_the_pinned_model_with_usage(
 
 
 def test_every_set_s_recordings_are_read_as_their_model_s(tmp_path: Path) -> None:
-    """Each set records into a folder of its own beside the reading benchmark's (``evals/recorded/<model>/…``):
-    Ask's (``ask/<model>/…``), and at the final run the held-out Ask set's (``ask-heldout/<model>/…``) and the stress
-    runs' (``stress/<model>/…``). Every one of them is read as its model's recordings, so the check above holds them
-    to the model that answered; the locks, the day index and the turns kept unanswered beside them are no
-    recording."""
+    """Each set records into a folder of its own beside the reading benchmark's (``evals/recorded/<model>/…``), as
+    0.4.0's Ask benchmark (``ask/<model>/…``, ``ask-heldout/<model>/…``) and stress test (``stress/<model>/…``) did.
+    Every one of them is read as its model's recordings, so the check above holds them to the model that answered;
+    the locks, the day index and the turns kept unanswered beside them are no recording."""
     cassette = {
         "request": {},
         "response": {"model": DEFAULT_MODEL, "usage": {"output_tokens": 1, "cost_usd": 0.01}},
@@ -120,10 +119,10 @@ def _broken_setup(result: str) -> bool:
 def test_no_recorded_turn_holds_a_tool_error(committed: tuple[Recording, ...]) -> None:
     """A recorded Ask turn with a tool call its server did not answer measured a broken setup, not Ask: it is
     recorded again, never committed. A call the model got wrong and the tool answered with how to correct it is
-    Ask's own doing, and stays (the Ask benchmark's E2 recording: two takes of one attack were recorded before
-    this distinction, and the first stands)."""
+    Ask's own doing, and stays (0.4.0's Ask benchmark's E2 recording, retired with it: two takes of one attack were
+    recorded before this distinction, and the first stood)."""
     turns = [(path, data["stream"]) for path, _, data in committed if data.get("stream")]
-    assert len(turns) >= 100  # the Ask benchmark's turns and the demo's answers
+    assert len(turns) >= 30  # the demo's Ask answers (0.4.0's Ask benchmark's turns left with it)
     failed = [
         str(path.relative_to(ROOT))
         for path, stream in turns

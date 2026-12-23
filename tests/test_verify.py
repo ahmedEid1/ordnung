@@ -539,6 +539,18 @@ PARSE_PERIODS = [
     ("for one year", [(1, "years")]),
     ("eine 30-Tage-Frist", [(30, "days")]),
     ("Tage und Wochen", []),
+    # the end of the n-th month, year or week: that many (§ 188 Abs. 2 BGB), as "des 12. Monats" is
+    ("bis zum Ablauf des zwölften Monats nach Zugang", [(12, "months")]),
+    ("bis zum Ablauf des 12. Monats nach Zugang", [(12, "months")]),
+    ("bis zum Ende des elften Monats", [(11, "months")]),
+    ("bis zum Schluss des ersten Monats nach Beginn", [(1, "months")]),
+    ("zum Ende der zweiten Woche nach Zugang", [(2, "weeks")]),
+    ("mit Ablauf des dritten Jahres nach Vertragsschluss", [(3, "years")]),
+    ("by the end of the twelfth month after receipt", [(12, "months")]),
+    # never a calendar month (its last day: month_ends_named), nor a month that isn't a period's end
+    ("bis zum Ablauf des zweiten Kalendermonats nach dem Zugang", []),
+    ("im zweiten Monat nach Vertragsbeginn", []),
+    ("ab dem dritten Monat", []),
 ]
 
 
@@ -1346,3 +1358,39 @@ def test_a_sentence_naming_a_sum_without_a_due_word_states_no_due_day() -> None:
     check_rows(A_SENTENCE_NAMING_A_SUM_WITHOUT_A_DUE_WORD_STATES_NO_DUE_DAY, check)
     due = "Der Beitrag beträgt monatlich 20,00 € und ist zur Monatsmitte fällig."
     assert payment_days_stated(due) == [(due, {("day_of_month", 15)})]
+
+
+def test_a_warning_that_calls_a_coming_day_past_is_dropped() -> None:
+    """Comparing days is code's to do: "the deadline (3 May 2027) has already passed" on 20 April is wrong; on 4 May
+    it stands, as does one that names no day or a day that is over."""
+    from ordnung.ingest.verify import wrongly_passed
+
+    claim = "The payment deadline (3 May 2027) has already passed as of today."
+    assert wrongly_passed(claim, date(2027, 4, 20)) and wrongly_passed(claim, date(2027, 5, 3))
+    assert not wrongly_passed(claim, date(2027, 5, 4))
+    for kept in (
+        "The stated deadline has already passed.",
+        "Dated 2 March 2027, its deadline of 3 May 2027 has likely passed.",
+        "Pay by 3 May 2027 so that no fee is added.",
+        # something else is over, and the coming day beside it is why it matters
+        "The early-payment discount period has already passed, so pay the full amount by 3 May 2027.",
+        "The one-month objection period has likely expired; the hearing on 3 May 2027 is still open to you.",
+        "The original due date has passed: this is a second reminder with a new deadline of 03.05.2027.",
+        "Your ID card is already expired. Renew it before your appointment on 3 May 2027.",
+        "Payment is overdue; from 3 May 2027 the supplier may cut off the power.",
+        "Before the hearing on 3 May 2027 check whether the period to object has passed.",
+        "The hearing on 3 May 2027 takes place because the objection period has passed.",
+        "Check whether the deadline of 3 May 2027 has passed.",
+        "The discount for the summer course (3 May 2027) has passed.",
+        "Pay by 3 May 2027 and 17 May 2027; both discounts have passed.",
+        "The deadlines were 2 March 2027 and 3 May 2027; both have passed.",
+    ):
+        assert not wrongly_passed(kept, date(2027, 4, 20)), kept
+    for dropped in (
+        "The deadline stated in this letter (3 May 2027) appears to have already passed; act promptly.",
+        "As of today (20 April 2027) the reply deadline of 3 May 2027 stated in the letter has already passed.",
+        "The appointment on 3 May 2027 is in the past.",
+        "The sign-up deadline for the summer course (3 May 2027) has already passed.",
+        "The letter gives two days to pay by (3 May 2027 and 17 May 2027); both have already passed.",
+    ):
+        assert wrongly_passed(dropped, date(2027, 4, 20)), dropped

@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"4a83a733fce2bcf7f68d7deced38cb846c63c04667000ffac4c5f38faa38021d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:06:54+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Beispielturmalinscheid – Der Bürgermeister – Ordnungsamt\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-LHundG-0771/26\"}],\"remedy_type\":\"klage\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File lawsuit with Verwaltungsgericht against the dog order\",\"quote\":\"Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.\",\"computation\":\"The letter is dated Thu 17.12.2026 and states that, sent as a simple letter, it is deemed notified (bekannt gegeben) on the 4th day after posting (§ 41 Abs. 2 S. 1 VwVfG NRW). No separate, later posting day is stated, so the posting day is the letter's own date, 17.12.2026. Counting 4 calendar days: 18.12. (1), 19.12. (2, Sat), 20.12. (3, Sun), 21.12. (4, Mon) → deemed delivery Mon 21.12.2026. For a general (non-tax, non-social) NRW authority the delivery day is not shifted off a weekend/holiday even though it already falls on a normal weekday here. The one-month Klage period under § 74 VwGO (no Vorverfahren, as stated) runs from this delivery day under §§ 187 Abs. 1, 188 Abs. 2 BGB: one month later, same day-of-month → 21.01.2027 (Thursday), which is not a Saturday, Sunday or public holiday in NRW, so § 193 BGB does not shift it further.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Keep dog on max. 2m leash and muzzled outside your fenced property\",\"quote\":\"Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.\",\"computation\":\"The order takes effect \\\"ab sofort\\\" (immediately) as a standing obligation, not a one-off act with a deadline. It becomes legally binding once the Ordnungsverfügung is deemed notified, i.e. Mon 21.12.2026 (see delivery computation above); from that day on the leash/muzzle requirement applies continuously whenever the dog leaves the fenced property.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null}],\"warnings\":[\"This is an ongoing behavioural order (leash/muzzle requirement), not a one-time deadline; the due_date given marks when it becomes binding, but the obligation continues indefinitely.\",\"The letterhead prints an IBAN (Landeshauptkasse) even though this particular notice does not demand any payment; verify independently before sending money to that account if a separate payment demand is later received.\",\"Because no Widerspruch/Vorverfahren applies here, a wrong statement in the Rechtsbehelfsbelehrung would extend the deadline to one year (§ 58 Abs. 2 VwGO) — the instructions as printed appear complete and correct, so this is noted only as a general caution.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Stadt Beispielturmalinscheid – Der Bürgermeister – Ordnungsamt",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-LHundG-0771/26"
+        }
+      ],
+      "remedy_type": "klage",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File lawsuit with Verwaltungsgericht against the dog order",
+          "quote": "Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.",
+          "computation": "The letter is dated Thu 17.12.2026 and states that, sent as a simple letter, it is deemed notified (bekannt gegeben) on the 4th day after posting (§ 41 Abs. 2 S. 1 VwVfG NRW). No separate, later posting day is stated, so the posting day is the letter's own date, 17.12.2026. Counting 4 calendar days: 18.12. (1), 19.12. (2, Sat), 20.12. (3, Sun), 21.12. (4, Mon) → deemed delivery Mon 21.12.2026. For a general (non-tax, non-social) NRW authority the delivery day is not shifted off a weekend/holiday even though it already falls on a normal weekday here. The one-month Klage period under § 74 VwGO (no Vorverfahren, as stated) runs from this delivery day under §§ 187 Abs. 1, 188 Abs. 2 BGB: one month later, same day-of-month → 21.01.2027 (Thursday), which is not a Saturday, Sunday or public holiday in NRW, so § 193 BGB does not shift it further.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Keep dog on max. 2m leash and muzzled outside your fenced property",
+          "quote": "Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.",
+          "computation": "The order takes effect \"ab sofort\" (immediately) as a standing obligation, not a one-off act with a deadline. It becomes legally binding once the Ordnungsverfügung is deemed notified, i.e. Mon 21.12.2026 (see delivery computation above); from that day on the leash/muzzle requirement applies continuously whenever the dog leaves the fenced property.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "This is an ongoing behavioural order (leash/muzzle requirement), not a one-time deadline; the due_date given marks when it becomes binding, but the obligation continues indefinitely.",
+        "The letterhead prints an IBAN (Landeshauptkasse) even though this particular notice does not demand any payment; verify independently before sending money to that account if a separate payment demand is later received.",
+        "Because no Widerspruch/Vorverfahren applies here, a wrong statement in the Rechtsbehelfsbelehrung would extend the deadline to one year (§ 58 Abs. 2 VwGO) — the instructions as printed appear complete and correct, so this is noted only as a general caution."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2935,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2201,
+      "cost_usd": 0.0413118,
+      "duration_ms": 28812,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

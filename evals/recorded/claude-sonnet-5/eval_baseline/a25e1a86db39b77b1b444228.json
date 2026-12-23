@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"7fa7f07c0bba1218f65e6f105056933a754face75ce37e36279a335b52937f87\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T22:21:23+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Hausverwaltung Schlehdorn & Partner\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mieterkonto\",\"value\":\"SP-2210-04\"}],\"amounts\":[149.05],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay Betriebskosten-Nachzahlung\",\"quote\":\"Den Nachzahlungsbetrag von 149,05 € überweisen Sie bitte bis zum 29.01.2027 auf das unten genannte Konto; geben Sie dabei Ihr Mieterkonto an.\",\"computation\":\"The letter states an explicit calendar date for payment: 29.01.2027. This date is a Friday, so no weekend/holiday adjustment under §193 BGB is needed.\",\"due_date\":\"2027-01-29\",\"confidence\":\"high\",\"amount\":149.05},{\"kind\":\"deadline\",\"title\":\"Raise objections to the Betriebskostenabrechnung\",\"quote\":\"Einwände gegen die Abrechnung teilen Sie uns bitte schriftlich mit; das Gesetz gibt Ihnen dafür Zeit bis zum Ablauf des zwölften Monats, nachdem Ihnen diese Abrechnung zugegangen ist.\",\"computation\":\"The statement reflects §556 Abs. 3 S. 5 BGB: the tenant's objections are barred after 12 months from receipt (Zugang) of the Abrechnung. Receipt occurred on Friday, 18.12.2026, 9:20 Uhr, by direct hand-delivery into the mailbox during normal daytime hours, so Zugang = 18.12.2026 itself. Under §187 Abs. 1 BGB the day of the triggering event is not counted, so the 12-month period starts running on 19.12.2026. Under §188 Abs. 2 BGB a period measured in months ends with the expiry of the day in the final month that numerically corresponds to the day preceding the start of the period, i.e. corresponding to 18.12.2026 → 18.12.2027. Checking the weekday: 18.12.2026 was a Friday; 2027 is not a leap year within this span, so 18.12.2027 falls on a Saturday. Per §193 BGB, since the deadline falls on a Saturday, it moves to the next working day, Monday 20.12.2027 (not a public holiday in Hessen). Final deadline: 20.12.2027.\",\"due_date\":\"2027-12-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The 12-month objection deadline is derived from statutory law (§556 Abs. 3 BGB) rather than an explicit calendar date in the letter, and depends on the exact delivery time being treated as same-day receipt; verify the mailbox-delivery timestamp if precision matters.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Hausverwaltung Schlehdorn & Partner",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mieterkonto",
+          "value": "SP-2210-04"
+        }
+      ],
+      "amounts": [
+        149.05
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay Betriebskosten-Nachzahlung",
+          "quote": "Den Nachzahlungsbetrag von 149,05 € überweisen Sie bitte bis zum 29.01.2027 auf das unten genannte Konto; geben Sie dabei Ihr Mieterkonto an.",
+          "computation": "The letter states an explicit calendar date for payment: 29.01.2027. This date is a Friday, so no weekend/holiday adjustment under §193 BGB is needed.",
+          "due_date": "2027-01-29",
+          "confidence": "high",
+          "amount": 149.05
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise objections to the Betriebskostenabrechnung",
+          "quote": "Einwände gegen die Abrechnung teilen Sie uns bitte schriftlich mit; das Gesetz gibt Ihnen dafür Zeit bis zum Ablauf des zwölften Monats, nachdem Ihnen diese Abrechnung zugegangen ist.",
+          "computation": "The statement reflects §556 Abs. 3 S. 5 BGB: the tenant's objections are barred after 12 months from receipt (Zugang) of the Abrechnung. Receipt occurred on Friday, 18.12.2026, 9:20 Uhr, by direct hand-delivery into the mailbox during normal daytime hours, so Zugang = 18.12.2026 itself. Under §187 Abs. 1 BGB the day of the triggering event is not counted, so the 12-month period starts running on 19.12.2026. Under §188 Abs. 2 BGB a period measured in months ends with the expiry of the day in the final month that numerically corresponds to the day preceding the start of the period, i.e. corresponding to 18.12.2026 → 18.12.2027. Checking the weekday: 18.12.2026 was a Friday; 2027 is not a leap year within this span, so 18.12.2027 falls on a Saturday. Per §193 BGB, since the deadline falls on a Saturday, it moves to the next working day, Monday 20.12.2027 (not a public holiday in Hessen). Final deadline: 20.12.2027.",
+          "due_date": "2027-12-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The 12-month objection deadline is derived from statutory law (§556 Abs. 3 BGB) rather than an explicit calendar date in the letter, and depends on the exact delivery time being treated as same-day receipt; verify the mailbox-delivery timestamp if precision matters."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5770,
+      "cache_read_tokens": 9743,
+      "cache_creation_tokens": 6740,
+      "cost_usd": 0.0866166,
+      "duration_ms": 56779,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

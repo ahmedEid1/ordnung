@@ -23,6 +23,7 @@ import {
   noticePhrase,
   pleaseCheckHint,
   ruleInWords,
+  runsOnMonthly,
   sortContracts,
   termsUnclear,
 } from "./model";
@@ -84,6 +85,21 @@ describe("decisions", () => {
     expect(decideBy([rolling], TODAY)).toEqual([]);
     expect(isLockInDecision(byId("ctr_phone"))).toBe(true); // the minimum term ends
     expect(isRollingContract(byId("ctr_phone"))).toBe(false);
+  });
+
+  it("a club its members can leave only at a year's end is a decision, and runs on for a year", () => {
+    // no term or renewal is stated; the rules engine plans 31 December, and the year after it as what follows
+    const club: Contract = {
+      ...byId("ctr_phone"),
+      initial_term_months: null,
+      renewal_term_months: null,
+      computed: { ...byId("ctr_phone").computed!, regime: "as_written", current_term_end: null, next_renewal: "2027-01-01", cancel_by: "2026-09-30", send_by: "2026-09-28", earliest_exit: "2026-12-31" },
+    };
+    expect(isRollingContract(club)).toBe(false);
+    expect(decideBy([club], TODAY)).toEqual([club]);
+    expect(runsOnMonthly(club)).toBe(false);
+    // the phone's minimum term ends and it then runs on month by month
+    expect(runsOnMonthly(byId("ctr_phone"))).toBe(true);
   });
 
   it("a fixed-term job its contract lets you leave earlier: its notice's date locks nothing in (migration 0004)", () => {

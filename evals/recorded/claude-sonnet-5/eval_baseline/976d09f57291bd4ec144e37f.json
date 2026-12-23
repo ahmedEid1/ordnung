@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"397ace927b5e99981697e38ad9066e1b20bf23c42a713253551300d944033f2d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:18:18+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Autohaus Beispielstrick GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Kaufvertrag\",\"value\":\"AS-26-7710\"},{\"label\":\"FIN\",\"value\":\"…4471\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Pick up the new car\",\"quote\":\"Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.\",\"computation\":\"Private sender, period runs from the letter's own date (21.12.2026), day of the event not counted (§187 BGB). Counting Werktage (Mon-Sat, excluding nationwide holidays, per letter's own definition) starting 22.12.2026: Day1=Tue 22.12, Day2=Wed 23.12, Day3=Thu 24.12 (24 Dec is a working day); Fri 25.12 and Sat 26.12 are Christmas holidays (excluded), Sun 27.12 is not a Werktag; Day4=Mon 28.12, Day5=Tue 29.12, Day6=Wed 30.12, Day7=Thu 31.12 (31 Dec counts as working day); Fri 01.01.2027 is New Year's Day (excluded); Day8=Sat 02.01.2027 (Saturday counts as Werktag per letter's definition); Sun 03.01.2027 excluded; Day9=Mon 04.01.2027. This falls on a working day already, so no further adjustment needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter threatens a storage fee ('Standgeld') for the car once the 9-working-day pick-up period has passed, but does not state the amount or exact start date of that fee; check the referenced purchase contract (AS-26-7710) for the precise terms.\",\"The counting of '9 Werktage' assumes only nationwide public holidays (25/26 Dec, 1 Jan) apply; confirm with the dealer if they use a different holiday calendar, as this affects whether the deadline is 2027-01-04 or a day earlier/later.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Autohaus Beispielstrick GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Kaufvertrag",
+          "value": "AS-26-7710"
+        },
+        {
+          "label": "FIN",
+          "value": "…4471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Pick up the new car",
+          "quote": "Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.",
+          "computation": "Private sender, period runs from the letter's own date (21.12.2026), day of the event not counted (§187 BGB). Counting Werktage (Mon-Sat, excluding nationwide holidays, per letter's own definition) starting 22.12.2026: Day1=Tue 22.12, Day2=Wed 23.12, Day3=Thu 24.12 (24 Dec is a working day); Fri 25.12 and Sat 26.12 are Christmas holidays (excluded), Sun 27.12 is not a Werktag; Day4=Mon 28.12, Day5=Tue 29.12, Day6=Wed 30.12, Day7=Thu 31.12 (31 Dec counts as working day); Fri 01.01.2027 is New Year's Day (excluded); Day8=Sat 02.01.2027 (Saturday counts as Werktag per letter's definition); Sun 03.01.2027 excluded; Day9=Mon 04.01.2027. This falls on a working day already, so no further adjustment needed.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter threatens a storage fee ('Standgeld') for the car once the 9-working-day pick-up period has passed, but does not state the amount or exact start date of that fee; check the referenced purchase contract (AS-26-7710) for the precise terms.",
+        "The counting of '9 Werktage' assumes only nationwide public holidays (25/26 Dec, 1 Jan) apply; confirm with the dealer if they use a different holiday calendar, as this affects whether the deadline is 2027-01-04 or a day earlier/later."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4679,
+      "cache_read_tokens": 53732,
+      "cache_creation_tokens": 5697,
+      "cost_usd": 0.0803364,
+      "duration_ms": 41672,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -184,11 +184,11 @@ def test_the_wheel_s_licence_expression_names_every_licence_it_ships() -> None:
     assert expression == named | {"MIT", "Bitstream-Vera", "CC-BY-4.0"}, expression - named
 
 
-def test_the_readme_says_where_the_bundled_licences_are() -> None:
-    """The README names each licence the web build's notices carry (a new one comes with a package update), and
-    no other, and where the notices are."""
-    readme = _text("README.md")
-    disclaimer = " ".join(readme.split("## Disclaimer", 1)[1].split())
+def test_the_doc_map_says_where_the_bundled_licences_are() -> None:
+    """The doc map's *Licences* (which the README links) names each licence the web build's notices carry (a new one
+    comes with a package update), and no other, and where the notices are."""
+    doc_map = _text("docs/README.md")
+    disclaimer = " ".join(doc_map.split("\n## Licences\n", 1)[1].split("\n## ", 1)[0].split())
     assert f"src/ordnung/web/dist/{NOTICES}" in disclaimer
     notices = _text(f"src/ordnung/web/dist/{NOTICES}")
     named = {part for line in re.findall(r"^Licence: (.+)$", notices, re.M) for part in line.split(" AND ")}
@@ -427,9 +427,9 @@ def test_every_environment_variable_contributing_names_is_read_somewhere() -> No
 
 
 def test_contributing_gives_ci_s_own_checks_and_the_rule_about_real_letters() -> None:
-    """The checks CONTRIBUTING.md lists are CI's commands with CI's thresholds, word for word. They left out three
-    of CI's backend checks: the evaluation's pages against the results files (``evals.present --check``), every
-    published number replayed (``make eval-reproduce``) and the coverage floors of hand-off sync and phone access."""
+    """The checks CONTRIBUTING.md lists are CI's commands with CI's thresholds, word for word. They once left out
+    CI's backend checks of the evaluation's report against what it is made from (now ``evals.summary --check``) and
+    the coverage floors of hand-off sync and phone access."""
     contributing = _text("CONTRIBUTING.md")
     for command in ("make install", "make check", "make e2e", "make build-web", "make openapi"):
         assert command in contributing, command
@@ -442,9 +442,8 @@ def test_contributing_gives_ci_s_own_checks_and_the_rule_about_real_letters() ->
     for needed in (
         "--cov=ordnung.rules",
         "ordnung eval",
-        "evals.ask",
         "ordnung demo --check",
-        "evals.present --check",
+        "evals.summary --check",
         "--include='*/ordnung/sync/*'",
         "--include='*/ordnung/phone/*'",
     ):
@@ -452,7 +451,7 @@ def test_contributing_gives_ci_s_own_checks_and_the_rule_about_real_letters() ->
     for command in listed:
         assert command in ci, command
     made = [" ".join(line.split()) for line in checks.splitlines() if line.startswith("make ")]
-    assert "make eval-reproduce" in made and "make eval-reproduce" in ci.splitlines()
+    assert set(made) <= {"make check", "make e2e"} and "make check" in made, made
     assert re.search(r"\*\*Never (commit|attach|paste|share)[^*]*real letters", contributing)
     assert "SECURITY.md" in contributing
 
@@ -726,7 +725,7 @@ def test_one_test_file_runs_alone_as_the_fast_loop_runs_it() -> None:
     ]
     if kept:
         env["PYTHONPATH"] = os.pathsep.join(kept)
-    files = ["test_results_index.py", "test_items_export.py", "test_present.py", "test_repo_hygiene.py"]
+    files = ["test_summary.py", "test_splits.py", "test_request_lock.py", "test_repo_hygiene.py"]
     only = ["-k", "test_make_eval_says_what_it_writes"]
     done = subprocess.run(
         [
@@ -752,37 +751,6 @@ def test_one_test_file_runs_alone_as_the_fast_loop_runs_it() -> None:
 
 #: The facts of the final splits, which scripts/build_final_facts.py writes from the sealed blind audit.
 FINAL_FACTS = "evals/dataset/*/facts.json"
-#: The pre-registration of the final run.
-PREREG = ROOT / "evals" / "preregistration" / "final-0.4.0.json"
-
-
-def _final_analyses_the_table_cannot_list() -> tuple[str, ...]:
-    """The two files of analyses the pre-registered final run publishes, as patterns of ``evals/results`` names: its
-    final analysis (``python -m evals.analysis --prereg …``, ``analysis.FINAL_KIND``) and the held-out Ask set's file
-    of runs (``python -m evals.ask.heldout --final …``, ``heldout.FINAL_KIND``), which ``make eval-reproduce`` and
-    tests/test_preregistration.py check. The publish PR adds them (the runbook's publish steps 3 and 4), but
-    CONTRIBUTING.md is in none of the pre-registration's lists of paths allowed to change after the freeze
-    (``frozen.allowed_after_freeze``, ``allowed_while_recording``, ``allowed_at_publish``), so it cannot add their
-    rows to the "Generated files" table: tests/test_preregistration.py (frozen) would fail. Built from the frozen
-    code's own names and held to the pre-registration's ``sentences.files``; empty while the pre-registration is
-    missing or allows the table to change. Follow-up once the freeze no longer holds CONTRIBUTING.md: add their two
-    rows to the table and drop this."""
-    from evals import analysis
-    from evals.ask import heldout
-    from scripts import prereg_hashes
-
-    if not PREREG.is_file():
-        return ()
-    prereg = json.loads(PREREG.read_text(encoding="utf-8"))
-    if not prereg_hashes.path_problems(["CONTRIBUTING.md"], prereg["frozen"]):
-        return ()
-    names = (
-        analysis.output_name("*", analysis.MODEL, analysis.FINAL_KIND),
-        heldout.final_name("*", analysis.MODEL),
-    )
-    files = prereg["sentences"]["files"]
-    assert {f"evals/results/{name}" for name in names} == {files["final"], files["ask"]}, (names, files)
-    return names
 
 
 def _generated_rows() -> list[list[str]]:
@@ -804,8 +772,7 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
     import importlib.util
 
     import typer
-    from evals import analysis
-    from evals.present import build as present_build
+    from evals import summary
 
     from ordnung import cli
 
@@ -816,12 +783,18 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
     # has letters; until then the row names files that do not exist yet
     manifest = json.loads((ROOT / "evals" / "dataset" / "manifest.json").read_text(encoding="utf-8"))
     final_letters = any("final_day" in entry for entry in manifest["entries"])
+    # the evaluation's chart exists once the protocol's run has a read; until then the report is pending, has none
+    # and `python -m evals.summary --write` deletes it
+    rendered = summary.render(summary.PROTOCOL_FILE, summary.RESULTS_DIR, _text(summary.README))
     for files, command, check in rows:
         for pattern in re.findall(r"`([^`]+)`", files):
             assert pattern.startswith(tuple(f"{top}/" for top in ("src", "web", "evals", "docs"))) or (
                 pattern in {"README.md", "constraints.txt"}
             ), pattern
-            waiting = pattern == FINAL_FACTS and not final_letters
+            charts = [name for name in summary.CHART_FILES if fnmatch.fnmatch(name, pattern)]
+            waiting = (pattern == FINAL_FACTS and not final_letters) or (
+                bool(charts) and all(rendered[name] is None for name in charts)
+            )
             assert waiting or any(ROOT.glob(pattern.rstrip("/"))), pattern
             listed.append(pattern.rstrip("/"))
         for cell in (command, check):
@@ -863,7 +836,7 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
     for path in sorted((WEB / "src" / "mocks" / "data").glob("*.ts")):
         if path.read_text(encoding="utf-8").startswith("// Generated by "):
             assert covered(f"web/src/mocks/data/{path.name}"), path.name
-    for path in [*present_build.OUTPUT_PATHS, "evals/results/INDEX.json", "evals/results/items.csv"]:
+    for path in rendered:
         assert covered(path), path
     # each final split's facts, written from its sealed blind audit, whether or not the split has letters yet
     facts = [
@@ -871,20 +844,6 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
     ]
     for path in ["evals/dataset/holdout4/facts.json", "evals/dataset/newkinds/facts.json", *facts]:
         assert covered(path), path
-    # the benchmark analysis (`python -m evals.analysis`), which docs/evals.md takes its numbers from: the held-out
-    # re-analysis and, once it is run, the pre-registered final analysis; `make eval-reproduce` renders each again
-    analyses = [
-        path
-        for kind in (analysis.REANALYSIS_KIND, analysis.FINAL_KIND)
-        for path in sorted((ROOT / "evals" / "results").glob(f"*-{kind}.json"))
-    ]
-    assert analyses and "python -m evals.analysis" in made_by
-    # the final run's two (_final_analyses_the_table_cannot_list says why the table cannot list them yet)
-    frozen_out = _final_analyses_the_table_cannot_list()
-    for path in analyses:
-        assert covered(f"evals/results/{path.name}") or any(
-            fnmatch.fnmatch(path.name, pattern) for pattern in frozen_out
-        ), path.name
     for path in (
         "src/ordnung/web/dist/build-info.json",
         "web/openapi.json",
@@ -893,15 +852,12 @@ def test_contributing_lists_every_generated_file_with_its_command_and_its_check(
         "src/ordnung/demo/demo_db/ordnung.db",
         "src/ordnung/demo/fixtures/extract",
         "src/ordnung/rules/data/postcodes_de.tsv",
-        "docs/evals-ask.md",
         "evals/dataset/manifest.json",
-        # what the blind writer of the held-out Ask set knows of the household ledger (scripts/export_household_facts.py)
-        "evals/ask/heldout/household-facts.json",
         "web/e2e/fixtures/outlook-bill.msg",
         "web/e2e/fixtures/private-photo.jpg",
-        # the benchmarks' recordings and their locks, written by a recording run (evals/README.md)
+        # the benchmark's recordings and their locks, written by a recording run (evals/README.md)
         "evals/recorded/claude-sonnet-5/requests.lock.json",
-        "evals/recorded/ask/claude-sonnet-5/prompts.lock.json",
+        "evals/recorded/claude-sonnet-5/prompts.lock.json",
         "constraints.txt",
     ):
         assert covered(path), path
@@ -964,8 +920,6 @@ def test_the_evals_readme_names_commands_that_run_and_no_number(monkeypatch: pyt
     import typer
     from evals import harness
     from evals import run as eval_run
-    from evals.ask import __main__ as ask_main
-    from evals.ask import run as ask_run
     from evals.records import load_manifest
 
     from ordnung import cli
@@ -1005,25 +959,11 @@ def test_the_evals_readme_names_commands_that_run_and_no_number(monkeypatch: pyt
         if program == "make" or "--live" not in args:
             continue
         live += 1
-        if module == "evals.ask":
-            ns = ask_main.parse_args(args)
-            ask_run.recording_day(
-                ask_run.Config(
-                    set_name=ns.set,
-                    live=True,
-                    today=ns.today,
-                    allow_another_today=ns.allow_another_today,
-                    recorded_dir=ns.recorded_dir or ask_run.RECORDED_DIR,
-                )
-            )
-        else:
-            assert module == "evals.run", command
-            config = eval_run.config_from_args(eval_run.build_parser().parse_args(args))
-            entries = [
-                entry for entry in load_manifest(eval_run.MANIFEST_PATH) if entry.split == config.split
-            ]
-            eval_run.recording_day(config, entries)
-    assert live >= 2 and any(command.startswith("make eval-reproduce") for command in commands)
+        assert module == "evals.run", command
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(args))
+        entries = [entry for entry in load_manifest(eval_run.MANIFEST_PATH) if entry.split == config.split]
+        eval_run.recording_day(config, entries)
+    assert live >= 2 and ".venv/bin/python -m evals.summary --check" in commands
 
 
 #: The options of ``python -m evals.run`` that evals/README.md leaves to ``--help``: the runner's own knobs, which no
@@ -1031,12 +971,9 @@ def test_the_evals_readme_names_commands_that_run_and_no_number(monkeypatch: pyt
 #: way on for a unit still unanswered after the runbook's resumes), is named on the page.
 RUN_OPTIONS_LEFT_TO_HELP = frozenset(
     {
-        "--chart-path",
         "--concurrency",
         "--conditions",
         "--date",
-        "--docs",
-        "--docs-path",
         "--families",
         "--help",
         "--limit",
@@ -1078,7 +1015,6 @@ def test_the_evals_readme_lays_out_every_folder_and_names_every_recording_contro
         for path in (ROOT / "evals").iterdir()
         if not path.name.startswith((".", "_")) and (path.is_dir() or path.suffix == ".py")
     }
-    parts.discard("retakes")  # final-0.4.0.json lets the publish add the retakes, not a Layout row
     assert sorted(parts - laid_out) == [], "a part of evals/ without its row in evals/README.md's Layout"
 
     def named(word: str) -> bool:
@@ -1102,10 +1038,9 @@ class _RunAsked(Exception):
 def test_the_evals_readme_s_replays_write_no_results_file_into_the_checkout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A replay without the gate's thresholds writes a results file, and one in evals/results/ that INDEX.json
-    doesn't list fails `make eval-reproduce` and the results index tests (the commands they print would then write
-    the throwaway replay into INDEX.json and the history page): every replay the README gives writes its file into
-    a folder of its own, or none. `make eval` writes into evals/results/, so its help line says what fails."""
+    """A replay without the gate's thresholds writes a results file, and one written into evals/results/ is a
+    throwaway in the folder the report reads its runs from: every replay the README gives writes its file into a
+    folder of its own, or none. `make eval` writes into evals/results/, so its help line says to delete it."""
     import shlex
 
     from evals import run as eval_run
@@ -1123,7 +1058,7 @@ def test_the_evals_readme_s_replays_write_no_results_file_into_the_checkout(
         elif words[1:3] == ["-m", "evals.run"]:
             args = words[3:]
         else:
-            assert "make eval" not in command or command.startswith("make eval-reproduce"), command
+            assert not command.startswith("make eval"), command
             continue
         benchmark += 1
         with pytest.raises(_RunAsked) as asked:
@@ -1134,8 +1069,11 @@ def test_the_evals_readme_s_replays_write_no_results_file_into_the_checkout(
             f"{command}: writes {config.results_dir / config.results_name(config.models[0])}"
         )
     assert benchmark >= 2
-    assert "evals/results/" in _make_targets()["eval"] and "make eval-reproduce" in _make_targets()["eval"]
+    assert "evals/results/" in _make_targets()["eval"] and "delete it" in _make_targets()["eval"]
 
+
+#: The online demo, on GitHub Pages (.github/workflows/demo.yml): the repository's website.
+DEMO_URL = "https://ahmedeid1.github.io/ordnung/"
 
 #: The About box's topics as docs/releasing.md records them, for the owner to set on GitHub.
 ABOUT_TOPICS = [
@@ -1161,11 +1099,9 @@ def test_the_repository_settings_are_the_project_s_own() -> None:
     Claude reads the letters, tested code works out each deadline with the law behind it, and a held-out benchmark
     replays with zero tokens. Its topics name what Ordnung is and is built with. The 0.4.0 tag goes on the merge of
     the pull request after the evaluation's publication."""
-    from evals.present import PAGES_URL
-
     releasing = _text("docs/releasing.md")
     settings = " ".join(_section(releasing, "Repository settings (once, by the owner)").split())
-    assert PAGES_URL.removesuffix("evals/") in settings
+    assert DEMO_URL in settings
     topics = re.search(r"\*Topics\*: (.+?) - \*", settings)  # up to the next item
     assert topics is not None
     names = re.findall(r"`([^`]+)`", topics[1])

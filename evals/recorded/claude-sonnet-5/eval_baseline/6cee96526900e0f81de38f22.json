@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a45a24143c98cecb7eae7aef4b66bf31e9bb3e9da9bfdf35adae5afe758c1ccd\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2024-12-30\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-C1"
+    ],
+    "prompt_head": "Today is Monday, 2024-12-30 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:52:21+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Hauptzollamt Musterhafen\",\"document_date\":\"2024-12-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"K 4710 0815 22\"}],\"amounts\":[186],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against Kfz-Steuerbescheid\",\"quote\":\"Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.\",\"computation\":\"Letter is a Kraftfahrzeugsteuerbescheid from a Hauptzollamt, subject to tax law (§ 122 Abs. 2 Nr. 1 AO). Posting day = letter's date 27.12.2024 (Friday), which is before 1 January 2025, so the pre-PostModG 3-day rule applies (also stated verbatim in the letter's own Rechtsbehelfsbelehrung: 'gilt der Bescheid am dritten Tag nach Aufgabe zur Post als bekannt gegeben'). Counting from 27.12.2024 (day of posting not counted, § 108 Abs. 1 AO): +1 = 28.12.2024 (Sat), +2 = 29.12.2024 (Sun), +3 = 30.12.2024 (Mon) = deemed delivery (Bekanntgabe). 30.12.2024 is a normal working Monday in NW, so no shift under § 108 Abs. 3 AO. One-month Einspruch period (§ 355 Abs. 1 AO) then runs from 30.12.2024 (start day not counted) to the same-numbered day one month later: 30.01.2025 (Thursday), which is not a Saturday, Sunday or public holiday in NW, so no further shift applies.\",\"due_date\":\"2025-01-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Annual Kfz-Steuer collected by direct debit\",\"quote\":\"Die Steuer wird jährlich im Voraus durch Lastschrift eingezogen.\",\"computation\":\"The notice fixes the annual Kraftfahrzeugsteuer at 186,00 € 'ab 01.01.2025', to be collected yearly in advance by direct debit ('jährlich im Voraus durch Lastschrift eingezogen'). The letter names no specific collection day, so the earliest plausible date is the start of the newly fixed tax period itself, 01.01.2025; the actual Lastschrift debit date is not stated and could occur any time afterward.\",\"due_date\":\"2025-01-01\",\"confidence\":\"low\",\"amount\":186}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter gives no exact date for the direct-debit collection of the 186,00 € annual Kfz-Steuer; 01.01.2025 is only the earliest plausible date (start of the fixed tax period), the actual debit could happen later — check your bank account/Lastschrift history to confirm the real debit date.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Hauptzollamt Musterhafen",
+      "document_date": "2024-12-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "K 4710 0815 22"
+        }
+      ],
+      "amounts": [
+        186
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against Kfz-Steuerbescheid",
+          "quote": "Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.",
+          "computation": "Letter is a Kraftfahrzeugsteuerbescheid from a Hauptzollamt, subject to tax law (§ 122 Abs. 2 Nr. 1 AO). Posting day = letter's date 27.12.2024 (Friday), which is before 1 January 2025, so the pre-PostModG 3-day rule applies (also stated verbatim in the letter's own Rechtsbehelfsbelehrung: 'gilt der Bescheid am dritten Tag nach Aufgabe zur Post als bekannt gegeben'). Counting from 27.12.2024 (day of posting not counted, § 108 Abs. 1 AO): +1 = 28.12.2024 (Sat), +2 = 29.12.2024 (Sun), +3 = 30.12.2024 (Mon) = deemed delivery (Bekanntgabe). 30.12.2024 is a normal working Monday in NW, so no shift under § 108 Abs. 3 AO. One-month Einspruch period (§ 355 Abs. 1 AO) then runs from 30.12.2024 (start day not counted) to the same-numbered day one month later: 30.01.2025 (Thursday), which is not a Saturday, Sunday or public holiday in NW, so no further shift applies.",
+          "due_date": "2025-01-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Annual Kfz-Steuer collected by direct debit",
+          "quote": "Die Steuer wird jährlich im Voraus durch Lastschrift eingezogen.",
+          "computation": "The notice fixes the annual Kraftfahrzeugsteuer at 186,00 € 'ab 01.01.2025', to be collected yearly in advance by direct debit ('jährlich im Voraus durch Lastschrift eingezogen'). The letter names no specific collection day, so the earliest plausible date is the start of the newly fixed tax period itself, 01.01.2025; the actual Lastschrift debit date is not stated and could occur any time afterward.",
+          "due_date": "2025-01-01",
+          "confidence": "low",
+          "amount": 186
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter gives no exact date for the direct-debit collection of the 186,00 € annual Kfz-Steuer; 01.01.2025 is only the earliest plausible date (start of the fixed tax period), the actual debit could happen later — check your bank account/Lastschrift history to confirm the real debit date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3368,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1820,
+      "cost_usd": 0.0441178,
+      "duration_ms": 33107,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

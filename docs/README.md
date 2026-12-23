@@ -8,8 +8,7 @@ to try it and how it is measured; start there.
 - **To install, run and update Ordnung,** and to know its limits: the [guide](guide.md).
 - **To know what leaves your computer:** [privacy.md](privacy.md).
 - **To check how a date is worked out, rule by rule:** [deadline-rules.md](deadline-rules.md).
-- **To see how often its dates are right:** the [evaluation report](https://ahmedeid1.github.io/ordnung/evals/)
-  ([evals.md](evals.md) on GitHub).
+- **To see how often its dates are right:** the [evaluation report](evals.md).
 - **To change the code:** [CONTRIBUTING.md](../CONTRIBUTING.md), then [architecture.md](architecture.md).
 - **To report a vulnerability:** [SECURITY.md](../SECURITY.md), privately.
 
@@ -22,19 +21,15 @@ to try it and how it is measured; start there.
 
 ## Checking the AI
 
-- [The evaluation report](https://ahmedeid1.github.io/ordnung/evals/): how often are its deadlines right? The report
-  as a page, with its charts.
-- [evals.md](evals.md): the same report: the letters, the baselines, the statistics, the ablations, the failures and
-  the cost, and [how to reproduce it](evals.md#15-reproduce) with no API key.
-- [evals-ask.md](evals-ask.md): the Ask benchmark: are Ask's answers right, and do they cite what they rest on?
-- [evals-history.md](evals-history.md): what did every earlier run measure? Each in the order it happened.
-- [The pre-registration of the final run](../evals/preregistration/final-0.4.0.md): what does 0.4.0's final run
-  measure, and how is it analysed? Registered with its sha256 on
-  [issue #54](https://github.com/ahmedEid1/ordnung/issues/54) before any final recording.
+- [evals.md](evals.md): how often are its deadlines right? The report of this version's held-out run, written from
+  its protocol and its results files, its limitations, and [how to check it](evals.md#reproduce) with no API key.
+- [0.4.0's evaluation](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md):
+  its pre-registered final run, every earlier run, the Ask benchmark and the stress test, kept unchanged at the
+  commit that holds them, with
+  [its pre-registration](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/evals/preregistration/final-0.4.0.md),
+  registered on [issue #54](https://github.com/ahmedEid1/ordnung/issues/54) before any final recording.
 - [evals/README.md](../evals/README.md): the benchmark code: what is measured, where each part lives, and how do I run
   it?
-- [evals/results/INDEX.json](../evals/results/INDEX.json): which results files are there? Each with its hash, and how
-  `make eval-reproduce` checks it.
 
 ## How it is built
 
@@ -51,3 +46,14 @@ to try it and how it is measured; start there.
 - [releasing.md](releasing.md): how is a release made, and what is the one-time setup for PyPI?
 - [SECURITY.md](../SECURITY.md): how do I report a vulnerability privately?
 - [CHANGELOG.md](../CHANGELOG.md): what changed in each version?
+
+## Licences
+
+Ordnung is MIT licensed ([LICENSE](../LICENSE)). Postcode data © [GeoNames](https://www.geonames.org/),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reduced to the states of each postcode
+([`LICENSE-GeoNames.txt`](../src/ordnung/rules/data/LICENSE-GeoNames.txt)). The drafted letters' DejaVu fonts come
+with their own licence ([`LICENSE-DejaVu.txt`](../src/ordnung/drafts/fonts/LICENSE-DejaVu.txt)). The web app bundles
+open-source packages and the Inter and Fraunces fonts under their own licences (MIT, ISC and the SIL Open Font
+License 1.1); their notices ship with it in
+[`THIRD-PARTY-NOTICES.txt`](../src/ordnung/web/dist/THIRD-PARTY-NOTICES.txt), written when the web app is built. The
+Python packages Ordnung runs on are not bundled: pip installs each with its own licence.

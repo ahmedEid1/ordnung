@@ -112,6 +112,15 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         None,
     ),
     (
+        "bgb_192",
+        "Start, middle and end of a month",
+        "§ 192 BGB",
+        "When a date is set as the start, the middle or the end of a month, it is the 1st, the 15th or the "
+        "last day of that month. A period 'to the end of the following month' ends on that month's last day.",
+        f"{_GII}/bgb/__192.html",
+        None,
+    ),
+    (
         "bgb_193",
         "Weekend and holiday shift (private law)",
         "§ 193 BGB",
@@ -323,8 +332,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Authority letters: delivered on the 4th day, no weekend shift",
         "§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99",
         "A decision of a general authority (e.g. the immigration office) sent by post or electronically "
-        "counts as delivered on the 4th day after sending (3rd before 2025). Under the prevailing case "
-        "law that day does not move off a weekend; only the end of the objection period does.",
+        "counts as delivered on the 4th day after sending (3rd before 2025). A federal authority (a Bundesamt, "
+        "a Bundesanstalt, a federal ministry …) applies the federal VwVfG wherever it sits (§ 1 Abs. 1 Nr. 1). "
+        "Under the prevailing case law that day does not move off a weekend; only the end of the objection "
+        "period does.",
         f"{_GII}/vwvfg/__41.html",
         "2025-01-01",
     ),
@@ -338,8 +349,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Rhineland-Palatinate and Saxony-Anhalt follow the federal law by reference; as their gazettes could not be "
         "reached, this was checked against the Landtag record of Bremen's and Saxony-Anhalt's acts and, for "
         "Rhineland-Palatinate, against its government's statement of its law in a bill the Landtag adopted. Hessen "
-        "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, or when the Land is unknown, Ordnung "
-        "uses the earlier 3rd day.",
+        "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, Ordnung uses the earlier 3rd day. "
+        "When the Land is unknown it counts the 4th day, the rule of federal law and of every other Land, and names "
+        "the deadline from the 3rd, which counts in Hessen and the Saarland; it keeps the 3rd day when the letter "
+        "shows a sign of either (a postcode, the Land's name) or the person lives there.",
         f"{_GII}/vwvfg/__41.html",
         "2025-01-01",
     ),
@@ -348,10 +361,11 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern: the 3rd day for older matters",
         "§ 102b LVwVfG; Art. 98 BayVwVfG; § 120a VwVfG M-V",
         "All three moved to the 4th day (Bavaria and Mecklenburg-Vorpommern from 1 January, Baden-Württemberg from "
-        "7 February 2025), but a matter begun before that and not finished keeps the old 3rd day. A letter rarely "
-        "shows when its matter began: Ordnung counts the 4th day and, when the 3rd gives an earlier deadline, names "
-        "it with its own send-by date. It holds only for a decision under the Land's own procedure law, by an "
-        "authority of the Land or a municipality there.",
+        "7 February 2025), but a matter begun before that and not finished keeps the old 3rd day. When the letter "
+        "gives an earlier day for its start (your application, your objection, a hearing), Ordnung counts the 3rd day. "
+        "A letter rarely shows it: then it counts the 4th and, when the 3rd gives an earlier deadline, names it with "
+        "its own send-by date. It holds only for a decision under the Land's own procedure law, by an authority of "
+        "the Land or a municipality there.",
         None,
         "2025-01-01",
     ),
@@ -408,9 +422,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "delivery_scope_unknown",
         "Unknown kind of sender",
         "Ordnung safety policy (earliest plausible delivery day)",
-        "When Ordnung cannot tell which procedural law applies to the sender, it uses the 3rd day after "
-        "posting (the 4th only where the sender's Land is known to use the 4-day rule) without the weekend "
-        "shift, which gives the earliest plausible date.",
+        "When Ordnung cannot tell which procedural law applies to the sender, it counts the day of a general "
+        "authority without the weekend shift, the earliest plausible day: the 4th day after posting, the 3rd where "
+        "the sender's Land counts it or the letter shows a sign of Hessen or the Saarland (see "
+        "vwvfg_land_days).",
         None,
         None,
     ),
@@ -665,6 +680,40 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "latest on your first day without work (up to three months before is fine). Unemployment benefit is "
         "only paid from then.",
         f"{_GII}/sgb_3/__141.html",
+        None,
+    ),
+    (
+        "kschg_2",
+        "Änderungskündigung: accept the new terms under reservation",
+        "§ 2 KSchG; § 4 S. 2, § 7 KSchG",
+        "A dismissal that offers to keep you on under new terms (Änderungskündigung) can be accepted under the "
+        "reservation that the change is socially justified: you keep the job while the labour court checks it. "
+        "The reservation must reach your employer within the notice period, at the latest within three weeks of "
+        "receiving the dismissal (without undue delay for one without notice period); the court action against the "
+        "change has the same three weeks.",
+        f"{_GII}/kschg/__2.html",
+        None,
+    ),
+    (
+        "tzbfg_17",
+        "Fixed-term job: three weeks after its end to challenge the fixed term",
+        "§ 17 TzBfG; § 7 KSchG",
+        "A court action claiming that a fixed term is invalid (Entfristungsklage) must reach the labour court within "
+        "three weeks after the agreed end of the contract; it may be filed before the end. Otherwise the fixed term "
+        "counts as valid. Ordnung shows the date with a 'get advice' note and never drafts court actions.",
+        f"{_GII}/tzbfg/__17.html",
+        None,
+    ),
+    (
+        "bgb_1944",
+        "Inheritance: six weeks to renounce it",
+        "§ 1944 Abs. 1–3 BGB; §§ 1943, 1945 BGB",
+        "An heir can renounce an inheritance within six weeks of learning of it and why they are called — for a "
+        "will not before the probate court announced it; six months if the deceased's last residence was only "
+        "abroad or the heir was abroad when the period began. The renunciation is declared at the probate court "
+        "for the record or certified by a notary. After the period the inheritance counts as accepted, its debts "
+        "too.",
+        f"{_GII}/bgb/__1944.html",
         None,
     ),
     # ------------------------------------------------------------------ tenancy letters

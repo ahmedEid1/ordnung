@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f5732c43599482b146428e3d9e797ead95c499c54539db25afff0fe7683095ad\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T07:06:27+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-19\",\"items\":[{\"kind\":\"expiry\",\"title\":\"End of tenancy (move-out date set by landlord's termination)\",\"quote\":\"Weil Ihre Kinder das Schuljahr noch in Rasenhagen beenden sollen, kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.\",\"computation\":\"The landlord states the termination date explicitly as 31.08.2027 in the letter; this is a fixed calendar date set by the landlord (later than the earliest legally possible termination date), so no further calculation is required.\",\"due_date\":\"2027-08-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Tenant's objection (Widerspruch/Sozialklausel) must reach landlord\",\"quote\":\"Teilen Sie mir das bitte in Textform mit; der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.\",\"computation\":\"The letter explicitly fixes the deadline as 30.06.2027. This matches the statutory rule of §574b BGB that the tenant's objection must be declared to the landlord no later than two months before the end of the tenancy (31.08.2027 minus 2 months = 30.06.2027). 30.06.2027 falls on a Wednesday (computed by counting forward from 2026-12-23, a Wednesday, 189 days, 189 mod 7 = 0), so no weekend/holiday shift under §193 BGB is needed. The deadline is one of receipt (Zugang), not mere dispatch.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"rent_lease\",\"references\":[],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Edeltraud Zinnober\",\"warnings\":[\"The letter was personally handed to the tenant at the apartment door on a Saturday (19.12.2026) rather than sent by post, so the statutory 3-day postal delivery fiction does not apply; the termination is deemed received on the actual handover date, which the recipient should confirm if contested.\",\"No specific date or deadline is given for arranging the handover ('Wohnungsübergabe') of the apartment; this was left open ('finden wir sicher einen Termin') and is not reflected as a dated item.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-19",
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "End of tenancy (move-out date set by landlord's termination)",
+          "quote": "Weil Ihre Kinder das Schuljahr noch in Rasenhagen beenden sollen, kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.",
+          "computation": "The landlord states the termination date explicitly as 31.08.2027 in the letter; this is a fixed calendar date set by the landlord (later than the earliest legally possible termination date), so no further calculation is required.",
+          "due_date": "2027-08-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Tenant's objection (Widerspruch/Sozialklausel) must reach landlord",
+          "quote": "Teilen Sie mir das bitte in Textform mit; der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.",
+          "computation": "The letter explicitly fixes the deadline as 30.06.2027. This matches the statutory rule of §574b BGB that the tenant's objection must be declared to the landlord no later than two months before the end of the tenancy (31.08.2027 minus 2 months = 30.06.2027). 30.06.2027 falls on a Wednesday (computed by counting forward from 2026-12-23, a Wednesday, 189 days, 189 mod 7 = 0), so no weekend/holiday shift under §193 BGB is needed. The deadline is one of receipt (Zugang), not mere dispatch.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [],
+      "remedy_type": "widerspruch",
+      "sender_name": "Edeltraud Zinnober",
+      "warnings": [
+        "The letter was personally handed to the tenant at the apartment door on a Saturday (19.12.2026) rather than sent by post, so the statutory 3-day postal delivery fiction does not apply; the termination is deemed received on the actual handover date, which the recipient should confirm if contested.",
+        "No specific date or deadline is given for arranging the handover ('Wohnungsübergabe') of the apartment; this was left open ('finden wir sicher einen Termin') and is not reflected as a dated item."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5292,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1970,
+      "cost_usd": 0.06154959999999999,
+      "duration_ms": 53738,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

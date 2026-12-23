@@ -20,6 +20,7 @@ from ordnung.models import CalendarSyncState, CancellationSent, ExtractedChange,
 from ordnung.secretary import household
 from ordnung.secretary.brief import build_agenda
 from ordnung.secretary.household import MINE, HouseholdMember
+from ordnung.secretary.ledger import _sentences
 from ordnung.secretary.triggers import (
     HIDDEN_TEXT_SIGN,
     TRIGGERS,
@@ -125,6 +126,27 @@ def test_deadline_soon_reports_items_within_their_reminder_window(seeded: Seeded
     assert parking.priority == "critical"
     assert parking.action is not None and parking.action.label == "Pay"
     assert "tomorrow" in parking.body
+
+
+def test_an_idea_s_sentences_are_told_apart_when_the_reading_s_has_no_full_stop(
+    store: Store, ids: dict[str, str]
+) -> None:
+    """A to-do's "what to do" is the reading's own text, often without a full stop: before, "… to the city treasury by
+    the deadline shown Send it by Thu 1 Oct …"."""
+    store.update_item(
+        ids["parking_payment"], action="Transfer the fine to the city treasury by the deadline shown"
+    )
+    [body] = [
+        idea.body for idea in ideas(store, "deadline_soon") if idea.refs[0].id == ids["parking_payment"]
+    ]
+    assert "by the deadline shown. That's tomorrow." in body
+    # one that ends in its own mark, a bracket or a quotation mark, or stands last
+    assert _sentences("Pay now!", "Or later.", "(Not today.)", "Law: https://example.org/a") == (
+        "Pay now! Or later. (Not today.) Law: https://example.org/a"
+    )
+    assert (
+        _sentences("Pay the fine (€25) ", None, " ", "Keep the proof") == "Pay the fine (€25). Keep the proof"
+    )
 
 
 def test_deadline_soon_leaves_out_direct_debits(store: Store, ids: dict[str, str]) -> None:
@@ -289,6 +311,20 @@ def test_price_increase_windows_are_the_ideas_windows(store: Store, ids: dict[st
     assert Ledger(store, TODAY).price_increase_windows() == []
     store.update_contract(ids["power"], category="energy", status="ended")
     assert Ledger(store, TODAY).price_increase_windows() == []
+
+
+def test_a_window_that_runs_from_the_notice_counts_from_the_confirmed_arrival(
+    store: Store, ids: dict[str, str]
+) -> None:
+    """§ 40 VVG: one month from the day the insurer's notice arrived. The letter of Thu 10 Sep 2026 may have come that
+    day (Sat 10 Oct); the person confirms Thu 17 Sep, so the window lasts until Sat 17 Oct."""
+    store.update_party(ids["stadtwerke"], kind="insurer")
+    store.update_contract(ids["power"], category="insurance")
+    store.update_document(ids["doc_power"], doc_date="2026-09-10", received_date=None)
+    [unknown] = Ledger(store, TODAY).price_increase_windows()
+    store.update_document(ids["doc_power"], received_date="2026-09-17")
+    [confirmed] = Ledger(store, TODAY).price_increase_windows()
+    assert (unknown.due, confirmed.due) == (date(2026, 10, 10), date(2026, 10, 17))
 
 
 def test_a_health_insurers_window_needs_a_higher_zusatzbeitrag_stated_as_numbers(

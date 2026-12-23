@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"88724cfb66f686d5a3cc56fd470022e883276d652ce2cf17142ad6b9063ddb2d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:08:06+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Freie Schule Musterklöppel e.V.\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Elternkonto\",\"value\":\"FS-0412\"}],\"amounts\":[352],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding school and meal fees for Emil\",\"quote\":\"Bitte überweisen Sie den Betrag bis Dienstag, 05.01.2027 auf unser Schulkonto.\",\"computation\":\"The letter states an explicit calendar due date: Tuesday, 05.01.2027. Checking: 23.12.2026 is a Wednesday, and 05.01.2027 is 13 days later, which falls on a Tuesday, matching the letter's weekday label, so the date is used as given without further adjustment. The amount is the sum of November school fee (145.00), December school fee (145.00) and December meal fee (62.00), totalling 352.00 EUR.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":352}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Freie Schule Musterklöppel e.V.",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Elternkonto",
+          "value": "FS-0412"
+        }
+      ],
+      "amounts": [
+        352
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding school and meal fees for Emil",
+          "quote": "Bitte überweisen Sie den Betrag bis Dienstag, 05.01.2027 auf unser Schulkonto.",
+          "computation": "The letter states an explicit calendar due date: Tuesday, 05.01.2027. Checking: 23.12.2026 is a Wednesday, and 05.01.2027 is 13 days later, which falls on a Tuesday, matching the letter's weekday label, so the date is used as given without further adjustment. The amount is the sum of November school fee (145.00), December school fee (145.00) and December meal fee (62.00), totalling 352.00 EUR.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": 352
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2794,
+      "cache_read_tokens": 16040,
+      "cache_creation_tokens": 4123,
+      "cost_usd": 0.047652,
+      "duration_ms": 25708,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

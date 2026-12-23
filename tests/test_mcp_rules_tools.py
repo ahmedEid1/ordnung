@@ -23,10 +23,13 @@ from ordnung import clock
 from ordnung.assistant import rules_tools
 from ordnung.assistant.mcp_server import build_server
 from ordnung.assistant.rules_tools import (
+    ABROAD_HINT,
     DISCLAIMER_TEMPLATE,
     FORMAL_SERVICE_HINT,
     FORMAL_SERVICE_WARNING,
     INSTRUCTIONS,
+    OLDER_MATTER_HINT,
+    REALSTEUER_HINT,
     SERVER_NAME,
     RulesToolError,
     RulesTools,
@@ -109,7 +112,10 @@ def test_a_tax_assessment_gets_the_engines_date_with_its_receipt(tools: RulesToo
         "2026-10-15",
     )
     # a yellow envelope would count from its date: the warning says so, the hint says what to pass
-    assert result["confidence"] == "high" and result["hints"] == [FORMAL_SERVICE_HINT]
+    assert result["confidence"] == "high" and result["hints"] == [
+        FORMAL_SERVICE_HINT,
+        ABROAD_HINT.format(due="Mon 16 Nov 2026"),
+    ]
     assert result["warnings"] == [FORMAL_SERVICE_WARNING]
     assert "spec." not in FORMAL_SERVICE_WARNING and "spec.anchor receipt" in FORMAL_SERVICE_HINT
     assert "moved to Mon 21 Sep" in result["summary"]
@@ -217,15 +223,34 @@ def test_hints_for_a_letter_counting_from_today_without_its_date(tools: RulesToo
 
 
 def test_hints_name_the_authoritys_land_where_the_4_day_rule_is_unconfirmed(tools: RulesTools) -> None:
+    """Without the Land the 4th day is counted, the rule of federal law and every Land but Hessen and the Saarland:
+    the hint says that the Land could make it a day earlier, not later. With a sign of Hessen in the spec's words
+    the 3rd day is counted, and the hint says the Land could make it later."""
     unknown = tools.compute_deadline(POSTED, document_date="2026-09-10", sender_kind="immigration_office")
-    assert unknown["due_date"] == "2026-10-13" and _hint(unknown, "Pass region — the Land of the authority")
+    assert unknown["due_date"] == "2026-10-14" and _hint(
+        unknown, "Pass region — the Land of the authority: in Hessen (and in the Saarland"
+    )
+    assert any("the deadline is Tue 13 Oct 2026" in w for w in unknown["warnings"])
+    hessian = {**POSTED, "text": "Widerspruch beim Regierungspräsidium, Luisenplatz 2, 64283 Darmstadt"}
+    sign = tools.compute_deadline(hessian, document_date="2026-09-10", sender_kind="immigration_office")
+    assert sign["due_date"] == "2026-10-13" and _hint(
+        sign, "Pass region — the Land of the authority: where its own law is confirmed to use the 4-day rule"
+    )
+    # a federal authority by its name: the federal 4th day, nothing to ask
+    federal = tools.compute_deadline(
+        POSTED, document_date="2026-09-10", sender_kind="authority", sender_name="Bundesamt für Justiz"
+    )
+    assert federal["due_date"] == "2026-10-14" and federal["hints"] == [FORMAL_SERVICE_HINT]
     confirmed = tools.compute_deadline(
         POSTED, document_date="2026-09-10", sender_kind="immigration_office", region="NW"
     )
     assert confirmed["due_date"] == "2026-10-14" and confirmed["hints"] == [FORMAL_SERVICE_HINT]
     # Hessen keeps the 3rd day by its own law: the region is given, so there is nothing to ask for
     hesse = tools.compute_deadline(POSTED, document_date="2026-09-10", sender_kind="authority", region="HE")
-    assert hesse["due_date"] == "2026-10-13" and hesse["hints"] == [FORMAL_SERVICE_HINT]
+    assert hesse["due_date"] == "2026-10-13" and hesse["hints"] == [
+        FORMAL_SERVICE_HINT,
+        REALSTEUER_HINT.format(due="Wed 14 Oct 2026"),
+    ]
 
 
 def test_hints_name_the_authoritys_land_for_an_emailed_decision(tools: RulesTools) -> None:
@@ -256,7 +281,52 @@ def test_hints_for_a_tax_letter_name_the_other_place() -> None:
     home_only = tools.compute_deadline(POSTED, recipient_region="BY", **tax)
     assert home_only["due_date"] == "2026-02-06" and _hint(home_only, "Pass region — the tax office's Land")
     both = tools.compute_deadline(POSTED, region="BY", recipient_region="BY", **tax)
-    assert both["due_date"] == "2026-02-09" and both["hints"] == [FORMAL_SERVICE_HINT]
+    assert both["due_date"] == "2026-02-09" and both["hints"] == [
+        FORMAL_SERVICE_HINT,
+        ABROAD_HINT.format(due="Mon 2 Mar 2026"),
+    ]
+
+
+def test_hints_name_what_only_the_letters_page_says() -> None:
+    """No argument carries an address abroad, a heading or a matter's first day, which the app reads on the page: a
+    hint names each where it would change the date, with that date."""
+    tools = at("2027-03-20")
+    objection = {**TAX_SPEC, "text": "innerhalb eines Monats nach Bekanntgabe"}
+    town = {"sender_kind": "authority", "sender_name": "Stadt Musterstadt", "region": "NW"}
+    abroad = ABROAD_HINT.format(due="Mon 10 May 2027")
+    heading = REALSTEUER_HINT.format(due="Thu 15 Apr 2027")
+    older = OLDER_MATTER_HINT.format(switched="Wed 1 Jan 2025", due="Mon 12 Apr 2027")
+    rows: list[tuple[dict[str, str], str, list[str]]] = [
+        # posted Tue 9 Mar 2027: delivered Mon 15 Mar under the AO, or a month later, on Fri 9 Apr
+        (
+            {"sender_kind": "tax_office", "sender_name": "Finanzamt Musterstadt", "region": "NW"},
+            "2027-04-15",
+            [abroad],
+        ),
+        # a town's letter counts from Sat 13 Mar; its tax notice from Mon 15 Mar
+        (town, "2027-04-13", [heading]),
+        # … and nothing asks for the kind again once it is passed as a tax office's
+        ({**town, "sender_kind": "tax_office"}, "2027-04-15", [abroad]),
+        # Bavaria: the 3rd day, Fri 12 Mar, for a matter begun before 1 January 2025
+        (
+            {"sender_kind": "authority", "sender_name": "Landratsamt Musterkreis", "region": "BY"},
+            "2027-04-13",
+            [heading, older],
+        ),
+        ({"sender_kind": "immigration_office", "region": "BY"}, "2027-04-13", [older]),
+        # a federal authority counts under the VwVfG whatever its heading, social law under the SGB X
+        ({"sender_kind": "authority", "sender_name": "Bundesamt für Justiz"}, "2027-04-13", []),
+        ({"sender_kind": "authority", "sender_name": "Jobcenter Musterstadt"}, "2027-04-13", []),
+    ]
+
+    def check(sender: dict[str, str], due: str, hints: list[str]) -> None:
+        result = tools.compute_deadline(objection, document_date="2027-03-09", **sender)
+        assert (result["due_date"], result["hints"]) == (due, [FORMAL_SERVICE_HINT, *hints])
+
+    check_rows(rows, check)
+    # where the date stays the same — delivered on a working day — there is nothing to say
+    weekday = tools.compute_deadline(objection, document_date="2027-03-08", **town)
+    assert (weekday["due_date"], weekday["hints"]) == ("2027-04-12", [FORMAL_SERVICE_HINT])
 
 
 def test_hints_never_ask_again_for_a_sender_that_was_given(tools: RulesTools) -> None:
@@ -402,9 +472,9 @@ def test_a_sender_without_deemed_delivery_counts_from_arrival(tools: RulesTools)
     # an unknown sender keeps the engine's deemed delivery and is asked for — "other" is the app's
     # "don't know", not "no authority"
     unknown = tools.compute_deadline(payment, document_date="2026-09-14")
-    assert unknown["due_date"] == "2026-10-01" and _hint(unknown, "Pass sender_kind")
+    assert unknown["due_date"] == "2026-10-02" and _hint(unknown, "Pass sender_kind")
     other = tools.compute_deadline(payment, document_date="2026-09-14", sender_kind="other")
-    assert other["due_date"] == "2026-10-01" and _hint(other, "Pass sender_kind")
+    assert other["due_date"] == "2026-10-02" and _hint(other, "Pass sender_kind")
     assert PRIVATE_SENDER_WARNING not in other["warnings"]
     assert tools.compute_deadline(payment, document_date="2026-09-14", sender_kind="tax_office")[
         "due_date"
@@ -424,14 +494,14 @@ def test_an_unknown_or_misfiled_sender_gets_the_apps_date_not_a_later_one() -> N
     }
     args = {"document_date": "2026-03-02", "remedy_type": "widerspruch", "received_date": "2026-03-12"}
     nothing = tools.compute_deadline(spec, **args)
-    assert nothing["due_date"] == "2026-04-07" and nothing["confidence"] == "low"
+    assert nothing["due_date"] == "2026-04-07" and nothing["confidence"] == "medium"
     for kind, name in (
         ("other", None),
         ("other", "Stadt Musterstadt"),
         ("insurer", "Muster Versicherung AG"),
     ):
         result = tools.compute_deadline(spec, sender_kind=kind, sender_name=name, **args)
-        assert (result["due_date"], result["confidence"]) == ("2026-04-07", "low"), kind
+        assert (result["due_date"], result["confidence"]) == ("2026-04-07", "medium"), kind
         assert PRIVATE_SENDER_WARNING not in result["warnings"]
         assert any("keep the envelope" in w for w in result["warnings"])  # the later arrival: only if shown
     # a statutory health insurer is known by its name: social law, the same date
@@ -607,7 +677,7 @@ def test_a_capped_late_arrival_day_is_still_checked() -> None:
     spec = {**POSTED, "nature": "payment", "text": "innerhalb eines Monats"}
     args = {"document_date": "2026-08-01", "received_date": "2026-09-20"}
     company = tools.compute_deadline(spec, sender_kind="company", **args)
-    assert (company["due_date"], company["confidence"]) == ("2026-09-04", "medium")
+    assert (company["due_date"], company["confidence"]) == ("2026-09-07", "medium")
     assert "may still be open" in company["warnings"][0]
     assert company["warnings"][-1] == (
         "The arrival day given (Sun 20 Sep 2026) is 50 days after the letter's date (Sat 1 Aug 2026), which "
@@ -791,6 +861,26 @@ def test_holidays_from_follows_the_rule_applied() -> None:
     )
     assert "kschg_4" in {rule["id"] for rule in dismissal["rules"]}
     assert dismissal["assumed"]["holidays_from"].startswith("region and recipient_region: the action may be")
+    # a fixed term's court action (§ 17 TzBfG) goes to the same labour courts
+    fixed_term = tools.compute_deadline(
+        {
+            "type": "relative",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-31",
+            "amount": 3,
+            "unit": "weeks",
+            "nature": "objection",
+            "legal_basis": "§ 17 TzBfG",
+            "text": "Entfristungsklage binnen drei Wochen nach dem vereinbarten Ende",
+        },
+        sender_kind="employer",
+        region="NW",
+        recipient_region="BY",
+    )
+    assert fixed_term["due_date"] == "2027-01-21" and "tzbfg_17" in {
+        rule["id"] for rule in fixed_term["rules"]
+    }
+    assert fixed_term["assumed"]["holidays_from"].startswith("region and recipient_region: the action may be")
 
 
 def test_a_court_action_counts_the_holidays_both_lander_have() -> None:
@@ -927,7 +1017,14 @@ def test_the_hints_follow_the_engines_own_words_for_each_situation() -> None:
     )
     assert any(w.startswith(REGION_UNKNOWN) and REGION_EARLIER not in w for w in region_later["warnings"])
     assert _hint(region_later, "Pass region") and region_later["hints"][-1].endswith("this date later.")
+    # a notice deadline on Reformationstag never moves: its safe day, a working day before it, is earlier there
     region_earlier = at("2025-10-01").compute_deadline(
+        {"type": "fixed", "date": "2025-10-31", "nature": "notice"}
+    )
+    assert any(REGION_EARLIER in w for w in region_earlier["warnings"])
+    assert region_earlier["hints"][-1].endswith("this date earlier.")
+    # counted back over it, the date is the earliest any Land gives: a Land's holidays may only make it later
+    counted_back = at("2025-10-01").compute_deadline(
         {
             **RECEIPT,
             "anchor": "explicit_date",
@@ -936,8 +1033,8 @@ def test_the_hints_follow_the_engines_own_words_for_each_situation() -> None:
             "unit": "business_days",
         }
     )
-    assert any(REGION_EARLIER in w for w in region_earlier["warnings"])
-    assert region_earlier["hints"][-1].endswith("this date earlier.")
+    assert any(w.startswith(REGION_UNKNOWN) and REGION_EARLIER not in w for w in counted_back["warnings"])
+    assert counted_back["hints"][-1].endswith("this date later.")
     tax = {"document_date": "2026-01-02", "sender_kind": "tax_office"}
     office = at("2026-01-05").compute_deadline(POSTED, region="BY", **tax)
     assert any(TAX_OFFICE_HOLIDAY in w for w in office["warnings"]) and _hint(office, "Pass recipient_region")
@@ -1065,9 +1162,10 @@ def test_a_partial_holiday_between_the_due_date_and_a_later_event_is_flagged() -
     assert calendar_de.partial_holidays("NW", date(2026, 1, 1), date(2026, 12, 31)) == []
 
 
-def test_a_backward_count_without_a_region_says_it_may_be_a_day_late() -> None:
+def test_a_backward_count_without_a_region_takes_the_earliest_land() -> None:
     """5 business days before Wed 5 Nov 2025: Tue 28 Oct nationwide, Mon 27 Oct where Fri 31 Oct is
-    Reformationstag (9 Länder). No region must not mean a late date with high confidence and no word."""
+    Reformationstag (9 Länder). No region must not mean a late date: the earliest any Land gives, with a word that
+    a Land's own holidays may make it later."""
     spec = {
         "type": "relative",
         "amount": -5,
@@ -1078,12 +1176,15 @@ def test_a_backward_count_without_a_region_says_it_may_be_a_day_late() -> None:
     }
     tools = at("2025-10-01")
     unknown = tools.compute_deadline(spec, sender_kind="authority")
-    assert unknown["due_date"] == "2025-10-28" and unknown["confidence"] == "medium"
-    assert any("where the deadline would be earlier" in w for w in unknown["warnings"])
+    assert unknown["due_date"] == "2025-10-27" and unknown["confidence"] == "medium"
+    assert any("the earliest any Land gives" in w for w in unknown["warnings"])
+    assert not any("where the deadline would be earlier" in w for w in unknown["warnings"])
     assert unknown["hints"] == [
         "Pass region — the Land of the office or company where the deadline is met. A regional holiday may make "
-        "this date earlier."
+        "this date later."
     ]
+    north_rhine = tools.compute_deadline(spec, sender_kind="authority", region="NW")
+    assert north_rhine["due_date"] == "2025-10-28" and north_rhine["hints"] == []
     lower_saxony = tools.compute_deadline(spec, sender_kind="authority", region="NI")
     assert lower_saxony["due_date"] == "2025-10-27" and lower_saxony["hints"] == []
 
@@ -1934,3 +2035,24 @@ def test_a_court_order_never_gets_an_administrative_delivery_fiction(tools: Rule
     )
     assert "zpo_692" in {rule["id"] for rule in named["rules"]} and named["confidence"] != "high"
     assert any("§ 694 ZPO" in warning for warning in named["warnings"])
+
+
+def test_the_spec_schema_lists_what_the_tools_condition_was_recorded_with() -> None:
+    """The extraction prompt's additions to ``DateSpec`` (a field's description, the end's ``day_of_month``) stay out
+    of the tool listing — the benchmark's rules-tool condition reads it as its prompt — while a spec that gives
+    the day is still computed ("bis zum Ende des Folgemonats" from Fri 20 Nov 2026: Thu 31 Dec)."""
+    compute = next(d for d in tool_definitions() if d["name"] == "compute_deadline")
+    spec = compute["input_schema"]["properties"]["spec"]
+    assert "day_of_month" not in spec["properties"] and "day_of_month" in DateSpec.model_fields
+    assert not any("description" in field for field in spec["properties"].values())
+    month_end = {
+        "type": "relative",
+        "anchor": "document_date",
+        "amount": 1,
+        "unit": "months",
+        "day_of_month": 31,
+    }
+    result = at("2026-11-24").compute_deadline(
+        {**month_end, "nature": "payment"}, document_date="2026-11-20", sender_kind="company", region="NW"
+    )
+    assert result["due_date"] == "2026-12-31"

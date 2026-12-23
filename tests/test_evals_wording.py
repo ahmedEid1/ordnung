@@ -3,20 +3,12 @@
 The evaluation plan, its addendum and the runbook are not in this repository, so a reader cannot follow a reference
 to them: a plan item (``EV8``) or section, the addendum's items, a review or review round, a development batch (E2's,
 E3a), a runbook commit (``commit A``) or step (``R7``), a design document's weakness or a batch's guard id. This test
-reads the evaluation's code (``evals/**/*.py``), the stress cells' README, ``scripts/eval_perturb.py``, the ``needs``
-of the results index's cells and every test's skip reason for those tags, and every test module for the tags that
-send a reader to a document (the plan, its addendum, a design document's weakness): the tests name the published
-notes' batches and the final run's steps as recorded, so the other kinds stay the evaluation code's alone. It
-prints where a tag is and which kind, never the line.
+reads the evaluation's code (``evals/**/*.py``) and every test's skip reason for those tags, and every test module for
+the tags that send a reader to a document (the plan, its addendum, a design document's weakness): the tests name the
+published notes' batches and the final run's steps as recorded, so the other kinds stay the evaluation code's alone.
+It prints where a tag is and which kind, never the line.
 
-Kept on purpose, and allowed here by name:
-
-* the Ask development set's chronology (:data:`evals.ask.report.NOTES`), the published history that makes the set
-  not held out; results files carry it as recorded;
-* the development set's label (``LABELS["dev"]``), a disclosure with no id;
-* the three notes :mod:`evals.ask.report` writes into the published re-scorings (``SCHEMA_2_NOTE``, the gate's note
-  and the answer check's note), which the re-scored files and ``docs/evals-ask.md`` carry as written;
-* ``R1 R2 R3``, the metavariables of three runs or reads.
+Kept on purpose: ``R1 R2 R3``, the metavariables of three runs or reads.
 
 Subject matter that looks alike matches no pattern: the end-to-end endpoint E2, letter ids such as ``…-E2``, the
 pre-registration's phase 2, the blind review of the items a condition got wrong, the format ids ``ev8-…``.
@@ -26,7 +18,6 @@ from __future__ import annotations
 
 import ast
 import bisect
-import json
 import re
 from collections.abc import Collection, Iterator
 from pathlib import Path
@@ -47,16 +38,14 @@ TAGS = {
 }
 #: Folders under ``evals/`` that hold data, not the evaluation's code.
 DATA_DIRS = frozenset({"dataset", "recorded", "prompts", "results"})
-ASK_REPORT = "evals/ask/report.py"
 
 
 def _sources() -> list[Path]:
-    code = sorted(
+    return sorted(
         path
         for path in (ROOT / "evals").rglob("*.py")
         if not DATA_DIRS & set(path.relative_to(ROOT / "evals").parts[:-1])
     )
-    return [*code, ROOT / "evals" / "perturb" / "README.md", ROOT / "scripts" / "eval_perturb.py"]
 
 
 def _flat(text: str) -> tuple[str, list[int]]:
@@ -83,49 +72,13 @@ def _tags(text: str, kinds: Collection[str] = tuple(TAGS)) -> Iterator[tuple[int
             yield bisect.bisect_right(starts, match.start()), kind, match.group(0)
 
 
-def _kept_lines(tree: ast.Module) -> dict[str, range]:
-    """The lines of ``evals/ask/report.py`` kept on purpose, by name (see the module docstring)."""
-    kept: dict[str, range] = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign | ast.AnnAssign):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            names = {target.id for target in targets if isinstance(target, ast.Name)}
-            for name in sorted(names & {"NOTES", "SCHEMA_2_NOTE"}):
-                assert node.value is not None
-                kept[name] = range(node.value.lineno, (node.value.end_lineno or node.value.lineno) + 1)
-            if "LABELS" in names and isinstance(node.value, ast.Dict):
-                for key, value in zip(node.value.keys, node.value.values, strict=True):
-                    if isinstance(key, ast.Constant) and key.value == "dev":
-                        kept['LABELS["dev"]'] = range(value.lineno, (value.end_lineno or value.lineno) + 1)
-        if isinstance(node, ast.FunctionDef) and node.name in ("_gate_note", "_answer_check_note"):
-            returns = [stmt for stmt in node.body if isinstance(stmt, ast.Return) and stmt.value is not None]
-            for stmt in returns[-1:]:
-                kept[node.name] = range(stmt.lineno, (stmt.end_lineno or stmt.lineno) + 1)
-    return kept
-
-
 def _found_in_sources() -> list[str]:
     found = []
-    kept = _kept_lines(ast.parse((ROOT / ASK_REPORT).read_text(encoding="utf-8")))
     for path in _sources():
         name = path.relative_to(ROOT).as_posix()
         for line, kind, tag in _tags(path.read_text(encoding="utf-8")):
-            if name == ASK_REPORT and any(line in lines for lines in kept.values()):
-                continue
             found.append(f"{name}:{line}: {kind} ({tag})")
     return found
-
-
-def _needs(value: object) -> Iterator[str]:
-    if isinstance(value, dict):
-        for key, item in value.items():
-            if key == "needs" and isinstance(item, str):
-                yield item
-            else:
-                yield from _needs(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _needs(item)
 
 
 def _skip_reasons() -> Iterator[tuple[str, int, str]]:
@@ -149,25 +102,9 @@ def _skip_reasons() -> Iterator[tuple[str, int, str]]:
 
 
 def test_the_evaluation_s_code_names_no_plan_item_review_or_batch() -> None:
-    assert len(_sources()) > 50  # the scan reads the evaluation's code, not an empty folder
+    assert len(_sources()) > 40  # the scan reads the evaluation's code, not an empty folder
     found = _found_in_sources()
     assert not found, "process tags (say why instead):\n" + "\n".join(found)
-
-
-def test_the_kept_history_is_where_the_allow_list_says() -> None:
-    """The allow-list names things that exist: a rename would otherwise let a tag through unseen."""
-    kept = _kept_lines(ast.parse((ROOT / ASK_REPORT).read_text(encoding="utf-8")))
-    assert set(kept) == {"NOTES", "SCHEMA_2_NOTE", 'LABELS["dev"]', "_gate_note", "_answer_check_note"}
-    assert len(kept["NOTES"]) > 100  # the chronology, kept whole
-
-
-def test_the_results_index_s_cells_need_no_plan_item() -> None:
-    index = json.loads((ROOT / "evals" / "results" / "INDEX.json").read_text(encoding="utf-8"))
-    needs = sorted(set(_needs(index)))
-    # cells not recorded yet say what they need (once the final run is published, none may be left)
-    assert needs or not [cell for cell in index["cells"] if cell.get("status") == "not recorded yet"]
-    found = [f"{need!r}: {kind} ({tag})" for need in needs for _, kind, tag in _tags(need)]
-    assert not found, "\n".join(found)
 
 
 def test_no_skip_reason_names_a_plan_item_or_a_runbook_commit() -> None:

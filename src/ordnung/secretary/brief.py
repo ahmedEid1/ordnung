@@ -5,7 +5,10 @@ month, contract decisions, new Ideas); :func:`agenda_text` turns it into plain E
 model, so a note is always available. :func:`brief_text` asks the model for 2–3 friendly sentences
 in the person's language and accepts them only if every date and amount they mention is in the
 agenda (and no § appears) and no send-by day is called a due date — otherwise the code-generated
-text is used. Model calls are cached per day and agenda hash; the latest brief of a day is kept in
+text is used. The model is told the to-dos of a group the most important first (:func:`_most_important_first`: by
+priority, a payment by direct debit last, for which there is nothing to do), and the code-written note chooses the
+three it names so — by day alone, two fees collected on Thursday kept out a fine to pay by Friday. Model calls are
+cached per day and agenda hash; the latest brief of a day is kept in
 meta ``brief:<date>`` with the key of the agenda it was written from, and a note by the model is shown
 only while the agenda still has that key (:func:`current_brief`).
 """
@@ -30,7 +33,17 @@ from ordnung.llm.base import LLMError, LLMRequest
 from ordnung.llm.prompts import render
 from ordnung.llm.runtime import LLMService
 from ordnung.llm.schemas import brief_schema
-from ordnung.models import AppSettings, BriefOutput, Document, Item, Profile, RefLink, Suggestion
+from ordnung.models import (
+    AppSettings,
+    BriefOutput,
+    Document,
+    Item,
+    Priority,
+    Profile,
+    RefLink,
+    Suggestion,
+)
+from ordnung.payments import is_direct_debit
 from ordnung.secretary.ledger import (
     Ledger,
     action_day,
@@ -86,6 +99,8 @@ class AgendaEntry(BaseModel):
     party: str | None = None
     doc_id: str | None = None
     private: bool = False  # from a "Keep private — no AI" letter: never sent to a model
+    priority: Priority = "normal"
+    collected: bool = False  # a payment by direct debit: the person has nothing to do for it
 
 
 class Agenda(BaseModel):
@@ -182,6 +197,8 @@ def _item_entry(ledger: Ledger, item: Item, day: date | None) -> AgendaEntry:
         party=ledger.party_name(item.party_id or (doc.party_id if doc else None)),
         doc_id=doc.id if doc else None,
         private=bool(doc and doc.ai_private),
+        priority=item.priority,
+        collected=item.kind == "payment" and is_direct_debit(item),
     )
 
 
@@ -197,6 +214,20 @@ def _idea_entry(idea: Suggestion) -> AgendaEntry:
 
 def _sorted(entries: list[AgendaEntry]) -> list[AgendaEntry]:
     return sorted(entries, key=_entry_key)
+
+
+def _most_important_first(entries: list[AgendaEntry], today: date) -> list[AgendaEntry]:
+    """A group's to-dos as the note is told them: what the person must do by its priority, then by day; a payment
+    collected by direct debit last. An appointment today or tomorrow counts as critical, another to-do for these days as
+    high: there is no later day to name them on."""
+    now = (today.isoformat(), (today + timedelta(days=1)).isoformat())
+
+    def rank(entry: AgendaEntry) -> int:
+        at_most: Priority = "critical" if entry.kind == "appointment" else "high"
+        ranks = [priority_rank(entry.priority), *([priority_rank(at_most)] if entry.date in now else [])]
+        return min(ranks)
+
+    return sorted(entries, key=lambda entry: (entry.collected, rank(entry), _entry_key(entry)))
 
 
 def _decisions(ledger: Ledger) -> list[AgendaEntry]:
@@ -300,7 +331,10 @@ def _describe(entry: AgendaEntry, today: date, *, with_date: bool = True) -> str
 
 
 def _listing(entries: list[AgendaEntry], today: date, *, with_date: bool = True) -> str:
-    shown = [_describe(entry, today, with_date=with_date) for entry in entries[:MAX_LISTED]]
+    first = _sorted(
+        _most_important_first(entries, today)[:MAX_LISTED]
+    )  # chosen by what matters, named by day
+    shown = [_describe(entry, today, with_date=with_date) for entry in first]
     more = len(entries) - len(shown)
     text = "; ".join(shown)
     return f"{text} and {more} more" if more > 0 else text
@@ -356,11 +390,22 @@ def agenda_text(agenda: Agenda) -> str:
 def _model_payload(agenda: Agenda) -> dict[str, object]:
     """The agenda as the model sees it: private entries removed, internal fields dropped. Its dates are
     labelled: a to-do's ``due`` date and ``send_by`` day, a decision's ``send_by`` day and an Idea's
-    ``act_by`` day (the internal ``date`` a to-do is listed by is one of them, or today)."""
+    ``act_by`` day (the internal ``date`` a to-do is listed by is one of them, or today). A group's to-dos come the
+    most important first, a critical or high one with its ``priority``, a direct debit as ``collected``."""
+
+    today = parse_day(agenda.date) or clock.today()
 
     def rows(entries: list[AgendaEntry]) -> list[dict[str, object]]:
         fields = {"id", "title", "kind", "due", "send_by", "amount", "currency", "party"}
-        return [entry.model_dump(include=fields, exclude_none=True) for entry in entries if not entry.private]
+        return [
+            {
+                **entry.model_dump(include=fields, exclude_none=True),
+                **({"priority": entry.priority} if entry.priority in ("critical", "high") else {}),
+                **({"collected": True} if entry.collected else {}),
+            }
+            for entry in _most_important_first(entries, today)
+            if not entry.private
+        ]
 
     def ideas(entries: list[AgendaEntry]) -> list[dict[str, object]]:
         return [

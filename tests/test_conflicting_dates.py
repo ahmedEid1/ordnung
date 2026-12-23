@@ -175,9 +175,9 @@ def test_a_head_of_authority_s_own_decision_is_a_date_the_letter_gives_for_itsel
         sender_kind="authority",
     )
     result = computed(verified, ctx)
-    # dated Fri 5 Jun: notified Mon 8 Jun at the earliest (no Land known), one month → Wed 8 Jul; from Wed 10 Jun:
-    # Mon 13 Jul
-    assert result.due_date == "2026-07-08" and result.conflict
+    # dated Fri 5 Jun: notified Tue 9 Jun (no Land known: the 4th day, the 3rd's Wed 8 Jul in a note), one month →
+    # Thu 9 Jul; from Wed 10 Jun: Tue 14 Jul
+    assert result.due_date == "2026-07-09" and result.conflict
     assert result.receipt is not None
     assert any("gives two dates for itself" in w and "Fri 5 Jun 2026" in w for w in result.receipt.warnings)
 
@@ -1407,3 +1407,182 @@ async def test_a_deadline_the_law_adds_counts_from_the_earlier_of_the_letters_tw
             assert not needs_check(after)
     finally:
         clock.set_today(None)
+
+
+# --------------------------------------------------------------------------------------------------
+# More ways a letter asks for its money
+# --------------------------------------------------------------------------------------------------
+
+PAYMENT_WORDINGS = [
+    # (the sentence, the date it gives on an invoice of Mon 2 Mar 2026)
+    ("Wir freuen uns, wenn Sie den Betrag innerhalb von 10 Tagen ab Ausstellung bezahlen.", "2026-03-12"),
+    ("Bitte begleichen Sie die Rechnung innerhalb von zwei Wochen ab Ausstellungsdatum.", "2026-03-16"),
+    ("Bitte zahlen Sie binnen zehn Arbeitstagen nach Rechnungsdatum.", "2026-03-16"),
+    ("Zahlbar innerhalb von 10 Tagen.", "2026-03-12"),
+    ("Zahlungsziel: 10 Tage netto", "2026-03-12"),
+    ("Der Betrag ist innerhalb von 10 Tagen auf unser Konto zu überweisen.", "2026-03-12"),
+    ("Wir bitten Sie, die Rechnung innerhalb von 10 Tagen zu bezahlen.", "2026-03-12"),
+    ("Bitte prüfen Sie die Rechnung und zahlen Sie den Betrag innerhalb von 10 Tagen.", "2026-03-12"),
+    (
+        "Bitte überweisen Sie das Geld für die Lieferung innerhalb von 10 Tagen und senden Sie uns den Beleg.",
+        "2026-03-12",
+    ),
+    ("Payment is due within 10 days.", "2026-03-12"),
+    # an amount, an aside in brackets or "spätestens" between the words and the period
+    ("Bitte überweisen Sie den Gesamtbetrag von 1.240,50 € innerhalb von 10 Tagen.", "2026-03-12"),
+    (
+        "Bitte überweisen Sie den Gesamtbetrag von 87,30 € (inkl. MwSt.) innerhalb von 10 Tagen.",
+        "2026-03-12",
+    ),
+    ("Wir bitten um Zahlung des Rechnungsbetrags von 87,30 EUR binnen 10 Tagen.", "2026-03-12"),
+    ("Fällig sofort, spätestens innerhalb von 10 Tagen.", "2026-03-12"),
+    ("Please pay EUR 87.30 within 10 days.", "2026-03-12"),
+    # goods named beside a period that says what it counts from
+    ("Please pay for the parts delivered within 10 days of the invoice date.", "2026-03-12"),
+    ("Parts delivered in February are to be paid within 10 days of the invoice date.", "2026-03-12"),
+    ("Bezahlen Sie bitte bis zum 12.03.2026.", "2026-03-12"),
+    ("Wir bitten um Zahlung bis zum 12.03.2026.", "2026-03-12"),
+    ("Wir erwarten Ihre Überweisung bis zum 12.03.2026.", "2026-03-12"),
+    ("Bitte gleichen Sie den Betrag bis zum 12.03.2026 aus.", "2026-03-12"),
+    ("Der Betrag muss bis zum 12.03.2026 auf unserem Konto sein.", "2026-03-12"),
+    ("Bitte entrichten Sie den Betrag bis zum 12.03.2026.", "2026-03-12"),
+    ("Zahlungseingang bis spätestens 12.03.2026", "2026-03-12"),
+]
+
+
+def test_other_words_for_a_payment_date_are_read_too() -> None:
+    """The slip says 23 March, the letter's own sentence 12 or 16 March: the earlier counts, both are named."""
+
+    def check(sentence: str, due: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{sentence}\nZahlbar bis: 23.03.2026\n"
+        [verified] = read(text, fixed("Zahlbar bis: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == (due, True)
+
+    check_rows(PAYMENT_WORDINGS, check)
+
+
+def test_a_total_with_its_tax_does_not_hide_the_payment_period_below_it() -> None:
+    """The lines above "Gesamtbetrag inkl. MwSt." speak of a discount, instalments paid or work done: they belong to
+    another sentence than "Zahlbar innerhalb von 10 Tagen", whose 12 March counts before the slip's 23 March."""
+    above = (
+        "Verbrauchskosten 700,00 EUR\nabzüglich geleisteter Abschläge 581,00 EUR",
+        "Treuerabatt 10,00 EUR",
+        "Die Heizung wurde am 24.02.2026 gewartet",
+    )
+    totals = ("Gesamtbetrag inkl. MwSt. 119,00 EUR", "100,00 EUR zzgl. MwSt.\nSumme 119,00 EUR")
+    payable = ("Zahlbar innerhalb von 10 Tagen nach Rechnungsdatum.", "Zahlbar bis 12.03.2026.")
+
+    def check(lines: str, total: str, sentence: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{lines}\n{total}\n{sentence}\nFällig am: 23.03.2026\n"
+        [verified] = read(text, fixed("Fällig am: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == ("2026-03-12", True)
+
+    check_rows(list(product(above, totals, payable)), check)
+
+
+def test_a_payment_asked_for_with_its_tax_keeps_the_period_after_it() -> None:
+    """ "inkl. MwSt." ends no sentence in a request to pay, however it is worded: the 12 March after it counts before the
+    slip's 23 March, and both are named."""
+    requests = (
+        "Wir bitten um Zahlung des Betrags von 119,00 € inkl. MwSt. {}.",
+        "Wir bitten um Überweisung von 119,00 € (inkl. MwSt.) {}.",
+        "Wir erwarten Ihre Zahlung von 119,00 € inkl. MwSt. {}.",
+        "Zu zahlen sind 119,00 € zzgl. Versand {}.",
+        "Der Betrag von 119,00 € inkl. MwSt. ist {} zu überweisen.",
+        "Please pay EUR 119.00 inkl. MwSt. {}.",
+        # the tax by its rate or its sum, in words, or with the postage
+        "Bitte überweisen Sie 119,00 € inkl. 19 % USt. {}.",
+        "Wir bitten um Zahlung von 119,00 € inkl. 19 % MwSt. (19,00 €) {}.",
+        "Wir bitten um Zahlung von 119,00 € inklusive der gesetzlichen Mehrwertsteuer {}.",
+        "Zahlbar sind 119,00 € zzgl. Versandkosten und MwSt. {}.",
+        "Bitte überweisen Sie 119,00 € einschl. 19 % MwSt. {}.",
+        "Wir bitten um Zahlung von 119,00 € einschl. MwSt. {}.",
+        "Wir bitten um Zahlung von 119,00 € inkl. gesetzl. USt. {}.",
+        "Wir erwarten Ihre Zahlung von 119,00 € incl. MWSt. {}.",
+        "Bitte überweisen Sie 119,00 € inkl. MwSt. (19 %) {}.",
+        "Zahlbar sind 119,00 € inkl. Umsatzsteuer (19 %) {}.",
+    )
+
+    def check(request: str, period: str) -> None:
+        text = (
+            f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{request.format(period)}\nFällig am: 23.03.2026\n"
+        )
+        [verified] = read(text, fixed("Fällig am: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        result = computed(verified, ctx)
+        assert (result.due_date, result.conflict) == ("2026-03-12", True)
+
+    check_rows(
+        list(
+            product(
+                requests,
+                (
+                    "innerhalb von 10 Tagen nach Rechnungsdatum",
+                    "bis zum 12.03.2026",
+                    "innerhalb von 10 Tagen",
+                    "binnen zehn Tagen",
+                ),
+            )
+        ),
+        check,
+    )
+
+
+NO_PAYMENT_DATES = [
+    # the sender pays
+    "Wir werden den Betrag bis zum 12.03.2026 auf Ihr Konto überweisen.",
+    "Ihr Guthaben erstatten wir innerhalb von 10 Tagen; Sie müssen nichts bezahlen.",
+    # a condition, a discount, a period that starts with something else, the letter's own date
+    "Wenn Sie nicht innerhalb von 10 Tagen zahlen, berechnen wir Mahngebühren.",
+    "Zahlbar innerhalb von 10 Tagen mit 2 % Skonto.",
+    "Zahlbar innerhalb von 10 Tagen nach Lieferung der Ware.",
+    "Datum: 12.03.2026 Bitte zahlen Sie den Betrag.",
+    "Zahlen Sie innerhalb von 10 Tagen, sparen Sie 3 EUR.",
+    # something else is done within the period: goods sent, a payment booked, a complaint, a visit
+    "Nach Zahlungseingang versenden wir die Ware innerhalb von 3 Werktagen.",
+    "Nach Eingang Ihrer Zahlung liefern wir innerhalb von 5 Tagen nach Rechnungsdatum.",
+    "Zahlen Sie bequem per Karte und wir liefern innerhalb von 5 Tagen.",
+    "Zahlungen werden innerhalb von 2 Tagen verbucht.",
+    "Nach Zahlung von 87,30 € versenden wir die Teile innerhalb von 5 Tagen.",
+    "Bitte überweisen Sie den Betrag von 87,30 € (Versand innerhalb von 5 Tagen).",
+    "Please pay in advance and the parts are delivered within 10 days of the invoice date.",
+    "Wir bitten um Zahlung von 87,30 € inkl. 19 % MwSt. Die Teile versenden wir innerhalb von 5 Tagen.",
+    "Wir bitten um Zahlung von 87,30 € inkl. MwSt., Versand innerhalb von 5 Tagen.",
+    "Wir bitten um Zahlung von 87,30 € einschl. MwSt. (19 %). Die Teile versenden wir innerhalb von 5 Tagen.",
+    "Bitte überweisen Sie 87,30 € inkl. MwSt. (2 % Skonto innerhalb von 10 Tagen).",
+    "Bitte überweisen Sie 87,30 € inkl. 19 % MwSt., innerhalb von 10 Tagen abzüglich 2 %.",
+    "Die Teile werden nach Zahlung verschickt, spätestens innerhalb von 10 Tagen.",
+    "Beanstandungen teilen Sie uns bitte innerhalb von 7 Tagen mit, Zahlungsziel siehe unten.",
+    "Der Monteur kommt innerhalb von 5 Tagen, die Zahlung ist danach zu leisten.",
+    "Die Zahlung per Rechnung ist innerhalb von 10 Tagen möglich, die Rücksendung innerhalb von 5 Tagen.",
+    "Einwände gegen die Zahlung innerhalb von 8 Tagen.",
+    "Die Übersicht nennt alle bis 12.03.2026 auf unserem Konto eingegangenen Zahlungen.",
+]
+
+
+def test_no_payment_date_is_read_where_none_is_asked_for() -> None:
+    def check(sentence: str) -> None:
+        text = f"Musterstadt, 02.03.2026\nRechnung Nr. FW-19\n{sentence}\nZahlbar bis: 23.03.2026\n"
+        [verified] = read(text, fixed("Zahlbar bis: 23.03.2026", "2026-03-23"))
+        ctx = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+        assert computed(verified, ctx).due_date == "2026-03-23"
+
+    check_rows(NO_PAYMENT_DATES, check)
+
+
+def test_a_period_without_a_start_counts_on_an_invoice_only_and_only_when_earlier() -> None:
+    """ "Zahlbar innerhalb von 30 Tagen" names no start, so it may count from the letter's arrival: it moves no date
+    that is earlier, and in another kind of letter it says too little."""
+    lines = "Musterstadt, 02.03.2026\nRechnung Nr. FW-19\nZahlbar innerhalb von {} Tagen.\nZahlbar bis: 23.03.2026\n"
+    own = fixed("Zahlbar bis: 23.03.2026", "2026-03-23")
+    [long] = read(lines.format(30), own)
+    [short] = read(lines.format(10), own)
+    invoice = replace(company(date(2026, 3, 2)), letter_kind="invoice")
+    assert (computed(long, invoice).due_date, computed(long, invoice).conflict) == ("2026-03-23", False)
+    assert computed(short, invoice).due_date == "2026-03-12"
+    other = replace(invoice, letter_kind="contract")
+    assert (computed(short, other).due_date, computed(short, other).conflict) == ("2026-03-23", False)

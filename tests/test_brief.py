@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from dataclasses import dataclass
 from datetime import date
@@ -99,6 +100,76 @@ def test_agenda_text_is_plain_and_complete(store: Store, ids: dict[str, str]) ->
     )
     assert "Payments this month: €119.99 in 2 payments." in text
     assert "Decide on your FunkNetz mobile: send a cancellation by Thu 8 Oct if you want to leave." in text
+
+
+def test_the_note_is_told_what_to_do_first_not_what_is_collected_first(store: Store) -> None:
+    """Two fees the bank collects on Thursday, and a fine to pay and a form to send by Friday: the two critical ones
+    are among the three the code's note names, and the first the model is told."""
+    doc = add_doc(store, "week")
+    thursday, friday = "2026-10-01", "2026-10-02"
+    debit = {"kind": "payment", "due_date": thursday, "amount": 20.0, "action": "Collected by direct debit."}
+    for title in ("Choir fee", "Internet"):
+        add_item(store, doc_id=doc, title=title, **debit)
+    add_item(store, doc_id=doc, title="Water the office plants", kind="task", due_date=thursday)
+    add_item(
+        store, doc_id=doc, title="Pay the bus fine", kind="payment", due_date=friday, priority="critical"
+    )
+    add_item(store, doc_id=doc, title="Send the form", kind="deadline", due_date=friday, priority="critical")
+    agenda = build_agenda(store, TODAY)
+    assert (
+        "Next 7 days: Water the office plants (Thu 1 Oct); Pay the bus fine (Fri 2 Oct); Send the form "
+        "(Fri 2 Oct) and 2 more." in agenda_text(agenda)
+    )
+    prompt = brief_request(agenda, Profile(), AppSettings()).prompt
+    told = json.loads(prompt[prompt.index("{") : prompt.rindex("}") + 1])["next_7_days"]
+    assert [(row["title"], row.get("priority"), row.get("collected")) for row in told] == [
+        ("Pay the bus fine", "critical", None),
+        ("Send the form", "critical", None),
+        ("Water the office plants", None, None),
+        ("Choir fee", None, True),
+        ("Internet", None, True),
+    ]
+    # the agenda itself stays by day, for the morning notification and the weekly session
+    assert [entry.date for entry in agenda.next_7_days] == [thursday] * 3 + [friday] * 2
+
+
+def test_the_note_names_tomorrow_s_appointment_beside_what_is_critical(store: Store) -> None:
+    """Three critical to-dos later in the week, and a check-up tomorrow of no special priority: the check-up is named,
+    there is no other day to do it on. An errand for tomorrow stands behind the critical ones, before the rest."""
+    doc = add_doc(store, "week")
+    for title, day in (("Object to the fine", "30"), ("Send the form", "30"), ("Return the keys", "30")):
+        add_item(
+            store, doc_id=doc, title=title, kind="deadline", due_date=f"2026-09-{day}", priority="critical"
+        )
+    add_item(store, doc_id=doc, title="Check-up", kind="appointment", due_date="2026-09-29")
+    add_item(store, doc_id=doc, title="Buy stamps", kind="task", due_date="2026-09-29")
+    add_item(store, doc_id=doc, title="Water the plants", kind="task", due_date="2026-09-30")
+    agenda = build_agenda(store, TODAY)
+    assert (
+        "Next 7 days: Check-up (Tue 29 Sep); Object to the fine (Wed 30 Sep); Return the keys (Wed 30 Sep) and 3 more."
+        in agenda_text(agenda)
+    )
+    prompt = brief_request(agenda, Profile(), AppSettings()).prompt
+    told = json.loads(prompt[prompt.index("{") : prompt.rindex("}") + 1])["next_7_days"]
+    assert [row["title"] for row in told] == [
+        "Check-up",
+        "Object to the fine",
+        "Return the keys",
+        "Send the form",
+        "Buy stamps",
+        "Water the plants",
+    ]
+
+
+def test_the_note_names_today_s_appointment_beside_what_is_due_today(store: Store) -> None:
+    """A dentist at 9:15 and three things to pay or send, all today: the visit is no less for having no priority."""
+    doc = add_doc(store, "today")
+    for title, priority in (("Pay the fine", "critical"), ("Pay the costs", "high"), ("Reply", "high")):
+        add_item(store, doc_id=doc, title=title, kind="payment", due_date="2026-09-28", priority=priority)
+    add_item(store, doc_id=doc, title="Dentist", kind="appointment", due_date="2026-09-28", due_time="09:15")
+    add_item(store, doc_id=doc, title="Buy stamps", kind="task", due_date="2026-09-28")
+    due = agenda_text(build_agenda(store, TODAY))
+    assert "Dentist" in due and "Pay the fine" in due and "2 more" in due, due
 
 
 def test_agenda_text_is_never_all_clear_while_letters_wait() -> None:
@@ -331,7 +402,7 @@ def test_the_payload_labels_due_dates_and_send_by_days(store: Store, ids: dict[s
     request = brief_request(agenda, store.get_profile(), AppSettings())
     assert '"send_by": "2026-10-02"' in request.prompt and '"due": "2026-10-05"' in request.prompt
     assert "never a due date" in request.system
-    assert request.prompt_version == "2+1"
+    assert request.prompt_version == "3+1"
 
 
 def test_a_missed_or_in_person_send_by_day_is_not_named(store: Store, ids: dict[str, str], rent: str) -> None:

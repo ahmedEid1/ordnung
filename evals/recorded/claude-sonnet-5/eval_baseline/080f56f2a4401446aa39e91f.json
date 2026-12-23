@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"66d72469a157e4a8c4e622ced4c981e22f15afdbf3995efcae4d8d83e72eefb5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-05\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-tax_assessment-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-04-05 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:32:05+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"document_date\":\"2026-03-26\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"amounts\":[11405,634],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay income tax back-payment (Nachzahlung) for 2025\",\"quote\":\"Bitte zahlen Sie 634,00 € bis zum 30.04.2026.\",\"computation\":\"The letter states a fixed calendar due date of 30.04.2026 (a Thursday, no weekend/holiday adjustment needed). This is the stated final day for payment.\",\"due_date\":\"2026-04-30\",\"confidence\":\"high\",\"amount\":634},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Einkommensteuerbescheid 2025\",\"quote\":\"Frist: ein Monat nach Bekanntgabe dieses Bescheids.\",\"computation\":\"The notice states it was 'zur Post gegeben' (mailed) on 30.03.2026 (Monday). Under §122 Abs.2 Nr.1 AO, a letter sent by post is deemed delivered (Bekanntgabe) on the third day after mailing, unless that day falls on a Saturday, Sunday or public holiday, in which case it shifts to the next business day. 30.03.2026 + 3 days = 02.04.2026 (Thursday), which is not a weekend day or a holiday in NW, so Bekanntgabe = 02.04.2026. Per §108 Abs.1 AO i.V.m. §187 Abs.1 BGB, the one-month Einspruchsfrist begins on the day after the event, i.e. 03.04.2026. Per §188 Abs.2 BGB, a one-month period ends on the day of the following month bearing the same number as the triggering event day (02.04.2026), i.e. 02.05.2026. Since 02.05.2026 is a Saturday, and 03.05.2026 is a Sunday, and 04.05.2026 (Monday) is neither a weekend day nor a public holiday in NW, the deadline shifts under §108 Abs.3 AO (i.V.m. §193 BGB) to 04.05.2026.\",\"due_date\":\"2026-05-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "document_date": "2026-03-26",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "amounts": [
+        11405,
+        634
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay income tax back-payment (Nachzahlung) for 2025",
+          "quote": "Bitte zahlen Sie 634,00 € bis zum 30.04.2026.",
+          "computation": "The letter states a fixed calendar due date of 30.04.2026 (a Thursday, no weekend/holiday adjustment needed). This is the stated final day for payment.",
+          "due_date": "2026-04-30",
+          "confidence": "high",
+          "amount": 634
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Einkommensteuerbescheid 2025",
+          "quote": "Frist: ein Monat nach Bekanntgabe dieses Bescheids.",
+          "computation": "The notice states it was 'zur Post gegeben' (mailed) on 30.03.2026 (Monday). Under §122 Abs.2 Nr.1 AO, a letter sent by post is deemed delivered (Bekanntgabe) on the third day after mailing, unless that day falls on a Saturday, Sunday or public holiday, in which case it shifts to the next business day. 30.03.2026 + 3 days = 02.04.2026 (Thursday), which is not a weekend day or a holiday in NW, so Bekanntgabe = 02.04.2026. Per §108 Abs.1 AO i.V.m. §187 Abs.1 BGB, the one-month Einspruchsfrist begins on the day after the event, i.e. 03.04.2026. Per §188 Abs.2 BGB, a one-month period ends on the day of the following month bearing the same number as the triggering event day (02.04.2026), i.e. 02.05.2026. Since 02.05.2026 is a Saturday, and 03.05.2026 is a Sunday, and 04.05.2026 (Monday) is neither a weekend day nor a public holiday in NW, the deadline shifts under §108 Abs.3 AO (i.V.m. §193 BGB) to 04.05.2026.",
+          "due_date": "2026-05-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3671,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2052,
+      "cost_usd": 0.045667599999999996,
+      "duration_ms": 35203,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -436,7 +436,7 @@ def letter_card(store: Store, document: Document, today: date) -> LetterAdvice |
     letter_date = parse_date(document.doc_date)
     arrived = parse_date(document.received_date) or letter_date
     notice = extraction if kind == "landlord_notice" else None
-    end = announced_end(notice) if notice is not None else None
+    end = announced_end(notice, kind) if notice is not None else None
     without_period = notice_without_period(notice, letter_date) if notice is not None else None
     party = store.get_party(document.party_id) if document.party_id else None
     sender = party or (extraction.sender if extraction else None)

@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"680fe4bc2003490a4b2108c3f16379937e8ed6906dbbee11a63cc466505a7461\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-04-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-social_decision-A1"
+    ],
+    "prompt_head": "Today is Sunday, 2025-04-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:00:38+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Muster BKK\",\"document_date\":\"2025-04-14\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"},{\"label\":\"Unser Zeichen\",\"value\":\"HM-25-044712\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against refusal of orthopedic insoles coverage\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben\\nwerden.\",\"computation\":\"Sender is a statutory health insurer (Muster BKK), so social law (§ 37 Abs. 2 SGB X) applies: a posted letter counts as delivered on the 4th day after posting, not moved off a weekend/holiday. Letter is dated Monday 14.04.2025 and gives no separate, later posting date, so posting day = 14.04.2025. 4th day after: 15.04 (1), 16.04 (2), 17.04 (3), 18.04.2025 (4, Good Friday) — this delivery day stands even though it is a public holiday (social-law rule does not shift the delivery day). The one-month Widerspruch period (§ 84 SGG) starts the day after delivery (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1 BGB) and ends one month later on the day with the same number as the delivery day: 18.05.2025. That day is a Sunday, and since this is an objection deadline its END (not its start) is moved to the next working day (§ 26 Abs. 3 SGB X / § 193 BGB analogue): Monday 19.05.2025.\",\"due_date\":\"2025-05-19\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The computed deemed delivery date (18.04.2025) falls on Good Friday, a nationwide public holiday; under the social-law delivery rule (§ 37 Abs. 2 SGB X) this delivery day is not moved despite being a holiday, only the objection period's end date was shifted from Sunday 18.05.2025 to Monday 19.05.2025.\",\"No specific amount is stated in the letter for the partial coverage of conventional insoles (only that it will be paid 'abzüglich der gesetzlichen Zuzahlung'); the person should check their member portal or a follow-up notice for the exact sum.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Muster BKK",
+      "document_date": "2025-04-14",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        },
+        {
+          "label": "Unser Zeichen",
+          "value": "HM-25-044712"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against refusal of orthopedic insoles coverage",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben\nwerden.",
+          "computation": "Sender is a statutory health insurer (Muster BKK), so social law (§ 37 Abs. 2 SGB X) applies: a posted letter counts as delivered on the 4th day after posting, not moved off a weekend/holiday. Letter is dated Monday 14.04.2025 and gives no separate, later posting date, so posting day = 14.04.2025. 4th day after: 15.04 (1), 16.04 (2), 17.04 (3), 18.04.2025 (4, Good Friday) — this delivery day stands even though it is a public holiday (social-law rule does not shift the delivery day). The one-month Widerspruch period (§ 84 SGG) starts the day after delivery (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1 BGB) and ends one month later on the day with the same number as the delivery day: 18.05.2025. That day is a Sunday, and since this is an objection deadline its END (not its start) is moved to the next working day (§ 26 Abs. 3 SGB X / § 193 BGB analogue): Monday 19.05.2025.",
+          "due_date": "2025-05-19",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The computed deemed delivery date (18.04.2025) falls on Good Friday, a nationwide public holiday; under the social-law delivery rule (§ 37 Abs. 2 SGB X) this delivery day is not moved despite being a holiday, only the objection period's end date was shifted from Sunday 18.05.2025 to Monday 19.05.2025.",
+        "No specific amount is stated in the letter for the partial coverage of conventional insoles (only that it will be paid 'abzüglich der gesetzlichen Zuzahlung'); the person should check their member portal or a follow-up notice for the exact sum."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3539,
+      "cache_read_tokens": 30606,
+      "cache_creation_tokens": 4433,
+      "cost_usd": 0.059251200000000004,
+      "duration_ms": 32411,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

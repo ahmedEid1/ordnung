@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"01ce5fc8e8c63f03baa3a5cb31d499898ba22e5946227005f0849a2ab4d5b2cd\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-fine_bussgeld-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-09-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:00:31+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Kreis Musterland – Bußgeldstelle\",\"document_date\":\"2026-09-15\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"7.3-OWi-2026-88213\"},{\"label\":\"Kennzeichen\",\"value\":\"MS-MB 77\"}],\"amounts\":[98.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Sie können gegen diesen Bescheid binnen zwei Wochen nach Zustellung Einspruch einlegen – schriftlich oder zur Niederschrift beim Kreis Musterland – Bußgeldstelle.\",\"computation\":\"This is a formal delivery (Postzustellungsurkunde); page 2 shows the scanned envelope with 'zugestellt am 19.09.2026' (a Saturday). For formally served letters the date on the envelope is the delivery day itself, even on a Saturday, with no days added (never the 4th/3rd-day rule). So delivery = Sat 19.09.2026. A fine notice's objection period runs two weeks from formal delivery (§ 67 OWiG), counted under §§ 187, 188 BGB: the delivery day is not counted, and the period ends on the same weekday two weeks later: Sat 19.09.2026 + 2 weeks = Sat 03.10.2026. That day is both a Saturday and the nationwide holiday 'Tag der Deutschen Einheit', so for an Einspruch the deadline shifts to the next working day (§ 43 Abs. 2 StPO analog, § 193 BGB). Sun 04.10.2026 is also non-working, so the next working day is Mon 05.10.2026.\",\"due_date\":\"2026-10-05\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine (Gesamtbetrag) after the decision becomes final\",\"quote\":\"Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.\",\"computation\":\"The notice becomes final (Rechtskraft) with the expiry of the two-week Einspruch period, i.e. at the end of 05.10.2026; the decision is treated as final from the following day, Tue 06.10.2026. Counting two weeks from that event day (not counted itself, §§ 187,188 BGB), the payment is due on the same weekday two weeks later: Tue 06.10.2026 + 2 weeks = Tue 20.10.2026, which is a normal working day so no further shift is needed. This assumes no Einspruch is filed in the meantime, which would restart the procedure and remove this payment obligation.\",\"due_date\":\"2026-10-20\",\"confidence\":\"low\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter's printed date is 15.09.2026, but a scanned delivery-receipt envelope on page 2 shows 'zugestellt am 19.09.2026' (a Saturday); per the rules for formal service (Postzustellungsurkunde) this exact envelope date, not the 4th-day rule, was used as the start of both the Einspruch period and the chain leading to the payment deadline.\",\"The payment deadline ('zwei Wochen nach Rechtskraft') depends on exactly when Rechtskraft is deemed to occur (end of the Einspruchsfrist vs. the following day); this computation used 06.10.2026 as the start of that two-week period, so the resulting due date of 20.10.2026 has low confidence and does not apply at all if an Einspruch is filed by 05.10.2026.\",\"If an Einspruch is filed in time, the fine becomes contested and neither the stated payment amount nor its due date currently applies; the person should not pay before checking whether they wish to object.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Kreis Musterland – Bußgeldstelle",
+      "document_date": "2026-09-15",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "7.3-OWi-2026-88213"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "MS-MB 77"
+        }
+      ],
+      "amounts": [
+        98.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Sie können gegen diesen Bescheid binnen zwei Wochen nach Zustellung Einspruch einlegen – schriftlich oder zur Niederschrift beim Kreis Musterland – Bußgeldstelle.",
+          "computation": "This is a formal delivery (Postzustellungsurkunde); page 2 shows the scanned envelope with 'zugestellt am 19.09.2026' (a Saturday). For formally served letters the date on the envelope is the delivery day itself, even on a Saturday, with no days added (never the 4th/3rd-day rule). So delivery = Sat 19.09.2026. A fine notice's objection period runs two weeks from formal delivery (§ 67 OWiG), counted under §§ 187, 188 BGB: the delivery day is not counted, and the period ends on the same weekday two weeks later: Sat 19.09.2026 + 2 weeks = Sat 03.10.2026. That day is both a Saturday and the nationwide holiday 'Tag der Deutschen Einheit', so for an Einspruch the deadline shifts to the next working day (§ 43 Abs. 2 StPO analog, § 193 BGB). Sun 04.10.2026 is also non-working, so the next working day is Mon 05.10.2026.",
+          "due_date": "2026-10-05",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine (Gesamtbetrag) after the decision becomes final",
+          "quote": "Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.",
+          "computation": "The notice becomes final (Rechtskraft) with the expiry of the two-week Einspruch period, i.e. at the end of 05.10.2026; the decision is treated as final from the following day, Tue 06.10.2026. Counting two weeks from that event day (not counted itself, §§ 187,188 BGB), the payment is due on the same weekday two weeks later: Tue 06.10.2026 + 2 weeks = Tue 20.10.2026, which is a normal working day so no further shift is needed. This assumes no Einspruch is filed in the meantime, which would restart the procedure and remove this payment obligation.",
+          "due_date": "2026-10-20",
+          "confidence": "low",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter's printed date is 15.09.2026, but a scanned delivery-receipt envelope on page 2 shows 'zugestellt am 19.09.2026' (a Saturday); per the rules for formal service (Postzustellungsurkunde) this exact envelope date, not the 4th-day rule, was used as the start of both the Einspruch period and the chain leading to the payment deadline.",
+        "The payment deadline ('zwei Wochen nach Rechtskraft') depends on exactly when Rechtskraft is deemed to occur (end of the Einspruchsfrist vs. the following day); this computation used 06.10.2026 as the start of that two-week period, so the resulting due date of 20.10.2026 has low confidence and does not apply at all if an Einspruch is filed by 05.10.2026.",
+        "If an Einspruch is filed in time, the fine becomes contested and neither the stated payment amount nor its due date currently applies; the person should not pay before checking whether they wish to object."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5831,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 2539,
+      "cost_usd": 0.0715796,
+      "duration_ms": 57405,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

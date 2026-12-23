@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ea4cbb5c4e75fde1ab49666ff0b9d8e7f52ff46670fcbbbd797469cd912feea0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:40:57+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[67.14],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Hauptzollamt Musterandesit\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"KFZ 8821/40/55107\"},{\"label\":\"Kennzeichen\",\"value\":\"RV-BS 61\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the KFZ tax assessment\",\"quote\":\"Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"The letter is dated Friday 18.12.2026, which is also the posting day (no later posting day is stated). Tax law delivery rule (§ 122 Abs. 2 Nr. 1 AO, confirmed by the letter's own remedy notice: 'gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben'): counting from 18.12.2026, the 4th day is 22.12.2026 (Tuesday) - 19th, 20th, 21st, 22nd December. 22.12.2026 is a Tuesday, not a Saturday/Sunday/public holiday, so no shift under § 108 Abs. 3 AO is needed; deemed delivery (Bekanntgabe) = 22.12.2026. The one-month Einspruch period of § 355 Abs. 1 AO then runs from that day (day of the event not counted, § 108 Abs. 1 AO i.V.m. § 187 Abs. 1, § 188 Abs. 2 BGB) and ends on the day with the same number one month later: 22.01.2027 (a Friday). That day is not a Saturday, Sunday or public holiday (nationwide or in NRW), so it is not moved.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Annual KFZ tax debited by SEPA direct debit\",\"quote\":\"Die Jahressteuer buchen wir wie bisher mit dem SEPA-Lastschriftmandat von Ihrem Konto ab; den Abbuchungstag teilen wir Ihnen mit der Abbuchungsankündigung mit.\",\"computation\":\"The letter states the tax of 67,14 € will be collected by direct debit, but explicitly says the exact debit day will be communicated later in a separate 'Abbuchungsankündigung' ('the debit day we will tell you with the direct-debit announcement'). No specific debit date is given in this letter, so no due date can be computed from it; it depends on a future, separate notice.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":67.14}],\"warnings\":[\"The letter does not state the actual direct-debit date; it refers to a separate, future 'Abbuchungsankündigung' that was not provided, so the payment item's due date could not be determined.\"]}",
+    "data": {
+      "amounts": [
+        67.14
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Hauptzollamt Musterandesit",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "KFZ 8821/40/55107"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RV-BS 61"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the KFZ tax assessment",
+          "quote": "Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "The letter is dated Friday 18.12.2026, which is also the posting day (no later posting day is stated). Tax law delivery rule (§ 122 Abs. 2 Nr. 1 AO, confirmed by the letter's own remedy notice: 'gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben'): counting from 18.12.2026, the 4th day is 22.12.2026 (Tuesday) - 19th, 20th, 21st, 22nd December. 22.12.2026 is a Tuesday, not a Saturday/Sunday/public holiday, so no shift under § 108 Abs. 3 AO is needed; deemed delivery (Bekanntgabe) = 22.12.2026. The one-month Einspruch period of § 355 Abs. 1 AO then runs from that day (day of the event not counted, § 108 Abs. 1 AO i.V.m. § 187 Abs. 1, § 188 Abs. 2 BGB) and ends on the day with the same number one month later: 22.01.2027 (a Friday). That day is not a Saturday, Sunday or public holiday (nationwide or in NRW), so it is not moved.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Annual KFZ tax debited by SEPA direct debit",
+          "quote": "Die Jahressteuer buchen wir wie bisher mit dem SEPA-Lastschriftmandat von Ihrem Konto ab; den Abbuchungstag teilen wir Ihnen mit der Abbuchungsankündigung mit.",
+          "computation": "The letter states the tax of 67,14 € will be collected by direct debit, but explicitly says the exact debit day will be communicated later in a separate 'Abbuchungsankündigung' ('the debit day we will tell you with the direct-debit announcement'). No specific debit date is given in this letter, so no due date can be computed from it; it depends on a future, separate notice.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 67.14
+        }
+      ],
+      "warnings": [
+        "The letter does not state the actual direct-debit date; it refers to a separate, future 'Abbuchungsankündigung' that was not provided, so the payment item's due date could not be determined."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3274,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2302,
+      "cost_usd": 0.045105799999999995,
+      "duration_ms": 31347,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

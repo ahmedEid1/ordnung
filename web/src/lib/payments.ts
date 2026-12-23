@@ -10,8 +10,17 @@ import type { Item } from "@/api/types";
  * tenancy they are moving in ("sobald Sie eingezogen sind"); so are a mandate's reference and the
  * creditor's ID, which a letter asking for a transfer after the mandate ended prints too.
  */
-const DEBIT_WORDS = /direct debit|debited|collected automatically|sufficient funds|lastschrift|bankeinzug|abbuch|abgebucht|kontodeckung/i;
+const DEBIT_WORDS = /direct debit|automatic(?:\s+[\p{L}\p{N}_]+)?\s+debit|debited|collected automatically|sufficient funds|lastschrift|bankeinzug|abbuch|abgebucht|kontodeckung/iu;
 const TRANSFER_WORDS = /\btransfer|überweis/i;
+/**
+ * A transfer its clause waves off outright: a negation right before it ("you don't need to make a transfer" too), or
+ * "a transfer isn't needed" — never "don't forget to transfer", nor over a word of the debit, which it is then about
+ * ("no direct debit yet so transfer €120"), nor in a clause with a condition ("transfer it if it was not debited").
+ */
+const TRANSFER_WAVED_OFF =
+  /(?<![\p{L}\p{N}_])(?:nicht|nichts|kein[\p{L}\p{N}_]*|not|no|never|[\p{L}\p{N}_]+n['’]t)(?![\p{L}\p{N}_])(?![^\p{L}\p{N}_]+(?:forget|vergess[\p{L}\p{N}_]*|later|später)(?![\p{L}\p{N}_]))(?:[^\p{L}\p{N}_]+(?!direct|debit|collect|mandat|lastschrift|bankeinzug|einzug|abbuch|abgebucht)[\p{L}\p{N}_]+){0,2}?[^\p{L}\p{N}_]+(?:überweis|transfer)|(?<![\p{L}\p{N}_])(?:not|no|never|[\p{L}\p{N}_]+n['’]t)\s+(?:need|have|required)\s+to\s+(?:make|do|send|arrange)\s+(?:an?\s+)?(?:(?:separate|manual|bank)\s+)?transfer|überweis[\p{L}\p{N}_]*\s+sie\s+(?:bitte\s+)?(?:nicht|nichts|kein[\p{L}\p{N}_]*)(?![\p{L}\p{N}_])|(?:überweis|transfer)[\p{L}\p{N}_]*\s+(?:(?:is|are|ist|sind)\s+)?(?:not|nicht)\s+(?:needed|necessary|required|nötig|notwendig|erforderlich)(?![\p{L}\p{N}_])/iu;
+const ONLY_THEN =
+  /(?<![\p{L}\p{N}_])(?:if|unless|until|before|once|except|falls|wenn|sofern|sollten?|bevor|vor|erst|solange|außer)(?![\p{L}\p{N}_])/iu;
 /** A standing order (Dauerauftrag): the person's own transfer, every period. */
 const STANDING_ORDER = /standing\s+order|dauerauftr/i;
 const STANDING_ORDERS = new RegExp(STANDING_ORDER.source, "gi");
@@ -52,6 +61,8 @@ const WARNING =
   /^\s*bei(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])(?:falls|sollten?|wenn|sofern|im\s+falle?|für\s+jede[\p{L}]*|if|in\s+case|should|each|every)(?![\p{L}\p{N}_])|kost(?:et|en)(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])costs?(?![\p{L}\p{N}_])/iu;
 /** Where a clause ends: not at a comma or full stop inside a number or a date ("29,90", "15.10."). */
 const CLAUSE_END = /[;:!?]|(?<!\d),|,(?!\d)|(?<!\d)\.(?!\d)/;
+/** … and in an action the dash between two of them ("Not debited – transfer €120"), for its transfer. */
+const DASH = /\s[–—-]+\s/;
 /** A label a letter prints before its reference ("Kassenzeichen: …"), followed by a colon or a space. */
 const REFERENCE_LABEL =
   /^(?:kassenzeichen|aktenzeichen|az\.?|buchungszeichen|verwendungszweck|zahlungsreferenz|referenz(?:nummer)?|reference|ref\.?|vorgang(?:snummer)?|beitragsnummer|(?:rechnungs|kunden|vertrags|mitglieds|vorgangs)-?(?:nummer|nr\.?)|rechnung(?:\s+nr\.?)?|(?:invoice|customer)(?:\s+(?:no\.?|number))?)(?:\s*[:#]\s*|\s+)/i;
@@ -98,13 +109,21 @@ function orderEnded(clause: string): boolean {
 }
 
 /**
- * A to-do's action asks the person to transfer the money: it names a transfer, or a standing order they set
- * up or change ("Adjust your standing order … unless you use direct debit") — not one its clause tells them
- * to end ("Dauerauftrag löschen", "cancel your standing order"), because the payee now collects.
+ * A to-do's action asks the person to transfer the money: it names a transfer its clause doesn't wave
+ * off, or a standing order they set up or change ("Adjust your standing order … unless you use direct
+ * debit") — not one its clause tells them to end ("Dauerauftrag löschen", "cancel your standing order"),
+ * because the payee now collects.
  */
 export function asksForTransfer(action: string | null | undefined): boolean {
-  const text = action ?? "";
-  return TRANSFER_WORDS.test(text) || text.split(CLAUSE_END).some((clause) => STANDING_ORDER.test(clause) && !orderEnded(clause));
+  return (action ?? "")
+    .split(CLAUSE_END)
+    .some(
+      (clause) =>
+        clause
+          .split(DASH)
+          .some((part) => TRANSFER_WORDS.test(part) && !(TRANSFER_WAVED_OFF.test(part) && !ONLY_THEN.test(part))) ||
+        (STANDING_ORDER.test(clause) && !orderEnded(clause)),
+    );
 }
 
 /**

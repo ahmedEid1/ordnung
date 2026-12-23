@@ -6,11 +6,12 @@ import bisect
 import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 from typing import Any, Literal, NamedTuple
 
 from ordnung import clock
-from ordnung.ingest.conflicts import _SALUTATION, _clauses, find_rivals, sentences
+from ordnung.ingest.conflicts import _clauses, find_rivals, sentences
 from ordnung.ingest.gaps.reading import (
     _REMEDY,
     DEADLINE_SLOT,
@@ -26,6 +27,7 @@ from ordnung.ingest.verify import PageInput, date_spans
 from ordnung.models import DateSpec, DocumentExtraction, ExtractedItem
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
+from ordnung.rules.delivery import SALUTATION
 
 # --------------------------------------------------------------------------------------------------
 # An explicit date the letter sets that the reading left out (check:deadline)
@@ -839,7 +841,7 @@ _RANGE_START = re.compile(
 )
 #: A greeting's line ("Sehr geehrte Frau Probe,", "Dear Ms Probe,"): the letterhead and the address before it are no
 #: words of the sentence after it.
-_SALUTATION_LINE = re.compile(rf"^[^\S\n]*{_SALUTATION.pattern}[^\n]*", re.IGNORECASE | re.MULTILINE)
+_SALUTATION_LINE = re.compile(rf"^[^\S\n]*{SALUTATION.pattern}[^\n]*", re.IGNORECASE | re.MULTILINE)
 
 
 def _offers_option(asked: str) -> bool:
@@ -1169,8 +1171,10 @@ def _reading_days(extraction: DocumentExtraction, start: date | None, today: dat
         if spec.type == "fixed":
             day = _iso(spec.date)
         elif spec.type == "relative":
+            # the day as read: a delivery day the reading names counts (the page's check is the plan's)
+            told = _iso(spec.anchor_date) if spec.anchor == "receipt" else None
             try:
-                day = _iso(compute_due(spec, ctx).due_date)
+                day = _iso(compute_due(spec, replace(ctx, told_delivery_day=told)).due_date)
             except (ValueError, KeyError, TypeError):  # a period the engine can't count: no day of its own
                 day = None
         if day is not None:

@@ -6,65 +6,39 @@
   Claude reads your letters; tested code works out each deadline and shows the law behind it. Ordnung
   reminds you before things matter, drafts the replies and runs on your own computer.</p>
 
-<p align="center"><a href="https://ahmedeid1.github.io/ordnung/"><b>Open the online demo</b></a> (nothing to install) · <a href="docs/assets/demo.mp4">Watch the whole tour (MP4, 1 min 33 s)</a> · <a href="#install-and-run">Install</a> · <a href="#privacy">Privacy</a></p>
+<p align="center"><a href="https://ahmedeid1.github.io/ordnung/"><b>Open the online demo</b></a> (nothing to install) · <a href="docs/assets/demo.mp4">Watch the whole tour (MP4, 1 min 32 s)</a> · <a href="#install-and-run">Install</a></p>
 
 <p align="center"><picture><source type="image/webp" srcset="docs/assets/demo.webp"><img src="docs/assets/demo.gif" width="880" alt="Ordnung demo: a photographed tax assessment arrives as new mail and is read; Ordnung says what it is, what to do and by when, shows the sentence the objection deadline came from, and each legal step behind the date"></picture><br>
   <sub>The court order in the video (not in the animation) is a sample letter written for the online demo, not one Claude read; its date and advice card come from the rules engine.</sub></p>
 
 ## The model reads, code computes
 
-A German letter rarely gives its deadline as a date. It says *"one month after this notice is announced to you"*,
-and the law decides the day.
+A German letter rarely gives its deadline as a date. It says *„Die Frist für die Einlegung des Einspruchs beträgt
+einen Monat.“* One month from when? Claude quotes the sentence; Ordnung's rules engine works out the day and shows
+the law behind each step:
 
-> *„Die Frist für die Einlegung des Einspruchs beträgt einen Monat.“*<br>
-> <sub>A photographed tax assessment in the demo, dated Tue 15 Sep 2026: one month to object.</sub>
-
-One month from when? Claude quotes the sentence; the rules engine works out the date, step by step:
-
-| Date | Step, and its law |
-|---|---|
-| Tue&nbsp;15&nbsp;Sep | Posting day: the letter's date (the real posting day can only be later)<br><sub>§ 122 (2) AO</sub> |
-| Sat&nbsp;19&nbsp;Sep | Counts as delivered on the 4th day after posting<br><sub>§ 122 (2) no. 1 AO, four days since 2025 (PostModG)</sub> |
-| Mon&nbsp;21&nbsp;Sep | The 19th is a Saturday, so delivery moves to the next working day<br><sub>BFH IX R 68/98, § 108 (3) AO</sub> |
-| **Wed&nbsp;21&nbsp;Oct** | **One month later: the deadline**<br><sub>§§ 187, 188 BGB</sub> |
-| Thu&nbsp;15&nbsp;Oct | Send by: four working days earlier, for the post<br><sub>safety margin</sub> |
+> Letter dated **Tue 15 Sep** → counts as delivered on the 4th day, a Saturday (§ 122 (2) no. 1 AO) → moved to
+> **Mon 21 Sep** (§ 108 (3) AO) → one month later, the deadline: **Wed 21 Oct** (§§ 187, 188 BGB).
 
 From a city office the same sentence gives **Mon 19 Oct**: § 41 VwVfG does not move delivery off a Saturday.
-
 Ordnung reminds you in time. It never pays, sends or cancels anything for you.
 
-<details>
-<summary>What Claude returned, and what the engine does when in doubt</summary>
+## What it does
 
-Part of Claude's recorded answer for this letter. Code finds the quote in the letter's text (here, Claude's
-transcript of the photo) before the engine turns the reading into the date above:
+<table><tr>
+<td width="50%" valign="top"><img src="docs/assets/document.png" alt="A photographed tax assessment with the objection sentence highlighted"><br><b>Every letter:</b> what to do, by when, and the sentence it came from.</td>
+<td width="50%" valign="top"><img src="docs/assets/today.png" alt="The Today page: a secretary's note on what is due, and the three things that matter this week"><br><b>Today:</b> what matters this week.</td>
+</tr><tr>
+<td valign="top"><img src="docs/assets/pay.png" alt="A heating cost back payment with its GiroCode, ready to scan with a banking app"><br><b>Pay by scan:</b> a GiroCode for your banking app.</td>
+<td valign="top"><img src="docs/assets/scam.png" alt="A letter demanding payment within 48 hours, flagged as a likely scam: don't pay, check with the real sender first"><br><b>Scams flagged:</b> don't pay, check first.</td>
+</tr></table>
 
-```json
-{ "kind": "deadline",
-  "title": "Decide whether to file an objection (Einspruch) against the assessment",
-  "date": { "type": "relative", "anchor": "deemed_delivery", "amount": 1,
-    "unit": "months", "delivery_rule": "de_admin_post",
-    "nature": "objection", "shift_rule": "auto",
-    "text": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat." },
-  "quote": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat." }
-```
-
-The engine also covers social-law delivery, consumer contracts, rent, employment, fines and the rare letters
-that are costly to miss, such as a court payment order or a dismissal; in doubt it picks the earliest plausible
-date, except where a fact only you know decides (when a matter in Baden-Württemberg, Bavaria or
-Mecklenburg-Vorpommern began): a warning names the earlier date.
-[docs/deadline-rules.md](docs/deadline-rules.md) gives every rule with its source.
-
-</details>
+- **Ask about your letters:** every date and amount in an answer is checked against the record it cites.
+- **Helps you reply:** drafts, letters in the German layout (DIN 5008), proof of sending.
+- **Optional:** your phone over your home Wi-Fi, your other computer through your own sync folder (encrypted);
+  tested in emulation and with a simulated sync tool, not yet on physical phones or two physical computers.
 
 ## Install and run
-
-- **In your browser:** the [online demo](https://ahmedeid1.github.io/ordnung/) runs the same interface on
-  hand-written sample letters, with no server behind it; it keeps nothing once you reload.
-- **On your computer, free:** `ordnung demo` opens a sample life in fictional Musterstadt: 25 letters, with
-  three unopened letters in *New mail*. Its model answers are recordings of real runs: no Claude account needed.
-- **Your own letters:** `ordnung serve`, with Claude Code 2.1.0 or newer and a paid Claude plan or an Anthropic
-  Console account ([the guide](docs/guide.md#install-and-run) sets it up). Each command opens your browser, signed in.
 
 You need Git, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) or pipx:
 
@@ -75,166 +49,70 @@ ordnung demo
 ordnung serve
 ```
 
-### Updating
+- **Free:** `ordnung demo` opens a sample life in fictional Musterstadt: 25 letters, with three unopened letters in
+  *New mail*. Its model answers are recordings of real runs: no Claude account needed.
+- **Your own letters:** `ordnung serve`, with Claude Code 2.1.0 or newer and a paid Claude plan or an Anthropic
+  Console account. Each command opens your browser, signed in.
 
-`ordnung --version` shows yours. How to update or go back: [the guide](docs/guide.md#updating); what changed: [CHANGELOG.md](CHANGELOG.md).
-
-## What it does
-
-<table><tr>
-<td width="50%" valign="top"><img src="docs/assets/document.png" alt="A photographed tax assessment with the objection sentence highlighted"><br><b>Every letter.</b> What to do and by when.</td>
-<td width="50%" valign="top"><img src="docs/assets/today.png" alt="The Today page: a secretary's note on what is due, and the three things that matter this week"><br><b>Today.</b> What matters this week.</td>
-</tr><tr>
-<td valign="top"><img src="docs/assets/pay.png" alt="A heating cost back payment with its GiroCode, ready to scan with a banking app"><br><b>Pay by scan.</b> A GiroCode pre-fills a transfer you confirm in your banking app.</td>
-<td valign="top"><img src="docs/assets/scam.png" alt="A letter demanding payment within 48 hours, flagged as a likely scam: don't pay, check with the real sender first"><br><b>A scam, flagged.</b> Its dates still show on its page and in the warning, but stay off Today, the calendar and the notification until you choose <i>I checked — it's genuine</i>; it never gets a GiroCode.</td>
-</tr></table>
-
-- **Answers your questions:** *Ask* checks every date and amount against the record it cites before you see it.
-- **Helps you act, never acts for you:** draft replies, letters in the German layout (DIN 5008), proof of sending.
-- **Goes where you are, once you turn it on:** your phone over your home Wi-Fi, your other computer through your
-  own sync folder, with only encrypted files in it.
-
-<p align="center"><img src="docs/assets/mobile.png" width="120" alt="Today on a phone"> &nbsp; <img src="docs/assets/mobile-dark.png" width="120" alt="The tax assessment on a phone in dark mode"><br><sub><b>Light and dark.</b> Both themes have no serious or critical violations of axe 4.14's WCAG 2.2 AA rules, with one exemption (the page image's highlight buttons, under WCAG 2.5.8's "equivalent" exception). <a href="docs/guide.md#a-tour">The tour</a> shows more.</sub></p>
+Setting up Claude Code, updating and every command: [the guide](docs/guide.md#install-and-run).
 
 ## Privacy
 
 **Your files and your database stay on this computer. When Claude reads a letter, that letter's text or image is
 sent to Anthropic through your own Claude account** (Claude Code, the Claude program you installed and signed in
 to). Ordnung has no server, no telemetry and never sees your credentials. Phone access, calendar sync and sync
-between your computers stay off until you turn them on. [docs/privacy.md](docs/privacy.md) says what each feature
-sends, and [what to do](docs/privacy.md#if-your-computer-is-lost-or-stolen) if your computer is lost or stolen.
-
-## Limitations
-
-- **Built for Germany:** letters from other countries are read and filed, but their dates are taken as written.
-- **Not legal advice:** the rules were researched against statutes and case law and checked against worked
-  examples, but not reviewed by a lawyer. Court deadlines always come with a "get advice" warning.
-- **English interface:** the app's own text is in English; what Claude writes follows the language you choose
-  (English, German, Arabic, Turkish, Ukrainian, Spanish or French).
-- **Synthetic benchmark letters:** real post is messier.
-- **Phone access and hand-off sync:** tested in emulation and with a simulated sync tool, not yet on physical
-  phones or two physical computers.
-- **More:** [every limitation](docs/guide.md#limitations) and [the evaluation's limitations](docs/evals.md#14-limitations).
-
-*That is all you need to start; the rest is for readers who want to check the work.*
+between your computers stay off until you turn them on.
+[What each feature sends](docs/privacy.md#what-is-sent-to-claude-per-feature), and
+[what to do](docs/privacy.md#if-your-computer-is-lost-or-stolen) if your computer is lost or stolen.
 
 ## How it works
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg"><img src="docs/assets/pipeline-light.svg" width="400" alt="How Ordnung handles a letter, in four steps. Your letters: a PDF, a phone photo, an e-mail or a watched folder. Claude reads them (the model), in your own Claude Code with no tools, and answers in JSON; it never computes a date. Ordnung’s code computes (tested, deterministic): it finds each quote on the page and works out each date and its receipt with the rules engine. You decide, in the web app, the CLI or on your phone; Ask is Claude again, on read-only MCP tools, with every value checked before you see it."></picture></p>
+```mermaid
+flowchart TB
+  subgraph reads["1 · Claude reads"]
+    direction LR
+    IN["<b>Your letters</b><br>PDF · photo · e-mail<br>watched folder"]
+    ING["<b>Ingest</b><br>text or page images<br>hidden-text check"]
+    LLM["<b>Claude</b><br>your own Claude Code<br>no tools · JSON schema"]
+    IN --> ING --> LLM
+  end
+  subgraph computes["2 · Code computes"]
+    direction LR
+    VER["<b>Verify</b><br>quote found on the page<br>grounding level"]
+    RUL["<b>Rules engine</b><br>delivery · periods · holidays<br>deadlines the law adds"]
+    DB[("<b>SQLite</b><br>on your computer")]
+    VER --> RUL --> DB
+  end
+  subgraph decides["3 · You decide"]
+    direction LR
+    UI["<b>Web app</b>, 127.0.0.1<br>CLI · calendar · MCP server<br>phone on home Wi-Fi"]
+    ASK["<b>Ask</b>: Claude on<br>read-only MCP tools<br>every value checked"]
+    UI <--> ASK
+  end
+  reads --> computes --> decides
+```
 
-Built with Python, FastAPI and SQLite, and a React and TypeScript web app. Ordnung handles no API key: the model
-runs in your own Claude Code ([ADR 0001](docs/decisions/0001-claude-cli-as-the-model-runtime.md)). Every part:
-[docs/architecture.md](docs/architecture.md).
-
-### Trust boundaries
-
-A letter is untrusted data, read with no tools. The model never computes a date, Ask only reads, and Ordnung never
-pays, sends or cancels anything.
-
-<details>
-<summary>All seven boundaries and what guards each</summary>
-
-| Boundary | What guards it |
-|---|---|
-| Letter → Claude | Wrapped as untrusted data, read with no tools, the answer held to a JSON schema; hidden text Ordnung finds in a PDF is kept from Claude and shown to you as a scam sign (one layer, not a guarantee). |
-| Claude → your records | A fact is `verified` only when its sentence is on the page with the same digits; a date without its sentence is marked *Please check* ([ADR 0003](docs/decisions/0003-grounding-levels.md)). |
-| Your records → Ask | Read-only MCP tools on a read-only connection, no date calculator; every date, time or amount must cite a record that holds it, checked before you see it ([ADR 0008](docs/decisions/0008-two-channels-and-claim-level-citations.md), [ADR 0011](docs/decisions/0011-ask-keeps-to-the-ledger.md)). |
-| Ordnung → the world | A GiroCode only pre-fills a transfer you confirm in your banking app; legally operative sentences come from fixed templates ([ADR 0006](docs/decisions/0006-read-only-agent-and-humble-automation.md), [ADR 0012](docs/decisions/0012-girocode-only-for-grounded-transfers.md)). Calendar sync sends dates, times and alarms, with no letter's title, name or amount unless you choose *With details*; hand-off sync writes only encrypted files to your sync folder. |
-| Your computer → Anthropic | Through your own Claude Code: a letter's text or page images, and what Ask and the other writing features need ([what each sends](docs/privacy.md#what-is-sent-to-claude-per-feature)). |
-| Browser → Ordnung on your computer | `127.0.0.1` only, a one-time sign-in link and a session cookie, Fetch-Metadata and Origin checks, a strict CSP. |
-| Phone → Ordnung (opt-in) | Adds a second listener: HTTPS on one home-network address, answering only phones you paired with a one-time code (anything else gets only the pairing page), and never their requests for settings, backups or deletion ([ADR 0017](docs/decisions/0017-phone-access-over-the-home-network.md)). |
-
-</details>
-
-### Tested
-
-<a href="https://github.com/ahmedEid1/ordnung/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ahmedEid1/ordnung/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a> <img alt="Python 3.11–3.14" src="https://img.shields.io/badge/python-3.11%E2%80%933.14-3776ab"><br>
-**6,000+ backend tests**, **2,200+ Vitest tests** and **450+ Playwright tests**; the rules engine has 100 % line and
-branch coverage, enforced in CI.
-
-<details>
-<summary>What the tests cover, and every CI job</summary>
-
-- **The rules engine:** Hypothesis property tests, and `mypy` strict on it, as on the whole package and the
-  benchmark code.
-- **Fakes, never the model:** a fake `claude` in the backend tests and in Playwright's real-app project; Playwright
-  also runs over the demo, with axe in light and dark mode; Vitest covers the web app's units.
-- **A typed API contract:** `make openapi` writes the FastAPI schema and the web app's types; a test fails when
-  either is stale, and Vitest checks every API call and mock response against the schema.
-- **MCP and tracing:** the deadline engine is an MCP server of its own (`ordnung mcp install`); `ordnung trace
-  --otel` exports how a letter was read as OpenTelemetry, without letter text or names.
-- **CI on every pull request:** ruff, mypy, ESLint and `tsc`; the backend tests on Python 3.11, 3.12, 3.13 and 3.14;
-  Vitest and Playwright; the wheel installed and run outside the checkout; a dependency audit.
-- **And on every pull request:** the web build checked against its sources; both benchmarks replayed with no model
-  call; `ordnung demo --check`, which rebuilds the demo twice and requires identical contents
-  ([ADR 0004](docs/decisions/0004-replay-fixtures-and-deterministic-ids.md)).
-
-</details>
+A letter is untrusted data, read with no tools: the model never computes a date, and a date without its sentence is
+marked *Please check*. Python (FastAPI, SQLite) and a React web app; Ordnung handles no API key, the model runs in
+your own Claude Code ([ADR 0001](docs/decisions/0001-claude-cli-as-the-model-runtime.md)).
 
 ## Evaluation
 
-**Does letting code do the date arithmetic beat asking the model?** *Written after the results:* the final run
-tested 0.4.0, "the version that ships" below. The block quotes its accuracy results word for word; its late or
-missed dates, how steady its dates are over the reads, where it falls short (the "please check" flag, the run from
-letter to reminder) and Ask are in [§ 6.1 of the report](docs/evals.md#61-the-final-run), with every other sentence.
-
-<!-- evals:begin: generated by `python -m evals.present`; do not edit -->
-**Final run, pre-registered.** On 112 deadlines in 126 synthetic letters written after the code freeze, each read 3
-times by the version that ships, Ordnung dates **92.9 %** exactly right (95 % CI 87.0–97.4); the same model doing
-the date arithmetic itself, the model alone, gets **87.8 %**. Ordnung against the model alone: no clear difference
-(+5.1 points, 95 % CI −2.4 to +12.2; power about 93 %). Deviations from the pre-registration, recorded at the time
-and listed in `evals/preregistration/deviations-0.4.0.json`: 14. Ordnung against the model with the rules pasted in,
-which gets 97.9 %: a difference of −5.1 points not confirmed by the pre-registered test (Holm p = 0.180; 95 % CI
-−11.0 to −0.3). An agent given Ordnung's engine as a tool, the agent, gets 98.8 % and is ahead of Ordnung (−6.0
-points for Ordnung, 95 % CI −11.1 to −1.1; answers not exactly right over every read: Ordnung 24, the agent 4).
-
-On 23 of 112 deadlines the label rests on a disputed reading of the law that the engine's documentation shares; with any defensible reading accepted, exactly right: Ordnung 99.7 %, the model alone 96.1 %, the model with the rules pasted in 99.4 %, the agent 100.0 %.<br>
-The letters and their labels were written and audited by a Claude model, run through Claude Code, that is not the benchmarked model but comes from its family. Letters written by a model of that family may be easier for it to read than real mail, so every condition's absolute accuracy may be higher than on real letters.<br>
-**[Full evaluation report →](https://ahmedeid1.github.io/ordnung/evals/)** every pre-registered sentence, decided or not, with the statistics, baselines, safety, failures and cost · [as Markdown](docs/evals.md) · [reproduce it with no API key](docs/evals.md#15-reproduce)
+<!-- evals:begin: generated by `python -m evals.summary`; do not edit -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/eval-readme-dark.svg"><img src="docs/assets/eval-readme-light.svg" width="480" alt="Dot plot of deadlines dated exactly right on holdout5: 122 deadlines in 103 synthetic letters and 22 phone photos of them, each read three times; the mean over reads with its 95 % interval over letter clusters, on an axis from 80 % to 100 %. Ordnung 94.8 % (95 % CI 89.8–98.6); LLM only 89.1 % (95 % CI 84.7–93.1); LLM + rules text 97.8 % (95 % CI 95.3–99.7); LLM + rules tool 97.0 % (95 % CI 94.3–99.1)."></picture><br>
+<a href="docs/evals.md">How it was measured, every number and its limits →</a></p>
 <!-- evals:end -->
 
-<!-- evals:replay:begin: generated by `python -m evals.present`; written after the results -->
-**Written after the results, and not held out.** Replayed on 2026-12-06 with commit `028d2048`, no model called,
-this run's answers give Ordnung 100.0 % exactly right. That code was written after these results, with their misses
-in view: of the 24 answers it changed, on 8 of the 112 deadlines, all had given the other side of the disputed
-reading above (1 had been scored against another to-do); all now give the label's date. Which side the code takes is
-a choice ([the rules](docs/deadline-rules.md) say which, and why).<br>
-[The replay in full →](docs/evals.md#65-the-final-runs-answers-replayed-with-later-code)
-<!-- evals:replay:end -->
+## Limitations
 
-### Why these numbers can be checked
-
-- **Held out (written after the results).** The final letters were written after the code freeze by agents blind to
-  the code, the prompts and every result; nothing was tuned on them before the run, but code changed since, with
-  their misses in view, is not held out on them.
-- **Generated and replayable.** `python -m evals.present` writes the block and the note above (CI fails on any
-  difference); `make eval-reproduce` replays every number with no API key. Ordnung got more tuning than the
-  baselines ([§ 4](docs/evals.md#4-conditions-and-baselines)).
-- **Pre-registered (written after the results).** Fixed before recording, in
-  [#54](https://github.com/ahmedEid1/ordnung/issues/54): a sign-flip test over letter clusters with Holm within each
-  family and a bootstrap interval, a non-inferiority bound against the agent, and McNemar's mid-p for how steady the
-  dates are. Recorded on real 17 Nov 2026 with the clock 7 days ahead (K29): recording and analysis dates are the day
-  the model was told; deviation times, commits and PRs are real.
-
-## How it was built
-
-Ahmed Hobeishy built it with Claude Code as a pair programmer, with parallel agents for research, implementation
-and review. Correctness came from outside the model: researched law and tests; a held-out benchmark measured the reading.
+**Not legal advice:** Ordnung is not a law firm, and its deadlines are estimates with their reasoning shown, from
+rules researched against statutes and case law but not reviewed by a lawyer; court deadlines always come with a "get
+advice" warning. **Built for Germany:** other countries' letters are filed, their dates taken as written. The app's
+own text is in English, and the demo's organisations, people and letters are fictional, marked SPECIMEN.
+[Every limitation](docs/guide.md#limitations).
 
 ## Documentation
 
-[Guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Architecture](docs/architecture.md) ·
-[Deadline rules](docs/deadline-rules.md) · [Decisions](docs/decisions/README.md) · [Evaluation](docs/evals.md) ·
-[Contributing](CONTRIBUTING.md) · **[All documents](docs/README.md)**
-
-## Disclaimer
-
-Ordnung is not a law firm and gives no legal advice: its deadlines are estimates, with the reasoning shown so you
-can check them. The demo's organisations, people and letters are fictional and marked SPECIMEN.
-
-<sub>MIT licensed ([LICENSE](LICENSE)). Postcode data © [GeoNames](https://www.geonames.org/),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reduced to the states of each postcode
-([`LICENSE-GeoNames.txt`](src/ordnung/rules/data/LICENSE-GeoNames.txt)). The web app bundles open-source packages and
-the Inter and Fraunces fonts under their own licences (MIT, ISC and the SIL Open Font License 1.1);
-their notices ship with it in [`THIRD-PARTY-NOTICES.txt`](src/ordnung/web/dist/THIRD-PARTY-NOTICES.txt), written when
-the web app is built. The Python packages Ordnung runs on are not bundled: pip installs each with its own licence.</sub>
+[Guide](docs/guide.md) · [Deadline rules](docs/deadline-rules.md) · [Evaluation report](docs/evals.md) ·
+[Architecture](docs/architecture.md) · [Privacy](docs/privacy.md) · [Contributing](CONTRIBUTING.md) ·
+[Changelog](CHANGELOG.md) · [All documents](docs/README.md) · [Licences](docs/README.md#licences)

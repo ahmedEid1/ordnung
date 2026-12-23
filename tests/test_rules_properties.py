@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -19,7 +20,13 @@ from ordnung.rules.calendar_de import (
 )
 from ordnung.rules.contracts import compute_contract
 from ordnung.rules.deadlines import RuleContext
-from ordnung.rules.delivery import VWVFG_FOUR_DAY_FROM, VWVFG_OLD_PROCEDURES, deemed_delivery
+from ordnung.rules.delivery import (
+    ALL_SWITCHED,
+    FOURTH_DAY_COUNTED,
+    VWVFG_FOUR_DAY_FROM,
+    VWVFG_OLD_PROCEDURES,
+    deemed_delivery,
+)
 from ordnung.rules.due import compute_due
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.periods import add_period, days_in_month, latest_receipt_for
@@ -88,8 +95,16 @@ def test_deemed_delivery_is_at_least_four_days_after_posting_since_2025(
         assert day == posted + timedelta(days=1)  # day after download (§ 41 Abs. 2a VwVfG)
     elif scope == "vwvfg" and channel == "electronic" and region in (None, "BB"):
         assert day == posted  # the day it arrived, at the earliest the day it was sent (§ 7 VwVfGBbg)
-    elif scope == "vwvfg" and (region not in VWVFG_FOUR_DAY_FROM or posted < VWVFG_FOUR_DAY_FROM[region]):
-        assert day == posted + timedelta(days=3)  # conservative 3rd day for unconfirmed Länder
+    elif scope == "vwvfg" and region is None and posted < ALL_SWITCHED:
+        assert day == posted + timedelta(
+            days=3
+        )  # an unknown Land before Hamburg, the last, switched: the 3rd day
+    elif (
+        scope == "vwvfg"
+        and region is not None
+        and (region not in VWVFG_FOUR_DAY_FROM or posted < VWVFG_FOUR_DAY_FROM[region])
+    ):
+        assert day == posted + timedelta(days=3)  # HE's own law, the unconfirmed SL, a Land before its switch
     else:
         assert day >= posted + timedelta(days=4)
     if scope == "ao":
@@ -147,10 +162,51 @@ def test_backward_periods_never_move_past_the_count(
     receipt = compute_due(spec, RuleContext(today=date(2024, 1, 1), region=region, recipient_region=region))
     assert receipt.due_date is not None
     inclusive_end = event if nature == "notice" else event - timedelta(days=1)
-    assert receipt.due_date == latest_receipt_for(inclusive_end, amount, unit, region).isoformat()  # type: ignore[arg-type]
+    counted = latest_receipt_for(inclusive_end, amount, unit, region)  # type: ignore[arg-type]
+    if region is None and unit in ("business_days", "werktage"):
+        # the Land unknown: the earliest any Land gives, never later than a Land's own count
+        lands = [latest_receipt_for(inclusive_end, amount, unit, land) for land in REGION_NAMES]  # type: ignore[arg-type]
+        assert receipt.due_date == min(counted, *lands).isoformat()
+    else:
+        assert receipt.due_date == counted.isoformat()
     if receipt.safe_date:
         assert receipt.safe_date <= receipt.due_date
         assert is_business_day(date.fromisoformat(receipt.safe_date), region)
+
+
+@given(
+    recent,
+    st.integers(min_value=1, max_value=24),
+    st.sampled_from([1, 15, 28, 31]),
+    st.sampled_from(["", "{n} Monate vor Kursbeginn zum Monatsende", "{n} months before the start"]),
+    natures,
+    regions,
+)
+def test_backward_periods_to_a_day_of_the_month_never_move_past_the_count(
+    event: date, amount: int, day: int, words: str, nature: str, region: str | None
+) -> None:
+    """ "N Monate vor <event> zum Monatsende": the day of the month on or before the backward count, never later —
+    whatever the words, unless they name the month before the event's own month ("Ende des Vormonats")."""
+    spec = DateSpec(
+        type="relative",
+        anchor="explicit_date",
+        anchor_date=event.isoformat(),
+        amount=-amount,
+        unit="months",
+        day_of_month=day,
+        nature=nature,  # type: ignore[arg-type]
+        text=words.format(n=amount),
+    )
+    receipt = compute_due(spec, RuleContext(today=date(2024, 1, 1), region=region, recipient_region=region))
+    assert receipt.due_date is not None
+    inclusive_end = event if nature == "notice" else event - timedelta(days=1)
+    counted = latest_receipt_for(inclusive_end, amount, "months")
+    due = date.fromisoformat(receipt.due_date)
+    assert due <= counted
+    assert due.day == min(day, days_in_month(due.year, due.month))
+    assert (counted - due).days < 31  # the nearest such day: never a month too early
+    if receipt.safe_date:
+        assert receipt.safe_date <= receipt.due_date
 
 
 @given(
@@ -260,6 +316,42 @@ def test_an_older_matter_never_moves_a_date(
         assert _LEVEL[receipt.confidence] == max(_LEVEL[plain.confidence] - 1, 0)
     else:
         assert receipt.confidence == plain.confidence
+
+
+@given(
+    st.dates(min_value=date(2025, 5, 14), max_value=date(2040, 12, 31)),
+    st.sampled_from(["vwvfg", None]),
+    st.integers(min_value=-12, max_value=36).filter(bool),
+    positive_units,
+    natures,
+)
+def test_the_4th_day_without_the_land_names_the_3rd_days_earlier_deadline(
+    posted: date, scope: str | None, amount: int, unit: str, nature: str
+) -> None:
+    """An authority's letter whose Land isn't known counts the 4th day, the rule of federal law and every Land but
+    Hessen and the Saarland (docs/deadline-rules.md § 5). Its date is the 4th day's; a note names the deadline the
+    3rd day gives — the date with a sign of either Land on the letter — exactly when that is earlier, one level less
+    confident; with such a sign the 3rd day is counted itself."""
+    spec = DateSpec(
+        type="relative",
+        anchor="deemed_delivery",
+        amount=amount,
+        unit=unit,  # type: ignore[arg-type]
+        delivery_rule="de_admin_post",
+        nature=nature,  # type: ignore[arg-type]
+    )
+    context = RuleContext(today=posted, document_date=posted, delivery_scope=scope)  # type: ignore[arg-type]
+    receipt = compute_due(spec, context)
+    third = compute_due(spec, replace(context, sender_land_signs=frozenset({"HE"})))
+    assert receipt.due_date is not None and third.due_date is not None
+    assert third.due_date <= receipt.due_date
+    notes = [warning for warning in receipt.warnings if warning.startswith(FOURTH_DAY_COUNTED)]
+    earlier = third.due_date < receipt.due_date
+    assert len(notes) == int(earlier) and earlier <= (amount > 0)
+    if earlier:
+        assert f"the deadline is {fmt_date(date.fromisoformat(third.due_date))}" in notes[0]
+        assert receipt.confidence != "high" and "vwvfg_land_days" in receipt.rule_ids
+    assert not any(warning.startswith(FOURTH_DAY_COUNTED) for warning in third.warnings)
 
 
 contract_terms = st.builds(

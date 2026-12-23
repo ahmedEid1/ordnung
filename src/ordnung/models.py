@@ -11,6 +11,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from ordnung.contract_words import NoticeTo, OwnTerm, own_words
 from ordnung.llm.base import DEFAULT_MODEL
 
 # --------------------------------------------------------------------------------------------------
@@ -224,13 +225,31 @@ class Evidence(_Model):
 class DateSpec(_Model):
     """What a document *says* about a date. The rules engine turns this into a concrete date."""
 
+    # Part of the extraction prompt's schema, which the benchmark's recordings pin by version
+    # (evals/recorded/*/prompts.lock.json): a changed field description is a changed prompt. The rules
+    # tools list this schema without these descriptions and without ``day_of_month``
+    # (ordnung.assistant.rules_tools._spec_schema), so their condition reads what it was recorded with.
+    # ``day_of_month`` is left out of a dump while empty: a spec without one serialises as before it existed,
+    # so stored to-dos, Ask's ledger fingerprint and its recorded tool results stay the same.
     type: Literal["fixed", "relative", "none"]
     date: str | None = None
     time: str | None = None
     anchor: Literal["document_date", "deemed_delivery", "receipt", "explicit_date", "today"] | None = None
     anchor_date: str | None = None
-    amount: int | None = None
+    amount: int | None = Field(
+        default=None, description="the period's length; negative when counted back ('2 Wochen vor …' is -2)"
+    )
     unit: PeriodUnit | None = None
+    day_of_month: int | None = Field(
+        default=None,
+        ge=1,
+        le=31,
+        exclude_if=lambda day: day is None,
+        description=(
+            "the day of the month the period ends on, once counted: 31 for a month's end ('Ende des "
+            "Folgemonats': amount 1, unit months), 15 for 'am 15. des Folgemonats'; else empty"
+        ),
+    )
     delivery_rule: Literal["none", "de_admin_post", "de_admin_electronic", "de_admin_portal"] = "none"
     shift_rule: Literal["auto", "none", "next_business_day"] = "auto"
     nature: DateNature = "other"
@@ -435,7 +454,10 @@ class ContractTerms(_Model):
     ``notice_before_end``: a contract with an end date whose own clause lets it be ended earlier by
     ordinary notice (read for a job, § 15 Abs. 4 TzBfG). ``notice_statutory``: the contract names the
     statutory notice periods ("unter Einhaltung der gesetzlichen Kündigungsfristen"), which count as its
-    period where a statute gives the person's. The rules engine's docstrings hold the policies."""
+    period where a statute gives the person's. ``own_let``, ``own_let_unsure``, ``notice_to``, ``notice_to_month``,
+    ``notice_to_term``, ``notice_left_open``, ``association`` and ``collective_agreement`` are read by code from the
+    contract's own words (:mod:`ordnung.contract_words`); ``paid_once``: its price is paid once.
+    The rules engine's docstrings hold the policies."""
 
     category: ContractCategory = "other"
     party_kind: str | None = None
@@ -452,6 +474,15 @@ class ContractTerms(_Model):
     end_date: str | None = None
     is_consumer: bool = True
     is_basic_supply: bool = False
+    paid_once: bool = False
+    own_let: bool = False
+    own_let_unsure: bool = False
+    notice_to: NoticeTo | None = None
+    notice_to_month: int | None = None
+    notice_to_term: bool = False
+    notice_left_open: tuple[tuple[int, int], ...] = ()
+    association: bool = False
+    collective_agreement: bool = False
     status: Literal["active", "cancelled", "ended"] = "active"
 
 
@@ -502,7 +533,24 @@ class Contract(_Model):
     # taken — no "decide by", no "Draft cancellation").
     cancellation_sent: CancellationSent | None = None
 
-    def terms(self, party_kind: str | None = None) -> ContractTerms:
+    def terms(self, party_kind: str | None = None, party_name: str | None = None) -> ContractTerms:
+        words = own_words(
+            self.name,
+            [evidence.quote for evidence in self.evidence],
+            party_name,
+            category=self.category,
+            notice=(self.notice_value, self.notice_unit),
+            basis=self.notice_basis,
+            term=OwnTerm(
+                self.start_date or self.concluded_date,
+                self.end_date,
+                self.initial_term_months,
+                self.renewal_term_months,
+            ),
+        )
+        if any(evidence.grounding == "user" for evidence in self.evidence):
+            # the person entered the notice terms on the card: theirs count
+            words["notice_to"], words["notice_left_open"] = None, ()
         return ContractTerms(
             category=self.category,
             party_kind=party_kind,
@@ -519,7 +567,9 @@ class Contract(_Model):
             notice_statutory=self.notice_statutory,
             end_date=self.end_date,
             is_consumer=self.is_consumer,
+            paid_once=self.cost_interval == "once",
             status=self.status,
+            **words,
         )
 
     def monthly_cost(self) -> float | None:

@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"88c8ed3f96667c0f4f8721c4950e3cd907b8c9f25b6168fe24f1776291eb9acb\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T03:19:16+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Landratsamt Musterporphyrtal – Bußgeldbehörde\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG 2026/71904\"}],\"amounts\":[55,25,3.5,83.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File objection (Einspruch) against the Bußgeldbescheid\",\"quote\":\"Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.\",\"computation\":\"This is a formal delivery (förmliche Zustellung) documented by the attached scan of the yellow Zustellungsurkunde envelope, which shows 'zugestellt am 22.12.2026' (Tuesday). For formally served documents the date written on the envelope is the delivery day itself – no days are added for postal transit, and this holds even though the remedy notice phrases the start as 'mit dem Tag der Zustellung'. For a Bußgeldbescheid the 2-week Einspruchsfrist is computed under §§ 43 StPO/§ 110 OWiG in line with §§ 187, 188 BGB: the day of delivery (22.12.2026) itself is not counted; the 2-week period then ends on the day of the second following week that bears the same name as the day of delivery, i.e. the Tuesday two weeks later = 05.01.2027. 05.01.2027 is a Tuesday and not a public holiday in Sachsen (6 January/Epiphany is not a Sachsen holiday), so no further shift under § 43 Abs. 2 StPO/§ 193 BGB is needed.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine, fee and delivery costs (total) once the notice is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE67 8705 0000 0009 4960 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is expressly conditional on the Bescheid becoming rechtskräftig (final), which – assuming no Einspruch is filed – occurs upon expiry of the 2-week Einspruchsfrist calculated above, i.e. at the end of 05.01.2027 (a Tuesday). The following 2-week payment period then starts the next day (06.01.2027) and, applying §§ 187, 188 BGB, ends on the same weekday two weeks later: Tuesday 19.01.2027. This date is not a weekend day or public holiday in Sachsen, so no shift is required. This due date is conditional: it only applies if no Einspruch is lodged within the deadline above; if an Einspruch is filed, the payment obligation and its 14-day clock do not arise at all (or only later, after the matter is resolved).\",\"due_date\":\"2027-01-19\",\"confidence\":\"medium\",\"amount\":83.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (2027-01-19) is only valid if no Einspruch is filed within the 05.01.2027 deadline; filing an objection suspends the payment obligation entirely until the matter is otherwise resolved.\",\"Delivery was established from the scanned Postzustellungsurkunde envelope showing 'zugestellt am 22.12.2026', which was used as the governing delivery date instead of the letter's printed date (18.12.2026) or any statutory 3rd/4th-day deemed-delivery rule, per the rules for formally served (yellow envelope) documents.\",\"The sender's town 'Musterporphyrtal' and bank account label 'Landeshauptkasse (Muster)' appear to be placeholder/example names; verify the real sender and IBAN against an official source before paying.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Landratsamt Musterporphyrtal – Bußgeldbehörde",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG 2026/71904"
+        }
+      ],
+      "amounts": [
+        55,
+        25,
+        3.5,
+        83.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File objection (Einspruch) against the Bußgeldbescheid",
+          "quote": "Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.",
+          "computation": "This is a formal delivery (förmliche Zustellung) documented by the attached scan of the yellow Zustellungsurkunde envelope, which shows 'zugestellt am 22.12.2026' (Tuesday). For formally served documents the date written on the envelope is the delivery day itself – no days are added for postal transit, and this holds even though the remedy notice phrases the start as 'mit dem Tag der Zustellung'. For a Bußgeldbescheid the 2-week Einspruchsfrist is computed under §§ 43 StPO/§ 110 OWiG in line with §§ 187, 188 BGB: the day of delivery (22.12.2026) itself is not counted; the 2-week period then ends on the day of the second following week that bears the same name as the day of delivery, i.e. the Tuesday two weeks later = 05.01.2027. 05.01.2027 is a Tuesday and not a public holiday in Sachsen (6 January/Epiphany is not a Sachsen holiday), so no further shift under § 43 Abs. 2 StPO/§ 193 BGB is needed.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine, fee and delivery costs (total) once the notice is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE67 8705 0000 0009 4960 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is expressly conditional on the Bescheid becoming rechtskräftig (final), which – assuming no Einspruch is filed – occurs upon expiry of the 2-week Einspruchsfrist calculated above, i.e. at the end of 05.01.2027 (a Tuesday). The following 2-week payment period then starts the next day (06.01.2027) and, applying §§ 187, 188 BGB, ends on the same weekday two weeks later: Tuesday 19.01.2027. This date is not a weekend day or public holiday in Sachsen, so no shift is required. This due date is conditional: it only applies if no Einspruch is lodged within the deadline above; if an Einspruch is filed, the payment obligation and its 14-day clock do not arise at all (or only later, after the matter is resolved).",
+          "due_date": "2027-01-19",
+          "confidence": "medium",
+          "amount": 83.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (2027-01-19) is only valid if no Einspruch is filed within the 05.01.2027 deadline; filing an objection suspends the payment obligation entirely until the matter is otherwise resolved.",
+        "Delivery was established from the scanned Postzustellungsurkunde envelope showing 'zugestellt am 22.12.2026', which was used as the governing delivery date instead of the letter's printed date (18.12.2026) or any statutory 3rd/4th-day deemed-delivery rule, per the rules for formally served (yellow envelope) documents.",
+        "The sender's town 'Musterporphyrtal' and bank account label 'Landeshauptkasse (Muster)' appear to be placeholder/example names; verify the real sender and IBAN against an official source before paying."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7463,
+      "cache_read_tokens": 34061,
+      "cache_creation_tokens": 8271,
+      "cost_usd": 0.1145342,
+      "duration_ms": 72499,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

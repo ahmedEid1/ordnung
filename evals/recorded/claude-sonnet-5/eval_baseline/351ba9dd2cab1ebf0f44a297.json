@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"9049e4d7552f74de544969358f0ec22f4858c4f3aa89bab12440a33a33a5945f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T18:03:38+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1377.61],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay total claimed amount to the applicant\",\"quote\":\"Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.\",\"computation\":\"The Zustellungsvermerk states the notice was put in the mailbox on Saturday 19.12.2026 and the postal carrier noted the same date on the envelope; this is a stated formal delivery date, which under the rule for a noted delivery date is taken as the service (Zustellung) day as written, even though it falls on a Saturday - no days are added for it. The period is two weeks from Zustellung (§ 692 Abs. 1 Nr. 3, § 699 ZPO), counted under § 222 ZPO with §§ 187 Abs.1, 188 Abs. 2 BGB: the day of service (19.12.2026) is not counted, so the two-week period ends two weeks later on the same weekday, Saturday 02.01.2027. Since that day is a Saturday (and the preceding day, 01.01.2027, is the nationwide New Year's Day holiday), the deadline is moved to the next working day: Sunday 03.01.2027 is also not a working day, so the deadline falls on Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":1377.61},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) with the Mahngericht\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.\",\"computation\":\"Same service date and two-week counting as for the payment obligation above: service deemed on Saturday 19.12.2026 (the date noted on the envelope by the carrier, per the Zustellungsvermerk), the two-week period under §692 Abs.1 Nr.3, §694, §222 ZPO with §§187 Abs.1, 188 Abs.2 BGB ends on Saturday 02.01.2027, which is moved to the next working day because both 01.01.2027 (holiday) and 02.01.2027/03.01.2027 (Saturday/Sunday) are non-working, giving Monday 04.01.2027. A late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued, per the letter.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417092-0-3\"},{\"label\":\"Rechnung\",\"value\":\"U-26-0812\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        1377.61
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay total claimed amount to the applicant",
+          "quote": "Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.",
+          "computation": "The Zustellungsvermerk states the notice was put in the mailbox on Saturday 19.12.2026 and the postal carrier noted the same date on the envelope; this is a stated formal delivery date, which under the rule for a noted delivery date is taken as the service (Zustellung) day as written, even though it falls on a Saturday - no days are added for it. The period is two weeks from Zustellung (§ 692 Abs. 1 Nr. 3, § 699 ZPO), counted under § 222 ZPO with §§ 187 Abs.1, 188 Abs. 2 BGB: the day of service (19.12.2026) is not counted, so the two-week period ends two weeks later on the same weekday, Saturday 02.01.2027. Since that day is a Saturday (and the preceding day, 01.01.2027, is the nationwide New Year's Day holiday), the deadline is moved to the next working day: Sunday 03.01.2027 is also not a working day, so the deadline falls on Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": 1377.61
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) with the Mahngericht",
+          "quote": "Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.",
+          "computation": "Same service date and two-week counting as for the payment obligation above: service deemed on Saturday 19.12.2026 (the date noted on the envelope by the carrier, per the Zustellungsvermerk), the two-week period under §692 Abs.1 Nr.3, §694, §222 ZPO with §§187 Abs.1, 188 Abs.2 BGB ends on Saturday 02.01.2027, which is moved to the next working day because both 01.01.2027 (holiday) and 02.01.2027/03.01.2027 (Saturday/Sunday) are non-working, giving Monday 04.01.2027. A late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued, per the letter.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417092-0-3"
+        },
+        {
+          "label": "Rechnung",
+          "value": "U-26-0812"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3533,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2397,
+      "cost_usd": 0.048075799999999995,
+      "duration_ms": 32214,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

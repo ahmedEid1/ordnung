@@ -40,6 +40,7 @@ from pydantic import ValidationError
 
 from ordnung import clock
 from ordnung.display_text import clean_display_text
+from ordnung.ingest.amounts import parse_amounts
 from ordnung.ingest.gaps import (
     Check,
     Gap,
@@ -63,6 +64,7 @@ from ordnung.recurrence import rule_day_of_month, rule_working_day
 from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import parse_date as _iso_day
+from ordnung.rules.delivery import is_federal_authority
 from ordnung.rules.routing import classify_letter, is_court, letter_kind
 from ordnung.trace import facts
 from ordnung.trace.spans import NO_SPAN, Span
@@ -306,10 +308,11 @@ def validation_problems(exc: ValidationError) -> str:
 
 def parse_extraction(data: dict[str, Any] | None, text: str) -> DocumentExtraction:
     """Validate a model answer (structured ``data`` or JSON inside ``text``), its free-text fields made
-    plain (:func:`clean_reading`), completed by :func:`with_rent_series`."""
+    plain (:func:`clean_reading`), completed by :func:`with_rent_series`, an early-payment discount filed as
+    the chance it is (:func:`with_discount_chances`)."""
     payload = data if data is not None else extract_json(text)
     reading = DocumentExtraction.model_validate(payload if payload is not None else {})
-    return with_rent_series(clean_reading(reading))
+    return with_discount_chances(with_rent_series(clean_reading(reading)))
 
 
 def clean_reading(reading: DocumentExtraction) -> DocumentExtraction:
@@ -391,6 +394,156 @@ def with_rent_series(extraction: DocumentExtraction) -> DocumentExtraction:
         quote=change.quote,
     )
     return extraction.model_copy(update={"items": [*extraction.items, series]})
+
+
+#: *Skonto* by name ("2 % Skonto", "Skontofrist", "skontiert" — never inside "Vertragskonto" or "Beitragskonto"),
+#: or an early-payment discount in English: a discount only for paying early, whatever the sentence says beside it.
+_SKONTO = re.compile(
+    r"\bskont\w*|\bfrühzahl\w*|\b(?:early|prompt)[-\s]payment\s+discount|\bcash\s+discount", re.IGNORECASE
+)
+#: A discount the sentence refuses, says has lapsed or takes back ("ohne Skonto", "kein Skontoabzug", "Skonto wird
+#: nicht gewährt", "die Skontofrist ist abgelaufen", "nach Ablauf der Skontofrist", "Den von Ihnen abgezogenen Skonto
+#: können wir nicht anerkennen",
+#: "no early payment discount", "the discount period has expired"): the full price's words, taken out before looking
+#: for an offer.
+_NO_SKONTO = re.compile(
+    r"\b(?:ohne|kein\w*)\s+(?:\S+\s+)?skont\w*"
+    r"|\bskont\w*\s+(?:\S+\s+){0,3}?(?:nicht|ausgeschlossen|abgelaufen|überschritten|verstrichen|verfallen"
+    r"|entf[äa]ll\w*|vorbei)\b"
+    r"|\b(?:abgezogen\w*|einbehalten\w*|unberechtigt\w*|zu\s+unrecht)\s+(?:\S+\s+){0,2}?skont\w*"
+    r"|\b(?:nach|außerhalb)\s+(?:(?:dem\s+)?ablauf\s+)?(?:der|des)\s+skont\w*"
+    r"|\bskont\w*\b[^.;]{0,80}?\b(?:zurück(?:forder|verlang|zuzahl|zahl)\w*|nachforder\w*|nachbelast\w*"
+    r"|nicht\s+(?:\S+\s+)?(?:anerkenn|anerkannt|berücksichtig|gewähr)\w*)"
+    r"|\b(?:without|no)\s+(?:\S+\s+)?(?:early[-\s]payment\s+|cash\s+)?discount"
+    r"|\bdiscount\s+(?:\S+\s+){0,3}?(?:expired|lapsed|has\s+passed|no\s+longer|not\s+(?:be\s+)?(?:granted|accepted))",
+    re.IGNORECASE,
+)
+#: Another word for a discount ("3 % Rabatt", "2 % Preisnachlass", "a 2 % discount"): an early-payment discount
+#: only with a percentage and the condition of paying early (:data:`_PAID_EARLY`) — "abzüglich 10 % Rabatt" alone
+#: was taken off the price already, and a *Nachlass* without one is an estate.
+_DISCOUNT_WORD = re.compile(r"rabatt|\b(?:preis)?nachlass\b|\bdiscount", re.IGNORECASE)
+_PERCENT = re.compile(r"\d\s*(?:%|prozent\b|per\s*cent\b)", re.IGNORECASE)
+#: The condition of paying early: "bei Zahlung(seingang) bis / innerhalb …", "wenn Sie bis … überweisen", "wer
+#: innerhalb von … zahlt", "if paid within / by …", "for payment within …".
+_PAID_EARLY = re.compile(
+    r"\bbei\s+(?:zahlung|zahlungseingang|überweisung|begleichung)\b(?:\s+\S+){0,4}?\s+(?:bis|innerhalb|binnen|vor)\b"
+    r"|\b(?:wenn|falls|sofern|wer)\b(?:[^.;]|\.(?=\d)){0,80}?\b(?:bis|innerhalb|binnen)\b(?:[^.;]|\.(?=\d)){0,80}?"
+    r"\b(?:zahl|überweis|begleich|bezahl)\w*"
+    r"|\b(?:if|when)\s+(?:you\s+pay|paid|payment\s+is\s+(?:made|received))\b[^.;]{0,40}?\b(?:within|by|before)\b"
+    r"|\bfor\s+payment\s+(?:within|by|before)\b",
+    re.IGNORECASE,
+)
+
+
+def offers_early_discount(quote: str) -> bool:
+    """Whether a to-do's sentence offers a discount for paying early (*Skonto*, "3 % Rabatt bei Zahlung bis zum
+    …", "a 2 % discount if paid within 10 days") — a chance the person may take, never what they owe. A sentence
+    that only refuses one ("Zahlbar bis 31.10.2026 ohne Skonto") offers none."""
+    offered = _NO_SKONTO.sub(" ", quote)
+    if _SKONTO.search(offered):
+        return True
+    return bool(_DISCOUNT_WORD.search(offered) and _PERCENT.search(offered) and _PAID_EARLY.search(offered))
+
+
+def _paying_once(item: ExtractedItem) -> bool:
+    """A one-off amount the person pays (a payment, or another to-do whose date is a payment's)."""
+    return (
+        (
+            item.kind == "payment"
+            or (item.kind in ("deadline", "task", "reminder") and item.date.nature == "payment")
+        )
+        and item.direction != "in"
+        and item.recurrence is None
+    )
+
+
+_PERCENTAGE = re.compile(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:%|prozent\b|per\s*cent\b)", re.IGNORECASE)
+#: How far a discounted price may be from the full price less its percentage (cents rounded either way).
+_ROUNDING = 0.05
+
+
+def _full_price(other: ExtractedItem, discount: ExtractedItem) -> bool:
+    """Whether ``other`` is the full price of the same bill as a ``discount``: a one-off payment, due later where
+    both dates can be compared (:func:`_due_earlier`), of the same bill — never just any larger payment of the letter
+    (another invoice, the next instalment, a Skonto taken back) (:func:`_same_bill`)."""
+    if other is discount or other.kind != "payment" or not _paying_once(other):
+        return False
+    return _due_earlier(discount.date, other.date) is not False and _same_bill(other, discount)
+
+
+def _same_bill(full: ExtractedItem, discount: ExtractedItem) -> bool:
+    """Whether a ``discount`` is the full price's (``full``) less its discount: its amount (as read, else as its
+    sentence writes it) is the full price's less a percentage either sentence states ("2 % Skonto": 980,00 of
+    1.000,00, within a few cents); with no percentage stated, a smaller amount of a to-do quoting the full price's own
+    sentence ("Zahlbar bis 31.01.2027: 1.000,00 €, mit Skonto bis 15.01.2027: 980,00 €"). Amounts that neither the reading nor
+    the sentences give, or that don't fit, tell nothing: the discount stays as read."""
+    fulls = [full.amount] if full.amount is not None else parse_amounts(full.quote)
+    discounted = [discount.amount] if discount.amount is not None else parse_amounts(discount.quote)
+    percents = [
+        percent
+        for text in (discount.quote, full.quote)
+        for found in _PERCENTAGE.finditer(text)
+        if 0 < (percent := float(found.group(1).replace(",", "."))) < 100
+    ]
+    shared = full.quote.strip() == discount.quote.strip()
+    return any(
+        0 < part < whole
+        and (
+            any(abs(whole * (1 - percent / 100) - part) <= _ROUNDING for percent in percents)
+            if percents
+            else shared
+        )
+        for whole in fulls
+        for part in discounted
+    )
+
+
+def _due_earlier(first: DateSpec, second: DateSpec) -> bool | None:
+    """Whether ``first`` is due before ``second`` — ``None`` when their dates can't be compared before they are
+    computed (different anchors or units, an undated one)."""
+    if first.type == "fixed" and second.type == "fixed":
+        one, two = _iso_day(first.date), _iso_day(second.date)
+        return None if one is None or two is None else one < two
+    if (
+        first.type == second.type == "relative"
+        and (first.anchor, first.anchor_date, first.unit) == (second.anchor, second.anchor_date, second.unit)
+        and first.amount is not None
+        and second.amount is not None
+    ):
+        return first.amount < second.amount
+    return None
+
+
+def _discount_chance(item: ExtractedItem, items: Sequence[ExtractedItem]) -> bool:
+    """Whether ``item`` is the discounted price of another of the reading's payments: its own sentence offers an
+    early-payment discount (:func:`offers_early_discount`) and the full price is beside it (:func:`_full_price`),
+    which stays the obligation. A discount with no full price beside it stays as read: the only payment of a letter
+    is never made optional."""
+    if not _paying_once(item) or not offers_early_discount(item.quote):
+        return False
+    return any(_full_price(other, item) for other in items)
+
+
+def with_discount_chances(extraction: DocumentExtraction) -> DocumentExtraction:
+    """The reading with an early-payment discount (*Skonto*) filed as the chance it is: a ``reminder`` of ``low``
+    priority, as the prompt asks — never overdue, never counted in the month's payments, its date shown as an
+    event's that passes ("2 days ago"), never red — while the full price beside it stays the ``payment`` the person
+    owes. Paying after the discount's day is not late — only the full price is owed by a date —, so a discount read
+    as a payment of its own would turn overdue on a bill that isn't. Only a discount with its own bill's full price
+    beside it (:func:`_discount_chance`, :func:`_full_price`); its date, amount and words stay as read."""
+    chances = {
+        index for index, item in enumerate(extraction.items) if _discount_chance(item, extraction.items)
+    }
+    if not chances or all(
+        extraction.items[index].kind == "reminder" and extraction.items[index].priority == "low"
+        for index in chances
+    ):
+        return extraction
+    items = [
+        item.model_copy(update={"kind": "reminder", "priority": "low"}) if index in chances else item
+        for index, item in enumerate(extraction.items)
+    ]
+    return extraction.model_copy(update={"items": items})
 
 
 def _parse_answer(response: LLMResponse) -> DocumentExtraction:
@@ -613,7 +766,9 @@ def _due_no_later(
         return True  # dated by its recurrence alone: held to the same recurrence
 
     def dues(item: ExtractedItem, reading: DocumentExtraction, region: str | None) -> list[date | None]:
-        ctx = replace(_context(reading, today, region), quote=item.quote)
+        # each reading's dates as it reads them: a delivery day it names counts (the page's check is the plan's)
+        told = _iso_day(item.date.anchor_date) if item.date.anchor == "receipt" else None
+        ctx = replace(_context(reading, today, region), quote=item.quote, told_delivery_day=told)
         return [
             _iso_day(
                 compute_due(
@@ -694,8 +849,9 @@ def _period_end(start: date, amount: int, unit: str) -> date:
 
 def _context(extraction: DocumentExtraction, today: date, region: str | None) -> RuleContext:
     """The rules engine's context for a reading as the app plans it before it knows anything else (no sender
-    record, no arrival day the person confirmed): the scope, private sender, court and letter kind its sender
-    and remedy give (:func:`ordnung.ingest.plan.rule_context`), in Land ``region``."""
+    record, no arrival day the person confirmed): the scope, federal authority, private sender, court and letter
+    kind its sender and remedy give (:func:`ordnung.ingest.plan.rule_context`), in Land ``region``. Without the
+    letter's signs of a Land: the callers count in every Land, Hessen and the Saarland included."""
     sender, remedy = extraction.sender, extraction.remedy
     kind, name = (sender.kind, sender.name) if sender else (None, "")
     remedy_type = remedy.type if remedy else None
@@ -710,6 +866,7 @@ def _context(extraction: DocumentExtraction, today: date, region: str | None) ->
         sender_kind=kind,
         letter_kind=letter_kind(extraction),
         court=is_court(name, kind),
+        federal_authority=is_federal_authority(name, scope=scope),
     )
 
 

@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"91bb2a4788ae171e932ec45c150b1494d7974393bb5ab0e37838d6ea2456f2c3\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-09-18\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-fine_bussgeld-A1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-18 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T17:00:27+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Stadt Musterau – Bußgeldstelle\",\"document_date\":\"2026-09-14\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG-2026-114502\"},{\"label\":\"Kennzeichen\",\"value\":\"RO-JM 318\"}],\"amounts\":[98.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Dieser Bußgeldbescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach Zustellung schriftlich oder zur Niederschrift bei der oben bezeichneten Verwaltungsbehörde Einspruch einlegen.\",\"computation\":\"This is a formal delivery (Zustellungsurkunde) — the attached copy of the delivery envelope states 'zugestellt am' 17.09.2026 (a Thursday). For formally served documents the envelope date is the delivery day itself, not moved for weekends/holidays and with no days added. The two-week Einspruch period under § 67 OWiG runs from this delivery day: the delivery day itself is not counted (§ 187 Abs. 1 BGB), and the period ends two weeks later on the same weekday: 17.09.2026 + 14 days = 01.10.2026 (Thursday). 01.10.2026 is not a Saturday, Sunday or Bavarian public holiday, so no shift under § 43 Abs. 2 StPO is needed.\",\"due_date\":\"2026-10-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (Gesamtbetrag)\",\"quote\":\"Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.\",\"computation\":\"Payment is due two weeks after the notice becomes rechtskräftig (final), which happens if no Einspruch is filed within the objection period computed above, ending 01.10.2026. Finality therefore begins the day after that period lapses, i.e. 02.10.2026. Counting two weeks from this day (day itself not counted, § 187 Abs. 1 BGB), the deadline falls on the same weekday two weeks later: 02.10.2026 + 14 days = 16.10.2026 (Friday), which is not a weekend or Bavarian public holiday, so no shift is needed. This calculation assumes no Einspruch was filed; if one was filed, the notice is not final and no payment is due on this date.\",\"due_date\":\"2026-10-16\",\"confidence\":\"medium\",\"amount\":98.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment deadline ('zwei Wochen nach Rechtskraft') is computed assuming no Einspruch was filed within the objection period ending 2026-10-01; if an objection was lodged in time, the notice is not yet final and this payment date does not apply.\",\"The delivery date (17.09.2026) used for both deadlines is taken from the scanned Postzustellungsurkunde envelope on page 2, which shows 'zugestellt am 17.09.2026'; please verify this matches the original document you hold.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Stadt Musterau – Bußgeldstelle",
+      "document_date": "2026-09-14",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG-2026-114502"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RO-JM 318"
+        }
+      ],
+      "amounts": [
+        98.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Dieser Bußgeldbescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach Zustellung schriftlich oder zur Niederschrift bei der oben bezeichneten Verwaltungsbehörde Einspruch einlegen.",
+          "computation": "This is a formal delivery (Zustellungsurkunde) — the attached copy of the delivery envelope states 'zugestellt am' 17.09.2026 (a Thursday). For formally served documents the envelope date is the delivery day itself, not moved for weekends/holidays and with no days added. The two-week Einspruch period under § 67 OWiG runs from this delivery day: the delivery day itself is not counted (§ 187 Abs. 1 BGB), and the period ends two weeks later on the same weekday: 17.09.2026 + 14 days = 01.10.2026 (Thursday). 01.10.2026 is not a Saturday, Sunday or Bavarian public holiday, so no shift under § 43 Abs. 2 StPO is needed.",
+          "due_date": "2026-10-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (Gesamtbetrag)",
+          "quote": "Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.",
+          "computation": "Payment is due two weeks after the notice becomes rechtskräftig (final), which happens if no Einspruch is filed within the objection period computed above, ending 01.10.2026. Finality therefore begins the day after that period lapses, i.e. 02.10.2026. Counting two weeks from this day (day itself not counted, § 187 Abs. 1 BGB), the deadline falls on the same weekday two weeks later: 02.10.2026 + 14 days = 16.10.2026 (Friday), which is not a weekend or Bavarian public holiday, so no shift is needed. This calculation assumes no Einspruch was filed; if one was filed, the notice is not final and no payment is due on this date.",
+          "due_date": "2026-10-16",
+          "confidence": "medium",
+          "amount": 98.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment deadline ('zwei Wochen nach Rechtskraft') is computed assuming no Einspruch was filed within the objection period ending 2026-10-01; if an objection was lodged in time, the notice is not yet final and this payment date does not apply.",
+        "The delivery date (17.09.2026) used for both deadlines is taken from the scanned Postzustellungsurkunde envelope on page 2, which shows 'zugestellt am 17.09.2026'; please verify this matches the original document you hold."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6710,
+      "cache_read_tokens": 33635,
+      "cache_creation_tokens": 8002,
+      "cost_usd": 0.10584299999999999,
+      "duration_ms": 59245,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

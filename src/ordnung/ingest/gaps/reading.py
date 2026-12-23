@@ -13,7 +13,6 @@ from ordnung.ingest.conflicts import (
     _BLOCK_ABOVE,
     _BLOCK_BELOW,
     _EVENT,
-    _SALUTATION,
     _SENTENCE_END,
     Rival,
     header,
@@ -21,6 +20,7 @@ from ordnung.ingest.conflicts import (
     sentences,
 )
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
+from ordnung.ingest.stated_days import shows_service_envelope
 from ordnung.ingest.text import PageText
 from ordnung.ingest.verify import (
     DATE_NOT_IN_QUOTE,
@@ -43,7 +43,7 @@ from ordnung.models import (
 )
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
-from ordnung.rules.delivery import scope_for_party_kind, shows_administrative_act
+from ordnung.rules.delivery import SALUTATION, scope_for_party_kind, shows_administrative_act
 from ordnung.rules.routing import letter_kind, special_rule
 
 #: Slot of the to-do code files for an incomplete reading (one per letter).
@@ -437,6 +437,18 @@ _ARRIVAL = re.compile(
     r"zustell\w*|zugestellt|\bzugang\b|zugegangen|\berhalt\b|\breceipt\b|\bservice\b|\bserved\b",
     re.IGNORECASE,
 )
+#: The rule of deemed delivery written out, in either order ("gilt der Bescheid am vierten Tag nach … als bekannt
+#: gegeben", "gilt … als am vierten Tag nach … bekannt gegeben", "gilt die Bekanntgabe als am 4. Tag … bewirkt"): the
+#: period counts from notification whatever else the notice says of a service ("Da Sie der elektronischen Zustellung
+#: zugestimmt haben, gilt …") — unless its own sentence counts from one ("innerhalb eines Monats nach Zustellung").
+_DEEMED = re.compile(
+    r"\bgilt\b(?:[^;!?]{0,240}?\bals\b(?:[^.;!?]|(?<=\d)\.){0,120}?\bbekannt\s*gegeben\b"
+    r"|[^.;!?]{0,40}?\bbekanntgabe\b[^;!?]{0,120}?\b(?:bewirkt|erfolgt)\b)",
+    re.IGNORECASE,
+)
+#: A sentence that says when the period just named starts ("Sie beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid
+#: bekannt gegeben worden ist").
+_STARTS = re.compile(r"^\W*(?:sie|diese(?:\s+frist)?|die\s+\w*frist)\s+(?:beginnt|läuft)\b", re.IGNORECASE)
 #: Formal service (Postzustellungsurkunde and the like): notified on the day it is served, no delivery days.
 _FORMAL_SERVICE = re.compile(
     r"zustellungsurkunde|empfangsbekenntnis|rückschein|persönlich\s+(?:ausgehändigt|übergeben)|\bpzu\b"
@@ -589,7 +601,7 @@ def _address_field_end(lines: list[str], rows: int) -> int:
     for index, line in enumerate(lines):
         stripped = line.strip()
         if (
-            _SALUTATION.match(stripped)
+            SALUTATION.match(stripped)
             or _SENTENCE_END.search(line)
             or (stripped.endswith(".") and len(stripped.split()) >= 4)
             # a notice's line ("Widerspruchsstelle" alone is none)
@@ -807,7 +819,8 @@ class RemedyNotice:
 
     ``quote``: its words around the remedy and the period, at most :data:`QUOTE_CAP` characters (``text``: all
     of them); ``periods``: every period of days, weeks or months it states, as ``(amount, unit)``;
-    ``notified``: counted from notification (deemed delivery), not from service or arrival; ``remedy``:
+    ``notified``: counted from notification (deemed delivery), not from service or arrival (:func:`_notified`);
+    ``remedy``:
     ``widerspruch``, ``einspruch``, ``klage`` or ``objection``; ``live``: a remedy against this letter, not
     a later decision's, one already lodged, a direct debit's, one ruled out or one counted back from an event
     (whether the check fires — a notice that isn't live still counts for the date);
@@ -864,6 +877,18 @@ def _flat(text: str) -> str:
 def _matchable(text: str) -> str:
     """Text as compared with a quote: punctuation folded, case and whitespace ignored."""
     return _flat(fold_punctuation(join_hyphenated(text))).casefold()
+
+
+def _notified(sentence: str, text: str, after: str) -> bool:
+    """Whether a remedy notice (``text``) counts its period from notification (Bekanntgabe): it names that and no
+    service or arrival, or it writes out the rule of deemed delivery (:data:`_DEEMED`) and the ``sentence`` with the
+    period names no service or arrival of its own. A notice that says nothing of the start: as the sentence ``after``
+    it does, when that one goes on about the period (:data:`_STARTS`)."""
+    if not _NOTIFIED.search(text) and not _ARRIVAL.search(text) and _STARTS.match(after):
+        return bool(_NOTIFIED.search(after)) and not _ARRIVAL.search(after)
+    if _DEEMED.search(text) and not _ARRIVAL.search(sentence):
+        return True
+    return bool(_NOTIFIED.search(text)) and not _ARRIVAL.search(text)
 
 
 def _period_clause(sentence: str) -> str:
@@ -1147,6 +1172,7 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
             backward = bool(_BACKWARD.search(text)) and not _FORWARD.search(text)
             handled = _HANDLED.search(alone) and not _FORWARD.search(alone) and not _LODGED.search(alone)
             quote = _window(text)
+            after_it = folded[index + 1 + foldable :][:1]
             scope = sentence if own.found else text
             back = not names_itself and bool(_BACK_REFERENCE.search(scope))
             elsewhere = _elsewhere(text, pages, scope, back=back, this_decision=this_decision)
@@ -1160,7 +1186,7 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
                     quote=quote if quote is not None else _flat(sentence)[:QUOTE_CAP],
                     text=_flat(text),
                     periods=(*own.good, *after.good),
-                    notified=bool(_NOTIFIED.search(text)) and not _ARRIVAL.search(text),
+                    notified=_notified(sentence if own.found else following, text, " ".join(after_it)),
                     remedy=_remedy(sentence),
                     live=bool(_REMEDY.search(_CONTRADICTORY.sub(" ", sentence)))
                     and not _NOT_LIVE.search(alone)
@@ -1204,11 +1230,13 @@ def remedy_notices(pages: Sequence[PageInput]) -> list[RemedyNotice]:
 
 def formally_served(pages: Sequence[PageInput], notices: Sequence[RemedyNotice] | None = None) -> bool:
     """Whether the letter says it is served on the person with a Postzustellungsurkunde (the yellow envelope):
-    a short line of its first page's header ("Mit Postzustellungsurkunde", "Zustellung gegen PZU"), or a sentence
-    naming this letter so ("Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt") — never another
-    decision's service ("Der Bescheid vom … wurde Ihnen … zugestellt"), a line in its body or a tip on how to
-    send an objection, a copy or a representative's ("Abschrift", "Original mit PZU an Ihren Bevollmächtigten"), a
-    negation ("nicht mit Postzustellungsurkunde") or a reference number ("PZU-2026-0815") — and every remedy notice it
+    a short line of its first page's header ("Mit Postzustellungsurkunde", "Zustellung gegen PZU"), a sentence
+    naming this letter so ("Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt"), or a page that shows
+    the envelope itself (:func:`~ordnung.ingest.stated_days.shows_service_envelope`: a scan of the
+    Zustellungsumschlag, "Vom Zusteller auszufüllen") — never another decision's service ("Der Bescheid vom … wurde
+    Ihnen … zugestellt"), a line in its body or a tip on how to send an objection, a copy or a representative's
+    ("Abschrift", "Original mit PZU an Ihren Bevollmächtigten"), a negation ("nicht mit Postzustellungsurkunde") or a
+    reference number ("PZU-2026-0815") — and every remedy notice it
     gives counts from notification or service (a notice naming no start, or counting from the letter's own date,
     keeps the letter unmarked), none from another decision the letter dates (:func:`_runs_from_another_decision`).
 
@@ -1233,7 +1261,7 @@ def formally_served(pages: Sequence[PageInput], notices: Sequence[RemedyNotice] 
         for page in pages
         for found in _SELF_SERVED.finditer(_flat(_visible(page)))
     )
-    if not (in_header or named):
+    if not (in_header or named or any(shows_service_envelope(page) for page in pages)):
         return False
     notices = remedy_notices(pages) if notices is None else notices
     # a notice of another decision the letter dates ("Hiergegen …" in a reminder naming "Gebührenbescheid vom …", "Gegen
@@ -1308,6 +1336,8 @@ def _computable(spec: DateSpec, dated: bool = True) -> bool:
         return False
     if spec.anchor == "explicit_date":
         return _iso(spec.anchor_date) is not None
+    if spec.anchor == "deemed_delivery" and _iso(spec.anchor_date) is not None:
+        return True  # counted from the posting day it names, whether or not the letter's own date was read
     return spec.anchor == "today" or dated
 
 
@@ -1428,7 +1458,7 @@ def _header_dates(page: PageInput, *, first: bool = True) -> list[_Dated]:
     after the first (``first`` false) every date is weak."""
     lines = fold_punctuation(join_hyphenated(_visible(page))).splitlines()
     rows = len(header(_unabbreviated(lines)))  # "Dr. Max Probe" ends no header
-    greeting = next((at for at, line in enumerate(lines) if _SALUTATION.match(line.strip())), len(lines))
+    greeting = next((at for at, line in enumerate(lines) if SALUTATION.match(line.strip())), len(lines))
     top = next((at for at, line in enumerate(lines) if line.strip()), -1)  # the page's first line
     towns = _towns("\n".join(lines))
     # the address field's lines: the recipient's postcode line and the (at most three) lines above it, the blank
@@ -1941,7 +1971,9 @@ def notice_rival(
         shift_rule="auto",
         nature="objection",
     )
-    served = bool(_ARRIVAL.search(notice.text))  # formal service alone never moves it to an arrival
+    # formal service alone never moves it to an arrival, nor a consent to electronic service on a notice from
+    # notification
+    served = bool(_ARRIVAL.search(notice.text)) and not notice.notified
     return Rival(spec, notice.quote, notice.grounding, notice=True, served=served)
 
 
@@ -2020,7 +2052,12 @@ def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, Rul
     routes it through a letter rule meant for the model's readings (§ 574b BGB would read the start as the
     tenancy's end). The earliest of their dates is the to-do's: recomputing never moves it later."""
     plain = ctx
-    if special_rule(spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court) is not None:
+    if (
+        special_rule(
+            spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court, court=ctx.court
+        )
+        is not None
+    ):
         spec = spec.model_copy(update={"text": "", "legal_basis": None})
         plain = replace(ctx, letter_kind=None)
     variants = [(spec, plain)]

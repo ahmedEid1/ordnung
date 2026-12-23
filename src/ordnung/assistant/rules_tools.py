@@ -18,8 +18,11 @@ Policies:
   allowed, in plain words.
 * **Same answers as the app.** Which delivery law applies — and whether the sender is an
   authority at all — follows the sender's kind, name and remedy exactly as in the pipeline
-  (:func:`ordnung.rules.scope_for_party_kind`, :func:`ordnung.rules.is_private_sender`); the spec's
-  own words (``text``, ``legal_basis``) stand in for the letter's remedy notice. So a company's,
+  (:func:`ordnung.rules.scope_for_party_kind`, :func:`ordnung.rules.is_private_sender`, and a federal
+  authority by its name, :func:`ordnung.rules.delivery.is_federal_authority`); the spec's own words
+  (``text``, ``legal_basis``) stand in for the letter's remedy notice, and for its text where an address
+  or a Land they name keeps the 3rd day for an authority whose Land isn't given
+  (:func:`ordnung.rules.postcodes.land_signs`). So a company's,
   landlord's or employer's letter runs from its arrival even when a model asks for deemed delivery
   (the engine's rule, :func:`ordnung.rules.deadlines.from_arrival`; a period it counts from its own
   date or another it names keeps that date; for a kind a public body may be filed as, or a period
@@ -34,7 +37,9 @@ Policies:
   court's order gives one week; a court order is recognised from the remedy and the period's own words
   by the app's policy (:func:`court_order_kind`). Missing facts are
   never guessed: the engine uses the earliest plausible date and says so, and ``hints`` name the
-  argument that would settle it (and never one that was given).
+  argument that would settle it (and never one that was given). What the app reads on the letter's
+  page and no argument carries — an address abroad, a Grundsteuer heading, a matter begun before its
+  Land's switch — a hint names too, with the date it would give (:func:`letter_words_hints`).
 * **Formal service.** A letter served in a yellow envelope has no deemed delivery; the spec help
   says how to pass its date, and a result that applied deemed delivery to a posted letter says so.
 * **A model's arrival day is checked.** In the app a person enters ``received_date``; here a model
@@ -80,12 +85,10 @@ The tools' descriptions, :data:`SPEC_HELP`, :data:`INSTRUCTIONS` and the input s
 from ``DateSpec``, ``PartyKind`` and ``RemedyType`` in :mod:`ordnung.models`) are what a model reads,
 so the benchmark treats them as part of its prompt (``evals.conditions.tool_definitions_digest``):
 changing any of them makes the recorded ``llm_rules_tool`` answers miss on replay until that
-condition is recorded again live and added to the published run (``evals.run.RECORD_AGAIN``: a
-one-condition run never rewrites ``docs/evals.md``; ``python -m evals.report … --add-condition``
-does). The results the tools return are not part of that digest. Recording both splits costs about
-$5, and the six recordings so far (at least $14.91, smoke runs uncounted, ``docs/evals.md``) used up
-the budget set for this condition: record again only with the owner's approval, and prefer fixes in
-results, hints and the engine to changes of what a model reads.
+condition is recorded again live (``evals.run.RECORD_AGAIN``). The results the tools return are not
+part of that digest. Recording both splits costs about $5, and the six recordings up to 0.4.0 (at
+least $14.91, smoke runs uncounted) used up the budget set for this condition: record again only with
+the owner's approval, and prefer fixes in results, hints and the engine to changes of what a model reads.
 
 Heavy modules (the rules engine, the holiday calendar, the MCP SDK) are imported on first use.
 """
@@ -105,6 +108,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BeforeValidator, ConfigDict, Field, ValidationError, field_validator
 
+from ordnung.assistant.channels import safer_arrival
 from ordnung.models import DateSpec, PartyKind, RemedyType
 
 if TYPE_CHECKING:
@@ -112,6 +116,7 @@ if TYPE_CHECKING:
     from mcp.server.mcpserver.tools import Tool
 
     from ordnung.models import ComputationReceipt, Confidence
+    from ordnung.rules import RuleContext
 
 SERVER_NAME = "ordnung_rules"
 INSTRUCTIONS = (
@@ -200,6 +205,21 @@ FORMAL_SERVICE_HINT = (
     "If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt "
     "with the envelope's date as spec.anchor_date and spec.delivery_rule none."
 )
+#: What only the letter's page says (:func:`letter_words_hints`).
+ABROAD_HINT = (
+    "Look at the letter's address block: a tax letter posted to an address in another country counts as delivered "
+    "one month after posting (§ 122 Abs. 2 Nr. 2 AO), and the deadline is {due}. For a person who lives in Germany "
+    "keep the date given here, the earlier one, and name that one."
+)
+REALSTEUER_HINT = (
+    "If the letter's own heading names only the Grundsteuer or Gewerbesteuer (no fee with it), or the letter names "
+    "§ 122 AO, pass sender_kind tax_office: tax law then counts the 4th day, moved off a weekend or holiday, and the "
+    "deadline is {due}."
+)
+OLDER_MATTER_HINT = (
+    "If the letter gives a day before {switched} on which its matter began (the application, the objection, the "
+    "hearing), the deadline is {due}, the earlier one the warning names."
+)
 UNCHECKED_DAY_HINT = (
     "Pass document_date: the engine checks a stated posting or delivery day against the letter's date "
     "(it counts from the letter's date when a stated posting day is later)."
@@ -262,7 +282,8 @@ COURT_DELIVERY_LAW = "a court's letter: formal service (§ 180 ZPO), no deemed d
 FORMAL_SERVICE_RULE = "zpo_180"
 #: The rules whose holidays are not the sender's Land's (:func:`_holidays_from`).
 WITHDRAWAL_RULE = "bgb_355"
-COURT_ACTION_RULE = "kschg_4"
+#: The labour-court actions whose holidays are both Länder's: a dismissal's and a fixed term's (§ 4 KSchG, § 17 TzBfG).
+COURT_ACTION_RULES = ("kschg_4", "tzbfg_17")
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -348,6 +369,8 @@ class RulesTools:
         """The date a ``DateSpec`` describes, computed by the rules engine, with its receipt."""
         from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
         from ordnung.rules.deadlines import from_arrival, period_problem
+        from ordnung.rules.delivery import is_federal_authority
+        from ordnung.rules.postcodes import land_signs
         from ordnung.rules.routing import is_court, is_labour_court, is_social_court
 
         parsed = parse_spec(spec)
@@ -395,6 +418,9 @@ class RulesTools:
             court=court,
             labour_court=is_labour_court(sender_name or "", sender_kind),
             social_court=is_social_court(sender_name or "", sender_kind),
+            federal_authority=is_federal_authority(sender_name, scope=scope),
+            # the spec's words stand in for the letter's text: an address or a Land they name
+            sender_land_signs=land_signs(name=sender_name, visible_text=notice),
         )
         # A period that can't be read is not computed at all: nothing runs from an arrival day.
         unreadable = parsed.type == "relative" and period_problem(parsed) is not None
@@ -407,6 +433,9 @@ class RulesTools:
                 "receipt it is the day the letter was delivered — pass the delivery day the letter states, "
                 "or leave it out"
             )
+        # the caller read the letter, which the tool never sees: the delivery day it passes is the one the letter
+        # states (the app grounds a reading's day on the page's text instead: deadlines.read_delivery_day)
+        context = replace(context, told_delivery_day=stated)
         payer_pays = counted.nature == "payment" and scope is None  # place_region's rule (§ 270 BGB)
         receipt = compute_due(parsed, context)
         receipt = receipt.model_copy(update={"warnings": [tool_voice(w) for w in receipt.warnings]})
@@ -447,7 +476,7 @@ class RulesTools:
             "due_date": receipt.due_date,
             "weekday": _weekday(receipt.due_date),
             "send_by": receipt.send_by,
-            "safe_date": receipt.safe_date,
+            **safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by),
             "summary": receipt.summary,
             "confidence": receipt.confidence,
             "warnings": receipt.warnings,
@@ -486,7 +515,8 @@ class RulesTools:
                 formally_served_may_apply=bool(formal),
                 period_unreadable=unreadable,
                 served_by_court=served,
-            ),
+            )
+            + letter_words_hints(parsed, context, receipt),
             "for_today_given": for_other_day(other, receipt, other_day),
             "disclaimer": disclaimer(),
         }
@@ -1023,7 +1053,7 @@ def _holidays_from(payer_pays: bool, rule_ids: Sequence[str] = ()) -> str:
             "recipient_region: a withdrawal is declared where the consumer lives (§ 193 BGB), so that Land's "
             "holidays apply"
         )
-    if COURT_ACTION_RULE in rule_ids:
+    if any(rule in rule_ids for rule in COURT_ACTION_RULES):
         return (
             "region and recipient_region: the action may be filed at the labour court of the employer's seat "
             "or of the place of work (§ 48 Abs. 1a ArbGG), so only a holiday both Länder have counts (with "
@@ -1061,6 +1091,7 @@ def deadline_hints(
     and never for a sender kind: a court is recognised by its name.
     """
     from ordnung.rules.deadlines import HOME_HOLIDAY, REGION_EARLIER, REGION_UNKNOWN, TAX_OFFICE_HOLIDAY
+    from ordnung.rules.delivery import FOURTH_DAY_COUNTED
 
     if period_unreadable:
         return [
@@ -1112,7 +1143,13 @@ def deadline_hints(
             "company, landlord …) and sender_name so the right delivery law applies; without them the "
             "earliest plausible date is used."
         )
-    if region is None and (LAND_DAYS_RULE in receipt.rule_ids or BB_EMAIL_RULE in receipt.rule_ids):
+    if region is None and _warned(receipt, FOURTH_DAY_COUNTED, start=True):
+        hints.append(
+            "Pass region — the Land of the authority: in Hessen (and in the Saarland, whose rule is not "
+            "confirmed) its letter counts as delivered on the 3rd day, a day earlier, and so may the deadline; "
+            "federal law and the other Länder count the 4th day, as here."
+        )
+    elif region is None and (LAND_DAYS_RULE in receipt.rule_ids or BB_EMAIL_RULE in receipt.rule_ids):
         hints.append(
             "Pass region — the Land of the authority: where its own law is confirmed to use the 4-day "
             "rule (e.g. NW or BY), the letter counts as delivered a day later, and so may the deadline; only in "
@@ -1132,7 +1169,9 @@ def deadline_hints(
         )
     if _warned(receipt, REGION_UNKNOWN, start=True):
         way = "earlier" if _warned(receipt, REGION_EARLIER) else "later"
-        if COURT_ACTION_RULE in receipt.rule_ids:  # the engine's place_region: both Länder
+        if any(
+            rule in receipt.rule_ids for rule in COURT_ACTION_RULES
+        ):  # the engine's place_region: both Länder
             missing = [
                 f"{name} — {what}"
                 for name, value, what in (
@@ -1165,6 +1204,41 @@ def deadline_hints(
                 )
                 + f". A regional holiday may make this date {way}."
             )
+    return hints
+
+
+def letter_words_hints(spec: DateSpec, context: RuleContext, receipt: ComputationReceipt) -> list[str]:
+    """What only the letter's own page says and no argument carries: the app reads it there, the tool never sees it.
+
+    A country other than Germany in the address block, a heading that names only the Grundsteuer or Gewerbesteuer
+    (or § 122 AO in the letter), and a matter begun before its Land's switch each change the day an authority's posted
+    letter counts as delivered (:func:`ordnung.ingest.plan.rule_context` finds them). Each is named only where it
+    would change this date, with the date it gives."""
+    from ordnung.rules import compute_due
+    from ordnung.rules.delivery import VWVFG_FOUR_DAY_FROM
+    from ordnung.rules.explain import fmt_date
+
+    if receipt.due_date is None or DEEMED_DELIVERY_STEP not in receipt.rule_ids:
+        return []
+
+    def otherwise(**words: Any) -> str | None:
+        """The deadline had the letter said so, or ``None`` when it stays the same."""
+        due = compute_due(spec, replace(context, **words)).due_date
+        return fmt_date(date.fromisoformat(due)) if due not in (None, receipt.due_date) else None
+
+    hints: list[str] = []
+    if context.delivery_scope == "ao":
+        if abroad := otherwise(sent_abroad="another country", recipient_region=None):
+            hints.append(ABROAD_HINT.format(due=abroad))
+        return hints
+    if context.delivery_scope != "vwvfg":
+        return hints
+    town = context.sender_kind in ("authority", "other") and not context.federal_authority
+    if town and (tax := otherwise(delivery_scope="ao")):
+        hints.append(REALSTEUER_HINT.format(due=tax))
+    switched = VWVFG_FOUR_DAY_FROM.get(context.region or "")
+    if switched and (older := otherwise(matter_days=(switched - timedelta(days=1),))):
+        hints.append(OLDER_MATTER_HINT.format(switched=fmt_date(switched), due=older))
     return hints
 
 
@@ -1259,6 +1333,11 @@ def _spec_schema(schema: dict[str, Any]) -> None:
     full = DateSpecArg.model_json_schema()
     for key in ("title", "description"):
         full.pop(key, None)
+    # The extraction prompt's additions (a field's description, the end's day of the month) stay out of what
+    # this condition's model reads (see the module's docstring); a spec that gives the day still computes.
+    full["properties"].pop("day_of_month", None)
+    for field in full["properties"].values():
+        field.pop("description", None)
     schema.update(full)
 
 

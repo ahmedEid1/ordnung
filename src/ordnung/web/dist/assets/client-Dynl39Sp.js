@@ -1,1 +1,0 @@
-import{Z as e}from"./hooks-Dn-qAuwl.js";function t(){return e().data?.client===`phone`}export{t};

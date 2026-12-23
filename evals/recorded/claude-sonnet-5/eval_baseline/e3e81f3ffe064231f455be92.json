@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f3cd471b1eaf68281be70b33652650bc34202c62263f8dc694f149367ba3fcfe\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-10-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-10-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-22T13:16:48+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Kreis Beispielförde – Der Landrat, Fachdienst Straßenverkehr – Fahrerlaubnisse\",\"document_date\":\"2026-09-29\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FD 3.40-FB-2026-0093\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Fahrtenbuchauflage\",\"quote\":\"Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.\",\"computation\":\"Letter dated Tue 29.09.2026; no separate, later posting day is stated, so posting day = document date. The sender is a Kreis (general administrative/road-traffic authority) in Schleswig-Holstein, not a tax office and not a social-law body, so the deemed-delivery rule of the Land's VwVfG applies: delivery on the 4th day after posting, and for this category of authority the delivery day does NOT shift off a weekend or holiday. Counting: day1 = Wed 30.09.2026, day2 = Thu 01.10.2026, day3 = Fri 02.10.2026, day4 = Sat 03.10.2026 (also Tag der Deutschen Einheit) → deemed delivery = 03.10.2026, not moved. The one-month Widerspruch period (§187 Abs.1, §188 Abs.2 BGB) then runs from the day after delivery and ends on the day with the same date number one month later: 03.11.2026 (a Tuesday, no weekend/holiday, so no further shift under §193 BGB/§31 Abs.3 VwVfG is needed).\",\"due_date\":\"2026-11-03\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Start of six-month Fahrtenbuch obligation (once the decision becomes final)\",\"quote\":\"Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.\",\"computation\":\"The six-month duty to keep a vehicle logbook does not start on a fixed date but only once the order becomes 'bestandskräftig' (legally final). That happens either when the one-month Widerspruch period (ending 03.11.2026, see previous item) expires without a Widerspruch being filed, or later if a Widerspruch is filed and finally rejected/withdrawn — an outcome that cannot be known today (02.10.2026/22.12.2026). Because the triggering event (finality) has not occurred and its timing depends on the recipient's own future action, no reliable start or end date for the six-month logbook duty can be computed now.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The six-month Fahrtenbuch obligation only begins once the Bescheid becomes final (Bestandskraft); its exact start/end date cannot be determined today because it depends on whether a Widerspruch is filed and how it is resolved.\",\"The deemed-delivery date (03.10.2026) falls on a Saturday that is also the Tag der Deutschen Einheit; per the rule for this type of authority the delivery day itself is not shifted, only the end of the one-month period is checked against weekends/holidays.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Kreis Beispielförde – Der Landrat, Fachdienst Straßenverkehr – Fahrerlaubnisse",
+      "document_date": "2026-09-29",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FD 3.40-FB-2026-0093"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Fahrtenbuchauflage",
+          "quote": "Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.",
+          "computation": "Letter dated Tue 29.09.2026; no separate, later posting day is stated, so posting day = document date. The sender is a Kreis (general administrative/road-traffic authority) in Schleswig-Holstein, not a tax office and not a social-law body, so the deemed-delivery rule of the Land's VwVfG applies: delivery on the 4th day after posting, and for this category of authority the delivery day does NOT shift off a weekend or holiday. Counting: day1 = Wed 30.09.2026, day2 = Thu 01.10.2026, day3 = Fri 02.10.2026, day4 = Sat 03.10.2026 (also Tag der Deutschen Einheit) → deemed delivery = 03.10.2026, not moved. The one-month Widerspruch period (§187 Abs.1, §188 Abs.2 BGB) then runs from the day after delivery and ends on the day with the same date number one month later: 03.11.2026 (a Tuesday, no weekend/holiday, so no further shift under §193 BGB/§31 Abs.3 VwVfG is needed).",
+          "due_date": "2026-11-03",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Start of six-month Fahrtenbuch obligation (once the decision becomes final)",
+          "quote": "Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.",
+          "computation": "The six-month duty to keep a vehicle logbook does not start on a fixed date but only once the order becomes 'bestandskräftig' (legally final). That happens either when the one-month Widerspruch period (ending 03.11.2026, see previous item) expires without a Widerspruch being filed, or later if a Widerspruch is filed and finally rejected/withdrawn — an outcome that cannot be known today (02.10.2026/22.12.2026). Because the triggering event (finality) has not occurred and its timing depends on the recipient's own future action, no reliable start or end date for the six-month logbook duty can be computed now.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The six-month Fahrtenbuch obligation only begins once the Bescheid becomes final (Bestandskraft); its exact start/end date cannot be determined today because it depends on whether a Widerspruch is filed and how it is resolved.",
+        "The deemed-delivery date (03.10.2026) falls on a Saturday that is also the Tag der Deutschen Einheit; per the rule for this type of authority the delivery day itself is not shifted, only the end of the one-month period is checked against weekends/holidays."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6552,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1979,
+      "cost_usd": 0.0763874,
+      "duration_ms": 64513,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -220,11 +220,6 @@ def test_make_capture_makes_the_readme_pictures_of_the_real_app() -> None:
     assert spec.count("[folder, SHOWN_FOLDER] as const") == 1 and "[FOLDERS.b, SHOWN_FOLDER]" not in spec
 
 
-#: Specs that may take the temporary folder as it is named: the evaluation report's page is built into a folder and
-#: opened as a file, and nothing there looks for that folder's path on the page.
-_TMPDIR_AS_NAMED = {"eval-report.spec.ts"}
-
-
 def test_the_e2e_specs_make_their_folders_where_the_temporary_folder_really_is() -> None:
     """The app resolves every folder it is given (the watched folder, the sync folder, its data folder) and shows
     that path; a temporary folder is often reached through a link (macOS's /var is /private/var; a TMPDIR that is
@@ -239,8 +234,6 @@ def test_the_e2e_specs_make_their_folders_where_the_temporary_folder_really_is()
     data_dir = re.search(r"^export const DATA_DIR = (.+);$", env_ts, re.M)
     assert data_dir and data_dir[1].startswith("realPath(") and "tmpdir()" not in data_dir[1], data_dir
     for spec in sorted(E2E.glob("*.ts")):
-        if spec.name in _TMPDIR_AS_NAMED:
-            continue
         text = spec.read_text(encoding="utf-8")
         # the temporary folder as named: only to resolve it, once
         calls = re.findall(r"(.{0,9})tmpdir\(\)", text)
@@ -278,7 +271,7 @@ def test_the_e2e_groups_split_the_run_without_losing_or_reordering_a_project() -
         assert members == [p for p in run if p in members], members  # the run's order
     demo = _ts_names(re.search(r"^export const DEMO_PROJECTS = \[(.*)\] as const;$", env_ts, re.M)[1])
     real = _ts_names(re.search(r"^export const REAL_APP_PROJECTS = \[(.*)\] as const;$", env_ts, re.M)[1])
-    assert run == [*demo, "eval-report", *real], run
+    assert run == [*demo, *real], run
     assert demo[0] == "tour" and real == ["real-app", "pictures"]
     needs_recorded_answers = {"tour", "pages", "sweep", "layout"}
     changes_the_ledger = {"girocode", "high-stakes", "add-date"}

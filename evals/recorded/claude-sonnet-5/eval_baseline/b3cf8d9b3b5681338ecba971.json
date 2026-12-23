@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5ea05633715f3ed8aa14b5e15cc22ff6b4fa0311500bb485b7b98c03dded67c1\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-tax_assessment-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:47:18+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[7208,648.72,669.26],\"contract\":null,\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax, Soli and church tax\",\"quote\":\"Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster), IBAN DE33 8700 0000 0002 1403 00, mit Ihrer Steuernummer als Verwendungszweck.\",\"computation\":\"The letter gives a fixed calendar date for payment: bis zum 21.01.2027. 21 January 2027 is a Thursday, not a weekend or public holiday, so the date is used exactly as written. The letter itself states an Einspruch does not change this payment date.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":669.26},{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against the assessment\",\"quote\":\"Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.\",\"computation\":\"The letter is dated Tue 15.12.2026 and gives no separate, later posting date, so the posting day equals the letter's date (15.12.2026). Under § 122 Abs. 2 Nr. 1 AO (rule in force since 1 Jan 2025) a notice sent by post is deemed delivered on the 4th day after posting: 15.12.2026 + 4 days = Sat 19.12.2026. Because this falls on a Saturday, § 108 Abs. 3 AO shifts the deemed-delivery day to the next working day: Mon 21.12.2026 (not a holiday in Sachsen). The one-month Einspruch period of § 355 Abs. 1 AO then runs from that delivery day to the corresponding day one month later: Thu 21.01.2027, which is itself not a Saturday, Sunday or holiday, so no further shift applies.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"222/104/58830\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Beispieltobel\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        7208,
+        648.72,
+        669.26
+      ],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax, Soli and church tax",
+          "quote": "Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster), IBAN DE33 8700 0000 0002 1403 00, mit Ihrer Steuernummer als Verwendungszweck.",
+          "computation": "The letter gives a fixed calendar date for payment: bis zum 21.01.2027. 21 January 2027 is a Thursday, not a weekend or public holiday, so the date is used exactly as written. The letter itself states an Einspruch does not change this payment date.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 669.26
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against the assessment",
+          "quote": "Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.",
+          "computation": "The letter is dated Tue 15.12.2026 and gives no separate, later posting date, so the posting day equals the letter's date (15.12.2026). Under § 122 Abs. 2 Nr. 1 AO (rule in force since 1 Jan 2025) a notice sent by post is deemed delivered on the 4th day after posting: 15.12.2026 + 4 days = Sat 19.12.2026. Because this falls on a Saturday, § 108 Abs. 3 AO shifts the deemed-delivery day to the next working day: Mon 21.12.2026 (not a holiday in Sachsen). The one-month Einspruch period of § 355 Abs. 1 AO then runs from that delivery day to the corresponding day one month later: Thu 21.01.2027, which is itself not a Saturday, Sunday or holiday, so no further shift applies.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "222/104/58830"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Beispieltobel",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4410,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2736,
+      "cost_usd": 0.057751,
+      "duration_ms": 40953,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

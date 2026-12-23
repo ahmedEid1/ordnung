@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3d3bec9d550a0d4eef7cdb86cb951b49689d5957afffcce058f267f5837b002f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:28:24+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Umzüge Beispielzwirn GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"UZ-4471-26\"},{\"label\":\"Kundennummer\",\"value\":\"20 918\"}],\"amounts\":[1582.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay moving invoice\",\"quote\":\"Überweisen Sie den vollen Betrag bitte innerhalb von 10 Tagen ab Rechnungsdatum auf unser Konto.\",\"computation\":\"Private sender, period runs from the stated invoice date, not from delivery. Start: invoice date 21.12.2026. Under §187 Abs.1 BGB the day of the triggering event is not counted, so counting begins 22.12.2026. 10 days later: 22,23,24,25,26,27,28,29,30,31 December -> day 10 is 31.12.2026. 31.12.2026 is a Thursday (2026-01-01 is a Thursday, non-leap year, day 365 of the year falls on the same weekday as day 1), so it is neither a weekend day nor a public holiday (24/31 Dec are ordinary calendar days and not holidays). No shift under §193 BGB is needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":1582.7}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Umzüge Beispielzwirn GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "UZ-4471-26"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "20 918"
+        }
+      ],
+      "amounts": [
+        1582.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay moving invoice",
+          "quote": "Überweisen Sie den vollen Betrag bitte innerhalb von 10 Tagen ab Rechnungsdatum auf unser Konto.",
+          "computation": "Private sender, period runs from the stated invoice date, not from delivery. Start: invoice date 21.12.2026. Under §187 Abs.1 BGB the day of the triggering event is not counted, so counting begins 22.12.2026. 10 days later: 22,23,24,25,26,27,28,29,30,31 December -> day 10 is 31.12.2026. 31.12.2026 is a Thursday (2026-01-01 is a Thursday, non-leap year, day 365 of the year falls on the same weekday as day 1), so it is neither a weekend day nor a public holiday (24/31 Dec are ordinary calendar days and not holidays). No shift under §193 BGB is needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": 1582.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2901,
+      "cache_read_tokens": 33399,
+      "cache_creation_tokens": 4006,
+      "cost_usd": 0.051721800000000005,
+      "duration_ms": 27284,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a0b9fa6e48baa909eb565a3e308f686d974d0704717b7dd5a87ab48443efae0d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:30:38+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Tanzschule Musterpikee\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"TP-2290\"}],\"amounts\":[39],\"items\":[{\"kind\":\"appointment\",\"title\":\"First dance class (Tanzkreis Mittelstufe)\",\"quote\":\"Ihr erster Abend ist der 11.01.2027.\",\"computation\":\"The letter prints the calendar date 11.01.2027 for the first session; no conversion needed.\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-07-11\",\"cancel_by\":\"2027-06-11\"},\"warnings\":[\"The letter is a company (dance school) contract confirmation, not an authority letter, so no statutory deemed-delivery rule applies; all dates are taken from the calendar dates and periods printed in the letter itself.\",\"The monthly fee of 39,00 € is collected by direct debit (Lastschrift) at the start of each month, but no specific first collection date is stated, so no payment item with an exact due date could be set; check your account statements against this amount.\",\"The minimum-term end date (11.07.2027) and the one-month cancellation deadline (11.06.2027) were computed from the stated start date (11.01.2027) and six-month minimum term under §§187–188 BGB; confirm against the school's own counting if in doubt.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Tanzschule Musterpikee",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "TP-2290"
+        }
+      ],
+      "amounts": [
+        39
+      ],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "First dance class (Tanzkreis Mittelstufe)",
+          "quote": "Ihr erster Abend ist der 11.01.2027.",
+          "computation": "The letter prints the calendar date 11.01.2027 for the first session; no conversion needed.",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-07-11",
+        "cancel_by": "2027-06-11"
+      },
+      "warnings": [
+        "The letter is a company (dance school) contract confirmation, not an authority letter, so no statutory deemed-delivery rule applies; all dates are taken from the calendar dates and periods printed in the letter itself.",
+        "The monthly fee of 39,00 € is collected by direct debit (Lastschrift) at the start of each month, but no specific first collection date is stated, so no payment item with an exact due date could be set; check your account statements against this amount.",
+        "The minimum-term end date (11.07.2027) and the one-month cancellation deadline (11.06.2027) were computed from the stated start date (11.01.2027) and six-month minimum term under §§187–188 BGB; confirm against the school's own counting if in doubt."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3448,
+      "cache_read_tokens": 27694,
+      "cache_creation_tokens": 6589,
+      "cost_usd": 0.06638680000000001,
+      "duration_ms": 36680,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE81 3705 0198 0005 5123 40"
+        },
+        "result": "{\"iban\":\"DE81 3705 0198 0005 5123 40\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005512340\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 6,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-11",
+            "nature": "other",
+            "shift_rule": "none",
+            "legal_basis": "§188 BGB Vertragslaufzeit",
+            "text": "Vertrag beginnt am 11.01.2027 und hat eine Mindestlaufzeit von sechs Monaten"
+          }
+        },
+        "result": "{\"due_date\":\"2027-07-11\",\"weekday\":\"Sunday\",\"summary\":\"Six months after Mon 11 Jan 2027 is Sun 11 Jul 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 11 Jan 2027\",\"date\":\"2027-01-11\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Six months later: Sun 11 Jul 2027\",\"date\":\"2027-07-11\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -1,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-07-11",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Kündigungsfrist von einem Monat zum Ende der Mindestlaufzeit",
+            "text": "Sie können ihn mit einer Frist von einem Monat zum Ende der Mindestlaufzeit kündigen"
+          }
+        },
+        "result": "{\"due_date\":\"2027-06-11\",\"weekday\":\"Friday\",\"send_by\":\"2027-06-07\",\"safe_date\":\"2027-06-11\",\"summary\":\"One month before Sun 11 Jul 2027 is Fri 11 Jun 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Sun 11 Jul 2027: it must arrive by Fri 11 Jun 2027\",\"date\":\"2027-06-11\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Mon 7 Jun 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-06-07\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

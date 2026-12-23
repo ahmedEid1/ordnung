@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a6d07c2670b0cd34ddce764f809f6fef89e9e67b2636db5d8617971f3fc2a546\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:16:14+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Basaltpark Wohnen GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"BP-17-0773\"}],\"amounts\":[588,651],\"items\":[{\"kind\":\"deadline\",\"title\":\"Consent to rent increase (§ 558 BGB)\",\"quote\":\"Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.\",\"computation\":\"This is a private landlord's rent-increase letter; delivery is stated explicitly by messenger: 'Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr' - so the day of receipt is 17.12.2026 (December 2026). Under § 558b Abs. 2 BGB the tenant's consent deadline is the end of the second calendar month following the month of receipt: first following month = January 2027, second following month = February 2027, so the deadline is the last day of February 2027, which is 28.02.2027 (2027 is not a leap year). 28 February 2027 falls on a Sunday; by § 193 BGB this type of declaration deadline moves to the next working day, which is Monday, 1 March 2027. No public holiday intervenes.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New rent (if consent given) takes effect\",\"quote\":\"Deshalb ersuchen wir Sie um Ihr Einverständnis, dass die Nettokaltmiete ab dem 01.03.2027 auf 651,00 € (9,30 € je m²) steigt.\",\"computation\":\"The letter itself names the day the increased Nettokaltmiete of 651,00 € is to start, 01.03.2027, contingent on the tenant's consent being given; this date is taken as written and is not moved.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":651}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Basaltpark Wohnen GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "BP-17-0773"
+        }
+      ],
+      "amounts": [
+        588,
+        651
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Consent to rent increase (§ 558 BGB)",
+          "quote": "Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.",
+          "computation": "This is a private landlord's rent-increase letter; delivery is stated explicitly by messenger: 'Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr' - so the day of receipt is 17.12.2026 (December 2026). Under § 558b Abs. 2 BGB the tenant's consent deadline is the end of the second calendar month following the month of receipt: first following month = January 2027, second following month = February 2027, so the deadline is the last day of February 2027, which is 28.02.2027 (2027 is not a leap year). 28 February 2027 falls on a Sunday; by § 193 BGB this type of declaration deadline moves to the next working day, which is Monday, 1 March 2027. No public holiday intervenes.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New rent (if consent given) takes effect",
+          "quote": "Deshalb ersuchen wir Sie um Ihr Einverständnis, dass die Nettokaltmiete ab dem 01.03.2027 auf 651,00 € (9,30 € je m²) steigt.",
+          "computation": "The letter itself names the day the increased Nettokaltmiete of 651,00 € is to start, 01.03.2027, contingent on the tenant's consent being given; this date is taken as written and is not moved.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 651
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3770,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2151,
+      "cost_usd": 0.04946179999999999,
+      "duration_ms": 36077,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

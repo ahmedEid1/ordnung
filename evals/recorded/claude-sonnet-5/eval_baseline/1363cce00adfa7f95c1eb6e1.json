@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"1c5e1f51ce969e66df8d0f43a6b477468e325faad4b63baac3189417ccf24a6e\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T00:23:01+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Freie und Hansestadt Hamburg – Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz\",\"document_date\":null,\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WS 2/1408-26\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Stop short-term holiday letting and resume residential use\",\"quote\":\"Ich gebe Ihnen auf, die Vermietung der Wohnung als Ferienwohnung innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung einzustellen und die Wohnung wieder zum Wohnen zu nutzen.\",\"computation\":\"The order runs 'innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung' (within four weeks of notification of this order). Notification (Bekanntgabe) of a letter posted by a German authority is normally deemed to occur on the 3rd day (letters posted since 2025: the 4th day) after the document date, unless shown to have arrived later, then the four-week period runs from that day under §§ 187, 188 BGB. However, the letter as provided has no printed document date (Datum) anywhere on the page, so neither the posting day nor the Bekanntgabe day, nor therefore the end of the four-week period, can be fixed. No due date can be computed without this fact.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the order\",\"quote\":\"Er ist innerhalb eines Monats nach ihrer Bekanntgabe beim Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz, Geröllweg 12, 22559 Hamburg, schriftlich oder zur Niederschrift zu erheben.\",\"computation\":\"The Widerspruch period is one month from Bekanntgabe (notification) of the Verfügung, per the Rechtsbehelfsbelehrung and the administrative-procedure rules on deemed delivery of authority mail (normally the 3rd day, or the 4th day for letters posted since 2025, after the document date, shifted to the next business day if that falls on a weekend/holiday); the one-month period then runs under § 31 VwVfG / § 188 Abs. 2 BGB to the same-numbered day of the following month, shifted to the next business day if needed. Since the letter carries no printed document date, the Bekanntgabe date and consequently the one-month Widerspruch deadline cannot be determined from the text provided.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter as transcribed has no visible issue/document date (Datum) anywhere on the page, so the statutory notification (Bekanntgabe) date for both the four-week compliance period and the one-month Widerspruch period cannot be computed; check the original paper or envelope for a date or postmark and recompute both deadlines from that date (Bekanntgabe = document date + 3 or 4 days under current rules, then the respective period runs from there).\",\"The letter states a Zwangsgeld (coercive fine) 'kann ... festgesetzt werden' if the order is not followed, but gives no amount or separate payment deadline at this stage.\",\"The IBAN shown in the footer (DE52 2005 0000 0002 8400 16) is well-formed and resolves to a German bank, but this letter makes no payment demand; it is only the Bezirkskasse's general account printed in the letterhead.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Freie und Hansestadt Hamburg – Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WS 2/1408-26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Stop short-term holiday letting and resume residential use",
+          "quote": "Ich gebe Ihnen auf, die Vermietung der Wohnung als Ferienwohnung innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung einzustellen und die Wohnung wieder zum Wohnen zu nutzen.",
+          "computation": "The order runs 'innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung' (within four weeks of notification of this order). Notification (Bekanntgabe) of a letter posted by a German authority is normally deemed to occur on the 3rd day (letters posted since 2025: the 4th day) after the document date, unless shown to have arrived later, then the four-week period runs from that day under §§ 187, 188 BGB. However, the letter as provided has no printed document date (Datum) anywhere on the page, so neither the posting day nor the Bekanntgabe day, nor therefore the end of the four-week period, can be fixed. No due date can be computed without this fact.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the order",
+          "quote": "Er ist innerhalb eines Monats nach ihrer Bekanntgabe beim Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz, Geröllweg 12, 22559 Hamburg, schriftlich oder zur Niederschrift zu erheben.",
+          "computation": "The Widerspruch period is one month from Bekanntgabe (notification) of the Verfügung, per the Rechtsbehelfsbelehrung and the administrative-procedure rules on deemed delivery of authority mail (normally the 3rd day, or the 4th day for letters posted since 2025, after the document date, shifted to the next business day if that falls on a weekend/holiday); the one-month period then runs under § 31 VwVfG / § 188 Abs. 2 BGB to the same-numbered day of the following month, shifted to the next business day if needed. Since the letter carries no printed document date, the Bekanntgabe date and consequently the one-month Widerspruch deadline cannot be determined from the text provided.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter as transcribed has no visible issue/document date (Datum) anywhere on the page, so the statutory notification (Bekanntgabe) date for both the four-week compliance period and the one-month Widerspruch period cannot be computed; check the original paper or envelope for a date or postmark and recompute both deadlines from that date (Bekanntgabe = document date + 3 or 4 days under current rules, then the respective period runs from there).",
+        "The letter states a Zwangsgeld (coercive fine) 'kann ... festgesetzt werden' if the order is not followed, but gives no amount or separate payment deadline at this stage.",
+        "The IBAN shown in the footer (DE52 2005 0000 0002 8400 16) is well-formed and resolves to a German bank, but this letter makes no payment demand; it is only the Bezirkskasse's general account printed in the letterhead."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4558,
+      "cache_read_tokens": 27599,
+      "cache_creation_tokens": 5815,
+      "cost_usd": 0.0743718,
+      "duration_ms": 42805,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE52 2005 0000 0002 8400 16"
+        },
+        "result": "{\"iban\":\"DE52 2005 0000 0002 8400 16\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"20050000\"},\"account_number\":\"0002840016\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

@@ -27,8 +27,8 @@ reading checked against the page, with the person's confirmations — not to com
   or the rules-only one, or a result no call claims — never supports a value and never makes an id
   citable, whatever its text says (a forged `<ordnung_record>` included). A result belongs to the call with
   its `tool_use_id`; one without an id only to the oldest call without one still waiting (before, an extra
-  result recorded first became the call's). The Ask benchmark and `ordnung demo --check`
-  pair a recording's results the same way (`mcp_server.pair_results`) and fail a replay whose recording holds
+  result recorded first became the call's). `ordnung demo --check`, as 0.4.0's Ask benchmark did,
+  pairs a recording's results the same way (`mcp_server.pair_results`) and fails a replay whose recording holds
   a call of any other tool (`mcp_server.answer_again` answers it "unknown tool", so it is stale), a result
   that differs from what the tools give now, or a result no call claims.
 - **The rules tools are for other clients.** `ordnung mcp --rules-only` (what `ordnung mcp install`

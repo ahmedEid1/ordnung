@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"705361950614b2d8f15d7024ab1600795d5430a7f91cde0f550af59313932974\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-english_letter-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:25:35+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Beispielgrotte International School gGmbH\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Return signed re-enrollment agreement\",\"quote\":\"Please sign the enclosed re-enrollment agreement and return it to the Admissions Office no later than January 15, 2027.\",\"computation\":\"The letter (a private sender, not a German authority) states an explicit calendar date by which the signed agreement must reach the Admissions Office: January 15, 2027. This is used as written (§ 130 BGB applies for receipt-based deadlines, but here a fixed calendar date is given directly, so no delivery-period calculation is needed). January 15, 2027 falls on a Friday (working day), so no weekend/holiday shift under § 193 BGB is required.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Student ID\",\"value\":\"BIS-2291-G4\"}],\"amounts\":[],\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Beispielgrotte International School gGmbH",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return signed re-enrollment agreement",
+          "quote": "Please sign the enclosed re-enrollment agreement and return it to the Admissions Office no later than January 15, 2027.",
+          "computation": "The letter (a private sender, not a German authority) states an explicit calendar date by which the signed agreement must reach the Admissions Office: January 15, 2027. This is used as written (§ 130 BGB applies for receipt-based deadlines, but here a fixed calendar date is given directly, so no delivery-period calculation is needed). January 15, 2027 falls on a Friday (working day), so no weekend/holiday shift under § 193 BGB is required.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Student ID",
+          "value": "BIS-2291-G4"
+        }
+      ],
+      "amounts": [],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1654,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 1683,
+      "cost_usd": 0.025979000000000002,
+      "duration_ms": 15720,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

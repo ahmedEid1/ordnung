@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"4c419b7c64e3f7e0a71d6c1dc9e95205de0345bd1b97fbe8a0aa86a8948f0731\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T02:48:53+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Stadt Moränenhusen – Fachbereich Soziales, Wohngeldstelle\",\"document_date\":null,\"references\":[{\"label\":\"Wohngeldnummer\",\"value\":\"WG-0417-26\"}],\"amounts\":[2684],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Wohngeld rejection\",\"quote\":\"Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.\",\"computation\":\"The Widerspruch period is one month from Bekanntgabe (notification) of the decision. Under German administrative procedure law a notice sent by ordinary post is deemed delivered on the third day after posting (Bekanntgabefiktion, § 41 Abs. 2 LVwG Schleswig-Holstein), unless it was actually received later or not at all. However, this letter carries no printed date (no 'Datum' field is visible anywhere on the page), so neither the dispatch date nor the Bekanntgabe date can be established. Without a known starting point, the one-month period under §§ 187 Abs. 1, 188 Abs. 2 BGB (ending on the corresponding day of the following month, extended to the next business day if it would fall on a Saturday, Sunday or SH public holiday under § 193 BGB) cannot be calculated. The exact due date is therefore left open; the recipient should check the postmark or the date on the envelope/the date they actually received the letter and count one month from three days after that (or from actual receipt if later) to be safe.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter has no printed date (Briefdatum), so the start of the one-month Widerspruch period cannot be determined; please check the envelope/postmark or note the actual day the letter was received and count one month from three days after dispatch (or from actual receipt if later) to be safe.\",\"The letter mentions a calculated monthly household income of 2.684,00 € as the basis for the rejection; the detailed calculation is said to be on an attached sheet ('beigefügten Blatt') that was not included in the text provided, so the figure could not be independently verified.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Stadt Moränenhusen – Fachbereich Soziales, Wohngeldstelle",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Wohngeldnummer",
+          "value": "WG-0417-26"
+        }
+      ],
+      "amounts": [
+        2684
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Wohngeld rejection",
+          "quote": "Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.",
+          "computation": "The Widerspruch period is one month from Bekanntgabe (notification) of the decision. Under German administrative procedure law a notice sent by ordinary post is deemed delivered on the third day after posting (Bekanntgabefiktion, § 41 Abs. 2 LVwG Schleswig-Holstein), unless it was actually received later or not at all. However, this letter carries no printed date (no 'Datum' field is visible anywhere on the page), so neither the dispatch date nor the Bekanntgabe date can be established. Without a known starting point, the one-month period under §§ 187 Abs. 1, 188 Abs. 2 BGB (ending on the corresponding day of the following month, extended to the next business day if it would fall on a Saturday, Sunday or SH public holiday under § 193 BGB) cannot be calculated. The exact due date is therefore left open; the recipient should check the postmark or the date on the envelope/the date they actually received the letter and count one month from three days after that (or from actual receipt if later) to be safe.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter has no printed date (Briefdatum), so the start of the one-month Widerspruch period cannot be determined; please check the envelope/postmark or note the actual day the letter was received and count one month from three days after dispatch (or from actual receipt if later) to be safe.",
+        "The letter mentions a calculated monthly household income of 2.684,00 € as the basis for the rejection; the detailed calculation is said to be on an attached sheet ('beigefügten Blatt') that was not included in the text provided, so the figure could not be independently verified."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3459,
+      "cache_read_tokens": 9415,
+      "cache_creation_tokens": 4452,
+      "cost_usd": 0.054289,
+      "duration_ms": 33537,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -319,6 +319,10 @@ def served_model(result: dict[str, Any], fallback: str) -> str:
     return fallback
 
 
+#: What a call that asked for a form and got none says, on the letter's page too.
+NO_FORM = "Claude's answer wasn't in the form Ordnung asked for. Please try again."
+
+
 def classify_result(result: dict[str, Any], stderr: str = "") -> LLMError | None:
     """Map a CLI ``result`` event to an error, or ``None`` if it succeeded."""
     status = result.get("api_error_status")
@@ -342,6 +346,8 @@ def classify_result(result: dict[str, Any], stderr: str = "") -> LLMError | None
         return LLMError("This request hit its cost cap and was stopped.")
     if subtype == "error_max_turns":
         return LLMError("The assistant needed too many steps and was stopped.")
+    if subtype == "error_max_structured_output_retries":  # the CLI's own tries at the form ran out
+        return ClaudeBadOutput(NO_FORM)
     return LLMError((text or subtype or "claude reported an error").strip()[:500])
 
 
@@ -536,20 +542,24 @@ class ClaudeCLIBackend:
 
     async def complete(self, req: LLMRequest) -> LLMResponse:
         attempt = 0
-        bad_output_retried = False
+        bad: ClaudeBadOutput | None = None  # the first answer without the form asked for: retried once
         while True:
             try:
                 async with self._lane(req):
-                    return await self._complete_once(req)
+                    response = await self._complete_once(req)
+                if bad is not None:
+                    response.usage = bad.usage + response.usage
+                return response
             except (TransientError, ClaudeTimeout):
                 attempt += 1
                 if attempt > self.max_retries:
                     raise
                 await asyncio.sleep(min(20.0, 2.0 * 2 ** (attempt - 1)))
-            except ClaudeBadOutput:
-                if bad_output_retried:
+            except ClaudeBadOutput as exc:
+                if bad is not None:
+                    exc.usage = bad.usage + exc.usage
                     raise
-                bad_output_retried = True
+                bad = exc
 
     async def _complete_once(self, req: LLMRequest) -> LLMResponse:
         final: LLMResponse | None = None
@@ -652,7 +662,12 @@ class ClaudeCLIBackend:
 
         if result is None:
             raise ClaudeExited(_tail(stderr) or "Claude exited without an answer")
+        usage = usage_from(result)
+        if not usage.duration_ms:
+            usage.duration_ms = int((time.monotonic() - started) * 1000)
         err = classify_result(result, _tail(stderr))
+        if isinstance(err, ClaudeBadOutput):
+            err.usage = usage
         if err is not None:
             raise err
         text = str(result.get("result") or "")
@@ -661,10 +676,7 @@ class ClaudeCLIBackend:
             so = result.get("structured_output")
             data = so if isinstance(so, dict) else extract_json(text)
             if data is None:
-                raise ClaudeBadOutput("Claude returned no structured output")
-        usage = usage_from(result)
-        if not usage.duration_ms:
-            usage.duration_ms = int((time.monotonic() - started) * 1000)
+                raise ClaudeBadOutput(NO_FORM, usage)
         yield StreamEvent(
             type="done",
             response=LLMResponse(

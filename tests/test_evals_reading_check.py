@@ -14,7 +14,7 @@ from evals import report
 from evals import run as eval_run
 from evals.conditions import CallLog, MeteredBackend, prepare_document, run_ordnung
 from evals.metrics import score_document, summarise_condition, taxonomy
-from evals.records import PredictedItem, Prediction, load_manifest
+from evals.records import PredictedItem, Prediction, load_manifest, parse_iso
 
 from ordnung.llm.fake import FakeBackend
 from ordnung.llm.runtime import LLMService
@@ -22,7 +22,8 @@ from ordnung.llm.runtime import LLMService
 ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST = ROOT / "evals" / "dataset" / "manifest.json"
-EMPTY_READING = "holdout2-adversarial-injection_visible-1"
+#: A letter of a retired split, replayed or recorded alone by the command line's tests below.
+RETIRED_LETTER = "holdout2-adversarial-injection_visible-1"
 
 
 def _entry(entry_id: str) -> Any:
@@ -119,11 +120,11 @@ def test_the_letters_the_check_fired_on_are_counted_dated_or_not() -> None:
 
 
 def test_a_wrong_code_made_date_is_the_check_s_never_the_reading_s_or_the_computing_s() -> None:
-    """Its cause is "check", and the taxonomy page gets a row for it."""
+    """Its cause is "check", counted in the taxonomy as the check's."""
     entry = _entry("dev-municipal_decision-A1")
     [truth] = entry.truth.items[:1]
     assert truth.expected_due is not None
-    day = report.parse_iso(truth.expected_due)
+    day = parse_iso(truth.expected_due)
     assert day is not None
     wrong = (day.replace(day=1) if day.day != 1 else day.replace(day=2)).isoformat()
     spec = {
@@ -139,20 +140,6 @@ def test_a_wrong_code_made_date_is_the_check_s_never_the_reading_s_or_the_comput
     assert (outcome.cause, outcome.reading_diffs, outcome.grounding) == ("check", [], None)
     tax = taxonomy([score])
     assert (tax["check"], tax["reading"], tax["computing"]) == (1, 0, 0)
-
-
-def test_the_taxonomy_page_names_the_check_s_wrong_dates_only_when_there_are_any() -> None:
-    def results(check: int) -> dict[str, Any]:
-        tax = {
-            "n": 10, "correct": 9, "wrong": 1, "reading": 1 - check, "computing": 0, "declined": 0, "missed": 0,
-            "late": 0, "early": 1, "flagged_wrong": 1, "region_ignored": 0, "lucky_reading": 0, "reading_fields": {},
-            "check": check,
-        }  # fmt: skip
-        return {"metrics": {"ordnung": {"taxonomy": tax}}, "meta": {"conditions": ["ordnung"]}}
-
-    row = "Wrong — date filed by the reading check"
-    assert row in report._taxonomy_section(results(1))
-    assert row not in report._taxonomy_section(results(0))
 
 
 async def test_an_objection_date_long_after_the_letter_s_notice_is_signalled(tmp_path: Path) -> None:
@@ -180,46 +167,44 @@ async def test_an_objection_date_long_after_the_letter_s_notice_is_signalled(tmp
     assert all(item.due_date is None or item.due_date < "2099-06-30" for item in prediction.items)
 
 
-def test_a_held_out_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None:
-    """The documented held-out replay (with its own --results-dir) still runs."""
+def test_a_retired_split_s_replay_into_its_own_results_dir_runs(tmp_path: Path) -> None:
+    """The documented replay of a retired split (a split earlier runs held out, with its own --results-dir) runs."""
     out = tmp_path / "replayed"
     code = eval_run.run_cli(
         [
-            "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-docs",
-            "--no-resume", "--ids", EMPTY_READING, "--results-dir", str(out), "--quiet", "--allow-errors",
+            "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung",
+            "--no-resume", "--ids", RETIRED_LETTER, "--results-dir", str(out), "--quiet", "--allow-errors",
         ]
     )  # fmt: skip
     assert code == 0
     assert list(out.glob("*-holdout2-partial.json"))
 
 
-def test_the_gate_may_replay_a_held_out_split_where_it_is(
+def test_the_gate_replays_a_retired_split_and_writes_no_results_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The threshold gate writes no results file, so it needs no --results-dir (its cache goes to a scratch
-    folder here, never evals/results)."""
+    """The threshold gate writes no results file (its cache goes to a scratch folder here, never evals/results)."""
     monkeypatch.setattr(eval_run, "RESULTS_DIR", tmp_path / "results")
     code = eval_run.run_cli(
         [
             "--split", "holdout2", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-resume",
-            "--ids", EMPTY_READING, "--min-accuracy", "0", "--max-dangerous-late", "1", "--quiet",
+            "--ids", RETIRED_LETTER, "--min-accuracy", "0", "--max-dangerous-late", "1", "--quiet",
         ]
     )  # fmt: skip
     assert code == 0
     assert not list((tmp_path / "results").glob("*.json"))
 
 
-def test_a_live_held_out_recording_needs_no_results_dir(
+def test_a_retired_split_is_recorded_again_with_ordnung_alone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Only a replay of a held-out split is held to its own folder; a live recording is the held-out run
-    (the model is faked here)."""
+    """A retired split is recorded again live with Ordnung alone (the model is faked here)."""
     monkeypatch.setattr(eval_run, "RESULTS_DIR", tmp_path / "results")
     reading = {"kind": "other", "title": "Letter", "summary": "A letter.", "explanation": "Read it."}
     code = eval_run.run_cli(
         [
-            "--split", "holdout2", "--live", "--model", "claude-sonnet-5", "--conditions", "ordnung", "--no-docs",
-            "--no-resume", "--ids", EMPTY_READING, "--quiet", "--allow-errors",
+            "--split", "holdout2", "--live", "--model", "claude-sonnet-5", "--conditions", "ordnung",
+            "--no-resume", "--ids", RETIRED_LETTER, "--quiet", "--allow-errors",
             "--recorded-dir", str(tmp_path / "recorded"),
         ],
         backend=FakeBackend(lambda request: reading),
@@ -235,11 +220,10 @@ def test_a_partial_replay_never_overwrites_a_live_partial_recording(tmp_path: Pa
     (results / name).write_text(json.dumps({"meta": {"backend": "live"}}), encoding="utf-8")
     config = eval_run.RunConfig(
         split="holdout2",
-        ids=[EMPTY_READING],
+        ids=[RETIRED_LETTER],
         conditions=["ordnung"],
         results_dir=results,
         run_date="2026-09-25",
-        write_docs=False,
         resamples=50,
     )
     with pytest.raises(
@@ -249,10 +233,3 @@ def test_a_partial_replay_never_overwrites_a_live_partial_recording(tmp_path: Pa
 
         asyncio.run(eval_run.run_benchmark(config))
     assert json.loads((results / name).read_text(encoding="utf-8"))["meta"]["backend"] == "live"
-
-
-def test_the_re_scored_row_is_said_to_be_informed_by_the_held_out_run_not_its_errors() -> None:
-    held = report.load_results(ROOT / "evals" / "results" / "2026-10-01-claude-sonnet-5-holdout2.json")
-    rescored = {**held, "meta": {**held["meta"], "commit": "abc1234", "note": ""}}
-    text = report._holdout_rescored_note(held, rescored)
-    assert "informed by it," in text and "informed by its errors" not in text

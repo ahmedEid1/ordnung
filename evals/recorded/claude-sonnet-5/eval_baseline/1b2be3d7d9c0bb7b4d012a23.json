@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"ea4cbb5c4e75fde1ab49666ff0b9d8e7f52ff46670fcbbbd797469cd912feea0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:15:29+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Hauptzollamt Musterandesit\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"KFZ 8821/40/55107\"},{\"label\":\"Kennzeichen\",\"value\":\"RV-BS 61\"}],\"amounts\":[67.14],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Kraftfahrzeugsteuerbescheid\",\"quote\":\"Sie können gegen diesen Bescheid Einspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"Document dated Fri 2026-12-18, assumed posted same day. Per the letter's own rule ('gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben'), deemed delivery = 4th day after posting: Dec19(Sat)->1, Dec20(Sun)->2, Dec21(Mon)->3, Dec22(Tue)->4. Dec 22, 2026 is a weekday, no adjustment needed, so Bekanntgabe = 2026-12-22. The one-month Einspruchsfrist is an event-based period (§108 Abs.1 AO i.V.m. §187 Abs.1, §188 Abs.2 BGB): it starts the day after the triggering event (2026-12-23) and ends one month later on the day with the same calendar number as the event day, i.e. 2027-01-22. That date (Friday) is not a Saturday, Sunday or NW public holiday, so it stands as the final day.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Annual vehicle tax for 2027 debited by SEPA direct debit (date to be announced)\",\"quote\":\"Die Jahressteuer buchen wir wie bisher mit dem SEPA-Lastschriftmandat von Ihrem Konto ab; den Abbuchungstag teilen wir Ihnen mit der Abbuchungsankündigung mit.\",\"computation\":\"The letter states the tax of 67,14 € will be collected via existing SEPA direct debit mandate, but explicitly defers the exact debit date to a separate future 'Abbuchungsankündigung' (debit announcement) not yet received. No concrete date can be derived from this letter.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":67.14}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The exact SEPA direct-debit date for the 67,14 € annual tax is not stated in this letter and will come in a separate 'Abbuchungsankündigung'; no due date could be computed for that payment.\",\"The Einspruch deadline calculation assumes the letter was posted on its printing date (18.12.2026); if actual postage occurred on a different day, the deemed-delivery and deadline dates would shift accordingly.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Hauptzollamt Musterandesit",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "KFZ 8821/40/55107"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RV-BS 61"
+        }
+      ],
+      "amounts": [
+        67.14
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Kraftfahrzeugsteuerbescheid",
+          "quote": "Sie können gegen diesen Bescheid Einspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "Document dated Fri 2026-12-18, assumed posted same day. Per the letter's own rule ('gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben'), deemed delivery = 4th day after posting: Dec19(Sat)->1, Dec20(Sun)->2, Dec21(Mon)->3, Dec22(Tue)->4. Dec 22, 2026 is a weekday, no adjustment needed, so Bekanntgabe = 2026-12-22. The one-month Einspruchsfrist is an event-based period (§108 Abs.1 AO i.V.m. §187 Abs.1, §188 Abs.2 BGB): it starts the day after the triggering event (2026-12-23) and ends one month later on the day with the same calendar number as the event day, i.e. 2027-01-22. That date (Friday) is not a Saturday, Sunday or NW public holiday, so it stands as the final day.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Annual vehicle tax for 2027 debited by SEPA direct debit (date to be announced)",
+          "quote": "Die Jahressteuer buchen wir wie bisher mit dem SEPA-Lastschriftmandat von Ihrem Konto ab; den Abbuchungstag teilen wir Ihnen mit der Abbuchungsankündigung mit.",
+          "computation": "The letter states the tax of 67,14 € will be collected via existing SEPA direct debit mandate, but explicitly defers the exact debit date to a separate future 'Abbuchungsankündigung' (debit announcement) not yet received. No concrete date can be derived from this letter.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 67.14
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The exact SEPA direct-debit date for the 67,14 € annual tax is not stated in this letter and will come in a separate 'Abbuchungsankündigung'; no due date could be computed for that payment.",
+        "The Einspruch deadline calculation assumes the letter was posted on its printing date (18.12.2026); if actual postage occurred on a different day, the deemed-delivery and deadline dates would shift accordingly."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4147,
+      "cache_read_tokens": 9756,
+      "cache_creation_tokens": 5259,
+      "cost_usd": 0.0644652,
+      "duration_ms": 37986,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"81b0c70a5d02f0b72bf9d8e2e6e348976bb1cc2569acf234ea4b113c0d7d0102\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:36:42+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Forderungsmanagement Musterplissee GmbH\",\"document_date\":\"2026-12-19\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding gym membership debt\",\"quote\":\"Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.\",\"computation\":\"This is a private debt-collection agency's demand (no statutory deemed-delivery or administrative deadline rules apply). The letter itself sets the exact calendar due date 12.01.2027, counted as written (private deadline, §§ 187,188,193 BGB would only move it if it fell on a weekend/holiday). Checking the weekday: 2026-12-23 is a Wednesday; counting 20 days forward (8 days to end of December + 12 days into January) lands on a Tuesday, so 12.01.2027 is a Tuesday - a normal working day, no shift needed under § 193 BGB.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":182.7}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FP-26-118 774\"}],\"amounts\":[182.7],\"warnings\":[\"The letter is from a debt-collection agency (Inkassodienstleister) acting for Faserkraft Fitness GmbH; verify the underlying gym membership claim and check whether a timely cancellation or payment already exists before paying, and preferably confirm the IBAN given here independently, since inkasso-fee demands are a common area for inflated or disputed charges.\",\"The requested amount includes Rücklastschriftgebühren (9,00 €) and an Inkassovergütung (54,00 €) on top of the 119,70 € membership arrears; the recipient may want to check whether these additional fees are legally justified before paying the full 182,70 €.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Forderungsmanagement Musterplissee GmbH",
+      "document_date": "2026-12-19",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding gym membership debt",
+          "quote": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.",
+          "computation": "This is a private debt-collection agency's demand (no statutory deemed-delivery or administrative deadline rules apply). The letter itself sets the exact calendar due date 12.01.2027, counted as written (private deadline, §§ 187,188,193 BGB would only move it if it fell on a weekend/holiday). Checking the weekday: 2026-12-23 is a Wednesday; counting 20 days forward (8 days to end of December + 12 days into January) lands on a Tuesday, so 12.01.2027 is a Tuesday - a normal working day, no shift needed under § 193 BGB.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 182.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FP-26-118 774"
+        }
+      ],
+      "amounts": [
+        182.7
+      ],
+      "warnings": [
+        "The letter is from a debt-collection agency (Inkassodienstleister) acting for Faserkraft Fitness GmbH; verify the underlying gym membership claim and check whether a timely cancellation or payment already exists before paying, and preferably confirm the IBAN given here independently, since inkasso-fee demands are a common area for inflated or disputed charges.",
+        "The requested amount includes Rücklastschriftgebühren (9,00 €) and an Inkassovergütung (54,00 €) on top of the 119,70 € membership arrears; the recipient may want to check whether these additional fees are legally justified before paying the full 182,70 €."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2869,
+      "cache_read_tokens": 33535,
+      "cache_creation_tokens": 4245,
+      "cost_usd": 0.052385,
+      "duration_ms": 32818,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

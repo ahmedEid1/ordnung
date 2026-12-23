@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"680fe4bc2003490a4b2108c3f16379937e8ed6906dbbee11a63cc466505a7461\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-04-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-social_decision-A1"
+    ],
+    "prompt_head": "Today is Sunday, 2025-04-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:28:17+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2025-04-14\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of orthopedic insoles coverage\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben\\nwerden.\",\"computation\":\"Letter dated Monday 2025-04-14, sent by regular post. Under §37 Abs. 2 SGB X a letter is deemed delivered (Bekanntgabe) on the third day after dispatch, i.e. 2025-04-14 + 3 days = 2025-04-17 (Thursday). This day is not a Saturday, Sunday or public holiday in NW, so it stands as the Bekanntgabe date. The one-month Widerspruch period then runs under §187 Abs. 1, §188 Abs. 2 BGB: it starts the day after Bekanntgabe (2025-04-18) and ends one month later on the day with the same calendar number, i.e. 2025-05-17. 2025-05-17 is a Saturday, so under §193 BGB the deadline moves to the next business day. 2025-05-18 is a Sunday, so the deadline moves to Monday 2025-05-19.\",\"due_date\":\"2025-05-19\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"health_insurance\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"},{\"label\":\"Unser Zeichen\",\"value\":\"HM-25-044712\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Muster BKK\",\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2025-04-14",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of orthopedic insoles coverage",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben\nwerden.",
+          "computation": "Letter dated Monday 2025-04-14, sent by regular post. Under §37 Abs. 2 SGB X a letter is deemed delivered (Bekanntgabe) on the third day after dispatch, i.e. 2025-04-14 + 3 days = 2025-04-17 (Thursday). This day is not a Saturday, Sunday or public holiday in NW, so it stands as the Bekanntgabe date. The one-month Widerspruch period then runs under §187 Abs. 1, §188 Abs. 2 BGB: it starts the day after Bekanntgabe (2025-04-18) and ends one month later on the day with the same calendar number, i.e. 2025-05-17. 2025-05-17 is a Saturday, so under §193 BGB the deadline moves to the next business day. 2025-05-18 is a Sunday, so the deadline moves to Monday 2025-05-19.",
+          "due_date": "2025-05-19",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "health_insurance",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        },
+        {
+          "label": "Unser Zeichen",
+          "value": "HM-25-044712"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Muster BKK",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2094,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1936,
+      "cost_usd": 0.0294336,
+      "duration_ms": 19678,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

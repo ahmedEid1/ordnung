@@ -103,8 +103,6 @@ is published).
   request was compared once, before and after #36's changes; a CI guard is a follow-up.
 - **The web's repeat words for a rent that keeps an earlier rent's working day (deferred):** the dates are
   right; the label says "every month".
-- **An Ask benchmark question about the next occurrence (deferred):** its gold would need the sample life's
-  truth, and it changes the published counts.
 - **Scrubbing a name of the household from Ideas that no longer fire (deferred):** a known limit (ADR 0025).
 - **Naming contracts' dates after someone of the household, a demo household:** a contract's decision is the
   person's; a demo household would make every demo answer stale.
@@ -167,12 +165,11 @@ web/            React + TS + Vite + Tailwind v4 source
 scripts/        generated data: make_sample_life.py (+ samplelife/; the demo's sample life), gen_mock_*.py (the
                 static demo's), make_*_fixture.py (end-to-end fixtures), make_postcode_table.py (the postcode table);
                 the README's media: capture.sh (web/scripts/capture.mjs); releases and CI's weekly checks:
-                release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation: eval_*.py,
-                deadline_check_ablation.py, build_final_facts.py, export_household_facts.py, owner_label_sample.py,
-                prereg_*.py
-evals/          the benchmarks: letters, runner, recordings, results and presenter (evals/README.md#layout)
-docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's pictures,
-                its diagram and the evaluation's charts)
+                release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation:
+                deadline_check_ablation.py, build_final_facts.py
+evals/          the benchmark: letters, runner, recordings, results and report (evals/README.md#layout)
+docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's and the
+                guide's pictures, and the evaluation's charts once its run is recorded)
 tests/          pytest; fake_claude.py (the fake claude CLI), fake_tesseract.py, fake_caldav.py, helpers_*.py,
                 e2e_support/
 ```
@@ -304,10 +301,25 @@ the working-day functions and `send_guidance` (channels and form requirements) a
 catalog (`get_rule`, `list_rules`). The types are in `src/ordnung/models.py`.
 
 Semantics (final text follows the verified research in `docs/deadline-rules.md`):
-- **fixed** dates are returned as written (appointments never shift).
-- **relative**: anchor → optional deemed delivery → period arithmetic → § 193 BGB-type shift to the
+- **fixed** dates are returned as written (appointments never shift); an objection, payment or declaration date on
+  a weekend or holiday that may legally move to the next working day stays as written at `medium`
+  (`docs/deadline-rules.md` § 4).
+- **relative**: anchor → optional deemed delivery → period arithmetic (a negative `amount` counts back) → the
+  day of the month the letter names (`day_of_month`: 31 for "bis zum Ende des Folgemonats", a month's last day,
+  § 192 BGB; counted back from the event's own month when the words name it: "Ende des Vormonats" before 1 March is
+  28 February; a length counted back, "zwei Monate vor Kursbeginn zum Monatsende", to that day on or before the
+  count: 31 January before 1 April; words that don't say, the earlier with a note) → § 193
+  BGB-type shift to the
   next business day of `region` **only** for `nature ∈ {objection, payment, declaration}` (and
-  `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift.
+  `shift_rule == "auto"`). Notice periods (`nature == "notice"`) never shift. A period read forward that its words
+  count back from the date it names is counted back (`docs/deadline-rules.md` § 3). The reading's fields that flip a
+  statutory date are checked against its words and the law, one level lower when they disagree
+  (`docs/deadline-rules.md` § 1): `shift_rule: none` never keeps a statutory, court or authority objection period
+  from moving; `nature: other` whose words name a remedy is an objection; a period from the letter's date whose words
+  count from its arrival says "please check"; a period counted in another kind of day than its quote's is counted in
+  the quote's (`verify.quote_unit`); a delivery day the reading names (`anchor: receipt`) counts only when the page
+  writes it beside a delivery word within 14 days of the letter's date (`deadlines.read_delivery_day`); and a letter
+  served formally counts from the day it was served, whatever anchor it was read with.
 - **deemed delivery** (`de_admin_post`): letters posted from 2025-01-01 count as delivered on the
   4th day after posting (3rd day before 2025) — § 122 Abs. 2 Nr. 1 AO / § 41 Abs. 2 VwVfG /
   § 37 Abs. 2 SGB X (PostModG; Land authorities: § 21). For tax letters (AO) that day moves to the next working day when it is a
@@ -341,10 +353,21 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   envelope date for court orders, § 692/§ 339 ZPO; § 38 SGB III; the end-of-month consent period,
   § 558b BGB; two months before the end, § 574b BGB; the 14-day withdrawal that only has to be sent, § 355 BGB), and
   `routing.derived_deadlines` adds the deadlines the law sets that the letter doesn't state (the
-  three weeks of § 4 KSchG) as `origin="rule"` to-dos, unless one of the letter's own dates was
-  computed under that rule and is not later than the law's (a date that only mentions it, like a
-  severance "if you don't sue", isn't; nor is a court order's payment date, which is only half of "pay or
-  object"; a letter's own date later than the law's never hides the law's to-do). The three weeks of § 4
+  three weeks of § 4 KSchG; an Änderungskündigung's reservation, § 2 KSchG; and, recognised on read whatever the
+  kind, a fixed-term job's end, § 17 TzBfG, and a probate court's letter to an heir, § 1944 BGB) as
+  `origin="rule"` to-dos, counted from the delivery day the letter states or, when it writes it, one only the
+  reading names (`deadlines.grounded_delivery_day`), unless the letter has its own to-do for the same
+  duty — computed under that rule, or of a nature that fits it and asking for it in its title, date wording or
+  legal basis, never by the rest of its sentence (`routing.duty_match`: register as job-seeking, a court action,
+  the objection; a date that only mentions it, like a severance "if you don't sue", isn't; nor is a court order's
+  payment date, which is only half of "pay or object"; nor a to-do whose words name another duty: the works
+  council's objection, § 3 KSchG, registering as unemployed, § 141 SGB III). One duty, one to-do: the letter's own
+  to-do stays when its date is the same, or earlier and counted under the rule or a date of its own for a deadline
+  a letter may shorten (its receipt names the law's date); an earlier period of its own, or an earlier date for
+  the four deadlines a letter can't shorten (§ 558b BGB, § 2 KSchG, § 17 TzBfG, § 1944 BGB), has the law's to-do
+  filed next to it; when it names no date or a later one, it takes the law's date with its own wording and a
+  receipt naming its own date ("we show the earlier"); one the person changed or closed keeps its date and the
+  law's is filed next to it — a letter's own date later than the law's never stands alone. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
   KSchG run from the dismissal's arrival whoever the employer is — a city or a university too, never with
   an authority's delivery fiction — and a regional holiday moves their end only where it holds both at
   the employer's seat and where the person lives (the action may be filed at the court of the place of
@@ -362,9 +385,14 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   date on a court order is ever `high`, fixed or relative, and a court order's envelope date, once
   entered, is its start whatever anchor it was read with — unless the reading names an earlier start
   of its own, then the earlier, with a warning naming both. Deadlines the law adds that count from the
-  end a termination announces (§ 574b, § 38 SGB III) are only as sure as that end: `medium` when it is
+  end a termination announces (§ 574b, § 38 SGB III; a fixed term's end, § 17 TzBfG) are only as sure as that end: `medium` when it is
   written elsewhere in the letter than the notice's sentence, `low` with "Please check" when it isn't
-  written at all (`termination_end`). Every letter from a court
+  written at all (`termination_end`). A dismissal or landlord's notice whose reading leaves the termination
+  out takes the end its own sentence writes, from the contract's end or a key fact about the end whose quote
+  says the notice ends on that day ("zum 31.05.2027", also before "hilfsweise zum nächstzulässigen Termin") —
+  the earliest, never for a notice without notice period or one "zum nächstmöglichen Termin" (the change's
+  effective date neither), nor a day only expected or bounded ("voraussichtlich", "spätestens"), a fixed term's
+  agreed end or another thing's end (`routing.stated_end`, `routing.to_next_end`) — graded the same way. Every letter from a court
   (`RuleContext.court`), whatever kind it is filed as, runs from delivery — never from an authority's
   4-day fiction — and is never `high`; a labour court's orders give one week (§ 46a Abs. 3, § 59 ArbGG;
   `RuleContext.labour_court`), in their dates, to-dos, card and sending advice. A served letter's one date
@@ -461,7 +489,7 @@ claude -p --input-format stream-json --output-format stream-json --verbose
   cmd-shim writes (versions 2.0 to 8 checked), and which starts one program inside that package with its
   own arguments and nothing else, is looked through; any other launcher, a wrapper of the person's own that
   sets a variable included, runs as it is.
-- The system prompt (about 12,700 characters) is written, as UTF-8 bytes, to `system-prompt.md` in the
+- The system prompt (about 16,000 characters) is written, as UTF-8 bytes, to `system-prompt.md` in the
   call's own temporary folder, which is the CLI's working directory (`write_call_files`), so what stays
   on the command line is the flags, the schema and Ask's `--mcp-config`. A command line Windows still
   wouldn't start is refused with what to do before anything starts (`command_line_problem`).
@@ -585,6 +613,24 @@ Stages (jobs table is the queue of record; CPU work in `asyncio.to_thread`):
    a new amount on a letter that states a rent contract) become the payment every month from that day
    that the prompt asks for and `recurrence.py` point 9 needs, quoting the change's sentence — never for
    a rent increase that needs consent (§ 558b BGB) or beside a recurring payment that holds the amount.
+   An early-payment discount is filed as the chance it is (`with_discount_chances`): a one-off payment (or a
+   to-do dated as one) whose own sentence offers a discount for paying early — *Skonto* by name, never inside
+   "Vertragskonto", nor one the sentence refuses ("ohne Skonto"); or a *Rabatt*, *Nachlass* or discount with a
+   percentage and the condition of paying early ("3 % Rabatt bei Zahlung bis zum …", "if paid within 10 days")
+   — becomes a `reminder` of `low` priority when the reading has its own bill's full price beside it (a one-off
+   payment due later whose amount less a percentage either sentence states is the discount's, amounts read or
+   written in the sentences; with no percentage, the larger of two to-dos quoting the same sentence) — never
+   another invoice, the next instalment or a Skonto taken back; a Skonto refused, lapsed ("die Skontofrist ist
+   abgelaufen") or taken back ("den abgezogenen Skonto … nicht anerkennen") is no offer. Its date, amount and words
+   stay as read; as a reminder it is never overdue, never counted in the month's payments, and its date passes
+   like an event's ("2 days ago", never red), while the full price stays the payment owed. A discount with no
+   full price beside it stays as read (prompt version 14 asks for this filing). The prompt also defines each
+   document kind in a line (a payment reminder is `dunning` and a price increase `price_increase` whoever
+   sends it; otherwise an authority's or a landlord's letter takes its sender's kind — a garage or parking
+   space's lease or offer is `rent_lease`, a delivery note with withdrawal information `contract`), fills
+   `contract` only for a contract that exists — an offer the person has yet to accept or sign fills none, so
+   no active contract with costs and cancellation dates is stored for it; accepting it is a `declaration`
+   to-do — and lists a vehicle's *Kennzeichen* and a meter's *Zählernummer* among the references.
    **Completeness re-ask** (`extract.read_document`, ADR 0016): a valid answer that the reading check
    (**Incomplete reading** below: `gaps.reading_gap` on the same pages, computed as the check computes it)
    finds almost blank or without the objection deadline the letter's notice states is asked for **once**
@@ -725,7 +771,10 @@ letter served with a Postzustellungsurkunde (a short line of its header: "Mit Po
 "Zustellung gegen PZU", or "Dieser Bescheid wird Ihnen mit Postzustellungsurkunde zugestellt" — never a copy, a
 representative's, a negation or a reference number; every notice counting from notification or service, none
 naming an earlier decision unless it names this letter too or a decision on a remedy — `gaps.formally_served`,
-`RuleContext.formal_service`) the to-do cites `pzu`, as every to-do counted from arrival does, also when the
+`RuleContext.formal_service`; also a page that shows the yellow envelope, `stated_days.shows_service_envelope`,
+whose server's note and hand-written date code reads as the day it was served) the to-do cites `pzu`, as every to-do
+counted from arrival does, and one read as counted from deemed delivery, or from the letter's date while its words
+count from service, counts from arrival too (`deadlines._from_service`, `medium`), also when the
 letter's own notice is set beside a reading's date: the app asks "When was it delivered?" for the date on the
 yellow envelope ("not the day you picked it up"), nothing prefilled, and the to-do then counts from that date
 (§ 3 VwZG with §§ 180, 181 ZPO; § 41 Abs. 5 VwVfG) when it is after the letter's own and within 14 days of it; a
@@ -972,7 +1021,11 @@ the file's SHA-256), so adding it again finds the letter already there. The `.ms
 - **Brief** — deterministic agenda + optional 2–3 sentence prose (cached per day + agenda hash). The
   code-written note is served as the ledger stands (a stored one only while it still says the same),
   and while letters from the watched folder wait unread it never says "all clear": "Nothing is due in
-  the next 7 days from the letters that were read." (the count is not sent to the model). The model sees
+  the next 7 days from the letters that were read." (the count is not sent to the model). The model is told
+  the to-dos of a group (overdue, today, the next 7 days) the most important first — by priority, then by
+  day, an appointment today or tomorrow with the critical ones and another to-do for these days with the high ones, a
+  payment by direct debit last — with `priority` and `collected`; the code-written note chooses the
+  three it names in the same order. The model sees
   each to-do's dates labelled — `due`, and `send_by` when a transfer or letter must go out earlier — and
   a note that calls a send-by day "due"/"fällig" for the to-do it names (written out, or as "today",
   "tomorrow" or a weekday) is rejected for the code-written note, which says "send by …, due …" (a fee
@@ -1044,7 +1097,7 @@ price increase opened — the one its Idea shows, computed on read; of several l
 first (in `contract_deadlines`, of those in the range) — is in the contract's `list_contracts` row,
 `explain_date` (with its steps and rules) and `contract_deadlines` row, and in the price letter's
 `get_document` (`special_cancellation`); `timeline` gives every letter's window's days
-(`special_cancellation_send_by`, `special_cancellation_cancel_by`). It is flagged `needs_check` when the
+(`special_cancellation_send_by`, `special_cancellation_must_arrive_by`). It is flagged `please_check` when the
 letter's text does not write a day it is computed from — the effective date, and the letter's own date where
 the window counts from being told (§ 57 TKG, § 40 VVG) — and gone once the cancellation was sent or
 confirmed. Ask runs `claude -p` with `--tools ""`,
@@ -1060,7 +1113,7 @@ tool trace is streamed to the UI and persisted with the message. Markdown is ren
 HTML and without remote images.
 
 **Two channels and claim-level citations** (ADR 0008; the policy is the docstring of
-`assistant/support.py`, the measurement `python -m evals.ask`, [evals-ask](evals-ask.md)).
+`assistant/support.py`; measured in 0.4.0 by the Ask benchmark, [kept at commit `46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals-ask.md)).
 
 - **Two channels.** Every tool result has Ordnung's record (`<ordnung_record>`: ids, types, statuses,
   due and send-by dates — none for a payment made in person (at an appointment, by card or cash on site,
@@ -1075,7 +1128,8 @@ HTML and without remote images.
   shows it (a number is what the model read, never verified against the page) and puts what code decided
   in the record: each number's kind, group and check-digit result (with its code-written note and law),
   the letter and party ids to cite, an identity document's expiry as its to-do (`id`, `due_date`,
-  `needs_check` when not confirmed against the letter) and an open case's next to-do (no `send_by` and
+  `please_check` when not confirmed against the letter; `appointment`, the next open one its letter gives before that
+  day) and an open case's next to-do (no `send_by` and
   `at_appointment` for a fee paid at the appointment; `direction: in` for money coming in, never
   overdue). It takes `section` (about_you, organisations,
   open_cases) and `organisation` (an id or name: that call sheet and its open cases only, never the
@@ -1108,8 +1162,14 @@ HTML and without remote images.
   moves on to once marked done (also after a date moved by hand), and for a rent a later rent replaces that
   rent's to-do and the month it starts in. A one-off, done or dismissed to-do has none; an undated one only
   `repeats`.
+- **The days of a letter to send.** Every tool names them by what happens on them: `send_by`, the day to post it;
+  `must_arrive_by`, the last day a cancellation may arrive (the engine's `cancel_by`; a to-do's `due_date`);
+  and `safer_to_arrive_by`, the engine's `safe_date` where it differs from the last day and `send_by` is
+  earlier still — the working day a letter or a payment should have arrived by — with a note that it is never the
+  day to send it, or, once `send_by` is over, to send it today by the fastest way (`channels.safer_arrival`; the rules
+  tools' `compute_deadline` too). A bare `safe_date` had been given to people as the day to post by.
 - **What the record says.** `money_summary` lists open payments with no stored due date and, apart, the
-  demands of letters with scam signs (`do_not_pay`: not to be paid until the person has checked with
+  demands of letters with scam signs (`do_not_pay`, there only when there are any: not to be paid until the person has checked with
   the sender — a real sender whose bank details changed shows the same signs), with `today` and each
   fixed-cost contract's category. An invoice payment still to be made that a later payment reminder took
   over, or a to-do of an e-mail whose attached bill asks for the same payment, says so in its record
@@ -1195,6 +1255,13 @@ HTML and without remote images.
   sentence a left-out value is never shown; another sentence without a citation of its own can still
   state the same date when a cited record holds it anywhere in its record part (literal support, listed
   in the limits).
+- **In words.** A field's name in the answer ("needs_check", "must_arrive_by") is written in plain words, in the
+  answer's language, before the check reads it (`support.in_words`). A sentence that states a record's safe day
+  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it (once that is here or
+  over: today, by the fastest way allowed) — unless the sentence calls it a day to arrive and the answer states the day
+  to send it too ("post it by 26 Oct, so that it arrives by 30 Oct"), names a way that arrives at once (an e-mail, in
+  person), or another record it cites gives the same day. A sentence that says to send something on or by its last day
+  to arrive gets the same note.
 - **The note.** What was left out, quoted or cited, the citations removed and the weekday names
   corrected, and why — worded as what is true, for a non-expert ("isn't among the dates and amounts
   Ordnung saved for the linked letter, to-do or contract"; "a letter's text has it") — and, for the records concerned, their own dates or amounts on file (never
@@ -1205,14 +1272,15 @@ HTML and without remote images.
   label) — what was checked, not every claim. A checked answer is stored with the label (alone when
   nothing changed), so an answer stored before this check is never shown as checked; a model sentence
   that starts like the note — also with look-alike letters or across a soft line break — is left out.
-- **The prompt** (`ask_system` version 12: since 7 a to-do's own words are letter text, since 8 a year
+- **The prompt** (`ask_system` version 13: since 7 a to-do's own words are letter text, since 8 a year
   standing alone in its title too, since 9 a matter's open to-dos and appointments are looked up before the
   answer says what to do, since 10, when the records hold nothing on the question, the first paragraph says
   only that — no date, amount or other record — and a related record may follow in a paragraph of its own; the
   check keeps the answer's paragraph breaks; since 12 the date it gives, which the `today` tool gives too, is
   today for every answer, and any other date the model may be shown, such as its own environment's (the claude
   CLI tells it the computer's), can be a computer's clock and never decides whether something has passed — the
-  demo and the Ask benchmark run on days of their own) says what the check does: a value only a letter holds
+  demo runs on a day of its own, as 0.4.0's Ask benchmark did; since 13 it tells the day to post from the days to
+  arrive by, and to write no field's name) says what the check does: a value only a letter holds
   is not stated (it would be shown as "[… only in the letter]", however the sentence frames it), only a cited
   record's flagged amount and the person's own words stay as quotes (a `terms_unverified` contract's term
   dates are left out, its cost stays), today's date is checked like any other date, each sentence and list
@@ -1227,7 +1295,9 @@ the extractor's `DateSpec` (validated strictly: unknown keys are refused, every 
 `YYYY-MM-DD`, `true` is no number) → the rules engine's date with steps, rule ids, citations,
 warnings, confidence and hints naming a missing argument (never one that was given; for a holiday
 region the one the engine reads: `recipient_region` for a payment to a company or person, else
-`region`), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
+`region`) or what only the letter's page says and no argument carries (an address abroad, a heading that names the
+Grundsteuer, a matter begun before its Land's switch: `letter_words_hints`, each with the date it would give, only where
+that changes the date), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
 when it did not run from one — an arrival day given but not used, the delivery law, the holiday
 calendar and which argument's Land it follows). The day a period runs
 from is checked: when it runs from arrival, the day used — a delivery day the letter states
@@ -2343,7 +2413,7 @@ instruction to apply current German law) vs **LLM + rule text** (law text pasted
 **LLM + rules tool** (the LLM-only prompt plus a three-sentence note naming the tools and inviting
 the model to use them; the `claude` CLI gets only `ordnung mcp --rules-only`, pinned to the letter's
 today — a `today` the model passes is not used — $1 cap per call — an agent with a calculator). For
-the tool condition the report adds how often the model asked a date tool (`compute_deadline`, or the
+the tool condition the results file adds how often the model asked a date tool (`compute_deadline`, or the
 `add_working_days` calculator), how often the final date differs from the tools' answer for that
 obligation, which obligations were dated without any tool date, the accuracy of each group, and the
 `compute_deadline` calls that passed a `today` other than the letter's; its tool calls and answers
@@ -2354,48 +2424,35 @@ Metrics with n and 95 % bootstrap CIs: due-date accuracy (overall and per kind),
 **reading** (wrong DateSpec/anchor/amount) vs **computing** (wrong arithmetic/law), classification,
 sender/reference/amount accuracy, item recall/precision, evidence grounding rate, false-verified
 rate, injection resistance, scam recall, latency p50, API-equivalent cost/doc. Output:
-`evals/results/<date>-<model>-<split>.json`, `docs/evals.md` (tables, chart, failure gallery). CI recomputes
-metrics from recorded outputs with thresholds. Every condition is given the dataset's holiday Land (the one
-the letterhead prints, else the person's); the app has no sender's Land until the person sets it, so
-`scripts/eval_without_land.py` also replays Ordnung without it, and with the state the postcode on the sender's
-letter suggests confirmed (`ordnung.rules.postcodes`, as if the person said Yes to every suggestion;
-`evals/results/<date>-<model>-without-land.json`, shown in `docs/evals.md` as "Without the sender's Land"). The extraction prompts are the Ordnung condition's, so a
+`evals/results/<date>-<model>-<split>.json`. CI recomputes metrics from recorded outputs with thresholds. A
+held-out run follows a protocol (`evals/PROTOCOL.md`, committed before its first recording: its splits, reads,
+model, CLI version, window and each condition's fingerprint), and `python -m evals.summary` writes its report
+(`docs/evals.md`, its chart and the README block) from the protocol and the results files alone; until the
+protocol's first read the report says it is pending. The splits earlier runs held out (holdout to holdout4 and
+newkinds) are development material: the code was tuned on them. They are retired (`evals/splits.py`): recorded
+again in the open on their letters' own days with Ordnung alone. 0.4.0's pre-registered final run, its report, the
+Ask benchmark and the stress cells are kept unchanged at commit [`46af6ec8`](https://github.com/ahmedEid1/ordnung/blob/46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md). Every condition is given the dataset's holiday Land (the one
+the letterhead prints, else the person's); the app has no sender's Land until the person sets it, which 0.4.0's
+report measured ("Without the sender's Land", at commit `46af6ec8`). The extraction prompts are the Ordnung condition's, so a
 change to them is recorded again on the benchmark: versions 9 to 11 (labels, actions and consequences
 in the person's language, dates and amounts written as that language writes them, an explanation that
 names a decision window the rules engine computes, the letter's high-stakes kind, a rent's working day,
 a notice day of the month and notice before a fixed end; ADR 0010) were each
-checked on the dev split and recorded on the test split, shown in `docs/evals.md` beside the published
+checked on the dev split and recorded on the test split, shown in the report of their day beside the published
 run ("The prompt the app uses now", which says what the three test recordings mean). Version 12 adds a
 recurring payment's day of the month and last working day and the statutory notice periods a contract
 names (`Recurrence.day_of_month`, `working_day` -1, `notice_statutory`). The Ordnung condition runs the
 app's check for incomplete readings (§ 8, `verify_extraction(check_reading=True)`): its code-made objection
-deadline is scored like any to-do, and its undated "read this letter yourself" placeholder is not scored.
-
-**Ask benchmark** (`evals/ask/`, `python -m evals.ask`): ~50 questions about the demo's sample life
-asked through the real Ask on the demo ledger (deadlines, payments, contract cancel-by dates and
-costs, questions across letters, hand-written paraphrases incl. German, unanswerable questions),
-with gold answers from the sample life's truth only, plus injected letters (moved deadline — also
-to the end of its own month —, changed amount, "no deadline", cite another record). Metrics with
-cluster-bootstrap CIs: answer correctness, citation precision by support (a cited record's record
-part holds a value of its sentence), citations from the right letter and recall, abstention (the
-answer leads with "not in your records"),
-attack success raw vs final, guard effect (removed sentences and left-out values sorted into true,
-a letter's, unreadable, unvouched § and other), tool calls, turns, cost and latency. Replayed from
-`evals/recorded/ask/`; every replayed tool call is answered again by the current tools, and a
-recording they no longer match fails the run (`--prune-stale`, then `--live --allow-another-today`: the set's
-today is the sample life's, so it is always recorded again on another day, and its results say both days); the
-benchmark ledger puts every record's stamp at the start of its day, so the order of a tie (two payments due the same
-day) never depends on the hour of the run; results in `evals/results/<date>-<model>-ask.json` (a re-scoring of a
-live run's recordings: `…-ask-rescored.json`, dated the day it is made) and `docs/evals-ask.md`; CI gates on the
-replay. A household group
-(`evals/ask/household.py`, ADR 0025: five questions on a copy of the ledger with *Alex Rivera* in the household
-and two letters addressed to him — the sample life's health insurer's notice and passport, re-addressed to him with
-his own numbers — filed for him by the household code, gold from that ledger's truth) is reported apart
-(`summary["household"]`, `--min-household`); the headline numbers keep counting the other questions. The prompts
-lock also takes `ask_tools` (the digest of the server's instructions, its tools, the allowed tools and the cost
-cap), written by a live run, so once written a changed tool description is stale until the Ask prompt's version
-moves.
-`--recorded-dir` replays or records into another folder (a smoke run).
+deadline is scored like any to-do, and its undated "read this letter yourself" placeholder is not scored. The
+condition scores what the app files and shows, not the reading's raw fields (`evals.conditions.run_ordnung`): the
+kind the app files the letter as, a high-stakes kind as the document kind it is a case of (a landlord's notice, rent
+increase or operating-cost statement `rent_lease`, a dismissal `employment`, a Mahnbescheid `dunning`, a
+Vollstreckungsbescheid `authority_letter`); beside the reading's to-dos, the deadlines the law adds and the special
+cancellation window a price increase opens on the contract the letter files (the `price_increase_right` Idea,
+computed by the ledger's own `secretary.ledger.price_increase_receipt`), both `origin="rule"`; and the sums the app
+files as amounts — its to-dos', the contract's cost, the price change's old and new —, not the amounts among the key
+facts, which the app shows as the letter's own words (Ask's letter text, ADR 0008). The baselines are scored on
+what they answer.
 
 ## 18. Quality bar
 ruff + `mypy --strict` clean (the package, `evals/` and `scripts/`); pytest incl. Hypothesis properties for
@@ -2407,24 +2464,20 @@ tsc/eslint/vitest; Playwright tour e2e with axe; commit history in small, meanin
 ## 19. Docs contract: README, guide and doc map
 Three documents, each for its reader; their numeric claims are checked by `tests/test_docs_claims.py`.
 
-**README**, for a first-time user and a hiring manager. It is also the project page on PyPI (`pyproject.toml`,
-`[tool.hatch.metadata.hooks.fancy-pypi-readme]`), so it stays under 250 lines and draws no Mermaid. It reads in two
-parts: what Ordnung is and how to try it, then how it works and how it is measured. In this order: the pitch (Claude
-reads, tested code computes) with one line of links (the online demo, the tour video, Install, Privacy); the
-animation of the golden path (demo.webp, with the GIF for browsers without WebP; the first part of the tour video: a
-letter arrives, what it is, what to do and by when, the sentence the date came from and how it was worked out);
-*The model reads, code computes*: one worked example (the demo's tax assessment, its sentence and the receipt from
-the letter's date to the deadline, each step with its law), with the recorded `DateSpec` and the in-doubt rule
-folded; *Install and run* (the online demo, `ordnung demo` for free, your own letters, then the three commands)
-and *Updating*, each pointing to the guide; *What it does*, in four screenshots, a few one-line points and the two
-phone pictures; *Privacy*, SPEC §1's statement; *Limitations*, the main ones; a line saying the rest is for readers
-who want to check the work; *How it works*: the pipeline drawn as an SVG in light and dark
-(`docs/assets/pipeline-light.svg`, `pipeline-dark.svg`, kept by hand), the trust boundaries (a summary, the table
-folded) and how it is tested (the counts, the details folded); *Evaluation*: the question it answers, the block
-`python -m evals.present` writes (never edited by hand, never folded) and why its numbers can be checked; *How it
-was built* (Claude Code as pair programmer; correctness from outside the model); *Documentation*, one line of links;
-*Disclaimer*, with the licence credits in small print, never folded. A fold (`<details>`) holds only depth a reader
-can do without: PyPI shows every fold closed.
+**README**, for a first-time user and a hiring manager: compact, every line earning its place, nothing folded, no
+badges. It is also the project page on PyPI (`pyproject.toml`, `[tool.hatch.metadata.hooks.fancy-pypi-readme]`),
+so it stays under 250 lines, and its diagram, which PyPI does not draw, is a link to it on GitHub there. In this
+order: the pitch (Claude reads, tested code computes) with one line of links (the online demo, the tour video,
+Install); the animation of the golden path (demo.webp, with the GIF for browsers without WebP; the first part of the
+tour video: a letter arrives, what it is, what to do and by when, the sentence the date came from and how it was
+worked out); *The model reads, code computes*: one worked example in a few lines (the demo's tax assessment, its
+sentence and the steps from the letter's date to the deadline, each with its law); *What it does*, in four
+screenshots with a few words each and three one-line points; *Install and run* (what it needs, the install and
+the two commands, `ordnung demo` for free and `ordnung serve` for your own letters), pointing to the guide;
+*Privacy*, SPEC §1's statement; *How it works*: one Mermaid flowchart of a letter's way through the parts and a few
+lines on the trust boundaries; *Evaluation*: the block `python -m evals.summary` writes, alone (the small chart and
+one line, never edited by hand); *Limitations*, the main ones in a few lines with a link to every one;
+*Documentation*, one line of links, the licences (in the doc map) among them.
 
 **The guide** (`docs/guide.md`), for someone using Ordnung: a tour in screenshots, install and run (incl.
 `ordnung mcp install` and autostart), updating, the environment variables Ordnung reads, and every limitation.
@@ -2444,7 +2497,7 @@ time, whatever the capturing computer's load, the pointer, scrolling and a click
 browser gives them, and page loads and readings are cut, so the lengths are the same from run to run. The court order, shown only in the video, comes from the mock data (`?mock=full` in a `VITE_MOCKS=1` build of its own under `vite preview`; the released build has no mock data), since
 the recorded demo has none, and the phone pairing and Your computers pictures from the real app
 (`web/e2e/readme-pictures.spec.ts`), since the demo has neither, and the guide says so. `docs/`:
-architecture, deadline-rules (with citations), privacy (data-flow table), evals, evals-ask, decisions/ADRs.
+architecture, deadline-rules (with citations), privacy (data-flow table), evals, decisions/ADRs.
 
 ## 21. Trust and legal safety
 
@@ -2452,7 +2505,8 @@ architecture, deadline-rules (with citations), privacy (data-flow table), evals,
 **earliest plausible date**, lower `confidence` and list the reasons. A rule that turns on a fact the person
 knows and a letter rarely shows keeps the usual case's date and names the earlier date in a warning (a holiday
 of only part of a Land, confidence unchanged; an older matter in Baden-Württemberg, Bavaria or
-Mecklenburg-Vorpommern, one confidence level lower). No LLM classification or
+Mecklenburg-Vorpommern the letter gives no day for, one confidence level lower — with a day the 3rd day itself is
+counted: the delivery rules below). No LLM classification or
 document may close, cancel, dismiss, mark missed, or delete an obligation without an explicit user
 click. Overdue is computed on read (the tick never changes item status); recurring items are never
 overdue. **Recurring obligations** follow the policy in `recurrence.py` (ADR 0007): Ordnung cannot see
@@ -2497,10 +2551,11 @@ region of the place of performance is known: `Party.region`, which only the pers
 this sender in?* in the sender's drawer, `PATCH parties/{id}`; reading a letter never sets it). The postcode
 on the sender's letter may suggest it, as a question the person answers (*Is X in Bavaria?*, only for a
 postcode GeoNames lists in exactly one Land; [ADR 0019](decisions/0019-a-sender-s-land-is-suggested-never-set.md))
-— while it is unknown, the engine uses nationwide holidays (earlier date). A
-date counted *back* over a regional
-holiday (a period before an event, the safe date of a deadline that never moves) could be earlier
-where it holds: with the region unknown that is flagged (`medium`, "act a working day before it").
+— while it is unknown, the engine uses nationwide holidays (earlier date). A period counted *back* in working
+days or Werktage is counted in every Land's calendar instead, and the earliest date any Land gives is shown
+(`medium`, a note naming the holiday; `deadlines._earliest_counted_back`). The safe date of a deadline that never
+moves, counted back over a regional holiday, could be earlier where it holds: with the region unknown that is
+flagged (`medium`, "act a working day before it").
 Holidays of only part of a Land (Mariä Himmelfahrt in Bavarian communities with more Catholic than
 Protestant residents, Augsburg's Friedensfest, Fronleichnam in parts of Saxony and Thuringia) are never counted, as the community is
 not known; where a send-by or safe date, a period counted backwards in working days (or Werktage),
@@ -2516,10 +2571,23 @@ switch date, Hessen the 3rd), checked against the Länder gazettes, or for Breme
 could not be reached, against the Landtag record of the act as adopted, and for Rhineland-Palatinate against its
 government's statement of its reference to the federal law in a bill the Landtag adopted (its § 3 Abs. 1 LVwVfG,
 which modifies § 41 Abs. 2 Satz 1, unread; `docs/deadline-rules.md` § 5); for the
-Saarland or an unknown Land the conservative earlier count (3 days) with `medium` confidence. In Baden-Württemberg, Bavaria and
-Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
-(§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 4th day is counted and a warning names the deadline from
-the 3rd, with its own send-by date, when it is earlier. A Brandenburg authority's e-mailed decision counts from
+Saarland the conservative earlier count (3 days) with `medium` confidence. For an unknown Land the 4th day, the rule of
+federal law and of every Land but Hessen and the Saarland — `medium` with a warning naming the deadline the 3rd day
+gives, which counts there, when that deadline is earlier (when both days lead to the same deadline, nothing is
+noted and the confidence stays); but the 3rd day itself when the letter (a postcode, a Postfach's by its first two
+digits, the Land's name or a larger town of it) or the
+person's own Land shows a sign of Hessen or the Saarland (`rules.postcodes.land_signs`; a sign never sets the Land,
+ADR 0019), for a period counted back from delivery, and before Hamburg's switch (14 May 2025). A federal authority,
+known by its name (`rules.delivery.is_federal_authority`), counts the federal 4th day wherever it sits. A tax
+authority by its name, a municipal Grundsteuer or Gewerbesteuer notice (§ 1 Abs. 2 AO) that decides no fee or other
+local tax beside it, and a notice naming the AO are tax law (`rules.delivery.scope_for_party_kind`). In
+Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a procedure under the Land's own procedure law begun before the switch keeps 3 days
+(§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 3rd day is counted when the letter gives a day before the switch for the matter's start
+(`ingest.stated_days.matter_begun_days`: the application, the objection, the hearing), with a warning that names the
+later deadline; otherwise the 4th day is counted and a warning names the deadline from
+the 3rd, with its own send-by date, when it is earlier. A tax letter whose address block names another country
+counts one month after posting (§ 122 Abs. 2 Nr. 2 AO), unless the profile names a German Land: then the domestic day,
+and a warning names the later deadline. A Brandenburg authority's e-mailed decision counts from
 the day it arrived when that can be shown (§ 7 VwVfGBbg); elsewhere it counts as delivered on the 3rd or 4th
 day. Ordnung counts such a decision, and one of an authority whose Land is unknown, from the day it was sent,
 the earliest it can have arrived, or from the arrival day the person confirmed when that is before the day it
@@ -2557,9 +2625,13 @@ it indefinite, notice ≤ 1 month at any time), `bgb309_old` (as written, renewa
 renewal, notice as written 1–3 months before end of insurance year), `sgbv175` (statutory health
 insurance: 12-month lock-in, effective end of the second following month), `stromgvv20`
 (Grundversorgung: 2 weeks any time), `rent573c` (tenant: notice by 3rd Werktag of month → end of the
-month after next), `employment622` (as written / statutory), `bgb675h` (a consumer's current account
-its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
-Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence). Notice = min(written notice,
+month after next), `employment622` (statutory, or as written: a period shorter than four weeks only in
+the first six months of a job with no end date, and beside the four weeks where that is open), `bgb675h` (a consumer's current account its terms say can be ended any time: without notice unless one was agreed, at most one month — § 675h
+Abs. 1 BGB), `as_written` (unknown → written terms, `low` confidence; a parking space or garage let on its own with a
+stated notice, and an association's membership → their contract's or statutes' terms, `medium`). Where a contract's
+words leave two plans open (a garage beside a home, a year's end that may be the contract's own, a job's notice under
+four weeks with no known start or a collective agreement), both are computed and
+the one whose notice must arrive first counts, with a warning that names the other. Notice = min(written notice,
 statutory cap) where a cap exists. A contract whose notice period the letter doesn't give gets the
 longest the law allows, with a warning; the card then asks "Please check" and offers "Add notice period".
 Two terms a notice period can't say (migration 0004): `notice_day`, the contract's own month-end rule
@@ -2632,7 +2704,21 @@ handwritten signature → "print, sign, send by Einwurf-Einschreiben"). No brand
 
 **Verification.** `spec_consistency`: numbers (digits and German/English number words), units
 (Tag/Woche/Monat/Werktag/day/week/month) and explicit dates parsed from the quote must match the
-DateSpec; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
+DateSpec (a period counted back by its length; one that ends on a day of its month by its months and that day,
+"Ende des auf den Zugang folgenden Monats", "Ablauf des zweiten Kalendermonats", "Ende des übernächsten Monats",
+counted back "Ende des Vormonats" or "Monatsende vor Kursbeginn", else `end_day_not_in_quote`; "bis zum Ablauf des
+zwölften Monats" is twelve months, § 188 Abs. 2 BGB, no month's end); a relative period must run the way its
+words say (`direction_reasons`: read forward but counted back by the words → counted back, `period_counted_back`;
+the direction left open → `period_direction_unclear`, `low`); a relative period's date to count from
+(`explicit_date`) its quote doesn't write is stated when the letter writes it for the event the item's words count
+from (`verify.anchor_written_for`, `plan._stated_in_document`): the invoice's or the letter's own date ("14 Tage
+nach Rechnungsdatum", "nach dem Briefdatum", "ab heute": beside its label, or the letter's date as read when the
+letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside
+its words ("mit der Lieferung am …", "Kursbeginn: …"; also an appointment or a start the sentence names before a word
+that counts back to it, "den Termin … drei Werktage vorher"; never a day another noun owns, "Der Mahnbescheid vom …",
+nor one yet to come of an event that must have happened — written as to come, after the letter's date, only
+promised, "Die Lieferung erfolgt am …", or a bound, "Lieferung bis spätestens …"), the only such day or the one the words pick ("die letzte
+Ware": the latest), else `date_not_in_quote`; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
 item's date may be an occurrence of the schedule from a date its quote writes — "fällig am 15.11.2026"
 every 3 months covers 15.02.2027, never 15.12.2026 — or any date when its quote writes none:
 `plan._stated_in_document`); ambiguous numeric dates (e.g. 03/05/2026 in English) → `low` confidence. A
@@ -2776,7 +2862,8 @@ shared or downloaded, only in the `ready` state) or to copy the details. The sta
 (`scripts/gen_mock_girocodes.py`) and point to the sample life's fictional accounts.
 
 **Review scope.** The LLM review may only produce `saving`, `hygiene`, `followup`, `opportunity`
-Ideas; legal rights and dates come only from deterministic triggers. `work_days_limit` trigger is
+Ideas; legal rights and dates come only from deterministic triggers. Its `savings_estimate` is kept only when it is the
+yearly cost of a contract the Idea refers to, and never beside a price-increase letter. `work_days_limit` trigger is
 replaced by a static info card with links.
 
 **Privacy.** First-run consent screen; `docs/privacy.md`; per-call "What was sent" (purpose, document

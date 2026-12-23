@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e40f6a7407dab90f5a4e5dcf550de87cec9b98adcd86972fdace910892df7752\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T04:57:26+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Keuperstadt – Zentrales Mahngericht, Mahnabteilung 9\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"26-5106642-0-3\"}],\"amounts\":[356.8,10.12,36,402.92],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid at Amtsgericht Keuperstadt\",\"quote\":\"Hierfür steht Ihnen eine Notfrist von zwei Wochen zur Verfügung; sie läuft ab der Zustellung, bei einer Ersatzzustellung also ab dem Tag der Übergabe an Ihren Mitbewohner.\",\"computation\":\"This is a court order (Vollstreckungsbescheid); no deemed-delivery rule applies, the service date itself governs. The letter states substitute service (Ersatzzustellung) occurred on 22.12.2026, when the document was handed to the adult cohabitant Malte Spatz; the letter itself confirms the Notfrist runs from that handover day. Day of service (22.12.2026, Tuesday) is not counted (§ 187 Abs. 1 BGB). The statutory Notfrist for Einspruch against a Vollstreckungsbescheid is two weeks (§ 700 Abs. 1, § 339 Abs. 1 ZPO). Two weeks from 22.12.2026 (same weekday) falls on Tuesday, 05.01.2027. This day is neither a Saturday/Sunday nor a public holiday in Baden-Württemberg (6 Jan is a Wednesday-irrelevant; 5 Jan itself is not a holiday), so no shift under § 222 Abs. 2 ZPO / § 193 BGB is needed. Court deadlines are capped at medium confidence per the applicable rules.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Outstanding enforceable amount (mobile-phone charges, interest, proceedings costs)\",\"quote\":\"Der Bescheid wird behandelt wie ein Versäumnisurteil mit vorläufiger Vollstreckbarkeit; die Antragstellerin darf aus ihm vollstrecken.\",\"computation\":\"The Vollstreckungsbescheid makes the undisputed part of the claim (EUR 402.92, consisting of principal EUR 356.80, interest EUR 10.12 and proportional dunning-procedure costs EUR 36.00) immediately and provisionally enforceable like a default judgment. No specific calendar payment deadline is stated in the letter; the creditor may enforce at any time from the date of this order. Because no fixed due date is given, none can be computed reliably; paying promptly (ideally before the Einspruch deadline if an Einspruch is not intended) avoids further enforcement costs.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":402.92}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter states substitute service (Ersatzzustellung) on 22.12.2026 to an adult cohabitant (Malte Spatz) rather than direct service to Lukas Feldspather; confirm with him whether he actually received the document on or around that date, since the two-week Einspruch deadline runs from that handover day.\",\"The earlier Mahnbescheid partial objection concerning Inkassokosten over EUR 83.54 has been referred separately to Amtsgericht Jaspisheim and is not affected by this Vollstreckungsbescheid; do not confuse the two proceedings.\",\"No specific payment due date is stated for the EUR 402.92 enforceable amount beyond the general statement that it is immediately enforceable; clarify directly with the creditor or the court if a grace period before enforcement actually begins is needed.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Keuperstadt – Zentrales Mahngericht, Mahnabteilung 9",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "26-5106642-0-3"
+        }
+      ],
+      "amounts": [
+        356.8,
+        10.12,
+        36,
+        402.92
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid at Amtsgericht Keuperstadt",
+          "quote": "Hierfür steht Ihnen eine Notfrist von zwei Wochen zur Verfügung; sie läuft ab der Zustellung, bei einer Ersatzzustellung also ab dem Tag der Übergabe an Ihren Mitbewohner.",
+          "computation": "This is a court order (Vollstreckungsbescheid); no deemed-delivery rule applies, the service date itself governs. The letter states substitute service (Ersatzzustellung) occurred on 22.12.2026, when the document was handed to the adult cohabitant Malte Spatz; the letter itself confirms the Notfrist runs from that handover day. Day of service (22.12.2026, Tuesday) is not counted (§ 187 Abs. 1 BGB). The statutory Notfrist for Einspruch against a Vollstreckungsbescheid is two weeks (§ 700 Abs. 1, § 339 Abs. 1 ZPO). Two weeks from 22.12.2026 (same weekday) falls on Tuesday, 05.01.2027. This day is neither a Saturday/Sunday nor a public holiday in Baden-Württemberg (6 Jan is a Wednesday-irrelevant; 5 Jan itself is not a holiday), so no shift under § 222 Abs. 2 ZPO / § 193 BGB is needed. Court deadlines are capped at medium confidence per the applicable rules.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Outstanding enforceable amount (mobile-phone charges, interest, proceedings costs)",
+          "quote": "Der Bescheid wird behandelt wie ein Versäumnisurteil mit vorläufiger Vollstreckbarkeit; die Antragstellerin darf aus ihm vollstrecken.",
+          "computation": "The Vollstreckungsbescheid makes the undisputed part of the claim (EUR 402.92, consisting of principal EUR 356.80, interest EUR 10.12 and proportional dunning-procedure costs EUR 36.00) immediately and provisionally enforceable like a default judgment. No specific calendar payment deadline is stated in the letter; the creditor may enforce at any time from the date of this order. Because no fixed due date is given, none can be computed reliably; paying promptly (ideally before the Einspruch deadline if an Einspruch is not intended) avoids further enforcement costs.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 402.92
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter states substitute service (Ersatzzustellung) on 22.12.2026 to an adult cohabitant (Malte Spatz) rather than direct service to Lukas Feldspather; confirm with him whether he actually received the document on or around that date, since the two-week Einspruch deadline runs from that handover day.",
+        "The earlier Mahnbescheid partial objection concerning Inkassokosten over EUR 83.54 has been referred separately to Amtsgericht Jaspisheim and is not affected by this Vollstreckungsbescheid; do not confuse the two proceedings.",
+        "No specific payment due date is stated for the EUR 402.92 enforceable amount beyond the general statement that it is immediately enforceable; clarify directly with the creditor or the court if a grace period before enforcement actually begins is needed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5089,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2112,
+      "cost_usd": 0.06249579999999999,
+      "duration_ms": 51598,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

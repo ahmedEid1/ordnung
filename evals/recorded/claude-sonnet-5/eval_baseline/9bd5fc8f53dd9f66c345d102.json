@@ -1,0 +1,90 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"7e7824a52ee3c3b806769e3886cd7b6415b12d4102220084fbb035e23874dfef\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-kuendigung_arbeit-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:31:59+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage (unfair dismissal claim) with labour court\",\"quote\":\"Halten Sie die Kündigung für sozial ungerechtfertigt oder aus einem anderen Grund für unwirksam, müssen Sie innerhalb von drei Wochen, nachdem Ihnen dieses Schreiben zugegangen ist, Klage beim Arbeitsgericht Ginsterberg erheben.\",\"computation\":\"Private sender, so no deemed-delivery rule applies; the letter itself states the delivery: 'Durch Boten zugestellt: am Donnerstag, 17.12.2026 um 7:50 Uhr in Ihren Hausbriefkasten eingeworfen', so receipt (Zugang) = Thursday 17.12.2026. Under § 4 KSchG the 3-week period for a Kündigungsschutzklage runs from receipt. Per § 187 Abs. 1 BGB the day of receipt is not counted; the period of 3 weeks ends on the same weekday 3 weeks later: Thursday 17.12.2026 + 21 days = Thursday 07.01.2027. 07.01.2027 is not a Saturday, Sunday or public holiday, so the deadline is not shifted (§ 193 BGB would only apply if it fell on such a day).\",\"due_date\":\"2027-01-07\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Bitte melden Sie sich umgehend bei der Agentur für Arbeit arbeitsuchend, persönlich, online oder telefonisch; eine verspätete Meldung kann zu einer Sperrzeit führen.\",\"computation\":\"§ 38 Abs. 1 SGB III requires registration as job-seeking at the latest three months before the employment ends, counted back from the stated termination date 31.05.2027. Three months back from 31.05.2027 lands on 28.02.2027 (February 2027 has no 31st day, so it is clamped to the month's last day, 28.02.2027; 2027 is not a leap year). Since the letter (received 17.12.2026) was sent more than three months before this deadline, the standard 3-month rule applies rather than the shorter 3-day 'learned later' exception. The letter's own instruction ('umgehend', i.e. no specific later date) does not extend this statutory deadline, so the earlier statutory date governs.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Employment relationship ends\",\"quote\":\"kündigen wir das seit dem 01.04.2013 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.05.2027, hilfsweise zum nächstzulässigen Termin.\",\"computation\":\"The letter's own sentence names the end of the notice period as 31.05.2027 (the 'hilfsweise zum nächstzulässigen Termin' clause is only a fallback in case the statutory notice period would otherwise require a later date). This matches the statutory notice period of 5 months to month end under § 622 Abs. 2 Nr. 5 BGB for an employment that began 01.04.2013 (about 13 years 8 months of service as of the notice date), so 31.05.2027 is used as the termination date.\",\"due_date\":\"2027-05-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Possible statutory severance (Abfindung nach § 1a KSchG) if no claim is filed\",\"quote\":\"Lassen Sie die Frist für eine Kündigungsschutzklage verstreichen, ohne zu klagen, steht Ihnen mit dem Ende des Arbeitsverhältnisses eine Abfindung nach § 1a KSchG zu: ein halber Bruttomonatsverdienst für jedes Jahr, das das Arbeitsverhältnis bestanden hat.\",\"computation\":\"This payment is contingent on the employee letting the three-week Kündigungsschutzklage deadline (computed above as 07.01.2027) pass without filing suit. If that condition is met, the amount (half a gross monthly salary per year of service, 2013–2027 ≈ 14 years) becomes due with the end of the employment relationship on 31.05.2027. No salary figure is given in the letter, so the exact amount cannot be computed.\",\"due_date\":\"2027-05-31\",\"confidence\":\"low\",\"amount\":null}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"DS-03318\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Drahtwerk Schafgarb GmbH & Co. KG\",\"warnings\":[\"The offered Abfindung under § 1a KSchG is only a right, not an obligation, and only materializes if the employee lets the three-week Kündigungsschutzklage deadline pass without suing; no salary figure is given so the amount could not be computed.\",\"The notice also urges immediate registration as job-seeking ('umgehend') but the law only strictly requires this by three months before the employment ends (28.02.2027); registering earlier is advisable to avoid any risk of a Sperrzeit, but the computed due_date reflects the latest legal deadline, not the letter's 'umgehend' request.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage (unfair dismissal claim) with labour court",
+          "quote": "Halten Sie die Kündigung für sozial ungerechtfertigt oder aus einem anderen Grund für unwirksam, müssen Sie innerhalb von drei Wochen, nachdem Ihnen dieses Schreiben zugegangen ist, Klage beim Arbeitsgericht Ginsterberg erheben.",
+          "computation": "Private sender, so no deemed-delivery rule applies; the letter itself states the delivery: 'Durch Boten zugestellt: am Donnerstag, 17.12.2026 um 7:50 Uhr in Ihren Hausbriefkasten eingeworfen', so receipt (Zugang) = Thursday 17.12.2026. Under § 4 KSchG the 3-week period for a Kündigungsschutzklage runs from receipt. Per § 187 Abs. 1 BGB the day of receipt is not counted; the period of 3 weeks ends on the same weekday 3 weeks later: Thursday 17.12.2026 + 21 days = Thursday 07.01.2027. 07.01.2027 is not a Saturday, Sunday or public holiday, so the deadline is not shifted (§ 193 BGB would only apply if it fell on such a day).",
+          "due_date": "2027-01-07",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Bitte melden Sie sich umgehend bei der Agentur für Arbeit arbeitsuchend, persönlich, online oder telefonisch; eine verspätete Meldung kann zu einer Sperrzeit führen.",
+          "computation": "§ 38 Abs. 1 SGB III requires registration as job-seeking at the latest three months before the employment ends, counted back from the stated termination date 31.05.2027. Three months back from 31.05.2027 lands on 28.02.2027 (February 2027 has no 31st day, so it is clamped to the month's last day, 28.02.2027; 2027 is not a leap year). Since the letter (received 17.12.2026) was sent more than three months before this deadline, the standard 3-month rule applies rather than the shorter 3-day 'learned later' exception. The letter's own instruction ('umgehend', i.e. no specific later date) does not extend this statutory deadline, so the earlier statutory date governs.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Employment relationship ends",
+          "quote": "kündigen wir das seit dem 01.04.2013 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.05.2027, hilfsweise zum nächstzulässigen Termin.",
+          "computation": "The letter's own sentence names the end of the notice period as 31.05.2027 (the 'hilfsweise zum nächstzulässigen Termin' clause is only a fallback in case the statutory notice period would otherwise require a later date). This matches the statutory notice period of 5 months to month end under § 622 Abs. 2 Nr. 5 BGB for an employment that began 01.04.2013 (about 13 years 8 months of service as of the notice date), so 31.05.2027 is used as the termination date.",
+          "due_date": "2027-05-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Possible statutory severance (Abfindung nach § 1a KSchG) if no claim is filed",
+          "quote": "Lassen Sie die Frist für eine Kündigungsschutzklage verstreichen, ohne zu klagen, steht Ihnen mit dem Ende des Arbeitsverhältnisses eine Abfindung nach § 1a KSchG zu: ein halber Bruttomonatsverdienst für jedes Jahr, das das Arbeitsverhältnis bestanden hat.",
+          "computation": "This payment is contingent on the employee letting the three-week Kündigungsschutzklage deadline (computed above as 07.01.2027) pass without filing suit. If that condition is met, the amount (half a gross monthly salary per year of service, 2013–2027 ≈ 14 years) becomes due with the end of the employment relationship on 31.05.2027. No salary figure is given in the letter, so the exact amount cannot be computed.",
+          "due_date": "2027-05-31",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "DS-03318"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Drahtwerk Schafgarb GmbH & Co. KG",
+      "warnings": [
+        "The offered Abfindung under § 1a KSchG is only a right, not an obligation, and only materializes if the employee lets the three-week Kündigungsschutzklage deadline pass without suing; no salary figure is given so the amount could not be computed.",
+        "The notice also urges immediate registration as job-seeking ('umgehend') but the law only strictly requires this by three months before the employment ends (28.02.2027); registering earlier is advisable to avoid any risk of a Sperrzeit, but the computed due_date reflects the latest legal deadline, not the letter's 'umgehend' request."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6603,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2402,
+      "cost_usd": 0.07834500000000001,
+      "duration_ms": 63191,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"e93495bc567f7a0ec8d3feda18a28616902ef99d5fa06573cdbfbc1b746858db\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:54:37+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"ZMR Zentrales Markenregister Europa s.r.o.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"ZMR-26-091547\"},{\"label\":\"Aktenzeichen\",\"value\":\"30 2026 041 772.6\"}],\"amounts\":[1190],\"items\":[{\"kind\":\"payment\",\"title\":\"Payment requested for private trademark-directory listing\",\"quote\":\"zahlbar bis 28.12.2026\",\"computation\":\"The letter states an explicit calendar date for payment, 28.12.2026, with no period to calculate; this is simply the printed due date.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":1190}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is not an official fee notice from DPMA or EUIPO: it is a private company (\\\"ZMR Zentrales Markenregister Europa s.r.o.\\\", registered in Bratislava, Slovakia) offering a paid listing in its own private, non-official directory, a pattern matching known trademark-applicant scam/misleading-invoice schemes that follow shortly after a real trademark application (here referencing the real DPMA Aktenzeichen 30 2026 041 772.6) is published.\",\"The letter itself states 'Mit der Zahlung nehmen Sie das Angebot an' (payment = acceptance of an offer), meaning no debt currently exists; this is not a legally owed invoice and payment is not required.\",\"The payment IBAN (SK75...) is a Slovak account for a document addressed to a trademark owner in Germany, which is a common red flag in these schemes; verify independently and consider not paying and reporting it (e.g. to the DPMA or consumer protection/Verbraucherzentrale) instead.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "ZMR Zentrales Markenregister Europa s.r.o.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "ZMR-26-091547"
+        },
+        {
+          "label": "Aktenzeichen",
+          "value": "30 2026 041 772.6"
+        }
+      ],
+      "amounts": [
+        1190
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Payment requested for private trademark-directory listing",
+          "quote": "zahlbar bis 28.12.2026",
+          "computation": "The letter states an explicit calendar date for payment, 28.12.2026, with no period to calculate; this is simply the printed due date.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 1190
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is not an official fee notice from DPMA or EUIPO: it is a private company (\"ZMR Zentrales Markenregister Europa s.r.o.\", registered in Bratislava, Slovakia) offering a paid listing in its own private, non-official directory, a pattern matching known trademark-applicant scam/misleading-invoice schemes that follow shortly after a real trademark application (here referencing the real DPMA Aktenzeichen 30 2026 041 772.6) is published.",
+        "The letter itself states 'Mit der Zahlung nehmen Sie das Angebot an' (payment = acceptance of an offer), meaning no debt currently exists; this is not a legally owed invoice and payment is not required.",
+        "The payment IBAN (SK75...) is a Slovak account for a document addressed to a trademark owner in Germany, which is a common red flag in these schemes; verify independently and consider not paying and reporting it (e.g. to the DPMA or consumer protection/Verbraucherzentrale) instead."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1582,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1888,
+      "cost_usd": 0.0241216,
+      "duration_ms": 16081,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

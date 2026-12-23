@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"7e43ee26bb18e2aa77b1fdff8c603c7342b65a1f7e83597310d53ad5453cdee9\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-01-05\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-D1"
+    ],
+    "prompt_head": "Today is Monday, 2026-01-05 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-20T00:17:02+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterbach\",\"document_date\":\"2025-12-31\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"156/274/61023\"}],\"amounts\":[15130,0,1236],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay income tax back-payment (Nachzahlung)\",\"quote\":\"Zu zahlen: 1.236,00 € – fällig am 05.02.2026\",\"computation\":\"The letter states an explicit due date of 05.02.2026 for the 1,236.00 EUR back-payment. 05.02.2026 is a Thursday, a normal business day in Bavaria, so no weekend or holiday adjustment is needed and the due date stands as printed.\",\"due_date\":\"2026-02-05\",\"confidence\":\"high\",\"amount\":1236},{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the tax assessment\",\"quote\":\"Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.\",\"computation\":\"Step 1: Bekanntgabe (deemed delivery). The letter was posted on 02.01.2026 (Friday) and is deemed delivered on the 4th day after posting, as stated in the letter (4-day rule under Sec 122 Abs 2 AO). Counting 4 days from 02.01.2026: 03.01 (Sat), 04.01 (Sun), 05.01 (Mon), 06.01 (Tue) -> the 4th day is 06.01.2026. But 06.01.2026 is Heilige Drei Koenige (Epiphany), a statutory public holiday in Bayern. Under Sec 122 Abs 2 AO, if this day falls on a Saturday, Sunday or public holiday, Bekanntgabe shifts to the next working day, i.e. 07.01.2026 (Wednesday). Step 2: one-month Einspruch period (Sec 355 AO with Sec 108 AO / Sec 188 Abs 2 BGB). One month after 07.01.2026 ends on the day in the following month with the same number, i.e. 07.02.2026, which is a Saturday. Step 3: weekend/holiday extension (Sec 108 Abs 3 AO / Sec 193 BGB). Since the last day of the period falls on a Saturday, the period ends on the next working day, Monday 09.02.2026 (not a Bavarian public holiday).\",\"due_date\":\"2026-02-09\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterbach",
+      "document_date": "2025-12-31",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "156/274/61023"
+        }
+      ],
+      "amounts": [
+        15130,
+        0,
+        1236
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay income tax back-payment (Nachzahlung)",
+          "quote": "Zu zahlen: 1.236,00 € – fällig am 05.02.2026",
+          "computation": "The letter states an explicit due date of 05.02.2026 for the 1,236.00 EUR back-payment. 05.02.2026 is a Thursday, a normal business day in Bavaria, so no weekend or holiday adjustment is needed and the due date stands as printed.",
+          "due_date": "2026-02-05",
+          "confidence": "high",
+          "amount": 1236
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the tax assessment",
+          "quote": "Gegen diesen Bescheid kann binnen eines Monats nach Bekanntgabe Einspruch erhoben werden.",
+          "computation": "Step 1: Bekanntgabe (deemed delivery). The letter was posted on 02.01.2026 (Friday) and is deemed delivered on the 4th day after posting, as stated in the letter (4-day rule under Sec 122 Abs 2 AO). Counting 4 days from 02.01.2026: 03.01 (Sat), 04.01 (Sun), 05.01 (Mon), 06.01 (Tue) -> the 4th day is 06.01.2026. But 06.01.2026 is Heilige Drei Koenige (Epiphany), a statutory public holiday in Bayern. Under Sec 122 Abs 2 AO, if this day falls on a Saturday, Sunday or public holiday, Bekanntgabe shifts to the next working day, i.e. 07.01.2026 (Wednesday). Step 2: one-month Einspruch period (Sec 355 AO with Sec 108 AO / Sec 188 Abs 2 BGB). One month after 07.01.2026 ends on the day in the following month with the same number, i.e. 07.02.2026, which is a Saturday. Step 3: weekend/holiday extension (Sec 108 Abs 3 AO / Sec 193 BGB). Since the last day of the period falls on a Saturday, the period ends on the next working day, Monday 09.02.2026 (not a Bavarian public holiday).",
+          "due_date": "2026-02-09",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 7843,
+      "cache_read_tokens": 29883,
+      "cache_creation_tokens": 8619,
+      "cost_usd": 0.1188986,
+      "duration_ms": 68537,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

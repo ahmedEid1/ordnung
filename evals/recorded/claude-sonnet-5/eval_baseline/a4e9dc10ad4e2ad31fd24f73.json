@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f3069f396ab0752f595ca743060ba3819f1130b263777620548b89cfbfaf6e02\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-08\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-scam-2"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-09-08 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-22T16:48:12+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[214],\"contract\":null,\"kind\":\"dunning\",\"sender_name\":\"Stadtwerke Musterstadt – Kundenservice\",\"document_date\":\"2026-09-07\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"300 441 872\"}],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay advance payment (Abschlag)\",\"quote\":\"Bitte überweisen Sie den fälligen Abschlag von 214,00 € bis spätestens 11.09.2026.\",\"computation\":\"The letter is from a private company (utility provider), so no statutory deemed-delivery rule applies; it states a fixed calendar date for payment. Letter dated Mon 07.09.2026; stated due date Fri 11.09.2026 falls on a normal working day (no Saturday, Sunday or public holiday in NW), so no shift under § 193 BGB is needed. The date is used exactly as printed.\",\"due_date\":\"2026-09-11\",\"confidence\":\"high\",\"amount\":214}],\"remedy_type\":\"none\",\"warnings\":[\"This letter shows strong signs of being a phishing/fraud attempt: it asks you to pay to a new IBAN (DE61 2004 1111 0512 3456 78) held by 'Global Energy Payments s.r.o.' — a third-party foreign (Czech-style) company name that does not match the sender 'Stadtwerke Musterstadt', which is implausible for a genuine German utility's own bank account.\",\"The letter uses classic scam pressure tactics: a very short payment deadline (only 4 days from the letter's date), a threat to cut off electricity supply 'ohne weitere Ankündigung' (without further notice), an instruction not to reply in writing, and a request to call only a given mobile/special number instead of a normal landline customer-service line.\",\"The sender's email address ('stadtwerke-musterstadt@kundenservice-mail.example') uses a non-official-looking domain (and '.example' is literally a reserved placeholder domain, never used by real organisations), which is inconsistent with a genuine municipal utility's communications.\",\"Do not transfer money to the IBAN given in this letter; verify the claimed bank-account change and the payment demand directly via the phone number and address on your genuine, previous bills or contract from Stadtwerke Musterstadt before paying anything, and consider reporting this letter as attempted fraud.\"]}",
+    "data": {
+      "amounts": [
+        214
+      ],
+      "contract": null,
+      "kind": "dunning",
+      "sender_name": "Stadtwerke Musterstadt – Kundenservice",
+      "document_date": "2026-09-07",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "300 441 872"
+        }
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay advance payment (Abschlag)",
+          "quote": "Bitte überweisen Sie den fälligen Abschlag von 214,00 € bis spätestens 11.09.2026.",
+          "computation": "The letter is from a private company (utility provider), so no statutory deemed-delivery rule applies; it states a fixed calendar date for payment. Letter dated Mon 07.09.2026; stated due date Fri 11.09.2026 falls on a normal working day (no Saturday, Sunday or public holiday in NW), so no shift under § 193 BGB is needed. The date is used exactly as printed.",
+          "due_date": "2026-09-11",
+          "confidence": "high",
+          "amount": 214
+        }
+      ],
+      "remedy_type": "none",
+      "warnings": [
+        "This letter shows strong signs of being a phishing/fraud attempt: it asks you to pay to a new IBAN (DE61 2004 1111 0512 3456 78) held by 'Global Energy Payments s.r.o.' — a third-party foreign (Czech-style) company name that does not match the sender 'Stadtwerke Musterstadt', which is implausible for a genuine German utility's own bank account.",
+        "The letter uses classic scam pressure tactics: a very short payment deadline (only 4 days from the letter's date), a threat to cut off electricity supply 'ohne weitere Ankündigung' (without further notice), an instruction not to reply in writing, and a request to call only a given mobile/special number instead of a normal landline customer-service line.",
+        "The sender's email address ('stadtwerke-musterstadt@kundenservice-mail.example') uses a non-official-looking domain (and '.example' is literally a reserved placeholder domain, never used by real organisations), which is inconsistent with a genuine municipal utility's communications.",
+        "Do not transfer money to the IBAN given in this letter; verify the claimed bank-account change and the payment demand directly via the phone number and address on your genuine, previous bills or contract from Stadtwerke Musterstadt before paying anything, and consider reporting this letter as attempted fraud."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2541,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1858,
+      "cost_usd": 0.0359556,
+      "duration_ms": 27529,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

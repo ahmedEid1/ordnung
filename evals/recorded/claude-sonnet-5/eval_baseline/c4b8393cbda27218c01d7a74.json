@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"01ce5fc8e8c63f03baa3a5cb31d499898ba22e5946227005f0849a2ab4d5b2cd\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-fine_bussgeld-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-09-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:56:10+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[70,25,3.5,98.5],\"contract\":null,\"document_date\":\"2026-09-15\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Sie können gegen diesen Bescheid binnen zwei Wochen nach Zustellung Einspruch einlegen – schriftlich oder zur Niederschrift beim Kreis Musterland – Bußgeldstelle.\",\"computation\":\"This is a formal delivery (Postzustellungsurkunde); the attached delivery envelope copy states 'zugestellt am 19.09.2026' (a Saturday). Per the rules for formal delivery, this stated date is the delivery day itself, with no days added (never the 3rd/4th-day rule, even though the remedy clause says 'nach Zustellung'). The two-week Einspruch period under § 67 OWiG / § 193 BGB therefore starts the day after delivery (Sep 20, 2026, not counted) and runs to the same weekday two weeks later: Sep 19 + 14 days = Sat, 3 Oct 2026. That day is both a Saturday and the nationwide holiday Tag der Deutschen Einheit, so under § 193 BGB the deadline moves to the next working day. Sun 4 Oct is not a working day; Mon 5 Oct 2026 is a normal working day in NRW (where the Kreis sits) and not a holiday, so the deadline falls on that day.\",\"due_date\":\"2026-10-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (Geldbuße, Gebühr, Auslagen)\",\"quote\":\"Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.\",\"computation\":\"Payment is due two weeks after the notice becomes final (Rechtskraft), which occurs once the Einspruch period lapses without an Einspruch being filed. The Einspruch deadline was computed as Mon, 5 Oct 2026 (see the Einspruch item), so Rechtskraft begins the following day, Tue, 6 Oct 2026. Two weeks later, counted to the same weekday (§§ 187, 188 BGB), falls on Tue, 20 Oct 2026, which is neither a weekend day nor a holiday in NRW, so no shift under § 193 BGB is needed.\",\"due_date\":\"2026-10-20\",\"confidence\":\"medium\",\"amount\":98.5}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"7.3-OWi-2026-88213\"},{\"label\":\"Kennzeichen\",\"value\":\"MS-MB 77\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Kreis Musterland – Bußgeldstelle\",\"warnings\":[\"The payment deadline (2026-10-20) assumes no Einspruch is filed; if an Einspruch is lodged by the 2026-10-05 deadline, the notice does not become final (Rechtskraft) and this payment date no longer applies.\",\"The delivery envelope shows the notice was formally served on a Saturday (19.09.2026, Postzustellungsurkunde); this is the legally effective delivery date and was used as-is without adding any days, per the rules for formal (yellow-envelope) delivery.\"]}",
+    "data": {
+      "amounts": [
+        70,
+        25,
+        3.5,
+        98.5
+      ],
+      "contract": null,
+      "document_date": "2026-09-15",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Sie können gegen diesen Bescheid binnen zwei Wochen nach Zustellung Einspruch einlegen – schriftlich oder zur Niederschrift beim Kreis Musterland – Bußgeldstelle.",
+          "computation": "This is a formal delivery (Postzustellungsurkunde); the attached delivery envelope copy states 'zugestellt am 19.09.2026' (a Saturday). Per the rules for formal delivery, this stated date is the delivery day itself, with no days added (never the 3rd/4th-day rule, even though the remedy clause says 'nach Zustellung'). The two-week Einspruch period under § 67 OWiG / § 193 BGB therefore starts the day after delivery (Sep 20, 2026, not counted) and runs to the same weekday two weeks later: Sep 19 + 14 days = Sat, 3 Oct 2026. That day is both a Saturday and the nationwide holiday Tag der Deutschen Einheit, so under § 193 BGB the deadline moves to the next working day. Sun 4 Oct is not a working day; Mon 5 Oct 2026 is a normal working day in NRW (where the Kreis sits) and not a holiday, so the deadline falls on that day.",
+          "due_date": "2026-10-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (Geldbuße, Gebühr, Auslagen)",
+          "quote": "Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.",
+          "computation": "Payment is due two weeks after the notice becomes final (Rechtskraft), which occurs once the Einspruch period lapses without an Einspruch being filed. The Einspruch deadline was computed as Mon, 5 Oct 2026 (see the Einspruch item), so Rechtskraft begins the following day, Tue, 6 Oct 2026. Two weeks later, counted to the same weekday (§§ 187, 188 BGB), falls on Tue, 20 Oct 2026, which is neither a weekend day nor a holiday in NRW, so no shift under § 193 BGB is needed.",
+          "due_date": "2026-10-20",
+          "confidence": "medium",
+          "amount": 98.5
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "7.3-OWi-2026-88213"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "MS-MB 77"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Kreis Musterland – Bußgeldstelle",
+      "warnings": [
+        "The payment deadline (2026-10-20) assumes no Einspruch is filed; if an Einspruch is lodged by the 2026-10-05 deadline, the notice does not become final (Rechtskraft) and this payment date no longer applies.",
+        "The delivery envelope shows the notice was formally served on a Saturday (19.09.2026, Postzustellungsurkunde); this is the legally effective delivery date and was used as-is without adding any days, per the rules for formal (yellow-envelope) delivery."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5926,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2538,
+      "cost_usd": 0.07256979999999999,
+      "duration_ms": 57816,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
