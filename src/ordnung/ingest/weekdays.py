@@ -6,17 +6,19 @@ tells which. The reading takes the date, so a person who should have come on Wed
 This module checks, in code and on the letter's own text, the date of every to-do:
 
 * :func:`find_slip` (verify stage) looks at the weekday right beside the to-do's date where its sentence stands: before
-  it ("Mittwoch, den 21.05.2026", "Mi., 21.05.2026", "Wed 21 May 2026", "Wednesday" on the line or in the cell above)
-  or after it ("21.05.2026 (Mittwoch)", "21 May 2026, a Wednesday"), in German or English, in full or cut short, with
-  the date in any form :mod:`~ordnung.ingest.written_dates` reads. A weekday belongs to a date only when nothing but
-  punctuation, an article, a "Datum:" label or, on one line, the time of day stands between them. A period the to-do
-  counts from a day the letter names is checked by that day. Never
+  it ("Mittwoch, den 21.05.2026", "Mi., 21.05.2026", "Wed 21 May 2026") or after it ("21.05.2026 (Mittwoch)", "21 May
+  2026, a Wednesday"), in German or English, in full or cut short, with the date in any form
+  :mod:`~ordnung.ingest.written_dates` reads. Both stand on one line with nothing but punctuation or an article between
+  them; only a sentence may break there ("am Mittwoch, dem" over "21.05.2026"). A weekday that ends the line above may
+  be anything: the row before in a plan of treatments, a day of training, a patient's surname. A period the to-do counts
+  from a day the letter names is checked by that day. Never
 
   - a date without its year (which year's calendar?) or one that reads two ways (03/05/2026);
   - a weekday of a list or a range ("Mo, Di", "Montag bis Mittwoch"), of a series ("jeden Mittwoch") or of opening
-    hours ("Sprechzeiten: Mi" above the date, "21.05.2026, Mi 9-12 Uhr");
-  - a person or a firm of that name ("bei Frau Dr. Montag, 21.05.2026", "Muster SA": :data:`_PERSON`);
-  - a weekday between two dates that fits the other one, or stands on the other one's line (a table of days);
+    hours ("21.05.2026, Mi 9-12 Uhr");
+  - a word that may be a person's or a firm's name ("bei Frau Dr. Montag, 21.05.2026", "Eva Sonntag, 21.05.2026",
+    "Muster SA": :func:`_named`);
+  - a weekday between two dates (a row of days);
   - a date elsewhere in the letter that is not the to-do's: its mismatch says nothing about this one. An appointment's
     own day may stand in its sentence without a weekday and in the block below with one: any place the letter writes
     that day counts for it;
@@ -39,9 +41,8 @@ This module checks, in code and on the letter's own text, the date of every to-d
   functions above do so for a day the to-do's own sentence names; :func:`start_slips` and :func:`settle_start` for a
   start the letter writes anywhere: the server's note "Zugestellt am Mittwoch, den 21.05.2026", a posting day, the
   letter's own date, the end of a job. The whole letter is looked at once, whatever sentence a to-do quotes: a date it
-  writes with the wrong weekday and nowhere with the right one. The letter's own date only on one line (opening hours
-  stand above it). :func:`moved_start` gives the same facts with that day moved, the to-do is counted again, and a
-  start that makes no difference to its date is never mentioned.
+  writes with the wrong weekday and nowhere with the right one. :func:`moved_start` gives the same facts with that day
+  moved, the to-do is counted again, and a start that makes no difference to its date is never mentioned.
 
 The rule never moves a payment or a deadline later than the date printed, so no wording in a letter can use it to push
 one back; the letter's hidden text is not read.
@@ -101,21 +102,15 @@ _NAME = (
     rf"(?<![\w-])(?:(?i:(?:{'|'.join(_FULL)})(?: ?(?:vormittag|nachmittag|mittag|morgen|abend|früh))?)"
     rf"|(?:{_SHORT_NAMES})\b\.?)(?![\w-])"
 )
-_WEEKDAY = re.compile(_NAME)
-#: What may stand between a weekday and its date: at most one line's end or cell border, punctuation, the time of day, an
-#: article, a "Datum:" label ("Mittwoch, den 21.05.2026", "Wednesday the 21st of May 2026", "Mittwoch · 21.05.2026",
-#: "Mittwoch, 17:30 Uhr, 21.05.2026", "Mittwoch" over "21.05.2026", "Tag: Mittwoch" over "Datum: 21.05.2026") …
+#: What may stand between a weekday and its date: punctuation, a cell's border, an article. The line ends there only after
+#: a comma or that article, where a sentence goes on.
 _SPACE = r"[^\S\n]*"
-_JOIN = rf"{_SPACE}[,:|/(\[·•]?{_SPACE}(?:-{_SPACE})?\n?{_SPACE}[|(\[]?{_SPACE}"
-#: A time of day on the date's own line — over it, it may be a weekly hour — and never "20.05", a day without its year.
-_CLOCK = (
-    r"(?i:(?:um|ab|gegen|at)\s{1,2})?\d{1,2}(?::\d{2}(?:\s?(?i:uhr|h\b))?|(?:\.\d{2})?\s?(?i:uhr|h\b))(?!\d)"
-)
-_TO_DATE = rf"{_JOIN}(?:{_CLOCK}{_SPACE}[,:|/(\[·•-]?{_SPACE})?(?i:(?:den|dem|der|the|am|d\.|datum:?|date:?)\s{{1,3}})?"
-#: … and between a date and the weekday after it ("21.05.2026 (Mittwoch)", "Datum: 21.05.2026" over "Wochentag: Mittwoch").
-_TO_DAY = rf"{_JOIN}(?:an?\s|eine?m?\s|dem\s|(?i:(?:wochentag|tag|weekday|day):\s?))?"
-_BEFORE = re.compile(rf"(?P<day>{_NAME})(?P<gap>{_TO_DATE})\Z")
-_AFTER = re.compile(rf"^(?P<gap>{_TO_DAY})(?P<day>{_NAME})")
+_JOIN = rf"{_SPACE}(?:[:|/(\[·•-]{_SPACE}|,{_SPACE}\n?)?"
+_TO_DATE = rf"{_JOIN}(?:(?i:den|dem|der|the|am|d\.)\s{{1,3}})?"
+#: … and between a date and the weekday after it.
+_TO_DAY = rf"{_JOIN}(?:an?\s|eine?m?\s|dem\s)?"
+_BEFORE = re.compile(rf"(?P<day>{_NAME}){_TO_DATE}\Z")
+_AFTER = re.compile(rf"^{_TO_DAY}(?P<day>{_NAME})")
 #: After a weekday that follows its date, its cell or its part of the sentence ends, or a time of day comes: "21.05.2026
 #: (Mi)", "21.05.2026, Mittwoch, 17:30 Uhr", never "21.05.2026, Mittwoch ist geschlossen" or "Mi 9-12 Uhr".
 _ENDS = re.compile(
@@ -126,34 +121,20 @@ _ENDS = re.compile(
 _AND = r"[\s.,/&+|()-]{0,6}(?:(?i:und|bis|auf|and|to|oder|or|sowie|through|until)\b[\s.]{0,3})?"
 _LIST_BEFORE = re.compile(rf"{_NAME}{_AND}$")
 _LIST_AFTER = re.compile(rf"^{_AND}{_NAME}")
-#: A series' weekday, the day a night ends on ("in der Nacht zum Freitag, 21.05.2026"), or a line that says when an office
-#: is open.
+#: A series' weekday, or the day a night ends on ("in der Nacht zum Freitag, 21.05.2026").
 _SERIES = re.compile(
     r"(?i:\b(?:jede[nmrs]?|immer|jeweils|every|each|always)\s+(?:am\s+|on\s+)?|\bnacht\s+(?:zum|auf)\s+)$"
 )
-#: A person or a firm of that name, never the day: Montag, Freitag and Sonntag are surnames, and a letter names its doctor
-#: or adviser right before the date ("bei Frau Dr. Anna Montag, 21.05.2026", "Kursleitung: Petra Freitag" over it). Only
-#: names stand between the title, the role or "bei" and the weekday; a comma or a small word ("am") ends them. A day cut
-#: short is a name only right after the title ("Frau Mo", never "Dr. Muster Mi., 21.05.2026").
-_NAMES = r"(?:(?:[A-ZÄÖÜ][\w.-]*|(?:med|dent|vet|jur|phil|rer|nat)\.|von|van|de)[^\S\n]+)"
-_TITLE = r"(?<!\w)(?:Frau|Fr\.|Herrn?|Hr\.|Familie|Fam\.|Dr\.|Prof\.|Mrs?\.?|Ms\.?|Miss|Firma|Fa\.|Kanzlei)[^\S\n]+"
-_TITLED = re.compile(rf"{_TITLE}\Z")
-_PERSON = re.compile(
-    rf"(?:{_TITLE}{_NAMES}{{0,4}}"
-    r"|(?i:leitung|leiter|partner|berater|behandler|bearbeiter|lehrer|trainer|therapeut|betreuer|dozent|referent|erzieher"
-    rf"|kontakt|arzt|ärzt)(?:in)?(?::[^\S\n]*{_NAMES}{{0,3}}|[^\S\n]+{_NAMES}{{1,3}})"
-    rf"|(?<!\w)(?:bei|mit|with)[^\S\n]+{_NAMES}{{1,2}})\Z"
+#: Montag, Freitag and Sonntag are surnames, SA is a company's form and SAT an abbreviation: right after a word with a
+#: capital ("Frau Montag", "Petra Freitag", "Dr. med. Sonntag", "Beispielbau SA"), unless it opens the sentence ("Am
+#: Freitag"), nobody can tell them from the day. Any other weekday's name is a person's only after a title ("Frau Do").
+_ALSO_NAMES = ("montag", "freitag", "sonntag", "monday", "friday", "sunday")
+_AFTER_A_WORD = re.compile(
+    r"\b(?!(?i:am|bis|ab|vom|zum|den|der|on|by|until|from|this|next)\b)(?:[A-ZÄÖÜ][\w-]*\.?|\w+\.)[^\S\n]+\Z"
 )
-#: … and these capitals after an ordinary word are an abbreviation ("Montage SAT, 21.05.2026", the company "Muster SA").
-_ABBREVIATIONS = ("SA", "SAT")
-_AFTER_A_WORD = re.compile(r"[A-ZÄÖÜ][a-zäöüß][\w-]*[^\S\n]+\Z")
-_HOURS = re.compile(
-    r"(?i:öffnungszeit|sprechzeit|sprechstunde|sprechtag|servicezeit|geöffnet|geschlossen|ruhetag|erreichbar|opening"
-    r"|office\s+hours|\bhours\b|\bopen\b|\bclosed\b)"
-)
+_AFTER_A_TITLE = re.compile(r"\b(?:Frau|Fr\.|Herrn?|Hr\.|Familie|Mrs?\.?|Ms\.?)[^\S\n]+\Z")
 #: How far around a date a weekday, and around the weekday what it belongs to, is looked for (characters).
 _REACH = 48
-_LINE_REACH = 160
 #: How far (days) after the letter's own date the same day a year on is still the one it means (:attr:`WeekdaySlip.year_on`).
 _YEAR_REACH = 183
 
@@ -161,14 +142,12 @@ _YEAR_REACH = 183
 @dataclass(frozen=True)
 class WeekdaySlip:
     """A weekday the letter writes beside a date it does not fit: ``printed`` the date, ``weekday`` the day of the week
-    written (Monday = 0), ``statement`` the letter's words, ``grounding`` how their page was read, ``one_line`` whether
-    both stand on one line."""
+    written (Monday = 0), ``statement`` the letter's words, ``grounding`` how their page was read."""
 
     printed: date
     weekday: int
     statement: str
     grounding: Grounding = "verified"
-    one_line: bool = True
 
     @property
     def before(self) -> date:
@@ -229,38 +208,23 @@ def _number(name: str) -> int:
     return next(number for full, number in _FULL.items() if folded.startswith(full))
 
 
-def _belongs(text: str, start: int, end: int, name: str, gap: str, *, before: bool) -> bool:
-    """Whether the weekday ``name`` at ``text[start:end]`` is one day's, and the date's beside it (``before``: it stands
-    before its date, else after): no list, range or series, no person of that name, no line of opening hours, and no
-    other date it stands with — one it fits, one on its own line when ours is on another, or one just as near."""
+def _named(lead: str, name: str) -> bool:
+    """Whether the weekday ``name`` right after ``lead`` may be a person's or a firm's name (:data:`_ALSO_NAMES`)."""
+    also = name.casefold() in _ALSO_NAMES or name in ("SA", "SAT")
+    return bool(_AFTER_A_TITLE.search(lead) or (also and _AFTER_A_WORD.search(lead)))
+
+
+def _belongs(text: str, start: int, end: int, *, before: bool) -> bool:
+    """Whether the weekday at ``text[start:end]`` is one day's, and the date's beside it (``before``: it stands before
+    its date, else after): no list, range or series, nobody's name, and no other date on its other side."""
     lead, rest = text[max(0, start - _REACH) : start], text[end : end + _REACH]
     if _LIST_BEFORE.search(lead) or _LIST_AFTER.search(rest) or _SERIES.search(lead):
         return False
-    short = name.rstrip(".").capitalize() in _SHORT
-    if (_TITLED if short else _PERSON).search(lead) or (
-        name in _ABBREVIATIONS and _AFTER_A_WORD.search(lead)
-    ):
-        return False
-    if _HOURS.search(text[max(0, start - _LINE_REACH) : start].rpartition("\n")[2]):
+    if _named(lead, text[start:end]):
         return False
     if before:
-        others = [(day, lead[to:]) for _, to, day in _dated(lead) if re.fullmatch(_TO_DAY, lead[to:])]
-    else:
-        if "\n" in gap and not re.match(rf"{_SPACE}(?:\n|$)", text[end : end + _REACH]):
-            return False  # on the next line it must stand alone: "21.05.2026" over "Mittwoch 9-12 Uhr"
-        others = [(day, rest[:at]) for at, _, day in _dated(rest) if re.fullmatch(_TO_DATE, rest[:at])]
-    ours = "\n" not in gap  # whether the weekday stands on its date's line
-    for day, between in others:
-        if day is None or day.weekday() == _number(name):
-            return False  # the other date's own (or one without a year, which may be)
-        theirs = "\n" not in between
-        if theirs or (not ours and not before):
-            return False  # as near to the other date; a cell between two others is the lower one's
-    return True
-
-
-def _dated(text: str) -> list[tuple[int, int, date | None]]:
-    return [(start, end, mention.as_date()) for start, end, mention in date_spans(text)]
+        return not any(re.fullmatch(_TO_DAY, lead[to:]) for _, to, _ in date_spans(lead))
+    return not any(re.fullmatch(_TO_DATE, rest[:at]) for at, _, _ in date_spans(rest))
 
 
 def _written(text: str, start: int, end: int) -> list[tuple[int, str]]:
@@ -273,14 +237,12 @@ def _written(text: str, start: int, end: int) -> list[tuple[int, str]]:
         to = at + len(match["day"])
         # cut off at the reach: a name must begin where it seems to
         whole = at == 0 or not re.match(r"[\w-]", text[at - 1])
-        if whole and _belongs(text, at, to, match["day"], match["gap"], before=True):
+        if whole and _belongs(text, at, to, before=True):
             found.append((_number(match["day"]), text[at:end]))
     match = _AFTER.search(text[end : end + _REACH])
     if match is not None:
         at, to = end + match.start("day"), end + match.end("day")
-        if _ENDS.search(text[to : to + _REACH]) and _belongs(
-            text, at, to, match["day"], match["gap"], before=False
-        ):
+        if _ENDS.search(text[to : to + _REACH]) and _belongs(text, at, to, before=False):
             found.append((_number(match["day"]), text[start:to]))
     return found
 
@@ -302,7 +264,7 @@ def _places(text: str, page: int, grounding: Grounding) -> list[_Place]:
             number, raw = written[0]
             words = re.sub(r"\s+", " ", raw).strip(" ,|·•")
             words += ")" if "(" in words else "]" if "[" in words else ""
-            slip = WeekdaySlip(day, number, words, grounding, one_line="\n" not in raw)
+            slip = WeekdaySlip(day, number, words, grounding)
         places.append(_Place(day, page, start, end, fits, slip))
     return places
 
@@ -340,11 +302,8 @@ def start_slips(written: WrittenDays) -> tuple[WeekdaySlip, ...]:
     fitting = {place.day for place in written.places if place.fits}
     slips: dict[date, WeekdaySlip] = {}
     for place in written.places:
-        if place.slip is None or place.day in fitting:
-            continue
-        seen = slips.get(place.day)
-        if seen is None or (place.slip.one_line and not seen.one_line):
-            slips[place.day] = place.slip
+        if place.slip is not None and place.day not in fitting:
+            slips.setdefault(place.day, place.slip)
     return tuple(slips.values())
 
 
@@ -506,8 +465,7 @@ def moved_start(
 ) -> tuple[DateSpec, RuleContext, date] | None:
     """The same DateSpec and context with every start that is the slip's printed date moved to the nearest day with the
     printed weekday, and that day — ``None`` when no start is that date: the start the reading names, a day of service
-    or posting the letter states, the end of a job or tenancy, or the letter's own date (only when the weekday stands
-    on its line). A start on or after the letter's date can't be meant before it: the next day with that weekday is
+    or posting the letter states, the end of a job or tenancy, or the letter's own date. A start on or after the letter's date can't be meant before it: the next day with that weekday is
     named then. A day of service the person entered as printed (the date on the envelope) is settled."""
     printed, written = slip.printed, ctx.document_date
     settled = ctx.received_confirmed and ctx.received_date == printed
@@ -516,8 +474,6 @@ def moved_start(
     posted = printed in ctx.posting_days or printed in ctx.posting_word_days
     named = spec.type == "relative" and parse_date(spec.anchor_date) == printed
     own = printed == written and not (delivered or posted)
-    if own and not slip.one_line:
-        return None
     earliest = written if written is not None and printed >= written and not own else date.min
     day = slip.closest if slip.closest >= earliest else slip.after
 

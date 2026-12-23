@@ -162,7 +162,7 @@ def test_only_a_day_written_with_no_weekday_of_its_own_is_doubted() -> None:
     both = "Zugestellt am Mittwoch, 12.11.2026. Ihr Termin am Donnerstag, dem 12.11.2026, entfällt."
     assert slips(both) == ()
     [found] = slips("Mittwoch,\n12.11.2026\n\nZugestellt am Mittwoch, 12.11.2026", "vision")
-    assert (found.printed, found.one_line, found.grounding) == (date(2026, 11, 12), True, "model_read")
+    assert (found.printed, found.grounding) == (date(2026, 11, 12), "model_read")
     ctx = RuleContext(today=date(2026, 11, 14), document_date=date(2026, 11, 9))
     spec = DateSpec.model_validate(period(2, "weeks", "receipt", "zwei Wochen"))
     assert moved_start(spec, ctx, found) is None  # a day nothing counts from
