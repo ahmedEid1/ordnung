@@ -2212,6 +2212,34 @@ def test_a_fine_read_from_the_letter_s_date_counts_from_the_day_it_states_it_was
         assert compute_due(spec, base).due_date == "2026-09-28", anchor
 
 
+def test_a_later_day_entered_never_moves_a_court_letter_s_stated_day_of_service() -> None:
+    """A payment order states that it was served on Thu 12 Nov 2026 and the reading names no day. A later arrival the
+    person enters (the day it was picked up or opened) used to replace the stated day without a word: 30 Nov, four
+    days late. The earlier of the two counts, both named."""
+    spec = DateSpec(
+        type="relative", amount=2, unit="weeks", anchor="receipt", nature="objection", legal_basis="§ 692 ZPO"
+    )
+    order = ctx(
+        today=D("2026-11-16"),
+        document_date=D("2026-11-09"),
+        court=True,
+        letter_kind="court_payment_order",
+        delivery_days=(D("2026-11-12"),),
+        region="NW",
+    )
+
+    def entered(day: str) -> RuleContext:
+        return replace(order, received_date=D(day), received_confirmed=True)
+
+    assert compute_due(spec, order).due_date == "2026-11-26"
+    later = compute_due(spec, entered("2026-11-14"))
+    assert later.due_date == "2026-11-26"
+    assert any("12 Nov 2026" in note and "14 Nov 2026" in note for note in later.warnings)
+    same = compute_due(spec, entered("2026-11-12"))
+    assert same.due_date == "2026-11-26" and not any("two" in note for note in same.warnings)
+    assert compute_due(spec, entered("2026-11-11")).due_date == "2026-11-25"
+
+
 def test_a_delivery_day_only_the_reading_names_counts_when_the_letter_writes_it() -> None:
     """A period from arrival counts from the day the reading names only when the page writes it as that day (beside
     a word for delivering it, on the letter's date or at most 14 days later): else from the day the letter states,
@@ -2672,6 +2700,61 @@ def test_a_matter_the_letter_dates_before_the_switch_counts_the_3rd_day_and_name
     # begun after the switch, or in a Land that keeps no old procedures: the 4th day
     assert receipt("2026-11-04", "2025-08-12").due_date == "2026-12-08"
     assert receipt("2026-11-04", "2024-08-12", region="NW").due_date == "2026-12-08"
+
+
+def test_a_letter_that_states_the_3rd_day_counts_it_only_where_the_law_may_say_the_same() -> None:
+    """Posted Wed 11 Nov 2026: the 3rd day, Sat 14 Nov, gives Mon 14 Dec, the 4th, Sun 15 Nov, gives Tue 15 Dec — under the
+    AO Mon 16 Nov and Wed 16 Dec. Where the 4th day is the law's without a doubt, an old text changes nothing: the right
+    date, nothing to check."""
+    spec = notice_spec(legal_basis="§ 70 VwGO")
+
+    def receipt(says: bool = True, **given: Any) -> Any:
+        base: dict[str, Any] = {"delivery_scope": "vwvfg", "states_third_day": says, **given}
+        return compute_due(spec, ctx(today="2026-11-11", document_date="2026-11-11", **base))
+
+    for given, due in (
+        ({"region": "NW"}, "2026-12-15"),
+        ({"region": "NW", "delivery_scope": "sgbx"}, "2026-12-15"),
+        ({"region": "NW", "delivery_scope": "ao"}, "2026-12-16"),
+        ({"region": "BY", "federal_authority": True}, "2026-12-15"),
+    ):
+        old_text = receipt(**given)
+        assert (old_text.due_date, old_text.confidence, old_text.warnings) == (due, "high", []), given
+        assert old_text == receipt(says=False, **given)
+    # Mecklenburg-Vorpommern keeps the 3rd day for an older matter: the earlier date, the later one named
+    older = receipt(region="MV")
+    assert (older.due_date, older.confidence) == ("2026-12-14", "medium")
+    [note] = older.warnings
+    assert "names the 3rd day" in note and "§ 120a VwVfG M-V" in note
+    assert "Sun 15 Nov 2026" in note and "Tue 15 Dec 2026" in note and "please check" in note
+    # a start the letter gives from after the switch settles nothing; one from before it, alone, leaves nothing to check
+    assert receipt(region="MV", matter_days=(D("2026-09-02"),)).warnings == [note]
+    both = receipt(region="MV", matter_days=(D("2024-08-12"), D("2026-09-02")))
+    assert (both.due_date, both.confidence) == ("2026-12-14", "medium")
+    assert "the start of its matter on Mon 12 Aug 2024" in both.warnings[0]
+    sure = receipt(region="MV", matter_days=(D("2024-08-12"),))
+    assert (sure.due_date, sure.confidence, sure.warnings) == ("2026-12-14", "high", [])
+    # the Land isn't known: the earlier date, and the app asks for the Land
+    unknown = receipt()
+    assert (unknown.due_date, unknown.warnings) == ("2026-12-14", [LAND_DAYS_UNCONFIRMED])
+
+
+def test_an_arrival_on_the_4th_day_needs_no_proof_where_the_4th_day_counts() -> None:
+    """Posted Tue 3 Feb 2026 with an old text, in the box on Sat 7 Feb, the 4th day: the date stands, and nothing asks for
+    an envelope. In Bavaria the 3rd day was counted, and the note says so, not that the law does."""
+    spec = notice_spec(legal_basis="§ 70 VwGO")
+
+    def told(**given: Any) -> Any:
+        letter = ctx(today="2026-02-10", document_date="2026-02-03", states_third_day=True, **given)
+        return compute_due(spec, replace(letter, received_date=D("2026-02-07"), received_confirmed=True))
+
+    for scope in ("vwvfg", "sgbx"):
+        right = told(delivery_scope=scope, region="NW")
+        assert (right.due_date, right.confidence, right.warnings) == ("2026-03-09", "high", [])
+    kept = told(delivery_scope="vwvfg", region="BY")
+    assert kept.due_date == "2026-03-06"
+    assert any("after the day we counted it as delivered (Fri 6 Feb 2026)" in note for note in kept.warnings)
+    assert not any("legally counts as delivered" in note for note in kept.warnings)
 
 
 def test_a_tax_letter_addressed_abroad_counts_a_month_after_posting() -> None:

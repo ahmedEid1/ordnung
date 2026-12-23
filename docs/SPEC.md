@@ -712,6 +712,40 @@ the same). The deadlines the law adds to a high-stakes letter (§ 4 KSchG, § 69
 from the earlier of the letter's two dates for itself in the same way, with the same receipt step,
 warning and "Please check" (its evidence the page's line with the other date).
 
+A payment's period is read in the usual forms — from the invoice's date or its arrival, or without a
+start as net days ("Zahlbar 14 Tage netto") — in its own sentence, not with the table above it, whose
+rows end in a sum and no full stop; words that refuse a discount ("ohne Abzug", "kein Skonto") don't make
+it one. Beside a discount only the term called net (or "ohne Abzug") counts, and a day with a few per cent
+right beside it is the discount's. When a to-do quotes such a period but takes the date the letter prints
+elsewhere ("Zahlungsziel: …"), its own sentence is the second date. A period that ends later than the date read
+and a printed day that is the period's end before it moved off a weekend (§ 193 BGB) are no conflict. Net days
+and a label without its colon ("Fälligkeit 16.11.2026") are general terms: they are no second date for an
+instalment or for a sum the to-do's sentence says is collected from the account.
+
+**A weekday that does not fit its date** (`ingest/weekdays.py`, code only) is the same contradiction in
+one place: "Mittwoch, 21.05.2026", a Thursday. At **verify** the weekday right beside the to-do's date —
+before or after it on its line, German or English, in full or cut short — is held against the calendar, as is
+the day a period is counted from; not for a date without its year or one that reads two ways, a list, a series
+or opening hours, a word that may be a name ("Eva Sonntag, …"), another date's weekday, a recurring to-do, money
+coming in, or a sentence not found on the page. A weekday on the line above belongs to another row. At
+**compute** the to-do keeps the earlier of the printed date and the nearest day with the printed
+weekday (the next one when that is on or before the letter's own date; an appointment is never moved to a
+day already over), is `low` and "Please check" (`conflicting_dates`), and its warning names the date's
+real weekday and the weekday's day; for an appointment it says to ask the sender. Once the weekday's day is
+over, the daily tick moves an appointment nobody confirmed to the day printed (`settle_over_slips`); a payment
+or a deadline keeps the earlier day and says until when the date as printed leaves time. A printed date on or
+before the letter's own is history, unless the same day a year later fits the weekday within 183 days of the
+letter (last year's number): an appointment is shown on that day, any other date stays as read, both "Please
+check". A recompute finds it again; the printed day, once the person confirmed it, stays.
+
+The day a **period counts from** is checked too (`start_slips`, `settle_start`): a named start, the day of
+service, arrival or posting the letter states ("Zugestellt am Mittwoch, den …"), the end of a job, or the
+letter's own date with its weekday on the same line. When the letter writes that day with another day's
+weekday and nowhere with its own, the period is counted from the nearest day with that weekday as well
+(never one before the letter's date) and the earlier date is kept, `low` and "Please check", with both days
+named — also for the deadlines the law adds and on every recompute, for a confirmed to-do too. Nothing is said when both
+days give the same date. An arrival entered on the day as printed settles it.
+
 **Incomplete reading** (`ingest/gaps/`, code only). The extraction schema requires only a letter's kind,
 title, summary and explanation, so a valid answer can leave out everything a person acts on (a prompt
 injection's aim). At **verify**, after the quotes are grounded, code checks every reading against the
@@ -815,7 +849,8 @@ zum …"), never the letter's own date or one before it, nor one past on the day
 to-do per such date and kind (at most three, the earliest) in slot `check:deadline#<date>-<nature>` when no dated
 to-do of the reading falls within 3 days of it, none quotes a sentence with that date, it is no later occurrence
 of a recurring to-do of the reading (its very day), and no to-do of the reading has it as its rival (a letter that
-gives one payment two dates: the reading's to-do names it beside its own). A payment's label or "fällig" files none
+gives one payment two dates: the reading's to-do names it beside its own). A period of the reading covers the day the
+engine gives it, counted from the letter's stated days and by its own working days. A payment's label or "fällig" files none
 on a letter that collects by direct debit, is paid or a credit note, or pays out (unless something is still owed);
 nor does the full price beside a reading's payment dated by its discount, nor a payment a reading's warning doubts.
 Reading the letter again never files one that a to-do the person acted on (edited, paid, snoozed, dismissed)
@@ -962,7 +997,8 @@ the file's SHA-256), so adding it again finds the letter already there. The `.ms
 ## 9. Secretary — `secretary/` + `tick.py`
 
 - **Daily tick** (startup + every 15 min, timezone-aware `clock.today()`): on day change move
-  recurring to-dos whose date has passed on to their current occurrence, run triggers + reconcile,
+  recurring to-dos whose date has passed on to their current occurrence, and an appointment whose weekday does
+  not fit its date to the day printed once the weekday's day is over (§ 8), run triggers + reconcile,
   forget the household's filings of letters deleted for good on a computer still on 0.2.0
   (`household.prune_gone`: it writes only when there is one, as background work), rebuild agenda; LLM brief
   regenerated by POST or tick when enabled; weekly LLM review in background if the last one is > 7 days old. SSE `day.changed`.
@@ -1297,7 +1333,8 @@ warnings, confidence and hints naming a missing argument (never one that was giv
 region the one the engine reads: `recipient_region` for a payment to a company or person, else
 `region`) or what only the letter's page says and no argument carries (an address abroad, a heading that names the
 Grundsteuer, a matter begun before its Land's switch: `letter_words_hints`, each with the date it would give, only where
-that changes the date), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
+that changes the date; the letter's own statement of the 3rd day of delivery is read in `spec.text`), and `assumed`
+(today, letter date, the arrival day the period ran from and where it came from — none
 when it did not run from one — an arrival day given but not used, the delivery law, the holiday
 calendar and which argument's Land it follows). The day a period runs
 from is checked: when it runs from arrival, the day used — a delivery day the letter states
@@ -2544,7 +2581,11 @@ user-confirmed arrival date; until then fall back to the document date with `low
 **Periods.** `add_period(start, amount, unit, *, mode="event"|"day_start", region)` — `event`
 (§ 187 Abs. 1: event day not counted) vs `day_start` (§ 187 Abs. 2 + § 188 Abs. 2 Alt. 2, e.g. a term
 "from 01.03.2024 for 24 months" ends 28.02.2026). Units: days, weeks, months, years,
-`business_days` (Mon–Fri excl. holidays), `werktage` (Mon–Sat excl. holidays).
+`business_days` (Mon–Fri excl. holidays), `werktage` (Mon–Sat excl. holidays). A letter that says in a plain
+sentence right behind its period in working days which of them count ("der 24. und der 31. Dezember gelten nicht als
+Arbeitstage") is counted so (§ 186 BGB; `ingest.day_definitions` reads it, `rules.own_days`,
+`RuleContext.day_definitions`), never a period the law, a court or an agreement sets. Days near it that don't count,
+but may not mean the period ("zählen nicht mit"), leave the earlier date, `medium`, with a request to check.
 
 **Holidays.** Weekend + nationwide holidays always count. Regional holidays count only when the
 region of the place of performance is known: `Party.region`, which only the person sets (*Which state is
@@ -2585,7 +2626,10 @@ Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a procedure under the Lan
 (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 3rd day is counted when the letter gives a day before the switch for the matter's start
 (`ingest.stated_days.matter_begun_days`: the application, the objection, the hearing), with a warning that names the
 later deadline; otherwise the 4th day is counted and a warning names the deadline from
-the 3rd, with its own send-by date, when it is earlier. A tax letter whose address block names another country
+the 3rd, with its own send-by date, when it is earlier. A letter there that says itself that it counts as
+delivered on the 3rd day (`ingest.stated_days.states_third_day`) is counted so, with the same warning, and one of an
+unknown Land as with a sign of Hessen; elsewhere, and under tax or social law, such a sentence is an old text and changes
+nothing. A tax letter whose address block names another country
 counts one month after posting (§ 122 Abs. 2 Nr. 2 AO), unless the profile names a German Land: then the domestic day,
 and a warning names the later deadline. A Brandenburg authority's e-mailed decision counts from
 the day it arrived when that can be shown (§ 7 VwVfGBbg); elsewhere it counts as delivered on the 3rd or 4th

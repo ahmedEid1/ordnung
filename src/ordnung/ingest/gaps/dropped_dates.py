@@ -11,7 +11,8 @@ from datetime import date
 from typing import Any, Literal, NamedTuple
 
 from ordnung import clock
-from ordnung.ingest.conflicts import _clauses, find_rivals, sentences
+from ordnung.ingest.conflicts import _clauses, find_rivals, rival_statements, sentences
+from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.gaps.reading import (
     _REMEDY,
     DEADLINE_SLOT,
@@ -20,10 +21,18 @@ from ordnung.ingest.gaps.reading import (
     _empty,
     _flat,
     _visible,
+    formally_served,
     letter_date,
 )
 from ordnung.ingest.normalize import fold_punctuation
-from ordnung.ingest.verify import PageInput, date_spans
+from ordnung.ingest.stated_days import (
+    delivery_word_days,
+    posting_word_days,
+    stated_delivery_days,
+    stated_posting_days,
+    states_third_day,
+)
+from ordnung.ingest.verify import PageInput, counted_back, date_spans, quote_unit
 from ordnung.models import DateSpec, DocumentExtraction, ExtractedItem
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
@@ -1157,13 +1166,33 @@ def _quote_around(clause: str, start: int, end: int, sets: Any = _sets_strictly)
     return _flat(clause[low:high].split(" ", 1)[-1].rsplit(" ", 1)[0])
 
 
-def _reading_days(extraction: DocumentExtraction, start: date | None, today: date | None) -> list[date]:
-    """The days the reading's own to-dos fall on (a relative one counted in a plain context from the reading's
-    date, else the letter's)."""
-    from ordnung.rules import compute_due  # the rules engine's entry point
-
+def _counted_from(
+    extraction: DocumentExtraction, pages: Sequence[PageInput], start: date | None, today: date | None
+) -> RuleContext:
+    """The context the reading's own periods are counted in: its date, else the letter's, with what the letter says
+    itself of how they run — the days it was posted and delivered, a 3rd day of delivery, the days its working days
+    leave out —, as :func:`~ordnung.ingest.plan.rule_context` counts them for the to-dos. Without the sender's facts
+    (its Land, whether it is an authority: a day or two, within :data:`DEADLINE_REACH`)."""
     written = _iso(extraction.document_date) or start
     ctx = RuleContext(today=today or written or clock.today(), document_date=written)
+    if not any(item.date.type == "relative" for item in extraction.items):
+        return ctx
+    return replace(
+        ctx,
+        posting_days=stated_posting_days(pages),
+        posting_word_days=posting_word_days(pages),
+        delivery_days=stated_delivery_days(pages),
+        delivery_word_days=delivery_word_days(pages),
+        formal_service=formally_served(pages),
+        states_third_day=states_third_day(pages),
+        day_definitions=day_definitions(pages),
+    )
+
+
+def _reading_days(extraction: DocumentExtraction, ctx: RuleContext) -> list[date]:
+    """The days the reading's own to-dos fall on (a relative one counted in ``ctx``: :func:`_counted_from`)."""
+    from ordnung.rules import compute_due  # the rules engine's entry point
+
     days: list[date] = []
     for item in extraction.items:
         spec = item.date
@@ -1173,8 +1202,9 @@ def _reading_days(extraction: DocumentExtraction, start: date | None, today: dat
         elif spec.type == "relative":
             # the day as read: a delivery day the reading names counts (the page's check is the plan's)
             told = _iso(spec.anchor_date) if spec.anchor == "receipt" else None
+            own = replace(ctx, told_delivery_day=told, quote=item.quote)
             try:
-                day = _iso(compute_due(spec, replace(ctx, told_delivery_day=told)).due_date)
+                day = _iso(compute_due(quote_unit(counted_back(spec, item.quote), item.quote), own).due_date)
             except (ValueError, KeyError, TypeError):  # a period the engine can't count: no day of its own
                 day = None
         if day is not None:
@@ -1252,13 +1282,14 @@ def deadline_items(
         return []
     start = letter_date(extraction, pages, today=today) or _iso(extraction.document_date)
     doubted = any(_PAY_DOUBT.search(warning) for warning in extraction.warnings)
-    taken = _reading_days(extraction, start, today)
+    taken = _reading_days(extraction, _counted_from(extraction, pages, start, today))
     # a date the letter gives a to-do of the reading too ("Zahlbar bis" in a box beside the text's date): set beside
     # that to-do already, the earlier kept (conflicts.find_rivals, settle) — no to-do of its own
+    statements = rival_statements(pages)
     taken += [
         day
         for item in extraction.items
-        for rival in find_rivals(item, extraction.items, pages)
+        for rival in find_rivals(item, extraction.items, pages, statements)
         if rival.spec.type == "fixed" and (day := _iso(rival.spec.date)) is not None
     ]
     # a date in a sentence a to-do of the reading quotes: the reading read it (a date it misread there is the quote
@@ -1329,7 +1360,7 @@ def deadline_items(
         rivaled = {
             rival.spec.date
             for other in kept
-            for rival in find_rivals(other, [*extraction.items, *kept], pages)
+            for rival in find_rivals(other, [*extraction.items, *kept], pages, statements)
             if rival.spec.type == "fixed"
         }
     # a date in looser words (ADR 0015, 2026-10-07): after the strict ones, within the cap

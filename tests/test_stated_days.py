@@ -3,10 +3,12 @@ How the rules engine counts from them is in ``test_rules_stated_days.py``."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
 
 import pytest
 
+from helpers_timing import assert_linear
 from ordnung.ingest.gaps import formally_served
 from ordnung.ingest.stated_days import (
     addressed_abroad,
@@ -17,6 +19,7 @@ from ordnung.ingest.stated_days import (
     shows_service_envelope,
     stated_delivery_days,
     stated_posting_days,
+    states_third_day,
 )
 from ordnung.models import Page
 
@@ -490,6 +493,34 @@ def test_the_days_written_beside_a_word_for_delivering_the_letter(text: str, day
     assert {day.day for day in delivery_word_days([_page(text)])} == days
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        # an empty label, and the date of the next one
+        "Zugestellt am:\nTermin:   Dienstag, 24.11.2026, 10:00 Uhr",
+        "Zugestellt am\nVerhandlung am   24.11.2026, 10:00 Uhr",
+        "Ersatzzustellung am\nZahlbar bis   24.11.2026",
+        "Zugestellt am:\n\n24.11.2026, 10:00 Uhr",
+        "Termin zur Verhandlung   Zugestellt am\n24.11.2026, 10:00 Uhr",
+        "Rechnungsdatum:   Zugestellt am:   Fällig am:\n24.11.2026   16.11.2026",
+        # a provision for the way of service names no day
+        "Zustellung (§ 3 VwZG)\nFrist bis   24.11.2026",
+        "Zustellung (§ 3 VwZG)   24.11.2026",
+    ],
+)
+def test_an_empty_label_takes_no_other_label_s_date(text: str) -> None:
+    """The server fills "Zugestellt am" in on the envelope, so on the letter it is often empty: the hearing or the last
+    day under it is no day of service (§ 217 ZPO: a summons is served days before the hearing)."""
+    assert stated_delivery_days([_page(text)]) == ()
+
+
+@pytest.mark.parametrize(
+    "text", ["Zugestellt am:\n19.11.2026", "Zugestellt am\nQuellenweg 7   Donnerstag, 19.11.2026"]
+)
+def test_a_filled_label_keeps_its_own_date(text: str) -> None:
+    assert stated_delivery_days([_page(text)]) == (date(2026, 11, 19),)
+
+
 # --------------------------------------------------------------------------------------------------
 # The day written on the envelope of a formal service (a scan of the yellow Zustellungsumschlag)
 # --------------------------------------------------------------------------------------------------
@@ -615,6 +646,166 @@ def test_a_day_the_letter_gives_for_the_start_of_its_matter_is_found(text: str) 
 )
 def test_no_other_day_is_the_start_of_the_matter(text: str) -> None:
     assert matter_begun_days([_page(text)]) == ()
+
+
+@pytest.mark.parametrize(
+    ("text", "begun"),
+    [
+        # the application by another name, or in other words
+        ("Ihre Voranfrage zum Bau einer Garage ist am 12.08.2024 hier eingegangen.", date(2024, 8, 12)),
+        ("Zu Ihrer Bauvoranfrage vom 12.08.2024 ergeht dieser Bescheid.", date(2024, 8, 12)),
+        ("Sie haben Ihren Antrag auf eine Zufahrt am 12.08.2024 bei uns abgegeben.", date(2024, 8, 12)),
+        ("Nach Eingang Ihres Antrags auf Baumfällung am 12.08.2024 haben wir geprüft.", date(2024, 8, 12)),
+        ("Ihr Bauantrag (Eingang am 12.08.2024) wird abgelehnt.", date(2024, 8, 12)),
+        ("Ihr Antrag auf Förderung ging am 12.08.2024 ein.", date(2024, 8, 12)),
+        ("Ihr Antrag auf Wohngeld, den Sie am 12.08.2024 gestellt haben, wird abgelehnt.", date(2024, 8, 12)),
+        ("Bei der Anhörung im Rathaus am 12.08.2024 haben Sie das bestritten.", date(2024, 8, 12)),
+        # the matter itself: begun, opened, pending since a day
+        ("Das Verwaltungsverfahren wurde am 12.08.2024 eingeleitet.", date(2024, 8, 12)),
+        ("Das Verfahren ist seit dem 12.08.2024 bei uns anhängig.", date(2024, 8, 12)),
+        # begun before a day, or pending on it: by the day before at the latest
+        ("Ihr Verfahren hat bereits vor dem 1. Januar 2025 begonnen.", date(2024, 12, 31)),
+        ("Da wir das Verfahren vor dem 1. Januar 2025 eröffnet haben, gilt altes Recht.", date(2024, 12, 31)),
+        ("Ihr vor dem 1. Januar 2025 gestellter Bauantrag wird abgelehnt.", date(2024, 12, 31)),
+        ("Ihr Verfahren war am 7. Februar 2025 bereits anhängig.", date(2025, 2, 6)),
+    ],
+)
+def test_the_start_of_the_matter_itself_is_found(text: str, begun: date) -> None:
+    """ "Vor dem 1. Januar 2025 begonnen" gives the day before as the latest the matter can have begun."""
+    assert matter_begun_days([_page(f"Landratsamt Musterkreis\n04.11.2026\n\n{text}")]) == (begun,)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # a rule for such matters in general, or a condition: whether this one is, the letter leaves open
+        "Für Verfahren, die vor dem 1. Januar 2025 begonnen haben, gilt altes Recht.",
+        "Für vor dem 1. Januar 2025 begonnene Verfahren gilt altes Recht.",
+        "Hat Ihr Verfahren vor dem 1. Januar 2025 begonnen, gilt altes Recht.",
+        "Wenn das Verfahren vor dem 1. Januar 2025 eingeleitet wurde, gilt altes Recht.",
+        "War Ihr Verfahren am 1. Januar 2025 bereits anhängig, gilt altes Recht.",
+        # the opposite, another end of it
+        "Das Verfahren hat nicht vor dem 1. Januar 2025 begonnen.",
+        "Das Verfahren wurde am 12.08.2024 eingestellt.",
+        # another proceeding of the person, or somebody else's
+        "Das Scheidungsverfahren wurde am 12.08.2024 eingeleitet.",
+        "Ihr Asylverfahren ist seit dem 12.08.2024 anhängig.",
+        "Das Verfahren vor dem Familiengericht wurde am 12.08.2024 eingeleitet.",
+        "Das Verfahren zur Bestellung einer Betreuerin wurde am 12.08.2024 eröffnet.",
+        "Das Verfahren Ihres Nachbarn wurde am 12.08.2024 eingeleitet.",
+        # a birth in the words of an application
+        "Ihr Antrag auf einen Kitaplatz für Ihr am 12.08.2024 geborenes Kind wird abgelehnt.",
+        "Sie beantragten einen Zuschuss für Ihre Tochter, geboren am 12.08.2024.",
+    ],
+)
+def test_a_rule_for_older_matters_or_another_proceeding_is_no_start_of_this_one(text: str) -> None:
+    assert matter_begun_days([_page(text)]) == ()
+
+
+_3RD = "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
+_4TH = "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        _3RD,
+        # over the ends of lines, a word divided
+        "Der Bescheid gilt am\ndritten Tag nach der Auf-\ngabe zur Post als\nbekannt gegeben.",
+        "Als bekannt gegeben gilt er nach § 41 Abs. 2 LVwVfG am 3. Tag nach Aufgabe zur Post, es sei denn, er ist nicht "
+        "oder später zugegangen.",
+        "Die Bekanntgabe gilt mit dem dritten Tage nach der Absendung als bewirkt.",
+        "Der Bescheid gilt drei (3) Tage nach dem Versanddatum als zugestellt.",
+        "Er gilt am dritten Tag, nachdem er zur Post gegeben wurde, als bekannt gegeben.",
+        "Die Widerspruchsfrist beginnt am dritten Tag nach der Aufgabe dieses Bescheids zur Post.",
+        "Der elektronisch übermittelte Bescheid gilt am dritten Tag nach der Absendung als bekannt gegeben.",
+        # with the reason: this matter's old law, set against the new rule
+        "Der Bescheid gilt nicht am vierten, sondern am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
+        "Der Bescheid gilt, weil wir das Verfahren vor dem 1. Januar 2025 eröffnet haben, am dritten Tag nach der Aufgabe "
+        "zur Post als bekannt gegeben.",
+        "Seit 2025 gilt ein Bescheid am vierten Tag nach der Aufgabe zur Post als bekannt gegeben. Für Ihr Verfahren, das "
+        "vor dem 7. Februar 2025 begonnen hat, bleibt es bei der Bekanntgabe am dritten Tag nach der Aufgabe zur Post.",
+        # with the 4th day in another sentence, but nothing that says which holds: the earlier day
+        f"{_4TH} {_3RD}",
+        # an old decision's delivery, or a rule for older matters, and no word of the 4th day: the earlier day too
+        f"{_3RD} Ihr Widerspruch ging erst am 20.01.2025 bei uns ein.",
+        "Für Verfahren, die vor dem 1. Januar 2025 begonnen haben, gilt der Bescheid am dritten Tag nach der Aufgabe zur "
+        "Post als bekannt gegeben.",
+    ],
+)
+def test_a_letter_that_names_the_3rd_day_as_its_day_of_delivery_is_read(text: str) -> None:
+    assert states_third_day([_page(f"Rechtsbehelfsbelehrung\n{text}\n\nMit freundlichen Grüßen")])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        _4TH,
+        # the old rule told as over
+        "Ein Bescheid gilt nicht mehr am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, sondern am vierten.",
+        "Statt wie bisher am dritten Tag nach der Aufgabe zur Post gilt der Bescheid nun am vierten als bekannt gegeben.",
+        "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post (bis 31.12.2024: am dritten Tag nach der Aufgabe zur "
+        "Post) als bekannt gegeben.",
+        "Früher galt ein Bescheid am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, jetzt gilt der vierte Tag.",
+        # beside the 4th day, a sentence for other letters
+        f"{_4TH} Für Verfahren, die vor dem 7. Februar 2025 begonnen haben, gilt er am dritten Tag nach der Aufgabe zur "
+        "Post als bekannt gegeben.",
+        f"{_4TH} Bei Bereitstellung im Portal gilt er am dritten Tag nach Absendung der Benachrichtigung als bekannt "
+        "gegeben.",
+        # another count, another start, no delivery at all
+        "Der Bescheid gilt am dritten Werktag nach der Aufgabe zur Post als bekannt gegeben.",
+        "Ihr Widerspruch gilt am dritten Tag nach der Aufgabe zur Post als eingegangen.",
+        "Drei Tage nach Absendung Ihrer Unterlagen erhalten Sie eine Eingangsbestätigung.",
+        "Bitte reichen Sie die Belege spätestens drei Tage nach Versand der E-Mail nach.",
+        "Am dritten Tag nach der Bekanntgabe beginnt die Vollstreckung.",
+        "Die Zahlungsfrist beginnt drei Tage nach dem Datum dieses Schreibens.",
+    ],
+)
+def test_no_other_3rd_day_is_a_letter_s_day_of_delivery(text: str) -> None:
+    assert not states_third_day([_page(f"Rechtsbehelfsbelehrung\n{text}\n\nMit freundlichen Grüßen")])
+
+
+def test_a_3rd_day_in_a_page_s_hidden_text_is_never_read() -> None:
+    page = Page(
+        page=1,
+        width=595,
+        height=842,
+        text_source="text",
+        doc_id="doc_x",
+        image_path="",
+        text="Bescheid vom 18.11.2026",
+        hidden="Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
+    )
+    assert not states_third_day([page]) and not states_third_day([])
+
+
+_HOSTILE: list[tuple[str, Callable[[int], str]]] = [
+    ("days in one sentence", lambda n: "Verfahren " + "am 12.08.2024 " * n),
+    ("applications without a day", lambda n: "Ihr Antrag vom " * n + "12.08.2024"),
+    ("a word without an end", lambda n: "Antragsverfahren" * n),
+    ("3rd days", lambda n: "am dritten Tag nach der Aufgabe zur Post, " * n),
+    (
+        "3rd days taken back",
+        lambda n: "gilt nicht mehr am dritten Tag nach der Aufgabe zur Post bekannt gegeben " * n,
+    ),
+    ("the start of a 3rd day", lambda n: "am dritten Tag nach " * n),
+    ("3rd and 4th days", lambda n: f"{_4TH} {_3RD} " * n),
+    ("spaces", lambda n: "dritten Tag nach" + " " * 10 * n + "x"),
+    ("matters pending on a day", lambda n: "Ihr Verfahren war am 1. Januar 2025 bereits " * n),
+    ("matters without a beginning", lambda n: "Ihr Verfahren wurde bereits " * n + "am 12.08.2024"),
+    (
+        "as before",
+        lambda n: "nicht " + "mehr wie bisher " * n + "am dritten Tag nach der Aufgabe zur Post gilt",
+    ),
+]
+
+
+@pytest.mark.parametrize("build", [build for _, build in _HOSTILE], ids=[name for name, _ in _HOSTILE])
+@pytest.mark.parametrize("read", [matter_begun_days, states_third_day])
+def test_what_a_letter_says_of_its_matter_and_delivery_is_read_in_linear_time(
+    read: Callable[[list[tuple[int, str, list[object], str]]], object], build: Callable[[int], str]
+) -> None:
+    assert_linear(build, 400, read=lambda text: read([_page(text)]))
 
 
 ABROAD_HEAD = "Finanzamt Musterstadt\nSteuerstraße 1\n12345 Musterstadt\n\n"

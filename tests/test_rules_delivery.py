@@ -760,6 +760,13 @@ def test_delivery_notes_are_not_read_as_doubts_scams_or_injections() -> None:
         resolve_delivery(D("2026-10-30"), scope="vwvfg", channel="electronic", region="BB").uncertainty or ""
     )
     notes.append(LAND_EMAIL_UNCONFIRMED)
+    # a letter of an older matter in Bavaria: it gives the day that began, or states the 3rd day itself
+    for words in ({"matter_days": (D("2024-08-12"),)}, {"states_third_day": True}):
+        older = RuleContext(
+            today=D("2026-12-15"), document_date=D("2026-12-15"), delivery_scope="vwvfg", region="BY", **words
+        )
+        notes += [w for w in compute_due(spec, older).warnings if "we counted the old 3rd day" in w]
+    assert "the start of its matter" in notes[-2] and "names the 3rd day" in notes[-1]
     for note in notes:
         assert note
         for pattern in (UNCERTAINTY_RE, INJECTION_RE, SCAM_RE):
@@ -959,6 +966,43 @@ def test_a_matter_the_letter_dates_before_the_switch_keeps_the_3rd_day() -> None
             assert "vwvfg_land_old_procedures" not in {step.rule_id for step in result.steps}
 
     check_rows(MATTERS_BEGUN, check)
+
+
+STATED_THIRD_DAYS = [
+    # (law, Land, posted, the day it counts as delivered, the 4th day for the note)
+    ("vwvfg", "BY", "2026-11-04", "2026-11-07", "2026-11-08"),
+    ("vwvfg", "BW", "2026-11-04", "2026-11-07", "2026-11-08"),
+    ("vwvfg", "MV", "2026-11-04", "2026-11-07", "2026-11-08"),
+    # the Land isn't known: the earlier day, until the person says which it is
+    ("vwvfg", None, "2026-11-04", "2026-11-07", None),
+    (None, None, "2026-11-04", "2026-11-07", None),
+    # the law leaves no doubt about the 4th day (§ 108 Abs. 3 AO moves a Sunday), or counts the 3rd itself: an old text
+    ("vwvfg", "NW", "2026-11-04", "2026-11-08", None),
+    ("sgbx", "BY", "2026-11-04", "2026-11-08", None),
+    ("ao", "BY", "2026-11-04", "2026-11-09", None),
+    ("vwvfg", "HE", "2026-11-04", "2026-11-07", None),
+]
+
+
+def test_a_letter_that_states_the_3rd_day_is_counted_so_where_the_law_may_say_the_same() -> None:
+    def check(scope: str | None, land: str | None, posted: str, day: str, fourth: str | None) -> None:
+        said = resolve_delivery(D(posted), scope=scope, region=land, states_third_day=True)  # type: ignore[arg-type]
+        assert said.day == D(day) and said.older_matter is None
+        assert said.newer_matter == (None if fourth is None else (land, D(fourth)))
+        assert ("the old rule, as the letter says" in said.steps[0].label) is (fourth is not None)
+        plain = resolve_delivery(D(posted), scope=scope, region=land)  # type: ignore[arg-type]
+        if plain.day == said.day:
+            assert said == plain
+        else:
+            assert land in (None, *VWVFG_OLD_PROCEDURES) and plain.day == said.day + timedelta(days=1)
+            assert said.uncertainty == (LAND_DAYS_UNCONFIRMED if land is None else None)
+
+    check_rows(STATED_THIRD_DAYS, check)
+    # a federal authority counts the federal 4th day wherever it sits
+    federal = resolve_delivery(
+        D("2026-11-04"), scope="vwvfg", region="BY", federal=True, states_third_day=True
+    )
+    assert federal.day == D("2026-11-08")
 
 
 LETTERS_UNDER_THE_AO = [

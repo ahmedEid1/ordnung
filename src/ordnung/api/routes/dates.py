@@ -23,6 +23,7 @@ from ordnung.db.store import Store
 from ordnung.ingest.conflicts import Rival, find_rivals
 from ordnung.ingest.gaps import check_reasons, is_check_slot, remedy_notices, square_gap_warnings
 from ordnung.ingest.plan import (
+    LetterScan,
     VerifiedItem,
     checked_evidence,
     compute_item,
@@ -34,6 +35,7 @@ from ordnung.ingest.plan import (
     kept_payment_note,
     kind_chosen,
     law_deadlines,
+    letter_scan,
     needs_check,
     payment_note,
     rent_context,
@@ -42,6 +44,7 @@ from ordnung.ingest.plan import (
     with_payment_note,
 )
 from ordnung.ingest.verify import ground_evidence
+from ordnung.ingest.weekdays import WeekdaySlip, find_slip
 from ordnung.models import (
     ComputationReceipt,
     DateNature,
@@ -93,6 +96,7 @@ def _verified(
     pages: Sequence[Page],
     others: Sequence[ExtractedItem] = (),
     letter_date: date | None = None,
+    scan: LetterScan | None = None,
 ) -> VerifiedItem:
     """The stored item in the shape the pipeline grades: its evidence and quote problems (graded as
     when the letter was read, so values written elsewhere in the letter still count), and the letter's
@@ -103,22 +107,36 @@ def _verified(
     "Please check") until the person confirms it. The period the letter's own notice gives is set beside a
     to-do that dates the objection by :func:`recompute_document_items` (:func:`~ordnung.ingest.plan.with_notice`).
     ``letter_date``: the letter's own date as stored, for a period counted from it ("nach dem Briefdatum":
-    :func:`~ordnung.ingest.plan.consistency_reasons`)."""
+    :func:`~ordnung.ingest.plan.consistency_reasons`). A weekday that does not fit the to-do's date
+    (:func:`~ordnung.ingest.weekdays.find_slip`) is found again the same way — but the printed day itself, once the
+    person confirmed it, stays theirs. ``scan``: the letter's text as read once for all its to-dos
+    (:func:`~ordnung.ingest.plan.letter_scan`); the days it writes with another day's weekday count for a confirmed
+    to-do too: it keeps the earlier date."""
+    scan = letter_scan(pages) if scan is None else scan
     evidence = item.evidence[0] if item.evidence else None
     extracted = _extracted(item, spec)
     reasons: tuple[str, ...] = ()
     rivals: tuple[Rival, ...] = ()
+    slip: WeekdaySlip | None = None
     if evidence is not None and item.grounding != "user":
         reasons = consistency_reasons(extracted, pages, letter_date=letter_date)
         if is_check_slot(item.slot_key):
             reasons = check_reasons(reasons, item.slot_key or "")
     if evidence is not None:
         # a confirmed to-do keeps the letter's other dates: the date the person confirmed was the earlier one
-        rivals = find_rivals(extracted, [extracted, *others], pages)
+        rivals = find_rivals(extracted, [extracted, *others], pages, scan.statements)
+        if item.grounding != "user" or item.due_date != spec.date:
+            slip = find_slip(extracted, pages, scan.days)
     grounding = "user" if item.grounding == "user" else (evidence.grounding if evidence else "unverified")
     graded = (evidence or _placeholder_evidence(item)).model_copy(update={"grounding": grounding})
     return VerifiedItem(
-        item=extracted, evidence=graded, reasons=reasons, slot_key=item.slot_key or item.id, rivals=rivals
+        item=extracted,
+        evidence=graded,
+        reasons=reasons,
+        slot_key=item.slot_key or item.id,
+        rivals=rivals,
+        slip=slip,
+        start_slips=scan.starts,
     )
 
 
@@ -165,6 +183,7 @@ def recompute_document_items(
     changed: list[Item] = []
     contexts = item_contexts()
     notices = remedy_notices(pages)
+    scan = letter_scan(pages)
     with store.tx():
         stored = store.list_items(doc_id=document.id)
         started = {item.id: item for item in stored}
@@ -181,7 +200,7 @@ def recompute_document_items(
             others = [extracted for other_id, extracted in read.items() if other_id != item.id]
             # a reading's objection date weeks after the letter's own notice: that notice beside it, as when read
             [verified] = with_notice(
-                [_verified(item, item.date_spec, pages, others, ctx.document_date)],
+                [_verified(item, item.date_spec, pages, others, ctx.document_date, scan)],
                 extraction,
                 pages,
                 notices,

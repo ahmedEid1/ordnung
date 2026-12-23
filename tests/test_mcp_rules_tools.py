@@ -329,6 +329,25 @@ def test_hints_name_what_only_the_letters_page_says() -> None:
     assert (weekday["due_date"], weekday["hints"]) == ("2027-04-12", [FORMAL_SERVICE_HINT])
 
 
+def test_the_3rd_day_the_spec_s_words_state_is_counted_as_in_the_app() -> None:
+    """Posted Wed 11 Nov 2026 in Bavaria: the 4th day, Sun 15 Nov, gives Tue 15 Dec; the 3rd, Sat 14 Nov, which an older
+    matter keeps, gives Mon 14 Dec. The letter's own sentence in ``spec.text`` counts, as on its pages in the app; without
+    it a hint names that date."""
+    tools = at("2026-11-16")
+    town = {"document_date": "2026-11-11", "sender_kind": "authority", "region": "BY"}
+    words = "Widerspruch innerhalb eines Monats nach Bekanntgabe"
+    plain = tools.compute_deadline({**POSTED, "text": words}, **town)
+    assert plain["due_date"] == "2026-12-15"
+    assert any(
+        "says itself that it counts as delivered on the 3rd day" in hint and "Mon 14 Dec 2026" in hint
+        for hint in plain["hints"]
+    )
+    own = f"{words}. Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
+    stated = tools.compute_deadline({**POSTED, "text": own}, **town)
+    assert (stated["due_date"], stated["confidence"]) == ("2026-12-14", "medium")
+    assert any("Tue 15 Dec 2026" in warning for warning in stated["warnings"])
+
+
 def test_hints_never_ask_again_for_a_sender_that_was_given(tools: RulesTools) -> None:
     result = tools.compute_deadline(
         POSTED, document_date="2026-09-10", sender_kind="utility", sender_name="Stadtwerke Musterstadt"

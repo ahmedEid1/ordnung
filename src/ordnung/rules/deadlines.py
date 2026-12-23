@@ -54,6 +54,7 @@ from ordnung.rules.explain import (
     ordinal,
     reason_phrase,
 )
+from ordnung.rules.own_days import DayDefinition, DaySpan, Doubt, counted_with, own_days
 from ordnung.rules.periods import (
     add_months,
     add_period,
@@ -226,7 +227,7 @@ _ARRIVAL_WORDS = re.compile(
 #: Words that count a period from the letter's delivery — its notification, service, arrival or receipt ("nach
 #: Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "nach Erhalt", "after receipt") — and that count
 #: it from the letter's own date instead ("ab dem Datum dieses Schreibens", "nach Rechnungsdatum", "ab heute"):
-#: :func:`_counts_from_delivery`.
+#: :func:`counts_from_delivery`.
 _FROM_DELIVERY = re.compile(
     r"\b(?:nach|ab|seit|mit|von|binnen)\s+(?:(?:der|dem|des|ihrer|seiner|dieser|diesem|deren|dessen)\s+)?"
     r"(?:\w+\s+){0,2}?\w*(?:bekanntgabe|zustellung|zugang|erhalt|empfang)\b"
@@ -424,10 +425,16 @@ class RuleContext:
     days the letter gives for the start of the matter it decides ("Ihr Antrag vom …", "Ihr Widerspruch vom …",
     "Anhörung vom …"; :func:`ordnung.ingest.stated_days.matter_begun_days`): in Baden-Württemberg, Bavaria and
     Mecklenburg-Vorpommern one before the Land's switch keeps the 3rd day (:func:`_newer_matter_note`).
+    ``states_third_day``: the letter itself says it counts as delivered on the 3rd day after posting
+    (:func:`ordnung.ingest.stated_days.states_third_day`), which counts there and where the Land isn't known.
     ``sent_abroad``: the letter's own address block names a country other than Germany
     (:func:`ordnung.ingest.stated_days.addressed_abroad`): a tax letter counts as delivered one month after posting
     (§ 122 Abs. 2 Nr. 2 AO) — unless the person lives in a German Land by their own profile (``recipient_region``):
     then the domestic day, the earlier one, counts and a note names the later (:func:`_abroad_note`).
+    ``day_definitions``: what the letter itself says about the days its periods in working days count ("der 24. und der
+    31. Dezember gelten nicht als Arbeitstage"), found in code on its own text
+    (:func:`ordnung.ingest.day_definitions.day_definitions`): such a period is counted the letter's way
+    (:func:`_letters_count`), never one the law or a court sets.
     """
 
     today: date
@@ -463,7 +470,9 @@ class RuleContext:
     sender_land_signs: frozenset[str] = frozenset()
     heir_by_will: bool = False
     matter_days: tuple[date, ...] = ()
+    states_third_day: bool = False
     sent_abroad: str | None = None
+    day_definitions: tuple[DayDefinition, ...] = ()
 
 
 @dataclass
@@ -1457,6 +1466,7 @@ def _apply_delivery(
         federal=ctx.federal_authority,
         may_be_in=_land_signs(ctx, backward=backward),
         begun=min(ctx.matter_days, default=None),
+        states_third_day=ctx.states_third_day,
     )
     if addressed_abroad:
         trace.other_place = resolve_delivery(
@@ -1535,12 +1545,14 @@ def _check_fiction_day(trace: Trace, day: date, region: str | None, recipient: s
 
 
 class _Count(NamedTuple):
-    """A period as a deadline is counted with it: its length, and the day of the month it then ends on when the
-    letter names one (``DateSpec.day_of_month``: :func:`_on_day_of_month`)."""
+    """A period as a deadline is counted with it: its length, the day of the month it then ends on when the
+    letter names one (``DateSpec.day_of_month``: :func:`_on_day_of_month`), and the days the letter leaves out of its
+    count of working days (:func:`_letters_count`)."""
 
     amount: int
     unit: PeriodUnit
     day: int | None = None
+    left_out: tuple[DaySpan, ...] = ()
 
 
 def _month_day(end: date, day: int | None) -> date:
@@ -1632,9 +1644,149 @@ def _on_day_of_month(trace: Trace, end: date, day: int | None) -> date:
 def _date_from(start: date, period: _Count, region: str | None, shift: bool) -> date:
     """The end of a period counted forward from ``start`` (on its day of the month, if any), moved off a weekend or
     holiday if ``shift``."""
-    end, _ = add_period(start, period.amount, period.unit, region=region)
+    end, _ = add_period(start, period.amount, period.unit, region=region, left_out=period.left_out)
     end = _month_day(end, period.day)
     return calendar_de.next_business_day(end, region) if shift else end
+
+
+#: Words of a period the sender doesn't set: a provision (never the rules for counting themselves, §§ 186–193 BGB, which
+#: a reading or a letter cites for its own period too), a law by name, "gesetzliche Frist", a collective or works
+#: agreement — or a court, an authority that "hat Ihnen eine Frist von … gesetzt" in someone else's letter, or a right a
+#: law or a contract gives (to give notice, withdraw, object, pay the rent by the 3rd working day).
+_SET_BY_LAW = re.compile(
+    r"§{1,2}(?![§\s]*(?:18[6-9]|19[0-3])\b)|\bgesetzlich\w*\s+(?:\w+\s+)?\w*frist"
+    r"|\bgesetzlich\s+(?:vorgeschrieb|vorgeseh|festgeleg|bestimm)|\bstatutory\s+(?:\w+\s+)?(?:period|deadline)"
+    r"|\b\w*gesetz(?:e?s|buch\w*)?\b|\b\w*tarifvertr|\b(?:betriebs|dienst)vereinbarung|\b\w*gerichts?\b"
+    r"|\b(?:by|under)\s+(?:the\s+)?(?:law|statute)\b|\bcollective\s+agreement|\bcourt\b"
+    r"|\b\w*(?:behörde|(?<!ges)amt|kasse|jobcenter)\s+(?:\w+\s+){0,3}(?:hat|verlangt|fordert|setzt|gibt|gewährt)\b"
+    r"|\b(?:kündig|widerruf|widersprech|einwendung|beschwerde|anfecht|miete\b|terminat|revoke|withdraw)",
+    re.IGNORECASE,
+)
+#: A word of a citation of those rules for counting alone ("§§ 187 Abs. 1, 188 BGB").
+_COUNTING_CITED = re.compile(
+    r"18[6-9]|19[0-3]|\d{1,2}|bgb|abs|absatz|satz|s|nr|alt|ff?|und|bis|i|v|m", re.IGNORECASE
+)
+#: The natures whose period a sender may count its own way: one it sets itself for an answer or a payment.
+_OWN_COUNT_NATURES = ("payment", "declaration", "other")
+#: Why a definition of the days a period counts did not make its date later (:data:`~ordnung.rules.own_days.Doubt`).
+_NOT_COUNTED_SO: dict[Doubt, str] = {
+    "unread": "we couldn't read which days",
+    "unclear": "it may not mean this period",
+    "too_many": "that would leave out more than a month of days",
+    "law": "this may be a period set by law or by a court, or agreed in a contract, which a letter can't count its own way",
+}
+
+
+class _LettersCount(NamedTuple):
+    """A period in working days the letter itself says how to count (:func:`_letters_count`): what it says
+    (``own``), and the period counted ``plain`` (as if it said nothing), the ``letters`` way, and as it is ``used``."""
+
+    own: DayDefinition
+    plain: _Count
+    letters: _Count
+    used: _Count
+
+
+def _letters_count(
+    spec: DateSpec, ctx: RuleContext, period: _Count, statute: str | None
+) -> _LettersCount | None:
+    """``period`` counted the way the letter says it counts its working days (:func:`ordnung.rules.own_days.own_days`:
+    "der 24. und der 31. Dezember gelten nicht als Arbeitstage", "als Werktage gelten Montag bis Freitag"), ``None``
+    when it says nothing about it. Whoever sets a period may say how it counts (§ 186 BGB) — but only its own: not a
+    period the law sets, a court's, a remedy's, a notice period or a rent's working day (§ 573c Abs. 1, § 556b Abs. 1
+    BGB). There, as with a definition not read for certain, only what makes the date earlier is counted
+    (:func:`ordnung.rules.own_days.counted_with`) and :func:`_letters_count_note` says so."""
+    own = own_days(ctx.day_definitions, period.amount, period.unit, ctx.quote)
+    if own is None:
+        return None
+    if own.doubt is None and not _sets_it_itself(spec, ctx, statute):
+        own = replace(own, doubt="law")
+
+    def counted(said: DayDefinition) -> _Count:
+        unit, left_out = counted_with(said, period.unit, backward=period.amount < 0)
+        return period._replace(unit=unit, left_out=left_out)
+
+    return _LettersCount(own, period, counted(replace(own, doubt=None)), counted(own))
+
+
+def _sets_it_itself(spec: DateSpec, ctx: RuleContext, statute: str | None) -> bool:
+    """Whether the sender sets the period itself, for an answer or a payment: nothing in the to-do, its sentence or its
+    ``legal_basis`` ("§ 5 Abs. 1 EFZG") names a law, a court or an agreement, but the rules for counting alone."""
+    basis = spec.legal_basis or ""
+    words = f"{_words(spec, ctx)}\n{basis}"
+    return (
+        statute is None
+        and not ctx.court
+        and not ctx.rent
+        and spec.nature in _OWN_COUNT_NATURES
+        and not _REMEDY_WORDS.search(words)
+        and not _SET_BY_LAW.search(words)
+        and all(_COUNTING_CITED.fullmatch(word) for word in re.findall(r"[^\W_]+", basis))
+    )
+
+
+def _letters_count_step(
+    trace: Trace, found: _LettersCount, first: date, last: date, region: str | None
+) -> None:
+    """The step naming what the letter says about the days it counts, and which working days from ``first`` to
+    ``last`` were left out for it (none when it changes nothing)."""
+    used, werktage = found.used, found.used.unit == "werktage"
+    days = [
+        day
+        for day in (first + timedelta(days=i) for i in range((last - first).days + 1))
+        if calendar_de.counts_day(day, region, werktage=werktage)
+        and not calendar_de.counts_day(day, region, werktage=werktage, left_out=used.left_out)
+    ]
+    said = []
+    if used.unit != found.plain.unit:
+        said.append("Saturdays are counted" if werktage else "Saturdays are not counted")
+    if days:
+        said.append(f"{_day_list(days)} {'is' if len(days) == 1 else 'are'} left out")
+    if said:
+        trace.step(
+            f"The letter says how it counts its days (“{found.own.words}”): {' and '.join(said)}",
+            None,
+            "letter_counts_days",
+        )
+
+
+def _day_list(days: list[date]) -> str:
+    """Days in a row: "Thu 24 Dec and Thu 31 Dec 2026"; of more than six the first three and the last."""
+    *first, last = [fmt_date(day, year=False) for day in days]
+    if len(days) > 6:
+        first = [*first[:3], f"{len(days) - 4} more"]
+    end = f"{last} {days[-1].year}"
+    return f"{', '.join(first)} and {end}" if first else end
+
+
+def _letters_count_note(
+    trace: Trace, found: _LettersCount, shown: date, plain: date, letters: date, *, backward: bool
+) -> None:
+    """What the person should know about a count the letter defines: that the date ``shown`` is later than a plain
+    count of working days gives (``plain``) — or, when the definition couldn't be followed, why not and the date it
+    would give (``letters``): one level less confident, please check. Days code can't tell say nothing counted forward,
+    where the plain date is the earlier one, but may make a date counted ``backward`` earlier than the one shown."""
+    own = found.own
+    if own.doubt is None:
+        if shown > plain:
+            says = "counts Saturdays" if backward else "leaves days out of its own count"
+            trace.warnings.append(
+                f"The letter {says} (“{own.words}”). A plain count of working days would "
+                f"end on {fmt_date(plain)}: acting by then is on time either way."
+            )
+        return
+    untold = own.doubt in ("unread", "too_many")
+    if letters == shown == plain and not (backward and untold):
+        return
+    then = "" if untold or letters == shown else f" Counted the letter's way it would be {fmt_date(letters)}."
+    if backward and untold:
+        kept = "The date may be earlier than the one shown, so act earlier to be safe"
+    else:
+        kept = "We kept the earlier date"
+    trace.soft(
+        f"The letter says how it counts its days (“{own.words}”), but {_NOT_COUNTED_SO[own.doubt]}. {kept} — "
+        f"please check.{then}"
+    )
 
 
 def _older_matter_note(
@@ -1673,22 +1825,29 @@ def _newer_matter_note(
     ctx: RuleContext, trace: Trace, due: date, periods: list[_Count], region: str | None, shift: bool
 ) -> None:
     """In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern, when the letter gives a day before the switch to the
-    4th day for the start of its matter (``ctx.matter_days``: the application, the hearing, the objection), the 3rd day
-    counts (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V). Code finds that day in the letter's words, and one it
-    gives for another matter keeps the earlier date all the same: the note names the deadline from the 4th day, one
-    level less confident — please check."""
+    4th day for the start of its matter (``ctx.matter_days``: the application, the hearing, the objection) or says itself
+    that it counts as delivered on the 3rd day (``ctx.states_third_day``), the 3rd day counts (§ 102b LVwVfG, Art. 98
+    BayVwVfG, § 120a VwVfG M-V). Code finds that in the letter's words, and a day it gives for another matter or an old
+    text keeps the earlier date all the same: the note names the deadline from the 4th day, one level less confident —
+    please check. A letter that says both, and gives no start after the switch, leaves nothing to check."""
     if trace.newer_matter is None:
         return
     land, day = trace.newer_matter
+    if ctx.states_third_day and ctx.matter_days and max(ctx.matter_days) < VWVFG_FOUR_DAY_FROM[land]:
+        return
     later = min(_date_from(day, period, region, shift) for period in periods)
     if later == due:
         return
     provision, switch = VWVFG_OLD_PROCEDURES[land]
+    moved = f"{calendar_de.REGION_NAMES[land]} moved to the 4-day rule on {switch}"
+    begun = min(ctx.matter_days, default=None)
+    if begun is not None and begun < VWVFG_FOUR_DAY_FROM[land]:
+        why = f"The letter puts the start of its matter on {fmt_date(begun)} at the latest, before {moved}"
+    else:
+        why = f"The letter names the 3rd day after it was sent as the day of delivery, as for a matter begun before {moved}"
     trace.soft(
-        f"The letter gives {fmt_date(min(ctx.matter_days))} for the start of its matter, before "
-        f"{calendar_de.REGION_NAMES[land]} moved to the 4-day rule on {switch}, so we counted the old 3rd day "
-        f"({provision}). If this matter really began later, the letter counts as delivered on {fmt_date(day)} and the "
-        f"deadline is {fmt_date(later)} — please check."
+        f"{why}, so we counted the old 3rd day ({provision}). If this matter really began later, the letter counts as "
+        f"delivered on {fmt_date(day)} and the deadline is {fmt_date(later)} — please check."
     )
 
 
@@ -1786,7 +1945,7 @@ def _late_receipt_note(
     if alt == due:
         return
     trace.warnings.append(
-        f"{TOLD_ARRIVAL} {fmt_date(received)}, after the day it legally counts as delivered "
+        f"{TOLD_ARRIVAL} {fmt_date(received)}, after the day we counted it as delivered "
         f"({fmt_date(event)}). If you can show that (keep the envelope), the deadline may be "
         f"{fmt_date(alt)} instead — we still show the earlier, safe date." + _still_open(ctx, due, alt)
     )
@@ -1801,13 +1960,14 @@ def _served(spec: DateSpec, ctx: RuleContext, trace: Trace) -> _Anchor | None:
     is earlier: then that one, with a warning naming both (:func:`_against_entered`). Without either,
     as the anchor says (the letter's date, the earliest plausible start — :func:`_formal_service_note`
     asks for the envelope date). A day the letter states it was served on (:func:`stated_delivery_day`: "Zugestellt
-    am …") is the start of a period read as counted from the day it would usually count as delivered or from the
-    letter's date too — one level lower, as the reading said otherwise."""
+    am …") is such a start whatever anchor was read — a later day entered may be the day the letter was picked up or
+    opened —, one level lower when it was read as counted from the day it would usually count as delivered or from
+    the letter's date."""
     explicit = parse_date(spec.anchor_date) if spec.anchor == "explicit_date" else None
     if explicit is not None:
         return _against_entered(_Anchor(explicit, "explicit"), ctx, trace)
     stated = read_delivery_day(parse_date(spec.anchor_date), ctx) if spec.anchor == "receipt" else None
-    if stated is not None:
+    if stated is not None or (spec.anchor == "receipt" and stated_delivery_day(ctx) is not None):
         return _resolve_anchor(spec, ctx, trace, served=True)
     found = stated_delivery_day(ctx) if spec.anchor in ("deemed_delivery", "document_date") else None
     if found is not None:
@@ -2044,7 +2204,7 @@ def _court_notes(trace: Trace, spec: DateSpec, ctx: RuleContext) -> None:
         )
 
 
-def _counts_from_delivery(spec: DateSpec, ctx: RuleContext) -> bool:
+def counts_from_delivery(spec: DateSpec, ctx: RuleContext) -> bool:
     """Whether a period's words count it from the letter's delivery — its notification, service, arrival or receipt
     (:data:`_FROM_DELIVERY`: "nach Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "after receipt")
     — and not from its own date (:data:`_FROM_OWN_DATE`: "ab dem Datum dieses Schreibens", "nach Rechnungsdatum"):
@@ -2074,13 +2234,13 @@ def _from_service(spec: DateSpec, ctx: RuleContext, trace: Trace) -> DateSpec:
     the envelope) runs from the day it was served — the date the server wrote on the yellow envelope (§ 3 VwZG with
     § 180 ZPO) —, never from a delivery fiction. Read as counted from the day it would usually count as delivered (``deemed_delivery``: a
     notice saying "nach Bekanntgabe" invites it), or from the letter's date while its words count it from delivery
-    (:func:`_counts_from_delivery`), it is counted from its service instead (``receipt``): the day the letter
+    (:func:`counts_from_delivery`), it is counted from its service instead (``receipt``): the day the letter
     states (:func:`stated_delivery_day`: "Zugestellt am …" on the envelope), the envelope date the person entered,
     else the letter's date with the question for the envelope date — never later than the law's start. One level
     lower: the reading said otherwise. A posting day the reading names is no day of service: dropped."""
     if spec.anchor == "deemed_delivery":
         how = "from the day it would usually count as delivered"
-    elif spec.anchor == "document_date" and _counts_from_delivery(spec, ctx):
+    elif spec.anchor == "document_date" and counts_from_delivery(spec, ctx):
         how = "from the letter's date"
     else:
         return spec
@@ -2104,22 +2264,27 @@ def _law_moves_end(spec: DateSpec, ctx: RuleContext, statute: str | None) -> boo
     return ctx.court or (ctx.delivery_scope is not None and spec.nature == "objection")
 
 
-def _earliest_counted_back(trace: Trace, end: date, amount: int, unit: PeriodUnit, nationwide: date) -> date:
-    """A period of working days counted back from ``end`` with the Land unknown: a holiday of one Land among the days
-    counted is no working day there, and makes the date earlier there — the date is the earliest any Land gives,
+def _earliest_counted_back(trace: Trace, end: date, period: _Count, nationwide: date) -> date:
+    """A ``period`` of working days counted back from ``end`` with the Land unknown: a holiday of one Land among the
+    days counted is no working day there, and makes the date earlier there — the date is the earliest any Land gives,
     never later than the Land's own (``nationwide``: counted over the nationwide holidays only), with a note."""
-    by_land = {land: latest_receipt_for(end, amount, unit, land) for land in calendar_de.REGION_NAMES}
+    amount, unit, left_out = -period.amount, period.unit, period.left_out
+    by_land = {
+        land: latest_receipt_for(end, amount, unit, land, left_out=left_out)
+        for land in calendar_de.REGION_NAMES
+    }
     earliest = min(by_land.values())
     if earliest >= nationwide:
         return nationwide
     lands = [land for land, day in by_land.items() if day == earliest]
     # the days counted with nationwide holidays that are a holiday in one of those Länder
-    counts = calendar_de.is_werktag if unit == "werktage" else calendar_de.is_business_day
+    werktage = unit == "werktage"
     holidays = [
         day
         for offset in range(1, (end - earliest).days + 1)
         for day in (earliest + timedelta(days=offset),)
-        if counts(day) and any(land in calendar_de.regional_holiday_lands(day) for land in lands)
+        if calendar_de.counts_day(day, werktage=werktage, left_out=left_out)
+        and any(land in calendar_de.regional_holiday_lands(day) for land in lands)
     ]
     names = ", ".join(calendar_de.REGION_NAMES[land] for land in lands[:3])
     days = " and ".join(fmt_date(day) for day in holidays[:2])
@@ -2143,24 +2308,27 @@ def _compute_relative(
     found = _period(spec)
     if isinstance(found, str):
         return _no_date(trace, ctx, found)
-    amount, unit = found
-    period = fmt_period(amount, unit)
-    counted_with = _Count(amount, unit, spec.day_of_month)
+    period_read = _Count(*found, spec.day_of_month)
     read = spec
     counted = from_arrival(spec, ctx)
     no_delivery, spec = counted is not spec, counted
+    statute, statutory_periods = _statute(spec, ctx.letter_kind, labour_court=ctx.labour_court) or (None, ())
+    # the days a letter leaves out of its own count of working days, or a Saturday it counts or doesn't
+    own = _letters_count(spec, ctx, period_read, statute)
+    count = own.used if own is not None else period_read
+    amount, unit, left_out = count.amount, count.unit, count.left_out
+    period = fmt_period(amount, unit)
     # a period from delivery now runs from arrival (the app asks for that day); one from a date stays there
     from_receipt = no_delivery and spec.anchor == "receipt"
     # the arrival day the period then runs from (from_arrival dropped any stated day), unless it came late
     arrived = ctx.received_date if from_receipt and ctx.received_confirmed else None
     late = (
         _private_late_arrival(
-            read, ctx, arrived, region, period=counted_with, place=place, shift=_shift_applies(spec)
+            read, ctx, arrived, region, period=count, place=place, shift=_shift_applies(spec)
         )
         if arrived is not None
         else None
     )
-    statute, statutory_periods = _statute(spec, ctx.letter_kind, labour_court=ctx.labour_court) or (None, ())
     declaration = statute in _PRIVATE_LAW_STATUTES  # runs from arrival whoever sent it
     if no_delivery and late is None:
         trace.warnings.append(
@@ -2190,7 +2358,7 @@ def _compute_relative(
         not formal
         and spec.anchor == "document_date"
         and spec.delivery_rule == "none"
-        and _counts_from_delivery(spec, ctx)
+        and counts_from_delivery(spec, ctx)
     ):
         # counted from the letter's date though its words count it from delivery: the earliest start, kept
         trace.soft(
@@ -2250,12 +2418,14 @@ def _compute_relative(
     backward = amount < 0
     counted_back_from: date | None = None
     # the periods the deadline is counted with: the letter's, and the law's when they differ (the earlier end counts)
-    periods: list[_Count] = [counted_with]
+    periods: list[_Count] = [count]
     # the day of its month the deadline ends on, as the letter names it (none once the law's period is used)
     day = spec.day_of_month
     if not backward:
-        raw_end, steps = add_period(event, amount, unit, region=place)
+        raw_end, steps = add_period(event, amount, unit, region=place, left_out=left_out)
         trace.step(f"Counting starts the day after {fmt_date(event)}", event, "bgb_187_1")
+        if own is not None:
+            _letters_count_step(trace, own, event + timedelta(days=1), raw_end, place)
         trace.extend(steps[1:])
         counted_end = raw_end
         raw_end = _on_day_of_month(trace, raw_end, day)
@@ -2278,8 +2448,9 @@ def _compute_relative(
                     statute,
                 )
         if unit in ("business_days", "werktage") and place is None:
+            passed = (event + timedelta(days=i) for i in range(1, (raw_end - event).days + 1))
             check_regional_holidays(
-                trace, (event + timedelta(days=i) for i in range(1, (raw_end - event).days + 1))
+                trace, (day for day in passed if not any(days.covers(day) for days in left_out))
             )
     elif day is not None and unit in ("months", "years") and month_before_named(_words(spec, ctx)):
         # "bis zum Ende des Vormonats", "am 15. des Monats vor Kursbeginn": the month so many months before the
@@ -2294,12 +2465,14 @@ def _compute_relative(
         raw_end = _on_day_of_month(trace, month, day)
     else:
         inclusive_end = event if spec.nature == "notice" else event - timedelta(days=1)
-        raw_end = latest_receipt_for(inclusive_end, -amount, unit, place)
+        raw_end = latest_receipt_for(inclusive_end, -amount, unit, place, left_out=left_out)
         if unit in ("business_days", "werktage") and place is None:
             # a regional holiday among the days counted back is no working day where it holds: the earliest Land's
-            raw_end = _earliest_counted_back(trace, inclusive_end, -amount, unit, raw_end)
+            raw_end = _earliest_counted_back(trace, inclusive_end, count, raw_end)
         if unit in ("business_days", "werktage"):
             counted_back_from = inclusive_end
+        if own is not None:
+            _letters_count_step(trace, own, raw_end + timedelta(days=1), inclusive_end, place)
         relation = f"before {anchor.phrase}"
         trace.step(
             capitalize_first(f"{period} before {fmt_date(event)}: it must arrive by {fmt_date(raw_end)}"),
@@ -2371,13 +2544,24 @@ def _compute_relative(
             check_regional_holidays(trace, [raw_end], later=False)
     if uses_delivery and not backward:
         _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
-        _late_receipt_note(ctx, trace, event, due, counted_with, place, shift)
+        _late_receipt_note(ctx, trace, event, due, count, place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
         _newer_matter_note(ctx, trace, due, periods, place, shift)
         _abroad_note(ctx, trace, periods, place, shift)
         _third_day_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if late is not None:
         _private_late_note(trace, ctx, late, due)
+    if own is not None:
+
+        def ends(period: _Count) -> date:
+            if counted_back_from is None:
+                return _date_from(event, period, place, shift)
+            return latest_receipt_for(
+                counted_back_from, -amount, period.unit, place, left_out=period.left_out
+            )
+
+        letters = own.plain if own.own.doubt == "too_many" else own.letters
+        _letters_count_note(trace, own, *map(ends, (own.used, own.plain, letters)), backward=backward)
 
     send_by = (
         _send_by(trace, ctx, due, spec.nature, place, postal_buffer_days)

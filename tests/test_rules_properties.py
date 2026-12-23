@@ -319,6 +319,54 @@ def test_an_older_matter_never_moves_a_date(
 
 
 @given(
+    st.dates(min_value=date(2024, 12, 1), max_value=date(2040, 12, 31)),
+    regions,
+    st.sampled_from(["ao", "vwvfg", "sgbx", None]),
+    st.sampled_from(["de_admin_post", "de_admin_electronic", "de_admin_portal"]),
+    st.integers(min_value=-12, max_value=36).filter(bool),
+    positive_units,
+    natures,
+    st.sampled_from([(), (date(2024, 8, 12),), (date(2026, 1, 5),)]),
+)
+def test_a_letter_that_states_the_3rd_day_never_gets_a_later_date(
+    posted: date,
+    land: str | None,
+    scope: str | None,
+    rule: str,
+    amount: int,
+    unit: str,
+    nature: str,
+    matter_days: tuple[date, ...],
+) -> None:
+    """A letter's text is untrusted: its own statement of the 3rd day only ever makes the date and the send-by date
+    earlier — a period after delivery never without a note — and changes nothing where the law leaves no doubt."""
+    spec = DateSpec(
+        type="relative",
+        anchor="deemed_delivery",
+        amount=amount,
+        unit=unit,  # type: ignore[arg-type]
+        delivery_rule=rule,  # type: ignore[arg-type]
+        nature=nature,  # type: ignore[arg-type]
+    )
+    context = RuleContext(
+        today=posted,
+        region=land,
+        recipient_region=land,
+        document_date=posted,
+        delivery_scope=scope,  # type: ignore[arg-type]
+        matter_days=matter_days,
+    )
+    plain, said = compute_due(spec, context), compute_due(spec, replace(context, states_third_day=True))
+    assert plain.due_date is not None and said.due_date is not None
+    assert said.due_date <= plain.due_date
+    assert (said.send_by or said.due_date) <= (plain.send_by or plain.due_date)
+    if scope in ("ao", "sgbx") or land not in (None, *VWVFG_OLD_PROCEDURES):
+        assert said == plain
+    if amount > 0 and said.due_date < plain.due_date:
+        assert said.warnings and said.confidence != "high"
+
+
+@given(
     st.dates(min_value=date(2025, 5, 14), max_value=date(2040, 12, 31)),
     st.sampled_from(["vwvfg", None]),
     st.integers(min_value=-12, max_value=36).filter(bool),

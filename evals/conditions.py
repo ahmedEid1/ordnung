@@ -65,6 +65,7 @@ from evals.records import (
 )
 from ordnung.assistant import rules_tools
 from ordnung.contract_words import own_words
+from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.extract import (
     MISSING_PARTS,
     Completion,
@@ -104,6 +105,7 @@ from ordnung.ingest.stated_days import (
     printed_days,
     stated_delivery_days,
     stated_posting_days,
+    states_third_day,
 )
 from ordnung.ingest.text import PageText, extract_pdf_pages, page_delimited
 from ordnung.ingest.transcribe import PageTranscript, transcribe_page
@@ -395,7 +397,8 @@ def ordnung_rule_context(
     (``ingest.plan.sender_land_signs``) keep the 3rd day for an authority whose Land isn't known where one
     of them may count it; the posting and delivery days the letter's ``pages`` state, and the days they write
     (a later posting day the reading names counts only when the letter writes it), are found in code
-    (``ingest.stated_days``). Of what the app learns from the person, the benchmark has no confirmed arrival day;
+    (``ingest.stated_days``), and so are the days the letter leaves out of its own working days
+    (``ingest.day_definitions``). Of what the app learns from the person, the benchmark has no confirmed arrival day;
     the Land the letterhead names stands in for the sender's Land, which the app knows only once the person
     sets it (:mod:`evals.sender_land` replays the benchmark without it).
     """
@@ -439,7 +442,9 @@ def ordnung_rule_context(
         sender_land_signs=sender_land_signs(extraction, None, pages),
         heir_by_will=heir_by_will(extraction),
         matter_days=matter_begun_days(pages),
+        states_third_day=states_third_day(pages),
         sent_abroad=addressed_abroad(pages, name),
+        day_definitions=day_definitions(pages),
     )
 
 

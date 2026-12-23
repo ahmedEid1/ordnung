@@ -18,6 +18,9 @@ Brandenburg authority, which counts from the day it arrived (§ 7 VwVfGBbg); lat
 handled by the caller (:mod:`ordnung.rules.deadlines`), which keeps the earlier, safe date.
 A Postzustellungsurkunde (yellow envelope) has no fiction at all: the date written on the envelope is
 the delivery day, which callers pass as an explicit anchor date.
+
+A letter that says itself that it counts as delivered on the 3rd day (``states_third_day``) is counted so only where the
+law may say the same: an older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern, or a Land that isn't known.
 """
 
 from __future__ import annotations
@@ -602,6 +605,7 @@ def resolve_delivery(
     federal: bool = False,
     may_be_in: Collection[str] = (),
     begun: date | None = None,
+    states_third_day: bool = False,
 ) -> Delivery:
     """Deemed delivery day with explanation steps; ``scope=None`` means the sender type is unknown.
 
@@ -619,7 +623,10 @@ def resolve_delivery(
     ``older_matter`` gives the 3rd, which a matter begun before the switch keeps (:data:`VWVFG_OLD_PROCEDURES`) —
     and the 3rd day itself counts, ``newer_matter`` giving the 4th, when the letter gives a day its matter had
     ``begun`` by (an application's, a hearing's or an objection's:
-    :func:`ordnung.ingest.stated_days.matter_begun_days`) before that switch. Portal
+    :func:`ordnung.ingest.stated_days.matter_begun_days`) before that switch, or itself says that it counts as
+    delivered on the 3rd day (``states_third_day``: :func:`ordnung.ingest.stated_days.states_third_day`). So said, the 3rd
+    day counts for an unknown Land too, as with a sign of Hessen; where the law leaves no doubt about the 4th (tax and
+    social law, a federal authority, any other Land), an old text changes nothing. Portal
     provision (``channel="portal"``) by a general authority or an unknown sender counts from the day
     after download (§ 41 Abs. 2a VwVfG), taking ``posted`` — the day it was made available — as the
     earliest download; tax (§ 122a Abs. 4 AO) and social-law portals (§ 37 Abs. 2a SGB X) use the 4th day.
@@ -652,16 +659,23 @@ def resolve_delivery(
         if days == 4 and scope in (None, "vwvfg") and not federal:
             if land in VWVFG_THREE_DAYS or (land_from is not None and posted < land_from):
                 days, rule_id = 3, "vwvfg_land_days"  # the Land's own law: HE; HH and BW before their day
-            elif land is None and posted >= ALL_SWITCHED and not MAY_COUNT_THREE_DAYS & set(may_be_in):
+            elif (
+                land is None
+                and posted >= ALL_SWITCHED
+                and not (states_third_day or MAY_COUNT_THREE_DAYS & set(may_be_in))
+            ):
                 third = posted + timedelta(days=3)  # counted: the 4th; for the note: HE's and SL's 3rd
             elif land_from is None:
-                # SL; or the Land unknown, and a sign of HE or SL, or posted before HH's switch
+                # SL; or the Land unknown, and a sign of HE or SL, the letter's own 3rd day, or posted before HH's switch
                 days, rule_id, uncertainty = 3, "vwvfg_land_days", LAND_DAYS_UNCONFIRMED
             elif land in VWVFG_OLD_PROCEDURES:
-                if begun is not None and begun < land_from:  # a matter begun before: the old law's day
+                old = "as the letter says" if states_third_day else None
+                if begun is not None and begun < land_from:
+                    old = f"for a matter begun by {fmt_date(begun)}"
+                if old:  # the old law's day
                     newer = (land, posted + timedelta(days=4))
                     days, rule_id = 3, "vwvfg_land_days"
-                    by_law = f" (the old rule, for a matter begun by {fmt_date(begun)}: {VWVFG_OLD_PROCEDURES[land][0]})"
+                    by_law = f" (the old rule, {old}: {VWVFG_OLD_PROCEDURES[land][0]})"
                 else:
                     older = (land, posted + timedelta(days=3))
         raw = posted + timedelta(days=days)

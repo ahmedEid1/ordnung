@@ -39,7 +39,8 @@ Policies:
   never guessed: the engine uses the earliest plausible date and says so, and ``hints`` name the
   argument that would settle it (and never one that was given). What the app reads on the letter's
   page and no argument carries — an address abroad, a Grundsteuer heading, a matter begun before its
-  Land's switch — a hint names too, with the date it would give (:func:`letter_words_hints`).
+  Land's switch — a hint names too, with the date it would give (:func:`letter_words_hints`); the
+  letter's own statement of the 3rd day of delivery is read in ``spec.text``.
 * **Formal service.** A letter served in a yellow envelope has no deemed delivery; the spec help
   says how to pass its date, and a result that applied deemed delivery to a posted letter says so.
 * **A model's arrival day is checked.** In the app a person enters ``received_date``; here a model
@@ -218,7 +219,8 @@ REALSTEUER_HINT = (
 )
 OLDER_MATTER_HINT = (
     "If the letter gives a day before {switched} on which its matter began (the application, the objection, the "
-    "hearing), the deadline is {due}, the earlier one the warning names."
+    "hearing), or says itself that it counts as delivered on the 3rd day after posting, the deadline is {due}, the "
+    "earlier one the warning names."
 )
 UNCHECKED_DAY_HINT = (
     "Pass document_date: the engine checks a stated posting or delivery day against the letter's date "
@@ -367,6 +369,7 @@ class RulesTools:
         today: str | None = None,
     ) -> dict[str, Any]:
         """The date a ``DateSpec`` describes, computed by the rules engine, with its receipt."""
+        from ordnung.ingest.stated_days import states_third_day
         from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
         from ordnung.rules.deadlines import from_arrival, period_problem
         from ordnung.rules.delivery import is_federal_authority
@@ -421,6 +424,8 @@ class RulesTools:
             federal_authority=is_federal_authority(sender_name, scope=scope),
             # the spec's words stand in for the letter's text: an address or a Land they name
             sender_land_signs=land_signs(name=sender_name, visible_text=notice),
+            # … or the 3rd day of delivery the letter states for itself (the app reads its pages)
+            states_third_day=states_third_day([(1, parsed.text, [], "text")]),
         )
         # A period that can't be read is not computed at all: nothing runs from an arrival day.
         unreadable = parsed.type == "relative" and period_problem(parsed) is not None

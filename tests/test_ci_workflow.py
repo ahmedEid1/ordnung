@@ -847,10 +847,11 @@ def test_read_1_of_0_4_0_s_final_splits_is_replayed_with_a_gate_never_below_what
         assert maximum <= math.ceil(Fraction(late_k, late_n) * 10000) / 10000, (split, repeat)
 
 
-def test_every_read_of_the_held_out_run_is_replayed_with_a_gate_at_what_it_recorded() -> None:
-    """Each published read of a final split has a gate (Ordnung alone, no model call) at what its results file holds for
-    Ordnung, the letter set aside included: its exact-date accuracy floored to 3 decimals, its dangerously-late rate
-    rounded up at 4. So no change to the code gets a date fewer right, or one more dangerously late, unseen."""
+def test_every_read_of_the_held_out_run_is_replayed_with_a_gate_no_lower_than_it_recorded() -> None:
+    """Each published read of a final split has a gate (Ordnung alone, no model call) at what the code gives today, the
+    letter set aside included, and never below what its results file holds for Ordnung: its exact-date accuracy floored
+    to 3 decimals, its dangerously-late rate rounded up at 4. So no change to the code gets a date fewer right, or one
+    more dangerously late, unseen. The code was fixed on these letters after the run: the gates are no result."""
     recorded = {}
     for path in sorted((ROOT / "evals" / "results").glob("*.json")):
         results = json.loads(path.read_text(encoding="utf-8"))
@@ -863,7 +864,11 @@ def test_every_read_of_the_held_out_run_is_replayed_with_a_gate_at_what_it_recor
     finals = {split.name for split in splits.REGISTRY if splits.is_final(split.name)}
     assert set(recorded) == {(split, read) for split in finals for read in (1, 2, 3)}
     gates = _all_gates(_script(_jobs()["backend-slow"]))
-    assert {key: gate for key, gate in gates.items() if splits.is_final(key[0])} == recorded
+    held_out = {key: gate for key, gate in gates.items() if splits.is_final(key[0])}
+    today = {"holdout5": (0.991, 0.0), "newkinds2": (1.0, 0.0)}
+    assert held_out == {(split, read): today[split] for split, read in recorded}
+    for key, (right, late) in recorded.items():
+        assert held_out[key][0] >= right and held_out[key][1] <= late, key
 
 
 def test_no_gate_s_failure_is_swallowed() -> None:

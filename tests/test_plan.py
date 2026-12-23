@@ -1924,6 +1924,21 @@ def test_rule_context_reads_what_the_letter_says_of_its_law_matter_and_address(s
     assert (plain.delivery_scope, plain.matter_days, plain.sent_abroad) == ("vwvfg", (), None)
 
 
+def test_rule_context_reads_the_delivery_day_the_letter_states_for_itself(store: Store) -> None:
+    """Its visible text alone: "am dritten Tag nach der Aufgabe zur Post", over the end of a line."""
+    reading = extraction(
+        [],
+        document_date="2026-11-11",
+        sender={"name": "Gemeinde Beispielheim", "kind": "authority"},
+        remedy={"type": "widerspruch", "quote": "Widerspruch binnen eines Monats nach Bekanntgabe"},
+    )
+    document = store.add_document(sha256="f" * 64, filename="x", mime="application/pdf", file_path="x")
+    for day, stated in (("dritten", True), ("vierten", False)):
+        text = f"Dieser Bescheid gilt am\n{day} Tag nach der Aufgabe zur Post als bekannt gegeben."
+        ctx = rule_context(None, document, reading, date(2026, 11, 13), pages=[(1, text, [], "text")])
+        assert ctx.states_third_day is stated
+
+
 def test_a_municipal_notice_of_the_grundsteuer_with_fees_counts_the_earlier_day(store: Store) -> None:
     """A yearly notice whose remedy section names the Grundsteuer alone. Posted Tue 11 Jan 2028, its 4th day is Sat 15
     Jan: under the AO delivery moves to Mon 17 Jan, and the objection's month ends on Thu 17 Feb. With a waste fee

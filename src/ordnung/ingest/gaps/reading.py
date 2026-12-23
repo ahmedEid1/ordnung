@@ -43,6 +43,7 @@ from ordnung.models import (
 )
 from ordnung.rules import RuleContext
 from ordnung.rules.deadlines import parse_date as _iso
+from ordnung.rules.deadlines import stated_delivery_day
 from ordnung.rules.delivery import SALUTATION, scope_for_party_kind, shows_administrative_act
 from ordnung.rules.routing import letter_kind, special_rule
 
@@ -2050,7 +2051,11 @@ def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, Rul
     as stored allow — the letter's date the person corrected, an arrival confirmed before the date (for a
     period from service or arrival), the stored letter date when it had none — each in a context that never
     routes it through a letter rule meant for the model's readings (§ 574b BGB would read the start as the
-    tenancy's end). The earliest of their dates is the to-do's: recomputing never moves it later."""
+    tenancy's end). The earliest of their dates is the to-do's: recomputing never moves it later.
+
+    On a letter served with a Postzustellungsurkunde the day of service the letter itself states is the start (or the
+    earlier arrival entered), when it is at most :data:`NOTICE_REACH` days after the letter's date: a later one may be
+    another thing's day, and the reading isn't there to bear it out."""
     plain = ctx
     if (
         special_rule(
@@ -2064,10 +2069,14 @@ def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, Rul
     if spec.type != "relative":
         return variants
     envelope = envelope_start(spec, ctx)
+    start = _iso(spec.anchor_date) if spec.anchor == "explicit_date" else None
+    stated = stated_delivery_day(ctx) if ctx.formal_service and spec.delivery_rule == "none" else None
+    earliest = min(start, ctx.document_date or start) if start else None
+    if start and stated and earliest and start < stated <= earliest + timedelta(days=NOTICE_REACH):
+        return [(spec.model_copy(update={"anchor": "receipt", "anchor_date": stated.isoformat()}), plain)]
     if envelope is not None:
         # served with a Postzustellungsurkunde: the envelope's date the person entered is the start, that alone
         return [(spec.model_copy(update={"anchor_date": envelope.isoformat()}), plain)]
-    start = _iso(spec.anchor_date) if spec.anchor == "explicit_date" else None
     stored = ctx.document_date
     if spec.anchor == "explicit_date" and start is None:
         variants.append((spec.model_copy(update={"anchor": "document_date", "anchor_date": None}), plain))

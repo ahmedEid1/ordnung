@@ -442,9 +442,9 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   read, it keeps the 3rd day at lower confidence. In Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a matter
   begun before their switch to the 4th day (7 February 2025 in Baden-Württemberg, 1 January 2025 in the other two)
   keeps the 3rd day. When the letter gives that day in words Ordnung knows ("Ihr Antrag vom 12.08.2024", an objection, a
-  hearing), it counts the 3rd day and says what a newer matter's deadline would be. A letter rarely does: Ordnung then
-  counts the 4th, and the date says "Worth a second look" (on
-  Today and on the letter's page) and names the earlier deadline with its own send-by date ("Why this date?", and the
+  hearing), or says itself that it counts as delivered on the 3rd day after posting, it counts the 3rd day and says what a
+  newer matter's deadline would be. A letter rarely does either: Ordnung then counts the 4th, and the
+  date says "Worth a second look" (on Today and on the letter's page) and names the earlier deadline with its own send-by date ("Why this date?", and the
   calendar event; the morning notification says it is earlier) — if your matter with an authority of that state or one
   of its towns began before then, go by those: the reminders follow the later date. An e-mailed decision from a
   Brandenburg authority counts from the day it arrived when that can be shown; Ordnung counts from the day it was sent
@@ -515,7 +515,8 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   states it with its year in strict words ("Zahlbar bis", "Bitte überweisen Sie … bis zum …") or in a few looser words
   that ask you directly ("Wir bitten Sie um Zahlung bis …", "Zahlungsfrist: …" under a request to pay), as a "Check
   this date in the letter" to-do; most looser wording, a date without its year or a period is missed. For a letter
-  served with a yellow envelope (*Postzustellungsurkunde*) it counts from the date you enter for the envelope: a
+  served with a yellow envelope (*Postzustellungsurkunde*) it counts from the day of service the letter states, or
+  from the date you enter for the envelope: a
   pickup day entered instead can make the date up to 14 days late. Some layouts an attacker plants can still mislead
   it ([ADR 0015](decisions/0015-incomplete-readings-get-a-check-written-by-code.md) lists what it misses).
 

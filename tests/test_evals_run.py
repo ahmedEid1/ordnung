@@ -9,6 +9,7 @@ assessment, a phone photo of an invoice and a contract confirmation) and check t
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import dataclasses
 import functools
@@ -834,6 +835,27 @@ def test_the_benchmark_rule_context_follows_the_sender_as_the_app_does(tmp_path:
             app.delivery_scope,
         )
         assert ours.sender_kind == sender["kind"]
+
+
+def test_the_benchmark_tells_the_rules_engine_every_fact_the_app_does() -> None:
+    """Both build a ``RuleContext`` of their own: a fact added to the app's alone would leave the benchmark measuring
+    another program (it happened twice in one day). Only what a person tells the app is missing here."""
+
+    def facts(path: Path, function: str) -> set[str]:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        (builder,) = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == function]
+        (call,) = [
+            n
+            for n in ast.walk(builder)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "RuleContext"
+        ]
+        return {keyword.arg for keyword in call.keywords if keyword.arg}
+
+    root = Path(__file__).parents[1]
+    app = facts(root / "src" / "ordnung" / "ingest" / "plan.py", "rule_context")
+    benchmark = facts(root / "evals" / "conditions.py", "ordnung_rule_context")
+    assert app - benchmark == {"country", "received_date", "received_confirmed"}
+    assert not benchmark - app
 
 
 # --------------------------------------------------------------------------------------------------
