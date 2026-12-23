@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6bae942390801966ba6c070e81e06d82d00fb90d1a20f2ea85ddee78e98d416b\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T01:28:41+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Musteronyxförde\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"21304//0088172\"}],\"amounts\":[38,512,1004],\"items\":[{\"kind\":\"deadline\",\"title\":\"Widerspruch gegen Änderungsbescheid einlegen\",\"quote\":\"Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.\",\"computation\":\"Letter dated Thursday 2026-12-17, sent by ordinary mail. Under the Rechtsbehelfsbelehrung a domestically posted letter is deemed delivered (Bekanntgabe) on the fourth day after posting (Aufgabe zur Post), unless it did not actually arrive then or arrived later. Counting from 17.12.2026 (day of posting, not counted) forward 4 days -> 18,19,20,21 December = Bekanntgabe on Monday 2026-12-21 (not a weekend/holiday, no shift needed). The one-month Widerspruchsfrist then starts the day after Bekanntgabe per §187 Abs.1 BGB and ends, per §188 Abs.2 BGB, on the day of the following month bearing the same number as the day of Bekanntgabe, i.e. 2027-01-21. 2027-01-21 is a Thursday and not a public holiday in Schleswig-Holstein, so no further shift under §193 BGB is required.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Jobcenter pays the December back-payment of 38,00 € to the recipient\",\"quote\":\"Den Unterschiedsbetrag von 38,00 € für Dezember überweisen wir in den nächsten Tagen.\",\"computation\":\"The letter only states the transfer will happen 'in the next few days' (in den nächsten Tagen) without a fixed calendar date, and this is an obligation of the Jobcenter toward the recipient rather than something the recipient must do, so no exact due date can be computed; it is listed for information/tracking purposes only.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":38}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Musteronyxförde",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "21304//0088172"
+        }
+      ],
+      "amounts": [
+        38,
+        512,
+        1004
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Widerspruch gegen Änderungsbescheid einlegen",
+          "quote": "Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.",
+          "computation": "Letter dated Thursday 2026-12-17, sent by ordinary mail. Under the Rechtsbehelfsbelehrung a domestically posted letter is deemed delivered (Bekanntgabe) on the fourth day after posting (Aufgabe zur Post), unless it did not actually arrive then or arrived later. Counting from 17.12.2026 (day of posting, not counted) forward 4 days -> 18,19,20,21 December = Bekanntgabe on Monday 2026-12-21 (not a weekend/holiday, no shift needed). The one-month Widerspruchsfrist then starts the day after Bekanntgabe per §187 Abs.1 BGB and ends, per §188 Abs.2 BGB, on the day of the following month bearing the same number as the day of Bekanntgabe, i.e. 2027-01-21. 2027-01-21 is a Thursday and not a public holiday in Schleswig-Holstein, so no further shift under §193 BGB is required.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Jobcenter pays the December back-payment of 38,00 € to the recipient",
+          "quote": "Den Unterschiedsbetrag von 38,00 € für Dezember überweisen wir in den nächsten Tagen.",
+          "computation": "The letter only states the transfer will happen 'in the next few days' (in den nächsten Tagen) without a fixed calendar date, and this is an obligation of the Jobcenter toward the recipient rather than something the recipient must do, so no exact due date can be computed; it is listed for information/tracking purposes only.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 38
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3783,
+      "cache_read_tokens": 9797,
+      "cache_creation_tokens": 4779,
+      "cost_usd": 0.058913400000000005,
+      "duration_ms": 35129,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

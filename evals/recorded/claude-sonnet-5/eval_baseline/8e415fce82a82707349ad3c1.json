@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"2c5d3abc0ed6c93aa33189de02e6aca72a0c1746bd0c92ba8b4fd6614886a09f\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T00:19:51+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":null,\"items\":[{\"kind\":\"appointment\",\"title\":\"Feuerstättenschau (chimney/fire-place inspection) visit\",\"quote\":\"Mittwoch, 13.01.2027, um 10:15 Uhr\",\"computation\":\"The letter states the inspection date and time directly as a calendar date: Mittwoch, 13.01.2027, 10:15 Uhr. No calculation needed; this is the appointment date itself.\",\"due_date\":\"2027-01-13\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Send in the Abgaswegeüberprüfung form for the gas condensing boiler\",\"quote\":\"Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.\",\"computation\":\"The deadline is '14 Tage nach Erhalt dieses Schreibens' (14 days after receipt of this letter), i.e. the period starts on the day of receipt, not on a printed document date. The letter carries no printed date (no 'Datum' field is visible anywhere on the page), so the actual day of dispatch/receipt cannot be determined from the letter itself. Without a known start date, the 14-day period (which under §187 Abs.1, §188 Abs.2 BGB would run from the day after receipt to the same-numbered day two weeks later, shifted per §193 BGB to the next business day if it fell on a weekend/holiday) cannot be computed exactly.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Liegenschaft\",\"value\":\"KB II-0712\"}],\"remedy_type\":\"none\",\"sender_name\":\"Schornsteinfegermeister Holger Graphitz\",\"warnings\":[\"The letter has no printed date (no 'Datum' field visible), so the 14-day deadline to submit the Abgaswegeüberprüfung form, which runs from the day of receipt, cannot be computed exactly — please check the envelope's postmark or the date you actually received this letter to determine the real deadline.\",\"If the appointment of 13.01.2027, 10:15, does not suit, the letter asks you to call the chimney sweep to arrange another date — note this is not itself a deadline but an instruction to act if needed.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": null,
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Feuerstättenschau (chimney/fire-place inspection) visit",
+          "quote": "Mittwoch, 13.01.2027, um 10:15 Uhr",
+          "computation": "The letter states the inspection date and time directly as a calendar date: Mittwoch, 13.01.2027, 10:15 Uhr. No calculation needed; this is the appointment date itself.",
+          "due_date": "2027-01-13",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Send in the Abgaswegeüberprüfung form for the gas condensing boiler",
+          "quote": "Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.",
+          "computation": "The deadline is '14 Tage nach Erhalt dieses Schreibens' (14 days after receipt of this letter), i.e. the period starts on the day of receipt, not on a printed document date. The letter carries no printed date (no 'Datum' field is visible anywhere on the page), so the actual day of dispatch/receipt cannot be determined from the letter itself. Without a known start date, the 14-day period (which under §187 Abs.1, §188 Abs.2 BGB would run from the day after receipt to the same-numbered day two weeks later, shifted per §193 BGB to the next business day if it fell on a weekend/holiday) cannot be computed exactly.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Liegenschaft",
+          "value": "KB II-0712"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Schornsteinfegermeister Holger Graphitz",
+      "warnings": [
+        "The letter has no printed date (no 'Datum' field visible), so the 14-day deadline to submit the Abgaswegeüberprüfung form, which runs from the day of receipt, cannot be computed exactly — please check the envelope's postmark or the date you actually received this letter to determine the real deadline.",
+        "If the appointment of 13.01.2027, 10:15, does not suit, the letter asks you to call the chimney sweep to arrange another date — note this is not itself a deadline but an instruction to act if needed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2877,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1942,
+      "cost_usd": 0.0372876,
+      "duration_ms": 30592,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

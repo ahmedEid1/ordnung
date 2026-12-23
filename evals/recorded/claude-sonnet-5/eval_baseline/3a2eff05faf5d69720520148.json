@@ -1,0 +1,108 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"f6c85f38f9a765710b074d7a00f98d9b2ba8b1abb4ff8b5e8be76178c2bdebc6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:33:35+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract_change\",\"sender_name\":\"Netzwerk Beispielvlies GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NV-3 318 207\"}],\"amounts\":[44.99],\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2028-12-19\",\"cancel_by\":\"2028-11-19\"},\"warnings\":[\"This is purely a change confirmation with no action required now; it only resets the minimum term to 24 months from 2026-12-19, so double-check the new end date and cancellation deadline before relying on them.\"]}",
+    "data": {
+      "kind": "contract_change",
+      "sender_name": "Netzwerk Beispielvlies GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NV-3 318 207"
+        }
+      ],
+      "amounts": [
+        44.99
+      ],
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2028-12-19",
+        "cancel_by": "2028-11-19"
+      },
+      "warnings": [
+        "This is purely a change confirmation with no action required now; it only resets the minimum term to 24 months from 2026-12-19, so double-check the new end date and cancellation deadline before relying on them."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 5174,
+      "cache_read_tokens": 44686,
+      "cache_creation_tokens": 9848,
+      "cost_usd": 0.1000852,
+      "duration_ms": 56043,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 24,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-19",
+            "nature": "other",
+            "shift_rule": "none",
+            "legal_basis": "§187 Abs. 2, §188 Abs. 2 BGB",
+            "text": "Mindestvertragslaufzeit 24 Monate ab Umstellung"
+          }
+        },
+        "result": "{\"due_date\":\"2028-12-19\",\"weekday\":\"Tuesday\",\"summary\":\"24 months after Sat 19 Dec 2026 is Tue 19 Dec 2028.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"24 months later: Tue 19 Dec 2028\",\"date\":\"2028-12-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2028,
+          "region": "NW"
+        },
+        "result": "{\"year\":2028,\"region\":\"NW\",\"calendar\":\"Nordrhein-Westfalen\",\"holidays\":[{\"date\":\"2028-01-01\",\"weekday\":\"Saturday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2028-04-14\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2028-04-17\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2028-05-01\",\"weekday\":\"Monday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2028-05-25\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2028-06-05\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2028-06-15\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2028-10-03\",\"weekday\":\"Tuesday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2028-11-01\",\"weekday\":\"Wednesday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2028-12-25\",\"weekday\":\"Monday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2028-12-26\",\"weekday\":\"Tuesday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -1,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2028-12-19",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Vertragliche Kündigungsfrist: 1 Monat zum Ende der Mindestvertragslaufzeit",
+            "text": "Kündigungsfrist 1 Monat zum Ende der Mindestvertragslaufzeit"
+          }
+        },
+        "result": "{\"due_date\":\"2028-11-19\",\"weekday\":\"Sunday\",\"send_by\":\"2028-11-13\",\"safe_date\":\"2028-11-17\",\"summary\":\"One month before Tue 19 Dec 2028 is Sun 19 Nov 2028, a Sunday; notice deadlines don't move, so aim for Fri 17 Nov 2028.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Tue 19 Dec 2028: it must arrive by Sun 19 Nov 2028\",\"date\":\"2028-11-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sun 19 Nov 2028 is a Sunday, but notice deadlines never move to the next working day\",\"date\":\"2028-11-19\",\"rule_id\":\"notice_no_shift\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\"},{\"label\":\"Safe date: make sure it arrives by Fri 17 Nov 2028\",\"date\":\"2028-11-17\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Mon 13 Nov 2028 to allow 4 business days for a letter to arrive\",\"date\":\"2028-11-13\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"notice_no_shift\",\"title\":\"Notice periods never move to Monday\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE50370501980005547430"
+        },
+        "result": "{\"iban\":\"DE50 3705 0198 0005 5474 30\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005547430\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

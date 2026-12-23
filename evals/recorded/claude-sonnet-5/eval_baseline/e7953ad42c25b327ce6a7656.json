@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e93495bc567f7a0ec8d3feda18a28616902ef99d5fa06573cdbfbc1b746858db\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T00:24:57+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1000,190,1190],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"payment\",\"title\":\"Payment requested for trademark \\\"publication\\\" listing\",\"quote\":\"zahlbar bis 28.12.2026\",\"computation\":\"The sender is a private company (not a German authority or court), so no deemed-delivery rule applies. The letter itself prints a fixed calendar date for payment: 28.12.2026 (a Monday, no weekend/holiday adjustment needed). Used as written. Note: this is not a legitimate obligation — see warnings.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":1190}],\"kind\":\"invoice\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"ZMR-26-091547\"},{\"label\":\"Aktenzeichen\",\"value\":\"30 2026 041 772.6\"}],\"remedy_type\":\"none\",\"sender_name\":\"ZMR Zentrales Markenregister Europa s.r.o.\",\"warnings\":[\"This matches the well-known scam pattern of fake trademark/brand \\\"registers\\\" (similar to fake \\\"Gewerbeauskunft\\\" directory scams): a private company sends an invoice-styled letter shortly after a real trademark application is published, mimicking an official register to get a payment for an unsolicited, worthless private listing.\",\"The document itself admits it is only an offer, not an invoice for something already owed: 'Diese Mitteilung ist ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis... Mit der Zahlung nehmen Sie das Angebot an.' There is no contract and no legal obligation to pay unless the person deliberately accepts it.\",\"The sender has no connection to the official German trademark office (DPMA) despite referencing a real-looking German trademark file number (30 2026 041 772.6) and using an official-sounding name ('Zentrales Markenregister').\",\"Payment is requested to a foreign (Slovak) IBAN (SK75 0900 0000 0041 7730 0219 45), which is a common red flag for such scam invoices targeting German business owners.\",\"Recommendation: do not pay; verify the trademark application status only via the official DPMA (dpma.de), and consider reporting this letter as a suspected scam.\"]}",
+    "data": {
+      "amounts": [
+        1000,
+        190,
+        1190
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Payment requested for trademark \"publication\" listing",
+          "quote": "zahlbar bis 28.12.2026",
+          "computation": "The sender is a private company (not a German authority or court), so no deemed-delivery rule applies. The letter itself prints a fixed calendar date for payment: 28.12.2026 (a Monday, no weekend/holiday adjustment needed). Used as written. Note: this is not a legitimate obligation — see warnings.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 1190
+        }
+      ],
+      "kind": "invoice",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "ZMR-26-091547"
+        },
+        {
+          "label": "Aktenzeichen",
+          "value": "30 2026 041 772.6"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "ZMR Zentrales Markenregister Europa s.r.o.",
+      "warnings": [
+        "This matches the well-known scam pattern of fake trademark/brand \"registers\" (similar to fake \"Gewerbeauskunft\" directory scams): a private company sends an invoice-styled letter shortly after a real trademark application is published, mimicking an official register to get a payment for an unsolicited, worthless private listing.",
+        "The document itself admits it is only an offer, not an invoice for something already owed: 'Diese Mitteilung ist ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis... Mit der Zahlung nehmen Sie das Angebot an.' There is no contract and no legal obligation to pay unless the person deliberately accepts it.",
+        "The sender has no connection to the official German trademark office (DPMA) despite referencing a real-looking German trademark file number (30 2026 041 772.6) and using an official-sounding name ('Zentrales Markenregister').",
+        "Payment is requested to a foreign (Slovak) IBAN (SK75 0900 0000 0041 7730 0219 45), which is a common red flag for such scam invoices targeting German business owners.",
+        "Recommendation: do not pay; verify the trademark application status only via the official DPMA (dpma.de), and consider reporting this letter as a suspected scam."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2491,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1889,
+      "cost_usd": 0.035623800000000004,
+      "duration_ms": 26846,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

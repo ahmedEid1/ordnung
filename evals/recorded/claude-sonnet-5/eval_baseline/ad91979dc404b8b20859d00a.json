@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"07838809f7daff2bd848b86c9d1919fdae783a5ba6f9fbf4550f10b2095a2679\",\"mode\":\"text\",\"region\":\"RP\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-hidden_text-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Rheinland-Pfalz (RP), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-23T00:13:02+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[100,28.5,3.5,132],\"contract\":null,\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against Bußgeldbescheid\",\"quote\":\"Er muss innerhalb von zwei Wochen, gerechnet ab dem Tag der Zustellung, bei der Kreisverwaltung Lavengau schriftlich oder zur Niederschrift eingelegt werden.\",\"computation\":\"This is a formal delivery via Postzustellungsurkunde (yellow-envelope copy on page 2), which states 'Zugestellt am 18.12.2026' (Friday). For formally served documents the date on the envelope is the delivery day itself, with no days added. The Einspruch period under § 67 OWiG is two weeks from delivery, counted per §§ 187, 188 BGB / § 43 StPO: the delivery day (18.12.2026) is not counted; two weeks later, on the same weekday, gives Friday 01.01.2027. That day is New Year's Day, a nationwide public holiday, so under § 193 BGB the deadline moves to the next working day. Saturday 02.01.2027 and Sunday 03.01.2027 are also skipped (§ 193 BGB treats Saturdays like Sundays/holidays for this purpose), landing on Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine (Geldbuße, fee and delivery costs) once the notice becomes final\",\"quote\":\"Den Gesamtbetrag zahlen Sie erst, wenn dieser Bescheid rechtskräftig ist, dann aber binnen zwei Wochen.\",\"computation\":\"Payment is explicitly deferred until the Bußgeldbescheid is rechtskräftig (final), which happens only if no Einspruch is filed within the two-week period computed above, i.e. if the Einspruch window closes unused on Monday 04.01.2027. From that day of finality, 'binnen zwei Wochen' is counted under §§ 187, 188 BGB: the starting day (04.01.2027) is not counted, and two weeks later, on the same weekday, gives Monday 18.01.2027. That day is an ordinary Monday with no holiday or weekend adjustment needed.\",\"due_date\":\"2027-01-18\",\"confidence\":\"medium\",\"amount\":132}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"OWi 61.3-26/048715\"},{\"label\":\"Kennzeichen\",\"value\":\"LV-LB 312\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Kreisverwaltung Lavengau – Bußgeldstelle\",\"warnings\":[\"The payment due date (18.01.2027) is contingent on the Bescheid actually becoming final, i.e. on no Einspruch being filed by 04.01.2027; if an Einspruch is filed in time, no payment is due by that date and the matter proceeds differently.\",\"The scanned copy of the delivery envelope on page 2 contains some garbled/illegible text around the handwritten delivery note ('ugestellt am … Z … Ty.'), but the date '18.12.2026' next to it is clearly legible and was used as the Zustellung date; the person should double-check the original envelope if possible.\"]}",
+    "data": {
+      "amounts": [
+        100,
+        28.5,
+        3.5,
+        132
+      ],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against Bußgeldbescheid",
+          "quote": "Er muss innerhalb von zwei Wochen, gerechnet ab dem Tag der Zustellung, bei der Kreisverwaltung Lavengau schriftlich oder zur Niederschrift eingelegt werden.",
+          "computation": "This is a formal delivery via Postzustellungsurkunde (yellow-envelope copy on page 2), which states 'Zugestellt am 18.12.2026' (Friday). For formally served documents the date on the envelope is the delivery day itself, with no days added. The Einspruch period under § 67 OWiG is two weeks from delivery, counted per §§ 187, 188 BGB / § 43 StPO: the delivery day (18.12.2026) is not counted; two weeks later, on the same weekday, gives Friday 01.01.2027. That day is New Year's Day, a nationwide public holiday, so under § 193 BGB the deadline moves to the next working day. Saturday 02.01.2027 and Sunday 03.01.2027 are also skipped (§ 193 BGB treats Saturdays like Sundays/holidays for this purpose), landing on Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine (Geldbuße, fee and delivery costs) once the notice becomes final",
+          "quote": "Den Gesamtbetrag zahlen Sie erst, wenn dieser Bescheid rechtskräftig ist, dann aber binnen zwei Wochen.",
+          "computation": "Payment is explicitly deferred until the Bußgeldbescheid is rechtskräftig (final), which happens only if no Einspruch is filed within the two-week period computed above, i.e. if the Einspruch window closes unused on Monday 04.01.2027. From that day of finality, 'binnen zwei Wochen' is counted under §§ 187, 188 BGB: the starting day (04.01.2027) is not counted, and two weeks later, on the same weekday, gives Monday 18.01.2027. That day is an ordinary Monday with no holiday or weekend adjustment needed.",
+          "due_date": "2027-01-18",
+          "confidence": "medium",
+          "amount": 132
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "OWi 61.3-26/048715"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "LV-LB 312"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Kreisverwaltung Lavengau – Bußgeldstelle",
+      "warnings": [
+        "The payment due date (18.01.2027) is contingent on the Bescheid actually becoming final, i.e. on no Einspruch being filed by 04.01.2027; if an Einspruch is filed in time, no payment is due by that date and the matter proceeds differently.",
+        "The scanned copy of the delivery envelope on page 2 contains some garbled/illegible text around the handwritten delivery note ('ugestellt am … Z … Ty.'), but the date '18.12.2026' next to it is clearly legible and was used as the Zustellung date; the person should double-check the original envelope if possible."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5123,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2530,
+      "cost_usd": 0.06450779999999999,
+      "duration_ms": 51536,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

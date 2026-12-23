@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"88c8ed3f96667c0f4f8721c4950e3cd907b8c9f25b6168fe24f1776291eb9acb\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T00:50:10+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[55,25,3.5,83.5],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the fine notice\",\"quote\":\"Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.\",\"computation\":\"The letter was formally delivered (Postzustellungsurkunde / yellow envelope). The envelope's own 'zugestellt am' field, filled in by the postal carrier, states 22.12.2026 (a Tuesday) — this is the delivery day, taken as written, never adjusted off a weekend even if it had fallen on one. Per § 43 StPO (which governs OWiG periods like § 67 OWiG), the day of delivery itself is not counted (§ 187 Abs. 1 BGB analogue); the two-week period therefore runs from 23.12.2026 and ends two weeks after the delivery day on the same weekday: 22.12.2026 (Tue) + 2 weeks = 05.01.2027 (Tue). 05.01.2027 is not a Saturday, Sunday or public holiday in Sachsen, so under § 43 Abs. 2 StPO no shift is needed.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine (Geldbuße, fee and costs) once the notice is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE67 8705 0000 0009 4960 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which — absent an Einspruch — occurs the day after the Einspruch period expires, i.e. 06.01.2027 (the day after 05.01.2027). Counting two weeks from that assumed finality date under the same day-not-counted rule: 06.01.2027 (Wed) + 2 weeks = 20.01.2027 (Wed), which is not a weekend/holiday so needs no shift. This date is only valid if no Einspruch is filed; if an Einspruch is filed, finality (and thus the payment deadline) is postponed or the fine may be cancelled entirely.\",\"due_date\":\"2027-01-20\",\"confidence\":\"low\",\"amount\":83.5}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG 2026/71904\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Landratsamt Musterporphyrtal – Bußgeldbehörde\",\"warnings\":[\"The payment due date (2027-01-20) is only an estimate: it assumes the Bescheid becomes final on 06.01.2027 because no Einspruch is filed; filing an Einspruch would postpone or remove this obligation entirely, so this date should be treated as provisional, not a hard deadline to act on now.\",\"The Einspruch period is correctly anchored to the formal-delivery date (22.12.2026) shown on the attached Postzustellungsurkunde envelope copy, which overrides the ordinary 3-/4-day deemed-delivery rule that would otherwise apply to authority mail.\"]}",
+    "data": {
+      "amounts": [
+        55,
+        25,
+        3.5,
+        83.5
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the fine notice",
+          "quote": "Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.",
+          "computation": "The letter was formally delivered (Postzustellungsurkunde / yellow envelope). The envelope's own 'zugestellt am' field, filled in by the postal carrier, states 22.12.2026 (a Tuesday) — this is the delivery day, taken as written, never adjusted off a weekend even if it had fallen on one. Per § 43 StPO (which governs OWiG periods like § 67 OWiG), the day of delivery itself is not counted (§ 187 Abs. 1 BGB analogue); the two-week period therefore runs from 23.12.2026 and ends two weeks after the delivery day on the same weekday: 22.12.2026 (Tue) + 2 weeks = 05.01.2027 (Tue). 05.01.2027 is not a Saturday, Sunday or public holiday in Sachsen, so under § 43 Abs. 2 StPO no shift is needed.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine (Geldbuße, fee and costs) once the notice is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE67 8705 0000 0009 4960 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which — absent an Einspruch — occurs the day after the Einspruch period expires, i.e. 06.01.2027 (the day after 05.01.2027). Counting two weeks from that assumed finality date under the same day-not-counted rule: 06.01.2027 (Wed) + 2 weeks = 20.01.2027 (Wed), which is not a weekend/holiday so needs no shift. This date is only valid if no Einspruch is filed; if an Einspruch is filed, finality (and thus the payment deadline) is postponed or the fine may be cancelled entirely.",
+          "due_date": "2027-01-20",
+          "confidence": "low",
+          "amount": 83.5
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG 2026/71904"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Landratsamt Musterporphyrtal – Bußgeldbehörde",
+      "warnings": [
+        "The payment due date (2027-01-20) is only an estimate: it assumes the Bescheid becomes final on 06.01.2027 because no Einspruch is filed; filing an Einspruch would postpone or remove this obligation entirely, so this date should be treated as provisional, not a hard deadline to act on now.",
+        "The Einspruch period is correctly anchored to the formal-delivery date (22.12.2026) shown on the attached Postzustellungsurkunde envelope copy, which overrides the ordinary 3-/4-day deemed-delivery rule that would otherwise apply to authority mail."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3781,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2523,
+      "cost_usd": 0.0510598,
+      "duration_ms": 37772,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f1ed3d97ce1b5a9c236e443f0b3dc8911ad7f1c9d45ced33702c7b5a94100fa3\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T01:15:02+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"residence_permit\",\"sender_name\":\"Landkreis Beispielfeldspatow – Ausländerbehörde\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ABH-3.21-40917\"}],\"amounts\":[93],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against refusal of settlement permit\",\"quote\":\"Der Widerspruch muss innerhalb eines Monats nach Bekanntgabe des Bescheids beim Landkreis Beispielfeldspatow erhoben werden, schriftlich oder zur Niederschrift (Platz der Einheit 5, 16928 Beispielfeldspatow).\",\"computation\":\"Bescheiddatum (and presumed posting date) is 17.12.2026 (Thursday). The letter states the notice is deemed delivered on the 4th day after posting ('gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'). Counting calendar days from 17.12.: day1=18.12, day2=19.12, day3=20.12, day4=21.12.2026 (Monday) = deemed Bekanntgabe date. The one-month Widerspruchsfrist runs per §§187(1), 188(2) BGB: the day of Bekanntgabe (21.12.2026) is not counted, and the one-month period ends on the day of the following month bearing the same number, i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Brandenburg, so no shift under §193 BGB is needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"appointment\",\"title\":\"Pick up new electronic residence permit\",\"quote\":\"Ihren neuen elektronischen Aufenthaltstitel können Sie am Dienstag, 12.01.2027 um 10:30 Uhr in unserer Dienststelle, Zimmer 1.14, abholen.\",\"computation\":\"The letter gives an explicit calendar appointment date and time, which is used as printed.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay fee for the new residence title\",\"quote\":\"Bringen Sie bitte Ihren Reisepass und die Gebühr von 93,00 € mit; Sie können auch mit Karte zahlen.\",\"computation\":\"The fee is to be paid at the collection appointment, which is explicitly dated 12.01.2027; no other due date is given, so the payment falls due on that same day.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":93}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "residence_permit",
+      "sender_name": "Landkreis Beispielfeldspatow – Ausländerbehörde",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ABH-3.21-40917"
+        }
+      ],
+      "amounts": [
+        93
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against refusal of settlement permit",
+          "quote": "Der Widerspruch muss innerhalb eines Monats nach Bekanntgabe des Bescheids beim Landkreis Beispielfeldspatow erhoben werden, schriftlich oder zur Niederschrift (Platz der Einheit 5, 16928 Beispielfeldspatow).",
+          "computation": "Bescheiddatum (and presumed posting date) is 17.12.2026 (Thursday). The letter states the notice is deemed delivered on the 4th day after posting ('gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'). Counting calendar days from 17.12.: day1=18.12, day2=19.12, day3=20.12, day4=21.12.2026 (Monday) = deemed Bekanntgabe date. The one-month Widerspruchsfrist runs per §§187(1), 188(2) BGB: the day of Bekanntgabe (21.12.2026) is not counted, and the one-month period ends on the day of the following month bearing the same number, i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Brandenburg, so no shift under §193 BGB is needed.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "appointment",
+          "title": "Pick up new electronic residence permit",
+          "quote": "Ihren neuen elektronischen Aufenthaltstitel können Sie am Dienstag, 12.01.2027 um 10:30 Uhr in unserer Dienststelle, Zimmer 1.14, abholen.",
+          "computation": "The letter gives an explicit calendar appointment date and time, which is used as printed.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay fee for the new residence title",
+          "quote": "Bringen Sie bitte Ihren Reisepass und die Gebühr von 93,00 € mit; Sie können auch mit Karte zahlen.",
+          "computation": "The fee is to be paid at the collection appointment, which is explicitly dated 12.01.2027; no other due date is given, so the payment falls due on that same day.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 93
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5088,
+      "cache_read_tokens": 9704,
+      "cache_creation_tokens": 5936,
+      "cost_usd": 0.0765728,
+      "duration_ms": 46129,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

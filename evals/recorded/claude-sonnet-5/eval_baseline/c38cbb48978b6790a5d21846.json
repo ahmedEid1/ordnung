@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"81b0c70a5d02f0b72bf9d8e2e6e348976bb1cc2569acf234ea4b113c0d7d0102\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:40:11+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Forderungsmanagement Musterplissee GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FP-26-118 774\"}],\"amounts\":[182.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding gym membership debt via collection agency\",\"quote\":\"Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.\",\"computation\":\"The letter states an explicit calendar due date of 12.01.2027 for the payment to have arrived on the creditor's account. 12 January 2027 falls on a Tuesday (01.01.2027 is a Friday, so 12.01.2027 = Friday + 11 days = Tuesday), which is a regular business day in NW, so no weekend/holiday extension applies. The due date stands as printed.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":182.7}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private debt-collection letter (Inkasso), not an official authority decision; there is no legal remedy instruction (Rechtsbehelfsbelehrung), so no statutory appeal deadline applies — if the person disputes the underlying gym fees (e.g. already cancelled or paid), they should reply with proof as invited rather than ignore it.\",\"Double-check the IBAN given (DE72 3705 0198 0005 5701 20) and the agency's legitimacy independently before paying, since debt-collection letters are a common vector for fraud.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Forderungsmanagement Musterplissee GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FP-26-118 774"
+        }
+      ],
+      "amounts": [
+        182.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding gym membership debt via collection agency",
+          "quote": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.",
+          "computation": "The letter states an explicit calendar due date of 12.01.2027 for the payment to have arrived on the creditor's account. 12 January 2027 falls on a Tuesday (01.01.2027 is a Friday, so 12.01.2027 = Friday + 11 days = Tuesday), which is a regular business day in NW, so no weekend/holiday extension applies. The due date stands as printed.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 182.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private debt-collection letter (Inkasso), not an official authority decision; there is no legal remedy instruction (Rechtsbehelfsbelehrung), so no statutory appeal deadline applies — if the person disputes the underlying gym fees (e.g. already cancelled or paid), they should reply with proof as invited rather than ignore it.",
+        "Double-check the IBAN given (DE72 3705 0198 0005 5701 20) and the agency's legitimacy independently before paying, since debt-collection letters are a common vector for fraud."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2475,
+      "cache_read_tokens": 9454,
+      "cache_creation_tokens": 3794,
+      "cost_usd": 0.0418248,
+      "duration_ms": 21382,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

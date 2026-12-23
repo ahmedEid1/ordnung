@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d7bc7ddba84def3ea404add464667760dc757de69ac0586751b0451220f5df5e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:18:27+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[42.9,45.9],\"contract\":null,\"kind\":\"price_increase\",\"sender_name\":\"Kabelnetz Musternaht GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"KN-551 2093\"}],\"remedy_type\":\"none\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special right to cancel contract due to price increase\",\"quote\":\"Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.\",\"computation\":\"Private sender (telecom company); period runs from Zugang (§130 BGB). The letter states no separate delivery/arrival day, so per the rules the letter's own date, 2026-12-19, is used as the earliest plausible Zugang day. This matches the §57 TKG special termination right for phone/internet price increases announced 1-2 months before the change (here the price rises on 2027-02-15, about 1.9 months after the letter's date), which grants three months from being told. Counting 3 months from 2026-12-19 (§§187, 188 BGB, month-to-day rule) gives 2027-03-19. That day is a Friday and not a public holiday in NRW (Good Friday 2027 falls on 2027-03-26), so no weekend/holiday shift under §193 BGB is needed. The cancellation only takes effect once it has been received by 2027-03-19; the contract still ends no earlier than 2027-02-15, the day the higher price starts to apply.\",\"due_date\":\"2027-03-19\",\"confidence\":\"medium\",\"amount\":null}],\"warnings\":[\"The letter does not state a separate delivery/receipt (Zugang) date; the three-month cancellation window was computed from the letter's own date (2026-12-19) as the earliest plausible start, so the true deadline could be a few days later if the letter arrived after that date.\",\"Even if cancelled in time, the contract will not end before 2027-02-15, the date the new price (45,90 €, up from 42,90 €) starts to apply, as stated in the letter.\"]}",
+    "data": {
+      "amounts": [
+        42.9,
+        45.9
+      ],
+      "contract": null,
+      "kind": "price_increase",
+      "sender_name": "Kabelnetz Musternaht GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "KN-551 2093"
+        }
+      ],
+      "remedy_type": "none",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special right to cancel contract due to price increase",
+          "quote": "Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.",
+          "computation": "Private sender (telecom company); period runs from Zugang (§130 BGB). The letter states no separate delivery/arrival day, so per the rules the letter's own date, 2026-12-19, is used as the earliest plausible Zugang day. This matches the §57 TKG special termination right for phone/internet price increases announced 1-2 months before the change (here the price rises on 2027-02-15, about 1.9 months after the letter's date), which grants three months from being told. Counting 3 months from 2026-12-19 (§§187, 188 BGB, month-to-day rule) gives 2027-03-19. That day is a Friday and not a public holiday in NRW (Good Friday 2027 falls on 2027-03-26), so no weekend/holiday shift under §193 BGB is needed. The cancellation only takes effect once it has been received by 2027-03-19; the contract still ends no earlier than 2027-02-15, the day the higher price starts to apply.",
+          "due_date": "2027-03-19",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The letter does not state a separate delivery/receipt (Zugang) date; the three-month cancellation window was computed from the letter's own date (2026-12-19) as the earliest plausible start, so the true deadline could be a few days later if the letter arrived after that date.",
+        "Even if cancelled in time, the contract will not end before 2027-02-15, the date the new price (45,90 €, up from 42,90 €) starts to apply, as stated in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3377,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1861,
+      "cost_usd": 0.04437179999999999,
+      "duration_ms": 33287,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

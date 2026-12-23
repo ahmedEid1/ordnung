@@ -1,0 +1,97 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"b6ed361f4f46059953bb70698e139d3258da09d2689978596b76005d115370e3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:15:56+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Stromversorgung Musterfilz GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"SF-4 019 227\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005550041188000\"}],\"amounts\":[31.48,33.9,11.9,12.9,72,78],\"items\":[{\"kind\":\"expiry\",\"title\":\"Special termination right due to price increase (must arrive before new price takes effect)\",\"quote\":\"Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen. Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.\",\"computation\":\"The letter ties the special termination right to the day the new prices take effect: 01.02.2027. The termination in Textform must reach the provider 'vor diesem Tag' (before that day), so the last day it can validly arrive is 31.01.2027. 31.01.2027 falls on a Sunday; under settled case law (BGH III ZR 172/04) a deadline for giving notice that must reach the other party by a certain day does not shift to the next business day when it falls on a weekend or holiday - only statutory/administrative periods under § 193 BGB shift, not a termination deadline fixed to a specific calendar day. So the deadline stays Sunday 31.01.2027; to be safe the letter should arrive by the last business day before it, Friday 29.01.2027.\",\"due_date\":\"2027-01-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":null,\"cancel_by\":\"2027-01-31\"},\"warnings\":[\"The special termination right ends on Sunday 31.01.2027; since a notice deadline fixed to a calendar day does not shift for weekends, send the cancellation early (by Friday 29.01.2027) so it is provably received in time.\",\"The new monthly Abschlag (78,00 €) and unit prices are increases the provider attributes to higher Netzentgelte; no independent verification of this claim was possible from the letter alone.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Stromversorgung Musterfilz GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "SF-4 019 227"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005550041188000"
+        }
+      ],
+      "amounts": [
+        31.48,
+        33.9,
+        11.9,
+        12.9,
+        72,
+        78
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Special termination right due to price increase (must arrive before new price takes effect)",
+          "quote": "Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen. Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.",
+          "computation": "The letter ties the special termination right to the day the new prices take effect: 01.02.2027. The termination in Textform must reach the provider 'vor diesem Tag' (before that day), so the last day it can validly arrive is 31.01.2027. 31.01.2027 falls on a Sunday; under settled case law (BGH III ZR 172/04) a deadline for giving notice that must reach the other party by a certain day does not shift to the next business day when it falls on a weekend or holiday - only statutory/administrative periods under § 193 BGB shift, not a termination deadline fixed to a specific calendar day. So the deadline stays Sunday 31.01.2027; to be safe the letter should arrive by the last business day before it, Friday 29.01.2027.",
+          "due_date": "2027-01-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": null,
+        "cancel_by": "2027-01-31"
+      },
+      "warnings": [
+        "The special termination right ends on Sunday 31.01.2027; since a notice deadline fixed to a calendar day does not shift for weekends, send the cancellation early (by Friday 29.01.2027) so it is provably received in time.",
+        "The new monthly Abschlag (78,00 €) and unit prices are increases the provider attributes to higher Netzentgelte; no independent verification of this claim was possible from the letter alone."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2446,
+      "cache_read_tokens": 16292,
+      "cache_creation_tokens": 4490,
+      "cost_usd": 0.0456864,
+      "duration_ms": 25765,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-01-31",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Sonderkündigungsrecht wegen Preiserhöhung",
+            "text": "Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen. Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag"
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "utility",
+          "sender_name": "Stromversorgung Musterfilz GmbH",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-31\",\"weekday\":\"Sunday\",\"send_by\":\"2027-01-25\",\"safe_date\":\"2027-01-29\",\"summary\":\"The notice must arrive by Sun 31 Jan 2027, a Sunday; notice deadlines don't move, so aim for Fri 29 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The date given is Sun 31 Jan 2027\",\"date\":\"2027-01-31\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"},{\"label\":\"Sun 31 Jan 2027 is a Sunday, but notice deadlines never move to the next working day\",\"date\":\"2027-01-31\",\"rule_id\":\"notice_no_shift\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\"},{\"label\":\"Safe date: make sure it arrives by Fri 29 Jan 2027\",\"date\":\"2027-01-29\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Mon 25 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-25\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"},{\"id\":\"notice_no_shift\",\"title\":\"Notice periods never move to Monday\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

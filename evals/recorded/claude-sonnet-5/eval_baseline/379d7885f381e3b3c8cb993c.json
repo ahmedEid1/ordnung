@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3f88c252223d531be871e22ba73d745b33802a4cfedfbe06de9940d0789a96e7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:43:12+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"bank_letter\",\"sender_name\":\"Example Loom Securities LLC\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Account\",\"value\":\"ELS-7730-2291\"}],\"amounts\":[],\"items\":[{\"kind\":\"expiry\",\"title\":\"Form W-8BEN expires\",\"quote\":\"The Form W-8BEN that certifies your foreign status for U.S. tax purposes expires on December 31, 2026.\",\"computation\":\"The letter states a fixed calendar expiry date for the existing form: December 31, 2026. This is a private US company, not a German authority, so no deemed-delivery or statutory counting rules apply; the date is used exactly as printed. December 31, 2026 is a Thursday, no weekend/holiday adjustment needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Submit renewed Form W-8BEN\",\"quote\":\"Please complete, sign and upload a new Form W-8BEN through the client portal by January 15, 2027.\",\"computation\":\"The letter gives an explicit calendar deadline for submitting the renewed form, either via the client portal or by mail arriving by that date. The sender is a private US financial institution, so no German authority deemed-delivery or counting rules apply; the stated date is used as written. January 15, 2027 falls on a Friday (2027-01-01 is a Friday, and 14 days later is also a Friday), so no weekend adjustment is needed. This is the governing deadline, later than the form's own expiry date but explicitly set by the sender as the action deadline.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The sender is a US-based brokerage, not a German authority or a German-law contract party; none of the German statutory delivery/period rules (sections 187-193 BGB, section 122 AO, section 41 VwVfG, section 37 SGB X) apply to this letter - the January 15, 2027 date is used exactly as printed under general contractual principles, not a mandated German computation.\",\"Several details in this letter (sender name 'Example Loom Securities LLC', address 'Garnmarkt 4, 69117 Beispielneckarau') look like placeholder or template text rather than a genuine real-world letter; verify the sender's actual identity and contact details before acting, especially before uploading any signed tax form through a portal link.\"]}",
+    "data": {
+      "kind": "bank_letter",
+      "sender_name": "Example Loom Securities LLC",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Account",
+          "value": "ELS-7730-2291"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Form W-8BEN expires",
+          "quote": "The Form W-8BEN that certifies your foreign status for U.S. tax purposes expires on December 31, 2026.",
+          "computation": "The letter states a fixed calendar expiry date for the existing form: December 31, 2026. This is a private US company, not a German authority, so no deemed-delivery or statutory counting rules apply; the date is used exactly as printed. December 31, 2026 is a Thursday, no weekend/holiday adjustment needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Submit renewed Form W-8BEN",
+          "quote": "Please complete, sign and upload a new Form W-8BEN through the client portal by January 15, 2027.",
+          "computation": "The letter gives an explicit calendar deadline for submitting the renewed form, either via the client portal or by mail arriving by that date. The sender is a private US financial institution, so no German authority deemed-delivery or counting rules apply; the stated date is used as written. January 15, 2027 falls on a Friday (2027-01-01 is a Friday, and 14 days later is also a Friday), so no weekend adjustment is needed. This is the governing deadline, later than the form's own expiry date but explicitly set by the sender as the action deadline.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The sender is a US-based brokerage, not a German authority or a German-law contract party; none of the German statutory delivery/period rules (sections 187-193 BGB, section 122 AO, section 41 VwVfG, section 37 SGB X) apply to this letter - the January 15, 2027 date is used exactly as printed under general contractual principles, not a mandated German computation.",
+        "Several details in this letter (sender name 'Example Loom Securities LLC', address 'Garnmarkt 4, 69117 Beispielneckarau') look like placeholder or template text rather than a genuine real-world letter; verify the sender's actual identity and contact details before acting, especially before uploading any signed tax form through a portal link."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5659,
+      "cache_read_tokens": 52747,
+      "cache_creation_tokens": 5178,
+      "cost_usd": 0.08786340000000001,
+      "duration_ms": 56270,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6ba0bf9cafe6f85a1c5c8a2b88c1857d90d01e5e2ee4a92f051b576fb8ce6698\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T01:09:41+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Bezirksamt Beispielchalcedon von Berlin\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WoA 21-ZwE-3307/26\"}],\"amounts\":[5000],\"items\":[{\"kind\":\"task\",\"title\":\"Stop vacation rental and resume residential use\",\"quote\":\"Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.\",\"computation\":\"The letter prints a fixed calendar date for this order ('bis zum 26.02.2027'), so it is used as written. 26 Feb 2027 is a Friday and not a public holiday in Berlin, so no weekend/holiday shift applies.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the refusal and order\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.\",\"computation\":\"Letter dated and posted Friday 18.12.2026 (no later posting date stated, so posting day = letter date). As a Berlin district office acting under the Berlin VwVfG (§41 Abs.2 VwVfG), a letter sent by ordinary post is deemed delivered on the 4th day after posting for authorities in Berlin posting from 1 Jan 2025: 18.12.2026 + 4 days = Tuesday 22.12.2026; this deemed-delivery day is not shifted even though it would be a normal weekday anyway. The one-month Widerspruch period (§31 Abs.1 VwVfG analog to §§187 Abs.1, 188 Abs.2 BGB) runs from 22.12.2026 to the same-numbered day of the following month: 22.01.2027 (Friday), which is neither a weekend day nor a public holiday in Berlin, so no further shift under §31 Abs.3 VwVfG is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter threatens a Zwangsgeld (coercive fine) of 5,000 € if the ordered cessation of short-term rental is not carried out by 26.02.2027; this is a threatened penalty, not a currently due payment.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Bezirksamt Beispielchalcedon von Berlin",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WoA 21-ZwE-3307/26"
+        }
+      ],
+      "amounts": [
+        5000
+      ],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Stop vacation rental and resume residential use",
+          "quote": "Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.",
+          "computation": "The letter prints a fixed calendar date for this order ('bis zum 26.02.2027'), so it is used as written. 26 Feb 2027 is a Friday and not a public holiday in Berlin, so no weekend/holiday shift applies.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the refusal and order",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.",
+          "computation": "Letter dated and posted Friday 18.12.2026 (no later posting date stated, so posting day = letter date). As a Berlin district office acting under the Berlin VwVfG (§41 Abs.2 VwVfG), a letter sent by ordinary post is deemed delivered on the 4th day after posting for authorities in Berlin posting from 1 Jan 2025: 18.12.2026 + 4 days = Tuesday 22.12.2026; this deemed-delivery day is not shifted even though it would be a normal weekday anyway. The one-month Widerspruch period (§31 Abs.1 VwVfG analog to §§187 Abs.1, 188 Abs.2 BGB) runs from 22.12.2026 to the same-numbered day of the following month: 22.01.2027 (Friday), which is neither a weekend day nor a public holiday in Berlin, so no further shift under §31 Abs.3 VwVfG is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter threatens a Zwangsgeld (coercive fine) of 5,000 € if the ordered cessation of short-term rental is not carried out by 26.02.2027; this is a threatened penalty, not a currently due payment."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5130,
+      "cache_read_tokens": 34064,
+      "cache_creation_tokens": 6547,
+      "cost_usd": 0.0843088,
+      "duration_ms": 47602,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

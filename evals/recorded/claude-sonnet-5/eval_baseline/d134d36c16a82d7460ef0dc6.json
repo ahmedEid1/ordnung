@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b6ed361f4f46059953bb70698e139d3258da09d2689978596b76005d115370e3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:15:19+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[31.48,33.9,11.9,12.9,72,78],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right due to price increase\",\"quote\":\"Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen. Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.\",\"computation\":\"The new prices take effect on 01.02.2027. The letter grants a special right to terminate the contract effective that same day, but requires the cancellation in text form to reach the provider 'vor diesem Tag' (before that day). Therefore the cancellation must arrive by the last day before 01.02.2027, i.e. 31.01.2027. No statutory weekend/holiday adjustment applies since this is a contractual deadline set by the sender's own wording, not a period computed under §§187ff. BGB, and 31.01.2027 is a Sunday; however the letter's wording fixes the deadline as the calendar day before the effective date regardless of weekday, so the due date remains 31.01.2027 (sending in good time before that date is advisable given it falls on a Sunday).\",\"due_date\":\"2027-01-31\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"price_increase\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"SF-4 019 227\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005550041188000\"}],\"remedy_type\":\"none\",\"sender_name\":\"Stromversorgung Musterfilz GmbH\",\"warnings\":[\"The special cancellation deadline (31.01.2027) falls on a Sunday; since this is a provider-set contractual deadline rather than a statutory period, it is safer to ensure the text-form cancellation arrives a few days earlier to be certain it is received before 01.02.2027.\"]}",
+    "data": {
+      "amounts": [
+        31.48,
+        33.9,
+        11.9,
+        12.9,
+        72,
+        78
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right due to price increase",
+          "quote": "Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen. Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.",
+          "computation": "The new prices take effect on 01.02.2027. The letter grants a special right to terminate the contract effective that same day, but requires the cancellation in text form to reach the provider 'vor diesem Tag' (before that day). Therefore the cancellation must arrive by the last day before 01.02.2027, i.e. 31.01.2027. No statutory weekend/holiday adjustment applies since this is a contractual deadline set by the sender's own wording, not a period computed under §§187ff. BGB, and 31.01.2027 is a Sunday; however the letter's wording fixes the deadline as the calendar day before the effective date regardless of weekday, so the due date remains 31.01.2027 (sending in good time before that date is advisable given it falls on a Sunday).",
+          "due_date": "2027-01-31",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "price_increase",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "SF-4 019 227"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005550041188000"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Stromversorgung Musterfilz GmbH",
+      "warnings": [
+        "The special cancellation deadline (31.01.2027) falls on a Sunday; since this is a provider-set contractual deadline rather than a statutory period, it is safer to ensure the text-form cancellation arrives a few days earlier to be certain it is received before 01.02.2027."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1734,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1964,
+      "cost_usd": 0.0259456,
+      "duration_ms": 16038,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

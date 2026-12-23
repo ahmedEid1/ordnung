@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"81b0c70a5d02f0b72bf9d8e2e6e348976bb1cc2569acf234ea4b113c0d7d0102\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:40:37+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Forderungsmanagement Musterplissee GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FP-26-118 774\"}],\"amounts\":[182.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding membership fees and collection costs\",\"quote\":\"Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.\",\"computation\":\"The letter states a fixed calendar date for payment: 12.01.2027. This is a private collection agency's demand (not an authority), so no statutory deemed-delivery rule applies; the date is taken as printed. What matters is receipt of the funds in the agency's account by that date, not just sending the transfer. 12.01.2027 is a Tuesday, not a weekend or public holiday in NW, so no shift is needed.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":182.7}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private debt-collection letter (Inkasso), not an authority or court decision, so it carries no Rechtsbehelfsbelehrung and no deemed-delivery rule; if the membership was in fact cancelled in time or already paid, the letter itself invites sending proof instead of paying again.\",\"The IBAN given (DE72 3705 0198 0005 5701 20) is formally valid and matches the sender's own letterhead, but before paying, verify via the recipient-name check (Empfängerüberprüfung) and, if in doubt, confirm directly with Faserkraft Fitness GmbH or the collection agency through contact details you already trust, since this is the first demand at this amount and includes added collection fees.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Forderungsmanagement Musterplissee GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FP-26-118 774"
+        }
+      ],
+      "amounts": [
+        182.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding membership fees and collection costs",
+          "quote": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.",
+          "computation": "The letter states a fixed calendar date for payment: 12.01.2027. This is a private collection agency's demand (not an authority), so no statutory deemed-delivery rule applies; the date is taken as printed. What matters is receipt of the funds in the agency's account by that date, not just sending the transfer. 12.01.2027 is a Tuesday, not a weekend or public holiday in NW, so no shift is needed.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 182.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private debt-collection letter (Inkasso), not an authority or court decision, so it carries no Rechtsbehelfsbelehrung and no deemed-delivery rule; if the membership was in fact cancelled in time or already paid, the letter itself invites sending proof instead of paying again.",
+        "The IBAN given (DE72 3705 0198 0005 5701 20) is formally valid and matches the sender's own letterhead, but before paying, verify via the recipient-name check (Empfängerüberprüfung) and, if in doubt, confirm directly with Faserkraft Fitness GmbH or the collection agency through contact details you already trust, since this is the first demand at this amount and includes added collection fees."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1713,
+      "cache_read_tokens": 16326,
+      "cache_creation_tokens": 3435,
+      "cost_usd": 0.0341432,
+      "duration_ms": 17424,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE72 3705 0198 0005 5701 20"
+        },
+        "result": "{\"iban\":\"DE72 3705 0198 0005 5701 20\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005570120\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}
