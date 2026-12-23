@@ -2724,6 +2724,24 @@ def test_a_letter_that_states_the_3rd_day_counts_it_and_names_the_4ths_deadline(
     assert (
         "Mon 16 Nov 2026" in note(tax) and "Wed 16 Dec 2026" in note(tax) and "§ 122 Abs. 2 AO" in note(tax)
     )
+    # the provision the note names is the one for the way the letter was sent, and Schleswig-Holstein's own
+    for rule, scope, land, law in (
+        ("de_admin_portal", "ao", "NW", "§ 122a Abs. 4 AO"),
+        ("de_admin_electronic", "ao", "NW", "§ 122 Abs. 2a AO"),
+        ("de_admin_portal", "sgbx", "NW", "§ 37 Abs. 2a SGB X"),
+        ("de_admin_post", "vwvfg", "SH", "§ 110 Abs. 2 LVwG"),
+    ):
+        way = spec.model_copy(update={"delivery_rule": rule})
+        posted = "2026-11-10" if scope == "ao" else "2026-11-11"
+        assert f"({law})" in note(receipt(posted, region=land, delivery_scope=scope, period=way))
+    assert "§ 41 Abs. 2 VwVfG" in note(receipt(region="SH", federal_authority=True))
+    # stated only for a letter through the portal: a posted one keeps the law's 4th day, nothing to check
+    for_portal = receipt(region="NW", states_third_day="electronic", says=False)
+    assert (for_portal.due_date, for_portal.confidence, for_portal.warnings) == ("2026-12-15", "high", [])
+    # an older start and one from after the switch: the earlier date, and the note stays
+    open_start = receipt(region="MV", matter_days=(D("2024-08-12"), D("2026-09-02")))
+    assert (open_start.due_date, open_start.confidence) == ("2026-12-14", "medium")
+    assert any("Tue 15 Dec 2026" in warning for warning in open_start.warnings)
     # counted back from the delivery day the 3rd is the earlier one too
     before = notice_spec(amount=-2, unit="days", nature="other", legal_basis=None)
     back = receipt(region="NW", period=before)

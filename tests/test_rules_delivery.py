@@ -37,6 +37,7 @@ from ordnung.rules.delivery import (
     decides_other_dues,
     deemed_delivery,
     fiction_days,
+    fourth_day_law,
     is_federal_authority,
     is_private_sender,
     notified_under_ao,
@@ -1034,11 +1035,63 @@ def test_a_letter_that_states_the_3rd_day_and_its_older_matter_leaves_no_doubt()
     )
     assert (said.day, said.newer_matter, said.fourth_day) == (D("2026-11-07"), None, None)
     assert "§ 102b LVwVfG" in said.steps[0].label
+    # a second start, from after the switch: which of them began this matter stays open
+    both = resolve_delivery(
+        D("2026-11-04"),
+        scope="vwvfg",
+        region="BW",
+        begun=D("2024-08-12"),
+        begun_last=D("2026-09-02"),
+        states_third_day=True,
+    )
+    assert (both.day, both.newer_matter) == (D("2026-11-07"), ("BW", D("2026-11-08")))
     # begun later, the letter's own words still count, with the 4th day for the note
     newer = resolve_delivery(
         D("2026-11-04"), scope="vwvfg", region="BW", begun=D("2025-02-07"), states_third_day=True
     )
     assert (newer.day, newer.fourth_day) == (D("2026-11-07"), D("2026-11-08"))
+
+
+def test_a_3rd_day_stated_for_one_way_of_sending_counts_only_for_it() -> None:
+    """A letter that states the 4th day for one sent by post and the 3rd for one sent through the portal, or the reverse."""
+
+    def day(channel: str, stated: str, scope: str = "sgbx") -> tuple[date, date | None]:
+        found = resolve_delivery(
+            D("2026-11-11"),
+            scope=scope,  # type: ignore[arg-type]
+            region="NW",
+            channel=channel,  # type: ignore[arg-type]
+            states_third_day=stated,  # type: ignore[arg-type]
+        )
+        return found.day, found.fourth_day
+
+    third, fourth = (D("2026-11-14"), D("2026-11-15")), (D("2026-11-15"), None)
+    assert [day(channel, "electronic") for channel in ("post", "electronic", "portal")] == [
+        fourth,
+        third,
+        third,
+    ]
+    assert [day(channel, "post") for channel in ("post", "electronic", "portal")] == [third, fourth, fourth]
+    assert day("post", "electronic", "vwvfg") == fourth and day("post", "post", "vwvfg") == third
+
+
+def test_the_provision_on_the_4th_day_fits_the_way_the_letter_was_sent_and_its_land() -> None:
+    assert [fourth_day_law("ao", way, "NW") for way in ("post", "electronic", "portal")] == [
+        "§ 122 Abs. 2 AO",
+        "§ 122 Abs. 2a AO",
+        "§ 122a Abs. 4 AO",
+    ]
+    assert [fourth_day_law("sgbx", way, "SH") for way in ("post", "electronic", "portal")] == [
+        "§ 37 Abs. 2 SGB X",
+        "§ 37 Abs. 2 SGB X",
+        "§ 37 Abs. 2a SGB X",
+    ]
+    assert fourth_day_law("vwvfg", "post", "SH") == "§ 110 Abs. 2 LVwG"
+    # a Land that shares the federal section's number, a federal authority, a sender of unknown law
+    assert {
+        fourth_day_law(scope, "post", land)
+        for scope, land in (("vwvfg", "NW"), ("vwvfg", None), (None, None))
+    } == {"§ 41 Abs. 2 VwVfG"}
 
 
 LETTERS_UNDER_THE_AO = [
