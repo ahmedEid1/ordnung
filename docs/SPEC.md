@@ -1332,9 +1332,9 @@ the extractor's `DateSpec` (validated strictly: unknown keys are refused, every 
 warnings, confidence and hints naming a missing argument (never one that was given; for a holiday
 region the one the engine reads: `recipient_region` for a payment to a company or person, else
 `region`) or what only the letter's page says and no argument carries (an address abroad, a heading that names the
-Grundsteuer, a matter begun before its Land's switch, the letter's own statement of the 3rd day of delivery, read from
-`spec.text` when it is there: `letter_words_hints`, each with the date it would give, only where
-that changes the date), and `assumed` (today, letter date, the arrival day the period ran from and where it came from — none
+Grundsteuer, a matter begun before its Land's switch: `letter_words_hints`, each with the date it would give, only where
+that changes the date; the letter's own statement of the 3rd day of delivery is read in `spec.text`), and `assumed`
+(today, letter date, the arrival day the period ran from and where it came from — none
 when it did not run from one — an arrival day given but not used, the delivery law, the holiday
 calendar and which argument's Land it follows). The day a period runs
 from is checked: when it runs from arrival, the day used — a delivery day the letter states
@@ -2626,9 +2626,10 @@ Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern a procedure under the Lan
 (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the 3rd day is counted when the letter gives a day before the switch for the matter's start
 (`ingest.stated_days.matter_begun_days`: the application, the objection, the hearing), with a warning that names the
 later deadline; otherwise the 4th day is counted and a warning names the deadline from
-the 3rd, with its own send-by date, when it is earlier. A letter that says itself that it counts as delivered on the 3rd day
-(`ingest.stated_days.states_third_day`; for every way of sending, or only for one when it states the 4th day for the other)
-is counted so under any law, with a warning that names the 4th day's deadline. A tax letter whose address block names another country
+the 3rd, with its own send-by date, when it is earlier. A letter there that says itself that it counts as
+delivered on the 3rd day (`ingest.stated_days.states_third_day`) is counted so, with the same warning, and one of an
+unknown Land as with a sign of Hessen; elsewhere, and under tax or social law, such a sentence is an old text and changes
+nothing. A tax letter whose address block names another country
 counts one month after posting (§ 122 Abs. 2 Nr. 2 AO), unless the profile names a German Land: then the domestic day,
 and a warning names the later deadline. A Brandenburg authority's e-mailed decision counts from
 the day it arrived when that can be shown (§ 7 VwVfGBbg); elsewhere it counts as delivered on the 3rd or 4th

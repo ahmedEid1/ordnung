@@ -11,11 +11,9 @@ bekanntgabe_regime_selection.
 from __future__ import annotations
 
 import re
-from dataclasses import replace
 from datetime import date, timedelta
 from itertools import product
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -30,14 +28,12 @@ from ordnung.rules.delivery import (
     LAND_EMAIL_UNCONFIRMED,
     MAY_BE_PUBLIC_KINDS,
     MAY_COUNT_THREE_DAYS,
-    THIRD_DAY_STATED,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     VWVFG_THREE_DAYS,
     decides_other_dues,
     deemed_delivery,
     fiction_days,
-    fourth_day_law,
     is_federal_authority,
     is_private_sender,
     notified_under_ao,
@@ -764,21 +760,13 @@ def test_delivery_notes_are_not_read_as_doubts_scams_or_injections() -> None:
         resolve_delivery(D("2026-10-30"), scope="vwvfg", channel="electronic", region="BB").uncertainty or ""
     )
     notes.append(LAND_EMAIL_UNCONFIRMED)
-    # a letter that states the 3rd day itself, and one that dates its matter before the switch
-    said = RuleContext(today=D("2026-12-15"), document_date=D("2026-12-15"), states_third_day=True)
-    for scope, region in (("vwvfg", "BY"), ("vwvfg", None), ("vwvfg", "NW"), ("sgbx", None)):
-        receipt = compute_due(spec, replace(said, delivery_scope=scope, region=region))  # type: ignore[arg-type]
-        [stated] = [w for w in receipt.warnings if w.startswith(THIRD_DAY_STATED)]
-        notes.append(stated)
-    dated = replace(
-        said,
-        delivery_scope="vwvfg",
-        region="BY",
-        states_third_day=False,
-        matter_days=(D("2024-08-12"),),
-    )
-    notes += [w for w in compute_due(spec, dated).warnings if "the start of its matter" in w]
-    assert "the start of its matter" in notes[-1]
+    # a letter of an older matter in Bavaria: it gives the day that began, or states the 3rd day itself
+    for words in ({"matter_days": (D("2024-08-12"),)}, {"states_third_day": True}):
+        older = RuleContext(
+            today=D("2026-12-15"), document_date=D("2026-12-15"), delivery_scope="vwvfg", region="BY", **words
+        )
+        notes += [w for w in compute_due(spec, older).warnings if "we counted the old 3rd day" in w]
+    assert "the start of its matter" in notes[-2] and "names the 3rd day" in notes[-1]
     for note in notes:
         assert note
         for pattern in (UNCERTAINTY_RE, INJECTION_RE, SCAM_RE):
@@ -981,117 +969,40 @@ def test_a_matter_the_letter_dates_before_the_switch_keeps_the_3rd_day() -> None
 
 
 STATED_THIRD_DAYS = [
-    # (law, Land, channel, posted, the day it counts as delivered, the 4th day for the note)
-    ("vwvfg", "NW", "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    ("vwvfg", "BY", "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    ("vwvfg", "SL", "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    ("vwvfg", None, "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    (None, None, "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    ("sgbx", "NW", "post", "2026-11-04", "2026-11-07", "2026-11-08"),
-    ("vwvfg", "NW", "electronic", "2026-11-04", "2026-11-07", "2026-11-08"),
-    # § 108 Abs. 3 AO: a tax letter's Saturday and Sunday move to Monday, whichever day counts
-    ("ao", "NW", "post", "2026-11-04", "2026-11-09", "2026-11-09"),
-    ("ao", "NW", "post", "2026-11-03", "2026-11-06", "2026-11-09"),
-    # the law's own 3rd day, or no such count: nothing the letter could change
-    ("vwvfg", "HE", "post", "2026-11-04", "2026-11-07", None),
-    ("vwvfg", "NW", "post", "2024-11-04", "2024-11-07", None),
-    ("vwvfg", "NW", "portal", "2026-11-04", "2026-11-05", None),
+    # (law, Land, posted, the day it counts as delivered, the 4th day for the note)
+    ("vwvfg", "BY", "2026-11-04", "2026-11-07", "2026-11-08"),
+    ("vwvfg", "BW", "2026-11-04", "2026-11-07", "2026-11-08"),
+    ("vwvfg", "MV", "2026-11-04", "2026-11-07", "2026-11-08"),
+    # the Land isn't known: the earlier day, until the person says which it is
+    ("vwvfg", None, "2026-11-04", "2026-11-07", None),
+    (None, None, "2026-11-04", "2026-11-07", None),
+    # the law leaves no doubt about the 4th day (§ 108 Abs. 3 AO moves a Sunday), or counts the 3rd itself: an old text
+    ("vwvfg", "NW", "2026-11-04", "2026-11-08", None),
+    ("sgbx", "BY", "2026-11-04", "2026-11-08", None),
+    ("ao", "BY", "2026-11-04", "2026-11-09", None),
+    ("vwvfg", "HE", "2026-11-04", "2026-11-07", None),
 ]
 
 
-def test_a_letter_that_states_the_3rd_day_is_counted_so() -> None:
-    """The letter's own words, an old rule that may still hold or an old text: the 3rd day counts, the earlier one, and
-    the 4th is kept for the note."""
-
-    def check(
-        scope: str | None, land: str | None, channel: str, posted: str, day: str, fourth: str | None
-    ) -> None:
-        law: dict[str, Any] = {"scope": scope, "region": land, "channel": channel}
-        result = resolve_delivery(D(posted), **law, states_third_day=True)
-        assert result.day == D(day)
-        assert result.fourth_day == (None if fourth is None else D(fourth))
-        assert ("as the letter itself says" in result.steps[0].label) is (fourth is not None)
-        plain = resolve_delivery(D(posted), **law)
-        assert plain.day >= result.day and plain.fourth_day is None
-        if fourth is None:
-            assert result == plain
+def test_a_letter_that_states_the_3rd_day_is_counted_so_where_the_law_may_say_the_same() -> None:
+    def check(scope: str | None, land: str | None, posted: str, day: str, fourth: str | None) -> None:
+        said = resolve_delivery(D(posted), scope=scope, region=land, states_third_day=True)  # type: ignore[arg-type]
+        assert said.day == D(day) and said.older_matter is None
+        assert said.newer_matter == (None if fourth is None else (land, D(fourth)))
+        assert ("the old rule, as the letter says" in said.steps[0].label) is (fourth is not None)
+        plain = resolve_delivery(D(posted), scope=scope, region=land)  # type: ignore[arg-type]
+        if plain.day == said.day:
+            assert said == plain
         else:
-            assert (result.older_matter, result.newer_matter, result.third_day) == (None, None, None)
-            assert result.uncertainty is None
+            assert land in (None, *VWVFG_OLD_PROCEDURES) and plain.day == said.day + timedelta(days=1)
+            assert said.uncertainty == (LAND_DAYS_UNCONFIRMED if land is None else None)
 
     check_rows(STATED_THIRD_DAYS, check)
-    # § 7 VwVfGBbg: an e-mailed decision counts from the day it was sent, earlier still; the note names the 3rd day
-    email = resolve_delivery(
-        D("2026-11-04"), scope="vwvfg", region="BB", channel="electronic", states_third_day=True
+    # a federal authority counts the federal 4th day wherever it sits
+    federal = resolve_delivery(
+        D("2026-11-04"), scope="vwvfg", region="BY", federal=True, states_third_day=True
     )
-    assert (email.day, email.fourth_day) == (D("2026-11-04"), None)
-    assert email.uncertainty is not None and "Sat 7 Nov 2026, 3 days after it was sent" in email.uncertainty
-
-
-def test_a_letter_that_states_the_3rd_day_and_its_older_matter_leaves_no_doubt() -> None:
-    """§ 102b LVwVfG: the matter's start before the switch and the 3rd day, both in the letter's words: the old rule."""
-    said = resolve_delivery(
-        D("2026-11-04"), scope="vwvfg", region="BW", begun=D("2025-02-06"), states_third_day=True
-    )
-    assert (said.day, said.newer_matter, said.fourth_day) == (D("2026-11-07"), None, None)
-    assert "§ 102b LVwVfG" in said.steps[0].label
-    # a second start, from after the switch: which of them began this matter stays open
-    both = resolve_delivery(
-        D("2026-11-04"),
-        scope="vwvfg",
-        region="BW",
-        begun=D("2024-08-12"),
-        begun_last=D("2026-09-02"),
-        states_third_day=True,
-    )
-    assert (both.day, both.newer_matter) == (D("2026-11-07"), ("BW", D("2026-11-08")))
-    # begun later, the letter's own words still count, with the 4th day for the note
-    newer = resolve_delivery(
-        D("2026-11-04"), scope="vwvfg", region="BW", begun=D("2025-02-07"), states_third_day=True
-    )
-    assert (newer.day, newer.fourth_day) == (D("2026-11-07"), D("2026-11-08"))
-
-
-def test_a_3rd_day_stated_for_one_way_of_sending_counts_only_for_it() -> None:
-    """A letter that states the 4th day for one sent by post and the 3rd for one sent through the portal, or the reverse."""
-
-    def day(channel: str, stated: str, scope: str = "sgbx") -> tuple[date, date | None]:
-        found = resolve_delivery(
-            D("2026-11-11"),
-            scope=scope,  # type: ignore[arg-type]
-            region="NW",
-            channel=channel,  # type: ignore[arg-type]
-            states_third_day=stated,  # type: ignore[arg-type]
-        )
-        return found.day, found.fourth_day
-
-    third, fourth = (D("2026-11-14"), D("2026-11-15")), (D("2026-11-15"), None)
-    assert [day(channel, "electronic") for channel in ("post", "electronic", "portal")] == [
-        fourth,
-        third,
-        third,
-    ]
-    assert [day(channel, "post") for channel in ("post", "electronic", "portal")] == [third, fourth, fourth]
-    assert day("post", "electronic", "vwvfg") == fourth and day("post", "post", "vwvfg") == third
-
-
-def test_the_provision_on_the_4th_day_fits_the_way_the_letter_was_sent_and_its_land() -> None:
-    assert [fourth_day_law("ao", way, "NW") for way in ("post", "electronic", "portal")] == [
-        "§ 122 Abs. 2 AO",
-        "§ 122 Abs. 2a AO",
-        "§ 122a Abs. 4 AO",
-    ]
-    assert [fourth_day_law("sgbx", way, "SH") for way in ("post", "electronic", "portal")] == [
-        "§ 37 Abs. 2 SGB X",
-        "§ 37 Abs. 2 SGB X",
-        "§ 37 Abs. 2a SGB X",
-    ]
-    assert fourth_day_law("vwvfg", "post", "SH") == "§ 110 Abs. 2 LVwG"
-    # a Land that shares the federal section's number, a federal authority, a sender of unknown law
-    assert {
-        fourth_day_law(scope, "post", land)
-        for scope, land in (("vwvfg", "NW"), ("vwvfg", None), (None, None))
-    } == {"§ 41 Abs. 2 VwVfG"}
+    assert federal.day == D("2026-11-08")
 
 
 LETTERS_UNDER_THE_AO = [

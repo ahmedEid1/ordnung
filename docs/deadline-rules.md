@@ -108,8 +108,8 @@ below). Concretely:
 | Kind of sender (procedural law) unknown | A general authority's day **without** the weekend shift (the row below for an unknown Land; portal: the day after it was made available); while the Land is unknown or Brandenburg, an e-mailed decision is counted from the day it was sent, the earliest it can count from (in Brandenburg it counts from the day it arrived when that can be shown, § 7 VwVfGBbg; elsewhere the 3rd or 4th day). |
 | Land of a general authority (or of a sender of unknown kind) unknown | The **4th day**, the rule of federal law and of every Land but Hessen (§ 41 Abs. 2 HVwVfG: the 3rd) and the Saarland (not confirmed: the 3rd); when the 3rd day gives an earlier deadline, a warning names it with its own send-by date (`medium`, `vwvfg_land_days`). The **3rd day** itself (`medium`) when the letter shows a sign of Hessen or the Saarland — a postcode of theirs in the sender's address or after a town in the letter's text, their name, adjective, web domain or procedure act — or the person lives there; for a period counted backwards from the delivery day; and for a letter posted before 14 May 2025, when Hamburg, the last Land, switched. A sign never sets the sender's Land (ADR 0019). A federal authority by its name (*Bundesamt*, *Bundesanstalt*, a federal ministry …) counts the federal 4th day wherever it sits, with no doubt (§ 1 Abs. 1 Nr. 1 VwVfG). |
 | A Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern authority's letter after the switch (7 Feb / 1 Jan / 1 Jan 2025) | 4th day; under the Land's own procedure law (an authority of the Land or a municipality there) a matter begun before the switch keeps the 3rd (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V), which a letter rarely shows: when the 3rd day gives an earlier deadline, a warning names it and its own send-by date (`medium`, `vwvfg_land_old_procedures`). |
-| … when the letter itself gives a day before the switch for the start of its matter ("Ihr Antrag vom …", "Ihre Bauvoranfrage vom …", "Ihr Widerspruch vom …", "… haben Sie … beantragt", "mit Schreiben vom … angehört", "das Verfahren begann vor dem 1. Januar 2025", "Ihr Verfahren war am 1. Januar 2025 bereits anhängig") | The **3rd day**; a warning names the day found and the deadline a newer matter's 4th day would give (`medium`, "please check"; nothing to check when both give the same deadline, or when the letter also says itself that the 3rd day counts and gives no start from after the switch). |
-| Letter says itself that it counts as delivered on the 3rd day after posting ("gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben"), where the law counts the 4th or the Land's rule isn't known | The **3rd day** the letter names, the earlier one, under any law (a tax letter's still moves off a weekend); a warning says why the 4th may count and names its deadline (`medium`, "please check"; section 5). Stated for one way of sending only, with the 4th day for the other ("… am vierten Tag nach der Aufgabe zur Post …, im Portal am dritten Tag nach Absendung der Benachrichtigung …"), it counts for a letter sent that way. A letter that states the 4th day where the 3rd counts changes nothing. |
+| … when the letter itself gives a day before the switch for the start of its matter ("Ihr Antrag vom …", "Ihre Bauvoranfrage vom …", "Ihr Widerspruch vom …", "… haben Sie … beantragt", "mit Schreiben vom … angehört", "Ihr Verfahren hat vor dem 1. Januar 2025 begonnen") | The **3rd day**; a warning names the day found and the deadline a newer matter's 4th day would give (`medium`, "please check"; nothing to check when both give the same deadline). |
+| … or when it says itself that it counts as delivered on the 3rd day after posting ("gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben") | The **3rd day** too, with the same warning (none when it also gives a start before the switch and none after it); also when the Land isn't known (`medium`, as with a sign of Hessen). Under tax or social law, for a federal authority and in every other Land it is an old text and changes nothing. |
 | Tax letter whose own address block names a country other than Germany | One month after posting (§ 122 Abs. 2 Nr. 2 AO), and a warning names the deadline of a letter posted in Germany (`medium`, "please check"). A country named anywhere else in the letter changes nothing, nor does one in the address block when a second address in Germany stands beside the sender's (an adviser's, the person's own). For a person whose profile names a German Land the domestic day counts, the earlier one, and the warning names the later deadline. |
 | Letter without its own date that states one day it was delivered | A period from its arrival counts from that day (`medium`, "please check"); from none when it states two, or one still to come. |
 | A milestone that only says when a court action or an application of the person's becomes possible ("frühestens nach Ablauf von drei Monaten", § 75 S. 2 VwGO) | No date: it is a time to wait, and the earliest plausible end of it would tell the person to act too early. The first day the other side may act ("die Sperrung erfolgt frühestens vier Wochen nach …", an eviction, an enforcement, their own court action, debt collection) keeps its date, and so does anything but a court action or an application that is possible only from then: the person has to act before it. |
@@ -499,53 +499,35 @@ matter's start — the application, the objection, the hearing — in words Ordn
 "Ihr Antrag vom …", "Sie haben am … einen Antrag auf … gestellt", "Ihr am … eingegangener Bauantrag", "legten Sie am …
 Widerspruch ein") — it counts the **3rd day** itself, and the warning names the day it
 found and a newer matter's deadline (`medium`): posted Wed 4 Nov 2026 in Bavaria on an application of 12 Aug 2024 →
-Sat 7 Nov → Mon 7 Dec 2026 (a newer matter: Tue 8 Dec). "Das Verfahren begann vor dem 1. Januar 2025" counts
-as begun by the day before, and so does a matter that was pending on a day ("Ihr Verfahren war am 1. Januar 2025 bereits
-anhängig", "… noch nicht abgeschlossen": an authority says so of the day the new law came into force to say that the old
-one holds). A rule for older matters in general ("Für Verfahren, die vor dem … begonnen haben") does
-not say that this one is, unless the letter says it holds here ("wie hier"), nor does a condition ("setzt voraus, dass
-…", "Das ist hier nicht der Fall"). Another day in the words of an application is not its start (a child's birthday, the
-first day of the time applied for), nor is the start of a neighbour's proceeding or of a development plan's; an application
-the person had taken back counts only when the letter gives no other start. Other wordings keep the 4th day and the note.
-Where the
-person acts on the 4th day's date, the earlier deadline is said too: the calendar event repeats the warning under when to post, the morning
-notification adds "(earlier for a matter begun before 1 January 2025)" and Today says "Worth a second look" beside
+Sat 7 Nov → Mon 7 Dec 2026 (a newer matter: Tue 8 Dec). "Ihr Verfahren hat vor dem 1. Januar 2025 begonnen" counts
+as begun by the day before, and so does "Ihr Verfahren war am 1. Januar 2025 bereits anhängig". A rule for older matters
+in general ("Für Verfahren, die vor dem … begonnen haben") or a condition does not say that this matter is one, and
+another proceeding ("Ihr Asylverfahren", a divorce) or a child's birthday is not its start. Other wordings keep the 4th
+day and the note. Where the person acts on the 4th day's date, the earlier deadline is said too: the calendar event
+repeats the warning under when to post, the morning notification adds "(earlier for a matter begun before 1 January 2025)" and Today says "Worth a second look" beside
 the date, as the letter's page does; their reminders still follow the 4th day's send-by date. A Brandenburg
 authority's e-mailed decision counts from the day it arrived when that can be shown (§ 7 VwVfGBbg): Ordnung counts
 from the day it was sent, the earliest it can have arrived, or from the arrival day you entered when that is before
 the 4th day (`vwvfg_bb_7`); a later arrival keeps the 4th day and the late-arrival note.
 
-**A letter that states its own delivery day.** When the letter's visible text says that it counts as delivered on the
-3rd day after posting (`stated_days.states_third_day`: "am dritten Tag nach der Aufgabe zur Post", "drei Tage nach der
-Absendung", "… nach dem Versanddatum", "… nach dem Datum dieses Bescheides", "es gilt die Drei-Tage-Fiktion", "on the
-third day after posting"), Ordnung counts that day, whatever law
-the sender follows. The sentence can be right: Hessen counts the 3rd day, and Baden-Württemberg, Bavaria and
-Mecklenburg-Vorpommern keep it for a matter begun before their switch — an authority that prints it there most likely
-says so on purpose, so with a matter's start before the switch in the letter too, nothing is left to check. Elsewhere it
-is most likely an old text. The day of delivery follows from the law, not from the notice, so the 4th day then holds
-(and a wrong notice may even open a year, § 58 Abs. 2 VwGO, § 356 Abs. 2 AO, § 66 Abs. 2 SGG, on which Ordnung never
-counts); but the 3rd day is never late, and no date shown is later than the letter's own words where Ordnung knows them.
-The warning names the law's 4th day, its provision (for a portal or an electronic letter that way's own: § 122a Abs. 4
-and § 122 Abs. 2a AO, § 37 Abs. 2a SGB X; in Schleswig-Holstein § 110 Abs. 2 LVwG) and its deadline (`medium`, "please
-check"): posted Wed 11 Nov 2026 by an authority in
-Nordrhein-Westfalen → Sat 14 Nov → Mon 14 Dec 2026 (by the 4th day Tue 15 Dec). It never works the other way: a letter
-that states the 4th day where Ordnung counts the 3rd is no reason for a later date. One that states the 4th day for a
-letter by post and the 3rd only for one through its portal (or the reverse) is counted so for each. A sentence about
-another letter — an earlier decision's delivery in the reasons too, told over several sentences ("… wurde am 05.12.2024
-zur Post gegeben. Er gilt am dritten Tag …. Die Widerspruchsfrist endete am …") —, an
-old rule told as over ("nicht mehr am dritten Tag", "bis 31.12.2024"), one for older matters in general or on a condition
-("Bei Antragstellung vor dem …"), or the day the letter really arrived is not read as
-this letter's. The old rule set against the new one is ("wie bisher am dritten Tag", "da die seit dem 7. Februar 2025
-geltende Fiktion des vierten Tages auf Ihr Verfahren nicht anzuwenden ist"), and so is a general rule that says it holds
-here ("Bei Verfahren, die – wie hier – …").
-
-The assistant's rules tool has no page to read: it reads the sentence where the model passes it in the period's words
-(`spec.text`), and otherwise a hint names the deadline from the 3rd day wherever it would be earlier.
+**A letter that states the 3rd day itself.** Many letters still say that they count as delivered on the 3rd day after
+posting ("gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben"; `stated_days.states_third_day`). The day
+follows from the law, not from the notice, so under tax and social law, for a federal authority and in a Land without a
+rule for older matters such a sentence is an old text: Ordnung counts the law's day and says nothing. In
+Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern the sentence can be right, because an older matter keeps the 3rd
+day: there Ordnung counts it, the earlier date, and the warning names the 4th day's deadline (`medium`, "please check"),
+unless the letter also gives its matter's start, before the switch: then nothing is left to check. Until you set the
+sender's Land, Ordnung counts the 3rd day too, as with a sign of Hessen (`medium`). An old rule told as over ("nicht
+mehr am dritten Tag") is not read as such a statement. In a letter that states the 4th day too, neither is a
+sentence about other letters ("für Verfahren, die vor dem … begonnen haben", one sent through a portal); when nothing
+says which of the two holds, the 3rd day counts. So a decision that only explains why an old objection came late can get
+the earlier date there. The assistant's rules tool has no page to read: it reads the sentence in the period's words
+(`spec.text`).
 
 In the app a sender's Land is unknown until you set it for that sender (*Which state is this sender in?*
 in its drawer) or say Yes when Ordnung asks *Is X in Bavaria?* from the postcode on their letter: reading a
 letter never sets it. Until then a Land authority's letter gets the 4th day with the note above, or the 3rd day where
-the letter points to Hessen or the Saarland (an e-mailed decision: the day it was sent), and nationwide holidays, at
+the letter states it or points to Hessen or the Saarland (an e-mailed decision: the day it was sent), and nationwide holidays, at
 lower confidence; *Is X in Hesse?* is asked when the postcode suggests one of those two and a date was counted with
 the 4th day (`waits_for_sender_land`: until then it may be a day late). The benchmark gives Ordnung the Land the
 letterhead prints. Replayed without it on 2026-12-06, while Ordnung still counted the 3rd day for every unknown Land,
@@ -1846,7 +1828,7 @@ One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a s
 | Work-day limits for students (§ 16b Abs. 3 AufenthG: 140 days, weekly counting) | Needs complete work records and lecture periods; replaced by a static info card with links (SPEC § 21). |
 | Residence permit extension deadlines beyond "apply before the expiry date" (§ 81 Abs. 4 AufenthG) | The expiry date is used as written; how early to apply is office practice, shown as reminders. |
 | Several formal deliveries (e.g. to you and your lawyer, § 51 Abs. 4 OWiG, § 37 Abs. 2 StPO) | Ordnung uses the delivery you know about — the earlier, safe date. |
-| Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day, or says itself that the 3rd day counts, in words Ordnung knows (its application, objection or hearing: the 3rd day, § 5); otherwise the 4th day is counted and the earlier deadline named. |
+| Whether a Baden-Württemberg, Bavarian or Mecklenburg-Vorpommern matter began before the switch (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V) | Computed only when the letter gives the day in words Ordnung knows (its application, objection or hearing), or says itself that the 3rd day counts (§ 5); otherwise the 4th day is counted and the earlier deadline named. |
 | The number of instalments of a payment plan ("in sechs Raten") | A series ends only with the last month its sentence names ("die letzte im November 2026"): paid then, it is done. A last change of the amount ("letztmals zum 01.01.2027 angepasst"), a payment already made ("Ihre letzte Zahlung") or the last one of an old amount or from an old account ("letztmals am 01.12.2026, ab Januar 2027 buchen wir 36,00 € ab") ends nothing. |
 | Municipal fee notices under a Land KAG (which may follow the AO shift) | Treated as general authority letters — no shift, the earlier date, also for fees decided beside a Grundsteuer. Only the Realsteuern (Grundsteuer, Gewerbesteuer) alone, whose notices § 1 Abs. 2 Nr. 3 AO puts under § 122 AO, and a notice that names the AO's notification or Einspruch, are counted with the AO's shift (§ 5). |
 | Late-payment surcharges (§ 240 AO, 3-day grace period), default interest (§ 288 BGB) | Money consequences, not deadlines; the grace period is never used for planning. |

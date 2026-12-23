@@ -19,10 +19,8 @@ handled by the caller (:mod:`ordnung.rules.deadlines`), which keeps the earlier,
 A Postzustellungsurkunde (yellow envelope) has no fiction at all: the date written on the envelope is
 the delivery day, which callers pass as an explicit anchor date.
 
-A letter that says itself that it counts as delivered on the 3rd day (``states_third_day``) is counted so,
-whatever the law gives: the old rule still holds for an older matter in Baden-Württemberg, Bavaria and
-Mecklenburg-Vorpommern and in Hessen, and elsewhere an old text is likely, but the earlier date is never late. The
-4th day is kept for the caller's note.
+A letter that says itself that it counts as delivered on the 3rd day (``states_third_day``) is counted so only where the
+law may say the same: an older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern, or a Land that isn't known.
 """
 
 from __future__ import annotations
@@ -41,10 +39,6 @@ from ordnung.rules.periods import add_months
 
 DeliveryScope = Literal["ao", "vwvfg", "sgbx"]
 DeliveryChannel = Literal["post", "electronic", "portal"]
-#: Whether a letter says itself that it counts as delivered on the 3rd day after it was sent
-#: (:func:`ordnung.ingest.stated_days.states_third_day`): however it was sent, or only by post or only electronically (a
-#: portal too), when it states the 4th day for the other.
-ThirdDayStated = bool | Literal["post", "electronic"]
 
 #: First posting day under the 4-day rule (PostModG, Art. 97 § 1 Abs. 15 EGAO).
 FOUR_DAY_RULE_FROM = date(2025, 1, 1)
@@ -74,17 +68,6 @@ _RULE_BY_SCOPE_CHANNEL: dict[tuple[DeliveryScope, DeliveryChannel], str] = {
     ("sgbx", "post"): "sgbx_37_2",
     ("sgbx", "electronic"): "sgbx_37_2",
     ("sgbx", "portal"): "sgbx_37_2a",
-}
-
-#: The provision on the 4th day, by the law a letter's delivery follows and the way it was sent, for a note that names
-#: it (:func:`fourth_day_law`).
-_FOURTH_DAY_LAW: Final[dict[tuple[DeliveryScope, DeliveryChannel], str]] = {
-    ("ao", "post"): "§ 122 Abs. 2 AO",
-    ("ao", "electronic"): "§ 122 Abs. 2a AO",
-    ("ao", "portal"): "§ 122a Abs. 4 AO",
-    ("sgbx", "post"): "§ 37 Abs. 2 SGB X",
-    ("sgbx", "electronic"): "§ 37 Abs. 2 SGB X",
-    ("sgbx", "portal"): "§ 37 Abs. 2a SGB X",
 }
 
 _ORDINAL = {3: "3rd", 4: "4th"}
@@ -137,13 +120,6 @@ VWVFG_OLD_PROCEDURES: Final[dict[str, tuple[str, str]]] = {
 LAND_DAYS_UNCONFIRMED: Final = (
     "Some Länder may still use the 3-day rule for their authorities and we couldn't confirm this sender's, "
     "so we counted 3 days (the earlier date)."
-)
-
-#: How the note starts when a letter's own statement of the 3rd day was counted where the law counts the 4th or its rule
-#: isn't confirmed (:func:`resolve_delivery`): the rest says why the 4th may count and names its later deadline
-#: (:func:`ordnung.rules.deadlines._stated_third_day_note`).
-THIRD_DAY_STATED: Final = (
-    "The letter itself says it counts as delivered on the 3rd day after it was sent, so we counted that day."
 )
 
 #: How the note starts when a general authority's letter whose Land isn't known was counted with the 4th day, the
@@ -581,9 +557,6 @@ class Delivery:
     #: A general authority's letter whose Land isn't known, counted with the 4th day (:func:`resolve_delivery`): the
     #: 3rd day, on which it counts as delivered if the authority is in Hessen or the Saarland.
     third_day: date | None = None
-    #: The letter itself says that the 3rd day counts and it was counted, where the law counts the 4th or the sender's
-    #: Land may (:func:`resolve_delivery`): the 4th day, for the note.
-    fourth_day: date | None = None
 
 
 def _brandenburg_email(
@@ -615,15 +588,6 @@ def _brandenburg_email(
     )
 
 
-def fourth_day_law(scope: DeliveryScope | None, channel: DeliveryChannel, land: str | None) -> str:
-    """The provision by which a letter counts as delivered on the 4th day: the tax or the social law's for the way it was
-    sent, else a general authority's — Schleswig-Holstein's own (§ 110 Abs. 2 LVwG) for ``land`` SH (pass no Land for a
-    federal authority), § 41 Abs. 2 of the federal VwVfG or its Land's."""
-    if scope in ("ao", "sgbx"):
-        return _FOURTH_DAY_LAW[(scope, channel)]
-    return "§ 110 Abs. 2 LVwG" if land == "SH" else "§ 41 Abs. 2 VwVfG"
-
-
 def _step(label: str, d: date, rule_id: str) -> ComputationStep:
     return ComputationStep(
         label=label, date=d.isoformat(), rule_id=rule_id, citation=catalog.citation(rule_id)
@@ -641,8 +605,7 @@ def resolve_delivery(
     federal: bool = False,
     may_be_in: Collection[str] = (),
     begun: date | None = None,
-    begun_last: date | None = None,
-    states_third_day: ThirdDayStated = False,
+    states_third_day: bool = False,
 ) -> Delivery:
     """Deemed delivery day with explanation steps; ``scope=None`` means the sender type is unknown.
 
@@ -660,14 +623,10 @@ def resolve_delivery(
     ``older_matter`` gives the 3rd, which a matter begun before the switch keeps (:data:`VWVFG_OLD_PROCEDURES`) —
     and the 3rd day itself counts, ``newer_matter`` giving the 4th, when the letter gives a day its matter had
     ``begun`` by (an application's, a hearing's or an objection's:
-    :func:`ordnung.ingest.stated_days.matter_begun_days`) before that switch.
-    ``states_third_day``: the letter itself says it counts as delivered on the 3rd day after posting
-    (:func:`ordnung.ingest.stated_days.states_third_day`): that day counts wherever the 4th would, under any law —
-    never later than the letter's own words — and ``fourth_day`` gives the 4th for the note; where the law's own 3rd day
-    counts, for a matter the letter dates before its Land's switch too, the letter only confirms it (no doubt is left) —
-    unless the letter also gives a start from after the switch (``begun_last``, the latest): then which of them began this
-    matter stays open. Said only for one way of sending (``"post"``, ``"electronic"``), it counts only for that ``channel``.
-    A letter that states the 4th day where the 3rd counts changes nothing: it is never a reason for a later date. Portal
+    :func:`ordnung.ingest.stated_days.matter_begun_days`) before that switch, or itself says that it counts as
+    delivered on the 3rd day (``states_third_day``: :func:`ordnung.ingest.stated_days.states_third_day`). So said, the 3rd
+    day counts for an unknown Land too, as with a sign of Hessen; where the law leaves no doubt about the 4th (tax and
+    social law, a federal authority, any other Land), an old text changes nothing. Portal
     provision (``channel="portal"``) by a general authority or an unknown sender counts from the day
     after download (§ 41 Abs. 2a VwVfG), taking ``posted`` — the day it was made available — as the
     earliest download; tax (§ 122a Abs. 4 AO) and social-law portals (§ 37 Abs. 2a SGB X) use the 4th day.
@@ -682,7 +641,6 @@ def resolve_delivery(
     newer: tuple[str, date] | None = None
     by_law = ""
     third: date | None = None
-    fourth: date | None = None
     federal = federal and scope == "vwvfg"
     if scope == "ao" and abroad:
         raw = add_months(posted, 1)
@@ -701,27 +659,25 @@ def resolve_delivery(
         if days == 4 and scope in (None, "vwvfg") and not federal:
             if land in VWVFG_THREE_DAYS or (land_from is not None and posted < land_from):
                 days, rule_id = 3, "vwvfg_land_days"  # the Land's own law: HE; HH and BW before their day
-            elif land is None and posted >= ALL_SWITCHED and not MAY_COUNT_THREE_DAYS & set(may_be_in):
+            elif (
+                land is None
+                and posted >= ALL_SWITCHED
+                and not (states_third_day or MAY_COUNT_THREE_DAYS & set(may_be_in))
+            ):
                 third = posted + timedelta(days=3)  # counted: the 4th; for the note: HE's and SL's 3rd
             elif land_from is None:
-                # SL; or the Land unknown, and a sign of HE or SL, or posted before HH's switch
+                # SL; or the Land unknown, and a sign of HE or SL, the letter's own 3rd day, or posted before HH's switch
                 days, rule_id, uncertainty = 3, "vwvfg_land_days", LAND_DAYS_UNCONFIRMED
             elif land in VWVFG_OLD_PROCEDURES:
-                if begun is not None and begun < land_from:  # a matter begun before: the old law's day
+                old = "as the letter says" if states_third_day else None
+                if begun is not None and begun < land_from:
+                    old = f"for a matter begun by {fmt_date(begun)}"
+                if old:  # the old law's day
                     newer = (land, posted + timedelta(days=4))
                     days, rule_id = 3, "vwvfg_land_days"
-                    by_law = f" (the old rule, for a matter begun by {fmt_date(begun)}: {VWVFG_OLD_PROCEDURES[land][0]})"
+                    by_law = f" (the old rule, {old}: {VWVFG_OLD_PROCEDURES[land][0]})"
                 else:
                     older = (land, posted + timedelta(days=3))
-        stated = states_third_day in (True, "post" if channel == "post" else "electronic")
-        if stated and (days == 4 or uncertainty is not None):
-            # the letter's own words: the 3rd day, the earlier one, under any law; the note names the 4th's deadline
-            fourth, older, third, uncertainty = posted + timedelta(days=4), None, None, None
-            days, by_law = 3, " (as the letter itself says)"
-            if scope in (None, "vwvfg") and not federal:
-                rule_id = "vwvfg_land_days"
-        elif stated and (begun_last is None or land_from is None or begun_last < land_from):
-            newer = None  # the day the letter gives for the start of its matter, and its own words: no doubt is left
         raw = posted + timedelta(days=days)
         what = {"post": "posting", "electronic": "sending", "portal": "being made available"}[channel]
         whose = "A federal authority's letter counts" if federal else "Counts"
@@ -732,7 +688,7 @@ def resolve_delivery(
         brandenburg = land in (None, "BB") and not federal
         if scope in (None, "vwvfg") and channel == "electronic" and brandenburg and earliest < raw:
             label, uncertainty = _brandenburg_email(posted, raw, arrived, land)
-            raw, rule_id, third, fourth = earliest, "vwvfg_bb_7", None, None
+            raw, rule_id, third = earliest, "vwvfg_bb_7", None
     steps = [_step(label, raw, rule_id)]
     if scope == "ao":
         day = calendar_de.next_business_day(raw, region)
@@ -745,8 +701,7 @@ def resolve_delivery(
                     "ao_fiction_shift",
                 )
             )
-        moved = calendar_de.next_business_day(fourth, region) if fourth else None
-        return Delivery(day=day, raw_day=raw, steps=steps, fourth_day=moved)
+        return Delivery(day=day, raw_day=raw, steps=steps)
     if not calendar_de.is_business_day(raw, region):
         kind = f"{_SCOPE_LABEL[scope]} letters" if scope else "letters from this kind of sender"
         steps.append(
@@ -765,7 +720,6 @@ def resolve_delivery(
         older_matter=older,
         newer_matter=newer,
         third_day=third,
-        fourth_day=fourth,
     )
 
 

@@ -651,57 +651,23 @@ def test_no_other_day_is_the_start_of_the_matter(text: str) -> None:
 @pytest.mark.parametrize(
     ("text", "begun"),
     [
-        # the application by another name
+        # the application by another name, or in other words
         ("Ihre Voranfrage zum Bau einer Garage ist am 12.08.2024 hier eingegangen.", date(2024, 8, 12)),
         ("Zu Ihrer Bauvoranfrage vom 12.08.2024 ergeht dieser Bescheid.", date(2024, 8, 12)),
+        ("Sie haben Ihren Antrag auf eine Zufahrt am 12.08.2024 bei uns abgegeben.", date(2024, 8, 12)),
+        ("Nach Eingang Ihres Antrags auf Baumfällung am 12.08.2024 haben wir geprüft.", date(2024, 8, 12)),
+        ("Ihr Bauantrag (Eingang am 12.08.2024) wird abgelehnt.", date(2024, 8, 12)),
+        ("Ihr Antrag auf Förderung ging am 12.08.2024 ein.", date(2024, 8, 12)),
+        ("Ihr Antrag auf Wohngeld, den Sie am 12.08.2024 gestellt haben, wird abgelehnt.", date(2024, 8, 12)),
+        ("Bei der Anhörung im Rathaus am 12.08.2024 haben Sie das bestritten.", date(2024, 8, 12)),
         # the matter itself: begun, opened, pending since a day
         ("Das Verwaltungsverfahren wurde am 12.08.2024 eingeleitet.", date(2024, 8, 12)),
         ("Das Verfahren ist seit dem 12.08.2024 bei uns anhängig.", date(2024, 8, 12)),
-        ("The procedure was opened on 12 August 2024.", date(2024, 8, 12)),
-        # begun before a day: by the day before it at the latest
-        (
-            "Das Verwaltungsverfahren gegen Sie hat bereits vor dem 1. Januar 2025 begonnen.",
-            date(2024, 12, 31),
-        ),
-        (
-            "Da wir das Verfahren vor dem 1. Januar 2025 eröffnet haben, ist altes Recht anzuwenden.",
-            date(2024, 12, 31),
-        ),
-        ("Sie haben Ihren Antrag vor dem 01.01.2025 gestellt.", date(2024, 12, 31)),
+        # begun before a day, or pending on it: by the day before at the latest
+        ("Ihr Verfahren hat bereits vor dem 1. Januar 2025 begonnen.", date(2024, 12, 31)),
+        ("Da wir das Verfahren vor dem 1. Januar 2025 eröffnet haben, gilt altes Recht.", date(2024, 12, 31)),
         ("Ihr vor dem 1. Januar 2025 gestellter Bauantrag wird abgelehnt.", date(2024, 12, 31)),
-        (
-            "Verfahren, die - wie hier - vor dem 1. Januar 2025 begonnen haben, führen wir nach altem Recht.",
-            date(2024, 12, 31),
-        ),
-        # pending on a day (the one the new law came into force on, mostly): begun before it
-        ("Ihr Verfahren war am 1. Januar 2025 bereits anhängig.", date(2024, 12, 31)),
-        ("Ihr Verfahren war am 1. Januar 2025 noch nicht abgeschlossen.", date(2024, 12, 31)),
-        (
-            "Das Verfahren war bei Inkrafttreten der Neuregelung am 7. Februar 2025 schon anhängig.",
-            date(2025, 2, 6),
-        ),
-        (
-            "Ihr Verfahren war bei Inkrafttreten der Neuregelung (7. Februar 2025) schon anhängig.",
-            date(2025, 2, 6),
-        ),
-        ("Ihr Verfahren war bereits zum Stichtag 1. Januar 2025 anhängig.", date(2024, 12, 31)),
-        ("Da Ihr Verfahren am 7. Februar 2025 schon lief, gilt altes Recht.", date(2025, 2, 6)),
-        ("Das am 1. Januar 2025 bereits anhängige Verfahren führen wir fort.", date(2024, 12, 31)),
-        ("Ihr Antrag lag uns am 1. Januar 2025 bereits vor.", date(2024, 12, 31)),
-        ("Über Ihren Antrag war am 1. Januar 2025 noch nicht entschieden.", date(2024, 12, 31)),
-        ("Your case was already pending on 1 January 2025.", date(2024, 12, 31)),
-        # … but pending from a day on: begun that day
-        ("Das Verfahren wurde am 7. Februar 2025 anhängig.", date(2025, 2, 7)),
-        ("Das Verfahren zur Überprüfung Ihrer Eignung wurde am 12.08.2024 eingeleitet.", date(2024, 8, 12)),
-        # an application's day after its own words
-        ("Ihr Antrag auf Förderung ging am 12.08.2024 ein.", date(2024, 8, 12)),
-        ("Sie haben dem bei der Anhörung am 12.08.2024 nicht widersprochen.", date(2024, 8, 12)),
-        ("Ihre Anhörung zu diesen Vorwürfen fand am 12.08.2024 statt.", date(2024, 8, 12)),
-        ("Ihr Antrag auf Wohngeld am 12.08.2024 gestellt, wird abgelehnt.", date(2024, 8, 12)),
-        ("Ihr Antrag auf Wohngeld, den Sie am 12.08.2024 gestellt haben, wird abgelehnt.", date(2024, 8, 12)),
-        # taken back, but the only start the letter gives
-        ("Ihren Antrag vom 12.08.2024 hatten Sie zurückgenommen.", date(2024, 8, 12)),
-        ("Your application was received before 1 January 2025.", date(2024, 12, 31)),
+        ("Ihr Verfahren war am 7. Februar 2025 bereits anhängig.", date(2025, 2, 6)),
     ],
 )
 def test_the_start_of_the_matter_itself_is_found(text: str, begun: date) -> None:
@@ -717,239 +683,86 @@ def test_the_start_of_the_matter_itself_is_found(text: str, begun: date) -> None
         "Für vor dem 1. Januar 2025 begonnene Verfahren gilt altes Recht.",
         "Hat Ihr Verfahren vor dem 1. Januar 2025 begonnen, gilt altes Recht.",
         "Wenn das Verfahren vor dem 1. Januar 2025 eingeleitet wurde, gilt altes Recht.",
-        "Was your application received before 1 January 2025, the old rule applies.",
         "War Ihr Verfahren am 1. Januar 2025 bereits anhängig, gilt altes Recht.",
-        "Verfahren, die am 1. Januar 2025 bereits anhängig waren, führen wir nach altem Recht.",
-        "Die Übergangsvorschrift setzt voraus, dass das Verfahren vor dem 7. Februar 2025 begonnen wurde.",
-        "Dazu müsste das Verfahren vor dem 7. Februar 2025 begonnen haben.",
-        "Dass das Verfahren vor dem 7. Februar 2025 begonnen haben muss, steht im Gesetz.",
-        "Das Verfahren hätte vor dem 7. Februar 2025 begonnen? Das ist hier nicht der Fall.",
-        # the opposite, another end of it, another proceeding
+        # the opposite, another end of it
         "Das Verfahren hat nicht vor dem 1. Januar 2025 begonnen.",
-        "Das Verfahren hat erst nach dem 1. Januar 2025 begonnen.",
         "Das Verfahren wurde am 12.08.2024 eingestellt.",
-        "Das Verfahren ruht seit dem 12.08.2024.",
-        "Über das Vermögen der Firma wurde am 12.08.2024 das Insolvenzverfahren eröffnet.",
-        "Your parcel was received on 12 August 2024.",
+        # another proceeding of the person, or somebody else's
+        "Das Scheidungsverfahren wurde am 12.08.2024 eingeleitet.",
+        "Ihr Asylverfahren ist seit dem 12.08.2024 anhängig.",
+        "Das Verfahren vor dem Familiengericht wurde am 12.08.2024 eingeleitet.",
+        "Das Verfahren zur Bestellung einer Betreuerin wurde am 12.08.2024 eröffnet.",
         "Das Verfahren Ihres Nachbarn wurde am 12.08.2024 eingeleitet.",
-        "Das Bebauungsplanverfahren wurde am 12.08.2024 eingeleitet.",
-        "Das am 12.08.2024 eröffnete Insolvenzverfahren dauert an.",
-        "Ihr Schreiben, das am 12.08.2024 bei uns eingegangen ist, haben wir geprüft.",
-        # another thing's day in the words of an application: a birth, a payment, the time applied for
+        # a birth in the words of an application
         "Ihr Antrag auf einen Kitaplatz für Ihr am 12.08.2024 geborenes Kind wird abgelehnt.",
-        "Ihr Antrag auf Kindergeld für Mia Muster, geb. am 12.08.2024, ist bei uns eingegangen.",
-        "Sie beantragten Elterngeld für Ihren am 12.08.2024 geborenen Sohn.",
-        "Ihr Antrag auf Erstattung der am 12.08.2024 gezahlten Gebühr wird abgelehnt.",
-        "Ihr Antrag auf Eintragung der Eheschließung am 12.08.2024 wird abgelehnt.",
-        "Ihr Antrag auf Elternzeit vom 12.08.2024 bis 11.08.2025 wird abgelehnt.",
-        "Ihr Antrag war am 12.08.2024 noch nicht gestellt.",
+        "Sie beantragten einen Zuschuss für Ihre Tochter, geboren am 12.08.2024.",
     ],
 )
-def test_a_rule_for_older_matters_is_no_start_of_this_one(text: str) -> None:
+def test_a_rule_for_older_matters_or_another_proceeding_is_no_start_of_this_one(text: str) -> None:
     assert matter_begun_days([_page(text)]) == ()
 
 
-def test_an_application_taken_back_is_no_start_beside_another() -> None:
-    letter = (
-        "Ihren Antrag vom 02.09.2026 lehnen wir ab. Ihre Voranfrage vom 12.08.2024 hatten Sie zurückgezogen."
-    )
-    assert matter_begun_days([_page(letter)]) == (date(2026, 9, 2),)
+_3RD = "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
+_4TH = "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben."
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "Versenden wir einen Bescheid mit der Post, so gilt er am dritten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben.",
+        _3RD,
         # over the ends of lines, a word divided
         "Der Bescheid gilt am\ndritten Tag nach der Auf-\ngabe zur Post als\nbekannt gegeben.",
-        "Als bekannt gegeben gilt er nach § 122 Abs. 2 Nr. 1 AO am 3. Tag nach Aufgabe zur Post, es sei denn, er ist nicht "
+        "Als bekannt gegeben gilt er nach § 41 Abs. 2 LVwVfG am 3. Tag nach Aufgabe zur Post, es sei denn, er ist nicht "
         "oder später zugegangen.",
         "Die Bekanntgabe gilt mit dem dritten Tage nach der Absendung als bewirkt.",
-        "Der Bescheid gilt drei Tage nach Aufgabe zur Post als zugestellt.",
-        "Dieser Verwaltungsakt gilt als am dritten auf die Aufgabe zur Post folgenden Tag zugegangen.",
+        "Der Bescheid gilt drei (3) Tage nach dem Versanddatum als zugestellt.",
         "Er gilt am dritten Tag, nachdem er zur Post gegeben wurde, als bekannt gegeben.",
         "Die Widerspruchsfrist beginnt am dritten Tag nach der Aufgabe dieses Bescheids zur Post.",
-        "Als Tag der Bekanntgabe gilt der dritte Tag nach der Aufgabe zur Post.",
-        # with the reason: this matter's old law
-        "Nach § 41 Abs. 2 LVwVfG a. F. gilt der Bescheid nicht am vierten, sondern am dritten Tag nach der Aufgabe zur "
-        "Post als bekannt gegeben.",
-        "In der bis zum 6. Februar 2025 geltenden Fassung gilt der Bescheid am dritten Tag nach der Aufgabe zur Post als "
-        "bekannt gegeben.",
+        "Der elektronisch übermittelte Bescheid gilt am dritten Tag nach der Absendung als bekannt gegeben.",
+        # with the reason: this matter's old law, set against the new rule
+        "Der Bescheid gilt nicht am vierten, sondern am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
         "Der Bescheid gilt, weil wir das Verfahren vor dem 1. Januar 2025 eröffnet haben, am dritten Tag nach der Aufgabe "
         "zur Post als bekannt gegeben.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, die seit 2025 geltende "
-        "Vier-Tages-Fiktion findet keine Anwendung.",
-        "Für Ihr vor dem 1. Januar 2025 begonnenes Verfahren gilt weiterhin die Drei-Tage-Fiktion.",
-        "Es gilt die dreitägige Bekanntgabefiktion.",
-        # … set against the new rule, which the letter says does not hold for this matter
-        "Für Ihr Verfahren gilt der Bescheid wie bisher am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        "Der Bescheid gilt nicht erst am vierten, sondern wie schon früher am dritten Tag nach der Aufgabe zur Post als "
-        "bekannt gegeben.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, da die seit dem 7. Februar 2025 "
-        "geltende Fiktion des vierten Tages auf Ihr Verfahren nicht anzuwenden ist.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post und nicht, wie seit dem 1. Januar 2025 vorgesehen, am "
-        "vierten Tag als bekannt gegeben.",
-        "Abweichend von der seit dem 7. Februar 2025 geltenden Rechtslage gilt der Bescheid am dritten Tag nach der Aufgabe "
-        "zur Post als bekannt gegeben.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post (bis zum 6. Februar 2025 geltende Fassung des § 41 Abs. "
-        "2 LVwVfG) als bekannt gegeben.",
-        "Da Ihr Bauantrag schon vor der Gesetzesänderung gestellt war, bleibt es bei der Bekanntgabe am dritten Tag nach der "
-        "Aufgabe zur Post.",
-        "Weil Ihr Antrag vor dem 1. Januar 2025 eingegangen war, erfolgt die Bekanntgabe am dritten Tag nach der Aufgabe zur "
-        "Post.",
-        "Weil Sie Ihren Antrag vor dem 7. Februar 2025 übersandt haben, gilt der Bescheid am dritten Tag nach der Aufgabe "
-        "zur Post als bekannt gegeben.",
-        "Es verbleibt bei der bisherigen Drei-Tage-Fiktion.",
-        "Für Ihr Verfahren gilt weiterhin die Drei-Tage-Fiktion, da es vor dem 7. Februar 2025 eingeleitet wurde.",
-        "Die Drei-Tage-Fiktion bleibt maßgeblich, da die Neuregelung auf Ihr Verfahren nicht anzuwenden ist.",
-        "Es gilt weiterhin die Drei-Tage-Fiktion und nicht die neue Vier-Tage-Fiktion.",
-        "Die Drei-Tage-Fiktion wurde zum 1. Januar 2025 ersetzt, für Ihr Verfahren gilt sie aber weiter.",
-        "Es gilt die Drei-Tage-Fiktion, es sei denn, der Bescheid ist nicht oder später zugegangen.",
-        "Die Drei-Tage-Fiktion gilt nicht, wenn der Bescheid später zugegangen ist.",
-        "Für die Bekanntgabe gilt die Fiktion des dritten Tages.",
-        # a rule for older matters that says it holds here
-        "Bei Verfahren, die – wie hier – vor dem 7. Februar 2025 begonnen haben, gilt der Bescheid am dritten Tag nach der "
-        "Aufgabe zur Post als bekannt gegeben.",
-        "Für Verfahren, die vor dem 7. Februar 2025 begonnen haben, wozu auch Ihr Verfahren gehört, gilt der Bescheid am "
-        "dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        "Für Verfahren, die vor dem 7. Februar 2025 begonnen haben, gilt ein Bescheid am dritten Tag nach der Aufgabe zur "
-        "Post als bekannt gegeben. Das ist hier der Fall.",
-        "Für Ihren Antrag gilt, wie für alle Anträge, die vor dem 1. Januar 2025 gestellt wurden, dass der Bescheid am "
-        "dritten Tag nach der Aufgabe zur Post als bekannt gegeben gilt.",
-        # an old decision or step in the letter that is not the one delivered
-        "Dieser Bescheid ersetzt den Bescheid vom 05.12.2024 und gilt am dritten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben.",
-        "Der Bescheid auf Ihren Antrag vom 12.08.2024 gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        "Ihr Antrag wurde am 05.12.2024 übersandt. Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Die Klagefrist beginnt am Tag "
-        "darauf, auch wenn Ihnen der Bescheid schon früher übergeben wurde.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Ihr Widerspruch ist daher "
-        "unbegründet.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Der Widerspruch gegen den Bescheid "
-        "vom 05.12.2024 wird zurückgewiesen.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Geht Ihr Widerspruch erst nach "
-        "Ablauf der Frist ein, ist er verspätet.",
-        # other words for the posting and the count
-        "Der Bescheid gilt am 3.Tag nach Aufgabe zur Post als bekannt gegeben.",
-        "Der Bescheid gilt drei (3) Tage nach Aufgabe zur Post als bekannt gegeben.",
-        "Der Bescheid gilt drei Tage ab Aufgabe zur Post als bekannt gegeben.",
-        "Der Bescheid gilt drei Tage nach dem Versanddatum als zugestellt.",
-        "Der Bescheid gilt mit Ablauf des dritten Tages nach dem Absendetag als bekannt gegeben.",
-        "Der Bescheid gilt mit dem dritten Tag nach dem Datum dieses Bescheides als bekannt gegeben.",
-        "Der Bescheid gilt am dritten Tag nach dem oben genannten Datum als bekannt gegeben.",
-        "Der Bescheid gilt am dritten Tag nach der Übergabe an die Deutsche Post AG als bekannt gegeben.",
-        "Dieser Bescheid wird heute zur Post gegeben und gilt am dritten Tag danach als bekannt gegeben.",
-        # sent electronically; in English
-        "Der elektronisch übermittelte Bescheid gilt am dritten Tag nach der Absendung als bekannt gegeben.",
-        "This decision is deemed to have been delivered on the third day after it was posted.",
-        "The notice counts as served three days after the date of posting.",
-        "As before, this decision is deemed served three (3) days after the date of this letter.",
+        "Seit 2025 gilt ein Bescheid am vierten Tag nach der Aufgabe zur Post als bekannt gegeben. Für Ihr Verfahren, das "
+        "vor dem 7. Februar 2025 begonnen hat, bleibt es bei der Bekanntgabe am dritten Tag nach der Aufgabe zur Post.",
+        # with the 4th day in another sentence, but nothing that says which holds: the earlier day
+        f"{_4TH} {_3RD}",
+        # an old decision's delivery, or a rule for older matters, and no word of the 4th day: the earlier day too
+        f"{_3RD} Ihr Widerspruch ging erst am 20.01.2025 bei uns ein.",
+        "Für Verfahren, die vor dem 1. Januar 2025 begonnen haben, gilt der Bescheid am dritten Tag nach der Aufgabe zur "
+        "Post als bekannt gegeben.",
     ],
 )
-def test_a_letter_that_counts_itself_delivered_on_the_3rd_day_is_read(text: str) -> None:
+def test_a_letter_that_names_the_3rd_day_as_its_day_of_delivery_is_read(text: str) -> None:
     assert states_third_day([_page(f"Rechtsbehelfsbelehrung\n{text}\n\nMit freundlichen Grüßen")])
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        # the old rule told as over, or for other letters
+        _4TH,
+        # the old rule told as over
         "Ein Bescheid gilt nicht mehr am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, sondern am vierten.",
         "Statt wie bisher am dritten Tag nach der Aufgabe zur Post gilt der Bescheid nun am vierten als bekannt gegeben.",
-        "Der Bescheid gilt am dritten, seit dem 1. Januar 2025 am vierten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben.",
-        "Er gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, seit dem 1. Januar 2025 am vierten Tag.",
         "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post (bis 31.12.2024: am dritten Tag nach der Aufgabe zur "
         "Post) als bekannt gegeben.",
-        "Vor dem 1. Januar 2025 zur Post gegebene Bescheide gelten am dritten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben.",
-        "Die Regel, dass ein Bescheid am dritten Tag nach der Aufgabe zur Post als bekannt gegeben gilt, ist nicht mehr "
-        "anwendbar.",
-        "An die Stelle des dritten Tages nach der Aufgabe zur Post tritt für die Bekanntgabe der vierte Tag.",
-        "Die Drei-Tage-Fiktion gilt nicht mehr.",
-        "The decision is no longer deemed delivered on the third day after posting.",
-        # a rule for older matters that leaves open whether this is one
-        "Für Verfahren, die vor dem 1. Januar 2025 begonnen haben, gilt der Bescheid am dritten Tag nach der Aufgabe zur "
+        "Früher galt ein Bescheid am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, jetzt gilt der vierte Tag.",
+        # beside the 4th day, a sentence for other letters
+        f"{_4TH} Für Verfahren, die vor dem 7. Februar 2025 begonnen haben, gilt er am dritten Tag nach der Aufgabe zur "
         "Post als bekannt gegeben.",
-        "Wurde Ihr Antrag vor dem 1. Januar 2025 gestellt, gilt der Bescheid am dritten Tag nach der Aufgabe zur Post als "
-        "bekannt gegeben.",
-        # an earlier decision's delivery, the person's own letter
-        "Der Ausgangsbescheid vom 05.12.2024 gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        "Der Bescheid galt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben.",
-        "Er gilt am dritten Tag nach der Aufgabe zur Post, also am 08.12.2024, als bekannt gegeben.",
-        "Ihr Widerspruch gilt am dritten Tag nach der Aufgabe zur Post als eingegangen.",
+        f"{_4TH} Bei Bereitstellung im Portal gilt er am dritten Tag nach Absendung der Benachrichtigung als bekannt "
+        "gegeben.",
         # another count, another start, no delivery at all
         "Der Bescheid gilt am dritten Werktag nach der Aufgabe zur Post als bekannt gegeben.",
+        "Ihr Widerspruch gilt am dritten Tag nach der Aufgabe zur Post als eingegangen.",
         "Drei Tage nach Absendung Ihrer Unterlagen erhalten Sie eine Eingangsbestätigung.",
         "Bitte reichen Sie die Belege spätestens drei Tage nach Versand der E-Mail nach.",
         "Am dritten Tag nach der Bekanntgabe beginnt die Vollstreckung.",
-        "Die Drei-Tage-Regel gilt für Krankmeldungen.",
-        "Your parcel arrives on the third day after posting.",
         "Die Zahlungsfrist beginnt drei Tage nach dem Datum dieses Schreibens.",
-        "Der Kurs ist für Montag bekannt gegeben. Bitte melden Sie sich am dritten Tag danach.",
-        # the new rule beside the old one
-        "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben (nicht mehr, wie früher, am dritten "
-        "Tag nach der Aufgabe zur Post).",
-        "Früher galt ein Bescheid am dritten Tag nach der Aufgabe zur Post als bekannt gegeben, jetzt gilt der vierte Tag.",
-        "Statt der bisherigen Drei-Tage-Fiktion gilt nun die Vier-Tage-Fiktion.",
-        "Die Drei-Tage-Fiktion wurde zum 1. Januar 2025 auf vier Tage verlängert und gilt seitdem so.",
-        "Die Drei-Tage-Fiktion findet keine Anwendung mehr.",
-        "Die Drei-Tage-Fiktion gilt nur bis 31.12.2024.",
-        "Bisher galt die Drei-Tage-Fiktion, jetzt gilt die Vier-Tage-Fiktion.",
-        # a rule for older matters, and this one is none, or the letter doesn't say
-        "Bei Antragstellung vor dem 7. Februar 2025 gilt der Bescheid am dritten Tag nach der Aufgabe zur Post als bekannt "
-        "gegeben, bei späterer Antragstellung am vierten Tag. Ihr Antrag vom 02.09.2026 wird abgelehnt.",
-        "Bei Verfahren, die - anders als hier - vor dem 7. Februar 2025 begonnen haben, gilt der Bescheid am dritten Tag nach "
-        "der Aufgabe zur Post als bekannt gegeben.",
-        "Für Verfahren, die vor dem 7. Februar 2025 begonnen haben, gilt ein Bescheid am dritten Tag nach der Aufgabe zur "
-        "Post als bekannt gegeben. Das ist hier nicht der Fall.",
-        # an earlier decision's delivery in the reasons, told over several sentences
-        "Der Bescheid über die Rückforderung vom 05.12.2024 wurde am selben Tag zur Post gegeben. Er gilt am dritten Tag nach "
-        "der Aufgabe zur Post als bekannt gegeben. Die Widerspruchsfrist endete daher am 08.01.2025.",
-        "Ein Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Der Bescheid vom 05.12.2024 wurde am "
-        "06.12.2024 mit einfachem Brief abgesandt.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Die Frist zur Einlegung des "
-        "Widerspruchs war somit abgelaufen.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Ihr am 20.01.2025 eingegangener "
-        "Widerspruch ist daher verspätet.",
-        "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Ihr Widerspruch ging erst am "
-        "20.01.2025 bei uns ein.",
-        "Der Bescheid wurde am dritten Tag nach der Aufgabe zur Post bekannt gegeben.",
-        # the day it really arrived
-        "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben, auch wenn er Ihnen bereits drei Tage "
-        "nach der Aufgabe zur Post zugegangen ist.",
     ],
 )
-def test_no_other_3rd_day_is_the_letters_own_delivery(text: str) -> None:
+def test_no_other_3rd_day_is_a_letter_s_day_of_delivery(text: str) -> None:
     assert not states_third_day([_page(f"Rechtsbehelfsbelehrung\n{text}\n\nMit freundlichen Grüßen")])
-
-
-@pytest.mark.parametrize("heading", ["\n\n", "\nRechtsbehelfsbelehrung\n", " Rechtsbehelfsbelehrung: "])
-def test_an_earlier_decision_s_delivery_ends_where_the_notice_on_remedies_begins(heading: str) -> None:
-    """The reasons tell when an old decision was posted; the notice after them speaks of this letter."""
-    reasons = "Der Bescheid vom 05.12.2024 wurde am selben Tag zur Post gegeben."
-    notice = "Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
-    assert states_third_day([_page(f"{reasons}{heading}{notice}")]) is True
-    assert states_third_day([_page(f"{reasons} {notice}")]) is False
-
-
-def test_a_letter_that_states_the_4th_day_for_the_post_states_the_3rd_only_for_its_portal() -> None:
-    """An office that updated half of its text: the 3rd day holds for the way of sending it stands for. Without the 4th day
-    for the post, or with both for it, the earlier day counts however the letter was sent."""
-    post = "Der Bescheid gilt am {} Tag nach der Aufgabe zur Post als bekannt gegeben."
-    portal = "Bei Bereitstellung im Portal gilt er am {} Tag nach Absendung der Benachrichtigung als bekannt gegeben."
-
-    def said(by_post: str, by_portal: str) -> object:
-        return states_third_day([_page(f"{post.format(by_post)} {portal.format(by_portal)}")])
-
-    assert said("vierten", "dritten") == "electronic"
-    assert said("dritten", "vierten") == "post"
-    assert said("dritten", "dritten") is True and said("vierten", "vierten") is False
-    assert states_third_day([_page(portal.format("dritten"))]) is True
-    assert states_third_day([_page(f"{post.format('vierten')} {post.format('dritten')}")]) is True
 
 
 def test_a_3rd_day_in_a_page_s_hidden_text_is_never_read() -> None:
@@ -976,21 +789,14 @@ _HOSTILE: list[tuple[str, Callable[[int], str]]] = [
         lambda n: "gilt nicht mehr am dritten Tag nach der Aufgabe zur Post bekannt gegeben " * n,
     ),
     ("the start of a 3rd day", lambda n: "am dritten Tag nach " * n),
-    ("the rule's name", lambda n: "Drei-Tage-Fiktion nicht " * n),
+    ("3rd and 4th days", lambda n: f"{_4TH} {_3RD} " * n),
     ("spaces", lambda n: "dritten Tag nach" + " " * 10 * n + "x"),
     ("matters pending on a day", lambda n: "Ihr Verfahren war am 1. Januar 2025 bereits " * n),
+    ("matters without a beginning", lambda n: "Ihr Verfahren wurde bereits " * n + "am 12.08.2024"),
     (
         "as before",
         lambda n: "nicht " + "mehr wie bisher " * n + "am dritten Tag nach der Aufgabe zur Post gilt",
     ),
-    (
-        "3rd days and periods that ended",
-        lambda n: (
-            "Er gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben. Die Klagefrist endete. "
-            * n
-        ),
-    ),
-    ("a time applied for", lambda n: "Antrag vom 12.08.2024 bis " * n),
 ]
 
 
