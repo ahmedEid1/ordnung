@@ -77,6 +77,7 @@ from datetime import date
 from typing import Any, Literal
 
 from ordnung.ingest.normalize import fold_punctuation, normalise_with_map
+from ordnung.ingest.stated_days import stated_delivery_days
 from ordnung.ingest.text import PageText, Word
 from ordnung.ingest.verify import (
     PageInput,
@@ -106,6 +107,12 @@ CONFLICTING_DATES = "conflicting_dates"
 #: How far (characters, in the letter's flattened text) a deadline word may stand from its date.
 _CUE_REACH = 90
 _AFTER_REACH = 60
+#: … and the words that write the date as the day the letter was served (:func:`_day_of_service`).
+_SERVICE_REACH = 170
+_SERVICE_WORD = re.compile(
+    r"(?i:zustell|zugestellt|niederleg|niedergelegt|benachrichtigung|mitteilung|übergeben|ausgehändigt|briefkasten"
+    r"|zugegangen|annahme)|\n\s*Am\b"
+)
 #: Characters around a statement in which an amount belongs to it.
 _AMOUNT_REACH = 80
 #: How much of a statement a warning quotes.
@@ -627,6 +634,19 @@ def _deadline(clause: str, start: int, end: int, before: str, after: str) -> tup
     return nature, said.strip()
 
 
+def _day_of_service(phrase: str, words: str, day: date) -> bool:
+    """Whether a date after a due word is the day the letter was served or delivered ("Hinweise zum Widerspruch
+    auf der Rückseite" with "Ersatzzustellung am 14.12.2026: …" on the next line, no full stop between): the day a
+    period starts from, never one something is due on. Only when the words between the due word and the date
+    (``phrase``) name the service, or the date starts a sentence of its own there — "Zahlbar am 14.12.2026, Zustellung
+    durch Boten" stays a due day — and the words around it, up to its neighbours, state it as that day
+    (:func:`~ordnung.ingest.stated_days.stated_delivery_days`), which a last day's words never do ("Widerspruch nach
+    Zustellung, spätestens am …")."""
+    if not _SERVICE_WORD.search(phrase):
+        return False
+    return day in stated_delivery_days([(1, words, [], "text")])
+
+
 def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Grounding) -> list[_Statement]:
     """Dates the clause sets for a payment, an objection, a notice or a declaration ("Zahlbar bis:
     16.02.2026", "Widerspruch … bis zum 12.05.2026", :func:`_deadline`): a due word on the date's own label
@@ -662,6 +682,9 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
         elif (deadline := _deadline(clause, start, end, before, after)) is not None:
             nature, phrase = deadline
         else:
+            continue
+        around = clause[max(lo, start - _SERVICE_REACH) : min(hi, end + _SERVICE_REACH)]
+        if _day_of_service(phrase, around, day):
             continue
         spec = DateSpec(type="fixed", date=day.isoformat(), nature=nature, shift_rule="auto", text=phrase)
         window = clause[max(0, start - _AMOUNT_REACH) : end + _AMOUNT_REACH]

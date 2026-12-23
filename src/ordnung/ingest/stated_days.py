@@ -15,7 +15,9 @@ Nr. 3, § 339 Abs. 1 ZPO), a private declaration's from its arrival (§ 130 BGB)
 arrives that day: the day the server wrote on the envelope, the messenger on the letter, or the recipient signed
 for it, is that day. Without
 one the letter's date is the stand-in (the earliest plausible start) and the to-do asks for the day on the
-yellow envelope; a letter that states it needs no such question (``docs/deadline-rules.md``, *Delivery day*).
+yellow envelope; a letter that states it needs no such question (``docs/deadline-rules.md``, *Delivery day*). The
+server's fuller note of how it was served (substituted service, a handover to someone in the home, a deposit's notice, a
+refusal: §§ 177-181 ZPO) is read by :mod:`ordnung.ingest.service_notes`.
 
 :func:`stated_posting_days` and :func:`stated_delivery_days` find such statements in code, on the letter's own
 visible text (a photo's transcript), never in its hidden text. A posting day is a word for sending the letter off
@@ -101,22 +103,16 @@ from datetime import date
 from typing import Any
 
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
+from ordnung.ingest.service_notes import DAY_ARTICLE as _DAY_ARTICLE
+from ordnung.ingest.service_notes import DAY_ARTICLE_S as _DAY_ARTICLE_S
+from ordnung.ingest.service_notes import FILLER as _FILLER
+from ordnung.ingest.service_notes import SERVICE_LABEL, TIME_ONLY, not_served_on, served_days
+from ordnung.ingest.service_notes import WEEKDAY as _WEEKDAY
 from ordnung.ingest.verify import PageInput
 from ordnung.ingest.written_dates import date_spans
 from ordnung.rules.delivery import SALUTATION
 from ordnung.rules.postcodes import foreign_country
 
-#: A weekday before a date, written out or cut short with a full stop ("Samstag, 21.11.2026", "Sa., 21.11.2026").
-_WEEKDAY = (
-    r"(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday"
-    r"|friday|saturday|sunday|(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun)\.),?\s*)?"
-)
-#: What may stand between "am" or a weekday and its date: a form's filler ("Zugestellt am (Datum) 18.12.2026"),
-#: then "den" or "dem" ("am Donnerstag, dem 17.12.2026"), or "der" in a label's value ("Tag der Absendung: Donnerstag,
-#: der 17.12.2026"). ``_DAY_ARTICLE`` stays on its line; ``_DAY_ARTICLE_S`` may cross one.
-_FILLER = r"(?:\((?:datum|tag)\)[ \t]*)?"
-_DAY_ARTICLE = r"(?:de[mnr][ \t]+)?"
-_DAY_ARTICLE_S = r"(?:de[mnr]\s+)?"
 #: Verbs that say the letter was sent off — handed to the post, sent, mailed: the date may stand before them
 #: ("wurde am 21.11.2026 abgeschickt") or after them ("Abgesendet am 21.11.2026"). Participles only: an attributive
 #: form ("Ihr am 15.11.2026 abgesandtes Schreiben") is another document's. "sent" only before "on": "Sent:" heads an
@@ -199,6 +195,8 @@ _CLAUSE_START = re.compile(r"[.!?;](?=\s)|\n[ \t]*\n|[ \t]{3,}")
 _CLAUSE_END = re.compile(r"[,;!?\n]|\.(?=\s|$)|[ \t]{3,}")
 #: How far (characters) a date may stand from its posting word.
 _REACH = 48
+#: The longest clause (characters) read around a delivery word, longer than any a letter writes.
+_CLAUSE_SPAN = 1000
 #: Where one column of a laid-out line ends and the next begins (three spaces or more, as in
 #: :mod:`ordnung.ingest.gaps`): an info block beside the address field shares its lines.
 _CELLS = re.compile(r"[ \t]{3,}")
@@ -242,7 +240,9 @@ _DELIVERY_RULE = re.compile(
     r"\b(?:nach|nachdem|seit|ab|binnen|innerhalb|an\s+dem|dem\s+tag)\b(?:\s+[\w,]+){0,6}\s*$", re.IGNORECASE
 )
 #: A delivery yet to come, or one that may happen: "wird Ihnen am … zugestellt", "zugestellt werden".
-_DELIVERY_PENDING = re.compile(r"\b(?:wird|werden|würde|würden|soll|sollen|kann|können)\b", re.IGNORECASE)
+_DELIVERY_PENDING = re.compile(
+    r"\b(?:wird|werden|würde|würden|soll|sollen|kann|können|voraussichtlich\w*)\b", re.IGNORECASE
+)
 #: A condition or a delivery yet to come, written before the day: "Sollte Ihnen das Schreiben am … nicht
 #: zugegangen sein", "Falls Sie es am … erhalten haben", "will be handed over on …".
 _DELIVERY_CONDITION = re.compile(
@@ -274,9 +274,11 @@ _DONE = re.compile(r"übergeben|ausgehändigt|überreicht|eingeworfen", re.IGNOR
 _WITNESS = re.compile(
     r"\b(?:in\s+anwesenheit|im\s+beisein|in\s+gegenwart|zeugen?|zeugin|witness(?:ed)?)\b", re.IGNORECASE
 )
-#: Between a weak delivery word and its day: "am" (a weekday, "den"), a colon or a dash only.
+#: Between a weak delivery word and its day: "am" (a weekday, "den"), a colon or a dash only, in either order
+#: ("Zustellung am: …", "Zustellung: am …") — or "erfolgte am" ("Die Zustellung erfolgte am …").
 _WEAK_BETWEEN = re.compile(
-    rf"^\s*(?:(?:am|on)\b\s*)?(?:[:\-]\s*)?{_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE
+    rf"^\s*(?:erfolgte\s+(?=am\b))?(?:[:\-]\s*)?(?:(?:am|on)\b\s*)?(?:[:\-]\s*)?{_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$",
+    re.IGNORECASE,
 )
 #: A time of day: an appointment's ("um 10:00 Uhr", "10 Uhr", "10.30 Uhr", "14:00").
 _CLOCK = re.compile(r"\b\d{1,2}(?:[:.]\d{2})?\s*uhr\b|\b\d{1,2}:\d{2}\b", re.IGNORECASE)
@@ -427,10 +429,11 @@ def _posting_label(cell: str) -> bool:
 
 def _clause(cell: str, cue: re.Match[str]) -> tuple[str, str]:
     """The words of ``cue``'s clause in its cell before it and after it (a sentence's end or a semicolon ends
-    it; a comma doesn't)."""
-    head = cell[: cue.start()]
+    it; a comma doesn't), at most :data:`_CLAUSE_SPAN` characters each way: a line of thousands of cues takes linear
+    time."""
+    head = cell[max(0, cue.start() - _CLAUSE_SPAN) : cue.start()]
     head = head[max((match.end() for match in _CELL_CLAUSE_START.finditer(head)), default=0) :]
-    tail = cell[cue.end() :]
+    tail = cell[cue.end() : cue.end() + _CLAUSE_SPAN]
     stop = _CELL_CLAUSE_START.search(tail)
     return head, tail[: stop.start() if stop else None]
 
@@ -518,6 +521,45 @@ def _in_info_block(text: str, label: Callable[[str], bool]) -> list[date]:
     return found
 
 
+def _timed_value(cell: str) -> date | None:
+    """The date a cell holds with nothing else but a weekday and a time of day ("Montag, 14.12.2026, 10:40 Uhr")."""
+    cell = cell.strip()
+    end = max((end for _, end, _ in date_spans(cell)), default=0)
+    return _value(cell[:end]) if end == len(cell) or TIME_ONLY.match(cell[end:]) else None
+
+
+def _in_service_block(text: str) -> list[date]:
+    """Days an info block or a form gives as the value of a label for the letter's service — a delivery word that isn't
+    weak ("Zugestellt am", "Tag der Zustellung"), or the service itself
+    (:data:`~ordnung.ingest.service_notes.SERVICE_LABEL`: "Ersatzzustellung am") —, with the server's time of day beside
+    it or not: the next cell of its line, or the cell under it in a line of as many cells ("Erlassen am
+    Ersatzzustellung am" over "11.12.2026   14.12.2026"), or the only date of the next line."""
+    rows = [_CELLS.split(line.strip()) for line in text.split("\n") if line.strip()]
+    found: list[date] = []
+    for row, below in itertools.pairwise([*rows, []]):
+        labels = [at for at, cell in enumerate(row) if _names_service(cell)]
+        if not labels:
+            continue
+        under = [_timed_value(other) for other in below]
+        dated = [value for value in under if value is not None]
+        for at in labels:
+            day = _timed_value(row[at + 1]) if at + 1 < len(row) else None
+            if day is None and len(below) == len(row):
+                day = under[at]
+            elif day is None and at + 1 == len(row) and len(dated) == 1:
+                day = dated[0]
+            if day is not None:
+                found.append(day)
+    return found
+
+
+def _names_service(cell: str) -> bool:
+    """Whether a cell is a label for the day of the letter's service (:func:`_in_service_block`)."""
+    return bool(SERVICE_LABEL.fullmatch(cell)) or any(
+        not _weak(cue) and _LABEL_TAIL.match(cell[cue.end() :]) for cue in _delivery_cues(cell)
+    )
+
+
 def _delivered_in(cell: str) -> date | None:
     """The delivery day one cell states (see the module), else ``None``."""
     cues = _delivery_cues(cell)
@@ -531,7 +573,7 @@ def _delivered_in(cell: str) -> date | None:
     if len(days) != 1 or len({(start, end) for start, end, _ in spans}) != 1:
         return None
     start, end, _ = spans[0]
-    if _DELIVERY_CONDITION.search(cell[:end]):
+    if _DELIVERY_CONDITION.search(cell[:end]) or not_served_on(cell, start, end):
         return None
     if all(_weak(cue) for cue in cues):
         return days.pop() if _weak_day(cell, cues, start, end) else None
@@ -692,12 +734,22 @@ def stated_posting_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
 
 def stated_delivery_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
     """The delivery days the letter states for itself, in the order they are written, each once (see the
-    module)."""
+    module). A day it gives for depositing the document is none beside the day the notice of the deposit was left
+    (:attr:`~ordnung.ingest.service_notes.Served.deposited`)."""
     found: list[date] = []
+    deposited: set[date] = set()
     for page in pages:
         text = _text(page)
-        found += [*_delivered(text), *_in_info_block(text, _delivery_label), *_envelope_days(page)]
-    return _unique(found)
+        served = served_days(text)
+        deposited |= served.deposited
+        found += [
+            *_delivered(text),
+            *_in_info_block(text, _delivery_label),
+            *_in_service_block(text),
+            *served.days,
+            *_envelope_days(page),
+        ]
+    return _unique([day for day in found if day not in deposited])
 
 
 def _received(text: str, start: int, end: int) -> bool:
@@ -804,6 +856,7 @@ def _beside_delivery(cell: str) -> set[date]:
         if (day := mention.as_date())
         and not _OTHER_BEFORE.search(cell[:start])
         and not _OTHER_AFTER.match(cell[end:])
+        and not not_served_on(cell, start, end)
     }
 
 
@@ -842,6 +895,7 @@ def _beside_delivery_in_sentence(sentence: str) -> set[date]:
             or not _ON_DAY.search(sentence[:start])
             or _OTHER_BEFORE.search(sentence[:start])
             or _OTHER_AFTER.match(sentence[end:])
+            or not_served_on(sentence, start, end)
         ):
             continue
         nearest = min(words, key=lambda word: max(word[0] - end, start - word[1]))
@@ -870,6 +924,7 @@ def delivery_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
     found = set(stated_delivery_days(pages))
     for page in pages:
         text = _text(page)
+        found |= set(served_days(text, dated=True).days)
         found |= {
             day
             for line in text.split("\n")

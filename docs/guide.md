@@ -515,7 +515,8 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
   states it with its year in strict words ("Zahlbar bis", "Bitte überweisen Sie … bis zum …") or in a few looser words
   that ask you directly ("Wir bitten Sie um Zahlung bis …", "Zahlungsfrist: …" under a request to pay), as a "Check
   this date in the letter" to-do; most looser wording, a date without its year or a period is missed. For a letter
-  served with a yellow envelope (*Postzustellungsurkunde*) it counts from the date you enter for the envelope: a
+  served with a yellow envelope (*Postzustellungsurkunde*) it counts from the day of service the letter states, or
+  from the date you enter for the envelope: a
   pickup day entered instead can make the date up to 14 days late. Some layouts an attacker plants can still mislead
   it ([ADR 0015](decisions/0015-incomplete-readings-get-a-check-written-by-code.md) lists what it misses).
 
