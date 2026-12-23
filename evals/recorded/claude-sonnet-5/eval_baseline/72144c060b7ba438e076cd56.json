@@ -1,0 +1,106 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"1579c1f89b22759754a5afe474d8a079b551938294be49efd0bf262adc645719\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:20:44+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Porphyrstadt – Zentrales Mahngericht\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417730-0-8\"}],\"amounts\":[479.4,12.35,36,3.5,531.25],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Der Einspruch muss dort spätestens mit Ablauf von zwei Wochen nach der Zustellung eingegangen sein.\",\"computation\":\"The Zustellvermerk states the Vollstreckungsbescheid was put in the recipient's letterbox on 22.12.2026 (date noted on the envelope) — this is formal service (Zustellung) under § 180 ZPO, so the statutory period runs from that actual delivery day, not from any deemed-delivery fiction. Under § 187 Abs. 1 BGB the day of delivery (22.12.2026, a Tuesday) is not counted; the two-week Notfrist (§ 339 Abs. 1, § 700 Abs. 1 ZPO) then runs from 23.12.2026 and ends, per § 188 Abs. 2 BGB, on the day of the second week that bears the same name as the day of the triggering event, i.e. Tuesday 05.01.2027. That day is a normal working day in Bayern (not a Saturday, Sunday or public holiday, and 06.01. Epiphany/Heilige Drei Könige falls the day after), so no shift under § 222 Abs. 2 ZPO applies. This is a Notfrist that the court cannot extend.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Debt already enforceable regardless of objection\",\"quote\":\"Die Antragstellerin kann sofort vollstrecken lassen, auch wenn Sie sich noch dagegen wehren.\",\"computation\":\"The letter states the creditor may begin enforcement immediately upon issue of the Vollstreckungsbescheid (18.12.2026), independent of whether an Einspruch is later filed; no further calendar deadline is given for payment itself, so this is flagged as an ongoing risk rather than a dated obligation.\",\"due_date\":null,\"confidence\":\"high\",\"amount\":531.25}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"This is a Vollstreckungsbescheid with a non-extendable two-week Notfrist for Einspruch (05.01.2027); enforcement can start immediately even before that date, so get legal advice or act now if you dispute the claim.\",\"The letter records that an earlier Mahnbescheid (dated 06.11.2026, said to be delivered 10.11.2026) went unanswered, resulting in this order — double-check with the court file (Geschäftsnummer 26-4417730-0-8) whether that earlier delivery and the lack of response are accurate, since the whole order rests on that assumption.\",\"The Einspruch must be filed in writing with Amtsgericht Porphyrstadt (not the Amtsgericht Granitzbach mentioned later, which would only take over the case after an Einspruch is lodged).\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Porphyrstadt – Zentrales Mahngericht",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417730-0-8"
+        }
+      ],
+      "amounts": [
+        479.4,
+        12.35,
+        36,
+        3.5,
+        531.25
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Der Einspruch muss dort spätestens mit Ablauf von zwei Wochen nach der Zustellung eingegangen sein.",
+          "computation": "The Zustellvermerk states the Vollstreckungsbescheid was put in the recipient's letterbox on 22.12.2026 (date noted on the envelope) — this is formal service (Zustellung) under § 180 ZPO, so the statutory period runs from that actual delivery day, not from any deemed-delivery fiction. Under § 187 Abs. 1 BGB the day of delivery (22.12.2026, a Tuesday) is not counted; the two-week Notfrist (§ 339 Abs. 1, § 700 Abs. 1 ZPO) then runs from 23.12.2026 and ends, per § 188 Abs. 2 BGB, on the day of the second week that bears the same name as the day of the triggering event, i.e. Tuesday 05.01.2027. That day is a normal working day in Bayern (not a Saturday, Sunday or public holiday, and 06.01. Epiphany/Heilige Drei Könige falls the day after), so no shift under § 222 Abs. 2 ZPO applies. This is a Notfrist that the court cannot extend.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Debt already enforceable regardless of objection",
+          "quote": "Die Antragstellerin kann sofort vollstrecken lassen, auch wenn Sie sich noch dagegen wehren.",
+          "computation": "The letter states the creditor may begin enforcement immediately upon issue of the Vollstreckungsbescheid (18.12.2026), independent of whether an Einspruch is later filed; no further calendar deadline is given for payment itself, so this is flagged as an ongoing risk rather than a dated obligation.",
+          "due_date": null,
+          "confidence": "high",
+          "amount": 531.25
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "This is a Vollstreckungsbescheid with a non-extendable two-week Notfrist for Einspruch (05.01.2027); enforcement can start immediately even before that date, so get legal advice or act now if you dispute the claim.",
+        "The letter records that an earlier Mahnbescheid (dated 06.11.2026, said to be delivered 10.11.2026) went unanswered, resulting in this order — double-check with the court file (Geschäftsnummer 26-4417730-0-8) whether that earlier delivery and the lack of response are accurate, since the whole order rests on that assumption.",
+        "The Einspruch must be filed in writing with Amtsgericht Porphyrstadt (not the Amtsgericht Granitzbach mentioned later, which would only take over the case after an Einspruch is lodged)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2446,
+      "cache_read_tokens": 16510,
+      "cache_creation_tokens": 4517,
+      "cost_usd": 0.045838000000000004,
+      "duration_ms": 23305,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-22",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 700 ZPO, § 339 ZPO (Notfrist)",
+            "text": "Der Einspruch muss dort spätestens mit Ablauf von zwei Wochen nach der Zustellung eingegangen sein."
+          },
+          "document_date": "2026-12-18",
+          "received_date": "2026-12-22",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Porphyrstadt - Zentrales Mahngericht",
+          "region": "BY",
+          "recipient_region": "BY",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-05\",\"weekday\":\"Tuesday\",\"send_by\":\"2026-12-29\",\"summary\":\"Two weeks after delivery on Tue 22 Dec 2026 (as stated on the letter) is Tue 5 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline that can't be extended (Notfrist), and the order can be enforced meanwhile. Get advice now (see the card on this letter).\"],\"steps\":[{\"label\":\"Counting starts the day after Tue 22 Dec 2026\",\"date\":\"2026-12-22\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Tue 5 Jan 2027\",\"date\":\"2027-01-05\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Tue 5 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-05\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Tue 29 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-29\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_339\",\"title\":\"Enforcement order (Vollstreckungsbescheid): two weeks to object\",\"citation\":\"§ 700 Abs. 1 ZPO; § 339 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__339.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"received_date\":\"2026-12-22\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Bayern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

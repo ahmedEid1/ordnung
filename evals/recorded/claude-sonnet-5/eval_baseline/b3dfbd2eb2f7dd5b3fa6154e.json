@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"ac476145dd3e6ed81334e9dfc71b86347172b064bc39a5ac0eadd6d8a86c595d\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:25:48+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[21.6],\"contract\":{\"current_term_end\":\"2027-06-16\",\"cancel_by\":\"2027-06-02\"},\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"expiry\",\"title\":\"Right of withdrawal (Widerruf) expires\",\"quote\":\"Sie haben das Recht, Ihre Bestellung binnen vierzehn Tagen ohne Begründung zu widerrufen. Bei einem Abo mit regelmäßigen Lieferungen beginnt diese Frist an dem Tag, an dem Sie die erste Lieferung erhalten haben.\",\"computation\":\"The first delivery (the triggering event for a subscription with regular deliveries under § 356 Abs. 2 Nr. 2 BGB) was received on Thursday 17.12.2026. Under § 187 Abs. 1 BGB the day of the event itself is not counted, so the 14-day withdrawal period (§ 355 Abs. 2 BGB) starts on 18.12.2026. Counting 14 days forward under § 188 Abs. 2 BGB, the period ends on 31.12.2026. 31.12.2026 is a Thursday and not a public holiday in Hessen (New Year's Eve is not a statutory holiday there), so no weekend/holiday extension applies (§ 193 BGB). The declaration of withdrawal must be sent (postmarked/dispatched) by this date.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"contract\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"FQ-205871\"},{\"label\":\"Bestellung\",\"value\":\"WEB-77319\"}],\"remedy_type\":\"none\",\"sender_name\":\"Feldspat Quelle Getränkedienst GmbH\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        21.6
+      ],
+      "contract": {
+        "current_term_end": "2027-06-16",
+        "cancel_by": "2027-06-02"
+      },
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Right of withdrawal (Widerruf) expires",
+          "quote": "Sie haben das Recht, Ihre Bestellung binnen vierzehn Tagen ohne Begründung zu widerrufen. Bei einem Abo mit regelmäßigen Lieferungen beginnt diese Frist an dem Tag, an dem Sie die erste Lieferung erhalten haben.",
+          "computation": "The first delivery (the triggering event for a subscription with regular deliveries under § 356 Abs. 2 Nr. 2 BGB) was received on Thursday 17.12.2026. Under § 187 Abs. 1 BGB the day of the event itself is not counted, so the 14-day withdrawal period (§ 355 Abs. 2 BGB) starts on 18.12.2026. Counting 14 days forward under § 188 Abs. 2 BGB, the period ends on 31.12.2026. 31.12.2026 is a Thursday and not a public holiday in Hessen (New Year's Eve is not a statutory holiday there), so no weekend/holiday extension applies (§ 193 BGB). The declaration of withdrawal must be sent (postmarked/dispatched) by this date.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "contract",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "FQ-205871"
+        },
+        {
+          "label": "Bestellung",
+          "value": "WEB-77319"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Feldspat Quelle Getränkedienst GmbH",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4193,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2198,
+      "cost_usd": 0.05147159999999999,
+      "duration_ms": 38971,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

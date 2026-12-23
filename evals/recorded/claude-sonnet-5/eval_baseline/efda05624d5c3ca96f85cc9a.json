@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"06dc333e670997475d0bc2e26bc6e2fa005b1a2758a09555cfbbdb4f2b95e515\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T07:27:17+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Granat Vital-Vertrieb GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"GV-AF-50917\"}],\"amounts\":[508],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to withdraw from the purchase (Widerruf)\",\"quote\":\"Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen.\",\"computation\":\"The letter states the 14-day withdrawal period is counted 'ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben' — the goods were taken on 18.12.2026 (the day of the event, matching the letter's own date). Under §187 Abs. 1 BGB the day of receipt (18.12.2026) is not counted; the period starts the next day, 19.12.2026. Counting 14 days from 19.12.2026 (19 Dec through 31 Dec = 13 days, +1 more day) lands on 01.01.2027. 01.01.2027 (Neujahr) is a public holiday nationwide and falls on a Friday; under §193 BGB the period extends to the next day that is not a Saturday, Sunday or public holiday. 02.01.2027 is a Saturday and 03.01.2027 is a Sunday, so the next working day is Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This purchase was made at a classic 'Ausflugsfahrt mit Produktvorführung' (Kaffeefahrt/sales excursion) setting — a format frequently associated with high-pressure sales tactics and overpriced goods (e.g. a heated underblanket listed at 389,00 EUR); the buyer may want to compare prices and consider exercising the 14-day withdrawal right if in doubt.\",\"The document number 'GV-AF-50917' is printed under the heading 'Kaufvertrag' without an explicit label such as 'Vertragsnr.' or 'Auftragsnr.', so its exact designation is inferred from context.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Granat Vital-Vertrieb GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "GV-AF-50917"
+        }
+      ],
+      "amounts": [
+        508
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to withdraw from the purchase (Widerruf)",
+          "quote": "Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen.",
+          "computation": "The letter states the 14-day withdrawal period is counted 'ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben' — the goods were taken on 18.12.2026 (the day of the event, matching the letter's own date). Under §187 Abs. 1 BGB the day of receipt (18.12.2026) is not counted; the period starts the next day, 19.12.2026. Counting 14 days from 19.12.2026 (19 Dec through 31 Dec = 13 days, +1 more day) lands on 01.01.2027. 01.01.2027 (Neujahr) is a public holiday nationwide and falls on a Friday; under §193 BGB the period extends to the next day that is not a Saturday, Sunday or public holiday. 02.01.2027 is a Saturday and 03.01.2027 is a Sunday, so the next working day is Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This purchase was made at a classic 'Ausflugsfahrt mit Produktvorführung' (Kaffeefahrt/sales excursion) setting — a format frequently associated with high-pressure sales tactics and overpriced goods (e.g. a heated underblanket listed at 389,00 EUR); the buyer may want to compare prices and consider exercising the 14-day withdrawal right if in doubt.",
+        "The document number 'GV-AF-50917' is printed under the heading 'Kaufvertrag' without an explicit label such as 'Vertragsnr.' or 'Auftragsnr.', so its exact designation is inferred from context."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4340,
+      "cache_read_tokens": 9578,
+      "cache_creation_tokens": 5422,
+      "cost_usd": 0.0670116,
+      "duration_ms": 41173,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
