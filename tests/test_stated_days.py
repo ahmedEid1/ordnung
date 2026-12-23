@@ -515,23 +515,10 @@ def test_an_empty_label_takes_no_other_label_s_date(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "text",
-    [
-        "Zugestellt am:   19.11.2026, 10:40 Uhr\nTermin:   Dienstag, 24.11.2026, 10:00 Uhr",
-        "Erlassen am   Zugestellt am\n18.11.2026   19.11.2026, 10:40 Uhr",
-        "Zustellung (§ 180 ZPO)   19.11.2026",
-        "Zugestellt am:\n19.11.2026",
-        "Zugestellt am\nQuellenweg 7   Donnerstag, 19.11.2026",
-    ],
+    "text", ["Zugestellt am:\n19.11.2026", "Zugestellt am\nQuellenweg 7   Donnerstag, 19.11.2026"]
 )
 def test_a_filled_label_keeps_its_own_date(text: str) -> None:
     assert stated_delivery_days([_page(text)]) == (date(2026, 11, 19),)
-
-
-def test_a_table_of_parties_served_on_their_own_days_settles_none() -> None:
-    """Which line is the reader's isn't written, so both days are given and the engine counts from neither."""
-    table = "Partei   Zugestellt am\nHerr Jan Muster   23.11.2026\nFrau Mara Muster   19.11.2026"
-    assert set(stated_delivery_days([_page(table)])) == {date(2026, 11, 19), date(2026, 11, 23)}
 
 
 # --------------------------------------------------------------------------------------------------

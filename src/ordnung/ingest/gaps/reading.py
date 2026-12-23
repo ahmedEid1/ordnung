@@ -42,8 +42,8 @@ from ordnung.models import (
     PaymentDetails,
 )
 from ordnung.rules import RuleContext
-from ordnung.rules.deadlines import counts_from_delivery, stated_delivery_day
 from ordnung.rules.deadlines import parse_date as _iso
+from ordnung.rules.deadlines import stated_delivery_day
 from ordnung.rules.delivery import SALUTATION, scope_for_party_kind, shows_administrative_act
 from ordnung.rules.routing import letter_kind, special_rule
 
@@ -1300,31 +1300,8 @@ def envelope_start(spec: DateSpec, ctx: RuleContext) -> date | None:
     arrival = ctx.received_date if ctx.received_confirmed else None
     if start is None or arrival is None:
         return None
-    return arrival if start < arrival <= _earliest(start, ctx) + timedelta(days=LETTER_DATE_SPAN) else None
-
-
-def _earliest(start: date, ctx: RuleContext) -> date:
-    """The earliest date the letter has for itself: the one code found on it or the one stored (corrected)."""
-    return min(start, ctx.document_date) if ctx.document_date else start
-
-
-def stated_start(spec: DateSpec, ctx: RuleContext) -> date | None:
-    """The day of service the letter itself states ("zugestellt am …" on the copy of the yellow envelope, the
-    server's note), as the start of a period code counted from the letter's date without delivery days (``spec``: as
-    for :func:`envelope_start`) — the day a reading's own period from arrival starts on, by the same rule
-    (:func:`~ordnung.rules.deadlines.stated_delivery_day`: the only such day, at most two weeks after the earliest date
-    the letter has for itself). Only for a period that runs from service: on a letter served with a
-    Postzustellungsurkunde (``ctx.formal_service``), or when its own words count it from service or arrival — never
-    one from notification on another letter, nor one from the letter's own date."""
-    if spec.type != "relative" or spec.delivery_rule != "none":
-        return None
-    start = _iso(spec.anchor_date) if spec.anchor == "explicit_date" else None
-    if start is None:
-        return None
-    if not ctx.formal_service and (_NOTIFIED.search(spec.text) or not counts_from_delivery(spec, ctx)):
-        return None
-    day = stated_delivery_day(replace(ctx, document_date=_earliest(start, ctx)))
-    return day if day is not None and day > start else None
+    earliest = min(start, ctx.document_date) if ctx.document_date else start
+    return arrival if start < arrival <= earliest + timedelta(days=LETTER_DATE_SPAN) else None
 
 
 def _blank(details: ExtractedContract | ExtractedChange | PaymentDetails | None) -> bool:
@@ -2072,13 +2049,14 @@ def check_reasons(reasons: Sequence[str], slot: str = CHECK_SLOT) -> tuple[str, 
 def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, RuleContext]]:
     """The code-made to-do's DateSpec (first) and the same period from every earlier start the letter's dates
     as stored allow — the letter's date the person corrected, an arrival confirmed before the date (for a
-    period from service or arrival), the stored letter date when it had none — or, when the letter states the day it
-    was served (:func:`stated_start`), from that day alone (an earlier arrival entered counts before it, as for a
-    reading's own period) — each in a context that never routes it through a letter rule meant for the model's
-    readings (§ 574b BGB would read the start as the tenancy's end). The earliest of their dates is the to-do's:
-    recomputing never moves it later."""
+    period from service or arrival), the stored letter date when it had none — each in a context that never
+    routes it through a letter rule meant for the model's readings (§ 574b BGB would read the start as the
+    tenancy's end). The earliest of their dates is the to-do's: recomputing never moves it later.
+
+    On a letter served with a Postzustellungsurkunde the day of service the letter itself states is the start (or the
+    earlier arrival entered), when it is at most :data:`NOTICE_REACH` days after the letter's date: a later one may be
+    another thing's day, and the reading isn't there to bear it out."""
     plain = ctx
-    stated = stated_start(spec, ctx)
     if (
         special_rule(
             spec, ctx.letter_kind, authority=ctx.delivery_scope is not None or ctx.court, court=ctx.court
@@ -2090,15 +2068,15 @@ def start_variants(spec: DateSpec, ctx: RuleContext) -> list[tuple[DateSpec, Rul
     variants = [(spec, plain)]
     if spec.type != "relative":
         return variants
-    if stated is not None:
-        served = {"anchor": "receipt", "anchor_date": stated.isoformat()}
-        own = _earliest(_iso(spec.anchor_date) or stated, ctx)
-        return [(spec.model_copy(update=served), replace(plain, document_date=own))]
     envelope = envelope_start(spec, ctx)
+    start = _iso(spec.anchor_date) if spec.anchor == "explicit_date" else None
+    stated = stated_delivery_day(ctx) if ctx.formal_service and spec.delivery_rule == "none" else None
+    earliest = min(start, ctx.document_date or start) if start else None
+    if start and stated and earliest and start < stated <= earliest + timedelta(days=NOTICE_REACH):
+        return [(spec.model_copy(update={"anchor": "receipt", "anchor_date": stated.isoformat()}), plain)]
     if envelope is not None:
         # served with a Postzustellungsurkunde: the envelope's date the person entered is the start, that alone
         return [(spec.model_copy(update={"anchor_date": envelope.isoformat()}), plain)]
-    start = _iso(spec.anchor_date) if spec.anchor == "explicit_date" else None
     stored = ctx.document_date
     if spec.anchor == "explicit_date" and start is None:
         variants.append((spec.model_copy(update={"anchor": "document_date", "anchor_date": None}), plain))

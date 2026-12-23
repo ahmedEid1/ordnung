@@ -125,6 +125,8 @@ _SERVICE_WORD = re.compile(
     r"(?i:zustell|zugestellt|niederleg|niedergelegt|benachrichtigung|mitteilung|übergeben|ausgehändigt|briefkasten"
     r"|zugegangen|annahme)|\n\s*Am\b"
 )
+#: … unless the payment is due on that very day ("Zahlbar bei Zustellung", "fällig bei Übergabe").
+_ON_DELIVERY = re.compile(r"\b(?:bei|mit)\s+(?:der\s+)?(?:zustellung|übergabe)\b", re.IGNORECASE)
 #: How far (characters) before its date the header's "Datum" label may stand: a column's gap is wide.
 _LABEL_REACH = 200
 #: Characters around a statement in which an amount belongs to it.
@@ -748,7 +750,7 @@ def _day_of_service(phrase: str, words: str, day: date) -> bool:
     durch Boten" stays a due day — and the words around it, up to its neighbours, state it as that day
     (:func:`~ordnung.ingest.stated_days.stated_delivery_days`), which a last day's or a request's words never do
     ("Widerspruch nach Zustellung, spätestens am …", "Übergeben Sie den Betrag am … an …")."""
-    if not _SERVICE_WORD.search(phrase):
+    if not _SERVICE_WORD.search(phrase) or _ON_DELIVERY.search(phrase):
         return False
     return day in stated_delivery_days([(1, words, [], "text")])
 
