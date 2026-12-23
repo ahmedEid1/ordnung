@@ -1,0 +1,102 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"c5fa75a3c407f193098f91584cc7bf2a06e32087d2e8a3e64107558adc495e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:54:17+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Anthrazit Wohnbau GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AW-31-5590\"}],\"amounts\":[1717.1,1860,142.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Refund of operating-cost credit balance\",\"quote\":\"Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.\",\"computation\":\"The letter only says the landlord will transfer the 142.90 € credit 'in den nächsten Tagen' (in the next few days) after the statement's date, 18.12.2026, without naming an exact date. No fixed or counted deadline can be derived from this wording, so no precise due_date can be set; the earliest plausible reading is shortly after the letter's date.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":142.9},{\"kind\":\"deadline\",\"title\":\"Deadline to raise objections to the operating-cost statement (§556 Abs. 3 BGB)\",\"quote\":\"Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.\",\"computation\":\"The letter itself names no deadline for objections, but under § 556 Abs. 3 Satz 5 BGB a tenant may raise objections (Einwendungen) to a Betriebskostenabrechnung within 12 months of its receipt. The letter states it was hand-delivered (Botenzustellung) on Friday 18.12.2026 at 10:05, so that is the actual day of receipt. Counting starts the day after receipt (§187 Abs.1 BGB); 12 months later is 18.12.2027 (§188 BGB), a Saturday, so under §193 BGB the deadline shifts to the next business day, Monday 20.12.2027.\",\"due_date\":\"2027-12-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter names no deadline at all for objections (Einwendungen); the 12-month deadline to 20.12.2027 is the statutory default under §556 Abs. 3 BGB, not a date printed in the letter, and the landlord's own Kundencenter should be asked to confirm any shorter internal practice.\",\"The accounting period ended 30.09.2025, so the landlord's own 12-month deadline to render this statement (§556 Abs. 3 Satz 2 BGB, due by 30.09.2026) appears to have been missed, as the statement is dated 18.12.2026; this does not affect the credit owed to the tenant but could be relevant if the landlord later tries to claim additional costs for this period.\",\"The amount and timing of the credit refund ('in den nächsten Tagen') are vague and not legally binding as stated; the tenant may want to confirm receipt of the 142.90 € and, if it does not arrive promptly, follow up in writing.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Anthrazit Wohnbau GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AW-31-5590"
+        }
+      ],
+      "amounts": [
+        1717.1,
+        1860,
+        142.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Refund of operating-cost credit balance",
+          "quote": "Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.",
+          "computation": "The letter only says the landlord will transfer the 142.90 € credit 'in den nächsten Tagen' (in the next few days) after the statement's date, 18.12.2026, without naming an exact date. No fixed or counted deadline can be derived from this wording, so no precise due_date can be set; the earliest plausible reading is shortly after the letter's date.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 142.9
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to raise objections to the operating-cost statement (§556 Abs. 3 BGB)",
+          "quote": "Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.",
+          "computation": "The letter itself names no deadline for objections, but under § 556 Abs. 3 Satz 5 BGB a tenant may raise objections (Einwendungen) to a Betriebskostenabrechnung within 12 months of its receipt. The letter states it was hand-delivered (Botenzustellung) on Friday 18.12.2026 at 10:05, so that is the actual day of receipt. Counting starts the day after receipt (§187 Abs.1 BGB); 12 months later is 18.12.2027 (§188 BGB), a Saturday, so under §193 BGB the deadline shifts to the next business day, Monday 20.12.2027.",
+          "due_date": "2027-12-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter names no deadline at all for objections (Einwendungen); the 12-month deadline to 20.12.2027 is the statutory default under §556 Abs. 3 BGB, not a date printed in the letter, and the landlord's own Kundencenter should be asked to confirm any shorter internal practice.",
+        "The accounting period ended 30.09.2025, so the landlord's own 12-month deadline to render this statement (§556 Abs. 3 Satz 2 BGB, due by 30.09.2026) appears to have been missed, as the statement is dated 18.12.2026; this does not affect the credit owed to the tenant but could be relevant if the landlord later tries to claim additional costs for this period.",
+        "The amount and timing of the credit refund ('in den nächsten Tagen') are vague and not legally binding as stated; the tenant may want to confirm receipt of the 142.90 € and, if it does not arrive promptly, follow up in writing."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5091,
+      "cache_read_tokens": 29177,
+      "cache_creation_tokens": 7376,
+      "cost_usd": 0.08626139999999999,
+      "duration_ms": 47232,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 12,
+            "unit": "months",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-18",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§ 556 Abs. 3 Satz 5 BGB (Einwendungsfrist gegen Betriebskostenabrechnung)",
+            "text": "Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter"
+          },
+          "document_date": "2026-12-18",
+          "received_date": "2026-12-18",
+          "sender_kind": "landlord",
+          "sender_name": "Anthrazit Wohnbau GmbH",
+          "recipient_region": "NW",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-12-20\",\"weekday\":\"Monday\",\"send_by\":\"2027-12-14\",\"summary\":\"12 months after delivery on Fri 18 Dec 2026 (as stated on the letter) is Sat 18 Dec 2027, a Saturday, so the deadline moves to Mon 20 Dec 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 18 Dec 2026\",\"date\":\"2026-12-18\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"12 months later: Sat 18 Dec 2027\",\"date\":\"2027-12-18\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sat 18 Dec 2027 is a Saturday, so the deadline moves to Mon 20 Dec 2027\",\"date\":\"2027-12-20\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Tue 14 Dec 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-12-14\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"received_date\":\"2026-12-18\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"76fdd7108eece8b35d50e150d7a34f8471546302ed66fa7c81d81fe903a0498c\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T06:59:51+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Seniorenresidenz Am Bimssteinhang gGmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PB-0416\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage with the Arbeitsgericht\",\"quote\":\"Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.\",\"computation\":\"The letter was personally handed over on 18.12.2026 at 13:45 ('Übergeben am 18.12.2026 um 13:45 Uhr im Büro der Einrichtungsleitung'), so Zugang (receipt) = Friday 18.12.2026, no deemed-delivery rule needed since actual handover is documented. Under §187 Abs.1 BGB the day of receipt is not counted; the three-week period (§4 KSchG, also stated in the letter) runs 19.12.2026 through 08.01.2027 (21 days later, same weekday, Friday). 08.01.2027 is not a Saturday, Sunday or public holiday in Thüringen (the employer's and employee's Land), so no shift under §193 BGB is required. Due date: 08.01.2027. This single deadline covers a challenge to both the immediate dismissal and, in the alternative, the ordinary dismissal to 30.06.2027, as the letter itself states.\",\"due_date\":\"2027-01-08\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.\",\"computation\":\"This is an außerordentliche fristlose Kündigung effective immediately upon receipt, so the employment ends on the day it arrived, 18.12.2026 (Friday), rather than three months before a future end date. Under §38 Abs.1 SGB III, when less than three months' notice of the end is available (here: none, as the end is immediate), the employee must register as job-seeking within three calendar days of learning of the dismissal. Day of receipt (18.12.2026) not counted; counting 19., 20., 21.12.2026 gives a due date of Monday 21.12.2026 (this short statutory deadline is not shifted for weekends or holidays). This date is not stated in the letter but follows from the statutory rule; it has already passed as of today, 23.12.2026.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Immediate end of employment (fristlose Kündigung)\",\"quote\":\"Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.\",\"computation\":\"The letter states the extraordinary dismissal takes effect 'mit sofortiger Wirkung' on the day it was handed over, 18.12.2026. Used as written.\",\"due_date\":\"2026-12-18\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Alternative ordinary termination date (if fristlose Kündigung is invalid)\",\"quote\":\"Hilfsweise, für den Fall, dass die fristlose Kündigung unwirksam sein sollte, kündigen wir ordentlich zum 30.06.2027.\",\"computation\":\"The letter names 30.06.2027 as the end date of the alternative ordinary dismissal, to apply only if the immediate dismissal is later found invalid. Used as written.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The statutory three-day deadline to register as job-seeking with the Agentur für Arbeit (§38 Abs.1 SGB III) is not mentioned in the letter itself; based on the immediate (fristlos) end of employment it would have fallen on 21.12.2026, which has already passed as of today (23.12.2026) — the person should register immediately if they have not already done so.\",\"The hilfsweise ordentliche Kündigung to 30.06.2027 only takes effect if the fristlose Kündigung is found invalid; it does not itself change the three-week court-action deadline, which the letter correctly states covers both dismissals together.\",\"No settlement amount, severance pay, or other monetary sum is mentioned in the letter despite referencing final payroll settlement ('Ihre Vergütung rechnen wir bis einschließlich heute ab') with no figure given.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Seniorenresidenz Am Bimssteinhang gGmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PB-0416"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage with the Arbeitsgericht",
+          "quote": "Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.",
+          "computation": "The letter was personally handed over on 18.12.2026 at 13:45 ('Übergeben am 18.12.2026 um 13:45 Uhr im Büro der Einrichtungsleitung'), so Zugang (receipt) = Friday 18.12.2026, no deemed-delivery rule needed since actual handover is documented. Under §187 Abs.1 BGB the day of receipt is not counted; the three-week period (§4 KSchG, also stated in the letter) runs 19.12.2026 through 08.01.2027 (21 days later, same weekday, Friday). 08.01.2027 is not a Saturday, Sunday or public holiday in Thüringen (the employer's and employee's Land), so no shift under §193 BGB is required. Due date: 08.01.2027. This single deadline covers a challenge to both the immediate dismissal and, in the alternative, the ordinary dismissal to 30.06.2027, as the letter itself states.",
+          "due_date": "2027-01-08",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.",
+          "computation": "This is an außerordentliche fristlose Kündigung effective immediately upon receipt, so the employment ends on the day it arrived, 18.12.2026 (Friday), rather than three months before a future end date. Under §38 Abs.1 SGB III, when less than three months' notice of the end is available (here: none, as the end is immediate), the employee must register as job-seeking within three calendar days of learning of the dismissal. Day of receipt (18.12.2026) not counted; counting 19., 20., 21.12.2026 gives a due date of Monday 21.12.2026 (this short statutory deadline is not shifted for weekends or holidays). This date is not stated in the letter but follows from the statutory rule; it has already passed as of today, 23.12.2026.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Immediate end of employment (fristlose Kündigung)",
+          "quote": "Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.",
+          "computation": "The letter states the extraordinary dismissal takes effect 'mit sofortiger Wirkung' on the day it was handed over, 18.12.2026. Used as written.",
+          "due_date": "2026-12-18",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Alternative ordinary termination date (if fristlose Kündigung is invalid)",
+          "quote": "Hilfsweise, für den Fall, dass die fristlose Kündigung unwirksam sein sollte, kündigen wir ordentlich zum 30.06.2027.",
+          "computation": "The letter names 30.06.2027 as the end date of the alternative ordinary dismissal, to apply only if the immediate dismissal is later found invalid. Used as written.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The statutory three-day deadline to register as job-seeking with the Agentur für Arbeit (§38 Abs.1 SGB III) is not mentioned in the letter itself; based on the immediate (fristlos) end of employment it would have fallen on 21.12.2026, which has already passed as of today (23.12.2026) — the person should register immediately if they have not already done so.",
+        "The hilfsweise ordentliche Kündigung to 30.06.2027 only takes effect if the fristlose Kündigung is found invalid; it does not itself change the three-week court-action deadline, which the letter correctly states covers both dismissals together.",
+        "No settlement amount, severance pay, or other monetary sum is mentioned in the letter despite referencing final payroll settlement ('Ihre Vergütung rechnen wir bis einschließlich heute ab') with no figure given."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7966,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2154,
+      "cost_usd": 0.09143380000000001,
+      "duration_ms": 77994,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"707709a6726b92fcac8b7b76eb011b18ecb5623691305009617ed2965c31892f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T07:09:41+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Rechtsanwälte Quarzberg & Sandmeier\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Unser Zeichen\",\"value\":\"QS-26/1127-M\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to object to the termination (hardship objection)\",\"quote\":\"Der Widerspruch bedarf der Textform, ist an unseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein.\",\"computation\":\"The notice fixes the end of the tenancy (Ablauf der Mietzeit) as 30.09.2027. Under § 574b Abs. 2 BGB the tenant's objection must reach the landlord (or his lawyers) at the latest two full months before that date. Counting two full months backward from 30.09.2027 under §§ 187, 188 BGB gives the last day the objection may arrive as 31.07.2027. That day is a Saturday; because this is a period counted backwards, § 193 BGB does not push it to a later day (a backward deadline can only become earlier, never later), so the legal deadline stays Saturday 31.07.2027. Since physical delivery into a mailbox on a Saturday is not fully reliable, it is safer to ensure arrival by Friday 30.07.2027.\",\"due_date\":\"2027-07-31\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"End of the tenancy (ordinary termination takes effect)\",\"quote\":\"kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich zum 30.09.2027.\",\"computation\":\"The letter states the ordinary termination date directly as 30.09.2027; no further counting is needed.\",\"due_date\":\"2027-09-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The two-month objection deadline falls on a Saturday (31.07.2027); since mailbox delivery on a Saturday is not guaranteed, the objection should actually arrive no later than Friday 30.07.2027 to be safe.\",\"This is a termination notice served by hand (Kanzleibote) rather than by post, so no statutory 'deemed delivery' period applies — the letter is treated as received on the day it was actually placed in the mailbox, 17.12.2026.\",\"The stated reason (landlord's daughter wants to live nearby to help him after a stroke) is an Eigenbedarf claim; if this does not hold up or moving would be a hardship for the tenant, independent legal advice should be sought promptly given the firm objection deadline.\",\"An original power of attorney (Originalvollmacht) is referenced as enclosed; the tenant should verify it was actually included with the letter.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Rechtsanwälte Quarzberg & Sandmeier",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Unser Zeichen",
+          "value": "QS-26/1127-M"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to object to the termination (hardship objection)",
+          "quote": "Der Widerspruch bedarf der Textform, ist an unseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein.",
+          "computation": "The notice fixes the end of the tenancy (Ablauf der Mietzeit) as 30.09.2027. Under § 574b Abs. 2 BGB the tenant's objection must reach the landlord (or his lawyers) at the latest two full months before that date. Counting two full months backward from 30.09.2027 under §§ 187, 188 BGB gives the last day the objection may arrive as 31.07.2027. That day is a Saturday; because this is a period counted backwards, § 193 BGB does not push it to a later day (a backward deadline can only become earlier, never later), so the legal deadline stays Saturday 31.07.2027. Since physical delivery into a mailbox on a Saturday is not fully reliable, it is safer to ensure arrival by Friday 30.07.2027.",
+          "due_date": "2027-07-31",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "End of the tenancy (ordinary termination takes effect)",
+          "quote": "kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich zum 30.09.2027.",
+          "computation": "The letter states the ordinary termination date directly as 30.09.2027; no further counting is needed.",
+          "due_date": "2027-09-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The two-month objection deadline falls on a Saturday (31.07.2027); since mailbox delivery on a Saturday is not guaranteed, the objection should actually arrive no later than Friday 30.07.2027 to be safe.",
+        "This is a termination notice served by hand (Kanzleibote) rather than by post, so no statutory 'deemed delivery' period applies — the letter is treated as received on the day it was actually placed in the mailbox, 17.12.2026.",
+        "The stated reason (landlord's daughter wants to live nearby to help him after a stroke) is an Eigenbedarf claim; if this does not hold up or moving would be a hardship for the tenant, independent legal advice should be sought promptly given the firm objection deadline.",
+        "An original power of attorney (Originalvollmacht) is referenced as enclosed; the tenant should verify it was actually included with the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 8977,
+      "cache_read_tokens": 31285,
+      "cache_creation_tokens": 11089,
+      "cost_usd": 0.140395,
+      "duration_ms": 91285,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -2,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-09-30",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 574b Abs. 2 BGB",
+            "text": "muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein"
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "sender_kind": "landlord",
+          "recipient_region": "HH",
+          "region": "HH"
+        },
+        "result": "{\"due_date\":\"2027-07-31\",\"weekday\":\"Saturday\",\"send_by\":\"2027-07-26\",\"safe_date\":\"2027-07-30\",\"summary\":\"Your objection must reach the landlord by Sat 31 Jul 2027, two months before the tenancy ends.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The tenancy ends on Thu 30 Sep 2027\",\"date\":\"2027-09-30\",\"rule_id\":\"bgb_574b\",\"citation\":\"§ 574b Abs. 1, 2 BGB; § 574 BGB\"},{\"label\":\"Two months before that, the objection must arrive by Sat 31 Jul 2027\",\"date\":\"2027-07-31\",\"rule_id\":\"bgb_574b\",\"citation\":\"§ 574b Abs. 1, 2 BGB; § 574 BGB\"},{\"label\":\"Sat 31 Jul 2027 is a Saturday, but a period counted backwards never moves to a later day\",\"date\":\"2027-07-31\",\"rule_id\":\"backward_no_shift\",\"citation\":\"§ 193 BGB; Ordnung safety policy\"},{\"label\":\"Safe date: make sure it arrives by Fri 30 Jul 2027\",\"date\":\"2027-07-30\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Mon 26 Jul 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-07-26\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_574b\",\"title\":\"Objecting to a landlord's notice: two months before the end\",\"citation\":\"§ 574b Abs. 1, 2 BGB; § 574 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__574b.html\"},{\"id\":\"backward_no_shift\",\"title\":\"Periods counted backwards never move later\",\"citation\":\"§ 193 BGB; Ordnung safety policy\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date_not_used\":\"2026-12-17\",\"holiday_calendar\":\"Hamburg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "HH"
+        },
+        "result": "{\"year\":2027,\"region\":\"HH\",\"calendar\":\"Hamburg\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e617d2cc5da65d29ee7db8da31195b3d26ee5649e89c77bfde7f0ef1e9f19d9f\",\"mode\":\"text\",\"region\":\"RP\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Rheinland-Pfalz (RP), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-23T07:05:33+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Wohnungsbaugesellschaft Tufflingen mbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieterkonto\",\"value\":\"4007120\"},{\"label\":\"Mietvertrag\",\"value\":\"MV-40-0712\"}],\"amounts\":[2500],\"items\":[{\"kind\":\"milestone\",\"title\":\"End of tenancy (landlord's ordinary termination)\",\"quote\":\"kündigen wir das Mietverhältnis über Ihre Wohnung Vulkanstraße 40, 1. Obergeschoss links, ordentlich zum 30.06.2027.\",\"computation\":\"The letter, delivered by courier on Thursday 17.12.2026 (as expressly stated: 'Einwurf in Ihren Hausbriefkasten am Donnerstag, 17.12.2026 um 8:20 Uhr'), names the tenancy's end directly in its own operative sentence: 'ordentlich zum 30.06.2027'. This stated end date is used as written; it is not moved for weekends/holidays since it is not a deadline for an action but the contractual end date fixed by the landlord's extended (6-month) notice period under §573c BGB.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Hardship objection (Widerspruch) to the termination, requesting continuation of the tenancy\",\"quote\":\"Ihr Widerspruch bedarf mindestens der Textform; rechtzeitig ist er, wenn er bei uns zwei Monate vor dem Tag eingeht, an dem das Mietverhältnis endet, oder früher.\",\"computation\":\"Under §574b Abs. 2 BGB the tenant's hardship objection must reach the landlord at the latest two months before the day the tenancy ends, counted backwards, and this deadline is never moved later even if it falls on a weekend or holiday. The tenancy ends 30.06.2027 (stated 'ordentlich zum 30.06.2027'). Counting back two months from 30.06.2027 (same day-number rule, §188 Abs. 2/3 BGB analogue) gives 30.04.2027. This matches the letter's own description of the rule.\",\"due_date\":\"2027-04-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Wohnungsbaugesellschaft Tufflingen mbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieterkonto",
+          "value": "4007120"
+        },
+        {
+          "label": "Mietvertrag",
+          "value": "MV-40-0712"
+        }
+      ],
+      "amounts": [
+        2500
+      ],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "End of tenancy (landlord's ordinary termination)",
+          "quote": "kündigen wir das Mietverhältnis über Ihre Wohnung Vulkanstraße 40, 1. Obergeschoss links, ordentlich zum 30.06.2027.",
+          "computation": "The letter, delivered by courier on Thursday 17.12.2026 (as expressly stated: 'Einwurf in Ihren Hausbriefkasten am Donnerstag, 17.12.2026 um 8:20 Uhr'), names the tenancy's end directly in its own operative sentence: 'ordentlich zum 30.06.2027'. This stated end date is used as written; it is not moved for weekends/holidays since it is not a deadline for an action but the contractual end date fixed by the landlord's extended (6-month) notice period under §573c BGB.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Hardship objection (Widerspruch) to the termination, requesting continuation of the tenancy",
+          "quote": "Ihr Widerspruch bedarf mindestens der Textform; rechtzeitig ist er, wenn er bei uns zwei Monate vor dem Tag eingeht, an dem das Mietverhältnis endet, oder früher.",
+          "computation": "Under §574b Abs. 2 BGB the tenant's hardship objection must reach the landlord at the latest two months before the day the tenancy ends, counted backwards, and this deadline is never moved later even if it falls on a weekend or holiday. The tenancy ends 30.06.2027 (stated 'ordentlich zum 30.06.2027'). Counting back two months from 30.06.2027 (same day-number rule, §188 Abs. 2/3 BGB analogue) gives 30.04.2027. This matches the letter's own description of the rule.",
+          "due_date": "2027-04-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5274,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2353,
+      "cost_usd": 0.0653098,
+      "duration_ms": 53707,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

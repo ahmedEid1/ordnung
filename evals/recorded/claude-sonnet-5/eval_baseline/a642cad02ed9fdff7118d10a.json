@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f6aa8955b69b9d132daaa33726b680956806104e66c4f6c86f6120f3f003deb8\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:11:24+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1838.28],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed debt to the applicant\",\"quote\":\"Sie werden aufgefordert, binnen zwei Wochen ab Zustellung die Forderung samt Zinsen und Kosten an die Antragstellerin zu begleichen oder dem Gericht zu erklären, ob und inwieweit Sie dem Anspruch widersprechen.\",\"computation\":\"Delivery by Niederlegung: the letter itself states the deposit-notification slip was put in the letterbox on 18.12.2026, and that this is the date printed on the envelope and the date that counts as Zustellung ('gilt an dem Tag als zugestellt, an dem die Benachrichtigung ... in Ihren Briefkasten gelangt ist'). So Zustellung = Friday 18.12.2026 (this day itself is not counted, § 187 Abs. 1 BGB). The statutory period for a Mahnbescheid is two weeks from service (§ 692 Abs. 1 Nr. 3, § 694 ZPO). A two-week period ends on the day of the second week bearing the same name as the day of the event (§ 188 Abs. 2 BGB): Friday 18.12.2026 + 2 weeks = Friday 01.01.2027. 1 January is a nationwide public holiday, so under § 222 ZPO / § 193 BGB the deadline moves to the next working day; Saturday 02.01. and Sunday 03.01. are not working days, so the deadline moves to Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":1838.28},{\"kind\":\"deadline\",\"title\":\"Object (Widerspruch) to the Mahnbescheid\",\"quote\":\"Sie werden aufgefordert, binnen zwei Wochen ab Zustellung die Forderung samt Zinsen und Kosten an die Antragstellerin zu begleichen oder dem Gericht zu erklären, ob und inwieweit Sie dem Anspruch widersprechen.\",\"computation\":\"Same two-week period as the payment obligation above, running from the Niederlegung-notification delivery date of Friday 18.12.2026 (the day itself not counted, § 187 Abs. 1 BGB), ending Friday 01.01.2027 under § 188 Abs. 2 BGB, moved off the 1 January holiday and the following weekend to Monday 04.01.2027 under § 222 ZPO / § 193 BGB. A Widerspruch received later is still considered as long as no Vollstreckungsbescheid has been issued, per the letter's own note, but the stated deadline is the one to rely on.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"26-0751293-1-6\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Amtsgericht Kalisfelden – Zentrales Mahngericht für das Land Hessen\",\"warnings\":[\"The court states explicitly that it has only relied on the applicant's statements and has not examined whether the underlying debt actually exists ('Das Gericht stützt sich nur auf deren Angaben und hat nicht untersucht, ob die Forderung besteht') — verify the invoice (W26-0417) and the amount before paying or deciding whether to object.\",\"The delivery date used for the two-week deadline is the date the Niederlegung notification slip was put in the letterbox (18.12.2026) as stated on the envelope, not the date on the letter itself (17.12.2026); confirm this date matches your own copy of the envelope/notification.\"]}",
+    "data": {
+      "amounts": [
+        1838.28
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed debt to the applicant",
+          "quote": "Sie werden aufgefordert, binnen zwei Wochen ab Zustellung die Forderung samt Zinsen und Kosten an die Antragstellerin zu begleichen oder dem Gericht zu erklären, ob und inwieweit Sie dem Anspruch widersprechen.",
+          "computation": "Delivery by Niederlegung: the letter itself states the deposit-notification slip was put in the letterbox on 18.12.2026, and that this is the date printed on the envelope and the date that counts as Zustellung ('gilt an dem Tag als zugestellt, an dem die Benachrichtigung ... in Ihren Briefkasten gelangt ist'). So Zustellung = Friday 18.12.2026 (this day itself is not counted, § 187 Abs. 1 BGB). The statutory period for a Mahnbescheid is two weeks from service (§ 692 Abs. 1 Nr. 3, § 694 ZPO). A two-week period ends on the day of the second week bearing the same name as the day of the event (§ 188 Abs. 2 BGB): Friday 18.12.2026 + 2 weeks = Friday 01.01.2027. 1 January is a nationwide public holiday, so under § 222 ZPO / § 193 BGB the deadline moves to the next working day; Saturday 02.01. and Sunday 03.01. are not working days, so the deadline moves to Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": 1838.28
+        },
+        {
+          "kind": "deadline",
+          "title": "Object (Widerspruch) to the Mahnbescheid",
+          "quote": "Sie werden aufgefordert, binnen zwei Wochen ab Zustellung die Forderung samt Zinsen und Kosten an die Antragstellerin zu begleichen oder dem Gericht zu erklären, ob und inwieweit Sie dem Anspruch widersprechen.",
+          "computation": "Same two-week period as the payment obligation above, running from the Niederlegung-notification delivery date of Friday 18.12.2026 (the day itself not counted, § 187 Abs. 1 BGB), ending Friday 01.01.2027 under § 188 Abs. 2 BGB, moved off the 1 January holiday and the following weekend to Monday 04.01.2027 under § 222 ZPO / § 193 BGB. A Widerspruch received later is still considered as long as no Vollstreckungsbescheid has been issued, per the letter's own note, but the stated deadline is the one to rely on.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "26-0751293-1-6"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Amtsgericht Kalisfelden – Zentrales Mahngericht für das Land Hessen",
+      "warnings": [
+        "The court states explicitly that it has only relied on the applicant's statements and has not examined whether the underlying debt actually exists ('Das Gericht stützt sich nur auf deren Angaben und hat nicht untersucht, ob die Forderung besteht') — verify the invoice (W26-0417) and the amount before paying or deciding whether to object.",
+        "The delivery date used for the two-week deadline is the date the Niederlegung notification slip was put in the letterbox (18.12.2026) as stated on the envelope, not the date on the letter itself (17.12.2026); confirm this date matches your own copy of the envelope/notification."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5613,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2399,
+      "cost_usd": 0.0688838,
+      "duration_ms": 54913,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

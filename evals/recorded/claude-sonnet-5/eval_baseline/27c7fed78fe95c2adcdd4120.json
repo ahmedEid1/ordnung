@@ -1,0 +1,136 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"be0ece5642d19258ee4d9bbaf8365773ce7c7ead6cd297f317099213a322f6b6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T07:15:38+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Tonsteinbach – Zentrales Mahngericht\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-2290385-0-9\"}],\"amounts\":[2265,28.4,57.5,219.7,2570.6],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed rent arrears and costs, or object\",\"quote\":\"Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.\",\"computation\":\"The letter states substitute service (Ersatzzustellung) took place on Monday 21.12.2026 to the recipient's husband, and explicitly says the two-week period starts on that day of handover ('beginnt die Frist an dem Tag dieser Übergabe'), not when the letter later reaches the recipient. Under § 187 Abs. 1 BGB the day of the event (21.12.2026) is not counted; counting starts 22.12.2026. A period of two weeks (14 days) under § 188 Abs. 1, 2 BGB ends on the day two weeks later bearing the same name as the starting event-day: Monday, 04.01.2027. That day is a normal working day in NRW (not a weekend or public holiday), so under § 222 ZPO no shift is needed. Due date: 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":2570.6},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) with the court if the claim is disputed\",\"quote\":\"Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.\",\"computation\":\"Same two-week period as the payment obligation, running from the substitute service on Monday 21.12.2026 (day of event not counted, § 187 Abs. 1 BGB; period ends § 188 Abs. 1, 2 BGB on Monday 04.01.2027). As this falls on a normal working day in NRW, no shift under § 222 ZPO applies. The objection must reach the Amtsgericht (not the applicant) by this date; use the enclosed Widerspruch form.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The court has not examined whether the landlord's claim is actually justified ('Ob ihr der Anspruch zusteht, hat das Gericht nicht geprüft.') — decide for yourself whether to pay or object; getting advice (e.g. from a tenants' association or lawyer) before the deadline is wise given the amount at stake.\",\"No bank account (IBAN) is printed on this letter for the payment to Hausverwaltung Ziegelrot GmbH — confirm the correct payee bank details directly and in writing with the Hausverwaltung before transferring money, rather than trusting any account details given informally.\",\"The letter notes that even if you miss the two-week deadline, an objection can still be made until a Vollstreckungsbescheid (enforcement order) is actually issued (§ 694 ZPO) — but you should not rely on this and should act within the stated two weeks.\",\"Delivery was by Ersatzzustellung to the recipient's husband on 21.12.2026, not to the recipient personally; the letter itself states this is still the legal start of the deadline, which is an important and easy-to-miss point.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Tonsteinbach – Zentrales Mahngericht",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-2290385-0-9"
+        }
+      ],
+      "amounts": [
+        2265,
+        28.4,
+        57.5,
+        219.7,
+        2570.6
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed rent arrears and costs, or object",
+          "quote": "Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.",
+          "computation": "The letter states substitute service (Ersatzzustellung) took place on Monday 21.12.2026 to the recipient's husband, and explicitly says the two-week period starts on that day of handover ('beginnt die Frist an dem Tag dieser Übergabe'), not when the letter later reaches the recipient. Under § 187 Abs. 1 BGB the day of the event (21.12.2026) is not counted; counting starts 22.12.2026. A period of two weeks (14 days) under § 188 Abs. 1, 2 BGB ends on the day two weeks later bearing the same name as the starting event-day: Monday, 04.01.2027. That day is a normal working day in NRW (not a weekend or public holiday), so under § 222 ZPO no shift is needed. Due date: 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 2570.6
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) with the court if the claim is disputed",
+          "quote": "Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.",
+          "computation": "Same two-week period as the payment obligation, running from the substitute service on Monday 21.12.2026 (day of event not counted, § 187 Abs. 1 BGB; period ends § 188 Abs. 1, 2 BGB on Monday 04.01.2027). As this falls on a normal working day in NRW, no shift under § 222 ZPO applies. The objection must reach the Amtsgericht (not the applicant) by this date; use the enclosed Widerspruch form.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The court has not examined whether the landlord's claim is actually justified ('Ob ihr der Anspruch zusteht, hat das Gericht nicht geprüft.') — decide for yourself whether to pay or object; getting advice (e.g. from a tenants' association or lawyer) before the deadline is wise given the amount at stake.",
+        "No bank account (IBAN) is printed on this letter for the payment to Hausverwaltung Ziegelrot GmbH — confirm the correct payee bank details directly and in writing with the Hausverwaltung before transferring money, rather than trusting any account details given informally.",
+        "The letter notes that even if you miss the two-week deadline, an objection can still be made until a Vollstreckungsbescheid (enforcement order) is actually issued (§ 694 ZPO) — but you should not rely on this and should act within the stated two weeks.",
+        "Delivery was by Ersatzzustellung to the recipient's husband on 21.12.2026, not to the recipient personally; the letter itself states this is still the legal start of the deadline, which is an important and easy-to-miss point."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5026,
+      "cache_read_tokens": 16606,
+      "cache_creation_tokens": 7600,
+      "cost_usd": 0.0839892,
+      "duration_ms": 48479,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 187, 188, 193 BGB; § 692 ZPO",
+            "text": "Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen ... Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch"
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Tonsteinbach - Zentrales Mahngericht",
+          "region": "NW",
+          "recipient_region": "NW",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-28\",\"summary\":\"Two weeks after delivery on Mon 21 Dec 2026 (as stated on the letter) is Mon 4 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline. Ordnung's date is information, not legal advice — if you don't owe the money, object in time and get advice (see the card on this letter).\",\"A late objection still counts until the enforcement order is issued (§ 694 ZPO) — but don't rely on that.\"],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Mon 4 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-04\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Mon 28 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-28\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_692\",\"title\":\"Court payment order (Mahnbescheid): two weeks to pay or object\",\"citation\":\"§ 692 Abs. 1 Nr. 3 ZPO; § 694 ZPO; § 699 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__692.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "§§ 187, 188 BGB; § 692 ZPO",
+            "text": "Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung"
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Tonsteinbach - Zentrales Mahngericht",
+          "region": "NW",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-30\",\"summary\":\"Two weeks after delivery on Mon 21 Dec 2026 (as stated on the letter) is Mon 4 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline. Ordnung's date is information, not legal advice — if you don't owe the money, object in time and get advice (see the card on this letter).\",\"A late objection still counts until the enforcement order is issued (§ 694 ZPO) — but don't rely on that.\"],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Mon 4 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-04\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Wed 30 Dec 2026 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2026-12-30\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"zpo_692\",\"title\":\"Court payment order (Mahnbescheid): two weeks to pay or object\",\"citation\":\"§ 692 Abs. 1 Nr. 3 ZPO; § 694 ZPO; § 699 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__692.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "none printed"
+        },
+        "result": "{\"iban\":\"NONE PRIN TED\",\"valid\":false,\"problems\":[\"It is not shaped like an IBAN (two letters, two check digits, then letters and digits).\"],\"country\":{\"code\":\"NO\",\"name\":\"Norway\"},\"length\":{\"expected\":15,\"actual\":11},\"checksum_ok\":false,\"note\":\"It may be misprinted, misread or fake — compare it with the letter and ask the sender before paying.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"bfaffbe436c10608948fb5be87fd6fb7b5f7169f66460525658376de869d1920\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T06:55:43+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Wohnungsgesellschaft Kreidefels mbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Mieter-Nr.\",\"value\":\"KF-17-2204\"}],\"amounts\":[1749.55,1800,50.45,150,145],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to raise objections to the 2025 operating/heating cost statement\",\"quote\":\"Die gesetzliche Frist für Einwendungen beträgt zwölf Monate ab Zugang dieser Abrechnung.\",\"computation\":\"The letter itself states it was placed directly in the tenant's mailbox by the caretaker on Monday 21.12.2026 at 7:45, i.e. an early-morning delivery within the normal time a private mailbox is expected to be checked, so actual receipt (Zugang) is that same day, 21.12.2026. Under § 187 Abs. 1 BGB the day of the triggering event (receipt) is not counted; the 12-month period (§ 556 Abs. 3 BGB preclusion period for Betriebskostenabrechnung objections) therefore runs from 22.12.2026 and, per § 188 Abs. 2 BGB, ends on the day of the final month that numerically corresponds to the day of receipt, i.e. 21.12.2027. That day is a Tuesday and not a public holiday in Mecklenburg-Vorpommern, so § 193 BGB causes no shift. Confirmed with the rules engine.\",\"due_date\":\"2027-12-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Credit (Guthaben) offset against February rent\",\"quote\":\"Das Guthaben von 50,45 € verrechnen wir mit Ihrer Miete für Februar.\",\"computation\":\"The letter says the 50,45 € credit will be deducted from 'Ihrer Miete für Februar' without giving a year or the exact day the rent is due. Since the statement is dated December 2026, 'Februar' most plausibly means February 2027, but the lease's rent due-day (e.g. 1st or 3rd Werktag of the month per § 556b BGB default, if not otherwise agreed) is not stated in this letter, so the precise day cannot be fixed.\",\"due_date\":\"2027-02-01\",\"confidence\":\"low\",\"amount\":50.45},{\"kind\":\"milestone\",\"title\":\"Reduced monthly advance payment (145,00 €) takes effect\",\"quote\":\"Weil die Kosten gesunken sind, beträgt Ihre monatliche Vorauszahlung ab März nur noch 145,00 €.\",\"computation\":\"The letter states the lower advance payment applies 'ab März' without naming the year; read in context of the December 2026 statement this means March 2027. The exact rent due-day within that month is not stated in this letter, so the first of the month is used as the earliest plausible date.\",\"due_date\":\"2027-03-01\",\"confidence\":\"medium\",\"amount\":145}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter does not state the tenant's actual monthly rent due-day, so the exact dates for the February credit offset and the new March advance payment are estimated as the 1st of each month, not confirmed.\",\"The statutory 12-month objection period quoted is a civil-law preclusion period under § 556 Abs. 3 BGB, not a formal Rechtsbehelfsbelehrung (no Einspruch/Widerspruch/Klage is applicable against a landlord's cost statement).\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Wohnungsgesellschaft Kreidefels mbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Mieter-Nr.",
+          "value": "KF-17-2204"
+        }
+      ],
+      "amounts": [
+        1749.55,
+        1800,
+        50.45,
+        150,
+        145
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to raise objections to the 2025 operating/heating cost statement",
+          "quote": "Die gesetzliche Frist für Einwendungen beträgt zwölf Monate ab Zugang dieser Abrechnung.",
+          "computation": "The letter itself states it was placed directly in the tenant's mailbox by the caretaker on Monday 21.12.2026 at 7:45, i.e. an early-morning delivery within the normal time a private mailbox is expected to be checked, so actual receipt (Zugang) is that same day, 21.12.2026. Under § 187 Abs. 1 BGB the day of the triggering event (receipt) is not counted; the 12-month period (§ 556 Abs. 3 BGB preclusion period for Betriebskostenabrechnung objections) therefore runs from 22.12.2026 and, per § 188 Abs. 2 BGB, ends on the day of the final month that numerically corresponds to the day of receipt, i.e. 21.12.2027. That day is a Tuesday and not a public holiday in Mecklenburg-Vorpommern, so § 193 BGB causes no shift. Confirmed with the rules engine.",
+          "due_date": "2027-12-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Credit (Guthaben) offset against February rent",
+          "quote": "Das Guthaben von 50,45 € verrechnen wir mit Ihrer Miete für Februar.",
+          "computation": "The letter says the 50,45 € credit will be deducted from 'Ihrer Miete für Februar' without giving a year or the exact day the rent is due. Since the statement is dated December 2026, 'Februar' most plausibly means February 2027, but the lease's rent due-day (e.g. 1st or 3rd Werktag of the month per § 556b BGB default, if not otherwise agreed) is not stated in this letter, so the precise day cannot be fixed.",
+          "due_date": "2027-02-01",
+          "confidence": "low",
+          "amount": 50.45
+        },
+        {
+          "kind": "milestone",
+          "title": "Reduced monthly advance payment (145,00 €) takes effect",
+          "quote": "Weil die Kosten gesunken sind, beträgt Ihre monatliche Vorauszahlung ab März nur noch 145,00 €.",
+          "computation": "The letter states the lower advance payment applies 'ab März' without naming the year; read in context of the December 2026 statement this means March 2027. The exact rent due-day within that month is not stated in this letter, so the first of the month is used as the earliest plausible date.",
+          "due_date": "2027-03-01",
+          "confidence": "medium",
+          "amount": 145
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter does not state the tenant's actual monthly rent due-day, so the exact dates for the February credit offset and the new March advance payment are estimated as the 1st of each month, not confirmed.",
+        "The statutory 12-month objection period quoted is a civil-law preclusion period under § 556 Abs. 3 BGB, not a formal Rechtsbehelfsbelehrung (no Einspruch/Widerspruch/Klage is applicable against a landlord's cost statement)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 7411,
+      "cache_read_tokens": 30606,
+      "cache_creation_tokens": 9576,
+      "cost_usd": 0.11854719999999999,
+      "duration_ms": 73102,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "amount": 12,
+            "unit": "months",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 556 Abs. 3 BGB (Einwendungsausschlussfrist Betriebskostenabrechnung)",
+            "text": "Die gesetzliche Frist für Einwendungen beträgt zwölf Monate ab Zugang dieser Abrechnung."
+          },
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-21",
+          "sender_kind": "landlord",
+          "sender_name": "Wohnungsgesellschaft Kreidefels mbH",
+          "region": "MV",
+          "recipient_region": "MV"
+        },
+        "result": "{\"due_date\":\"2027-12-21\",\"weekday\":\"Tuesday\",\"send_by\":\"2027-12-15\",\"summary\":\"12 months after delivery on Mon 21 Dec 2026 (as stated on the letter) is Tue 21 Dec 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"12 months later: Tue 21 Dec 2027\",\"date\":\"2027-12-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Tue 21 Dec 2027 is a working day, so it stays\",\"date\":\"2027-12-21\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Wed 15 Dec 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-12-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Mecklenburg-Vorpommern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}
