@@ -2158,5 +2158,13 @@
     "day": "2026-11-24"
    }
   }
+ },
+ "newkinds2": {
+  "r1": {
+   "newkinds2-betriebskosten-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   }
+  }
  }
 }
