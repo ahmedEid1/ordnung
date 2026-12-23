@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"ac476145dd3e6ed81334e9dfc71b86347172b064bc39a5ac0eadd6d8a86c595d\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:32:45+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Feldspat Quelle Getränkedienst GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"FQ-205871\"},{\"label\":\"Bestellung\",\"value\":\"WEB-77319\"}],\"amounts\":[21.6],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to withdraw from subscription (Widerruf)\",\"quote\":\"Sie haben das Recht, Ihre Bestellung binnen vierzehn Tagen ohne Begründung zu widerrufen. Bei einem Abo mit regelmäßigen Lieferungen beginnt diese Frist an dem Tag, an dem Sie die erste Lieferung erhalten haben.\",\"computation\":\"The withdrawal period is 14 days and, for a subscription with recurring deliveries, starts on the day the first delivery is received: 17.12.2026 (Thursday, confirmed in the letter). Under §355(2) BGB together with §187(1) BGB, the day of the triggering event itself is not counted, so the period begins the next day, 18.12.2026 (day 1). Counting 14 days: 18,19,20,21,22,23,24,25,26,27,28,29,30,31 December 2026 → day 14 is 31.12.2026 (Thursday). 31 December is not a statutory public holiday in Hessen (Silvester is not a Feiertag), so no extension under §193 BGB applies. The declaration of withdrawal only needs to be sent by this date ('Es zählt das Datum, an dem Sie den Widerruf abschicken.').\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-06-16\",\"cancel_by\":\"2027-06-02\"},\"warnings\":[\"The minimum term end date (16.06.2027) stated in the letter does not exactly match 6 calendar months after the first delivery date (17.12.2026, which would be 17.06.2027); the stated date was used as given but is worth double-checking against the actual terms.\",\"The cancellation deadline (02.06.2027) was calculated as 14 days before the stated term end and is not explicitly printed in the letter as a calendar date.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Feldspat Quelle Getränkedienst GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "FQ-205871"
+        },
+        {
+          "label": "Bestellung",
+          "value": "WEB-77319"
+        }
+      ],
+      "amounts": [
+        21.6
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to withdraw from subscription (Widerruf)",
+          "quote": "Sie haben das Recht, Ihre Bestellung binnen vierzehn Tagen ohne Begründung zu widerrufen. Bei einem Abo mit regelmäßigen Lieferungen beginnt diese Frist an dem Tag, an dem Sie die erste Lieferung erhalten haben.",
+          "computation": "The withdrawal period is 14 days and, for a subscription with recurring deliveries, starts on the day the first delivery is received: 17.12.2026 (Thursday, confirmed in the letter). Under §355(2) BGB together with §187(1) BGB, the day of the triggering event itself is not counted, so the period begins the next day, 18.12.2026 (day 1). Counting 14 days: 18,19,20,21,22,23,24,25,26,27,28,29,30,31 December 2026 → day 14 is 31.12.2026 (Thursday). 31 December is not a statutory public holiday in Hessen (Silvester is not a Feiertag), so no extension under §193 BGB applies. The declaration of withdrawal only needs to be sent by this date ('Es zählt das Datum, an dem Sie den Widerruf abschicken.').",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-06-16",
+        "cancel_by": "2027-06-02"
+      },
+      "warnings": [
+        "The minimum term end date (16.06.2027) stated in the letter does not exactly match 6 calendar months after the first delivery date (17.12.2026, which would be 17.06.2027); the stated date was used as given but is worth double-checking against the actual terms.",
+        "The cancellation deadline (02.06.2027) was calculated as 14 days before the stated term end and is not explicitly printed in the letter as a calendar date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4106,
+      "cache_read_tokens": 9653,
+      "cache_creation_tokens": 5371,
+      "cost_usd": 0.0644826,
+      "duration_ms": 37812,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

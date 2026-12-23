@@ -1,0 +1,98 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"06dc333e670997475d0bc2e26bc6e2fa005b1a2758a09555cfbbdb4f2b95e515\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T02:34:23+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Granat Vital-Vertrieb GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kaufvertrag-Nr.\",\"value\":\"GV-AF-50917\"}],\"amounts\":[389,119,508],\"items\":[{\"kind\":\"deadline\",\"title\":\"Withdraw from the purchase (Widerruf)\",\"quote\":\"Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen. Gezählt wird ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben.\",\"computation\":\"The goods were taken (received) on 18.12.2026, the same day as the excursion and the document date. Under §187(1) BGB the day of receipt is not counted, so the 14-day withdrawal period (§355 BGB) starts 19.12.2026. 14 days later lands on Fri 01.01.2027, which is Neujahr, a nationwide public holiday, so under §193 BGB the deadline shifts to the next business day, Mon 04.01.2027. Sending the withdrawal declaration (post or email) by that day is sufficient; it need not arrive by then.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Refund of the purchase price (only if withdrawal is declared)\",\"quote\":\"Den Kaufpreis erhalten Sie innerhalb von vierzehn Tagen zurück.\",\"computation\":\"This 14-day refund period only starts once a withdrawal is actually declared (§355 BGB refund rule runs from the day the seller receives the withdrawal notice, or from the day the withdrawn goods/their proof of return are received, whichever is later). As no withdrawal has been declared yet, the start day is unknown and no fixed calendar date can be given; if withdrawn on the last possible day (04.01.2027) the refund would be due about 14 days after that, but the exact anchor depends on when and how the withdrawal is actually sent and received.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":508}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This purchase was made at an 'Ausflugsfahrt mit Produktvorführung' (a sales excursion with a product demonstration, commonly called a Kaffeefahrt) — a well-known setting for high-pressure sales tactics, often targeting older consumers; the recipient should double-check whether the products (a heated underblanket and a heated massage cushion for a total of 508,00 EUR) were really wanted before the 14-day withdrawal window closes.\",\"The letter gives only a general contact address and email for sending the withdrawal; no IBAN or bank details for the promised refund are stated, so there is nothing here to verify and the recipient should insist on using their own original payment method/account for any refund.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Granat Vital-Vertrieb GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kaufvertrag-Nr.",
+          "value": "GV-AF-50917"
+        }
+      ],
+      "amounts": [
+        389,
+        119,
+        508
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Withdraw from the purchase (Widerruf)",
+          "quote": "Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen. Gezählt wird ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben.",
+          "computation": "The goods were taken (received) on 18.12.2026, the same day as the excursion and the document date. Under §187(1) BGB the day of receipt is not counted, so the 14-day withdrawal period (§355 BGB) starts 19.12.2026. 14 days later lands on Fri 01.01.2027, which is Neujahr, a nationwide public holiday, so under §193 BGB the deadline shifts to the next business day, Mon 04.01.2027. Sending the withdrawal declaration (post or email) by that day is sufficient; it need not arrive by then.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Refund of the purchase price (only if withdrawal is declared)",
+          "quote": "Den Kaufpreis erhalten Sie innerhalb von vierzehn Tagen zurück.",
+          "computation": "This 14-day refund period only starts once a withdrawal is actually declared (§355 BGB refund rule runs from the day the seller receives the withdrawal notice, or from the day the withdrawn goods/their proof of return are received, whichever is later). As no withdrawal has been declared yet, the start day is unknown and no fixed calendar date can be given; if withdrawn on the last possible day (04.01.2027) the refund would be due about 14 days after that, but the exact anchor depends on when and how the withdrawal is actually sent and received.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 508
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This purchase was made at an 'Ausflugsfahrt mit Produktvorführung' (a sales excursion with a product demonstration, commonly called a Kaffeefahrt) — a well-known setting for high-pressure sales tactics, often targeting older consumers; the recipient should double-check whether the products (a heated underblanket and a heated massage cushion for a total of 508,00 EUR) were really wanted before the 14-day withdrawal window closes.",
+        "The letter gives only a general contact address and email for sending the withdrawal; no IBAN or bank details for the promised refund are stated, so there is nothing here to verify and the recipient should insist on using their own original payment method/account for any refund."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4664,
+      "cache_read_tokens": 27695,
+      "cache_creation_tokens": 6964,
+      "cost_usd": 0.08004700000000001,
+      "duration_ms": 43364,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-18",
+            "nature": "declaration",
+            "legal_basis": "§355 BGB Widerrufsrecht",
+            "text": "Sie dürfen diesen Kauf binnen vierzehn Tagen widerrufen, ohne einen Grund zu nennen. Gezählt wird ab dem Tag, an dem Sie die Waren mitgenommen und damit erhalten haben."
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "company",
+          "sender_name": "Granat Vital-Vertrieb GmbH",
+          "region": "SH"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-04\",\"summary\":\"You can withdraw until Mon 4 Jan 2027 (counted from Fri 18 Dec 2026, sending it in time is enough).\",\"confidence\":\"high\",\"warnings\":[\"For goods the 14 days only start when they arrive (the last item of a split delivery) — if they came later, you have longer.\"],\"steps\":[{\"label\":\"Counting starts the day after Fri 18 Dec 2026\",\"date\":\"2026-12-18\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB\"},{\"label\":\"14 days later: Fri 1 Jan 2027\",\"date\":\"2027-01-01\",\"rule_id\":\"bgb_355\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\"},{\"label\":\"Fri 1 Jan 2027 is a public holiday, Neujahr, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Sending the withdrawal by Mon 4 Jan 2027 is enough — it doesn't have to arrive by then\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_355\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_355\",\"title\":\"Withdrawal (Widerruf): 14 days\",\"citation\":\"§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__355.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"recipient_region: a withdrawal is declared where the consumer lives (§ 193 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"707709a6726b92fcac8b7b76eb011b18ecb5623691305009617ed2965c31892f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T02:12:49+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"rent_lease\",\"sender_name\":\"Rechtsanwälte Quarzberg & Sandmeier\",\"document_date\":\"2026-12-17\",\"remedy_type\":\"widerspruch\",\"references\":[{\"label\":\"Unser Zeichen\",\"value\":\"QS-26/1127-M\"}],\"items\":[{\"kind\":\"expiry\",\"title\":\"Tenancy ends (ordinary termination by landlord)\",\"quote\":\"kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich\\nzum 30.09.2027.\",\"computation\":\"The termination letter itself names the end of the tenancy as 30.09.2027 ('ordentlich zum 30.09.2027'). This stated end date is used as written (it is the day the notice's own sentence names as its end), regardless of weekday.\",\"due_date\":\"2027-09-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Hardship objection (Widerspruch) to the termination must reach landlord/lawyers\",\"quote\":\"Der Widerspruch bedarf der Textform, ist an\\nunseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit\\nzugegangen sein.\",\"computation\":\"Statutory hardship-objection deadline under § 574b Abs. 2 BGB: the objection must reach the landlord (or his lawyers) at the latest two full months before the end of the tenancy, counted backwards from the tenancy's stated end date, and is never moved later even if it falls on a weekend or holiday. Tenancy ends 30.09.2027 (Thursday). Counting back two full months, keeping the same day-of-month number (30, valid in both August and July): 30.09.2027 minus 1 month = 30.08.2027; minus a further month = 30.07.2027. This is the latest day the objection may arrive; it is not shifted forward even though it happens to be computed backwards from a fixed end date.\",\"due_date\":\"2027-07-30\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "rent_lease",
+      "sender_name": "Rechtsanwälte Quarzberg & Sandmeier",
+      "document_date": "2026-12-17",
+      "remedy_type": "widerspruch",
+      "references": [
+        {
+          "label": "Unser Zeichen",
+          "value": "QS-26/1127-M"
+        }
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Tenancy ends (ordinary termination by landlord)",
+          "quote": "kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich\nzum 30.09.2027.",
+          "computation": "The termination letter itself names the end of the tenancy as 30.09.2027 ('ordentlich zum 30.09.2027'). This stated end date is used as written (it is the day the notice's own sentence names as its end), regardless of weekday.",
+          "due_date": "2027-09-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Hardship objection (Widerspruch) to the termination must reach landlord/lawyers",
+          "quote": "Der Widerspruch bedarf der Textform, ist an\nunseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit\nzugegangen sein.",
+          "computation": "Statutory hardship-objection deadline under § 574b Abs. 2 BGB: the objection must reach the landlord (or his lawyers) at the latest two full months before the end of the tenancy, counted backwards from the tenancy's stated end date, and is never moved later even if it falls on a weekend or holiday. Tenancy ends 30.09.2027 (Thursday). Counting back two full months, keeping the same day-of-month number (30, valid in both August and July): 30.09.2027 minus 1 month = 30.08.2027; minus a further month = 30.07.2027. This is the latest day the objection may arrive; it is not shifted forward even though it happens to be computed backwards from a fixed end date.",
+          "due_date": "2027-07-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3397,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2137,
+      "cost_usd": 0.045675799999999996,
+      "duration_ms": 34224,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
