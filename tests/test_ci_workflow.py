@@ -962,17 +962,18 @@ PER_SYSTEM_TESTS = (
 )
 
 
-def _other_systems_legs(job: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """The legs (``os``, ``part``, ``parts``) of the macOS and Windows job: on a pull request, and on every other
-    event."""
+def _other_systems_legs(job: dict[str, Any]) -> tuple[list[dict[str, Any]], ...]:
+    """The legs (``os``, ``part``, ``parts``) of the macOS and Windows job: on a pull request, in the weekly run, and
+    on every other event."""
     legs = re.fullmatch(
-        r"\$\{\{ fromJSON\(github\.event_name == 'pull_request' && '(\{[^']*\})' \|\| '(\{[^']*\})'\) \}\}",
+        r"\$\{\{ fromJSON\(github\.event_name == 'pull_request' && '(\{[^']*\})'"
+        r" \|\| github\.event_name == 'schedule' && '(\{[^']*\})' \|\| '(\{[^']*\})'\) \}\}",
         job["strategy"]["matrix"],
     )
     assert legs, job["strategy"]["matrix"]
-    on_a_pull_request, on_every_other_event = (json.loads(listed) for listed in legs.groups())
-    assert set(on_a_pull_request) == set(on_every_other_event) == {"include"}
-    return on_a_pull_request["include"], on_every_other_event["include"]
+    listed = [json.loads(text) for text in legs.groups()]
+    assert all(set(one) == {"include"} for one in listed)
+    return tuple(one["include"] for one in listed)
 
 
 #: what the macOS and Windows job's test step does with its list: the tests whose file matches FIRST_PART are part
@@ -1017,16 +1018,24 @@ def test_the_other_systems_job_runs_the_tests_whose_subject_differs_per_system()
     there fails the run; every test it names exists. Windows runs on every event, pull requests and the weekly run
     among them (the job has no ``if``). macOS runs on every event but a pull request: on one pull request of three
     its runner was 10 minutes in coming, longer than any job takes, and on another none came, so the job was
-    cancelled after 15 minutes in the queue and failed a run whose other jobs had all passed."""
+    cancelled after 15 minutes in the queue and failed a run whose other jobs had all passed. On 23 December 2026 five
+    of six such jobs got no Apple silicon machine: only the weekly run asks for one now, the others for an Intel Mac,
+    where cryptography has no wheel and is built against Homebrew's OpenSSL."""
     job = _jobs()["other-systems"]
     (step,) = [step for step in job["steps"] if "pytest" in step.get("run", "")]
     *_, tests = _per_system_parts(step)  # the list is PER_SYSTEM_TESTS, entry for entry
     assert "--durations=20" in step["run"].split()  # each leg's long poles, on record in its log
-    on_a_pull_request, on_every_other_event = _other_systems_legs(job)
+    on_a_pull_request, weekly, on_every_other_event = _other_systems_legs(job)
     assert {leg["os"] for leg in on_a_pull_request} == {"windows-latest"}
-    assert {leg["os"] for leg in on_every_other_event} == {"macos-15", "windows-latest"}
-    assert [leg for leg in on_every_other_event if leg["os"] == "windows-latest"] == on_a_pull_request, (
-        "Windows runs the same legs on a pull request and on every other event: change both matrices together"
+    assert {leg["os"] for leg in weekly} == {"macos-latest", "windows-latest"}
+    assert {leg["os"] for leg in on_every_other_event} == {"macos-26-intel", "windows-latest"}
+    for legs in (weekly, on_every_other_event):
+        assert [leg for leg in legs if leg["os"] == "windows-latest"] == on_a_pull_request, (
+            "Windows runs the same legs on every event: change the three matrices together"
+        )
+    assert (
+        job["env"]["OPENSSL_DIR"]
+        == "${{ matrix.os == 'macos-26-intel' && '/usr/local/opt/openssl@3' || '' }}"
     )
     assert job["runs-on"] == "${{ matrix.os }}"
     assert "if" not in job
@@ -1050,8 +1059,8 @@ def test_each_per_system_test_runs_in_exactly_one_part_on_each_system() -> None:
     assert len(tests) == len(set(tests))
     assert first and second and sorted(first + second) == sorted(tests) and not set(first) & set(second)
     assert "tests/test_sync_crash.py" in first  # the longest file, about a third of the step on Windows
-    on_a_pull_request, on_every_other_event = _other_systems_legs(job)
-    for legs in (on_a_pull_request, on_every_other_event):
+    on_a_pull_request, weekly, on_every_other_event = _other_systems_legs(job)
+    for legs in (on_a_pull_request, weekly, on_every_other_event):
         for system in {leg["os"] for leg in legs}:
             parts = sorted((leg["part"], leg["parts"]) for leg in legs if leg["os"] == system)
             count = parts[0][1]
@@ -1059,7 +1068,10 @@ def test_each_per_system_test_runs_in_exactly_one_part_on_each_system() -> None:
                 f"each system's legs are parts 1..N once each: a missing part loses its tests ({system}: {parts})"
             )
             assert count in (1, 2), (system, parts)
-    assert ("macos-15", 1, 1) in [(leg["os"], leg["part"], leg["parts"]) for leg in on_every_other_event]
+    assert ("macos-latest", 1, 1) in [(leg["os"], leg["part"], leg["parts"]) for leg in weekly]
+    assert ("macos-26-intel", 1, 1) in [
+        (leg["os"], leg["part"], leg["parts"]) for leg in on_every_other_event
+    ]
     assert "matrix.parts > 1" in job["name"] and "matrix.part" in step["name"]
     assert step["if"] == "${{ !cancelled() && steps.install.outcome == 'success' }}", (
         "the test step runs in every leg: a condition on matrix.part drops that part's tests"

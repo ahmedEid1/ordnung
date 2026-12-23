@@ -148,7 +148,8 @@ CI runs its jobs side by side, none waiting for another.
   other file and the wheel's checks in the other. macOS (3 to 6 minutes) runs the same tests as one job on
   `main`, weekly and when the workflow is started by hand, not on a pull request: on one pull request of three its
   runner was 10 minutes in coming, and on another none came in 15 minutes, the job was cancelled and the run
-  failed with every other job passed.
+  failed with every other job passed. The weekly run asks for an Apple silicon Mac, the others for an Intel one: on
+  23 December 2026 five of six jobs got no Apple silicon machine.
 
 </details>
 

@@ -448,20 +448,24 @@ jobs:
     # one process (see the test step). macOS runs on main, by hand and weekly, not on a pull request, as one job with
     # every test of both parts: it takes 3 to 4 minutes, but on one pull request of three its runner was 10 minutes
     # in coming and on another none came: after 15 minutes in the queue the job was cancelled, and a run failed
-    # whose other jobs had all passed. macos-15, not macos-latest (macOS 26): on 23 Dec 2026 four jobs in a row got no
-    # macos-latest machine. Both are Apple silicon; the Intel images have no wheel of cryptography to install
+    # whose other jobs had all passed. On 23 Dec 2026 five of six such jobs got no machine, macos-latest or macos-15:
+    # GitHub is short of Apple silicon ones. So only the weekly run asks for one (what most people have), and the others
+    # take an Intel Mac, for which cryptography has no wheel: it's built there, against Homebrew's OpenSSL
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      # each leg runs part `part` of the `parts` parts of the tests; the wheel's steps run in the last part
-      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"include":[{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}' || '{"include":[{"os":"macos-15","part":1,"parts":1},{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}') }}
+      # each leg runs part `part` of the `parts` parts of the tests; the wheel's steps run in the last part. The three
+      # lists: a pull request's, the weekly run's, every other event's
+      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"include":[{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}' || github.event_name == 'schedule' && '{"include":[{"os":"macos-latest","part":1,"parts":1},{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}' || '{"include":[{"os":"macos-26-intel","part":1,"parts":1},{"os":"windows-latest","part":1,"parts":2},{"os":"windows-latest","part":2,"parts":2}]}') }}
     defaults:
       run:
         shell: bash
     env:
       # a Windows console prints any character; the runner's pipe would use the ANSI code page
       PYTHONIOENCODING: utf-8
+      # for the build of cryptography on the Intel Mac; the other systems have its wheel
+      OPENSSL_DIR: ${{ matrix.os == 'macos-26-intel' && '/usr/local/opt/openssl@3' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
