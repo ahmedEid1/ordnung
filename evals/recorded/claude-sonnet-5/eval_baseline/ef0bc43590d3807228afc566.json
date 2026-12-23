@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"7cfc360fde3faaae0fedc9a07640c5d394fd6b295cfd92a2513ea15a6e63d5d5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:33:26+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Hausverwaltung Musterorganza & Co. KG\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Mietkonto\",\"value\":\"KS44-3R-0207\"}],\"amounts\":[415,238.16,653.16],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay rent arrears and heating cost balance\",\"quote\":\"Wir bitten Sie, den Gesamtbetrag bis zum 7. Januar 2027 auf das Mietkonto zu überweisen.\",\"computation\":\"The letter states an explicit calendar date: 7. Januar 2027. 2027-01-07 falls on a Thursday (counting forward from today, Wed 2026-12-23), which is not a Saturday, Sunday, or public holiday in NRW, so no shift under § 193 BGB is needed. Due date remains 2027-01-07.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":653.16}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Hausverwaltung Musterorganza & Co. KG",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Mietkonto",
+          "value": "KS44-3R-0207"
+        }
+      ],
+      "amounts": [
+        415,
+        238.16,
+        653.16
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay rent arrears and heating cost balance",
+          "quote": "Wir bitten Sie, den Gesamtbetrag bis zum 7. Januar 2027 auf das Mietkonto zu überweisen.",
+          "computation": "The letter states an explicit calendar date: 7. Januar 2027. 2027-01-07 falls on a Thursday (counting forward from today, Wed 2026-12-23), which is not a Saturday, Sunday, or public holiday in NRW, so no shift under § 193 BGB is needed. Due date remains 2027-01-07.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": 653.16
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2369,
+      "cache_read_tokens": 9382,
+      "cache_creation_tokens": 3437,
+      "cost_usd": 0.0393224,
+      "duration_ms": 21978,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

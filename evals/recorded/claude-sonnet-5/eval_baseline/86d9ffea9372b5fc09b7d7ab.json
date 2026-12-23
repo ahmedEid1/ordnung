@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"81b0c70a5d02f0b72bf9d8e2e6e348976bb1cc2569acf234ea4b113c0d7d0102\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:36:34+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Forderungsmanagement Musterplissee GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FP-26-118 774\"}],\"amounts\":[182.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding membership fee collection demand\",\"quote\":\"Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.\",\"computation\":\"The letter states an explicit calendar date for payment: 12.01.2027. The letter clarifies that what matters is the date the money arrives in the agency's account ('Eingang des Geldes'), so the due date is the stated calendar date itself, not subject to the usual period-counting rules since it is a fixed date, not a duration. Checking the weekday: 2026-12-23 is a Wednesday; counting forward, 2027-01-12 falls on a Tuesday, a normal business day in NW, so no weekend/holiday shift under §193 BGB is needed.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":182.7},{\"kind\":\"task\",\"title\":\"Send proof of timely cancellation or prior payment, if applicable\",\"quote\":\"Haben Sie die Mitgliedschaft rechtzeitig gekündigt oder schon gezahlt, schicken Sie uns bitte einen Beleg.\",\"computation\":\"No separate deadline is given for sending such proof; it is offered as an alternative to paying by the stated deadline. By implication this proof would need to reach the agency by the same date as the payment deadline (12.01.2027) to avoid further (legal) action, so the same due date is used, with lower confidence since it is not explicitly stated.\",\"due_date\":\"2027-01-12\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a debt-collection demand from a private Inkasso company on behalf of a fitness studio, not from a court or authority; before paying, verify the underlying membership contract, whether you already cancelled in time, and whether the claimed fees, chargeback fee and collection fee are actually owed.\",\"Several names in the letterhead (e.g. 'Musterplissee', 'Musterplissing', 'Faserkraft Fitness GmbH') read like generic placeholder/example names rather than a real company — double-check the sender's real identity and registration (Inkassoregister) before paying or sending any documents.\",\"Verify the IBAN given (DE72 3705 0198 0005 5701 20) independently (e.g. via the creditor or a known contact channel) before transferring money, as collection-letter payment details are a common fraud target.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Forderungsmanagement Musterplissee GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FP-26-118 774"
+        }
+      ],
+      "amounts": [
+        182.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding membership fee collection demand",
+          "quote": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.",
+          "computation": "The letter states an explicit calendar date for payment: 12.01.2027. The letter clarifies that what matters is the date the money arrives in the agency's account ('Eingang des Geldes'), so the due date is the stated calendar date itself, not subject to the usual period-counting rules since it is a fixed date, not a duration. Checking the weekday: 2026-12-23 is a Wednesday; counting forward, 2027-01-12 falls on a Tuesday, a normal business day in NW, so no weekend/holiday shift under §193 BGB is needed.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 182.7
+        },
+        {
+          "kind": "task",
+          "title": "Send proof of timely cancellation or prior payment, if applicable",
+          "quote": "Haben Sie die Mitgliedschaft rechtzeitig gekündigt oder schon gezahlt, schicken Sie uns bitte einen Beleg.",
+          "computation": "No separate deadline is given for sending such proof; it is offered as an alternative to paying by the stated deadline. By implication this proof would need to reach the agency by the same date as the payment deadline (12.01.2027) to avoid further (legal) action, so the same due date is used, with lower confidence since it is not explicitly stated.",
+          "due_date": "2027-01-12",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a debt-collection demand from a private Inkasso company on behalf of a fitness studio, not from a court or authority; before paying, verify the underlying membership contract, whether you already cancelled in time, and whether the claimed fees, chargeback fee and collection fee are actually owed.",
+        "Several names in the letterhead (e.g. 'Musterplissee', 'Musterplissing', 'Faserkraft Fitness GmbH') read like generic placeholder/example names rather than a real company — double-check the sender's real identity and registration (Inkassoregister) before paying or sending any documents.",
+        "Verify the IBAN given (DE72 3705 0198 0005 5701 20) independently (e.g. via the creditor or a known contact channel) before transferring money, as collection-letter payment details are a common fraud target."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3709,
+      "cache_read_tokens": 9455,
+      "cache_creation_tokens": 4749,
+      "cost_usd": 0.057984999999999995,
+      "duration_ms": 33753,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

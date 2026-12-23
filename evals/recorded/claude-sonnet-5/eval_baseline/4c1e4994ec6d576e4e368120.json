@@ -1,0 +1,84 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6ba0bf9cafe6f85a1c5c8a2b88c1857d90d01e5e2ee4a92f051b576fb8ce6698\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:04:48+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[5000],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Zweckentfremdung decision\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.\",\"computation\":\"Letter is dated Friday 18.12.2026 and sent by ordinary mail. Page 2 states the notice is deemed received (Bekanntgabe) on the 4th day after posting ('gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'). Counting the day of posting (18.12.) as day 0: day 1 = 19.12., day 2 = 20.12., day 3 = 21.12., day 4 = 22.12.2026 (a Tuesday, no weekend/holiday adjustment needed). The one-month Widerspruch period runs from this deemed delivery under §187 Abs.1 BGB (period starts the day after the triggering event, i.e. 23.12.2026) and ends under §188 Abs.2 BGB on the day of the following month bearing the same number as the day of the event, i.e. 22.01.2027. 22.01.2027 is a Friday, not a Berlin public holiday, so no further shift applies.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Stop short-term/holiday rental and resume residential use of the flat\",\"quote\":\"ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten\",\"computation\":\"The authority gives a fixed calendar date in the order itself ('bis zum 26.02.2027'); this is the explicit deadline printed in the letter and requires no further calculation.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Threatened penalty (Zwangsgeld) if compliance deadline is missed\",\"quote\":\"Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.\",\"computation\":\"The Zwangsgeld is only announced (angedroht) as a consequence of missing the compliance deadline stated in the same sentence context, i.e. non-compliance by the 26.02.2027 deadline. It is not itself a due payment now, but a conditional fine tied to that same date.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":5000}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WoA 21-ZwE-3307/26\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Bezirksamt Beispielchalcedon von Berlin\",\"warnings\":[\"This letter contains clearly fictitious/example data (invented district 'Beispielchalcedon', example email domain, placeholder IBAN labelled 'Landeshauptkasse Berlin (Muster)'), suggesting it may be a template or test document rather than a genuine official notice — verify its authenticity and the sender's real address/contact details before acting on it.\",\"The quoted deemed-delivery rule states the fourth day after posting rather than the traditionally cited third day; this reflects a plausible recent change to §41 VwVfG, but it is worth double-checking the exact current wording of the Berlin administrative procedure act if the exact Widerspruch deadline is critical.\"]}",
+    "data": {
+      "amounts": [
+        5000
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Zweckentfremdung decision",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.",
+          "computation": "Letter is dated Friday 18.12.2026 and sent by ordinary mail. Page 2 states the notice is deemed received (Bekanntgabe) on the 4th day after posting ('gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben'). Counting the day of posting (18.12.) as day 0: day 1 = 19.12., day 2 = 20.12., day 3 = 21.12., day 4 = 22.12.2026 (a Tuesday, no weekend/holiday adjustment needed). The one-month Widerspruch period runs from this deemed delivery under §187 Abs.1 BGB (period starts the day after the triggering event, i.e. 23.12.2026) and ends under §188 Abs.2 BGB on the day of the following month bearing the same number as the day of the event, i.e. 22.01.2027. 22.01.2027 is a Friday, not a Berlin public holiday, so no further shift applies.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Stop short-term/holiday rental and resume residential use of the flat",
+          "quote": "ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten",
+          "computation": "The authority gives a fixed calendar date in the order itself ('bis zum 26.02.2027'); this is the explicit deadline printed in the letter and requires no further calculation.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Threatened penalty (Zwangsgeld) if compliance deadline is missed",
+          "quote": "Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.",
+          "computation": "The Zwangsgeld is only announced (angedroht) as a consequence of missing the compliance deadline stated in the same sentence context, i.e. non-compliance by the 26.02.2027 deadline. It is not itself a due payment now, but a conditional fine tied to that same date.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": 5000
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WoA 21-ZwE-3307/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Bezirksamt Beispielchalcedon von Berlin",
+      "warnings": [
+        "This letter contains clearly fictitious/example data (invented district 'Beispielchalcedon', example email domain, placeholder IBAN labelled 'Landeshauptkasse Berlin (Muster)'), suggesting it may be a template or test document rather than a genuine official notice — verify its authenticity and the sender's real address/contact details before acting on it.",
+        "The quoted deemed-delivery rule states the fourth day after posting rather than the traditionally cited third day; this reflects a plausible recent change to §41 VwVfG, but it is worth double-checking the exact current wording of the Berlin administrative procedure act if the exact Widerspruch deadline is critical."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4857,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2526,
+      "cost_usd": 0.0594236,
+      "duration_ms": 49947,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

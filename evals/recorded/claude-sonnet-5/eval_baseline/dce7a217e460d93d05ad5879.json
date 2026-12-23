@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"4a83a733fce2bcf7f68d7deced38cb846c63c04667000ffac4c5f38faa38021d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:02:49+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Beispielturmalinscheid – Ordnungsamt\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-LHundG-0771/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File court action (Klage) against the dangerous-dog order\",\"quote\":\"Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.\",\"computation\":\"Letter is a general-authority order (Ordnungsamt, not tax/social law) governed by § 41 Abs. 2 VwVfG NRW. Posting day = letter's own date, 17.12.2026 (Thursday); no later stated posting day is given. NRW applies the 4-day deemed-delivery rule from 1 Jan 2025, and for general authorities (not tax law) the delivery day is NOT shifted off a weekend/holiday. 17.12.2026 + 4 days = 21.12.2026 (Monday) = deemed Bekanntgabe. The one-month Klage period (§ 74 VwGO) starts the next day (§ 31 Abs. 1 VwVfG NRW / § 187 Abs. 1 BGB), i.e. 22.12.2026, and ends on the day with the same number one month later: 21.01.2027 (Thursday), which is neither a weekend day nor a public holiday in NRW, so no further shift applies (§ 193 BGB / § 57 Abs. 2 VwGO).\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Keep dog 'Bruno' leashed (max. 2m) and muzzled outside the fenced property\",\"quote\":\"Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.\",\"computation\":\"The order states the leash/muzzle requirement applies 'ab sofort' (immediately), i.e. as soon as the order is known to the recipient. There is no counted deadline for this ongoing obligation; the earliest point it can be enforced is the letter's own date, 17.12.2026, with the duty continuing indefinitely thereafter (it is not a one-off deadline, so no single 'final day' truly applies).\",\"due_date\":\"2026-12-17\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The leash/muzzle requirement is an ongoing duty effective immediately ('ab sofort'), not a one-time deadline; the due_date given marks only the earliest point of effect, not an end date.\",\"The order states there is no Vorverfahren (Widerspruch), so the only remedy is Klage directly to the Verwaltungsgericht; this was respected in remedy_type.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Stadt Beispielturmalinscheid – Ordnungsamt",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-LHundG-0771/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File court action (Klage) against the dangerous-dog order",
+          "quote": "Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.",
+          "computation": "Letter is a general-authority order (Ordnungsamt, not tax/social law) governed by § 41 Abs. 2 VwVfG NRW. Posting day = letter's own date, 17.12.2026 (Thursday); no later stated posting day is given. NRW applies the 4-day deemed-delivery rule from 1 Jan 2025, and for general authorities (not tax law) the delivery day is NOT shifted off a weekend/holiday. 17.12.2026 + 4 days = 21.12.2026 (Monday) = deemed Bekanntgabe. The one-month Klage period (§ 74 VwGO) starts the next day (§ 31 Abs. 1 VwVfG NRW / § 187 Abs. 1 BGB), i.e. 22.12.2026, and ends on the day with the same number one month later: 21.01.2027 (Thursday), which is neither a weekend day nor a public holiday in NRW, so no further shift applies (§ 193 BGB / § 57 Abs. 2 VwGO).",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Keep dog 'Bruno' leashed (max. 2m) and muzzled outside the fenced property",
+          "quote": "Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.",
+          "computation": "The order states the leash/muzzle requirement applies 'ab sofort' (immediately), i.e. as soon as the order is known to the recipient. There is no counted deadline for this ongoing obligation; the earliest point it can be enforced is the letter's own date, 17.12.2026, with the duty continuing indefinitely thereafter (it is not a one-off deadline, so no single 'final day' truly applies).",
+          "due_date": "2026-12-17",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The leash/muzzle requirement is an ongoing duty effective immediately ('ab sofort'), not a one-time deadline; the due_date given marks only the earliest point of effect, not an end date.",
+        "The order states there is no Vorverfahren (Widerspruch), so the only remedy is Klage directly to the Verwaltungsgericht; this was respected in remedy_type."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5823,
+      "cache_read_tokens": 33741,
+      "cache_creation_tokens": 6665,
+      "cost_usd": 0.09164619999999998,
+      "duration_ms": 56237,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"56b8588090a822a2d5eaf0a5733d3f8ffdb38011706a810472132a78d82f1f5d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:21:54+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1318.4],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against provisional Elterngeld decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.\",\"computation\":\"Document dated Friday 2026-12-18, sent by post. Under § 37 Abs. 2 SGB X (as currently in force, letter itself cites the 4-day rule) the notice is deemed delivered (bekannt gegeben) on the 4th day after posting: 2026-12-18 + 4 days = 2026-12-22 (Tuesday, a normal business day, so no weekend/holiday shift applies). The one-month objection period begins the day after bekanntgabe (§ 187 Abs. 1 BGB), i.e. 2026-12-23, and ends, per § 188 Abs. 2 BGB, on the day of the following month that numerically corresponds to the bekanntgabe day (22nd): 2027-01-22. That date is a Friday, not a weekend/holiday in Bayern, so no shift is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Submit 2025 income tax assessment or profit/loss statement (EÜR)\",\"quote\":\"Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.\",\"computation\":\"The letter states an explicit calendar deadline: 'bis zum 12.02.2027'. 2027-02-12 falls on a Friday (checked via day-of-week offset from the known 2026-12-23 Wednesday reference), a normal business day in Bayern, so the date stands as printed.\",\"due_date\":\"2027-02-12\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG-26-118604\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Familienamt Musterachatkirchen – Elterngeldstelle\",\"warnings\":[\"The sender's and recipient's names and the place name ('Musterachatkirchen', 'Musterjadeit') are obviously placeholder/sample names, so double-check that this is the genuine original letter from the real Elterngeld office before relying on the dates or IBAN shown.\",\"The decision is only provisional; failing to submit the 2025 tax assessment or EÜR by the stated deadline could delay the final decision or risk a repayment claim ('zu viel gezahltes Elterngeld wäre zu erstatten'), but no specific repayment amount is yet named.\"]}",
+    "data": {
+      "amounts": [
+        1318.4
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against provisional Elterngeld decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.",
+          "computation": "Document dated Friday 2026-12-18, sent by post. Under § 37 Abs. 2 SGB X (as currently in force, letter itself cites the 4-day rule) the notice is deemed delivered (bekannt gegeben) on the 4th day after posting: 2026-12-18 + 4 days = 2026-12-22 (Tuesday, a normal business day, so no weekend/holiday shift applies). The one-month objection period begins the day after bekanntgabe (§ 187 Abs. 1 BGB), i.e. 2026-12-23, and ends, per § 188 Abs. 2 BGB, on the day of the following month that numerically corresponds to the bekanntgabe day (22nd): 2027-01-22. That date is a Friday, not a weekend/holiday in Bayern, so no shift is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Submit 2025 income tax assessment or profit/loss statement (EÜR)",
+          "quote": "Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.",
+          "computation": "The letter states an explicit calendar deadline: 'bis zum 12.02.2027'. 2027-02-12 falls on a Friday (checked via day-of-week offset from the known 2026-12-23 Wednesday reference), a normal business day in Bayern, so the date stands as printed.",
+          "due_date": "2027-02-12",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG-26-118604"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Familienamt Musterachatkirchen – Elterngeldstelle",
+      "warnings": [
+        "The sender's and recipient's names and the place name ('Musterachatkirchen', 'Musterjadeit') are obviously placeholder/sample names, so double-check that this is the genuine original letter from the real Elterngeld office before relying on the dates or IBAN shown.",
+        "The decision is only provisional; failing to submit the 2025 tax assessment or EÜR by the stated deadline could delay the final decision or risk a repayment claim ('zu viel gezahltes Elterngeld wäre zu erstatten'), but no specific repayment amount is yet named."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4614,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2155,
+      "cost_usd": 0.05550959999999999,
+      "duration_ms": 44387,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

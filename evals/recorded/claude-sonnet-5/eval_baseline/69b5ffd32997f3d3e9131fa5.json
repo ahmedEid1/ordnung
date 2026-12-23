@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"4c419b7c64e3f7e0a71d6c1dc9e95205de0345bd1b97fbe8a0aa86a8948f0731\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T05:16:12+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Stadt Moränenhusen\",\"document_date\":null,\"references\":[{\"label\":\"Wohngeldnummer\",\"value\":\"WG-0417-26\"}],\"amounts\":[2684],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Wohngeld rejection\",\"quote\":\"Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.\",\"computation\":\"The one-month Widerspruch period under § 84 VwGO / § 70 SGG starts on the day the decision is deemed 'bekannt gegeben' (notified). For a letter sent by a German authority within Germany, this is normally the 3rd day after posting under § 37 SGB X, unless that day falls on a weekend/holiday, in which case it shifts to the next business day. However, this letter carries no visible issue/document date at all, so neither the posting date nor the resulting notification date can be established. Without a start date, the one-month deadline (which would otherwise run per §§ 187 Abs. 1, 188 Abs. 2 BGB to the same-numbered day of the following month, shifted to the next business day under § 193 BGB if it fell on a Saturday, Sunday or SH public holiday) cannot be computed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter shows no document date anywhere in the header or body, so the exact deemed-delivery date and the resulting one-month Widerspruch deadline could not be calculated; the user should check the envelope postmark or ask the Wohngeldstelle for the issue date to establish the true deadline.\",\"The letter states a determined household income of 2.684,00 € used as the basis for the rejection; the user may want to verify this figure against the attached calculation sheet ('beigefügten Blatt') mentioned but not included here.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Stadt Moränenhusen",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Wohngeldnummer",
+          "value": "WG-0417-26"
+        }
+      ],
+      "amounts": [
+        2684
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Wohngeld rejection",
+          "quote": "Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.",
+          "computation": "The one-month Widerspruch period under § 84 VwGO / § 70 SGG starts on the day the decision is deemed 'bekannt gegeben' (notified). For a letter sent by a German authority within Germany, this is normally the 3rd day after posting under § 37 SGB X, unless that day falls on a weekend/holiday, in which case it shifts to the next business day. However, this letter carries no visible issue/document date at all, so neither the posting date nor the resulting notification date can be established. Without a start date, the one-month deadline (which would otherwise run per §§ 187 Abs. 1, 188 Abs. 2 BGB to the same-numbered day of the following month, shifted to the next business day under § 193 BGB if it fell on a Saturday, Sunday or SH public holiday) cannot be computed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter shows no document date anywhere in the header or body, so the exact deemed-delivery date and the resulting one-month Widerspruch deadline could not be calculated; the user should check the envelope postmark or ask the Wohngeldstelle for the issue date to establish the true deadline.",
+        "The letter states a determined household income of 2.684,00 € used as the basis for the rejection; the user may want to verify this figure against the attached calculation sheet ('beigefügten Blatt') mentioned but not included here."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2477,
+      "cache_read_tokens": 9415,
+      "cache_creation_tokens": 3752,
+      "cost_usd": 0.041669,
+      "duration_ms": 22998,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

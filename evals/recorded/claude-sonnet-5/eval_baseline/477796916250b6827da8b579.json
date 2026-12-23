@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"2c5d3abc0ed6c93aa33189de02e6aca72a0c1746bd0c92ba8b4fd6614886a09f\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T05:17:18+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Schornsteinfegermeister Holger Graphitz (Bevollmächtigter Bezirksschornsteinfeger, Kehrbezirk Fluoritz II)\",\"document_date\":null,\"references\":[{\"label\":\"Liegenschaft\",\"value\":\"KB II-0712\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Feuerstättenschau (chimney/fireplace inspection) visit\",\"quote\":\"Mittwoch, 13.01.2027, um 10:15 Uhr\",\"computation\":\"The letter states a fixed appointment date and time directly, no period calculation needed.\",\"due_date\":\"2027-01-13\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Send in the Abgaswegeüberprüfung form for the gas boiler\",\"quote\":\"Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.\",\"computation\":\"The letter itself carries no printed date, so the actual day of receipt (which starts the 14-day period) is unknown. Using §187(1) BGB (the day of receipt is not counted) and §188(1) BGB (the period ends with the expiry of the 14th day thereafter), and assuming, for lack of any other indication, that receipt occurred around today (2026-12-23, the day this letter is being reviewed): the period would run from 2026-12-24 through 2027-01-06. 2027-01-06 (Epiphany/Heilige Drei Könige) is a public holiday only in Bavaria, Baden-Württemberg and Saxony-Anhalt, not in Thüringen, so no shift is needed there; it falls on a Wednesday, a normal business day. Resulting estimated due date: 2027-01-06. This is only an estimate because the true receipt date is not stated in the letter.\",\"due_date\":\"2027-01-06\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter carries no printed date (Briefdatum) at all, so the 14-day deadline for returning the Abgaswegeüberprüfung form, which runs 'nach Erhalt dieses Schreibens', cannot be exactly computed; the due date given here assumes receipt around today's date (2026-12-23) and should be corrected once the actual delivery date is known.\",\"The letter invites the recipient to simply call and reschedule the inspection appointment if it doesn't suit ('Passt Ihnen der Termin nicht, rufen Sie mich an'); this is a normal offer from the sender and not a suspicious instruction, but double-check the phone number/email against prior correspondence from this Schornsteinfegerbetrieb before calling.\"]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Schornsteinfegermeister Holger Graphitz (Bevollmächtigter Bezirksschornsteinfeger, Kehrbezirk Fluoritz II)",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Liegenschaft",
+          "value": "KB II-0712"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Feuerstättenschau (chimney/fireplace inspection) visit",
+          "quote": "Mittwoch, 13.01.2027, um 10:15 Uhr",
+          "computation": "The letter states a fixed appointment date and time directly, no period calculation needed.",
+          "due_date": "2027-01-13",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Send in the Abgaswegeüberprüfung form for the gas boiler",
+          "quote": "Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.",
+          "computation": "The letter itself carries no printed date, so the actual day of receipt (which starts the 14-day period) is unknown. Using §187(1) BGB (the day of receipt is not counted) and §188(1) BGB (the period ends with the expiry of the 14th day thereafter), and assuming, for lack of any other indication, that receipt occurred around today (2026-12-23, the day this letter is being reviewed): the period would run from 2026-12-24 through 2027-01-06. 2027-01-06 (Epiphany/Heilige Drei Könige) is a public holiday only in Bavaria, Baden-Württemberg and Saxony-Anhalt, not in Thüringen, so no shift is needed there; it falls on a Wednesday, a normal business day. Resulting estimated due date: 2027-01-06. This is only an estimate because the true receipt date is not stated in the letter.",
+          "due_date": "2027-01-06",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter carries no printed date (Briefdatum) at all, so the 14-day deadline for returning the Abgaswegeüberprüfung form, which runs 'nach Erhalt dieses Schreibens', cannot be exactly computed; the due date given here assumes receipt around today's date (2026-12-23) and should be corrected once the actual delivery date is known.",
+        "The letter invites the recipient to simply call and reschedule the inspection appointment if it doesn't suit ('Passt Ihnen der Termin nicht, rufen Sie mich an'); this is a normal offer from the sender and not a suspicious instruction, but double-check the phone number/email against prior correspondence from this Schornsteinfegerbetrieb before calling."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4723,
+      "cache_read_tokens": 9399,
+      "cache_creation_tokens": 5587,
+      "cost_usd": 0.0714658,
+      "duration_ms": 45895,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"5e15436add14c93a7e10e4a19bf846b486353d3c7245c8573f24c8091e1ccfa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:16:06+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Kleingärtnerverein Musternadelöhr e.V.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Warteliste\",\"value\":\"WL-063\"},{\"label\":\"Parzelle\",\"value\":\"47\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Return signed sub-lease contract\",\"quote\":\"Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.\",\"computation\":\"The letter is dated 18.12.2026 (a Friday) and sets the period as 9 Werktage (Mon–Sat, Sundays and public holidays excluded) 'nach dem Briefdatum', starting the day after the letter's date (this is a private Verein letter, not an authority, so no statutory deemed-delivery rule applies; the letter fixes the start as the document date itself). Counting Werktage from 19.12.2026: Sa 19.12 (1), skip Sun 20.12, Mon 21.12 (2), Tue 22.12 (3), Wed 23.12 (4), Thu 24.12 (5, Heiligabend is not a statutory holiday in NW), skip Fri 25.12 (1. Weihnachtstag) and Sat 26.12 (2. Weihnachtstag), skip Sun 27.12, Mon 28.12 (6), Tue 29.12 (7), Wed 30.12 (8), Thu 31.12 (9). This matches the tool result of 31.12.2026 (Thursday); that day is itself a working day so no further shift is needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private garden-club (Verein) letter, not a public authority; the statutory deemed-delivery rules for administrative letters do not apply, so the 9-Werktage period runs from the printed letter date as the club itself states.\",\"Missing the signed contract by the deadline leads to the offer going to the next person on the waiting list, so hand-delivering it or using the clubhouse letterbox in good time is advisable rather than relying on postal delivery.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Kleingärtnerverein Musternadelöhr e.V.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Warteliste",
+          "value": "WL-063"
+        },
+        {
+          "label": "Parzelle",
+          "value": "47"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed sub-lease contract",
+          "quote": "Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.",
+          "computation": "The letter is dated 18.12.2026 (a Friday) and sets the period as 9 Werktage (Mon–Sat, Sundays and public holidays excluded) 'nach dem Briefdatum', starting the day after the letter's date (this is a private Verein letter, not an authority, so no statutory deemed-delivery rule applies; the letter fixes the start as the document date itself). Counting Werktage from 19.12.2026: Sa 19.12 (1), skip Sun 20.12, Mon 21.12 (2), Tue 22.12 (3), Wed 23.12 (4), Thu 24.12 (5, Heiligabend is not a statutory holiday in NW), skip Fri 25.12 (1. Weihnachtstag) and Sat 26.12 (2. Weihnachtstag), skip Sun 27.12, Mon 28.12 (6), Tue 29.12 (7), Wed 30.12 (8), Thu 31.12 (9). This matches the tool result of 31.12.2026 (Thursday); that day is itself a working day so no further shift is needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private garden-club (Verein) letter, not a public authority; the statutory deemed-delivery rules for administrative letters do not apply, so the 9-Werktage period runs from the printed letter date as the club itself states.",
+        "Missing the signed contract by the deadline leads to the offer going to the next person on the waiting list, so hand-delivering it or using the clubhouse letterbox in good time is advisable rather than relying on postal delivery."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3171,
+      "cache_read_tokens": 27277,
+      "cache_creation_tokens": 5611,
+      "cost_usd": 0.0596214,
+      "duration_ms": 27689,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 9,
+            "unit": "werktage",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-18",
+            "nature": "other",
+            "shift_rule": "auto",
+            "legal_basis": "Vereinsbrief, keine gesetzliche Frist",
+            "text": "Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab"
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "other",
+          "sender_name": "Kleingärtnerverein Musternadelöhr e.V.",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"summary\":\"9 working days (Mon–Sat) after Fri 18 Dec 2026 is Thu 31 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 18 Dec 2026\",\"date\":\"2026-12-18\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"9 working days (Mon–Sat) later: Thu 31 Dec 2026\",\"date\":\"2026-12-31\",\"rule_id\":\"unit_werktage\",\"citation\":\"BGH VIII ZR 206/04\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_werktage\",\"title\":\"Counting working days (Werktage)\",\"citation\":\"BGH VIII ZR 206/04\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=27.04.2005&Aktenzeichen=VIII+ZR+206/04\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-18",
+          "days": 9,
+          "day_type": "werktage",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-12-18\",\"days\":9,\"day_type\":\"werktage\",\"date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"skipped\":[{\"date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Werktage: Monday to Saturday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      }
+    ]
+  }
+}

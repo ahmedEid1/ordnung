@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a2e2c8f2c430e18ff42b9cec40eb8bf82181c17b3caf28fe592b856b93be96ce\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:40:25+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Musterspindel Robotics GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Employee ID\",\"value\":\"MR-1471\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Upload payroll documents (tax ID, social insurance number, health insurer confirmation, bank details)\",\"quote\":\"Please upload your tax identification number, your social insurance number, a confirmation from your health insurer and your bank details to the onboarding portal within 10 days of the date of this letter.\",\"computation\":\"This is a private employer's letter, so the statutory 'deemed delivery' fiction for authority mail does not apply; the period runs from the letter's own date. The triggering event is 'the date of this letter' (21 December 2026). Under §187(1) BGB, when a period is set from a specified day/event, that day itself is not counted, so counting starts on 22 December 2026. Counting 10 days: 22,23,24,25,26,27,28,29,30,31 December 2026 -> day 10 = 31 December 2026 (Thursday). 31 December is not a statutory public holiday in Nordrhein-Westfalen and not a weekend day, so no §193 BGB extension is needed. Due date: 2026-12-31.\",\"due_date\":\"2026-12-31\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter gives flexibility ('we will then agree a later date with you') if documents are missing by the deadline, so the computed due date is a soft internal deadline rather than a legally binding one; treat the confidence accordingly.\",\"Please double-check with HR whether the letter's own date (21 Dec) counts as day zero or day one of the 10-day period, since the phrase 'within 10 days of the date of this letter' is somewhat ambiguous.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Musterspindel Robotics GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Employee ID",
+          "value": "MR-1471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Upload payroll documents (tax ID, social insurance number, health insurer confirmation, bank details)",
+          "quote": "Please upload your tax identification number, your social insurance number, a confirmation from your health insurer and your bank details to the onboarding portal within 10 days of the date of this letter.",
+          "computation": "This is a private employer's letter, so the statutory 'deemed delivery' fiction for authority mail does not apply; the period runs from the letter's own date. The triggering event is 'the date of this letter' (21 December 2026). Under §187(1) BGB, when a period is set from a specified day/event, that day itself is not counted, so counting starts on 22 December 2026. Counting 10 days: 22,23,24,25,26,27,28,29,30,31 December 2026 -> day 10 = 31 December 2026 (Thursday). 31 December is not a statutory public holiday in Nordrhein-Westfalen and not a weekend day, so no §193 BGB extension is needed. Due date: 2026-12-31.",
+          "due_date": "2026-12-31",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter gives flexibility ('we will then agree a later date with you') if documents are missing by the deadline, so the computed due date is a soft internal deadline rather than a legally binding one; treat the confidence accordingly.",
+        "Please double-check with HR whether the letter's own date (21 Dec) counts as day zero or day one of the 10-day period, since the phrase 'within 10 days of the date of this letter' is somewhat ambiguous."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2149,
+      "cache_read_tokens": 9084,
+      "cache_creation_tokens": 3075,
+      "cost_usd": 0.0356148,
+      "duration_ms": 20599,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

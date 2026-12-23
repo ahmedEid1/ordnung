@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"2fc1e8a0875bc877413b5f806f4b18d1f576ccc2e77ecb3b01a6cbc69fc952bf\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:20:04+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"BKK Musterspessartin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"S204411873\"}],\"amounts\":[1494.2],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against hearing-aid cost decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.\",\"computation\":\"Letter dated Thu 17.12.2026, sent by ordinary post. Per the letter's own rule (current §37 Abs.2 SGB X, as amended): 'Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben.' Assuming handover to the postal service on the letter date (17.12.2026, day 0, not counted per §26 SGB X/§187 Abs.1 BGB), the 4th day after is 21.12.2026 (Mon) = date of deemed Bekanntgabe. The one-month Widerspruchsfrist (§84 SGG) begins the next day, 22.12.2026 (§26 SGB X, §187 Abs.1 BGB), and ends one month later on the day bearing the same number as the triggering event (§188 Abs.2 BGB), i.e. 21.01.2027. That date is a Thursday, not a Saturday/Sunday/public holiday in NRW, so no extension applies.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter states the health insurer will not cover the extra cost of the chosen premium hearing aids (battery/app-controlled, rechargeable), only the statutory Festbetrag of 1.494,20 €; the insured should check with the hearing-aid acoustician what the actual extra charge amounts to, as no concrete additional sum or payment date is given in this letter.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "BKK Musterspessartin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "S204411873"
+        }
+      ],
+      "amounts": [
+        1494.2
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against hearing-aid cost decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.",
+          "computation": "Letter dated Thu 17.12.2026, sent by ordinary post. Per the letter's own rule (current §37 Abs.2 SGB X, as amended): 'Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben.' Assuming handover to the postal service on the letter date (17.12.2026, day 0, not counted per §26 SGB X/§187 Abs.1 BGB), the 4th day after is 21.12.2026 (Mon) = date of deemed Bekanntgabe. The one-month Widerspruchsfrist (§84 SGG) begins the next day, 22.12.2026 (§26 SGB X, §187 Abs.1 BGB), and ends one month later on the day bearing the same number as the triggering event (§188 Abs.2 BGB), i.e. 21.01.2027. That date is a Thursday, not a Saturday/Sunday/public holiday in NRW, so no extension applies.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter states the health insurer will not cover the extra cost of the chosen premium hearing aids (battery/app-controlled, rechargeable), only the statutory Festbetrag of 1.494,20 €; the insured should check with the hearing-aid acoustician what the actual extra charge amounts to, as no concrete additional sum or payment date is given in this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3246,
+      "cache_read_tokens": 9511,
+      "cache_creation_tokens": 4368,
+      "cost_usd": 0.0518422,
+      "duration_ms": 32353,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

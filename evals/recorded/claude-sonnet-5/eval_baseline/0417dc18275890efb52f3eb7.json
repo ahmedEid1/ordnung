@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"6135c7903759fd21ce93f19f402bafee82d2f6f55349f88748fcc92ac7448a97\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:27:32+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Autowerkstatt Beispieltweed\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Auftrag\",\"value\":\"W-26-3318\"},{\"label\":\"Kennzeichen\",\"value\":\"SB-JM 411\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Vehicle inspection (HU/AU) and oil change appointment\",\"quote\":\"wie am Telefon besprochen, haben wir Ihren Wagen für die Hauptuntersuchung und den Ölwechsel eingeplant: Samstag, 09.01.2027, 08:15 Uhr.\",\"computation\":\"The letter states a fixed calendar date and time for the appointment: Saturday, 09.01.2027, 08:15. No period calculation is needed; the date is taken as printed. (09.01.2027 is indeed a Saturday, consistent with the letter.)\",\"due_date\":\"2027-01-09\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Bring vehicle registration document (and wheel-lock key if available)\",\"quote\":\"Bringen Sie bitte die Zulassungsbescheinigung Teil I und, falls vorhanden, den Schlüssel für das Felgenschloss mit.\",\"computation\":\"This is a preparation task tied to the same appointment date, 09.01.2027, so these items must be brought on that day.\",\"due_date\":\"2027-01-09\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Autowerkstatt Beispieltweed",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "W-26-3318"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "SB-JM 411"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Vehicle inspection (HU/AU) and oil change appointment",
+          "quote": "wie am Telefon besprochen, haben wir Ihren Wagen für die Hauptuntersuchung und den Ölwechsel eingeplant: Samstag, 09.01.2027, 08:15 Uhr.",
+          "computation": "The letter states a fixed calendar date and time for the appointment: Saturday, 09.01.2027, 08:15. No period calculation is needed; the date is taken as printed. (09.01.2027 is indeed a Saturday, consistent with the letter.)",
+          "due_date": "2027-01-09",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Bring vehicle registration document (and wheel-lock key if available)",
+          "quote": "Bringen Sie bitte die Zulassungsbescheinigung Teil I und, falls vorhanden, den Schlüssel für das Felgenschloss mit.",
+          "computation": "This is a preparation task tied to the same appointment date, 09.01.2027, so these items must be brought on that day.",
+          "due_date": "2027-01-09",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1657,
+      "cache_read_tokens": 16080,
+      "cache_creation_tokens": 2837,
+      "cost_usd": 0.031142000000000003,
+      "duration_ms": 16537,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

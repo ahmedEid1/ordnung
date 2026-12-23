@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"039df0490a5ecdef817463e1082ac4d41d292a169fc2400b7bc4df80922e21d9\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T05:28:36+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"residence_permit\",\"sender_name\":\"Landkreis Beispielwebstedt – Fachdienst Ausländerangelegenheiten\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-AE-26/4471\"}],\"items\":[{\"kind\":\"appointment\",\"title\":\"Rescheduled appointment for residence-permit extension\",\"quote\":\"Donnerstag, 14.01.2027, 09:10 Uhr\",\"computation\":\"The letter cancels the previous appointment of 05.01.2027 and states the new, fixed replacement appointment date and time directly: Thursday, 14.01.2027 at 09:10. No period calculation is needed since the date is given explicitly.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"warnings\":[\"The letter asks the recipient to call the office as soon as possible if the new appointment date (14.01.2027) does not work; there is no explicit deadline for that call, so no due date could be computed for it.\",\"The previous residence permit continues to be valid until a decision is made (Fiktionsbescheinigung/Fortgeltung), so no permit expiry date needs to be tracked separately from this appointment.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "residence_permit",
+      "sender_name": "Landkreis Beispielwebstedt – Fachdienst Ausländerangelegenheiten",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-AE-26/4471"
+        }
+      ],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Rescheduled appointment for residence-permit extension",
+          "quote": "Donnerstag, 14.01.2027, 09:10 Uhr",
+          "computation": "The letter cancels the previous appointment of 05.01.2027 and states the new, fixed replacement appointment date and time directly: Thursday, 14.01.2027 at 09:10. No period calculation is needed since the date is given explicitly.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "warnings": [
+        "The letter asks the recipient to call the office as soon as possible if the new appointment date (14.01.2027) does not work; there is no explicit deadline for that call, so no due date could be computed for it.",
+        "The previous residence permit continues to be valid until a decision is made (Fiktionsbescheinigung/Fortgeltung), so no permit expiry date needs to be tracked separately from this appointment."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1125,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1970,
+      "cost_usd": 0.0198796,
+      "duration_ms": 10987,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

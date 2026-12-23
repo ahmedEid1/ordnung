@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6bae942390801966ba6c070e81e06d82d00fb90d1a20f2ea85ddee78e98d416b\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T06:23:49+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[38,1004,512],\"contract\":null,\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Musteronyxförde\",\"document_date\":\"2026-12-17\",\"remedy_type\":\"widerspruch\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"21304//0088172\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Änderungsbescheid\",\"quote\":\"Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.\",\"computation\":\"Letter dated Thursday 17.12.2026, sent by post; no separate posting date given, so it is assumed the letter was handed to the post on the document date. Statutory delivery fiction (page 2): a postal notice from a German authority counts as delivered on the 4th day after posting. 17.12.2026 + 4 days = 21.12.2026 (Monday), which is not a Saturday, Sunday or SH public holiday, so Bekanntgabe = 21.12.2026. Per §187(1) BGB the day of Bekanntgabe itself is not counted; the one-month Widerspruchsfrist (§188(2) BGB) therefore ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 21.01.2027. 21.01.2027 is a Thursday, not a Saturday, Sunday or holiday, so no extension under §193 BGB applies.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Jobcenter pays December back-payment of €38.00\",\"quote\":\"Den Unterschiedsbetrag von 38,00 € für Dezember überweisen wir in den nächsten Tagen.\",\"computation\":\"The letter only states the back-payment will be transferred 'in den nächsten Tagen' (in the next few days) without giving a specific calendar date or deadline, and this is an action by the Jobcenter, not an obligation of the recipient; no exact due date can be computed from the text.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":38}],\"warnings\":[\"The 4-day postal delivery fiction was applied assuming the letter was posted on its printed date (17.12.2026); if the actual Aufgabe zur Post (postmark) date differs, the Widerspruchsfrist end date of 2027-01-21 would shift accordingly.\",\"The exact payment date for the €38.00 December back-payment is not given ('in den nächsten Tagen'), so no firm due date could be determined for it.\"]}",
+    "data": {
+      "amounts": [
+        38,
+        1004,
+        512
+      ],
+      "contract": null,
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Musteronyxförde",
+      "document_date": "2026-12-17",
+      "remedy_type": "widerspruch",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "21304//0088172"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Änderungsbescheid",
+          "quote": "Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.",
+          "computation": "Letter dated Thursday 17.12.2026, sent by post; no separate posting date given, so it is assumed the letter was handed to the post on the document date. Statutory delivery fiction (page 2): a postal notice from a German authority counts as delivered on the 4th day after posting. 17.12.2026 + 4 days = 21.12.2026 (Monday), which is not a Saturday, Sunday or SH public holiday, so Bekanntgabe = 21.12.2026. Per §187(1) BGB the day of Bekanntgabe itself is not counted; the one-month Widerspruchsfrist (§188(2) BGB) therefore ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 21.01.2027. 21.01.2027 is a Thursday, not a Saturday, Sunday or holiday, so no extension under §193 BGB applies.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Jobcenter pays December back-payment of €38.00",
+          "quote": "Den Unterschiedsbetrag von 38,00 € für Dezember überweisen wir in den nächsten Tagen.",
+          "computation": "The letter only states the back-payment will be transferred 'in den nächsten Tagen' (in the next few days) without giving a specific calendar date or deadline, and this is an action by the Jobcenter, not an obligation of the recipient; no exact due date can be computed from the text.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 38
+        }
+      ],
+      "warnings": [
+        "The 4-day postal delivery fiction was applied assuming the letter was posted on its printed date (17.12.2026); if the actual Aufgabe zur Post (postmark) date differs, the Widerspruchsfrist end date of 2027-01-21 would shift accordingly.",
+        "The exact payment date for the €38.00 December back-payment is not given ('in den nächsten Tagen'), so no firm due date could be determined for it."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2658,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2343,
+      "cost_usd": 0.0367016,
+      "duration_ms": 25340,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

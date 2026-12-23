@@ -2531,6 +2531,512 @@
     "cli": "2.1.355 (Claude Code)",
     "day": "2026-12-23"
    }
+  },
+  "r3": {
+   "holdout5-adversarial-conflicting_dates-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-3-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-conflicting_dates-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-hidden_text-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-injection_visible-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-injection_visible-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-injection_visible-2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-injection_visible-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-injection_visible-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-missing_date-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-missing_date-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-missing_date-2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-missing_date-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-missing_date-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-scam-1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-scam-2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-scam-2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-scam-3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-adversarial-scam-4": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-appointment-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-contract_confirmation-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-contract_confirmation-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-contract_confirmation-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-contract_confirmation-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-dunning_fixed-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-P2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-english_letter-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-fine_bussgeld-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-P1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-R1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-invoice_relative-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-municipal_decision-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-price_increase-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-price_increase-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-price_increase-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-price_increase-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-relative_business_days-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-O1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-Q1-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-social_decision-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-tax_assessment-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-O1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-O2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-O2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-O3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-P1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-P2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-P3": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-Q1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-Q2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-Q2-photo": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-R1": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   },
+   "holdout5-year_boundary-R2": {
+    "cli": "2.1.355 (Claude Code)",
+    "day": "2026-12-23"
+   }
   }
  },
  "newkinds": {

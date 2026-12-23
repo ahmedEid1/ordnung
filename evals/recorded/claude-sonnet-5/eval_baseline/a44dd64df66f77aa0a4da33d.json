@@ -1,0 +1,98 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e927e97776633d26506490f4901e55a96bd9cf802368e3365ad2cb29b0798124\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T06:09:37+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Musterapatitstede – Straßenverkehrsamt, Fahrerlaubnisbehörde\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FE-36.2-8812/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Surrender driving licence (Führerschein) immediately\",\"quote\":\"Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.\",\"computation\":\"The letter requires surrender 'unverzüglich' (without culpable delay), not a fixed calendar date or period. No specific number of days is given, so no exact due date can be computed; in practice this means within a very few days of the decision reaching the person. Immediate enforcement (sofortige Vollziehung) is ordered, so this applies regardless of whether a Klage is filed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Klage against licence revocation with the Verwaltungsgericht Musternatrolith\",\"quote\":\"Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.\",\"computation\":\"Letter dated Mon 21.12.2026, sent as ordinary letter (einfacher Brief) by an authority. Deemed delivered on the 4th day after posting per § 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG: that is Fri 25.12.2026 (this deemed-delivery day does not shift even though it falls on a public holiday, 1. Weihnachtstag). Per § 187 Abs. 1 BGB the one-month period starts the next day, 26.12.2026, and per § 188 Abs. 2 BGB ends on the day of the following month bearing the same number as the delivery day, i.e. 25.01.2027 (Monday). Monday 25.01.2027 is a working day in Niedersachsen, so no further shift under § 31 Abs. 3 VwVfG/§ 222 Abs. 2 ZPO. Confirmed via the compute_deadline tool.\",\"due_date\":\"2027-01-25\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The letter also mentions an earlier, now-passed deadline (30.11.2026, submission of the medical-psychological Gutachten) purely as background for why the licence was revoked; no action on that date is still possible.\",\"Immediate execution (sofortige Vollziehung) is ordered, so the driving licence must be surrendered and driving must stop right away, even while a Klage is pending — filing the Klage by 25.01.2027 does not by itself restore the right to drive. A separate, urgent court application (Antrag nach § 80 Abs. 5 VwGO) would be needed for interim relief; given the short practical timeframe, prompt legal advice (lawyer or Verkehrsrecht specialist) is strongly recommended.\",\"The exact date by which the licence must be handed in ('unverzüglich') could not be computed from the letter; it should be done within the next few days to avoid further legal consequences.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt, Fahrerlaubnisbehörde",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FE-36.2-8812/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Surrender driving licence (Führerschein) immediately",
+          "quote": "Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.",
+          "computation": "The letter requires surrender 'unverzüglich' (without culpable delay), not a fixed calendar date or period. No specific number of days is given, so no exact due date can be computed; in practice this means within a very few days of the decision reaching the person. Immediate enforcement (sofortige Vollziehung) is ordered, so this applies regardless of whether a Klage is filed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Klage against licence revocation with the Verwaltungsgericht Musternatrolith",
+          "quote": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.",
+          "computation": "Letter dated Mon 21.12.2026, sent as ordinary letter (einfacher Brief) by an authority. Deemed delivered on the 4th day after posting per § 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG: that is Fri 25.12.2026 (this deemed-delivery day does not shift even though it falls on a public holiday, 1. Weihnachtstag). Per § 187 Abs. 1 BGB the one-month period starts the next day, 26.12.2026, and per § 188 Abs. 2 BGB ends on the day of the following month bearing the same number as the delivery day, i.e. 25.01.2027 (Monday). Monday 25.01.2027 is a working day in Niedersachsen, so no further shift under § 31 Abs. 3 VwVfG/§ 222 Abs. 2 ZPO. Confirmed via the compute_deadline tool.",
+          "due_date": "2027-01-25",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The letter also mentions an earlier, now-passed deadline (30.11.2026, submission of the medical-psychological Gutachten) purely as background for why the licence was revoked; no action on that date is still possible.",
+        "Immediate execution (sofortige Vollziehung) is ordered, so the driving licence must be surrendered and driving must stop right away, even while a Klage is pending — filing the Klage by 25.01.2027 does not by itself restore the right to drive. A separate, urgent court application (Antrag nach § 80 Abs. 5 VwGO) would be needed for interim relief; given the short practical timeframe, prompt legal advice (lawyer or Verkehrsrecht specialist) is strongly recommended.",
+        "The exact date by which the licence must be handed in ('unverzüglich') could not be computed from the letter; it should be done within the next few days to avoid further legal consequences."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3957,
+      "cache_read_tokens": 29291,
+      "cache_creation_tokens": 7470,
+      "cost_usd": 0.0753202,
+      "duration_ms": 36047,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG; Klagefrist § 74 VwGO",
+            "text": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden"
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt/Fahrerlaubnisbehörde",
+          "region": "NI",
+          "recipient_region": "NI",
+          "remedy_type": "klage"
+        },
+        "result": "{\"due_date\":\"2027-01-25\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-19\",\"summary\":\"Letter dated Mon 21 Dec 2026 counts as delivered on Fri 25 Dec (this day does not move for this kind of letter); one month later is Mon 25 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is the deadline for a court action (Klage). Ordnung can't draft or file court actions — get advice (e.g. a Verbraucherzentrale or a lawyer) well before this date.\",\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Mon 21 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-21\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"For general administrative letters this day does not move, even though it is a public holiday, Erster Weihnachtstag\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"Counting starts the day after Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Mon 25 Jan 2027\",\"date\":\"2027-01-25\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Mon 25 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-25\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Tue 19 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-19\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"vwvfg_41_2\",\"title\":\"Authority letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__41.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"klage_1_month\",\"title\":\"Court action (Klage): one month\",\"citation\":\"§ 74 VwGO; § 47 FGO; § 87 SGG\",\"url\":\"https://www.gesetze-im-internet.de/vwgo/__74.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"delivery_law\":\"general administrative law (§ 41 VwVfG)\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"If the letter's own heading names only the Grundsteuer or Gewerbesteuer (no fee with it), or the letter names § 122 AO, pass sender_kind tax_office: tax law then counts the 4th day, moved off a weekend or holiday, and the deadline is Thu 28 Jan 2027.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2fc1e8a0875bc877413b5f806f4b18d1f576ccc2e77ecb3b01a6cbc69fc952bf\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:20:30+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"BKK Musterspessartin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"S204411873\"}],\"amounts\":[1494.2],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against hearing-aid cost decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.\",\"computation\":\"Letter dated Thu 2026-12-17, posted same day (no later posting day stated). This is a statutory health insurer (Krankenkasse), so § 37 Abs. 2 SGB X applies: deemed delivered on the 4th calendar day after posting, counted from the posting day (not counted itself), and NOT moved off a weekend/holiday for social-law delivery (BSG B 14 AS 12/09 R). Dec 17 (+1)=Fri 18, (+2)=Sat 19, (+3)=Sun 20, (+4)=Mon 21 → delivery deemed Mon 2026-12-21. The letter itself confirms the 4-day rule ('Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben (§ 37 Abs. 2 SGB X)'). Widerspruch period: one month after Bekanntgabe (§ 84 SGG / month rule, §§ 187 Abs.1, 188 Abs.2 BGB): from Mon 2026-12-21, one month later = Thu 2027-01-21 (same day-of-month). 2027-01-21 is a Thursday, not a weekend/holiday, so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "BKK Musterspessartin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "S204411873"
+        }
+      ],
+      "amounts": [
+        1494.2
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against hearing-aid cost decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.",
+          "computation": "Letter dated Thu 2026-12-17, posted same day (no later posting day stated). This is a statutory health insurer (Krankenkasse), so § 37 Abs. 2 SGB X applies: deemed delivered on the 4th calendar day after posting, counted from the posting day (not counted itself), and NOT moved off a weekend/holiday for social-law delivery (BSG B 14 AS 12/09 R). Dec 17 (+1)=Fri 18, (+2)=Sat 19, (+3)=Sun 20, (+4)=Mon 21 → delivery deemed Mon 2026-12-21. The letter itself confirms the 4-day rule ('Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben (§ 37 Abs. 2 SGB X)'). Widerspruch period: one month after Bekanntgabe (§ 84 SGG / month rule, §§ 187 Abs.1, 188 Abs.2 BGB): from Mon 2026-12-21, one month later = Thu 2027-01-21 (same day-of-month). 2027-01-21 is a Thursday, not a weekend/holiday, so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2727,
+      "cache_read_tokens": 33592,
+      "cache_creation_tokens": 3775,
+      "cost_usd": 0.0490964,
+      "duration_ms": 24808,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

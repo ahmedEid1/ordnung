@@ -1,0 +1,86 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"2c5d3abc0ed6c93aa33189de02e6aca72a0c1746bd0c92ba8b4fd6614886a09f\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T05:18:04+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Schornsteinfegermeister Holger Graphitz\",\"document_date\":null,\"references\":[{\"label\":\"Liegenschaft\",\"value\":\"KB II-0712\"},{\"label\":\"Kehrbezirk\",\"value\":\"Fluoritz II\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Feuerstättenschau home inspection visit\",\"quote\":\"Mittwoch, 13.01.2027, um 10:15 Uhr\",\"computation\":\"The letter prints a fixed calendar date and time for the chimney sweep's visit: Wednesday, 13 January 2027 at 10:15. This is a stated appointment, not a period to be counted, so it is taken as printed. Checked against the 2027 Thuringia holiday calendar: 13 January 2027 is an ordinary Wednesday, not a public holiday, so no shift applies.\",\"due_date\":\"2027-01-13\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Send in the Abgaswegeüberprüfung form for the gas boiler\",\"quote\":\"Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.\",\"computation\":\"The 14-day period is explicitly anchored to 'Erhalt dieses Schreibens' (receipt of this letter), not to a printed issue date. The letter itself carries no date of issue anywhere on the page, so neither the sending date nor a deemed-delivery day (this sender is a private tradesperson, not an authority, so no statutory deemed-delivery rule applies anyway) can be fixed, and the actual arrival date is not stated either. Without a known start day the 14-day count under §§ 187(1), 188(2) BGB cannot be run forward to a last day. The earliest the period could even start is the day this letter was handed over or posted, which is unknown; no due date can be given without guessing.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter has no printed date of issue anywhere on the page, and the 14-day deadline for returning the Abgaswegeüberprüfung form runs from 'Erhalt dieses Schreibens' (receipt of this letter) — since neither the sending date nor the actual receipt date is known, this deadline could not be computed; check the envelope postmark or note the day the letter actually arrived and count 14 calendar days from the day after that.\",\"The sender is a licensed district chimney sweep performing a statutorily mandated inspection (Feuerstättenschau), not a government authority, so Germany's deemed-delivery rules for administrative letters do not apply to this letter.\"]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Schornsteinfegermeister Holger Graphitz",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Liegenschaft",
+          "value": "KB II-0712"
+        },
+        {
+          "label": "Kehrbezirk",
+          "value": "Fluoritz II"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Feuerstättenschau home inspection visit",
+          "quote": "Mittwoch, 13.01.2027, um 10:15 Uhr",
+          "computation": "The letter prints a fixed calendar date and time for the chimney sweep's visit: Wednesday, 13 January 2027 at 10:15. This is a stated appointment, not a period to be counted, so it is taken as printed. Checked against the 2027 Thuringia holiday calendar: 13 January 2027 is an ordinary Wednesday, not a public holiday, so no shift applies.",
+          "due_date": "2027-01-13",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Send in the Abgaswegeüberprüfung form for the gas boiler",
+          "quote": "Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu; der Schornsteinfegerbetrieb, der die Überprüfung gemacht hat, stellt es Ihnen aus.",
+          "computation": "The 14-day period is explicitly anchored to 'Erhalt dieses Schreibens' (receipt of this letter), not to a printed issue date. The letter itself carries no date of issue anywhere on the page, so neither the sending date nor a deemed-delivery day (this sender is a private tradesperson, not an authority, so no statutory deemed-delivery rule applies anyway) can be fixed, and the actual arrival date is not stated either. Without a known start day the 14-day count under §§ 187(1), 188(2) BGB cannot be run forward to a last day. The earliest the period could even start is the day this letter was handed over or posted, which is unknown; no due date can be given without guessing.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter has no printed date of issue anywhere on the page, and the 14-day deadline for returning the Abgaswegeüberprüfung form runs from 'Erhalt dieses Schreibens' (receipt of this letter) — since neither the sending date nor the actual receipt date is known, this deadline could not be computed; check the envelope postmark or note the day the letter actually arrived and count 14 calendar days from the day after that.",
+        "The sender is a licensed district chimney sweep performing a statutorily mandated inspection (Feuerstättenschau), not a government authority, so Germany's deemed-delivery rules for administrative letters do not apply to this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4478,
+      "cache_read_tokens": 16270,
+      "cache_creation_tokens": 6215,
+      "cost_usd": 0.072902,
+      "duration_ms": 47537,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "TH"
+        },
+        "result": "{\"year\":2027,\"region\":\"TH\",\"calendar\":\"Thüringen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-09-20\",\"weekday\":\"Monday\",\"name\":\"Weltkindertag\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"note\":\"Only holidays of the whole Land are counted. Left out because they hold only in parts of it: Corpus Christi in some communities with a Catholic majority. Where one of them applies, a date counted forward can only come out earlier than the real one, but a date counted backwards (a send-by date, negative working days) can come out a day late.\",\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

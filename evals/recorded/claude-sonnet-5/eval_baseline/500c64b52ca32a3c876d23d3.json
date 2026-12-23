@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"64d2d9098037718fa98cf21458f687a43390d3cb6d755000ff11bb2fd4db8926\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T05:49:35+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[300,25,3.5,328.5],\"contract\":null,\"kind\":\"fine\",\"sender_name\":\"Landratsamt Musterpyritzell – Amt für Abfallrecht, Bußgeldstelle\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"AbfR 26-0412-OW\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Landratsamt Musterpyritzell.\",\"computation\":\"This is a Bußgeldbescheid with formal delivery (Postzustellungsurkunde). The envelope scan on page 2 states 'zugestellt am 23.12.2026', a Wednesday, which is the authoritative delivery day for formal delivery (no 3rd/4th-day rule, no weekend adjustment of the delivery day itself). Under §§ 187 Abs. 1, 188 Abs. 2 BGB (applied via § 46 OWiG / § 43 StPO), the day of delivery (23.12.2026) is not counted; the two-week period runs to the same weekday two weeks later: 23.12.2026 + 14 days = 06.01.2027 (Wednesday). 06.01.2027 is Epiphany (Heilige Drei Könige), a public holiday in Baden-Württemberg, where the Landratsamt sits. Per § 43 Abs. 2 StPO (applicable via § 46 OWiG), a period ending on a public holiday moves to the next working day: Thursday 07.01.2027.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine (Geldbuße, Gebühr, Auslagen) once the notice is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE96 6605 0000 0007 9312 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is expressly conditional on the Bescheid becoming rechtskräftig (final), which happens if no timely Einspruch is filed. The Einspruch deadline is 07.01.2027 (see previous item); assuming no objection is lodged, the notice becomes final the next day, 08.01.2027. The letter then gives two weeks to pay: counting from 08.01.2027 (day of the triggering event not counted, § 187 Abs. 1 BGB), two weeks later on the same weekday is 22.01.2027 (Friday), which is not a weekend day or public holiday in BW, so no further adjustment is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":328.5}],\"warnings\":[\"The payment deadline (22.01.2027) is contingent on the notice becoming final, i.e. on no Einspruch being filed by 07.01.2027; if an Einspruch is filed, this payment obligation does not arise on this timeline.\",\"The letter mentions that a separate notice will be issued for the costs of removing the waste ('Die Abfälle wurden auf Ihre Kosten beseitigt; darüber erhalten Sie einen eigenen Bescheid.') — that separate notice is not covered by this record.\"]}",
+    "data": {
+      "amounts": [
+        300,
+        25,
+        3.5,
+        328.5
+      ],
+      "contract": null,
+      "kind": "fine",
+      "sender_name": "Landratsamt Musterpyritzell – Amt für Abfallrecht, Bußgeldstelle",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "AbfR 26-0412-OW"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Landratsamt Musterpyritzell.",
+          "computation": "This is a Bußgeldbescheid with formal delivery (Postzustellungsurkunde). The envelope scan on page 2 states 'zugestellt am 23.12.2026', a Wednesday, which is the authoritative delivery day for formal delivery (no 3rd/4th-day rule, no weekend adjustment of the delivery day itself). Under §§ 187 Abs. 1, 188 Abs. 2 BGB (applied via § 46 OWiG / § 43 StPO), the day of delivery (23.12.2026) is not counted; the two-week period runs to the same weekday two weeks later: 23.12.2026 + 14 days = 06.01.2027 (Wednesday). 06.01.2027 is Epiphany (Heilige Drei Könige), a public holiday in Baden-Württemberg, where the Landratsamt sits. Per § 43 Abs. 2 StPO (applicable via § 46 OWiG), a period ending on a public holiday moves to the next working day: Thursday 07.01.2027.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine (Geldbuße, Gebühr, Auslagen) once the notice is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE96 6605 0000 0007 9312 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is expressly conditional on the Bescheid becoming rechtskräftig (final), which happens if no timely Einspruch is filed. The Einspruch deadline is 07.01.2027 (see previous item); assuming no objection is lodged, the notice becomes final the next day, 08.01.2027. The letter then gives two weeks to pay: counting from 08.01.2027 (day of the triggering event not counted, § 187 Abs. 1 BGB), two weeks later on the same weekday is 22.01.2027 (Friday), which is not a weekend day or public holiday in BW, so no further adjustment is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": 328.5
+        }
+      ],
+      "warnings": [
+        "The payment deadline (22.01.2027) is contingent on the notice becoming final, i.e. on no Einspruch being filed by 07.01.2027; if an Einspruch is filed, this payment obligation does not arise on this timeline.",
+        "The letter mentions that a separate notice will be issued for the costs of removing the waste ('Die Abfälle wurden auf Ihre Kosten beseitigt; darüber erhalten Sie einen eigenen Bescheid.') — that separate notice is not covered by this record."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4809,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2453,
+      "cost_usd": 0.0610598,
+      "duration_ms": 44287,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

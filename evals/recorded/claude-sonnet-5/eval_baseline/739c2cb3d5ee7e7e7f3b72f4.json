@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"5e15436add14c93a7e10e4a19bf846b486353d3c7245c8573f24c8091e1ccfa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:15:36+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Kleingärtnerverein Musternadelöhr e.V.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Warteliste\",\"value\":\"WL-063\"},{\"label\":\"Parzelle\",\"value\":\"47\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Return signed sublease contract (Unterpachtvertrag)\",\"quote\":\"Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.\",\"computation\":\"Letter is dated Friday 18.12.2026. The period is set 'nach dem Briefdatum' (after the letter date), so per §187 I BGB the letter date itself (18.12.) is not counted and counting starts on 19.12.2026. The letter defines 'Werktage' itself as all days Monday through Saturday, excluding Sundays and public holidays. Applying NRW public holidays: 19.12 (Sat)=Werktag#1; 20.12 (Sun) skipped; 21.12 (Mon)=#2; 22.12 (Tue)=#3; 23.12 (Wed)=#4; 24.12 (Thu, Christmas Eve, not a statutory holiday in NRW)=#5; 25.12 (Fri, Christmas Day, holiday) skipped; 26.12 (Sat, 2. Weihnachtsfeiertag, holiday) skipped; 27.12 (Sun) skipped; 28.12 (Mon)=#6; 29.12 (Tue)=#7; 30.12 (Wed)=#8; 31.12 (Thu, Silvester, not a statutory holiday in NRW)=#9. The 9th Werktag is Thursday 31.12.2026, so the signed contract must reach the board (or the clubhouse letterbox) by that day.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private club (Kleingärtnerverein) letter, not a public authority, so no statutory legal-remedy or delivery-fiction rules apply; the 9-Werktage deadline and its counting are defined solely by the club itself in the letter's own wording.\",\"The letter does not state the annual Pacht (lease fee) or other contract amounts, so no amounts could be extracted; check the attached Unterpachtvertrag for the actual sums.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Kleingärtnerverein Musternadelöhr e.V.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Warteliste",
+          "value": "WL-063"
+        },
+        {
+          "label": "Parzelle",
+          "value": "47"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed sublease contract (Unterpachtvertrag)",
+          "quote": "Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.",
+          "computation": "Letter is dated Friday 18.12.2026. The period is set 'nach dem Briefdatum' (after the letter date), so per §187 I BGB the letter date itself (18.12.) is not counted and counting starts on 19.12.2026. The letter defines 'Werktage' itself as all days Monday through Saturday, excluding Sundays and public holidays. Applying NRW public holidays: 19.12 (Sat)=Werktag#1; 20.12 (Sun) skipped; 21.12 (Mon)=#2; 22.12 (Tue)=#3; 23.12 (Wed)=#4; 24.12 (Thu, Christmas Eve, not a statutory holiday in NRW)=#5; 25.12 (Fri, Christmas Day, holiday) skipped; 26.12 (Sat, 2. Weihnachtsfeiertag, holiday) skipped; 27.12 (Sun) skipped; 28.12 (Mon)=#6; 29.12 (Tue)=#7; 30.12 (Wed)=#8; 31.12 (Thu, Silvester, not a statutory holiday in NRW)=#9. The 9th Werktag is Thursday 31.12.2026, so the signed contract must reach the board (or the clubhouse letterbox) by that day.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private club (Kleingärtnerverein) letter, not a public authority, so no statutory legal-remedy or delivery-fiction rules apply; the 9-Werktage deadline and its counting are defined solely by the club itself in the letter's own wording.",
+        "The letter does not state the annual Pacht (lease fee) or other contract amounts, so no amounts could be extracted; check the attached Unterpachtvertrag for the actual sums."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4689,
+      "cache_read_tokens": 9356,
+      "cache_creation_tokens": 5604,
+      "cost_usd": 0.0711852,
+      "duration_ms": 41469,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
