@@ -48,7 +48,7 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   vom …", "Ihr Verfahren hat vor dem 1. Januar 2025 begonnen").
 - **An invoice's payment period is seen beside a later printed date in more letters.** "Innerhalb von 21 Tagen ab
   Rechnungsdatum ohne Abzug" with a later "Zahlungsziel: …" below went unnoticed when the line broke between "ohne" and
-  "Abzug" or a table stood above; now the earlier date counts and both are named. "14 Tage netto" and a label without a
+  "Abzug" or right after a label's colon, or when a table stood above; now the earlier date counts and both are named. "14 Tage netto" and a label without a
   colon ("Zahlungsziel 12.03.2026") count too, but never against an instalment or a sum collected from your account.
 - **An older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern counts the 3rd day.** Those Länder keep
   the old rule for a matter begun before their switch in 2025. When the letter gives that day in words Ordnung knows
