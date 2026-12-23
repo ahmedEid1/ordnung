@@ -33,7 +33,16 @@ from typing import Any, Literal, NamedTuple
 
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
-from ordnung.ingest.conflicts import Rival, find_rivals, law_rivals, rival_due, settle, settle_law
+from ordnung.ingest.conflicts import (
+    Rival,
+    Statements,
+    find_rivals,
+    law_rivals,
+    rival_due,
+    rival_statements,
+    settle,
+    settle_law,
+)
 from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.gaps import (
     CHECK_SLOT,
@@ -101,7 +110,16 @@ from ordnung.ingest.verify import (
     working_day_consistency,
     wrongly_passed,
 )
-from ordnung.ingest.weekdays import WeekdaySlip, find_slip, settle_slip
+from ordnung.ingest.weekdays import (
+    WeekdaySlip,
+    WrittenDays,
+    find_slip,
+    moved_start,
+    settle_slip,
+    settle_start,
+    start_slips,
+    written_days,
+)
 from ordnung.models import (
     DOCUMENT_KINDS,
     HIGH_STAKES_KINDS,
@@ -219,7 +237,9 @@ class VerifiedItem:
     that dates the objection, the period the letter's own remedy notice gives
     (:func:`~ordnung.ingest.gaps.notice_rival`), a rival only when it ends weeks earlier. ``slip``: the weekday the
     letter writes beside the to-do's date, when the calendar says otherwise
-    (:func:`~ordnung.ingest.weekdays.find_slip`), settled there too."""
+    (:func:`~ordnung.ingest.weekdays.find_slip`), settled there too. ``start_slips``: the days the letter writes with a
+    weekday that is not theirs (:func:`~ordnung.ingest.weekdays.start_slips`), one of which its period may count
+    from."""
 
     item: ExtractedItem
     evidence: Evidence
@@ -229,6 +249,7 @@ class VerifiedItem:
     day_evidence: Evidence | None = None
     notice: Rival | None = None
     slip: WeekdaySlip | None = None
+    start_slips: tuple[WeekdaySlip, ...] = ()
 
     @property
     def all_evidence(self) -> list[Evidence]:
@@ -453,6 +474,23 @@ def consistency_reasons(
     return tuple(reason for reason in found if not _stated_in_document(item, reason, pages, letter_date))
 
 
+@dataclass(frozen=True)
+class LetterScan:
+    """What every to-do of a letter is held against, read from its whole text once (:func:`letter_scan`): the
+    statements that may date its obligation too, the dates it writes with their weekdays, and those with another
+    day's weekday."""
+
+    statements: Statements
+    days: WrittenDays
+    starts: tuple[WeekdaySlip, ...]
+
+
+def letter_scan(pages: Sequence[PageInput]) -> LetterScan:
+    """The :class:`LetterScan` of a letter's pages."""
+    days = written_days(pages)
+    return LetterScan(rival_statements(pages), days, start_slips(days))
+
+
 def _verify_item(
     doc_id: str,
     item: ExtractedItem,
@@ -463,7 +501,9 @@ def _verify_item(
     index: int,
     trace: Span,
     letter_date: date | None = None,
+    scan: LetterScan | None = None,
 ) -> VerifiedItem:
+    scan = letter_scan(pages) if scan is None else scan
     with trace.span("verify", "Quote", key=f"item:{key}") as step:
         evidence, check = check_quote(doc_id, item.quote, pages)
         reasons = consistency_reasons(item, pages, letter_date=letter_date)
@@ -472,7 +512,7 @@ def _verify_item(
         evidence = evidence.model_copy(update={"value_consistent": not reasons})
         day = day_evidence(doc_id, item, pages)
         step.set(**facts.quote("item", evidence, check, index=index, reasons=reasons, slot_key=key))
-    rivals = find_rivals(item, others, pages)
+    rivals = find_rivals(item, others, pages, scan.statements)
     return VerifiedItem(
         item=item,
         evidence=evidence,
@@ -480,7 +520,8 @@ def _verify_item(
         slot_key=key,
         rivals=rivals,
         day_evidence=day,
-        slip=find_slip(item, pages),
+        slip=find_slip(item, pages, scan.days),
+        start_slips=scan.starts,
     )
 
 
@@ -536,6 +577,7 @@ def verify_extraction(
     found incomplete adds what was wrong and which to-do it got (:func:`ordnung.trace.facts.reading_check`).
     """
     letter_date = _iso_date(extraction.document_date)
+    scan = letter_scan(pages)
     with trace.span("verify", "Check quotes", key="quotes", stage="verify") as step:
         items = [
             _verify_item(
@@ -547,6 +589,7 @@ def verify_extraction(
                 index=index,
                 trace=step,
                 letter_date=letter_date,
+                scan=scan,
             )
             for index, (item, key) in enumerate(
                 zip(extraction.items, slot_keys(extraction.items), strict=True)
@@ -597,6 +640,7 @@ def verify_extraction(
                     index=len(items),
                     trace=step,
                     letter_date=letter_date,
+                    scan=scan,
                 )
             )
         filed = found or (cross_check if check_reading else None)
@@ -611,6 +655,7 @@ def verify_extraction(
                     index=len(items),
                     trace=step,
                     letter_date=letter_date,
+                    scan=scan,
                 )
             )
         if found is not None:
@@ -934,9 +979,9 @@ def own_context(store: Store, item: Item, today: date) -> RuleContext:
 @dataclass(frozen=True)
 class ComputedDate:
     """The rules engine's result for one item. ``conflict``: the letter gives the item another date
-    too, or a weekday that does not fit its date; the earlier one was kept
-    (:func:`~ordnung.ingest.conflicts.settle`, :func:`~ordnung.ingest.weekdays.settle_slip`) and the item is "Please
-    check" (:func:`checked_evidence`)."""
+    too, or a weekday that does not fit its date or the day it counts from; the earlier one was kept
+    (:func:`~ordnung.ingest.conflicts.settle`, :func:`~ordnung.ingest.weekdays.settle_slip`,
+    :func:`~ordnung.ingest.weekdays.settle_start`) and the item is "Please check" (:func:`checked_evidence`)."""
 
     receipt: ComputationReceipt | None
     due_date: str | None
@@ -1024,7 +1069,30 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     (:func:`~ordnung.ingest.verify.quote_unit`, with a note);
     a day of the month the period ends on that its quote doesn't name (``END_DAY_NOT_IN_QUOTE``) never makes the
     date later than the period's own end (:func:`_without_unnamed_day`).
+
+    A period that counts from a day the letter writes with another day's weekday (:attr:`VerifiedItem.start_slips`) is
+    counted from both days, and the earlier date is kept (:func:`~ordnung.ingest.weekdays.settle_start`).
     """
+    computed = _computed_item(verified, ctx, postal_buffer_days=postal_buffer_days)
+    for slip in verified.start_slips:
+        moved = moved_start(verified.item.date, ctx, slip) if computed.receipt is not None else None
+        if moved is None:
+            continue
+        spec, moved_ctx, day = moved
+        item = verified.item.model_copy(update={"date": spec})
+        other = _computed_item(replace(verified, item=item), moved_ctx, postal_buffer_days=postal_buffer_days)
+        assert computed.receipt is not None
+        settled = other.receipt and settle_start(computed.receipt, other.receipt, slip, day)
+        if settled:
+            kept = computed if settled.due_date == computed.due_date else other
+            computed = replace(
+                kept, receipt=settled, due_date=settled.due_date, send_by=settled.send_by, conflict=True
+            )
+    return computed
+
+
+def _computed_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days: int) -> ComputedDate:
+    """:func:`compute_item` with every start as the letter prints it."""
     read = counted_back(verified.item.date, verified.item.quote)
     spec = quote_unit(read, verified.item.quote)
     if spec.type == "none" or only_opens(verified.item):
@@ -2089,8 +2157,9 @@ def sync_rule_items(
     :func:`~ordnung.ingest.conflicts.law_rivals`), a deadline counted from its date or its arrival is counted
     from each and keeps the earlier (:func:`~ordnung.ingest.conflicts.settle_law`: a step says why, a warning
     names both, ``low``); its evidence is the letter's other date, not stating its value, so it is "Please
-    check" too. Rule to-dos the letter no longer has (its kind was corrected) are deleted
-    unless the person acted on them; those the person edited are kept as they are. With ``create``
+    check" too. So is one that counts from a day the letter writes with another day's weekday
+    (:func:`~ordnung.ingest.weekdays.settle_start`). Rule to-dos the letter no longer has (its kind was
+    corrected) are deleted unless the person acted on them; those the person edited are kept as they are. With ``create``
     false (a recompute after the region, buffer or arrival day changed) only the rule to-dos that still
     exist are updated: one the person deleted stays deleted — only reading the letter or choosing its
     kind files it again. Returns the letter's rule to-dos.
@@ -2110,14 +2179,18 @@ def sync_rule_items(
         if law.own is not None:
             _answer_for_the_law(store, mine[law.own], law)
     receipts = {law.entry.rule_id: law.receipt for law in laws}
-    # per rule that counts from the letter's date: the other dates the letter gives for itself
+    # per rule that counts from the letter's date: the other dates the letter gives for itself — and the day it counts
+    # from, when the letter writes it with another day's weekday
     two_dates = {
         law.entry.rule_id: [
-            ground_evidence(document.id, rival.evidence, pages).model_copy(update={"value_consistent": False})
-            for rival in law.rivals
+            ground_evidence(document.id, words, pages).model_copy(update={"value_consistent": False})
+            for words in (
+                *(rival.evidence for rival in law.rivals),
+                *(slip.statement for slip in law.slips),
+            )
         ]
         for law in laws
-        if law.rivals
+        if law.rivals or law.slips
     }
     wanted = [law.entry for law in laws if law.wanted]
     answered = {law.entry.rule_id for law in laws if law.redated}
@@ -2237,12 +2310,16 @@ class LawDate:
     own: int | None = None
     redated: bool = False
     own_due: str | None = None
+    #: The days it counts from that the letter writes with another day's weekday, when that changes its date
+    #: (:func:`~ordnung.ingest.weekdays.settle_start`).
+    slips: tuple[WeekdaySlip, ...] = ()
 
     @property
     def needs_check(self) -> bool:
-        """Its to-do is "Please check": it counts from an end the letter doesn't write, or from the earlier of the
-        letter's two dates (:func:`sync_rule_items` gives either evidence that doesn't state its value)."""
-        return END_NOT_WRITTEN in self.receipt.rule_ids or bool(self.rivals)
+        """Its to-do is "Please check": it counts from an end the letter doesn't write, from the earlier of the
+        letter's two dates, or from a day whose weekday is another day's (:func:`sync_rule_items` gives each evidence
+        that doesn't state its value)."""
+        return END_NOT_WRITTEN in self.receipt.rule_ids or bool(self.rivals or self.slips)
 
     def own_receipt(self, receipt: ComputationReceipt | None) -> ComputationReceipt | None:
         """The receipt of the letter's own to-do for this duty (``receipt``: as it was computed): the law's when it
@@ -2280,7 +2357,8 @@ def law_dates(
     """The deadlines the law adds to a letter (``derived``: :func:`law_deadlines`), computed as
     :func:`sync_rule_items` files them, without a store — the benchmark's Ordnung condition scores the same: each
     counted by the rules engine, and from each date the letter gives for itself when it gives two
-    (:func:`~ordnung.ingest.conflicts.settle_law`).
+    (:func:`~ordnung.ingest.conflicts.settle_law`) and from both days when the letter writes the one it counts from
+    with another day's weekday (:func:`~ordnung.ingest.weekdays.settle_start`).
 
     One duty, one to-do (policy 3): when one of the letter's own to-dos (``own``) asks for what a deadline asks
     (:func:`~ordnung.rules.routing.duty_match`: by its rule, its nature and the words of its title and date — not
@@ -2295,13 +2373,22 @@ def law_dates(
     that is not later than the law's first."""
     laws = []
     taken: set[int] = set()
+    scan = letter_scan(pages if derived else [])
     for entry in derived:
-        receipt = compute_due(entry.spec, ctx, postal_buffer_days=postal_buffer_days)
-        rivals = law_rivals(entry.spec, pages)
-        settled = settle_law(receipt, entry.spec, rivals, ctx, postal_buffer_days=postal_buffer_days)
-        if settled is not None:
-            receipt = settled.receipt
+        rivals = law_rivals(entry.spec, pages, scan.statements)
+        receipt, settled = _law_receipt(entry.spec, rivals, ctx, postal_buffer_days)
         others = tuple(rival for rival in rivals if rival.letter_date != ctx.document_date) if settled else ()
+        slipped = []
+        for slip in scan.starts:
+            moved = moved_start(entry.spec, ctx, slip)
+            if moved is None:
+                continue
+            spec, moved_ctx, day = moved
+            other, _ = _law_receipt(spec, rivals, moved_ctx, postal_buffer_days)
+            found = settle_start(receipt, other, slip, day)
+            if found is not None:
+                receipt = found
+                slipped.append(slip)
         matches: dict[int, DutyMatch] = {}
         for index, mine in enumerate(own):
             how = (
@@ -2323,13 +2410,24 @@ def law_dates(
         )
         if covering:
             taken.add(covering[0])
-            laws.append(LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due))
+            law = LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due)
         elif redatable:
             taken.add(redatable[0])
-            laws.append(LawDate(entry, receipt, others, False, redatable[0], True, own[redatable[0]].due))
+            law = LawDate(entry, receipt, others, False, redatable[0], True, own[redatable[0]].due)
         else:
-            laws.append(LawDate(entry, receipt, others, True))
+            law = LawDate(entry, receipt, others, True)
+        laws.append(replace(law, slips=tuple(slipped)))
     return laws
+
+
+def _law_receipt(
+    spec: DateSpec, rivals: Sequence[Rival], ctx: RuleContext, postal_buffer_days: int
+) -> tuple[ComputationReceipt, bool]:
+    """The receipt of a deadline the law adds, and whether it was counted from each of the dates the letter gives for
+    itself (:func:`~ordnung.ingest.conflicts.settle_law`)."""
+    receipt = compute_due(spec, ctx, postal_buffer_days=postal_buffer_days)
+    settled = settle_law(receipt, spec, rivals, ctx, postal_buffer_days=postal_buffer_days)
+    return (receipt, False) if settled is None else (settled.receipt, True)
 
 
 def _stands_in(own: OwnDate, how: DutyMatch, law: str | None, entry: DerivedDeadline) -> bool:

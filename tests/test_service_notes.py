@@ -214,6 +214,18 @@ def test_a_page_full_of_notes_takes_linear_time(unit: str) -> None:
     assert_linear(lambda size: unit * size, 400, read)
 
 
+@pytest.mark.slow  # times its own growth (helpers_timing): a wall-clock ratio
+def test_a_line_full_of_days_beside_delivery_words_takes_linear_time() -> None:
+    """Each day looks only at the words right before it and at the delivery words next to it, not at the whole line."""
+
+    def read(text: str) -> None:
+        delivery_word_days([_page(text)])
+
+    assert_linear(
+        lambda size: "Zustellung am Montag, den 16.11.2026 zugestellt durch Übergabe " * size, 400, read
+    )
+
+
 # --------------------------------------------------------------------------------------------------
 # A day of service is never a second due date
 # --------------------------------------------------------------------------------------------------

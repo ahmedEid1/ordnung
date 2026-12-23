@@ -2000,13 +2000,14 @@ def _served(spec: DateSpec, ctx: RuleContext, trace: Trace) -> _Anchor | None:
     is earlier: then that one, with a warning naming both (:func:`_against_entered`). Without either,
     as the anchor says (the letter's date, the earliest plausible start — :func:`_formal_service_note`
     asks for the envelope date). A day the letter states it was served on (:func:`stated_delivery_day`: "Zugestellt
-    am …") is the start of a period read as counted from the day it would usually count as delivered or from the
-    letter's date too — one level lower, as the reading said otherwise."""
+    am …") is such a start whatever anchor was read — a later day entered may be the day the letter was picked up or
+    opened —, one level lower when it was read as counted from the day it would usually count as delivered or from
+    the letter's date."""
     explicit = parse_date(spec.anchor_date) if spec.anchor == "explicit_date" else None
     if explicit is not None:
         return _against_entered(_Anchor(explicit, "explicit"), ctx, trace)
     stated = read_delivery_day(parse_date(spec.anchor_date), ctx) if spec.anchor == "receipt" else None
-    if stated is not None:
+    if stated is not None or (spec.anchor == "receipt" and stated_delivery_day(ctx) is not None):
         return _resolve_anchor(spec, ctx, trace, served=True)
     found = stated_delivery_day(ctx) if spec.anchor in ("deemed_delivery", "document_date") else None
     if found is not None:

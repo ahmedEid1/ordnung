@@ -98,6 +98,7 @@ abroad counts a month after posting).
 
 from __future__ import annotations
 
+import bisect
 import itertools
 import re
 from collections.abc import Callable, Sequence
@@ -844,6 +845,12 @@ def posting_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
     return frozenset(found)
 
 
+def _right_before(text: str, at: int) -> str:
+    """The words right before a place, at most :data:`_CLAUSE_SPAN` characters: all that a pattern ending there can
+    match, so a line of thousands of dates takes linear time."""
+    return text[max(0, at - _CLAUSE_SPAN) : at]
+
+
 def _beside_delivery(cell: str) -> set[date]:
     """The days one cell writes beside a delivery word that states this letter's delivery and isn't weak
     (:func:`_delivery_cues`, :func:`_weak`), with no delivery yet to come or condition in the cell, and no word
@@ -856,7 +863,7 @@ def _beside_delivery(cell: str) -> set[date]:
         day
         for start, end, mention in date_spans(cell)
         if (day := mention.as_date())
-        and not _OTHER_BEFORE.search(cell[:start])
+        and not _OTHER_BEFORE.search(_right_before(cell, start))
         and not _OTHER_AFTER.match(cell[end:])
         and not not_served_on(cell, start, end)
     }
@@ -888,20 +895,29 @@ def _beside_delivery_in_sentence(sentence: str) -> set[date]:
     ):
         return set()
     counted = {(word.start(), word.end()) for word in [*cues, *goods]}
-    words = [(word.start(), word.end()) for word in [*_DELIVERY.finditer(sentence), *goods]]
+    # a delivery word before one of the goods where both are as near
+    words = sorted(
+        (word.start(), word.end(), rank)
+        for rank, kind in enumerate((_DELIVERY.finditer(sentence), goods))
+        for word in kind
+    )
+    starts = [word[0] for word in words]
     found = set()
     for start, end, mention in date_spans(sentence):
         day = mention.as_date()
         if (
             day is None
-            or not _ON_DAY.search(sentence[:start])
-            or _OTHER_BEFORE.search(sentence[:start])
+            or not _ON_DAY.search(before := _right_before(sentence, start))
+            or _OTHER_BEFORE.search(before)
             or _OTHER_AFTER.match(sentence[end:])
             or not_served_on(sentence, start, end)
         ):
             continue
-        nearest = min(words, key=lambda word: max(word[0] - end, start - word[1]))
-        if nearest in counted:
+        # words of one kind never overlap, so the nearest is one of the two on either side of the day, of either kind
+        at = bisect.bisect_left(starts, start)
+        near = words[max(0, at - 4) : at + 4]
+        nearest = min(near, key=lambda word: (max(word[0] - end, start - word[1]), word[2], word[0]))
+        if nearest[:2] in counted:
             found.add(day)
     return found
 

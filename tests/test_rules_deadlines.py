@@ -2213,6 +2213,34 @@ def test_a_fine_read_from_the_letter_s_date_counts_from_the_day_it_states_it_was
         assert compute_due(spec, base).due_date == "2026-09-28", anchor
 
 
+def test_a_later_day_entered_never_moves_a_court_letter_s_stated_day_of_service() -> None:
+    """A payment order states that it was served on Thu 12 Nov 2026 and the reading names no day. A later arrival the
+    person enters (the day it was picked up or opened) used to replace the stated day without a word: 30 Nov, four
+    days late. The earlier of the two counts, both named."""
+    spec = DateSpec(
+        type="relative", amount=2, unit="weeks", anchor="receipt", nature="objection", legal_basis="§ 692 ZPO"
+    )
+    order = ctx(
+        today=D("2026-11-16"),
+        document_date=D("2026-11-09"),
+        court=True,
+        letter_kind="court_payment_order",
+        delivery_days=(D("2026-11-12"),),
+        region="NW",
+    )
+
+    def entered(day: str) -> RuleContext:
+        return replace(order, received_date=D(day), received_confirmed=True)
+
+    assert compute_due(spec, order).due_date == "2026-11-26"
+    later = compute_due(spec, entered("2026-11-14"))
+    assert later.due_date == "2026-11-26"
+    assert any("12 Nov 2026" in note and "14 Nov 2026" in note for note in later.warnings)
+    same = compute_due(spec, entered("2026-11-12"))
+    assert same.due_date == "2026-11-26" and not any("two" in note for note in same.warnings)
+    assert compute_due(spec, entered("2026-11-11")).due_date == "2026-11-25"
+
+
 def test_a_delivery_day_only_the_reading_names_counts_when_the_letter_writes_it() -> None:
     """A period from arrival counts from the day the reading names only when the page writes it as that day (beside
     a word for delivering it, on the letter's date or at most 14 days later): else from the day the letter states,

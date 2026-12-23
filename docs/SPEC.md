@@ -729,6 +729,14 @@ day already over), is `low` and "Please check" (`conflicting_dates`), and its wa
 real weekday and the weekday's day; for an appointment it says to ask the sender. A recompute finds it
 again; the printed day, once the person confirmed it, stays.
 
+The day a **period counts from** is checked too (`start_slips`, `settle_start`): a named start, the day of
+service, arrival or posting the letter states ("Zugestellt am Mittwoch, den …"), the end of a job, or the
+letter's own date with its weekday on the same line. When the letter writes that day with another day's
+weekday and nowhere with its own, the period is counted from the nearest day with that weekday as well
+(never one before the letter's date) and the earlier date is kept, `low` and "Please check", with both days
+named — also for the deadlines the law adds and on every recompute, for a confirmed to-do too. Nothing is said when both
+days give the same date. An arrival entered on the day as printed settles it.
+
 **Incomplete reading** (`ingest/gaps/`, code only). The extraction schema requires only a letter's kind,
 title, summary and explanation, so a valid answer can leave out everything a person acts on (a prompt
 injection's aim). At **verify**, after the quotes are grounded, code checks every reading against the
@@ -832,7 +840,8 @@ zum …"), never the letter's own date or one before it, nor one past on the day
 to-do per such date and kind (at most three, the earliest) in slot `check:deadline#<date>-<nature>` when no dated
 to-do of the reading falls within 3 days of it, none quotes a sentence with that date, it is no later occurrence
 of a recurring to-do of the reading (its very day), and no to-do of the reading has it as its rival (a letter that
-gives one payment two dates: the reading's to-do names it beside its own). A payment's label or "fällig" files none
+gives one payment two dates: the reading's to-do names it beside its own). A period of the reading covers the day the
+engine gives it, counted from the letter's stated days and by its own working days. A payment's label or "fällig" files none
 on a letter that collects by direct debit, is paid or a credit note, or pays out (unless something is still owed);
 nor does the full price beside a reading's payment dated by its discount, nor a payment a reading's warning doubts.
 Reading the letter again never files one that a to-do the person acted on (edited, paid, snoozed, dismissed)
