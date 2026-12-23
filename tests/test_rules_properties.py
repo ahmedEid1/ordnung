@@ -23,7 +23,6 @@ from ordnung.rules.deadlines import RuleContext
 from ordnung.rules.delivery import (
     ALL_SWITCHED,
     FOURTH_DAY_COUNTED,
-    THIRD_DAY_STATED,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     deemed_delivery,
@@ -340,7 +339,7 @@ def test_a_letter_that_states_the_3rd_day_never_gets_a_later_date(
     matter_days: tuple[date, ...],
 ) -> None:
     """A letter's text is untrusted: its own statement of the 3rd day only ever makes the date and the send-by date
-    earlier, under any law, and the date it had without the statement is then named."""
+    earlier — a period after delivery never without a note — and changes nothing where the law leaves no doubt."""
     spec = DateSpec(
         type="relative",
         anchor="deemed_delivery",
@@ -361,10 +360,10 @@ def test_a_letter_that_states_the_3rd_day_never_gets_a_later_date(
     assert plain.due_date is not None and said.due_date is not None
     assert said.due_date <= plain.due_date
     assert (said.send_by or said.due_date) <= (plain.send_by or plain.due_date)
-    noted = [warning for warning in said.warnings if warning.startswith(THIRD_DAY_STATED)]
-    if said.due_date < plain.due_date:
-        assert len(noted) == 1 and said.confidence != "high"
-        assert amount < 0 or fmt_date(date.fromisoformat(plain.due_date)) in noted[0]
+    if scope in ("ao", "sgbx") or land not in (None, *VWVFG_OLD_PROCEDURES):
+        assert said == plain
+    if amount > 0 and said.due_date < plain.due_date:
+        assert said.warnings and said.confidence != "high"
 
 
 @given(

@@ -444,7 +444,8 @@ async def test_a_third_day_a_posting_day_and_an_arrival_keep_the_letter_s_earlie
     )
 
     async def steps(api: Api, doc_id: str) -> None:
-        # posted on the 12th, delivered on the 15th — whenever the person says it came, and in every Land
+        # posted on the 12th, delivered on the 15th — whenever the person says it came, until they say in which Land the town
+        # is: in Nordrhein-Westfalen the 4th day counts, whatever an old text says
         assert (await agrees(api, doc_id)).due_date == "2026-12-15"
         for day in ("2026-11-13", "2026-11-15", "2026-11-20", None):
             sent = await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": day})
@@ -452,9 +453,9 @@ async def test_a_third_day_a_posting_day_and_an_arrival_keep_the_letter_s_earlie
             assert (await agrees(api, doc_id)).due_date == "2026-12-15"
         document = api.ctx.store.get_document(doc_id)
         assert document is not None
-        for land in ("NW", "HE", "BY"):
+        for land, due in (("NW", "2026-12-16"), ("HE", "2026-12-15"), ("BY", "2026-12-15")):
             sent = await api.client.patch(f"/api/parties/{document.party_id}", json={"region": land})
             assert sent.status_code == 200
-            assert (await agrees(api, doc_id)).due_date == "2026-12-15"
+            assert (await agrees(api, doc_id)).due_date == due
 
     await run(data_dir, letter, "2026-12-09", steps)

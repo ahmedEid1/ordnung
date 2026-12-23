@@ -362,8 +362,8 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, Ordnung uses the earlier 3rd day. "
         "When the Land is unknown it counts the 4th day, the rule of federal law and of every other Land, and names "
         "the deadline from the 3rd, which counts in Hessen and the Saarland; it keeps the 3rd day when the letter "
-        "shows a sign of either (a postcode, the Land's name) or the person lives there. A letter that says itself that "
-        "it counts as delivered on the 3rd day is counted so, the earlier date.",
+        "shows a sign of either (a postcode, the Land's name) or says itself that the 3rd day counts, or the person lives "
+        "there.",
         f"{_GII}/vwvfg/__41.html",
         "2025-01-01",
     ),

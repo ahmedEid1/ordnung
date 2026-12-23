@@ -31,7 +31,6 @@ from ordnung.assistant.rules_tools import (
     OLDER_MATTER_HINT,
     REALSTEUER_HINT,
     SERVER_NAME,
-    STATED_THIRD_DAY_HINT,
     RulesToolError,
     RulesTools,
     build_rules_server,
@@ -116,8 +115,6 @@ def test_a_tax_assessment_gets_the_engines_date_with_its_receipt(tools: RulesToo
     assert result["confidence"] == "high" and result["hints"] == [
         FORMAL_SERVICE_HINT,
         ABROAD_HINT.format(due="Mon 16 Nov 2026"),
-        # posted Tue 15 Sep: the 3rd day, Fri 18 Sep, had the letter said so itself
-        STATED_THIRD_DAY_HINT.format(due="Mon 19 Oct 2026"),
     ]
     assert result["warnings"] == [FORMAL_SERVICE_WARNING]
     assert "spec." not in FORMAL_SERVICE_WARNING and "spec.anchor receipt" in FORMAL_SERVICE_HINT
@@ -239,16 +236,15 @@ def test_hints_name_the_authoritys_land_where_the_4_day_rule_is_unconfirmed(tool
     assert sign["due_date"] == "2026-10-13" and _hint(
         sign, "Pass region — the Land of the authority: where its own law is confirmed to use the 4-day rule"
     )
-    # a federal authority by its name: the federal 4th day, nothing to ask — but the 3rd, had the letter said so itself
-    third = STATED_THIRD_DAY_HINT.format(due="Tue 13 Oct 2026")
+    # a federal authority by its name: the federal 4th day, nothing to ask
     federal = tools.compute_deadline(
         POSTED, document_date="2026-09-10", sender_kind="authority", sender_name="Bundesamt für Justiz"
     )
-    assert federal["due_date"] == "2026-10-14" and federal["hints"] == [FORMAL_SERVICE_HINT, third]
+    assert federal["due_date"] == "2026-10-14" and federal["hints"] == [FORMAL_SERVICE_HINT]
     confirmed = tools.compute_deadline(
         POSTED, document_date="2026-09-10", sender_kind="immigration_office", region="NW"
     )
-    assert confirmed["due_date"] == "2026-10-14" and confirmed["hints"] == [FORMAL_SERVICE_HINT, third]
+    assert confirmed["due_date"] == "2026-10-14" and confirmed["hints"] == [FORMAL_SERVICE_HINT]
     # Hessen keeps the 3rd day by its own law: the region is given, so there is nothing to ask for
     hesse = tools.compute_deadline(POSTED, document_date="2026-09-10", sender_kind="authority", region="HE")
     assert hesse["due_date"] == "2026-10-13" and hesse["hints"] == [
@@ -288,33 +284,30 @@ def test_hints_for_a_tax_letter_name_the_other_place() -> None:
     assert both["due_date"] == "2026-02-09" and both["hints"] == [
         FORMAL_SERVICE_HINT,
         ABROAD_HINT.format(due="Mon 2 Mar 2026"),
-        STATED_THIRD_DAY_HINT.format(due="Thu 5 Feb 2026"),
     ]
 
 
 def test_hints_name_what_only_the_letters_page_says() -> None:
-    """No argument carries an address abroad, a heading, a matter's first day or the letter's own statement of the 3rd
-    day, which the app reads on the page: a hint names each where it would change the date, with that date."""
+    """No argument carries an address abroad, a heading or a matter's first day, which the app reads on the page: a
+    hint names each where it would change the date, with that date."""
     tools = at("2027-03-20")
     objection = {**TAX_SPEC, "text": "innerhalb eines Monats nach Bekanntgabe"}
     town = {"sender_kind": "authority", "sender_name": "Stadt Musterstadt", "region": "NW"}
     abroad = ABROAD_HINT.format(due="Mon 10 May 2027")
     heading = REALSTEUER_HINT.format(due="Thu 15 Apr 2027")
     older = OLDER_MATTER_HINT.format(switched="Wed 1 Jan 2025", due="Mon 12 Apr 2027")
-    third = STATED_THIRD_DAY_HINT.format(due="Mon 12 Apr 2027")
     rows: list[tuple[dict[str, str], str, list[str]]] = [
-        # posted Tue 9 Mar 2027: delivered Mon 15 Mar under the AO, or a month later, on Fri 9 Apr; the 3rd day is Fri
-        # 12 Mar
+        # posted Tue 9 Mar 2027: delivered Mon 15 Mar under the AO, or a month later, on Fri 9 Apr
         (
             {"sender_kind": "tax_office", "sender_name": "Finanzamt Musterstadt", "region": "NW"},
             "2027-04-15",
-            [abroad, third],
+            [abroad],
         ),
         # a town's letter counts from Sat 13 Mar; its tax notice from Mon 15 Mar
-        (town, "2027-04-13", [heading, third]),
+        (town, "2027-04-13", [heading]),
         # … and nothing asks for the kind again once it is passed as a tax office's
-        ({**town, "sender_kind": "tax_office"}, "2027-04-15", [abroad, third]),
-        # Bavaria: the 3rd day, Fri 12 Mar, for a matter begun before 1 January 2025 — or as the letter itself says
+        ({**town, "sender_kind": "tax_office"}, "2027-04-15", [abroad]),
+        # Bavaria: the 3rd day, Fri 12 Mar, for a matter begun before 1 January 2025
         (
             {"sender_kind": "authority", "sender_name": "Landratsamt Musterkreis", "region": "BY"},
             "2027-04-13",
@@ -322,8 +315,8 @@ def test_hints_name_what_only_the_letters_page_says() -> None:
         ),
         ({"sender_kind": "immigration_office", "region": "BY"}, "2027-04-13", [older]),
         # a federal authority counts under the VwVfG whatever its heading, social law under the SGB X
-        ({"sender_kind": "authority", "sender_name": "Bundesamt für Justiz"}, "2027-04-13", [third]),
-        ({"sender_kind": "authority", "sender_name": "Jobcenter Musterstadt"}, "2027-04-13", [third]),
+        ({"sender_kind": "authority", "sender_name": "Bundesamt für Justiz"}, "2027-04-13", []),
+        ({"sender_kind": "authority", "sender_name": "Jobcenter Musterstadt"}, "2027-04-13", []),
     ]
 
     def check(sender: dict[str, str], due: str, hints: list[str]) -> None:
@@ -337,25 +330,22 @@ def test_hints_name_what_only_the_letters_page_says() -> None:
 
 
 def test_the_3rd_day_the_spec_s_words_state_is_counted_as_in_the_app() -> None:
-    """Posted Tue 3 Nov 2026: the 3rd day, Fri 6 Nov, gives Mon 7 Dec (Sun 6 Dec moves); the law's 4th, Sat 7 Nov, moves to
-    Mon 9 Nov under the AO and gives Wed 9 Dec. The letter's own sentence in ``spec.text`` decides it, as on its pages in
-    the app; without it a hint names that date."""
-    tools = at("2026-11-12")
-    tax = {
-        "document_date": "2026-11-03",
-        "sender_kind": "tax_office",
-        "region": "NW",
-        "recipient_region": "NW",
-    }
-    words = "Einspruch innerhalb eines Monats nach Bekanntgabe"
-    plain = tools.compute_deadline({**TAX_SPEC, "text": words}, **tax)
-    assert (plain["due_date"], plain["confidence"]) == ("2026-12-09", "high")
-    assert STATED_THIRD_DAY_HINT.format(due="Mon 7 Dec 2026") in plain["hints"]
+    """Posted Wed 11 Nov 2026 in Bavaria: the 4th day, Sun 15 Nov, gives Tue 15 Dec; the 3rd, Sat 14 Nov, which an older
+    matter keeps, gives Mon 14 Dec. The letter's own sentence in ``spec.text`` counts, as on its pages in the app; without
+    it a hint names that date."""
+    tools = at("2026-11-16")
+    town = {"document_date": "2026-11-11", "sender_kind": "authority", "region": "BY"}
+    words = "Widerspruch innerhalb eines Monats nach Bekanntgabe"
+    plain = tools.compute_deadline({**POSTED, "text": words}, **town)
+    assert plain["due_date"] == "2026-12-15"
+    assert any(
+        "says itself that it counts as delivered on the 3rd day" in hint and "Mon 14 Dec 2026" in hint
+        for hint in plain["hints"]
+    )
     own = f"{words}. Der Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
-    stated = tools.compute_deadline({**TAX_SPEC, "text": own}, **tax)
-    assert (stated["due_date"], stated["confidence"]) == ("2026-12-07", "medium")
-    assert any("Wed 9 Dec 2026" in warning for warning in stated["warnings"])
-    assert not _hint(stated, "If the letter says itself that it counts as delivered on the 3rd day")
+    stated = tools.compute_deadline({**POSTED, "text": own}, **town)
+    assert (stated["due_date"], stated["confidence"]) == ("2026-12-14", "medium")
+    assert any("Tue 15 Dec 2026" in warning for warning in stated["warnings"])
 
 
 def test_hints_never_ask_again_for_a_sender_that_was_given(tools: RulesTools) -> None:
