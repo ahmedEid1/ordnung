@@ -1095,7 +1095,7 @@ def contribution_rate(text: str | None) -> float | None:
 
 
 def zusatzbeitrag_raised(change: ExtractedChange) -> bool:
-    """Whether a health insurer's price increase opens the special right to cancel (§ 175 Abs. 4 S. 5
+    """Whether a health insurer's price increase opens the special right to cancel (§ 175 Abs. 4 S. 6
     SGB V), which only a higher additional contribution rate (Zusatzbeitrag) does — not a contribution
     that rises because the income did.
 

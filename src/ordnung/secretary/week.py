@@ -53,8 +53,8 @@ how many it left out:
    (:func:`~ordnung.drafts.proof.missing` — whenever they were sent), then the others sent since the last
    session, saying so when a proof shows they were delivered. What proves *sending* is not proof that it
    *arrived*: arrival (Zugang, § 130 BGB) is for the sender to prove — for an Einwurf-Einschreiben with
-   the delivery record (Auslieferungsbeleg); the posting receipt with the online tracking status alone was
-   not accepted as prima facie proof (BAG, 30.01.2025 – 2 AZR 68/24).
+   the delivery record (Auslieferungsbeleg), good evidence but not certain proof (BAG, 07.05.2026 – 2 AZR
+   184/25); the posting receipt with the online tracking status alone is less (BAG, 30.01.2025 – 2 AZR 68/24).
 5. *Waiting for* — the *Waiting for* page's open entries (:func:`~ordnung.secretary.waiting.waiting_for`):
    replies to letters you sent, money a letter promised and promises made on the phone, in the page's
    order (overdue, then those a letter may have answered, then the rest); a letter the person said was

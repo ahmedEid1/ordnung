@@ -463,7 +463,7 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
           "label": "Signed form or letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg) — online tracking alone is no proof (BAG 2 AZR 68/24).",
+          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": null
         },
         {
@@ -530,7 +530,7 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
           "label": "Signed letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg) — online tracking alone is no proof (BAG 2 AZR 68/24).",
+          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": null
         },
         {
@@ -581,14 +581,14 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
       "must_arrive_by": null,
       "post_too_late": false,
       "form": "text_form",
-      "form_note": "Text form is enough since 2025 (§ 574b Abs. 1 BGB), but a signed letter by Einwurf-Einschreiben is the safest proof that it arrived in time.",
+      "form_note": "Text form is enough since 2025 (§ 574b Abs. 1 BGB), but you may have to prove that it arrived in time: send a signed letter by Einwurf-Einschreiben, or hand it over with a witness.",
       "channels": [
         {
           "channel": "registered_letter",
           "label": "Signed letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg) — online tracking alone is no proof (BAG 2 AZR 68/24).",
+          "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": "§ 574b Abs. 1, 2 BGB; § 574 BGB"
         },
         {
@@ -648,7 +648,7 @@ export const WITHDRAWAL_GUIDANCE: SendGuidance = {
       "label": "The withdrawal button (contracts made online)",
       "allowed": true,
       "recommended": false,
-      "note": "For a contract made on a website or in an app, the company must offer one since 19 June 2026; it counts when you press it — save the confirmation. Not for contracts made at the door or by phone.",
+      "note": "For a contract made on a website or in an app, the company must offer one since 19 June 2026; it counts when you press the last button ('Widerruf bestätigen') — save the confirmation. Not for contracts made at the door or by phone.",
       "citation": "§ 356a BGB"
     },
     {
@@ -656,7 +656,7 @@ export const WITHDRAWAL_GUIDANCE: SendGuidance = {
       "label": "Letter by Einwurf-Einschreiben",
       "allowed": true,
       "recommended": false,
-      "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg) — online tracking alone is no proof (BAG 2 AZR 68/24).",
+      "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
       "citation": "§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB"
     },
     {

@@ -11,8 +11,9 @@ Policy:
    it as sent (:func:`missing`). A registered letter wants its tracking number, the posting receipt
    (Einlieferungsbeleg) and the delivery record (Auslieferungsbeleg) or return receipt (Rückschein): the
    posting receipt with the online tracking status alone was not accepted as prima facie proof that a
-   letter arrived (BAG, 30 January 2025, 2 AZR 68/24), while courts have accepted it together with a copy
-   of the delivery record (BGH V ZR 203/22, cited there). An Einschreiben bought online (its number is
+   letter arrived (BAG, 30 January 2025, 2 AZR 68/24). With a copy of the delivery record it was, for the
+   older peel-off label (BGH V ZR 203/22), but not for the scan procedure (BAG, 7 May 2026, 2 AZR 184/25);
+   Deutsche Post has changed that since, and no court has ruled on the new one. An Einschreiben bought online (its number is
    an online stamp's, :mod:`ordnung.drafts.tracking`) comes with no posting receipt: its printout is
    asked for instead, with the note that a letter handed in at a post office counter gets one. A fax
    wants its transmission report, an e-mail the sent message, the cancel button (§ 312k BGB) its saved
@@ -103,8 +104,9 @@ PROOF_KINDS: dict[ProofKind, ProofKindInfo] = {
         "Delivery record",
         "Auslieferungsbeleg",
         "The day the carrier delivered it, as the carrier recorded it — put in their letterbox "
-        "(Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). With the "
-        "posting receipt, courts have accepted it as prima facie proof that the letter arrived.",
+        "(Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). "
+        "Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the BAG did not accept "
+        "it under the procedure used until mid-2026 (2 AZR 184/25).",
         "What was in the envelope.",
         arrival=True,
     ),
@@ -209,14 +211,14 @@ MISSING_POSTING = "Add a photo of the posting receipt — it shows the day you p
 MISSING_ONLINE_STAMP = (
     "An Einschreiben bought online comes with no posting receipt: keep a printout or screenshot of the "
     "online stamp with its number (add it as other proof). When a deadline depends on a letter, hand it "
-    "in at a post office counter instead — you get a posting receipt with the day, which courts have "
-    "looked at together with the delivery record (BAG 2 AZR 68/24)."
+    "in at a post office counter instead — you get a posting receipt with the day."
 )
 MISSING_DELIVERY = (
     "Ask Deutsche Post for a copy of the delivery record (Auslieferungsbeleg) — they issue it only within "
     "15 months of posting, so best right after delivery — or keep the return receipt (Rückschein) if you "
     "sent it with one. The online tracking status alone was not accepted as proof that a letter arrived "
-    "(BAG 2 AZR 68/24)."
+    "(BAG 2 AZR 68/24), nor was the delivery record of an Einwurf-Einschreiben under the procedure used until "
+    "mid-2026 (BAG 2 AZR 184/25): it is evidence, not certain proof."
 )
 MISSING_DELIVERY_LATE = (
     "Keep the return receipt (Rückschein) if you sent it with one. Deutsche Post issues a copy of the "
@@ -231,7 +233,7 @@ MISSING_BUTTON = (
 )
 MISSING_LETTER = (
     "A normal letter leaves nothing that shows it arrived. If a deadline depends on it, send it again "
-    "by Einwurf-Einschreiben."
+    "by Einwurf-Einschreiben, or hand it over with a witness."
 )
 MISSING_IN_PERSON = "Ask them to sign and date your copy as received, or note who saw you hand it over."
 MISSING_PORTAL = "Save the portal's confirmation, or a screenshot of the sent message with its date."

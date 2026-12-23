@@ -38,7 +38,7 @@ def stale_warning(last_checked: date, today: date, pending: Sequence[PendingChan
         lines.append("Pending changes to re-check:")
         lines += [
             f"- {change.change}. Status as of {last_checked.isoformat()}: {change.status}. Rules: "
-            f"{', '.join(change.rule_ids)}. When it passes, update {change.update}."
+            f"{', '.join(change.rule_ids)}. What to update: {change.update}."
             for change in pending
         ]
     return "\n".join(lines)

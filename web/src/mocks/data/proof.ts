@@ -27,7 +27,7 @@ export const PROOF_TEXTS: Record<ProofKind, { label: string; shows: string; does
   delivery_record: {
     label: "Delivery record",
     shows:
-      "The day the carrier delivered it, as the carrier recorded it — put in their letterbox (Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). With the posting receipt, courts have accepted it as prima facie proof that the letter arrived.",
+      "The day the carrier delivered it, as the carrier recorded it — put in their letterbox (Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the BAG did not accept it under the procedure used until mid-2026 (2 AZR 184/25).",
     doesNotShow: "What was in the envelope.",
     arrival: true,
   },
@@ -65,15 +65,15 @@ export const MISSING = {
   tracking: "Add the tracking number — from your posting receipt (Einlieferungsbeleg), or next to the square code of an online stamp.",
   posting: "Add a photo of the posting receipt — it shows the day you posted the letter.",
   onlineStamp:
-    "An Einschreiben bought online comes with no posting receipt: keep a printout or screenshot of the online stamp with its number (add it as other proof). When a deadline depends on a letter, hand it in at a post office counter instead — you get a posting receipt with the day, which courts have looked at together with the delivery record (BAG 2 AZR 68/24).",
+    "An Einschreiben bought online comes with no posting receipt: keep a printout or screenshot of the online stamp with its number (add it as other proof). When a deadline depends on a letter, hand it in at a post office counter instead — you get a posting receipt with the day.",
   delivery:
-    "Ask Deutsche Post for a copy of the delivery record (Auslieferungsbeleg) — they issue it only within 15 months of posting, so best right after delivery — or keep the return receipt (Rückschein) if you sent it with one. The online tracking status alone was not accepted as proof that a letter arrived (BAG 2 AZR 68/24).",
+    "Ask Deutsche Post for a copy of the delivery record (Auslieferungsbeleg) — they issue it only within 15 months of posting, so best right after delivery — or keep the return receipt (Rückschein) if you sent it with one. The online tracking status alone was not accepted as proof that a letter arrived (BAG 2 AZR 68/24), nor was the delivery record of an Einwurf-Einschreiben under the procedure used until mid-2026 (BAG 2 AZR 184/25): it is evidence, not certain proof.",
   deliveryLate:
     "Keep the return receipt (Rückschein) if you sent it with one. Deutsche Post issues a copy of the delivery record (Auslieferungsbeleg) only within 15 months of posting — for this letter that time has passed.",
   fax: "Keep the fax transmission report (Sendebericht): it shows the number, the time and the pages.",
   email: "Save the sent e-mail as a file or PDF, and ask them to confirm it arrived.",
   button: "Save the page the cancel button showed and the confirmation e-mail they must send you at once (§ 312k Abs. 3 and 4 BGB).",
-  letter: "A normal letter leaves nothing that shows it arrived. If a deadline depends on it, send it again by Einwurf-Einschreiben.",
+  letter: "A normal letter leaves nothing that shows it arrived. If a deadline depends on it, send it again by Einwurf-Einschreiben, or hand it over with a witness.",
   in_person: "Ask them to sign and date your copy as received, or note who saw you hand it over.",
   portal: "Save the portal's confirmation, or a screenshot of the sent message with its date.",
 } as const;
@@ -152,7 +152,7 @@ const GYM_GUIDANCE: Draft["send_guidance"] = {
   form: "text_form",
   form_note: "Text form is enough: an email or a letter without handwritten signature is fine.",
   channels: [
-    { channel: "online_button", label: "Cancel button in the FitWell app", allowed: true, recommended: true, note: "Counts the moment you press it — save the confirmation page.", citation: "§ 312k BGB" },
+    { channel: "online_button", label: "Cancel button in the FitWell app", allowed: true, recommended: true, note: "Counts once you press the last button ('jetzt kündigen') — save the confirmation.", citation: "§ 312k BGB" },
     { channel: "email", label: "Email to service@fitwell.example", allowed: true, recommended: false, note: "Keep the sent email; ask for a confirmation.", citation: "§ 309 Nr. 13 BGB" },
     { channel: "registered_letter", label: "Letter by Einwurf-Einschreiben", allowed: true, recommended: false, note: "Keep the posting receipt and ask for the delivery record.", citation: null },
   ],

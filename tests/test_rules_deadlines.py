@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 
 from helpers_tables import check_rows
-from ordnung.models import DateNature, DateSpec, Profile
+from ordnung.models import ComputationReceipt, DateNature, DateSpec, Profile
 from ordnung.rules.calendar_de import REGION_NAMES
 from ordnung.rules.deadlines import (
     ASSUMED_RECEIPT_WARNING,
@@ -651,6 +651,38 @@ def test_late_receipt_keeps_safe_date_and_notes_alternative() -> None:
         assert any(alternative in w for w in receipt.warnings)
 
     check_rows(LATE_RECEIPTS, check)
+
+
+def test_opening_a_tax_decision_in_elster_later_moves_nothing_since_2026() -> None:
+    """§ 122a Abs. 4 AO counts from the provision alone; for a decision of 2025 the later day could still count."""
+
+    def elster(provided: str, opened: str, today: str, **kw: Any) -> ComputationReceipt:
+        return compute_due(
+            notice_spec(**{"legal_basis": "§ 355 AO", "delivery_rule": "de_admin_portal", **kw}),
+            ctx(
+                region="NW",
+                document_date=provided,
+                received_date=opened,
+                received_confirmed=True,
+                delivery_scope="ao",
+                today=D(today),
+            ),
+        )
+
+    running = elster("2027-01-11", "2027-02-03", "2027-02-05")
+    assert running.due_date == "2027-02-15" and "late_receipt" not in running.rule_ids
+    [note] = [w for w in running.warnings if "You told us" in w]
+    assert (
+        "That doesn't move this deadline if the decision was put in ELSTER" in note and "Mar 2027" not in note
+    )
+    assert "If it came by post, a later arrival you can show" in note and "§ 110 AO" not in note
+    passed = elster("2027-01-11", "2027-02-03", "2027-02-16")
+    assert passed.due_date == "2027-02-15" and any("Wiedereinsetzung, § 110 AO" in w for w in passed.warnings)
+    payment = elster("2027-01-11", "2027-02-03", "2027-02-16", nature="payment", legal_basis=None)
+    assert any("That doesn't move" in w for w in payment.warnings)  # no objection to accept late
+    assert not any("§ 110 AO" in w for w in payment.warnings)
+    before = elster("2025-12-01", "2025-12-29", "2025-12-30")
+    assert "late_receipt" in before.rule_ids and any("instead" in w for w in before.warnings)
 
 
 def test_late_receipt_without_shift() -> None:

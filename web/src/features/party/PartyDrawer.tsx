@@ -544,7 +544,7 @@ function SenderLand({ party, suggestion }: { party: Party; suggestion: RegionSug
       ) : null}
       <Field
         label="Which state is this sender in?"
-        hint="Their deadlines skip that state's public holidays, and an authority's letters follow its delivery rules. Until you choose, Ordnung uses nationwide holidays and the 4-day delivery rule of most states, and counts an e-mailed decision from the day it was sent. Hessen and the Saarland count 3 days: unless the letter points there, the date may be a day late there, and a note names the earlier one."
+        hint="Their deadlines skip that state's public holidays, and an authority's letters follow its delivery rules. Until you choose, Ordnung uses nationwide holidays and the 4-day delivery rule of most states, and counts an e-mailed decision from the day it was sent. Hessen counts 3 days, and the Saarland may: unless the letter points there, the date may be a day late there, and a note names the earlier one."
       >
         {/* German names, as letterheads print them */}
         <Select ref={picker} value={shown} onChange={(e) => choose(e.target.value)} className="sm:max-w-xs">

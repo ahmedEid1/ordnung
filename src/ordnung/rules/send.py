@@ -3,8 +3,8 @@
 Form rules (SPEC § 11, § 21):
 
 * Consumer cancellations: text form is enough; standard terms can't require more (§ 309 Nr. 13
-  BGB). Contracts that could be concluded on a website must offer a cancellation button, which counts
-  the moment it is pressed (§ 312k BGB) — not for insurance or bank contracts.
+  BGB). Contracts that could be concluded on a website must offer a cancellation button; the
+  cancellation counts once confirmed on the page it opens (§ 312k BGB) — not for insurance or bank contracts.
 * Tenancy (§ 568 BGB) and employment (§ 623 BGB) notices need a hand-signed letter.
 * Tax objections: in writing, electronically (ELSTER, email) or in person for the record (§ 357 AO).
 * Other objections (§ 70 VwGO, § 84 SGG): in writing (signed; a fax of the signed letter counts), a
@@ -18,7 +18,7 @@ Form rules (SPEC § 11, § 21):
   court's orders are answered at that court, in writing or for the record at its office (§ 46a ArbGG,
   § 59 S. 2 ArbGG) — not at online-mahnantrag.de, and within one week.
 * A tenant's objection to the landlord's notice: text form since 2025 (§ 574b Abs. 1 BGB); a signed
-  letter by Einwurf-Einschreiben is still the safest proof.
+  letter by Einwurf-Einschreiben, or handed over with a witness, is easier to prove.
 * A withdrawal (§ 355 BGB): any clear statement; sending it in time is enough, so there is no postal
   buffer. The withdrawal button (§ 356a BGB, since 19 June 2026) only exists for contracts made
   online, so it is offered as one channel, not the recommended one.
@@ -42,7 +42,8 @@ GuidanceKind = DraftKind
 
 _EINSCHREIBEN = (
     "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record "
-    "(Auslieferungsbeleg) — online tracking alone is no proof (BAG 2 AZR 68/24)."
+    "(Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until "
+    "mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it."
 )
 
 
@@ -128,8 +129,9 @@ def _cancellation(contract_category: ContractCategory | None, party_kind: str | 
     button_note = (
         "Insurers and banks don't have to offer one (§ 312k Abs. 1 BGB), but use it if they do."
         if financial
-        else "If you could sign up on their website, they must offer a 'Verträge hier kündigen' button. It counts "
-        "the moment you press it — save the confirmation page."
+        else "If you could sign up on their website, they must offer a 'Verträge hier kündigen' button. It "
+        "opens a form: your cancellation counts once you press the last button there ('jetzt kündigen') — save the "
+        "confirmation."
     )
     return SendGuidance(
         form="text_form",
@@ -335,8 +337,8 @@ def _court_objection(letter_kind: str) -> SendGuidance:
 def _tenancy_objection() -> SendGuidance:
     return SendGuidance(
         form="text_form",
-        form_note="Text form is enough since 2025 (§ 574b Abs. 1 BGB), but a signed letter by Einwurf-Einschreiben "
-        "is the safest proof that it arrived in time.",
+        form_note="Text form is enough since 2025 (§ 574b Abs. 1 BGB), but you may have to prove that it "
+        "arrived in time: send a signed letter by Einwurf-Einschreiben, or hand it over with a witness.",
         channels=[
             _channel(
                 "registered_letter",
@@ -372,7 +374,7 @@ def _withdrawal() -> SendGuidance:
                 "online_button",
                 "The withdrawal button (contracts made online)",
                 "For a contract made on a website or in an app, the company must offer one since 19 June 2026; it "
-                "counts when you press it — save the confirmation. Not for contracts made at the door or by phone.",
+                "counts when you press the last button ('Widerruf bestätigen') — save the confirmation. Not for contracts made at the door or by phone.",
                 "bgb_356a",
             ),
             _channel("registered_letter", "Letter by Einwurf-Einschreiben", _EINSCHREIBEN, "bgb_355"),

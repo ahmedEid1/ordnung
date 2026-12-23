@@ -1529,10 +1529,40 @@ def test_insurance_premium_increase() -> None:
     assert unknown.due_date is None and unknown.confidence == "low"
 
 
+def test_the_first_24_months_count_from_the_day_of_signing() -> None:
+    """BGH III ZR 8/25: said when the company's own end lies a month or more later; the date shown stays its own."""
+
+    def note(category: str, signed: str, start: str, **kw: Any) -> tuple[str | None, list[str]]:
+        contract = terms(category=category, concluded_date=signed, start_date=start, **kw)
+        result = compute_contract(contract, ctx("2026-12-23"))
+        return result.cancel_by, [w for w in result.warnings if "BGH III ZR 8/25" in w]
+
+    for category in ("internet", "gym"):  # fibre signed in March, switched on in September
+        cancel_by, [warning] = note(category, "2025-03-10", "2025-09-01", initial_term_months=24)
+        assert cancel_by == "2027-07-31" and "they end on Tue 9 Mar 2027" in warning
+    # a few days between the two, a shorter term, and an extension, which counts from its own conclusion
+    assert note("internet", "2025-08-20", "2025-09-01", initial_term_months=24)[1] == []
+    assert note("internet", "2026-03-10", "2026-09-01", initial_term_months=12)[1] == []
+    assert note("mobile", "2022-03-10", "2022-03-15", initial_term_months=24, end_date="2028-03-09")[1] == []
+
+
 def test_health_insurance_contribution_increase() -> None:
     receipt = price_increase_window(D("2027-01-01"), "insurance", None, ctx(), party_kind="health_insurer")
     assert receipt.due_date == "2027-01-31"
     assert "sgbv_175_4_zb" in receipt.rule_ids
+
+
+def test_a_health_insurer_that_tells_late_keeps_the_right_to_switch_open() -> None:
+    """§ 175 Abs. 4 S. 7, 8 SGB V, since 18 Dec 2026: told only in the month of the increase, a later switch counts."""
+
+    def note(increase: str, told: str) -> list[str]:
+        receipt = price_increase_window(D(increase), "insurance", D(told), ctx(), party_kind="health_insurer")
+        assert receipt.confidence == "high"
+        return receipt.warnings
+
+    [late] = note("2027-01-01", "2027-01-14")
+    assert "had to tell you by Thu 31 Dec 2026" in late and "after Sun 31 Jan 2027 still counts" in late
+    assert note("2027-01-01", "2026-12-31") == note("2026-12-01", "2026-12-05") == []
 
 
 def test_no_special_right_for_other_contracts() -> None:
@@ -1663,7 +1693,7 @@ def test_send_guidance_general_reply_and_past_due() -> None:
 
 
 def test_catalog_entries_are_complete() -> None:
-    assert catalog.LAST_CHECKED == "2026-09-25"
+    assert catalog.LAST_CHECKED == "2026-12-23"
     rules = catalog.list_rules()
     assert len(rules) == len(catalog.RULES)
     for rule in rules:
@@ -1715,7 +1745,7 @@ def test_docs_mention_every_rule_and_the_check_date() -> None:
     docs = Path(__file__).resolve().parents[1] / "docs" / "deadline-rules.md"
     text = docs.read_text(encoding="utf-8")
     assert [rule for rule in catalog.RULES if f"`{rule}`" not in text] == []
-    assert "25 September 2026" in text and catalog.LAST_CHECKED == "2026-09-25"
+    assert "23 December 2026" in text and catalog.LAST_CHECKED == "2026-12-23"
 
 
 def test_the_static_demo_shows_the_catalogs_texts_for_the_engines_rule_ids() -> None:

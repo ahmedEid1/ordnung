@@ -426,7 +426,7 @@ def _withdrawal(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> 
     if due < ctx.today:
         trace.warnings.append(
             f"This date ({fmt_date(due)}) has already passed. If you were never properly told about the right "
-            "to withdraw, it may last up to 12 months and 14 days — get advice."
+            "to withdraw, it may last up to 12 months and 14 days (for a loan or insurance possibly longer) — get advice."
         )
         send_by = None
     else:

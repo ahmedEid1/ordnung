@@ -901,6 +901,7 @@ def test_a_consent_request_that_mentions_prepayments_or_559_560_is_one() -> None
 PREPAYMENTS_OR_559_560_WITHOUT_A_CONSENT_REQUEST_ARE_NONE = [
     ("Die Betriebskostenvorauszahlung wird ab 01.01.2027 auf 250,00 EUR erhöht.", "Rent increase"),
     ("Die Miete steigt nach § 560 BGB (Mietspiegel beachtet).", "Rent increase"),
+    ("Ihre Miete erhöht sich nach § 559f BGB ab dem 01.04.2027 um 38,50 €.", "Rent increase"),  # a heat pump
     ("Die Miete steigt ab 01.01.2027 (Mietspiegel 2025).", "Adjustment of your prepayments"),
 ]
 
@@ -916,6 +917,7 @@ A_MODERNISATION_INCREASE_WITHOUT_ITS_OWN_CONSENT_REQUEST_IS_NONE = [
     ("Mieterhöhung nach Modernisierung: Die Miete steigt ab 01.01.2027 um 80,00 EUR.", "Rent increase"),
     ("Modernisierungsmieterhöhung zum 01.01.2027", "Rent increase"),
     ("Die Miete steigt ab 01.01.2027 um 80,00 EUR.", "Rent increase after modernisation"),
+    ("Die Miete steigt ab 01.01.2027 um 80,00 EUR.", "Rent increase under § 559f BGB"),
     (REQUEST, "Rent increase after modernisation (§ 559 BGB)"),
 ]
 

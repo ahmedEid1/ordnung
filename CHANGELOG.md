@@ -34,6 +34,20 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Changed
 
+- **The rules were checked against the law of 23 December 2026.** What changed in the app:
+  - A tax decision in ELSTER from 2026 counts as delivered on the 4th day after it was made available, whenever you
+    open it (§ 122a Abs. 4 AO). The note no longer names a later deadline.
+  - A health insurer that tells you about a higher Zusatzbeitrag only in the month it starts can't hold a late switch
+    against you (§ 175 Abs. 4 SGB V, increases from January 2027). Ordnung says so.
+  - An Einwurf-Einschreiben is no longer called the safest proof: the BAG did not accept its delivery record for the
+    procedure used until mid-2026 (2 AZR 184/25).
+  - A contract's first 24 months count from the day you signed (BGH III ZR 8/25). When the company's own end lies a month or
+    more later, a warning names the earlier one.
+  - The online cancellation and withdrawal buttons count once you confirm on the page they open, not at the first click.
+  - A rent increase for a new heat pump (§ 559f BGB) is no longer taken for one that needs your consent.
+  - Debt advice is no longer called free, and in Hamburg and Bremen legal advice on a low income isn't at the Amtsgericht.
+  - Changes on their way (tenancy law, objections by email, registering as unemployed from 2028 …) are listed in
+    [the rules](docs/deadline-rules.md#pending-changes).
 - **More of a server's notes give the day a letter was served.** "Ersatzzustellung am …", "Zustellung: am … durch
   Übergabe an Ihre Mutter", a letter handed to a flatmate or an employee, and the notice of a deposit at the post office
   (§§ 177–181 ZPO) now start the period of a court order or a fine; before, it counted from the printed date, days too

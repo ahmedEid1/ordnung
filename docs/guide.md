@@ -425,7 +425,7 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 - **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a warning
   that names the earlier date.** For a Land authority's letters it then uses nationwide public holidays (1–3 days early
   on 0.4.0's benchmark letters, none late) and the 4th-day delivery rule of federal law and 14 of the 16 states. Hessen
-  and the Saarland count the 3rd day: when that gives an earlier deadline, the date is at lower confidence and *Why
+  counts the 3rd day, and the Saarland may: when that gives an earlier deadline, the date is at lower confidence and *Why
   this date?* names that deadline — act by it if the authority is in one of them — and Ordnung counts the 3rd day
   itself when the letter or your own state points to one of them. A federal authority (a *Bundesamt*, the Bundesnetzagentur …) counts the 4th day wherever
   it sits. Ordnung counts an e-mailed decision from the day it was sent, so that date can be several days early, more
