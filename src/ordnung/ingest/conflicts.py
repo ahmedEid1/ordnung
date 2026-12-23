@@ -352,11 +352,15 @@ _SENTENCE_END = re.compile(r"[.!?;]\s+(?=[A-ZÄÖÜ\"(])")
 #: … also after "inkl." or "inkl. gesetzl." in a line that asks for the payment ("Bitte überweisen Sie 87,30 € (inkl.",
 #: then "MwSt.) innerhalb von 10 Tagen.", "Wir bitten um Zahlung von …", "Zu zahlen sind …") or after "MwSt." before a
 #: bracket ("inkl. 19 % MwSt. (19,00 €) innerhalb …"): the line is read whole too (:func:`letter_statements`).
+#: The pattern scans the line once for each word that asks for payment, so only a sentence with such an end is searched
+#: with it: a line of a thousand "Zahlbar bis: …" would take seconds.
+_INCLUDING = r"\b(?:(?:inkl|incl|einschl|zzgl)\.(?:\s+(?:der\s+)?(?:gesetzl|ges)\.)?|(?P<tax>mwst|ust)\.)$"
+_ENDS_INCLUDING = re.compile(_INCLUDING, re.IGNORECASE)
 _ASKED_INCLUDING = re.compile(
     r"\b(?:(?:(?:be)?zahlen|überweisen|begleichen|entrichten)\s+Sie|please\s+pay|zahlbar"
     r"|zu\s+(?:(?:be)?zahlen|überweisen|begleichen|entrichten)"
     r"|(?:um|erwarten|erbitten)\s+(?:\w+\s+){0,2}(?:zahlung|überweisung|begleichung|ausgleich))\b[^\n]*"
-    r"\b(?:(?:inkl|incl|einschl|zzgl)\.(?:\s+(?:der\s+)?(?:gesetzl|ges)\.)?|(?P<tax>mwst|ust)\.)$",
+    rf"{_INCLUDING}",
     re.IGNORECASE,
 )
 #: A label's colon ("Rechnungsdatum: …", "Total due: …"), not a time's ("10:00").
@@ -902,7 +906,7 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
             found += _relative_deadline(clause, grounding)
             found += _letter_dates(clause, dates, grounding)
         for at, (clause, _) in enumerate(clauses):
-            asked = _ASKED_INCLUDING.search(clause)
+            asked = _ASKED_INCLUDING.search(clause) if _ENDS_INCLUDING.search(clause) else None
             whole, dated = "", []
             for rest, dates in clauses[at + 1 : at + 3]:  # "… inkl.", "MwSt.", "(19 %) innerhalb …"
                 if asked is None or (asked["tax"] and not rest.lstrip().startswith("(")):

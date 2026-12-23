@@ -608,7 +608,8 @@ def test_a_line_of_many_distinct_dates_stays_fast() -> None:
             reading(W), [letter("Bitte überweisen Sie den Betrag.\n" + line, W)], today=TODAY
         )
         assert len(found) <= 3
-        assert time.process_time() - started < 10
+        # under a second, about three on a slow CI machine; read once per date, it is ten there
+        assert time.process_time() - started < 6
 
     check_rows(DATE_LABELS, check)
 
