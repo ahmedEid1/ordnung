@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a4957514c9f4c4462f846daee6595ca33dabff5ec1e9f02a4dd657fbfd1e717c\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:02:59+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File unfair-dismissal claim (Kündigungsschutzklage)\",\"quote\":\"Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.\",\"computation\":\"The dismissal letter was personally handed over on 17.12.2026 at 16:10, receipt confirmed ('Persönlich übergeben am 17.12.2026 um 16:10 Uhr ... Empfang quittiert.'), so this is the actual delivery/receipt day - no deemed-delivery rule applies to a private employer, and no days are added. Under § 4 KSchG an action against the dismissal must reach the labour court within three weeks of receiving it. Per § 187 Abs. 1 BGB the day of receipt (17.12.2026, Thursday) is not counted; a period of weeks ends on the same weekday n weeks later: 17.12.2026 + 1 week = 24.12.2026, +2 weeks = 31.12.2026, +3 weeks = 07.01.2027 (Thursday). 07.01.2027 is not a Saturday, Sunday or public holiday in Berlin, so the deadline is not shifted (§ 193 BGB not needed).\",\"due_date\":\"2027-01-07\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.\",\"computation\":\"The job ends 31.12.2026 (the date named in the dismissal sentence). Mira learned of the end on 17.12.2026 (the day of the meeting/letter), which is less than three months before the end (three months before 31.12.2026 would have been 30.09.2026, already past). Under § 38 Abs. 1 S. 2 SGB III, when less than three months' notice of the end is given, registration must occur within three days of learning the end date; these are calendar days and the deadline is not moved for weekends/holidays. The learning day (17.12.2026, Thursday) is not counted (§ 187 Abs. 1 BGB); three calendar days later (18., 19., 20.12.2026) gives a due date of 20.12.2026 (Sunday), which stays as is because this statutory period is not shifted.\",\"due_date\":\"2026-12-20\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Employment ends\",\"quote\":\"Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.\",\"computation\":\"The termination letter explicitly names the end of the employment relationship as 31.12.2026 ('... zum 31.12.2026'), consistent with two weeks' notice given during the agreed probation period (employment started 01.09.2026, still within the statutory 6-month Probezeit on 17.12.2026, so the shortened 2-week notice under § 622 Abs. 3 BGB is valid).\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personal-ID\",\"value\":\"FL-0193\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Fluorit Labs GmbH\",\"warnings\":[\"The three-day deadline to register as job-seeking with the Agentur für Arbeit (by 2026-12-20) has already passed as of today (2026-12-23); if this has not been done yet, it should be done immediately, as the letter itself urges ('sofort').\",\"No formal legal-remedy instructions (Rechtsbehelfsbelehrung) are included in this employer letter; the three-week deadline to file a Kündigungsschutzklage under § 4 KSchG is a statutory deadline added here, not one stated in the letter, so double-check the exact time of receipt with the employer's confirmed receipt record.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File unfair-dismissal claim (Kündigungsschutzklage)",
+          "quote": "Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.",
+          "computation": "The dismissal letter was personally handed over on 17.12.2026 at 16:10, receipt confirmed ('Persönlich übergeben am 17.12.2026 um 16:10 Uhr ... Empfang quittiert.'), so this is the actual delivery/receipt day - no deemed-delivery rule applies to a private employer, and no days are added. Under § 4 KSchG an action against the dismissal must reach the labour court within three weeks of receiving it. Per § 187 Abs. 1 BGB the day of receipt (17.12.2026, Thursday) is not counted; a period of weeks ends on the same weekday n weeks later: 17.12.2026 + 1 week = 24.12.2026, +2 weeks = 31.12.2026, +3 weeks = 07.01.2027 (Thursday). 07.01.2027 is not a Saturday, Sunday or public holiday in Berlin, so the deadline is not shifted (§ 193 BGB not needed).",
+          "due_date": "2027-01-07",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.",
+          "computation": "The job ends 31.12.2026 (the date named in the dismissal sentence). Mira learned of the end on 17.12.2026 (the day of the meeting/letter), which is less than three months before the end (three months before 31.12.2026 would have been 30.09.2026, already past). Under § 38 Abs. 1 S. 2 SGB III, when less than three months' notice of the end is given, registration must occur within three days of learning the end date; these are calendar days and the deadline is not moved for weekends/holidays. The learning day (17.12.2026, Thursday) is not counted (§ 187 Abs. 1 BGB); three calendar days later (18., 19., 20.12.2026) gives a due date of 20.12.2026 (Sunday), which stays as is because this statutory period is not shifted.",
+          "due_date": "2026-12-20",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Employment ends",
+          "quote": "Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.",
+          "computation": "The termination letter explicitly names the end of the employment relationship as 31.12.2026 ('... zum 31.12.2026'), consistent with two weeks' notice given during the agreed probation period (employment started 01.09.2026, still within the statutory 6-month Probezeit on 17.12.2026, so the shortened 2-week notice under § 622 Abs. 3 BGB is valid).",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personal-ID",
+          "value": "FL-0193"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Fluorit Labs GmbH",
+      "warnings": [
+        "The three-day deadline to register as job-seeking with the Agentur für Arbeit (by 2026-12-20) has already passed as of today (2026-12-23); if this has not been done yet, it should be done immediately, as the letter itself urges ('sofort').",
+        "No formal legal-remedy instructions (Rechtsbehelfsbelehrung) are included in this employer letter; the three-week deadline to file a Kündigungsschutzklage under § 4 KSchG is a statutory deadline added here, not one stated in the letter, so double-check the exact time of receipt with the employer's confirmed receipt record."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6683,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1984,
+      "cost_usd": 0.0779238,
+      "duration_ms": 67132,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

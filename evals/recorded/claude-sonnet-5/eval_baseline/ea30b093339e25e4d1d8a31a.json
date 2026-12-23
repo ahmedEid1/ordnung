@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b508953e93af9bfd4cefd57549bbb4239dd27ca2ff5e4e9a9d1ea17dc05b9b98\",\"mode\":\"text\",\"region\":\"ST\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen-Anhalt (ST), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-23T02:06:42+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File unfair-dismissal claim (Kündigungsschutzklage) with the Arbeitsgericht\",\"quote\":\"Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.\",\"computation\":\"The letter states it was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis, nach Ende der Nachmittagstermine.'), so receipt (Zugang, § 130 BGB) is 18.12.2026, a Friday. Under § 4 KSchG the 3-week period to bring a Kündigungsschutzklage starts the day after receipt (§ 187 Abs. 1 BGB) and, being a weekly period, ends on the day of the final week that corresponds by name to the day of receipt (§ 188 Abs. 2 BGB) — i.e. a Friday, 3 weeks later: 18.12.2026 + 21 days = 08.01.2027 (Friday). 08.01.2027 is not a Saturday, Sunday or public holiday in Sachsen-Anhalt (where the practice, and presumably the competent Arbeitsgericht, is located), so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-08\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Employment relationship ends\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"The letter itself names the end date of the ordinary dismissal as 15.01.2027. This matches the statutory 4-week minimum notice (§ 622 Abs. 1 BGB) counted from receipt on 18.12.2026 (Friday) plus 28 days = 15.01.2027 (Friday), one of the two permissible end dates under § 622. Taken as written, not moved (notice periods are not shifted under § 193 BGB).\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"Under § 38 Abs. 1 SGB III, an employee must register as job-seeking at the latest 3 months before the employment ends. The employment ends 15.01.2027, so the normal 3-month point (15.10.2026) had already passed by the time the dismissal was received (18.12.2026). Where less than 3 months remain when the employee learns of the end, registration is instead due within 3 calendar days of learning it (not moved for weekends/holidays). The dismissal was personally handed over on 18.12.2026 (Friday) — the day she learned of the end. Day of event excluded (§ 187 Abs. 1 BGB): 19.12 (Sat), 20.12 (Sun), 21.12 (Mon) → due 21.12.2026.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"employment\",\"references\":[],\"remedy_type\":\"klage\",\"sender_name\":\"Physiotherapie Mergelsee (Inhaberin: Annegret Mergelsee)\",\"warnings\":[\"The statutory job-seeking registration deadline (§ 38 SGB III), computed as 21.12.2026, is not mentioned in the letter itself and, based on today's date (23.12.2026), has likely already passed — the recipient should contact the Agentur für Arbeit immediately to register, even if slightly late, as the 3-day rule is triggered by learning of the dismissal rather than by the letter's own wording.\",\"Court deadlines generally carry at most medium confidence per the applicable rules, even though the 3-week calculation itself is based on a clearly stated personal-delivery date.\",\"The letter mentions that outstanding vacation days ('die noch offenen Urlaubstage') may be taken 'in den ersten Januartagen', but gives no specific date, so no deadline could be computed for this.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File unfair-dismissal claim (Kündigungsschutzklage) with the Arbeitsgericht",
+          "quote": "Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.",
+          "computation": "The letter states it was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis, nach Ende der Nachmittagstermine.'), so receipt (Zugang, § 130 BGB) is 18.12.2026, a Friday. Under § 4 KSchG the 3-week period to bring a Kündigungsschutzklage starts the day after receipt (§ 187 Abs. 1 BGB) and, being a weekly period, ends on the day of the final week that corresponds by name to the day of receipt (§ 188 Abs. 2 BGB) — i.e. a Friday, 3 weeks later: 18.12.2026 + 21 days = 08.01.2027 (Friday). 08.01.2027 is not a Saturday, Sunday or public holiday in Sachsen-Anhalt (where the practice, and presumably the competent Arbeitsgericht, is located), so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-08",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Employment relationship ends",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "The letter itself names the end date of the ordinary dismissal as 15.01.2027. This matches the statutory 4-week minimum notice (§ 622 Abs. 1 BGB) counted from receipt on 18.12.2026 (Friday) plus 28 days = 15.01.2027 (Friday), one of the two permissible end dates under § 622. Taken as written, not moved (notice periods are not shifted under § 193 BGB).",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "Under § 38 Abs. 1 SGB III, an employee must register as job-seeking at the latest 3 months before the employment ends. The employment ends 15.01.2027, so the normal 3-month point (15.10.2026) had already passed by the time the dismissal was received (18.12.2026). Where less than 3 months remain when the employee learns of the end, registration is instead due within 3 calendar days of learning it (not moved for weekends/holidays). The dismissal was personally handed over on 18.12.2026 (Friday) — the day she learned of the end. Day of event excluded (§ 187 Abs. 1 BGB): 19.12 (Sat), 20.12 (Sun), 21.12 (Mon) → due 21.12.2026.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [],
+      "remedy_type": "klage",
+      "sender_name": "Physiotherapie Mergelsee (Inhaberin: Annegret Mergelsee)",
+      "warnings": [
+        "The statutory job-seeking registration deadline (§ 38 SGB III), computed as 21.12.2026, is not mentioned in the letter itself and, based on today's date (23.12.2026), has likely already passed — the recipient should contact the Agentur für Arbeit immediately to register, even if slightly late, as the 3-day rule is triggered by learning of the dismissal rather than by the letter's own wording.",
+        "Court deadlines generally carry at most medium confidence per the applicable rules, even though the 3-week calculation itself is based on a clearly stated personal-delivery date.",
+        "The letter mentions that outstanding vacation days ('die noch offenen Urlaubstage') may be taken 'in den ersten Januartagen', but gives no specific date, so no deadline could be computed for this."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7453,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2023,
+      "cost_usd": 0.0857798,
+      "duration_ms": 74201,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
