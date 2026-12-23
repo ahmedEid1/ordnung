@@ -1,0 +1,61 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"1d230f487fc37db4a4c730fb48be28252a87440f25a9727e4aa7c893b2c15f1c\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:47:24+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Beispielfrottee Versicherung AG\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit inventory list and purchase proofs/photos\",\"quote\":\"Senden Sie uns bitte binnen 9 Arbeitstagen nach dem Datum dieses Schreibens die\\nStehlgutliste, die Sie auch der Polizei gegeben haben, und für die teureren Gegenstände\\nKaufbelege oder Fotos.\",\"computation\":\"Letter is dated Thursday 17.12.2026. The period is '9 Arbeitstage nach dem Datum dieses Schreibens', so counting starts the day after the letter's date, i.e. 18.12.2026, and the letter specifies its own counting rule: count Monday-Friday only, skipping statutory public holidays. Counting business days: Day1=Fri 18.12; Sat 19.12 & Sun 20.12 skipped; Day2=Mon 21.12; Day3=Tue 22.12; Day4=Wed 23.12; Day5=Thu 24.12 (Heiligabend is not a statutory holiday in NW, counted); Fri 25.12 is 1. Weihnachtsfeiertag (statutory holiday) - skipped; Sat 26.12 & Sun 27.12 skipped (26.12 would also be 2. Weihnachtsfeiertag but already weekend); Day6=Mon 28.12; Day7=Tue 29.12; Day8=Wed 30.12; Day9=Thu 31.12 (Silvester is not a statutory holiday). So the 9th business day is 31.12.2026.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Schadennummer\",\"value\":\"HR-26-1209-4471\"}],\"amounts\":[],\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Beispielfrottee Versicherung AG",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit inventory list and purchase proofs/photos",
+          "quote": "Senden Sie uns bitte binnen 9 Arbeitstagen nach dem Datum dieses Schreibens die\nStehlgutliste, die Sie auch der Polizei gegeben haben, und für die teureren Gegenstände\nKaufbelege oder Fotos.",
+          "computation": "Letter is dated Thursday 17.12.2026. The period is '9 Arbeitstage nach dem Datum dieses Schreibens', so counting starts the day after the letter's date, i.e. 18.12.2026, and the letter specifies its own counting rule: count Monday-Friday only, skipping statutory public holidays. Counting business days: Day1=Fri 18.12; Sat 19.12 & Sun 20.12 skipped; Day2=Mon 21.12; Day3=Tue 22.12; Day4=Wed 23.12; Day5=Thu 24.12 (Heiligabend is not a statutory holiday in NW, counted); Fri 25.12 is 1. Weihnachtsfeiertag (statutory holiday) - skipped; Sat 26.12 & Sun 27.12 skipped (26.12 would also be 2. Weihnachtsfeiertag but already weekend); Day6=Mon 28.12; Day7=Tue 29.12; Day8=Wed 30.12; Day9=Thu 31.12 (Silvester is not a statutory holiday). So the 9th business day is 31.12.2026.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Schadennummer",
+          "value": "HR-26-1209-4471"
+        }
+      ],
+      "amounts": [],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1786,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1874,
+      "cost_usd": 0.0261056,
+      "duration_ms": 15616,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

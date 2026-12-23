@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"397ace927b5e99981697e38ad9066e1b20bf23c42a713253551300d944033f2d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:51:12+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Autohaus Beispielstrick GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Kaufvertrag\",\"value\":\"AS-26-7710\"},{\"label\":\"FIN\",\"value\":\"…4471\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Pick up the new car\",\"quote\":\"Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.\",\"computation\":\"Private sender, period runs from the letter's own date (21.12.2026, Mon), as explicitly stated ('ab dem Datum dieses Schreibens') – no deemed-delivery rule applies. §187 Abs.1 BGB: the starting day itself is not counted. Werktage = Mon–Sat, excluding (nationwide, NW) public holidays; 24 and 31 Dec count as working days. Counting forward day by day: 22.12 Tue (1), 23.12 Wed (2), 24.12 Thu (3), 25.12 Fri = Christmas Day holiday – skipped, 26.12 Sat = 2nd Christmas Day holiday – skipped, 27.12 Sun – not a Werktag – skipped, 28.12 Mon (4), 29.12 Tue (5), 30.12 Wed (6), 31.12 Thu (7), 01.01.2027 Fri = New Year's Day holiday – skipped, 02.01 Sat (8), 03.01 Sun – skipped, 04.01 Mon (9th Werktag). The 9th Werktag is Monday, 04.01.2027. This is a task deadline, not an objection/payment date subject to the §193 BGB weekend-shift rule, but it already falls on a working day so no adjustment is needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"appointment\",\"title\":\"Arrange a pickup appointment with the dealership\",\"quote\":\"Vereinbaren Sie dafür kurz einen Termin, damit wir Ihnen alles in Ruhe erklären können.\",\"computation\":\"No specific date or time is given for the appointment itself; the letter only asks that it be arranged in time to collect the car within the 9-Werktage period computed above, so the appointment must be scheduled for on or before that same final collection date.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter warns that a storage fee ('Standgeld') will be charged after the pickup deadline passes, but no amount is stated, so this could not be included as a payment item; check the underlying purchase contract (Kaufvertrag AS-26-7710) for the exact rate.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Autohaus Beispielstrick GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Kaufvertrag",
+          "value": "AS-26-7710"
+        },
+        {
+          "label": "FIN",
+          "value": "…4471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Pick up the new car",
+          "quote": "Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.",
+          "computation": "Private sender, period runs from the letter's own date (21.12.2026, Mon), as explicitly stated ('ab dem Datum dieses Schreibens') – no deemed-delivery rule applies. §187 Abs.1 BGB: the starting day itself is not counted. Werktage = Mon–Sat, excluding (nationwide, NW) public holidays; 24 and 31 Dec count as working days. Counting forward day by day: 22.12 Tue (1), 23.12 Wed (2), 24.12 Thu (3), 25.12 Fri = Christmas Day holiday – skipped, 26.12 Sat = 2nd Christmas Day holiday – skipped, 27.12 Sun – not a Werktag – skipped, 28.12 Mon (4), 29.12 Tue (5), 30.12 Wed (6), 31.12 Thu (7), 01.01.2027 Fri = New Year's Day holiday – skipped, 02.01 Sat (8), 03.01 Sun – skipped, 04.01 Mon (9th Werktag). The 9th Werktag is Monday, 04.01.2027. This is a task deadline, not an objection/payment date subject to the §193 BGB weekend-shift rule, but it already falls on a working day so no adjustment is needed.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "appointment",
+          "title": "Arrange a pickup appointment with the dealership",
+          "quote": "Vereinbaren Sie dafür kurz einen Termin, damit wir Ihnen alles in Ruhe erklären können.",
+          "computation": "No specific date or time is given for the appointment itself; the letter only asks that it be arranged in time to collect the car within the 9-Werktage period computed above, so the appointment must be scheduled for on or before that same final collection date.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter warns that a storage fee ('Standgeld') will be charged after the pickup deadline passes, but no amount is stated, so this could not be included as a payment item; check the underlying purchase contract (Kaufvertrag AS-26-7710) for the exact rate."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3764,
+      "cache_read_tokens": 33374,
+      "cache_creation_tokens": 4213,
+      "cost_usd": 0.0611748,
+      "duration_ms": 34211,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

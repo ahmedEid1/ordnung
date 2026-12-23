@@ -1,0 +1,135 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"64d2d9098037718fa98cf21458f687a43390d3cb6d755000ff11bb2fd4db8926\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T03:23:42+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Landratsamt Musterpyritzell\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"AbfR 26-0412-OW\"}],\"amounts\":[300,25,3.5,328.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim\\nLandratsamt Musterpyritzell.\",\"computation\":\"Formal service (förmliche Zustellung per Zustellungsurkunde, § 182 ZPO) — no statutory deemed-delivery fiction applies; the envelope itself states 'zugestellt am 23.12.2026', so that is the actual delivery day used as the start of the period. Under § 187 Abs. 1 BGB the day of delivery (Wed 23 Dec 2026) is not counted; counting starts Thu 24 Dec 2026. Two weeks (§ 188 Abs. 2 BGB) land on Wed 6 Jan 2027, which is Heilige Drei Könige, a public holiday in Baden-Württemberg. Under § 31 Abs. 3 VwVfG / § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 2 ZPO the deadline moves to the next working day, Thu 7 Jan 2027.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine once the decision is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb\\nvon zwei Wochen auf das Konto IBAN DE96 6605 0000 0007 9312 00 unter Angabe des\\nAktenzeichens.\",\"computation\":\"Payment is due only once the Bußgeldbescheid is rechtskräftig (final), which — if no Einspruch is filed — occurs the day after the Einspruch period ends, i.e. Fri 8 Jan 2027 (the period ends 7 Jan 2027). From that day, under § 187 Abs. 1 BGB the start day itself is not counted, so counting begins Sat 9 Jan 2027; two weeks (§ 188 Abs. 2 BGB) land on Fri 22 Jan 2027, a working day, so no shift is needed. This date is conditional: if an Einspruch is filed by 7 Jan 2027, Rechtskraft (and this payment obligation) is suspended until the proceedings conclude.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":328.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date of 2027-01-22 assumes no Einspruch is filed by 2027-01-07; if an Einspruch is lodged, the fine does not become rechtskräftig and this payment deadline does not start until the proceedings are concluded.\",\"The attached envelope scan states 'zugestellt am 23.12.2026', six days after the decision's own date of 17.12.2026; since this is a formally served letter (Zustellungsurkunde, § 182 ZPO) rather than one using the ordinary deemed-delivery rule, double-check that 23.12.2026 is indeed the date the envelope was actually handed over, as the whole Einspruch deadline rests on that single date.\",\"The IBAN DE96 6605 0000 0007 9312 00 is well-formed and German, but a valid IBAN does not prove ownership — confirm the account belongs to the Landratsamt/Landeshauptkasse via the bank's recipient-name check before paying, rather than relying solely on the letter.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Landratsamt Musterpyritzell",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "AbfR 26-0412-OW"
+        }
+      ],
+      "amounts": [
+        300,
+        25,
+        3.5,
+        328.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim\nLandratsamt Musterpyritzell.",
+          "computation": "Formal service (förmliche Zustellung per Zustellungsurkunde, § 182 ZPO) — no statutory deemed-delivery fiction applies; the envelope itself states 'zugestellt am 23.12.2026', so that is the actual delivery day used as the start of the period. Under § 187 Abs. 1 BGB the day of delivery (Wed 23 Dec 2026) is not counted; counting starts Thu 24 Dec 2026. Two weeks (§ 188 Abs. 2 BGB) land on Wed 6 Jan 2027, which is Heilige Drei Könige, a public holiday in Baden-Württemberg. Under § 31 Abs. 3 VwVfG / § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 2 ZPO the deadline moves to the next working day, Thu 7 Jan 2027.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine once the decision is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb\nvon zwei Wochen auf das Konto IBAN DE96 6605 0000 0007 9312 00 unter Angabe des\nAktenzeichens.",
+          "computation": "Payment is due only once the Bußgeldbescheid is rechtskräftig (final), which — if no Einspruch is filed — occurs the day after the Einspruch period ends, i.e. Fri 8 Jan 2027 (the period ends 7 Jan 2027). From that day, under § 187 Abs. 1 BGB the start day itself is not counted, so counting begins Sat 9 Jan 2027; two weeks (§ 188 Abs. 2 BGB) land on Fri 22 Jan 2027, a working day, so no shift is needed. This date is conditional: if an Einspruch is filed by 7 Jan 2027, Rechtskraft (and this payment obligation) is suspended until the proceedings conclude.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": 328.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date of 2027-01-22 assumes no Einspruch is filed by 2027-01-07; if an Einspruch is lodged, the fine does not become rechtskräftig and this payment deadline does not start until the proceedings are concluded.",
+        "The attached envelope scan states 'zugestellt am 23.12.2026', six days after the decision's own date of 17.12.2026; since this is a formally served letter (Zustellungsurkunde, § 182 ZPO) rather than one using the ordinary deemed-delivery rule, double-check that 23.12.2026 is indeed the date the envelope was actually handed over, as the whole Einspruch deadline rests on that single date.",
+        "The IBAN DE96 6605 0000 0007 9312 00 is well-formed and German, but a valid IBAN does not prove ownership — confirm the account belongs to the Landratsamt/Landeshauptkasse via the bank's recipient-name check before paying, rather than relying solely on the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 5712,
+      "cache_read_tokens": 43945,
+      "cache_creation_tokens": 9920,
+      "cost_usd": 0.105605,
+      "duration_ms": 48500,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-23",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 182 ZPO (förmliche Zustellung); Einspruch binnen zwei Wochen ab Zustellung",
+            "text": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Landratsamt Musterpyritzell."
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-23",
+          "sender_kind": "authority",
+          "sender_name": "Landratsamt Musterpyritzell",
+          "region": "BW",
+          "recipient_region": "BW",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-07\",\"weekday\":\"Thursday\",\"send_by\":\"2026-12-30\",\"summary\":\"Two weeks after delivery on Wed 23 Dec 2026 (as stated on the letter) is Wed 6 Jan 2027, a public holiday, Heilige Drei Könige, so the deadline moves to Thu 7 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Wed 23 Dec 2026\",\"date\":\"2026-12-23\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Wed 6 Jan 2027\",\"date\":\"2027-01-06\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Wed 6 Jan 2027 is a public holiday, Heilige Drei Könige, so the deadline moves to Thu 7 Jan 2027\",\"date\":\"2027-01-07\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Wed 30 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-30\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-23\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Baden-Württemberg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE96 6605 0000 0007 9312 00"
+        },
+        "result": "{\"iban\":\"DE96 6605 0000 0007 9312 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"66050000\"},\"account_number\":\"0007931200\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-08",
+            "delivery_rule": "none",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "Bescheid wird nach Ablauf der Einspruchsfrist rechtskräftig; Zahlung binnen zwei Wochen danach",
+            "text": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto ... unter Angabe des Aktenzeichens."
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "authority",
+          "sender_name": "Landratsamt Musterpyritzell",
+          "region": "BW",
+          "recipient_region": "BW"
+        },
+        "result": "{\"due_date\":\"2027-01-22\",\"weekday\":\"Friday\",\"send_by\":\"2027-01-21\",\"summary\":\"Two weeks after Fri 8 Jan 2027 is Fri 22 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 8 Jan 2027\",\"date\":\"2027-01-08\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Fri 22 Jan 2027\",\"date\":\"2027-01-22\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Fri 22 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-22\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Thu 21 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"holiday_calendar\":\"Baden-Württemberg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

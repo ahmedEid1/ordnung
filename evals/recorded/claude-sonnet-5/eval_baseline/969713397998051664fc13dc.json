@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"5e15436add14c93a7e10e4a19bf846b486353d3c7245c8573f24c8091e1ccfa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:48:45+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Kleingärtnerverein Musternadelöhr e.V.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Warteliste\",\"value\":\"WL-063\"},{\"label\":\"Parzelle\",\"value\":\"47\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Return signed sublease contract copy\",\"quote\":\"Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.\",\"computation\":\"The letter defines its own 'Werktage' as Monday through Saturday, excluding Sundays and public holidays. The period runs 'nach dem Briefdatum' (after the letter date), so per §187 BGB the day of the event (18.12.2026, Friday) is not counted; counting starts 19.12.2026. Counting the defined Werktage: 19.12 (Sat, day1), 20.12 (Sun, excluded), 21.12 (Mon, day2), 22.12 (Tue, day3), 23.12 (Wed, day4), 24.12 (Thu, not a statutory holiday in NW, day5), 25.12 (Fri, 1. Weihnachtstag, excluded), 26.12 (Sat, 2. Weihnachtstag, excluded), 27.12 (Sun, excluded), 28.12 (Mon, day6), 29.12 (Tue, day7), 30.12 (Wed, day8), 31.12 (Thu, Silvester - not a statutory holiday, day9). The 9th qualifying Werktag is 31.12.2026, which is itself not a Sunday/holiday, so no further shift is needed.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Kleingärtnerverein Musternadelöhr e.V.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Warteliste",
+          "value": "WL-063"
+        },
+        {
+          "label": "Parzelle",
+          "value": "47"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed sublease contract copy",
+          "quote": "Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.",
+          "computation": "The letter defines its own 'Werktage' as Monday through Saturday, excluding Sundays and public holidays. The period runs 'nach dem Briefdatum' (after the letter date), so per §187 BGB the day of the event (18.12.2026, Friday) is not counted; counting starts 19.12.2026. Counting the defined Werktage: 19.12 (Sat, day1), 20.12 (Sun, excluded), 21.12 (Mon, day2), 22.12 (Tue, day3), 23.12 (Wed, day4), 24.12 (Thu, not a statutory holiday in NW, day5), 25.12 (Fri, 1. Weihnachtstag, excluded), 26.12 (Sat, 2. Weihnachtstag, excluded), 27.12 (Sun, excluded), 28.12 (Mon, day6), 29.12 (Tue, day7), 30.12 (Wed, day8), 31.12 (Thu, Silvester - not a statutory holiday, day9). The 9th qualifying Werktag is 31.12.2026, which is itself not a Sunday/holiday, so no further shift is needed.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3828,
+      "cache_read_tokens": 9359,
+      "cache_creation_tokens": 4817,
+      "cost_usd": 0.059427799999999996,
+      "duration_ms": 33411,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d74034734df4f94e33cdb119f388288031659a30e40e196655cf31ea1f3c2601\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T04:09:38+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[5274.6,1204.6],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against VAT assessment 2024\",\"quote\":\"Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Musterflintbüll eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.\",\"computation\":\"Letter dated Friday 18.12.2026, sent by post by the Finanzamt (tax authority, § 122 Abs. 2 Nr. 1 AO applies). No separate later posting date stated, so posting day = letter date, 18.12.2026. Deemed delivery (Bekanntgabe) = 4th day after posting per § 122 Abs. 2 Nr. 1 AO and the letter's own remedy notice ('Als bekannt gegeben gilt ein per Post verschickter Bescheid am vierten Tag nach seiner Aufgabe zur Post.'): 18.12. + 4 days = Tuesday 22.12.2026. That day is a normal working day (not Sat/Sun/holiday in SH), so no shift under § 108 Abs. 3 AO is needed for the delivery day. Einspruch period = one month after Bekanntgabe (§ 355 Abs. 1 AO), counted per §§ 187, 188 BGB / § 108 Abs. 1 AO from 22.12.2026 (not counted itself) to the same-numbered day one month later: 22.01.2027 (Friday). Friday is a working day and not a public holiday in SH, so no shift under § 108 Abs. 3 AO is required. Final Einspruch deadline: 22.01.2027.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"18 290 77314\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Musterflintbüll\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        5274.6,
+        1204.6
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against VAT assessment 2024",
+          "quote": "Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Musterflintbüll eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.",
+          "computation": "Letter dated Friday 18.12.2026, sent by post by the Finanzamt (tax authority, § 122 Abs. 2 Nr. 1 AO applies). No separate later posting date stated, so posting day = letter date, 18.12.2026. Deemed delivery (Bekanntgabe) = 4th day after posting per § 122 Abs. 2 Nr. 1 AO and the letter's own remedy notice ('Als bekannt gegeben gilt ein per Post verschickter Bescheid am vierten Tag nach seiner Aufgabe zur Post.'): 18.12. + 4 days = Tuesday 22.12.2026. That day is a normal working day (not Sat/Sun/holiday in SH), so no shift under § 108 Abs. 3 AO is needed for the delivery day. Einspruch period = one month after Bekanntgabe (§ 355 Abs. 1 AO), counted per §§ 187, 188 BGB / § 108 Abs. 1 AO from 22.12.2026 (not counted itself) to the same-numbered day one month later: 22.01.2027 (Friday). Friday is a working day and not a public holiday in SH, so no shift under § 108 Abs. 3 AO is required. Final Einspruch deadline: 22.01.2027.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "18 290 77314"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Musterflintbüll",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2346,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2074,
+      "cost_usd": 0.0349138,
+      "duration_ms": 21882,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

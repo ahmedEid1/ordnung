@@ -1,0 +1,111 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"49db7800851d1068743537c53b1e1a82f2256db4e19136dc0874d37e654e69f9\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T04:06:04+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterdolomitingen\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"71088/33604\"}],\"amounts\":[3750],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the assessed gift tax (Schenkungsteuer)\",\"quote\":\"Bitte zahlen Sie die Schenkungsteuer von 3.750,00 € bis zum 01.02.2027 an die Landesoberkasse Baden-Württemberg (Muster), IBAN DE24 6005 0000 0003 0107 00.\",\"computation\":\"The letter states a fixed calendar date for payment: 01.02.2027 (Monday). Checked against the 2027 Baden-Württemberg holiday calendar: 1 February 2027 is a Monday and not a public holiday, so no weekend/holiday shift applies. The letter also notes that what counts is the day the amount is credited to the tax office's account, so the transfer must be initiated early enough to arrive by that date.\",\"due_date\":\"2027-02-01\",\"confidence\":\"high\",\"amount\":3750},{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the gift tax assessment\",\"quote\":\"Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.\",\"computation\":\"Letter dated Monday 21.12.2026, sent by ordinary post by a tax office, so it counts as delivered (Bekanntgabe) on the 4th day after posting under § 122 Abs. 2 Nr. 1 AO: 25.12.2026 (Erster Weihnachtstag, a nationwide public holiday and also a Friday). Because that day is a public holiday, delivery is pushed to the next day that is not a Saturday, Sunday or holiday: 26.12. is also a holiday (Sunday/Zweiter Weihnachtstag), 27.12. is a Sunday, so delivery falls on Monday 28.12.2026 (§ 108 Abs. 3 AO). The one-month Einspruchsfrist (§ 355 Abs. 1 AO) then starts with the end of that day (§ 108 Abs. 1 AO, § 187 Abs. 1 BGB) and ends one month later, i.e. on the day in the following month bearing the same number (§ 188 Abs. 2 BGB): 28.01.2027, a Thursday, which is a normal business day in BW, so no further shift is needed. The objection must reach the Finanzamt by this date.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterdolomitingen",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "71088/33604"
+        }
+      ],
+      "amounts": [
+        3750
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the assessed gift tax (Schenkungsteuer)",
+          "quote": "Bitte zahlen Sie die Schenkungsteuer von 3.750,00 € bis zum 01.02.2027 an die Landesoberkasse Baden-Württemberg (Muster), IBAN DE24 6005 0000 0003 0107 00.",
+          "computation": "The letter states a fixed calendar date for payment: 01.02.2027 (Monday). Checked against the 2027 Baden-Württemberg holiday calendar: 1 February 2027 is a Monday and not a public holiday, so no weekend/holiday shift applies. The letter also notes that what counts is the day the amount is credited to the tax office's account, so the transfer must be initiated early enough to arrive by that date.",
+          "due_date": "2027-02-01",
+          "confidence": "high",
+          "amount": 3750
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the gift tax assessment",
+          "quote": "Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
+          "computation": "Letter dated Monday 21.12.2026, sent by ordinary post by a tax office, so it counts as delivered (Bekanntgabe) on the 4th day after posting under § 122 Abs. 2 Nr. 1 AO: 25.12.2026 (Erster Weihnachtstag, a nationwide public holiday and also a Friday). Because that day is a public holiday, delivery is pushed to the next day that is not a Saturday, Sunday or holiday: 26.12. is also a holiday (Sunday/Zweiter Weihnachtstag), 27.12. is a Sunday, so delivery falls on Monday 28.12.2026 (§ 108 Abs. 3 AO). The one-month Einspruchsfrist (§ 355 Abs. 1 AO) then starts with the end of that day (§ 108 Abs. 1 AO, § 187 Abs. 1 BGB) and ends one month later, i.e. on the day in the following month bearing the same number (§ 188 Abs. 2 BGB): 28.01.2027, a Thursday, which is a normal business day in BW, so no further shift is needed. The objection must reach the Finanzamt by this date.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2579,
+      "cache_read_tokens": 16961,
+      "cache_creation_tokens": 7030,
+      "cost_usd": 0.0573102,
+      "duration_ms": 23172,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "document_date": "2026-12-21",
+          "sender_kind": "tax_office",
+          "sender_name": "Finanzamt Musterdolomitingen",
+          "recipient_region": "BW",
+          "region": "BW",
+          "remedy_type": "einspruch",
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 122 Abs. 2 Nr. 1 AO, § 355 AO",
+            "text": "Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist."
+          }
+        },
+        "result": "{\"due_date\":\"2027-01-28\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-22\",\"summary\":\"Letter dated Mon 21 Dec 2026 counts as delivered on Fri 25 Dec, moved to Mon 28 Dec; one month later is Thu 28 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Mon 21 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-21\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"ao_122_2_1\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\"},{\"label\":\"Fri 25 Dec 2026 is a public holiday, Erster Weihnachtstag, so delivery moves to Mon 28 Dec 2026\",\"date\":\"2026-12-28\",\"rule_id\":\"ao_fiction_shift\",\"citation\":\"BFH IX R 68/98; § 108 Abs. 3 AO; AEAO zu § 108 Nr. 2\"},{\"label\":\"Counting starts the day after Mon 28 Dec 2026\",\"date\":\"2026-12-28\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Thu 28 Jan 2027\",\"date\":\"2027-01-28\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 28 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-28\",\"rule_id\":\"ao_108_3\",\"citation\":\"§ 108 Abs. 3 AO\"},{\"label\":\"Send by Fri 22 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-22\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"ao_122_2_1\",\"title\":\"Tax letters: delivered on the 4th day after posting\",\"citation\":\"§ 122 Abs. 2 Nr. 1 AO; Art. 97 § 1 Abs. 15 EGAO (PostModG)\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"ao_fiction_shift\",\"title\":\"Tax delivery day moves off weekends and holidays\",\"citation\":\"BFH IX R 68/98; § 108 Abs. 3 AO; AEAO zu § 108 Nr. 2\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BFH&Datum=14.10.2003&Aktenzeichen=IX+R+68/98\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"ao_355\",\"title\":\"Tax objection (Einspruch): one month\",\"citation\":\"§ 355 Abs. 1 AO; § 357 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__355.html\"},{\"id\":\"ao_108_3\",\"title\":\"Weekend and holiday shift (tax)\",\"citation\":\"§ 108 Abs. 3 AO\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__108.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"delivery_law\":\"tax law (§ 122 AO)\",\"holiday_calendar\":\"Baden-Württemberg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"Look at the letter's address block: a tax letter posted to an address in another country counts as delivered one month after posting (§ 122 Abs. 2 Nr. 2 AO), and the deadline is Mon 22 Feb 2027. For a person who lives in Germany keep the date given here, the earlier one, and name that one.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BW"
+        },
+        "result": "{\"year\":2027,\"region\":\"BW\",\"calendar\":\"Baden-Württemberg\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-01-06\",\"weekday\":\"Wednesday\",\"name\":\"Heilige Drei Könige\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-11-01\",\"weekday\":\"Monday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE24 6005 0000 0003 0107 00"
+        },
+        "result": "{\"iban\":\"DE24 6005 0000 0003 0107 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"60050000\"},\"account_number\":\"0003010700\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

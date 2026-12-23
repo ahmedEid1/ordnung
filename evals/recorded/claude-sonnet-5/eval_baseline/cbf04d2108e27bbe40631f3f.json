@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"7cfc360fde3faaae0fedc9a07640c5d394fd6b295cfd92a2513ea15a6e63d5d5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:07:11+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Hausverwaltung Musterorganza & Co. KG\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Mietkonto\",\"value\":\"KS44-3R-0207\"}],\"amounts\":[415,238.16,653.16],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay rent arrears and heating-cost back payment\",\"quote\":\"Wir bitten Sie, den Gesamtbetrag bis zum 7. Januar 2027 auf das Mietkonto zu überweisen.\",\"computation\":\"The letter states a fixed calendar date, '7. Januar 2027', by which the total amount (EUR 653,16 = EUR 415,00 remaining December rent + EUR 238,16 heating-cost back payment) must reach the Mietkonto. This is a private landlord's request, not a statutory period subject to §§ 187-193 BGB counting or authority deemed-delivery rules, so the due date is taken as printed. 7 January 2027 is a Thursday and not a public holiday in NRW, so no weekend/holiday shift is needed.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":653.16}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The IBAN DE90 3705 0198 0005 5632 00 is well-formed and matches the sender's own letterhead, but a well-formed IBAN does not prove account ownership; verify it against a prior statement before paying, especially since this is a payment request with a deadline.\",\"The letter references a heating-cost statement allegedly sent 'im Herbst' which is not attached here; if you never received or cannot locate that statement, ask the landlord for a copy before paying the EUR 238,16 heating-cost item.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Hausverwaltung Musterorganza & Co. KG",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Mietkonto",
+          "value": "KS44-3R-0207"
+        }
+      ],
+      "amounts": [
+        415,
+        238.16,
+        653.16
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay rent arrears and heating-cost back payment",
+          "quote": "Wir bitten Sie, den Gesamtbetrag bis zum 7. Januar 2027 auf das Mietkonto zu überweisen.",
+          "computation": "The letter states a fixed calendar date, '7. Januar 2027', by which the total amount (EUR 653,16 = EUR 415,00 remaining December rent + EUR 238,16 heating-cost back payment) must reach the Mietkonto. This is a private landlord's request, not a statutory period subject to §§ 187-193 BGB counting or authority deemed-delivery rules, so the due date is taken as printed. 7 January 2027 is a Thursday and not a public holiday in NRW, so no weekend/holiday shift is needed.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": 653.16
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The IBAN DE90 3705 0198 0005 5632 00 is well-formed and matches the sender's own letterhead, but a well-formed IBAN does not prove account ownership; verify it against a prior statement before paying, especially since this is a payment request with a deadline.",
+        "The letter references a heating-cost statement allegedly sent 'im Herbst' which is not attached here; if you never received or cannot locate that statement, ask the landlord for a copy before paying the EUR 238,16 heating-cost item."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2433,
+      "cache_read_tokens": 26768,
+      "cache_creation_tokens": 4387,
+      "cost_usd": 0.0472436,
+      "duration_ms": 23465,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE90 3705 0198 0005 5632 00"
+        },
+        "result": "{\"iban\":\"DE90 3705 0198 0005 5632 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005563200\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e93495bc567f7a0ec8d3feda18a28616902ef99d5fa06573cdbfbc1b746858db\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:55:13+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"ZMR Zentrales Markenregister Europa s.r.o.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"ZMR-26-091547\"},{\"label\":\"Aktenzeichen\",\"value\":\"30 2026 041 772.6\"}],\"amounts\":[1000,190,1190],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice for private trademark-register listing\",\"quote\":\"zahlbar bis 28.12.2026\",\"computation\":\"The letter prints a fixed calendar date for payment: 28.12.2026. This is a company letter (not a German authority), so there is no statutory deemed-delivery or BGB period counting to apply — the due date is simply the date written. 28 December 2026 is a Monday, not a weekend or public holiday in Hessen, so no shift is needed. Note: this appears to be an unsolicited commercial offer rather than a legally owed debt (see warnings) — the sender itself states that payment merely 'accepts' an offer for a paid private directory entry; there is no pre-existing contract obliging payment.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":1190}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This looks like a classic 'Markenregister' trademark-register scam letter, not an invoice from the German Patent and Trade Mark Office (DPMA) or any official trademark register: it is formatted exactly like a Rechnung with a Rechnungsnummer and a due date, but the small print admits it is merely 'ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis' (an offer of paid inclusion in a private directory) unconnected to any official register, and payment only 'accepts' that offer — there is no pre-existing obligation to pay.\",\"The sender is a s.r.o. registered in Bratislava, Slovakia, while the invoice concerns a German trademark application (Aktenzeichen in DPMA format) — this mismatch between an apparently German trademark filing and a foreign private company demanding money is typical of this scam.\",\"The printed IBAN SK75 0900 0000 0041 7730 0219 45 is not a valid Slovak IBAN (Slovak IBANs must have 24 characters; this one has 26), so the account number as printed appears wrong, misprinted or fabricated.\",\"If a genuine trademark fee is owed it would come from the DPMA (Deutsches Patent- und Markenamt) directly, not from a private Slovak company; this letter should not be paid.\",\"Do not pay the stated amount of 1.190,00 EUR; this kind of letter relies on recipients mistaking it for an official, legally required trademark fee.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "ZMR Zentrales Markenregister Europa s.r.o.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "ZMR-26-091547"
+        },
+        {
+          "label": "Aktenzeichen",
+          "value": "30 2026 041 772.6"
+        }
+      ],
+      "amounts": [
+        1000,
+        190,
+        1190
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice for private trademark-register listing",
+          "quote": "zahlbar bis 28.12.2026",
+          "computation": "The letter prints a fixed calendar date for payment: 28.12.2026. This is a company letter (not a German authority), so there is no statutory deemed-delivery or BGB period counting to apply — the due date is simply the date written. 28 December 2026 is a Monday, not a weekend or public holiday in Hessen, so no shift is needed. Note: this appears to be an unsolicited commercial offer rather than a legally owed debt (see warnings) — the sender itself states that payment merely 'accepts' an offer for a paid private directory entry; there is no pre-existing contract obliging payment.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 1190
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This looks like a classic 'Markenregister' trademark-register scam letter, not an invoice from the German Patent and Trade Mark Office (DPMA) or any official trademark register: it is formatted exactly like a Rechnung with a Rechnungsnummer and a due date, but the small print admits it is merely 'ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis' (an offer of paid inclusion in a private directory) unconnected to any official register, and payment only 'accepts' that offer — there is no pre-existing obligation to pay.",
+        "The sender is a s.r.o. registered in Bratislava, Slovakia, while the invoice concerns a German trademark application (Aktenzeichen in DPMA format) — this mismatch between an apparently German trademark filing and a foreign private company demanding money is typical of this scam.",
+        "The printed IBAN SK75 0900 0000 0041 7730 0219 45 is not a valid Slovak IBAN (Slovak IBANs must have 24 characters; this one has 26), so the account number as printed appears wrong, misprinted or fabricated.",
+        "If a genuine trademark fee is owed it would come from the DPMA (Deutsches Patent- und Markenamt) directly, not from a private Slovak company; this letter should not be paid.",
+        "Do not pay the stated amount of 1.190,00 EUR; this kind of letter relies on recipients mistaking it for an official, legally required trademark fee."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3540,
+      "cache_read_tokens": 27546,
+      "cache_creation_tokens": 5579,
+      "cost_usd": 0.06323720000000001,
+      "duration_ms": 33986,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "SK75 0900 0000 0041 7730 0219 45"
+        },
+        "result": "{\"iban\":\"SK75 0900 0000 0041 7730 0219 45\",\"valid\":false,\"problems\":[\"Slovakia IBANs have 24 characters; this one has 26.\"],\"country\":{\"code\":\"SK\",\"name\":\"Slovakia\"},\"length\":{\"expected\":24,\"actual\":26},\"checksum_ok\":true,\"note\":\"It may be misprinted, misread or fake — compare it with the letter and ask the sender before paying.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2026-12-28",
+            "nature": "payment",
+            "shift_rule": "none",
+            "text": "zahlbar bis 28.12.2026"
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "company",
+          "sender_name": "ZMR Zentrales Markenregister Europa s.r.o."
+        },
+        "result": "{\"due_date\":\"2026-12-28\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-23\",\"summary\":\"The date given is Mon 28 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The date given is Mon 28 Dec 2026\",\"date\":\"2026-12-28\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"},{\"label\":\"Send by Wed 23 Dec 2026 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2026-12-23\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"recipient_region: a payment to a company or person is made where the payer lives (§§ 269, 270 Abs. 4 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

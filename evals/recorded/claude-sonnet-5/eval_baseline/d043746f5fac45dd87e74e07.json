@@ -1,0 +1,69 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a0b9fa6e48baa909eb565a3e308f686d974d0704717b7dd5a87ab48443efae0d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:03:36+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Tanzschule Musterpikee\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"TP-2290\"}],\"amounts\":[39],\"items\":[{\"kind\":\"appointment\",\"title\":\"First dance class (Tanzkreis Mittelstufe)\",\"quote\":\"Ihr erster Abend ist der 11.01.2027.\",\"computation\":\"The letter states the first session date explicitly as 11.01.2027 (a Monday, matching the stated weekly meeting day \\\"montags um 20:00 Uhr\\\"), so no further counting is required.\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-07-10\",\"cancel_by\":\"2027-06-10\"},\"warnings\":[\"The letter itself does not specify the exact day of the first monthly direct debit (\\\"zum Monatsanfang\\\"), so no specific payment due date could be set for the recurring 39,00 € fee.\",\"Contract term-end and cancellation dates were computed from the stated start date (11.01.2027) and minimum term (six months) plus one month's notice \\\"zum Ende der Mindestlaufzeit\\\"; verify this against the dance school's actual general terms (AGB), which were not included in this letter.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Tanzschule Musterpikee",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "TP-2290"
+        }
+      ],
+      "amounts": [
+        39
+      ],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "First dance class (Tanzkreis Mittelstufe)",
+          "quote": "Ihr erster Abend ist der 11.01.2027.",
+          "computation": "The letter states the first session date explicitly as 11.01.2027 (a Monday, matching the stated weekly meeting day \"montags um 20:00 Uhr\"), so no further counting is required.",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-07-10",
+        "cancel_by": "2027-06-10"
+      },
+      "warnings": [
+        "The letter itself does not specify the exact day of the first monthly direct debit (\"zum Monatsanfang\"), so no specific payment due date could be set for the recurring 39,00 € fee.",
+        "Contract term-end and cancellation dates were computed from the stated start date (11.01.2027) and minimum term (six months) plus one month's notice \"zum Ende der Mindestlaufzeit\"; verify this against the dance school's actual general terms (AGB), which were not included in this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2308,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1885,
+      "cost_usd": 0.031369600000000004,
+      "duration_ms": 22958,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

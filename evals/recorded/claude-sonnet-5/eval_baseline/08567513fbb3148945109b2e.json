@@ -1,0 +1,56 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"acd4653bca63142e2abd12f28452deb330cbbec11e5bb978bd6ad1f7a5750059\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:11:10+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Beispieltrikot Serviced Residences GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Booking ref.\",\"value\":\"BTR-26-0412\"}],\"amounts\":[],\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-01-31\",\"cancel_by\":\"2027-01-07\"},\"warnings\":[\"The 7 January 2027 reply deadline is a date fixed by the provider for its own planning (reopening the apartment for new bookings in February), not a statutory cancellation-notice deadline under BGB; it is used exactly as printed.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Beispieltrikot Serviced Residences GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Booking ref.",
+          "value": "BTR-26-0412"
+        }
+      ],
+      "amounts": [],
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-01-31",
+        "cancel_by": "2027-01-07"
+      },
+      "warnings": [
+        "The 7 January 2027 reply deadline is a date fixed by the provider for its own planning (reopening the apartment for new bookings in February), not a statutory cancellation-notice deadline under BGB; it is used exactly as printed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3533,
+      "cache_read_tokens": 15976,
+      "cache_creation_tokens": 5122,
+      "cost_usd": 0.0590212,
+      "duration_ms": 39738,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

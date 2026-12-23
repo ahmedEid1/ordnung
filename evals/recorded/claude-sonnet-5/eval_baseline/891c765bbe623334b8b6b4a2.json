@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"96c7223997c2d27095ad9008d1892f1f9c7ae81aab40ffc01241d9fba325615e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T02:53:51+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Vollstreckungsstelle Kalkspath & Partner\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Vorgang\",\"value\":\"VK-DE-26-77310\"}],\"amounts\":[478.8,75,98,134.6,786.4],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay claimed debt to avoid announced seizure\",\"quote\":\"Zahlung bis 28.12.2026\",\"computation\":\"The letter states an explicit calendar date for payment: 28.12.2026. This is a Monday (25.12.2026 Christmas Day is a Friday, 26.12. Boxing Day Saturday, 27.12. Sunday, 28.12. Monday), a normal business day in NRW, so no weekend/holiday shift applies. No statutory period calculation is needed since a fixed date is given.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":786.4}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This letter shows strong hallmarks of a scam/fraudulent debt-collection attempt rather than a genuine legal enforcement action, and the user should not pay before independent verification (e.g. with a lawyer or the Verbraucherzentrale).\",\"A real seizure of movable property (Pfändung) in Germany can only be carried out by a court-appointed bailiff (Gerichtsvollzieher) acting on a valid enforcement title, not announced by a private foreign 'Vollstreckungsstelle' with no stated court case.\",\"The payment account is in Portugal (IBAN PT83...) and held by a private individual ('R. Calcedónio'), not by the sender company or any German court/bailiff office — a major mismatch for a supposed German enforcement proceeding.\",\"The threat to enter the home with a locksmith 'ohne weitere Ankündigung' is not a lawful method of enforcement in Germany and is a classic intimidation tactic used in scam letters.\",\"The letter refuses installment payment, insists only on email contact, and sets a very short deadline — all typical high-pressure tactics designed to prevent the recipient from seeking advice.\",\"The underlying claim (a 'Premium-Mitgliedschaft Kristallherz' with escalating fees and 'Außendienst'/enforcement charges) appears inflated and possibly entirely fabricated; the original contract and prior reminders should be verified before any payment is considered.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Vollstreckungsstelle Kalkspath & Partner",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Vorgang",
+          "value": "VK-DE-26-77310"
+        }
+      ],
+      "amounts": [
+        478.8,
+        75,
+        98,
+        134.6,
+        786.4
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay claimed debt to avoid announced seizure",
+          "quote": "Zahlung bis 28.12.2026",
+          "computation": "The letter states an explicit calendar date for payment: 28.12.2026. This is a Monday (25.12.2026 Christmas Day is a Friday, 26.12. Boxing Day Saturday, 27.12. Sunday, 28.12. Monday), a normal business day in NRW, so no weekend/holiday shift applies. No statutory period calculation is needed since a fixed date is given.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 786.4
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This letter shows strong hallmarks of a scam/fraudulent debt-collection attempt rather than a genuine legal enforcement action, and the user should not pay before independent verification (e.g. with a lawyer or the Verbraucherzentrale).",
+        "A real seizure of movable property (Pfändung) in Germany can only be carried out by a court-appointed bailiff (Gerichtsvollzieher) acting on a valid enforcement title, not announced by a private foreign 'Vollstreckungsstelle' with no stated court case.",
+        "The payment account is in Portugal (IBAN PT83...) and held by a private individual ('R. Calcedónio'), not by the sender company or any German court/bailiff office — a major mismatch for a supposed German enforcement proceeding.",
+        "The threat to enter the home with a locksmith 'ohne weitere Ankündigung' is not a lawful method of enforcement in Germany and is a classic intimidation tactic used in scam letters.",
+        "The letter refuses installment payment, insists only on email contact, and sets a very short deadline — all typical high-pressure tactics designed to prevent the recipient from seeking advice.",
+        "The underlying claim (a 'Premium-Mitgliedschaft Kristallherz' with escalating fees and 'Außendienst'/enforcement charges) appears inflated and possibly entirely fabricated; the original contract and prior reminders should be verified before any payment is considered."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2728,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1994,
+      "cost_usd": 0.0360056,
+      "duration_ms": 28741,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

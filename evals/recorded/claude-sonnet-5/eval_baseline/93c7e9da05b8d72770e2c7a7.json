@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"bb9358028c11cc1eb4bddba954ffe6cbbf15b834d521ad24576b9ea2d82de165\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:11:54+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"task\",\"title\":\"Send copy of apprenticeship contract\",\"quote\":\"Damit wir Finn nahtlos als eigenes Mitglied führen können, schicken Sie uns bitte bis zum 31.12.2026 eine Kopie seines Ausbildungsvertrags.\",\"computation\":\"The letter states an explicit calendar date for submitting the copy: 31.12.2026. Used as written (Thursday, no weekend/holiday adjustment needed).\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"expiry\",\"title\":\"End of family health insurance coverage for son\",\"quote\":\"die Familienversicherung über Sie endet deshalb mit dem 31.12.2026 (§ 10 Abs. 1 SGB V).\",\"computation\":\"The letter states the family insurance ends with 31.12.2026 as a fixed calendar date tied to the son starting his apprenticeship on 01.01.2027.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Widerspruch (objection) against the decision\",\"quote\":\"Gegen diesen Bescheid ist der Widerspruch gegeben; er ist binnen eines Monats nach Bekanntgabe bei der IKK Beispielprehnit schriftlich oder zur Niederschrift einzulegen.\",\"computation\":\"Sender is a statutory health insurer (Krankenkasse), so § 37 Abs. 2 SGB X applies: delivery (Bekanntgabe) is deemed on the 4th day after posting, not moved for weekends/holidays. Posting day = letter's own date, 17.12.2026 (no later stated posting/'Aufgabe zur Post' date is given - the sentence about the 4th day is only the standard statutory explanation, not an actual stated dispatch date). 4th day after 17.12.2026: 18th (day1), 19th (day2), 20th (day3), 21st (day4) = Monday 21.12.2026 (deemed Bekanntgabe). One month after that under §§ 187, 188 BGB: same day number next month = 21.01.2027 (Thursday), which is not a weekend or holiday, so no shift needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"health_insurance\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"K118402736\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"IKK Beispielprehnit\",\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Send copy of apprenticeship contract",
+          "quote": "Damit wir Finn nahtlos als eigenes Mitglied führen können, schicken Sie uns bitte bis zum 31.12.2026 eine Kopie seines Ausbildungsvertrags.",
+          "computation": "The letter states an explicit calendar date for submitting the copy: 31.12.2026. Used as written (Thursday, no weekend/holiday adjustment needed).",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "expiry",
+          "title": "End of family health insurance coverage for son",
+          "quote": "die Familienversicherung über Sie endet deshalb mit dem 31.12.2026 (§ 10 Abs. 1 SGB V).",
+          "computation": "The letter states the family insurance ends with 31.12.2026 as a fixed calendar date tied to the son starting his apprenticeship on 01.01.2027.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Widerspruch (objection) against the decision",
+          "quote": "Gegen diesen Bescheid ist der Widerspruch gegeben; er ist binnen eines Monats nach Bekanntgabe bei der IKK Beispielprehnit schriftlich oder zur Niederschrift einzulegen.",
+          "computation": "Sender is a statutory health insurer (Krankenkasse), so § 37 Abs. 2 SGB X applies: delivery (Bekanntgabe) is deemed on the 4th day after posting, not moved for weekends/holidays. Posting day = letter's own date, 17.12.2026 (no later stated posting/'Aufgabe zur Post' date is given - the sentence about the 4th day is only the standard statutory explanation, not an actual stated dispatch date). 4th day after 17.12.2026: 18th (day1), 19th (day2), 20th (day3), 21st (day4) = Monday 21.12.2026 (deemed Bekanntgabe). One month after that under §§ 187, 188 BGB: same day number next month = 21.01.2027 (Thursday), which is not a weekend or holiday, so no shift needed.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "health_insurance",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "K118402736"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "IKK Beispielprehnit",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2654,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1960,
+      "cost_usd": 0.0375378,
+      "duration_ms": 23803,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

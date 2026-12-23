@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"dde4fb388e637b9c5e287bff4077e7b262ce781ccac2b5e5614b2a68bbb1e282\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T04:23:50+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Travertin Hausverwaltung GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"TH-0832-05\"}],\"amounts\":[187.65],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay Nebenkosten back-payment 2025\",\"quote\":\"Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.\",\"computation\":\"The letter states an explicit due date of 14.01.2027 for the Nachzahlung. 14.01.2027 is a Thursday (not a weekend or BW public holiday), so no shift under §193 BGB is needed. Due date = 14.01.2027.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":187.65},{\"kind\":\"deadline\",\"title\":\"Raise objections to the 2025 utility-cost statement\",\"quote\":\"Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.\",\"computation\":\"The letter confirms actual delivery: a courier placed it in the mailbox on Thursday, 17.12.2026 at 9:10, so receipt ('Zugang') is 17.12.2026, the same calendar day the letter is dated. Under §188(2) BGB, a period stated in months (§187(1) BGB applies since the event — receipt — occurs during the day) ends on the day of the last month whose number corresponds to the day on which the triggering event (receipt) fell, i.e. the 17th. Twelve months after 17.12.2026 is 17.12.2027. 17.12.2027 is a Friday, not a Saturday/Sunday/public holiday in Baden-Württemberg, so no §193 BGB shift applies. Due date = 17.12.2027.\",\"due_date\":\"2027-12-17\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Travertin Hausverwaltung GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "TH-0832-05"
+        }
+      ],
+      "amounts": [
+        187.65
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay Nebenkosten back-payment 2025",
+          "quote": "Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.",
+          "computation": "The letter states an explicit due date of 14.01.2027 for the Nachzahlung. 14.01.2027 is a Thursday (not a weekend or BW public holiday), so no shift under §193 BGB is needed. Due date = 14.01.2027.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": 187.65
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise objections to the 2025 utility-cost statement",
+          "quote": "Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.",
+          "computation": "The letter confirms actual delivery: a courier placed it in the mailbox on Thursday, 17.12.2026 at 9:10, so receipt ('Zugang') is 17.12.2026, the same calendar day the letter is dated. Under §188(2) BGB, a period stated in months (§187(1) BGB applies since the event — receipt — occurs during the day) ends on the day of the last month whose number corresponds to the day on which the triggering event (receipt) fell, i.e. the 17th. Twelve months after 17.12.2026 is 17.12.2027. 17.12.2027 is a Friday, not a Saturday/Sunday/public holiday in Baden-Württemberg, so no §193 BGB shift applies. Due date = 17.12.2027.",
+          "due_date": "2027-12-17",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4061,
+      "cache_read_tokens": 9688,
+      "cache_creation_tokens": 4991,
+      "cost_usd": 0.06251960000000001,
+      "duration_ms": 39462,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

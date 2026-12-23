@@ -1,0 +1,61 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d292b83785ba1b986167e2c1a37014eef77dae7ac72f6efb8dab621a44088c08\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:01:42+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Notariat Dr. Merle Beispielkaschmir\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"UVZ-E\",\"value\":\"1184/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Notarization appointment for the apartment purchase contract\",\"quote\":\"Die Beurkundung ist mit allen Beteiligten vereinbart für Mittwoch, 13. Januar 2027, 15:00 Uhr, in meinen Amtsräumen im ersten Stock.\",\"computation\":\"The letter states a fixed calendar date and time for the notarization appointment: Wednesday, 13 January 2027, 15:00. This is an appointment, not a period to be calculated, so it is used exactly as printed.\",\"due_date\":\"2027-01-13\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Notariat Dr. Merle Beispielkaschmir",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "UVZ-E",
+          "value": "1184/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Notarization appointment for the apartment purchase contract",
+          "quote": "Die Beurkundung ist mit allen Beteiligten vereinbart für Mittwoch, 13. Januar 2027, 15:00 Uhr, in meinen Amtsräumen im ersten Stock.",
+          "computation": "The letter states a fixed calendar date and time for the notarization appointment: Wednesday, 13 January 2027, 15:00. This is an appointment, not a period to be calculated, so it is used exactly as printed.",
+          "due_date": "2027-01-13",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 1910,
+      "cache_read_tokens": 52172,
+      "cache_creation_tokens": 3490,
+      "cost_usd": 0.0435064,
+      "duration_ms": 20710,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

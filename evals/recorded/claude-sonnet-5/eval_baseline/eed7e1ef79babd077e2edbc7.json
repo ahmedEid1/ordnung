@@ -1,0 +1,88 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"d2c78442c7a6a63ee9c803b566f7ac4d970e4f6de78cd512aa02c3c5cfc059d4\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:32:26+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Physiotherapie Beispielflanell\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay physiotherapy invoice\",\"quote\":\"Wir bitten Sie, den Betrag binnen 21 Tagen ab dem Datum dieser Rechnung zu überweisen.\",\"computation\":\"The letter is a private invoice (Privatrechnung), dated 17.12.2026, requesting payment within 21 days of the invoice date. Under §187(1) BGB the day of the event (17.12.2026) is not counted; the period starts 18.12.2026. Counting 21 days forward ends on 07.01.2027 (§188(1) BGB). 07.01.2027 is a Thursday, a normal business day, so no weekend/holiday shift under §193 BGB is needed. Confirmed via deadline tool.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":421.6}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"PF-2612-19\"}],\"amounts\":[421.6],\"warnings\":[\"The practice address printed (Webermarkt 2, 18055 Musterkettenhagen) uses postal codes typically associated with the Rostock area (Mecklenburg-Vorpommern), not Nordrhein-Westfalen where the patient lives — this is only a private invoice from a company, so no deemed-delivery rule applies and the discrepancy does not affect the deadline, but double-check the sender's real location if in doubt.\",\"This is a private (self-pay) invoice with no legal remedy instructions (Rechtsbehelfsbelehrung); it can be submitted to the patient's private health insurer together with the doctor's prescription for possible reimbursement, but that is unrelated to the payment deadline to the practice.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Physiotherapie Beispielflanell",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay physiotherapy invoice",
+          "quote": "Wir bitten Sie, den Betrag binnen 21 Tagen ab dem Datum dieser Rechnung zu überweisen.",
+          "computation": "The letter is a private invoice (Privatrechnung), dated 17.12.2026, requesting payment within 21 days of the invoice date. Under §187(1) BGB the day of the event (17.12.2026) is not counted; the period starts 18.12.2026. Counting 21 days forward ends on 07.01.2027 (§188(1) BGB). 07.01.2027 is a Thursday, a normal business day, so no weekend/holiday shift under §193 BGB is needed. Confirmed via deadline tool.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": 421.6
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "PF-2612-19"
+        }
+      ],
+      "amounts": [
+        421.6
+      ],
+      "warnings": [
+        "The practice address printed (Webermarkt 2, 18055 Musterkettenhagen) uses postal codes typically associated with the Rostock area (Mecklenburg-Vorpommern), not Nordrhein-Westfalen where the patient lives — this is only a private invoice from a company, so no deemed-delivery rule applies and the discrepancy does not affect the deadline, but double-check the sender's real location if in doubt.",
+        "This is a private (self-pay) invoice with no legal remedy instructions (Rechtsbehelfsbelehrung); it can be submitted to the patient's private health insurer together with the doctor's prescription for possible reimbursement, but that is unrelated to the payment deadline to the practice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1747,
+      "cache_read_tokens": 16165,
+      "cache_creation_tokens": 4152,
+      "cost_usd": 0.037319000000000005,
+      "duration_ms": 16761,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 21,
+            "unit": "days",
+            "anchor": "document_date",
+            "anchor_date": "2026-12-17",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "§187 Abs. 1, §188 Abs. 1 BGB; private Rechnung",
+            "text": "Wir bitten Sie, den Betrag binnen 21 Tagen ab dem Datum dieser Rechnung zu überweisen."
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "doctor",
+          "sender_name": "Physiotherapie Beispielflanell",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-07\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-06\",\"summary\":\"21 days after the letter's date (Thu 17 Dec 2026) is Thu 7 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"21 days later: Thu 7 Jan 2027\",\"date\":\"2027-01-07\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 7 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-07\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Wed 6 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-06\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"recipient_region: a payment to a company or person is made where the payer lives (§§ 269, 270 Abs. 4 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

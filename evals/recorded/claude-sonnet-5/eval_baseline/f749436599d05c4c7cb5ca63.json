@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e927e97776633d26506490f4901e55a96bd9cf802368e3365ad2cb29b0798124\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T03:42:47+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File court action (Klage) against license revocation\",\"quote\":\"Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.\",\"computation\":\"Authority is the Landkreis Musterapatitstede (Fahrerlaubnisbehörde), a general administrative authority in Niedersachsen, so the deemed-delivery rule of § 41 Abs. 2 VwVfG via § 1 Abs. 1 NVwVfG applies: the letter counts as delivered on the 4th day after posting, and this day is NOT shifted for weekends/holidays. No separate 'Tag der Aufgabe zur Post' is given, so the posting day is the letter's own date, Monday 21.12.2026. Counting 4 days: 22, 23, 24, 25 Dec 2026 → deemed delivery (Bekanntgabe) = Friday 25.12.2026 (Christmas Day; stays unmoved per the rule for non-tax authorities). The one-month Klage period under § 74 VwGO then runs from that delivery day and ends on the day in the following month bearing the same number: 25.01.2027. That day is a Monday and not a public holiday, so no further shift is needed under § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 2 ZPO.\",\"due_date\":\"2027-01-25\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Surrender driving license (Führerschein) to the authority\",\"quote\":\"Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.\",\"computation\":\"The letter requires surrender 'unverzüglich' (without undue delay, § 121 BGB) rather than giving a fixed number of days or a calendar date, so no exact final day can be computed; the obligation is effectively immediate upon receipt of this notice (around the deemed delivery date of 25.12.2026, possibly earlier if received sooner). Because no concrete period or date is stated, due_date is left undetermined rather than guessed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FE-36.2-8812/26\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Landkreis Musterapatitstede – Straßenverkehrsamt, Fahrerlaubnisbehörde\",\"warnings\":[\"The authority ordered immediate enforcement ('Die sofortige Vollziehung dieser Entscheidung wird angeordnet'), meaning the license revocation and the duty to surrender the driving license take effect at once and are not suspended merely by filing the Klage within the one-month deadline; a separate request for interim relief (§ 80 Abs. 5 VwGO) would be needed to suspend enforcement in the meantime.\",\"The deemed-delivery date (4th day after posting) falls on 25.12.2026, Christmas Day; under the general VwVfG rule for non-tax authorities this day is not shifted, so the one-month Klage deadline of 25.01.2027 is correct as computed, but this is worth double-checking against any proof of actual later receipt of the letter.\",\"No exact deadline is given for surrendering the driving license ('unverzüglich'); the person should hand it in as soon as possible to avoid further legal consequences, as no reliable due_date could be computed.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File court action (Klage) against license revocation",
+          "quote": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.",
+          "computation": "Authority is the Landkreis Musterapatitstede (Fahrerlaubnisbehörde), a general administrative authority in Niedersachsen, so the deemed-delivery rule of § 41 Abs. 2 VwVfG via § 1 Abs. 1 NVwVfG applies: the letter counts as delivered on the 4th day after posting, and this day is NOT shifted for weekends/holidays. No separate 'Tag der Aufgabe zur Post' is given, so the posting day is the letter's own date, Monday 21.12.2026. Counting 4 days: 22, 23, 24, 25 Dec 2026 → deemed delivery (Bekanntgabe) = Friday 25.12.2026 (Christmas Day; stays unmoved per the rule for non-tax authorities). The one-month Klage period under § 74 VwGO then runs from that delivery day and ends on the day in the following month bearing the same number: 25.01.2027. That day is a Monday and not a public holiday, so no further shift is needed under § 57 Abs. 2 VwGO i.V.m. § 222 Abs. 2 ZPO.",
+          "due_date": "2027-01-25",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Surrender driving license (Führerschein) to the authority",
+          "quote": "Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.",
+          "computation": "The letter requires surrender 'unverzüglich' (without undue delay, § 121 BGB) rather than giving a fixed number of days or a calendar date, so no exact final day can be computed; the obligation is effectively immediate upon receipt of this notice (around the deemed delivery date of 25.12.2026, possibly earlier if received sooner). Because no concrete period or date is stated, due_date is left undetermined rather than guessed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FE-36.2-8812/26"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt, Fahrerlaubnisbehörde",
+      "warnings": [
+        "The authority ordered immediate enforcement ('Die sofortige Vollziehung dieser Entscheidung wird angeordnet'), meaning the license revocation and the duty to surrender the driving license take effect at once and are not suspended merely by filing the Klage within the one-month deadline; a separate request for interim relief (§ 80 Abs. 5 VwGO) would be needed to suspend enforcement in the meantime.",
+        "The deemed-delivery date (4th day after posting) falls on 25.12.2026, Christmas Day; under the general VwVfG rule for non-tax authorities this day is not shifted, so the one-month Klage deadline of 25.01.2027 is correct as computed, but this is worth double-checking against any proof of actual later receipt of the letter.",
+        "No exact deadline is given for surrendering the driving license ('unverzüglich'); the person should hand it in as soon as possible to avoid further legal consequences, as no reliable due_date could be computed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4662,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2313,
+      "cost_usd": 0.05902979999999999,
+      "duration_ms": 48188,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
