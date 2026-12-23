@@ -18,12 +18,15 @@ from ordnung.ingest.plan import (
     VerifiedItem,
     checked_evidence,
     compute_item,
+    item_contexts,
     needs_check,
+    settle_over_slips,
     verify_extraction,
 )
 from ordnung.ingest.weekdays import WeekdaySlip, find_slip
 from ordnung.models import DocumentExtraction, ExtractedItem
 from ordnung.rules import RuleContext
+from ordnung.tick import DailyTick
 from test_api_support import ApiRouter, api_for
 
 #: The letter's own date (a Monday). 20 May 2026 is a Wednesday, 21 May 2026 a Thursday.
@@ -93,6 +96,28 @@ SLIPS = [
     "21.05.2026\nMittwoch\n17:30 Uhr",
     "Tag: Mittwoch\nDatum: 21.05.2026",
     "Bitte kommen Sie am Mittwoch, dem\n21. Mai 2026, in den Saal.",
+    # a word or a date broken over the line's end
+    "Bitte kommen Sie am Mitt-\nwoch, den 21.05.2026.",
+    "Mittwoch, den 21. Mai 2026",
+    # a dot in the middle, brackets, a short article
+    "Mittwoch · 21.05.2026 · 17:30 Uhr",
+    "21.05.2026 · Mittwoch · 17:30 Uhr",
+    "Mittwoch [21.05.2026]",
+    "Mittwoch, d. 21.05.2026",
+    # the time of day between them, or right after the weekday
+    "Mittwoch, 17:30 Uhr, 21.05.2026",
+    "Mittwoch um 17:30 Uhr, 21.05.2026",
+    "Mittwoch, um 17.30 Uhr am 21.05.2026",
+    "Mi | 17:30 | 21.05.2026",
+    "21.05.2026 Mittwoch 17 Uhr",
+    "Mittwoch früh, 21.05.2026",
+    "Datum: 21.05.2026\nWochentag: Mittwoch\nUhrzeit: 17:30",
+    # a name, but the weekday is said on its own
+    "Vorspiel bei Frau Muster, Mittwoch, 21.05.2026",
+    "Vorspiel bei Dr. Muster am Mittwoch, 21.05.2026",
+    "Vorspiel bei Dr. Muster Mi., 21.05.2026",
+    "Leitung: Anna Muster\nMittwoch, 21.05.2026",
+    "Termin MI 21.05.2026",
 ]
 
 NO_SLIPS = [
@@ -124,7 +149,25 @@ NO_SLIPS = [
     "Gründonnerstag, 21.05.2026",
     "so 21.05.2026",
     # words between them: the weekday is not said of that date
-    "Mittwoch um 17:30 Uhr, 21.05.2026",
+    "Mittwoch im großen Saal, 21.05.2026",
+    # a weekly hour over a date, a day without its year before one
+    "Training: Mittwoch 17:30 Uhr\n21.05.2026 Auftritt",
+    "Mi 20.05, 21.05.2026",
+    # a surname, a company's form, an abbreviation
+    "Vorspiel bei Frau Montag, 21.05.2026, 17:30 Uhr",
+    "Vorspiel bei Frau Dr. Anna Montag, 21.05.2026, 17:30 Uhr",
+    "Vorspiel bei Herrn Dr. med. Freitag\n21.05.2026, 17:30 Uhr",
+    "Vorspiel mit Petra Sonntag, 21.05.2026",
+    "Klassenlehrerin: Petra Freitag\n21.05.2026",
+    "Ansprechpartner Karl Montag, 21.05.2026",
+    "Kontakt: Freitag | 21.05.2026",
+    "Your adviser is Ms. Friday, 21 May 2026",
+    "Beispielbau SA, 21.05.2026",
+    "Montage SAT, 21.05.2026, 8-12 Uhr",
+    # the day a night ends on, two days a night joins
+    "In der Nacht zum Freitag, 21.05.2026, ab 22 Uhr",
+    "In der Nacht von Mittwoch auf Donnerstag, 20.05.2026/21.05.2026",
+    "In der Nacht von Donnerstag auf Freitag (21.05.2026, 22 Uhr)",
 ]
 
 
@@ -245,6 +288,108 @@ def test_an_appointment_is_not_moved_to_a_day_already_over() -> None:
     assert paid.due_date == "2026-05-20"
 
 
+def test_a_payment_s_earlier_day_over_says_how_long_the_printed_date_leaves() -> None:
+    """Read on Thu 21 May for "bis Mittwoch, den 21.05.2026": not simply "already passed" on the day it may be due."""
+    lines = "Bitte erledigen Sie das bis Mittwoch, den 21.05.2026."
+
+    def check(kind: str) -> None:
+        result = settled(lines, dated(lines, kind=kind), school(today=date(2026, 5, 21)))
+        assert (result.due_date, result.conflict) == ("2026-05-20", True)
+        assert "there is time until Thu 21 May 2026: act today" in note(result)
+        assert result.receipt is not None
+        assert not any("already passed" in warning for warning in result.receipt.warnings)
+        # a day later both are over, and the note says so
+        late = settled(lines, dated(lines, kind=kind), school(today=date(2026, 5, 22)))
+        assert late.due_date == "2026-05-20" and late.receipt is not None
+        assert "This date (Wed 20 May 2026) has already passed." in late.receipt.warnings
+        assert "act today" not in note(late)
+
+    check_rows(["payment", "deadline"], check)
+
+
+def test_an_appointment_read_as_the_weekday_s_day_shows_the_printed_one_once_that_is_over() -> None:
+    lines = "Vorspiel am Mittwoch, 21.05.2026"
+    result = settled(lines, dated(lines, "2026-05-20"), school(today=date(2026, 5, 21)))
+    assert (result.due_date, result.conflict) == (PRINTED, True)
+    assert "20 May 2026 is over, so we show Thu 21 May 2026" in note(result)
+
+
+def test_a_period_counted_from_a_slipped_day_is_counted_from_the_earlier_one() -> None:
+    lines = "Bitte antworten Sie binnen 14 Tagen nach der Besichtigung am {}."
+
+    def counted(day: str, anchor: str = PRINTED, **more: Any) -> ComputedDate:
+        quote = lines.format(day)
+        spec = {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "explicit_date",
+            "anchor_date": anchor,
+            "nature": "declaration",
+            "text": quote,
+        }
+        item = {"kind": "deadline", "title": "t", "date": spec, "quote": quote}
+        return settled(quote, ExtractedItem.model_validate(item), school(**more))
+
+    # 14 days after Wed 20 May 2026, not after Thu 21 May 2026
+    slipped = counted("Mittwoch, den 21.05.2026")
+    assert (slipped.due_date, slipped.conflict) == ("2026-06-03", True)
+    assert "We count from the earlier day, Wed 20 May 2026" in note(slipped)
+    # the weekday's day is the later one: the count stays, still "Please check"
+    later = counted("Freitag, den 21.05.2026")
+    assert (later.due_date, later.conflict) == ("2026-06-04", True)
+    # the reading had counted from the weekday's day already
+    taken = counted("Mittwoch, den 21.05.2026", "2026-05-20")
+    assert (taken.due_date, taken.conflict) == ("2026-06-03", True)
+    # over by the earlier day, not by the printed one
+    over = counted("Mittwoch, den 21.05.2026", today=date(2026, 6, 4))
+    assert over.due_date == "2026-06-03" and "there is time until Thu 4 Jun 2026: act today" in note(over)
+    # a weekday that fits
+    right = counted("Donnerstag, den 21.05.2026")
+    assert (right.due_date, right.conflict) == ("2026-06-04", False)
+
+
+def test_last_year_s_number_beside_the_right_weekday_is_named() -> None:
+    """ "Donnerstag, den 21.05.2025" in a letter of 4 May 2026: 21 May 2025 was a Wednesday, 21 May 2026 is a Thursday."""
+    lines = "Das Vorspiel ist am Donnerstag, den 21.05.2025, um 17:30 Uhr."
+
+    def appointment(day: str) -> None:
+        result = settled(lines, dated(lines, day))
+        assert (result.due_date, result.conflict) == (PRINTED, True)
+        assert result.receipt is not None and result.receipt.confidence == "low"
+        assert note(result).startswith("The letter says Thursday, but 21 May 2025 is a Wednesday")
+        assert "a year later, 21 May 2026 is a Thursday. We show Thu 21 May 2026" in note(result)
+
+    # as printed, or as a reading that corrected the year without a word
+    check_rows(["2025-05-21", PRINTED], appointment)
+
+    def due(kind: str) -> None:
+        """A date to act by never moves later: it stays as read, and the note names the day that fits."""
+        result = settled(lines, dated(lines, "2025-05-21", kind=kind))
+        assert (result.due_date, result.conflict) == ("2025-05-21", True)
+        assert "Thu 21 May 2026 may be meant. Act by then" in note(result)
+
+    check_rows(["payment", "deadline"], due)
+
+
+def test_a_date_that_is_over_with_no_day_that_fits_soon_after_the_letter_is_history() -> None:
+    def check(lines: str, day: str, letter: date) -> None:
+        result = settled(lines, dated(lines, day), school(letter))
+        assert (result.due_date, result.conflict) == (day, False)
+
+    check_rows(
+        [
+            # neither 21 May 2025 nor 21 May 2026 is a Monday
+            ("Vorspiel am Montag, 21.05.2025", "2025-05-21", LETTER),
+            # last month's day, wrongly typed: a year on is eleven months away
+            ("Vorspiel am Donnerstag, 21.05.2025", "2025-05-21", date(2025, 6, 20)),
+            # a year on is before the letter too
+            ("Vorspiel am Donnerstag, 21.05.2025", "2025-05-21", date(2026, 6, 20)),
+        ],
+        check,
+    )
+
+
 def test_no_wording_makes_a_date_later_than_the_one_printed() -> None:
     names = ("Montag", "Dienstag", "Mittwoch", "Freitag", "Samstag", "Sonntag")
 
@@ -298,6 +443,10 @@ def test_a_hostile_line_of_weekdays_and_dates_is_read_in_linear_time() -> None:
         lambda n: "Mittwoch, 21.05.2026\nMittwoch" + " " * n + "21.05.2026",
         lambda n: "Mittwoch, 21.05.2026\nMittwoch" + "\n" * n + "21.05.2026",
         lambda n: "Mittwoch, 21.05.2026 " + "(Mi" * n,
+        lambda n: "Mittwoch, 21.05.2026\n" + "Frau Dr. Anna Mittwoch 21.05.2026 " * n,
+        lambda n: "Mittwoch, 21.05.2026\nbei " + "A " * n + "Mittwoch, 21.05.2026",
+        lambda n: "Mittwoch, 21.05.2026\n" + "Mittwoch 17:30 Uhr · 21.05.2026 · " * n,
+        lambda n: "Mittwoch, 21.05.2026\n" + "Mitt-\nwoch " * n + "21.05.2026",
     )
 
     def check(index: int) -> None:
@@ -386,5 +535,48 @@ async def test_a_recompute_keeps_the_earlier_day_and_a_confirmed_day_stays(data_
             assert changed.status_code == 200
             await arrived("2026-05-05")
             assert recital().due_date == PRINTED and not needs_check(recital())
+    finally:
+        clock.set_today(None)
+
+
+async def test_the_day_s_tick_shows_the_printed_day_once_the_weekday_s_is_over(data_dir: Path) -> None:
+    """The recital may still be on Thu 21 May when Wed 20 May has passed: a to-do left on Wednesday would name it
+    on no day to come."""
+    router = ApiRouter()
+    router.letters = (RECITAL, *router.letters)
+    router.payloads[RECITAL.marker] = RECITAL.extraction()
+    clock.set_today("2026-05-06")
+    try:
+        async with api_for(data_dir, router=router) as api:
+            body = await api.upload(("vorspiel.pdf", RECITAL.pdf()))
+            await api.read_all()
+            doc_id = body["documents"][0]["id"]
+            store = api.ctx.store
+
+            def recital() -> Any:
+                [stored] = [i for i in store.list_items(doc_id=doc_id) if i.kind == "appointment"]
+                return stored
+
+            async def on(day: str) -> str | None:
+                clock.set_today(day)
+                result = await DailyTick(api.ctx).check()
+                assert result is not None and result.day_changed
+                return recital().due_date
+
+            assert await on("2026-05-19") == "2026-05-20"
+            assert await on("2026-05-20") == "2026-05-20"
+            # the person says the earlier day is right, or was there: theirs, on every later day
+            read_as = recital()
+            for kept in ({"status": "done"}, {"grounding": "user"}, {"due_date_source": "manual"}):
+                store.update_item(read_as.id, **kept)
+                assert settle_over_slips(store, date(2026, 5, 21), item_contexts()) == 0
+                assert recital().due_date == "2026-05-20"
+                store.update_item(read_as.id, **{name: getattr(read_as, name) for name in kept})
+            assert await on("2026-05-21") == PRINTED
+            moved = recital()
+            assert (moved.due_time, moved.status) == ("17:30", "open") and needs_check(moved)
+            assert any("is over, so we show Thu 21 May 2026" in w for w in moved.computation.warnings)
+            # it stays there, and nothing moves a second time
+            assert await on("2026-05-22") == PRINTED
     finally:
         clock.set_today(None)

@@ -33,7 +33,15 @@ from typing import Any, Literal, NamedTuple
 
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
-from ordnung.ingest.conflicts import Rival, find_rivals, law_rivals, rival_due, settle, settle_law
+from ordnung.ingest.conflicts import (
+    CONFLICTING_DATES,
+    Rival,
+    find_rivals,
+    law_rivals,
+    rival_due,
+    settle,
+    settle_law,
+)
 from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.gaps import (
     CHECK_SLOT,
@@ -124,6 +132,7 @@ from ordnung.models import (
 )
 from ordnung.payments import is_collected_or_incoming, pays_on_site
 from ordnung.recurrence import (
+    ROLLING_STATUSES,
     SCHEDULE_FIELDS,
     ItemContext,
     at_occurrence,
@@ -145,7 +154,7 @@ from ordnung.rules.advice import (
     statement_arrival,
     statement_late,
 )
-from ordnung.rules.deadlines import grounded_delivery_day, parse_date, stated_delivery_day
+from ordnung.rules.deadlines import grounded_delivery_day, parse_date, postal_buffer, stated_delivery_day
 from ordnung.rules.delivery import decides_other_dues, is_federal_authority, notified_under_ao
 from ordnung.rules.explain import fmt_date
 from ordnung.rules.postcodes import land_signs
@@ -1062,7 +1071,7 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     slipped = (
         settle_slip(
             receipt,
-            verified.item,
+            verified.item.model_copy(update={"date": spec}),
             verified.slip,
             ctx,
             postal_buffer_days=postal_buffer_days,
@@ -1083,6 +1092,55 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
         conflict=settled is not None or slipped is not None,
         notice=bool(notice) and settled is not None,
     )
+
+
+#: How long after the day it shows an appointment's other day may still come: the two lie less than a week apart.
+_SLIP_REACH = timedelta(days=7)
+
+
+def settle_over_slips(store: Store, today: date, context: ItemContext) -> int:
+    """The day's tick for appointments whose weekday does not fit their date (:func:`~ordnung.ingest.weekdays.settle_slip`):
+    one shown on the earlier of the two days moves to the day printed once that day is over, as it would if the letter
+    were read today — else nothing would show it on the day it may still be. Never one the person confirmed, dated or
+    closed; ``context`` gives each to-do's context (:func:`item_contexts`). Returns how many moved."""
+    buffer = postal_buffer(store.get_profile())
+    moved = 0
+    just_over = store.list_items(
+        kind="appointment",
+        status=ROLLING_STATUSES,
+        from_date=today - _SLIP_REACH,
+        to_date=today - timedelta(days=1),
+        include_undated=False,
+    )
+    for item in just_over:
+        if item.computation is None or CONFLICTING_DATES not in item.computation.rule_ids:
+            continue
+        if item.due_date_source == "manual" or item.grounding == "user" or item.recurrence is not None:
+            continue
+        if item.date_spec is None or item.doc_id is None or not item.evidence:
+            continue
+        pages, ctx = store.list_pages(item.doc_id), context(store, item, today)
+        quote = item.evidence[0].quote
+        read = ExtractedItem(kind=item.kind, title=item.title, date=item.date_spec, quote=quote)
+        verified = VerifiedItem(
+            item=read,
+            evidence=item.evidence[0],
+            reasons=consistency_reasons(read, pages, letter_date=ctx.document_date),
+            slot_key=item.slot_key or item.id,
+            slip=find_slip(read, pages),
+        )
+        computed = compute_item(verified, ctx, postal_buffer_days=buffer)
+        if verified.slip is None or computed.due_date in (None, item.due_date):
+            continue
+        store.update_item(
+            item.id,
+            due_date=computed.due_date,
+            send_by=computed.send_by,
+            computation=computed.receipt,
+            due_date_source=computed.source,
+        )
+        moved += 1
+    return moved
 
 
 def _without_unnamed_day(
