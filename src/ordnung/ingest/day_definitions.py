@@ -2,19 +2,19 @@
 
 "Binnen 7 Arbeitstagen" counts Monday to Friday without public holidays, "binnen 7 Werktagen" Monday to Saturday
 (:mod:`ordnung.rules.calendar_de`). A few letters leave out more — a bank 24 and 31 December, a nursery its Christmas
-closure — or Saturday, and the engine then counts their way (:mod:`ordnung.rules.own_days`). That date is later, so this
-module knows a handful of plain statements (:data:`_STATEMENTS`, :data:`_LISTS`) and guesses at nothing else:
+closure — or Saturday, and the engine then counts their way (:mod:`ordnung.rules.own_days`). That date is later, so it
+takes a plain statement (:data:`_STATEMENTS`, :data:`_LISTS`) that surely means the period (:func:`_of_sentence`):
 
-* days not counted: "Dabei zählen der 24. und der 31. Dezember nicht mit", "Heiligabend gilt nicht als Arbeitstag";
-* which weekdays count: "Als Werktage gelten Montag bis Freitag", "Samstage zählen mit", also with an exception;
-* right behind the period, in brackets or up to the end of its sentence, also a bare list: "(ohne den 24. und
-  31. Dezember)", ", ausgenommen Heiligabend", "(Montag bis Freitag)".
+* a whole sentence, the very next one of its paragraph, that names what it counts: the kind of working day ("Der 24.
+  Dezember gilt nicht als Arbeitstag"), the weekdays ("Als Werktage gelten Montag bis Freitag; der 24. Dezember zählt
+  nicht mit") or the period ("Bei der Berechnung der Frist …") — a letter also counts days of absence or of a contract;
+* the bracket or the last clause right behind the period, also a bare list: "(ohne den 24. und 31. Dezember)",
+  ", ausgenommen Heiligabend", "(Montag bis Freitag)".
 
-A statement moves the date only when it fills its whole sentence, bracket or clause, stands in the period's own sentence
-behind it or is the very next one of its paragraph, no other period in working days stands as near, and nothing after it
-takes it back (:data:`_TAKES_BACK`). Anything else near a period that speaks both of days and of not counting them
-(:func:`_doubtful`) is a doubt: the earlier date stays, and the to-do asks to check. A mere closure, opening hours, what
-a bill leaves out and the normal working days are neither.
+Days that otherwise "zählen nicht mit" or are "keine Arbeitstage" near a period (:data:`_UNCLEAR`) are a doubt: the
+earlier date stays, and the to-do asks to check. Every other sentence says nothing of the period: a closure, opening
+hours, what a bill or a benefit leaves out, and any day with a preposition ("Post, die nach dem 24.12. eingeht, …"),
+which says when something happens.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from ordnung.rules.own_days import DayDefinition, DaySpan, Doubt, plain_words
 
 #: The most periods in working days a letter is read for (none states more); how much of a sentence is read, and shown.
 _MOST, _READ, _SHOWN = 60, 1000, 200
-#: How many sentences away what is said of days may still mean a period, when it doesn't name its kind of day.
+#: How many sentences away days that don't count may still mean a period, when no kind of working day is named.
 _NEARBY = 2
 
 
@@ -41,157 +41,112 @@ def _re(pattern: str) -> re.Pattern[str]:
 
 
 # A sentence is read on one line, its words parted by single spaces, its days written alike (_marked: "<24.12.>").
-#: A working day by any name a letter gives it: German in one word, English in two.
-_UNIT = (
-    r"(?:(?:bank)?(?:arbeits|geschäfts)tag(?:e[ns]?)?|werktag(?:e[ns]?)?"
-    r"|(?:bank(?:ing)? )?(?:working|business)[ -]days?|banking days?)\b"
-)
+_UNIT = r"(?:(?:bank)?(?:arbeits|geschäfts)|werk)tag(?:e[ns]?)?\b"
 _ANY_UNIT = _re(rf"\b{_UNIT}")
 #: A period in working days: "7 Arbeitstagen", "zehn (10) volle Werktage", "am 7. Arbeitstag".
 _PERIOD = _re(
     rf"(?<![\w.,])(?P<number>\d{{1,3}}|{'|'.join(sorted(_NUMBER_WORDS.keys() - {'ein', 'a', 'an'}))})\.?(?: \(\w+\))?"
     rf"(?: (?!kein)(?-i:[a-zäöüß]+))? (?P<unit>{_UNIT})"
 )
+#: Something else a sentence counts beside its period: "Ihre Fehltage", "zwei Wochen", "einen Monat".
+_ELSE_COUNTED = _re(r"\b(?:\w*tagen?|\w*stunden|wochen?|monat(?:e[ns]?|s)?)\b")
 
-_SATURDAYS = "(?:samstage?n?|sonnabende?n?|wochenenden?|saturdays?|weekends?)"
+_SATURDAYS = "(?:samstage?n?|sonnabende?n?|wochenenden?)"
 _NEVER = (
-    r"(?:(?:sonn(?:tagen? |- ?)(?:und|u\.) )?(?:(?:gesetzlich|bundesweit|bundeseinheitlich)e[nr]? |(?:public|bank) )?"
-    "(?:feiertage?n?|holidays?)|sonntage?n?|sundays?)"
+    r"(?:(?:sonn(?:tagen? |- ?)(?:und|u\.) )?(?:(?:gesetzlich|bundesweit|bundeseinheitlich)e[nr]? )?feiertage?n?"
+    "|sonntage?n?)"
 )
 _CLOSURE = (
     "(?:(?:weihnachts|betriebs|winter|sommer)?schlie(?:ß|ss)(?:ung|zeit|tagen?)"
     "|(?:weihnachts|betriebs|winter|sommer)(?:ferien|ruhe|pause))"
 )
-#: "die Tage vom … bis …", "unsere Betriebsferien vom …", "die Tage unserer Schließung vom …".
-_STRETCH = (
-    rf"(?:unsere[rn]? |our )?(?:tage|zeit|days|{_CLOSURE})(?: unserer {_CLOSURE})? (?:vom|von|from) <[\d.]+>"
-    r" ?(?:-|bis|to|through)(?: zum)? ?(?:einschließlich )?(?:de[nm] )?<[\d.]+>"
+_TO = r" ?(?:-|bis)(?: zum)? ?(?:einschließlich )?(?:de[nm] )?"
+_AND = r"(?:, ?(?:und |sowie )?| (?:und|u\.|sowie) )"
+#: "der 24.12.", "die Tage vom … bis …", "unsere Betriebsferien vom …", "die Tage unserer Schließung vom …".
+_DAY = (
+    rf"(?:(?:der|den|dem|des|die|das) )?(?:(?:(?:unsere[rn]? )?(?:tage|zeit|{_CLOSURE})(?: unserer {_CLOSURE})? vo[mn] )?"
+    rf"<[\d.]+>(?:{_TO}<[\d.]+>)?|(?:{_SATURDAYS}|{_NEVER})\b)"
 )
-_AND = r"(?:, ?(?:und |sowie |and )?| (?:und|u\.|sowie|and) )"
-_DAY = rf"(?:(?:der|den|dem|des|die|das|the) )?(?:{_STRETCH}|<[\d.]+>|{_SATURDAYS}|{_NEVER})"
-_DAYS = rf"{_DAY}(?:{_AND}{_DAY})*"
+_DAYS = rf"(?<!\w){_DAY}(?:{_AND}{_DAY})*"
 _NAMED_DAYS = {
-    "<24.12.>": _re(r"\b(?:heilig(?:abend|en abend)|christmas eve)\b"),
-    "<31.12.>": _re(r"\b(?:silvester|new year's eve)\b"),
-    "<1.1.>": _re(r"\b(?:neujahr|new year's day)\b"),
+    "<24.12.>": _re(r"\bheilig(?:abend|en abend)\b"),
+    "<31.12.>": _re(r"\bsilvester\b"),
+    "<1.1.>": _re(r"\bneujahr\b"),
 }
 #: "24." before "31. Dezember", and "Heiligabend (24.12.)".
-_BARE = _re(
-    rf"(?<![<.\w])(\d{{1,2}})(?:\.|st|nd|rd|th)?(?={_AND}(?:\w+ )?<|(?: ?-| bis| to| noch) ?(?:\w+ )?<)(?=[^<]*<\d+(\.\d+\.\d*)>)"
-)
-_BARE_AFTER = re.compile(r"(<\d+(\.\d+\.\d*)> and )(\d{1,2})(?![\w.])")
+_BARE = _re(rf"(?<![<.\w])(\d{{1,2}})\.?(?=(?:{_AND}|{_TO})(?:\w+ )?<)(?=[^<]*<\d+(\.\d+\.\d*)>)")
 _TWICE = re.compile(r"<(\d+\.\d+\.)(\d*)> \(<\1(\d*)>\)")
 #: One day, or two with "bis" between them.
-_SPAN = _re(r"<([\d.]+)>(?:[^<]{0,40}?(?:\b(?:bis|to|until|till|through|und dem)\b|-)[^<]{0,20}<([\d.]+)>)?")
+_SPAN = _re(rf"<([\d.]+)>(?:{_TO}<([\d.]+)>)?")
 
 #: How a letter says that days don't count: its verb, and what goes with it.
 _NOT_COUNTED = (
     ("zählen|zählt", f"nicht(?: mit| als {_UNIT})?"),
     ("werden|wird", "nicht (?:mit ?)?gezählt|nicht mit ?gerechnet"),
-    ("bleiben|bleibt", "außer betracht|außen vor"),
+    ("bleiben|bleibt", "außen vor"),
     ("gelten|gilt", f"nicht als {_UNIT}"),
     ("sind|ist", f"keine? {_UNIT}"),
-    ("do|does", f"not count(?: as {_UNIT})?"),
-    ("are|is", f"not (?:counted|{_UNIT})"),
 )
 _FOR_THE_PERIOD = "bei der (?:berechnung der frist|fristberechnung)"
-_HERE = f"(?:dabei|hierbei|{_FOR_THE_PERIOD})"
-_EXCEPT = "(?:ohne|außer|ausgenommen(?: sind| ist)?|mit ausnahme(?: von)?|nicht aber|except(?: for)?|excluding|not counting)"
-_BUT = (
-    f"(?:,? {_EXCEPT} (?P<but>{_DAYS})|, (?P<not>{_DAYS}) (?:ausgenommen|(?:zählen |werden )?nicht(?: mit)?"
-    "(?: ?ge(?:zählt|rechnet))?))?"
-)
+_EXCEPT = "(?:ohne|außer|ausgenommen(?: sind| ist)?|mit ausnahme(?: von)?)"
 _WEEK = (
-    r"(?:(?:jede[rn]?|alle|die) (?:wochen)?tage? )?(?:von )?(?:montage?|mo\.?|monday)(?: ?- ?| bis | to )"
-    r"(?:einschließlich )?(?:(?P<friday>freitage?|fr\.?|friday)|(?P<saturday>samstage?|sonnabend|sa\.?|saturday))"
+    r"(?:(?:jede[rn]?|alle|die) (?:wochen)?tage? )?(?:von )?(?:montage?|mo\.?)(?: ?- ?| bis )(?:einschließlich )?"
+    r"(?:(?P<friday>freitage?|fr\.?)|(?P<saturday>samstage?|sonnabend|sa\.?))"
 )
 _COUNTED = (
-    rf"(?:als {_UNIT} (?:gelten|gilt|zählen|zählt|rechnen wir)|{_UNIT}(?: ?:| sind| ist| are)"
-    "|(?:mit ?)?ge(?:zählt|rechnet) (?:werden|wird))(?: dabei| hierbei| für uns)?(?: nur)?"
+    rf"(?:als {_UNIT} (?:gelten|gilt|zählen|zählt|rechnen wir)|{_UNIT}(?: ?:| sind| ist)"
+    "|(?:mit ?)?ge(?:zählt|rechnet) werden)(?: nur)?"
 )
 _STATEMENTS = [
     _re(pattern)
     for pattern in (
-        *(f"{_HERE} (?:{verb}) (?P<days>{_DAYS}) (?:{said})" for verb, said in _NOT_COUNTED),
-        *(f"(?P<days>{_DAYS}) (?:{verb})(?: {_HERE})? (?:{said})" for verb, said in _NOT_COUNTED),
-        *(f"(?:{said}) (?:{verb})(?: {_HERE})? (?P<days>{_DAYS})" for verb, said in _NOT_COUNTED),
-        f"{_FOR_THE_PERIOD} (?:bleiben|bleibt) (?P<days>{_DAYS}) unberücksichtigt",
-        f"{_COUNTED} {_WEEK}{_BUT}",
-        f"{_COUNTED} alle tage,? {_EXCEPT} (?P<days>{_DAYS})",
-        "(?:der |die )?(?P<saturday>samstage?|sonnabende?|saturdays?) (?:zählen|zählt|gelten|gilt|counts?)"
-        f"(?: {_HERE})? (?:mit|(?:als|as) {_UNIT}){_BUT}",
+        *(f"{_DAYS} (?:{verb})(?: dabei| hierbei)? (?:{said})" for verb, said in _NOT_COUNTED),
+        *(f"(?:{said}) (?:{verb}) {_DAYS}" for verb, said in _NOT_COUNTED),
+        f"{_FOR_THE_PERIOD} (?:zählen|zählt|werden|wird) {_DAYS} nicht mit(?: ?ge(?:zählt|rechnet))?",
+        f"{_FOR_THE_PERIOD} (?:bleiben|bleibt) {_DAYS} (?:unberücksichtigt|außer betracht)",
+        f"{_COUNTED} {_WEEK}(?:,? {_EXCEPT} {_DAYS})?",
+        f"{_COUNTED} alle tage,? {_EXCEPT} {_DAYS}",
+        f"(?:der |die )?(?P<saturday>samstage?|sonnabende?) (?:zählen|zählt|gelten|gilt) (?:mit|als {_UNIT})",
     )
 ]
 #: A bare list says something only right behind the period.
 _LISTS = [
-    _re(f"{_WEEK}{_BUT}"),
-    _re(f"{_EXCEPT} (?P<days>{_DAYS})"),
-    _re(f"(?P<days>{_DAYS}) (?:nicht mit ?ge(?:zählt|rechnet)|ausgenommen|not counted)"),
+    _re(f"{_WEEK}(?:,? {_EXCEPT} {_DAYS})?"),
+    _re(f"{_EXCEPT} {_DAYS}"),
+    _re(f"{_DAYS} (?:nicht mit ?ge(?:zählt|rechnet)|ausgenommen)"),
 ]
 #: "…, an denen wir geschlossen haben": why days don't count, not which.
-_WHY = _re(r", an denen (?:wir|unsere? \w+) geschlossen (?:ist|sind|haben|hat|bleibt)(?:,|$)")
+_WHY = _re(r", an denen (?:wir|unsere? \w+) geschlossen (?:ist|sind|haben|hat|bleibt)$")
 #: What stands right behind a period — a bracket, or a clause to the end of its sentence — or behind its semicolon.
-_BEHIND = _re(rf" ?\((?P<bracket>[^()]*)\)|(?:[,;] | (?={_EXCEPT} ))(?P<clause>.+)$|[^,;:()]*; (?P<more>.+)$")
+_BEHIND = _re(rf" ?\((?P<bracket>[^()]*)\)|(?:, | (?={_EXCEPT} ))(?P<clause>.+)$|[^;()]*; (?P<more>.+)$")
 #: Words behind a statement that take it back or limit it, or speak of counting once more.
 _TAKES_BACK = _re(
     r"\b(?:aber|jedoch|allerdings|dennoch|trotzdem|hingegen|dagegen|sondern|doch|nur|lediglich|ausnahm\w*|ausgenommen"
-    r"|falsch|unrichtig|irrt\w+|früher|bisher|überholt|gestrichen|unwirksam|ungültig|but|however|only|except\w*|exempt"
-    r"|still|wrong|incorrect|(?:mit)?zähl(?:en|t)|\w*ge(?:zählt|rechnet)|count(?:s|ed)?)\b"
-    r"|\b(?:das|dies|this|that) (?:ist|war|is|was)\b"
-    r"|\b(?:das|dies\w?|davon|hiervon|this|that|these)(?: \w+){0,3} (?:gilt|gelten|galt|betrifft|entf\w+|trifft|stimmt|unberührt|appl\w+)\b"
-    r"|\b(?:gilt|gelten|betrifft|trifft|stimmt)(?: \w+)? (?:das|dies)\b"
+    r"|falsch|unrichtig|irrt\w+|früher|bisher|überholt|gestrichen|unwirksam|ungültig|(?:mit)?zähl(?:en|t)"
+    r"|\w*ge(?:zählt|rechnet)|gilt|gelten|galt|betrifft|trifft|stimmt|(?:das|dies) (?:ist|war))\b"
 )
 
-#: Any words for days that aren't counted …
-_UNCOUNTED = _re(
-    r"\bzähl(?:en|t|ten|te)\b.{0,200}?\bnicht\b(?! (?:nur|auf|zu|als \w*(?:feier|liefer|urlaubs|sonn)tage?)\b)"
-    r"|\bnicht (?:(?!und\b|nur\b)\w+ ){0,3}?(?:\w* ?ge(?:zählt|rechnet)|(?:mit)?zähl(?:en|t)"
-    rf"|als {_UNIT})\b|\bweder\b.{{0,200}}?\bzähl(?:en|t)\b|\brechnen wir\b.{{0,200}}?\bnicht\b"
-    rf"|\b(?:sind|ist) (?:\w+ ){{0,3}}?nicht mitzu(?:zählen|rechnen)\b|\bkeine?n? {_UNIT}|\bals {_UNIT} (?:gelten|gilt) nicht\b"
-    r"|\b(?:tage|zeit(?:raum)?|frist)\b.{0,200}?\bnicht berücksichtigt\b(?! werden)|\bunberücksichtigt\b|\baußer betracht\b"
-    rf"|\baußen vor\b|\b(?:not|never) (?:be |as )?(?:count(?:ed)?\b(?! on)|{_UNIT})|(?<!longer )\b(?:disregarded|excluded)\b"
-    rf"|^\W*{_EXCEPT} .{{0,200}}?\bzähl(?:en|t)\b"
+#: A few words between the days and what is said of them, but not "sind noch nicht mitgerechnet" (a bill).
+_WORDS = r"(?: (?!noch\b|nicht\b)[^\W\d_]+){0,4}?"
+_NO = (
+    rf"(?:nicht (?:mit ?(?:ge(?:zählt|rechnet)|zähl(?:en|t))\b|als {_UNIT})|keine? {_UNIT}|außen vor|außer betracht"
+    r"|unberücksichtigt|(?:nicht mit|zähl(?:en|t)(?: dabei| hierbei)? nicht)(?=[.,;)]| \(| und\b|$))"
 )
-#: … or for working days, with an exception or other weekdays …
-_AS_UNIT = rf"(?:\bals {_UNIT}|(?<!\ban )\b{_UNIT}(?: ?:| sind| ist| are| is)(?!\w))"
-_TO_FRIDAY = r"\bmo(?:n(?:tage?|day))?\.? ?(?:-|bis|to) ?(?:einschließlich )?fr"
-_DEFINED = _re(
-    rf"(?:{_AS_UNIT}|\bfrist gilt\b).*?(?:\b{_EXCEPT}\b|\b(?:diens|donners)tag|\bmittwoch|{_TO_FRIDAY})"
-    rf"|(?:ge(?:zählt|rechnet)|\bzählen(?! nicht nur))\b.*?{_TO_FRIDAY}"
-)
-#: … or an exception shortly behind a period that names days: no "ohne Abzug bis zum 24.12." …
-_EXCEPTED_BEHIND = _re(
-    rf"(?:^(?=ausgenommen|mit ausnahme)|(?: [^\W\d_]+){{0,7}}?(?:[ ,;(]+| ?\([^()]* )){_EXCEPT} (?!(?:\w+ )?(?:bis|zum|ab)\b)"
-    rf"(?:[^ ,;<]+ ){{0,3}}?(?:<|sams|\w+tag)|(?: [^\W\d_]+){{0,7}}?[ ,;(]+{_DAYS} ausgenommen\b"
-)
-#: … or for Saturday, as a day that counts or not …
-_SATURDAY = _re("samstag|sonnabend|wochenende|saturday|weekend")
-_SATURDAY_COUNTS = _re(rf"\bzähl(?:en|t)\b|ge(?:zählt|rechnet)\b|\bcounts?\b|\bas {_UNIT}|{_AS_UNIT}")
-_TO_SATURDAY = _re(
-    rf"(?:bis|to|-) ?(?:einschließlich )?(?:{_SATURDAY.pattern}|sa\b)"
-    rf"|(?:{_SATURDAY.pattern})\w*(?: (?!nicht|not\b)[^ ,;]+){{0,8}} (?:zählen|zählt|gelten|gilt|counts?) (?:mit|als|as)\b"
-)
-_NOT = _re(rf"\b(?:nicht|keine?(?! feiertag)|weder|not(?! (?:public )?holidays)|{_EXCEPT})\b")
-#: … but not what "also auch" adds, nor what a bill, a leave account or people who are away don't count …
-_COUNTS_TOO = _re(r"\b(?:also|somit|damit) auch\b")
-_SOMETHING_ELSE = _re(
-    r"\bnoch nicht\b|\bwurden?\b|\b(?:mit|auf) uns\b|\bzu den\b|\brechnung|\bals \w*(?:feier|liefer|urlaubs|sonn)tag"
-    r"|(?:^\W*(?:für|bei)|\b(?:zählen|zählt|werden|wird) nicht (?:mit )?(?:für|auf))(?: d(?:ie|er|en|as|em))? "
-    r"(?!d(?:ie|er|en|as|em)\b|\w*frist|berechnung (?!des)|uns\b|ihnen\b|[\d<])\w"
-    r"|^[^,;(]*(?:zahlung(?!sfrist|sziel)|überweisung|abschl[aä]g|urlaub|fehl(?:zeit|stunde|tag)|lieferung|antr[aä]g|payment|leave\b)"
-)
-#: … unless it names working days as such.
-_AS_WORKING_DAY = _re(rf"{_AS_UNIT}|\b(?:keine?|not) {_UNIT}")
-#: Days no date says in full: "zwischen den Jahren", "unsere Brückentage", "der 31. November", "ab dem 24.12." …
-_UNDATED = _re(
-    r"\bzwischen den jahren\b|\bjahreswechsel\b|\bmittwoch|(?<![<.\d])\d{1,2}(?:\.(?!\d)|/\d)"
-    rf"|\b(?!(?:mon|frei|sams|sonn|\w*feier|kalender|wochen|\w*schließ)tag)(?!{_UNIT})\w+tage?n?\b"
-    r"|\b(?:ab|seit|since)(?: \w+)? <|^[^<]*\b(?:bis|until|till)(?: \w+)? <"
-)
-#: … and a closure or "these days", which a date may say, also in the sentence before.
-_THESE = _re(rf"\bdiese (?:tage|zeit)\b|\bthese days\b|{_CLOSURE}")
-_WORST_FIRST: tuple[Doubt, ...] = ("unread", "unclear", "elsewhere")
-
+_WHEN = r"(?<!\w)(?:am|an|vom|von|zum|bis|ab|seit|nach|vor|zwischen|für)(?: zum| \w+schließlich)?(?: de[mn])?"
+#: Days that don't count, or weekdays that do, in other words than a statement's: a doubt …
+_UNCLEAR = [
+    _re(pattern)
+    for pattern in (
+        rf"(?P<when>{_WHEN} )?(?P<days>{_DAYS}){_WORDS} {_NO}",
+        rf"{_NO}(?: (?!{_WHEN}\b)[^\W\d_]+){{0,4}}?:? (?P<days>{_DAYS})",
+        # "\0" is a period (_unclear)
+        rf"(?:\0|\bals {_UNIT}|(?<!\ban )\b{_UNIT}(?: ?:| sind| ist))[^;]{{0,200}}?\b{_EXCEPT} (?P<days>{_DAYS})",
+        rf"\b{_COUNTED}{_WORDS} {_WEEK}\b(?![, ]*(?:von )?\d)",  # but no opening hours
+        rf"\b(?P<saturday>samstage?|sonnabende?){_WORDS} (?:(?:zählen|zählt){_WORDS} mit|mit ?ge(?:zählt|rechnet)|als {_UNIT})\b",
+        # … also days no date says: "zwischen den Jahren", "diese Tage" of a closure
+        rf"\b(?P<unread>diese (?:tage|zeit)|zwischen den jahren|jahreswechsel|brückentage|{_CLOSURE}){_WORDS} {_NO}",
+    )
+]
 
 #: Where running text breaks: a blank line, another column of a laid-out line.
 _BLOCKS = re.compile(r"\n[ \t]*\n|[ \t]{3,}")
@@ -199,8 +154,8 @@ _STOP = re.compile(r"[.!?][\"')]* (?=[\"']?[A-ZÄÖÜ\d]|(?<!\d\. )\([A-ZÄÖÜ]
 #: No sentence ends after a bare number ("24. Dezember"), a letter ("z. B.") or an abbreviation, but one does after a
 #: date without a year ("bis 01.01. Danach …").
 _NO_STOP = _re(
-    r"(?:(?<!\d\.)(?<!\d\. )\b\d{1,2}|\b(?:[^\W\d_]|abs|art|bzw|ca|nr|dr|jan|feb|mrz|apr|jun|jul|aug|sept?|okt|oct|nov|dez"
-    r"|dec|inkl|exkl|einschl|ggf|evtl|str|tel|zzgl))\. $"
+    r"(?:(?<!\d\.)(?<!\d\. )\b\d{1,2}|\b(?:[^\W\d_]|abs|art|bzw|ca|nr|dr|jan|feb|mrz|apr|jun|jul|aug|sept?|okt|nov|dez"
+    r"|inkl|exkl|einschl|ggf|evtl|str|tel|zzgl))\. $"
 )
 
 
@@ -236,14 +191,13 @@ def _periods(sentence: str) -> Iterator[_Period]:
     for match in _PERIOD.finditer(sentence):
         number, kind = match["number"].casefold(), _kind(match["unit"])
         amount = int(number) if number.isdecimal() else _NUMBER_WORDS[number]
-        yield _Period(amount, "werktage" if kind == "werktag" else "business_days", kind, *match.span())
+        yield _Period(amount, "werktage" if kind == "werk" else "business_days", kind, *match.span())
 
 
 def _kind(word: str) -> str:
     """The kind of working day a word names. *Bankarbeitstage*, *Arbeitstage*, *Werktage* and *Geschäftstage* are four —
     the last is what a bank counts its own payments in (§ 675n Abs. 1 BGB)."""
-    kinds = {"bank": "bank", "werk": "werktag", "gesch": "geschäftstag", "business": "geschäftstag"}
-    return next((kind for start, kind in kinds.items() if word.casefold().startswith(start)), "arbeitstag")
+    return next(kind for kind in ("bank", "werk", "geschäft", "arbeit") if word.casefold().startswith(kind))
 
 
 class _Said(NamedTuple):
@@ -270,15 +224,15 @@ def _marked(text: str) -> str:
             text = f"{text[:start]}<{day.day}.{day.month}.{day.year or ''}>{text[end:]}"
     for date_, name in _NAMED_DAYS.items():
         text = name.sub(date_, text)
-    text = _BARE_AFTER.sub(r"\1<\3\2>", text)
     while (more := _BARE.sub(r"<\1\2>", text)) != text:
         text = more
     return _TWICE.sub(lambda day: f"<{day[1]}{day[2] or day[3]}>", text)
 
 
-def _spans(marked: str) -> list[DaySpan | None]:
-    """The days in a :func:`_marked` text, two with "bis" between them as a stretch (``None``: one that can't be)."""
-    return [_span(match[1], match[2] or match[1]) for match in _SPAN.finditer(marked)]
+def _spans(marked: str) -> tuple[DaySpan, ...] | None:
+    """The days in a :func:`_marked` text, two with "bis" between them as a stretch; ``None`` when one can't be."""
+    spans = [_span(match[1], match[2] or match[1]) for match in _SPAN.finditer(marked)]
+    return None if None in spans else tuple(filter(None, spans))
 
 
 def _span(first: str, last: str) -> DaySpan | None:
@@ -296,113 +250,93 @@ def _span(first: str, last: str) -> DaySpan | None:
     return DaySpan(start, until, yearly=not year and not last_year) if start <= until else None
 
 
-def _statement(text: str, *, behind: bool = False) -> _Said | None:
+def _statement(text: str, *, behind: bool = False, bracket: bool = False) -> _Said | None:
     """What ``text`` says when each of its parts between semicolons is a whole statement — or, right ``behind`` a
-    period, a bare list —, else ``None``."""
+    period, a bare list —, else ``None``. It is a doubt when nothing in it, nor a ``bracket``, ties it to a period."""
     if len(text) > _READ:
         return None
-    marked, saturdays = _marked(text).rstrip(" .!"), set[bool]()
+    marked, saturdays, tied = _marked(text).rstrip(" .!"), set[bool](), bracket
     for part in marked.split(";"):
-        whole = _WHY.sub("", part).strip()
-        read = next(filter(None, (one.fullmatch(whole) for one in _STATEMENTS + _LISTS * behind)), None)
+        whole = _WHY.sub("", part.strip())
+        a_list = next(filter(None, (one.fullmatch(whole) for one in _LISTS * behind)), None)
+        read = a_list or next(filter(None, (one.fullmatch(whole) for one in _STATEMENTS)), None)
         if read is None:
             return None
-        said = read.groupdict("")
-        if said.get("saturday"):
-            saturdays.add(True)
-        if said.get("friday") or any(_SATURDAY.search(said.get(days, "")) for days in ("days", "but", "not")):
-            saturdays.add(False)
+        said = read.groupdict()
+        if said.get("saturday") or said.get("friday") or re.search(_SATURDAYS, whole, re.IGNORECASE):
+            saturdays.add(bool(said.get("saturday")))
+        tied = tied or bool(a_list or said.get("friday"))
     left_out = _spans(marked)
-    if None in left_out or len(saturdays) > 1:
+    if left_out is None or len(saturdays) > 1:
         return None
-    return _Said(text, tuple(filter(None, left_out)), next(iter(saturdays), None))
+    tied = tied or bool(_ANY_UNIT.search(marked) or re.match(_FOR_THE_PERIOD, marked, re.IGNORECASE))
+    return _Said(text, left_out, next(iter(saturdays), None), None if tied else "unclear")
 
 
-def _doubtful(text: str, before: str = "", *, behind: bool = False) -> _Said | None:
-    """A sentence — or, ``behind`` a period, the rest of its own — that speaks of days and of not counting them, in words
-    that are no statement; "these days" may stand in the sentence ``before``."""
-    marked = _COUNTS_TOO.split(_marked(text[:_READ]), maxsplit=1)[0]
-    said = ";".join(part for part in marked.split(";") if _counts(part))
-    if not said and behind and (_EXCEPTED_BEHIND.match(marked) or _statement(text, behind=True)):
-        said = marked
-    days, dated, unread = _spans(said), said, False
-    if not days and _THESE.search(said):
-        dated = marked if marked != said else _marked(before[:_READ])
-        days = _spans(dated)
-        unread = len(days) != 1
-    unread = unread or None in days or bool(_UNDATED.search(dated))
-    saturdays = _saturdays(said)
-    if not days and not unread and saturdays is None:
+def _unclear(text: str) -> _Said | None:
+    """What ``text`` says of days that don't count, or weekdays that do, in words that are no statement."""
+    marked = _PERIOD.sub("\0", _marked(text[:_READ]))
+    found = [match.groupdict() for pattern in _UNCLEAR for match in pattern.finditer(marked)]
+    found = [said for said in found if not said.get("when")]
+    if not found:
         return None
-    return _Said(text, tuple(filter(None, days)), saturdays, "unread" if unread else "unclear")
-
-
-def _counts(text: str) -> bool:
-    """Whether a clause speaks of days that aren't counted, of working days by an exception, or of Saturday as one."""
-    speaks = _UNCOUNTED.search(text) or _DEFINED.search(text)
-    if speaks or (_SATURDAY.search(text) and _SATURDAY_COUNTS.search(text)):
-        return bool(_AS_WORKING_DAY.search(text)) or not _SOMETHING_ELSE.search(text)
-    return False
-
-
-def _saturdays(text: str) -> bool | None:
-    """Whether Saturday counts in a clause that is a doubt, ``None`` when it doesn't speak of it."""
-    if _TO_SATURDAY.search(text):
-        return True
-    if _SATURDAY.search(text):
-        return not (_NOT.search(text) or _UNCOUNTED.search(text))
-    return False if re.search(_TO_FRIDAY, text, re.IGNORECASE) else None
+    days = " ".join(said.get("days") or "" for said in found)
+    saturdays = {bool(said.get("saturday")) for said in found if said.get("saturday") or said.get("friday")}
+    if re.search(_SATURDAYS, days, re.IGNORECASE):
+        saturdays.add(False)
+    return _Said(
+        text,
+        _spans(days) or (),
+        saturdays.pop() if len(saturdays) == 1 else None,
+        "unread" if any(said.get("unread") for said in found) else "unclear",
+    )
 
 
 def _of_sentence(letter: Sequence[_Sentence], at: int) -> Iterator[tuple[_Said, _Period | None]]:
-    """What the sentence ``at`` says of days, each with the period it is about for certain — the one it stands right
-    behind, its sentence's only one, the only one of the sentence before —, or ``None``."""
+    """What the sentence ``at`` says of days, each with the period it means — the one it stands right behind, or the only
+    one before it when neither another period nor anything else counted stands as near —, or ``None``."""
     text, paragraph, periods = letter[at]
-    before = letter[at - 1] if at else _Sentence()
-    after = letter[at + 1] if at + 1 < len(letter) else _Sentence()
+    after = " ".join(one.text for one in letter[at + 1 : at + 3])
     if not periods:
         said = _statement(text)
-        if said is None:
-            behind = bool(before.periods or _statement(before.text))
-            said = _doubtful(text, "" if before.periods else before.text, behind=behind)
-        elif (
-            len(before.periods) == 1
-            and before.paragraph == paragraph
-            and said.kind in (None, before.periods[0].kind)
-            and not (after.periods and after.paragraph == paragraph)
-        ):
-            yield _sure(said, before.periods[0], after.text), before.periods[0]
-            return
-        if said:
-            yield said._replace(doubt=said.doubt or "elsewhere"), None
+        near = [one for one in letter[max(0, at - 2) : at + 2] if one.paragraph == paragraph]
+        before = letter[at - 1] if at else _Sentence()
+        if said and before.periods and sum((one.periods for one in near), ()) == before.periods[:1]:
+            [period] = before.periods
+            yield _sure(said, period, before.text, after), period
+        elif said := said or _unclear(text):
+            yield said._replace(doubt=said.doubt or "unclear"), None
         return
     rest = text
     for period in reversed(periods):
         found = _BEHIND.match(text, period.end)
         if not found or (found.lastgroup != "bracket" and len(periods) > 1):
             continue
-        said = _statement(found[found.lastgroup or 0], behind=found.lastgroup != "more")
-        if said:
-            yield _sure(said, period, f"{text[found.end() :]} {after.text}"), period
+        bracket, more = found.lastgroup == "bracket", found.lastgroup == "more"
+        if said := _statement(found[found.lastgroup or 0], behind=not more, bracket=bracket):
+            beside, behind = text[: found.start()], text[found.end() :]
+            yield _sure(said, period, f"{beside} {behind}", f"{behind} {after}"), period
             rest = rest[: period.end] + rest[found.end() :]
-    for part, behind in ((rest[: periods[0].start], False), (rest[periods[0].end :], True)):
-        if said := _doubtful(part, behind=behind):
-            yield said, None
+    if said := _unclear(rest):
+        yield said, None
 
 
-def _sure(said: _Said, period: _Period, behind: str) -> _Said:
-    """A statement beside ``period``: in doubt when it names another kind of day or is taken back ``behind`` it."""
-    sure = said.kind in (None, period.kind) and not _TAKES_BACK.search(behind)
-    return said if sure else said._replace(doubt="elsewhere")
+def _sure(said: _Said, period: _Period, beside: str, behind: str) -> _Said:
+    """A statement about ``period``: in doubt when it names another kind of day, when the period's sentence counts
+    something else ``beside`` it, or when what stands ``behind`` takes it back or names its last day again ("Ab dem
+    04.01. sind wir wieder da")."""
+    named = {(day.first.month, day.first.day) for day in _spans(_marked(behind[:_READ])) or ()}
+    again = any((one.last.month, one.last.day) in named for one in said.left_out)
+    sure = said.kind in (None, period.kind) and not _ELSE_COUNTED.search(_PERIOD.sub("", beside))
+    return said if sure and not again and not _TAKES_BACK.search(behind) else said._replace(doubt="unclear")
 
 
 def day_definitions(pages: Sequence[PageInput]) -> tuple[DayDefinition, ...]:
     """The periods in working days the letter's visible text states, each with what the letter says of the days it
     counts — nothing for a letter that says nothing of them.
 
-    What is not surely about a period is a doubt for every period it may mean: the others of its own sentence, those up
-    to :data:`_NEARBY` sentences away, and any counted in the kind of day it names — but not one of another kind when it
-    does have its own ("Geschäftstage sind …" behind "binnen 2 Geschäftstagen")."""
+    What is not surely about one period is a doubt for each it may mean: any counted in the kind of day it names or, when
+    there is none near, those of its own sentence, else those up to :data:`_NEARBY` sentences away."""
     texts = [_text(page) for page in pages]
     if not any(_ANY_UNIT.search(text) for text in texts):
         return ()
@@ -413,18 +347,14 @@ def day_definitions(pages: Sequence[PageInput]) -> tuple[DayDefinition, ...]:
     about: list[list[_Said]] = [[] for _ in stated]
     for at, sentence in enumerate(letter):
         near = {period.kind for where, period in stated if abs(where - at) <= _NEARBY}
-        own = {(period.amount, period.kind) for period in sentence.periods}
+        reach = 0 if sentence.periods else _NEARBY
         for said, owner in _of_sentence(letter, at):
+            anyone = owner is None and said.kind not in near
             for (where, period), found in zip(stated, about, strict=True):
                 if period is owner:
                     found.append(said)
-                    continue
-                if own:
-                    means = owner is None and (where == at or (period.amount, period.kind) in own)
-                else:
-                    means = abs(where - at) <= _NEARBY and said.kind not in near
-                if means or said.kind == period.kind:
-                    found.append(said._replace(doubt=said.doubt or "elsewhere"))
+                elif said.kind == period.kind or (anyone and abs(where - at) <= reach):
+                    found.append(said._replace(doubt=said.doubt or "unclear"))
     definitions = [
         _definition(letter[at].text, period, found) for (at, period), found in zip(stated, about, strict=True)
     ]
@@ -436,7 +366,7 @@ def _definition(sentence: str, period: _Period, said: list[_Said]) -> DayDefinit
     usual = (None, period.unit == "werktage")
     said = [one for one in said if one.doubt == "unread" or one.left_out or one.saturdays not in usual]
     saturdays = {one.saturdays for one in said} - {None}
-    doubts = {one.doubt for one in said} | ({"elsewhere"} if len(saturdays) > 1 else set())
+    doubts = {one.doubt for one in said} - {None} | ({"unclear"} if len(saturdays) > 1 else set())
     words = " … ".join(dict.fromkeys(one.words.strip(" .,;()") for one in said))
     return DayDefinition(
         period.amount,
@@ -445,5 +375,5 @@ def _definition(sentence: str, period: _Period, said: list[_Said]) -> DayDefinit
         words if len(words) <= _SHOWN else words[: _SHOWN - 1].rstrip() + "…",
         tuple(dict.fromkeys(days for one in said for days in one.left_out)),
         saturdays.pop() if len(saturdays) == 1 else None,
-        next((doubt for doubt in _WORST_FIRST if doubt in doubts), None),
+        "unread" if "unread" in doubts else "unclear" if doubts else None,
     )

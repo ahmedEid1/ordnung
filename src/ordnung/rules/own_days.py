@@ -27,11 +27,10 @@ from ordnung.models import PeriodUnit
 #: together stay below it; a letter that leaves out more is misread, or sets out to make a real deadline look far off.
 MOST_LEFT_OUT: Final = 31
 
-#: Why what a letter says may not move a date later: it holds a day code can't read (``unread``); its days are read, but
-#: not its words in full (``unclear``); it is read, but not clearly about this period (``elsewhere``); it leaves out more
-#: than a month (``too_many``); the law, a court or an agreement may set the period, which a sender can't count its own
-#: way (``law``, :mod:`ordnung.rules.deadlines`).
-Doubt = Literal["unread", "unclear", "elsewhere", "too_many", "law"]
+#: Why what a letter says may not move a date later: it holds days no date says (``unread``); its words don't clearly
+#: mean this period (``unclear``); it leaves out more than a month (``too_many``); the law, a court or an agreement may
+#: set the period, which a sender can't count its own way (``law``, :mod:`ordnung.rules.deadlines`).
+Doubt = Literal["unread", "unclear", "too_many", "law"]
 
 
 @dataclass(frozen=True)
@@ -82,20 +81,22 @@ def plain_words(text: str) -> str:
 def own_days(
     definitions: Iterable[DayDefinition], amount: int, unit: PeriodUnit, quote: str | None
 ) -> DayDefinition | None:
-    """What the letter says about the days a period of ``amount`` ``unit`` counts, else ``None``: the letter's only
-    period of this length, or the one whose sentence holds the to-do's ``quote`` or stands in it. A quote that fits two
-    of which the letter says different things is a doubt."""
+    """What the letter says about the days a period of ``amount`` ``unit`` counts, else ``None``: the one whose sentence
+    holds the to-do's ``quote`` or stands in it. A quote that fits two of which the letter says different things is a
+    doubt."""
     words = plain_words(quote or "")
     if not words:
         return None
-    same = [one for one in definitions if (one.amount, one.unit) == (abs(amount), unit)]
-    if len(same) > 1:
-        same = [one for one in same if words in one.sentence or one.sentence in words]
+    same = [
+        one
+        for one in definitions
+        if (one.amount, one.unit) == (abs(amount), unit) and (words in one.sentence or one.sentence in words)
+    ]
     own = next((one for one in same if one.words), None)
     if own is None:
         return None
     if len({(one.left_out, one.saturdays, one.doubt) for one in same}) > 1:
-        own = replace(own, doubt=own.doubt or "elsewhere")
+        own = replace(own, doubt=own.doubt or "unclear")
     if sum(days.length for days in own.left_out) > MOST_LEFT_OUT:
         own = replace(own, doubt="too_many")
     return own

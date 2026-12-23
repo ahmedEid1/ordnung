@@ -139,9 +139,10 @@ def test_a_period_leaves_the_days_out_forward_and_backward() -> None:
     ],
 )
 def test_a_definition_is_about_the_period_quoted(quote: str) -> None:
-    own = own_days([definition(*EVES)], 6, "business_days", quote)
-    assert own is not None
-    assert (own.left_out, own.doubt) == (EVES, None)
+    for amount in (6, -6):
+        own = own_days([definition(*EVES)], amount, "business_days", quote)
+        assert own is not None
+        assert (own.left_out, own.doubt) == (EVES, None)
 
 
 @pytest.mark.parametrize(
@@ -152,15 +153,12 @@ def test_a_definition_is_about_the_period_quoted(quote: str) -> None:
         (5, "business_days", QUOTE),
         (6, "werktage", QUOTE),
         (6, "weeks", QUOTE),
+        # the only one of its length, but in another sentence: the letter writes this one another way
+        (6, "business_days", "Melden Sie sich binnen einer Woche, spätestens nach sechs Arbeitstagen."),
     ],
 )
 def test_a_definition_is_about_no_other_period(amount: int, unit: Any, quote: str | None) -> None:
     assert own_days([definition(*EVES)], amount, unit, quote) is None
-
-
-def test_the_only_period_of_its_length_needs_no_matching_quote() -> None:
-    own = own_days([definition(*EVES)], -6, "business_days", "6 Arbeitstage vorher")
-    assert own is not None and own.left_out == EVES
 
 
 def test_of_two_periods_of_one_length_the_quote_tells_which() -> None:
@@ -174,8 +172,8 @@ def test_of_two_periods_of_one_length_the_quote_tells_which() -> None:
     assert said("Zahlen Sie dann binnen 6 Arbeitstagen.", first, second) is None
     assert said("Antworten Sie binnen 6 Arbeitstagen.", first, second) is None
     # it fits both, of which the letter says different things, or the same
-    assert said("6 Arbeitstage", first, second) == replace(first, doubt="elsewhere")
-    assert said("6 Arbeitstage", first, replace(second, doubt="unread")) == replace(first, doubt="elsewhere")
+    assert said("6 Arbeitstage", first, second) == replace(first, doubt="unclear")
+    assert said("6 Arbeitstage", first, replace(second, doubt="unread")) == replace(first, doubt="unclear")
     assert said("6 Arbeitstage", first, replace(first, sentence=second.sentence)) == first
 
 
@@ -202,7 +200,7 @@ def test_in_doubt_only_the_earlier_date_is_counted() -> None:
     assert used("unread", "werktage", False, backward=False) == ("werktage", 0)
     assert used("law", "business_days", True, backward=False) == ("werktage", 0)
     # backward: days left out make it earlier, a Saturday counted later — a month of days never
-    assert used("elsewhere", "werktage", False, backward=True) == ("business_days", 2)
+    assert used("unclear", "werktage", False, backward=True) == ("business_days", 2)
     assert used("unread", "business_days", True, backward=True) == ("business_days", 2)
     assert used("too_many", "business_days", None, backward=True) == ("business_days", 0)
 
@@ -332,7 +330,7 @@ def test_with_the_land_unknown_a_holiday_left_out_anyway_is_no_question() -> Non
     ],
 )
 def test_a_period_the_law_or_a_court_sets_is_not_counted_the_senders_way(facts: dict[str, Any]) -> None:
-    receipt = due(definition(*EVES), **facts)
+    receipt = due(definition(*EVES, sentence=facts.get("quote", QUOTE)), **facts)
     assert receipt.due_date == due(**facts).due_date
     assert step(receipt) == ""
     assert "set by law or by a court" in about(receipt) and "please check" in about(receipt)
@@ -363,16 +361,14 @@ def test_a_provision_only_the_reading_cites_sets_the_period_too(cited: str) -> N
     ],
 )
 def test_a_period_the_sender_sets_itself_is_counted_its_way(quote: str) -> None:
-    assert due(definition(*EVES), quote=quote).due_date == "2026-12-30"
+    assert due(definition(*EVES, sentence=quote), quote=quote).due_date == "2026-12-30"
 
 
 @pytest.mark.parametrize(
     ("said", "why"),
     [
-        (definition(*EVES, doubt="elsewhere"), "it doesn't say so beside this period"),
-        (definition(*EVES, doubt="unread"), "we couldn't read all of it"),
-        (definition(DaySpan(D("2026-12-19"), D("2027-03-31"))), "more than a month of days"),
-        (definition(doubt="unread", words="unsere Brückentage zählen nicht"), "we couldn't read all of it"),
+        (definition(*EVES, doubt="unclear"), "it may not mean this period"),
+        (definition(*EVES, doubt="unread"), "we couldn't read which days"),
     ],
 )
 def test_in_doubt_the_earlier_date_stays_and_the_letter_is_to_be_checked(
@@ -385,24 +381,37 @@ def test_in_doubt_the_earlier_date_stays_and_the_letter_is_to_be_checked(
     assert step(receipt) == ""
 
 
-def test_the_date_the_letters_way_is_named_unless_a_month_is_left_out() -> None:
-    assert "it would be Wed 30 Dec 2026" in about(due(definition(*EVES, doubt="elsewhere")))
-    assert "it would be" not in about(due(definition(DaySpan(D("2026-12-19"), D("2027-03-31")))))
-    assert "it would be" not in about(due(definition(doubt="unread")))
-    # nor when only some of the days were read: that date would be nobody's
-    assert "it would be" not in about(due(definition(*EVES, doubt="unread")))
+def test_the_date_the_letters_way_is_named_when_it_can_be_told() -> None:
     assert "it would be Wed 30 Dec 2026" in about(due(definition(*EVES, doubt="unclear")))
+    # not when only some of the days were read: that date would be nobody's
+    assert "it would be" not in about(due(definition(*EVES, doubt="unread")))
 
 
 def test_a_doubt_that_changes_nothing_is_not_shown() -> None:
     plain = due(written="2026-09-04")
-    assert due(definition(*EVES, doubt="elsewhere"), written="2026-09-04") == plain
-    assert due(definition(*EVES), written="2026-09-04", court=True) == due(written="2026-09-04", court=True)
     assert due(definition(*EVES, doubt="unclear"), written="2026-09-04") == plain
-    assert about(due(definition(*EVES, doubt="unread"), written="2026-09-04"))
+    assert due(definition(*EVES), written="2026-09-04", court=True) == due(written="2026-09-04", court=True)
 
 
-@pytest.mark.parametrize("doubt", ["unread", "unclear", "elsewhere"])
+@pytest.mark.parametrize(
+    ("untold", "why"),
+    [
+        (definition(doubt="unread", words="unsere Brückentage zählen nicht"), "we couldn't read which days"),
+        (definition(DaySpan(D("2026-06-19"), D("2027-03-31"))), "more than a month of days"),
+    ],
+)
+def test_days_that_cant_be_told_are_shown_only_where_they_may_make_it_too_late(
+    untold: DayDefinition, why: str
+) -> None:
+    assert due(untold, written="2026-09-04") == due(written="2026-09-04")
+    quote = "Sagen Sie spätestens 6 Arbeitstage vor dem 14. September 2026 ab."
+    facts: dict[str, Any] = {"amount": -6, "day": "2026-09-14", "quote": quote}
+    back = due(replace(untold, sentence=plain_words(quote)), **facts)
+    assert back.due_date == due(**facts).due_date
+    assert why in about(back) and "so act earlier to be safe — please check." in about(back)
+
+
+@pytest.mark.parametrize("doubt", ["unread", "unclear"])
 def test_counted_back_in_doubt_the_earlier_date_leaves_the_days_out(doubt: Doubt) -> None:
     quote = "Sagen Sie spätestens 4 Arbeitstage vor dem 6. Januar 2027 ab."
     said = definition(*EVES, amount=4, sentence=quote, doubt=doubt)
@@ -417,7 +426,7 @@ def test_counted_back_in_doubt_the_earlier_date_leaves_the_days_out(doubt: Doubt
 def test_a_flood_of_days_never_moves_a_date_or_runs_on() -> None:
     always = DaySpan(D("2024-01-01"), D("2024-12-31"), yearly=True)
     assert due(definition(always)).due_date == "2026-12-29"
-    assert due(definition(*(EVES * 40), always, doubt="elsewhere")).due_date == "2026-12-29"
+    assert due(definition(*(EVES * 40), always, doubt="unclear")).due_date == "2026-12-29"
 
 
 def test_a_period_in_weeks_or_months_is_never_counted_so() -> None:

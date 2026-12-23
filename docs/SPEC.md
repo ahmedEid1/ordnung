@@ -2581,10 +2581,10 @@ user-confirmed arrival date; until then fall back to the document date with `low
 (§ 187 Abs. 1: event day not counted) vs `day_start` (§ 187 Abs. 2 + § 188 Abs. 2 Alt. 2, e.g. a term
 "from 01.03.2024 for 24 months" ends 28.02.2026). Units: days, weeks, months, years,
 `business_days` (Mon–Fri excl. holidays), `werktage` (Mon–Sat excl. holidays). A letter that says in a plain
-sentence right behind its period in working days which days count ("der 24. und der 31. Dezember zählen nicht mit") is
-counted so (§ 186 BGB; `ingest.day_definitions` reads it, `rules.own_days`, `RuleContext.day_definitions`), never a
-period the law, a court or an agreement sets. Any other sentence near it about days that don't count leaves the
-earlier date, `medium`, with a request to check.
+sentence right behind its period in working days which of them count ("der 24. und der 31. Dezember gelten nicht als
+Arbeitstage") is counted so (§ 186 BGB; `ingest.day_definitions` reads it, `rules.own_days`,
+`RuleContext.day_definitions`), never a period the law, a court or an agreement sets. Days near it that don't count,
+but may not mean the period ("zählen nicht mit"), leave the earlier date, `medium`, with a request to check.
 
 **Holidays.** Weekend + nationwide holidays always count. Regional holidays count only when the
 region of the place of performance is known: `Party.region`, which only the person sets (*Which state is
