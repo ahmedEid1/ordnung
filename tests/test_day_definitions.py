@@ -15,7 +15,8 @@ from ordnung import clock
 from ordnung.api.routes.dates import recompute_document_items
 from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.verify import PageInput
-from ordnung.models import Item, Page
+from ordnung.models import DateSpec, Item, Page
+from ordnung.rules import RuleContext, compute_due
 from ordnung.rules.own_days import DayDefinition, DaySpan, MovingDay
 from test_api_support import Api, ApiRouter, api_for
 
@@ -210,6 +211,8 @@ NO_DEFINITION = [
     "Bis zum 24.12. eingegangene Anträge werden nicht mitgezählt.",
     "Überweisungen am 24. und 31. Dezember gelten nicht als Zahlungseingang.",
     "Der 24. und der 31. Dezember werden auf Ihren Urlaub nicht angerechnet.",
+    "Vielen Dank. Ausgenommen ist der 24. Dezember.",
+    "Ohne uns.",
     # another rule that doesn't hold on those days
     "Dies gilt nicht am 24. und 31. Dezember.",
     "Das gilt nicht für Arbeitstage vom 24.12. bis 31.12.",
@@ -300,6 +303,316 @@ def test_only_periods_in_working_days_are_defined(asks: str) -> None:
     assert found(asks + "Der 24. und der 31. Dezember zählen nicht mit.") == ()
 
 
+# --------------------------------------------------------------------------------------------------
+# The date a letter gets: whose days they are, and whether the letter means it
+# --------------------------------------------------------------------------------------------------
+
+#: What a letter of Fri 18 Dec 2026 asks for, in Hessen. Plainly counted: 21, 22, 23, 24, 28, 29, 30 December …
+FORM = "Bitte schicken Sie uns das Formular binnen 7 Arbeitstagen zurück."
+#: … and 19, 21, 22, 23, 24, 28, 29 December.
+KEYS = "Bitte geben Sie die Schlüssel binnen 7 Werktagen ab."
+PLAIN = {FORM: "2026-12-30", KEYS: "2026-12-29"}
+#: The plain date with a request to check it, and without one.
+CHECK, SURE = "medium", "high"
+
+
+def dated(text: str, asks: str = FORM, amount: int = 7, day: str | None = None) -> tuple[str | None, str]:
+    """The date and the confidence of the period of ``amount`` days that ``asks`` states in the letter ``text`` — or
+    that many days before ``day``."""
+    written = date(2026, 12, 1) if day else date(2026, 12, 18)
+    spec = DateSpec(
+        type="relative",
+        amount=amount,
+        unit="werktage" if "Werktag" in asks else "business_days",
+        anchor="explicit_date" if day else "document_date",
+        anchor_date=day,
+        nature="declaration",
+        text=asks,
+    )
+    receipt = compute_due(
+        spec,
+        RuleContext(
+            today=written,
+            document_date=written,
+            region="HE",
+            quote=asks,
+            day_definitions=found(text),
+        ),
+    )
+    return receipt.due_date, receipt.confidence
+
+
+#: Definitions of another period than the one asked for, and whether the letter leaves that open.
+ANOTHER_S = [
+    # the sender's own time to answer, to deliver, to pay
+    (
+        FORM,
+        "Wir prüfen es dann binnen 12 Arbeitstagen; die Tage vom 24.12. bis 02.01. werden nicht mitgezählt.",
+        SURE,
+    ),
+    (
+        FORM,
+        "Das Paket ist nach 7 Arbeitstagen bei Ihnen, der 24. und der 31. Dezember zählen nicht mit.",
+        SURE,
+    ),
+    (FORM, "Die Gutschrift folgt binnen 5 Bankarbeitstagen (ohne den 24. und 31. Dezember).", SURE),
+    (FORM, "Die Gutschrift folgt binnen 5 Arbeitstagen, wobei Heiligabend nicht mitzählt.", SURE),
+    (KEYS, "Die Kaution überweisen wir binnen 3 bis 4 Werktagen (Mo-Fr).", SURE),
+    (KEYS, "Post beantworten wir binnen 2 Werktagen (Montag bis Freitag).", SURE),
+    (KEYS, "Die Kaution folgt binnen 4 Werktagen, Samstage nicht mitgerechnet.", SURE),
+    # … in the sentence between them
+    (FORM, "Die Prüfung dauert 12 Arbeitstage. Der 24. und der 31. Dezember zählen nicht mit.", CHECK),
+    (FORM, "Ihr Urlaub umfasst 28 Arbeitstage. Der 24. Dezember gilt nicht als Arbeitstag.", CHECK),
+    (KEYS, "Die Prüfung dauert 4 Werktage. Samstage gelten nicht als Werktage.", CHECK),
+    # … another kind of day, defined for its own period
+    (
+        FORM,
+        "Zahlungen führt die Bank in 2 Geschäftstagen aus. Geschäftstage sind alle Tage außer Samstagen, Sonntagen, "
+        "Feiertagen und dem 24. Dezember.",
+        SURE,
+    ),
+    (FORM, "Geschäftstage sind alle Tage außer Samstagen, Sonntagen und dem 24. Dezember.", CHECK),
+    # … another period by its name, another heading, two sentences on
+    (FORM, "Auf die Zahlungsfrist wird der 24. Dezember nicht angerechnet.", CHECK),
+    (FORM, "\n\nVersand\n\nDer 24. und der 31. Dezember gelten nicht als Arbeitstage.", CHECK),
+    (FORM, "Unser Lager arbeitet dann nicht. Der 24. Dezember gilt nicht als Arbeitstag.", CHECK),
+    # two periods in one sentence
+    (
+        FORM,
+        "Es gelten 3 Arbeitstage für Fotos und 9 Arbeitstage für Belege; der 24.12. zählt nicht mit.",
+        SURE,
+    ),
+]
+
+
+@pytest.mark.parametrize(("asks", "says", "confidence"), ANOTHER_S)
+def test_the_days_of_another_period_move_nothing(asks: str, says: str, confidence: str) -> None:
+    assert dated(f"{asks} {says}", asks) == (PLAIN[asks], confidence)
+
+
+def test_a_definition_before_the_period_counts_where_nothing_else_can_be_meant() -> None:
+    says = "Der 24. und der 31. Dezember gelten nicht als Arbeitstage. "
+    assert dated(says + FORM) == ("2027-01-04", SURE)
+    assert dated("Guten Tag,\n\nSonntage zählen nicht als Arbeitstage. " + says + FORM) == (
+        "2027-01-04",
+        SURE,
+    )
+    # after something else in its paragraph, without a name, or in another paragraph
+    assert dated("Ihr Urlaub steht im Vertrag. " + says + FORM) == (PLAIN[FORM], CHECK)
+    assert dated("Der 24. und der 31. Dezember zählen nicht mit. " + FORM) == (PLAIN[FORM], CHECK)
+    assert dated(says + "\n\n" + FORM) == (PLAIN[FORM], CHECK)
+    assert dated("Sie haben 30 Arbeitstage Urlaub. " + says + FORM) == (PLAIN[FORM], CHECK)
+
+
+def test_two_periods_in_one_sentence_leave_open_which_is_meant() -> None:
+    both = "Schicken Sie das Formular binnen 7 Arbeitstagen, die Fotos binnen 9 Arbeitstagen; "
+    assert dated(both + "der 24. Dezember zählt nicht mit.", both) == (PLAIN[FORM], CHECK)
+    same = "Schicken Sie das Formular binnen 7 Arbeitstagen, dann kommt das Gerät binnen 7 Arbeitstagen, "
+    assert dated(same + "wobei der 24. Dezember nicht mitzählt.", same) == (PLAIN[FORM], CHECK)
+
+
+#: The same words where nothing denies or limits them: the period is counted so.
+MEANT = [
+    "Bitte beachten Sie, dass der 24. und der 31. Dezember nicht als Arbeitstage zählen.",
+    "Wir weisen darauf hin, dass der 24. und der 31. Dezember nicht mitgezählt werden.",
+    "Der 24. und der 31. Dezember sind nicht mitzurechnen.",
+    "Der 24. und der 31. Dezember zählen nicht mit. Das Formular ist beigefügt.",
+    "Der 24. und der 31. Dezember zählen nicht mit (gesetzliche Feiertage auch nicht).",
+    "Der 24.12. (Heiligabend) und der 31.12. (Silvester) zählen nicht mit.",
+    "Der 24. und der 31. Dezember zählen nicht mit. Samstage sind ebenfalls ausgenommen.",
+    "Der 24. und der 31. Dezember zählen nicht mit. Dieses Blatt ist auch ohne Unterschrift gültig.",
+    "Es zählen nicht der 24. und der 31. Dezember.",
+    "Please note that 24 and 31 December are not working days.",
+    "Auf die Frist werden der 24. und der 31. Dezember nicht angerechnet.",
+    "Wegen unserer Betriebsferien am 24. und am 31. Dezember werden diese Tage nicht mitgezählt.",
+    "Arbeitstage sind alle Tage außer Sonntagen, Samstagen und Feiertagen. Der 24. und der 31. Dezember zählen nicht mit.",
+    "Sonn- und Feiertage zählen nicht mit. Der 24. und der 31. Dezember gelten nicht als Arbeitstage.",
+]
+
+
+@pytest.mark.parametrize("says", MEANT)
+def test_a_definition_the_letter_means_is_counted(says: str) -> None:
+    assert dated(f"{FORM} {says}") == ("2027-01-04", SURE)
+
+
+@pytest.mark.parametrize(
+    "asks",
+    [
+        "Schicken Sie uns binnen 7 Arbeitstagen das Formular zu.",
+        "Sagen Sie uns binnen 7 Arbeitstagen, ob Sie das Gerät nehmen; für die Frist zählen",
+        "Zahlen Sie binnen 7 Arbeitstagen und beachten Sie bitte, dass",
+    ],
+)
+def test_a_definition_is_read_whatever_the_period_s_own_sentence_says(asks: str) -> None:
+    days = "der 24. und der 31. Dezember"
+    verb = "nicht mit." if asks.endswith("zählen") else "nicht mitzählen."
+    text = f"{asks} {days} {verb}" if asks[-1] != "." else f"{asks} D{days[1:]} zählen nicht mit."
+    assert dated(text, asks) == ("2027-01-04", SURE)
+
+
+#: Sentences that take back what one of their clauses says, or say for what else it holds.
+NOT_MEANT = [
+    (FORM, "Sie schreiben, dass der 24. und der 31. Dezember nicht als Arbeitstage zählen.", CHECK),
+    (FORM, "Es ist nicht so, dass der 24. und der 31. Dezember nicht als Arbeitstage zählen.", CHECK),
+    (FORM, "Ihrem Wunsch, dass der 24. Dezember nicht mitzählt, können wir nicht folgen.", CHECK),
+    (FORM, "Ihrem Wunsch, den 24. und den 31. Dezember nicht mitzurechnen, folgen wir nicht.", SURE),
+    (FORM, "Dass der 24. und der 31. Dezember nicht mitzählen, trifft nicht zu.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember gelten nicht als Arbeitstage, jedenfalls bei Reparaturen.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember gelten nicht als Arbeitstage (nur bei Reparaturen).", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit; das gilt nicht für diese Frist.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Das gilt nur bei Reparaturen.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Für das Formular gilt das nicht.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Das ist ein Irrtum.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Bei Ihrer Frist zählen sie aber.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Diese Angabe war falsch.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Ausnahme: Ihre Antwort.", CHECK),
+    (FORM, "Der 24. und der 31. Dezember zählen nicht mit. Ihre Frist ist davon ausgenommen.", CHECK),
+    (FORM, "Heiligabend und Silvester sind keine Arbeitstage, zählen aber mit.", CHECK),
+    (FORM, "Heiligabend und Silvester sind keine Arbeitstage und werden mitgerechnet.", SURE),
+    (FORM, "24 and 31 December are not holidays and count as working days.", SURE),
+    (FORM, "Zählen der 24. und der 31. Dezember nicht als Arbeitstage? Doch.", CHECK),
+    (FORM, "Es ist kein Arbeitstag ausgenommen, auch nicht der 24. Dezember.", SURE),
+    (KEYS, "Viele meinen, als Werktage gelten Montag bis Freitag.", CHECK),
+    (KEYS, "Der Samstag zählt nicht als Werktag, sagt das Amt.", CHECK),
+    (KEYS, "Nicht der Sonntag, sondern der Samstag gilt nicht als Werktag.", CHECK),
+]
+
+
+@pytest.mark.parametrize(("asks", "says", "confidence"), NOT_MEANT)
+def test_a_definition_the_sentence_denies_or_limits_moves_nothing(
+    asks: str, says: str, confidence: str
+) -> None:
+    assert dated(f"{asks} {says}", asks) == (PLAIN[asks], confidence)
+
+
+def test_what_stands_between_the_period_and_an_unnamed_definition_must_be_read() -> None:
+    asks = "Zahlen Sie binnen 7 Arbeitstagen; das Gerät kommt danach; "
+    assert dated(asks + "der 24. und der 31. Dezember zählen nicht mit.", asks) == (PLAIN[FORM], CHECK)
+    named = "der 24. und der 31. Dezember zählen nicht als Arbeitstage."
+    assert dated(asks + named, asks) == ("2027-01-04", SURE)
+
+
+#: Lists that turn from the days left out to days that count.
+COUNTED_AFTER_ALL = [
+    (
+        FORM,
+        "Arbeitstage sind alle Tage außer Samstagen und Sonntagen, somit auch der 24. und der 31.12.",
+        SURE,
+    ),
+    (FORM, "Arbeitstage sind Montag bis Freitag ohne Feiertage, auch der 24. und der 31. Dezember.", CHECK),
+    (FORM, "Arbeitstage sind Montag bis Freitag außer Feiertagen einschließlich Heiligabend.", CHECK),
+    (FORM, "Arbeitstage sind Montag bis Freitag außer Feiertagen, jedoch der 24. und der 31.12.", SURE),
+    (KEYS, "Werktage sind alle Tage mit Ausnahme der Sonn- und Feiertage, also auch der Samstag.", SURE),
+    (FORM, "Feiertage zählen nicht als Arbeitstage, aber der 24. Dezember.", SURE),
+]
+
+
+@pytest.mark.parametrize(("asks", "says", "confidence"), COUNTED_AFTER_ALL)
+def test_days_a_letter_says_count_are_not_left_out(asks: str, says: str, confidence: str) -> None:
+    assert dated(f"{asks} {says}", asks) == (PLAIN[asks], confidence)
+
+
+def test_a_day_that_counts_ends_the_list_of_those_left_out() -> None:
+    # 21, 22, 23, 28, 29, 30, 31 December: only the 24th is left out
+    says = "Der 24. Dezember und Feiertage zählen nicht mit, aber der 31. Dezember."
+    assert dated(f"{FORM} {says}") == ("2026-12-31", SURE)
+
+
+#: What a bill, a benefit or a leave account doesn't count, and a sender who is away.
+NOT_OF_THE_PERIOD = [
+    ("Die Tage vom 21.12. bis 31.12. sind noch nicht mitgerechnet.", SURE),
+    ("Die Tage vom 21.12. bis 31.12. wurden nicht berücksichtigt.", SURE),
+    ("Die Zeit vom 21.12. bis 31.12. wird nicht angerechnet.", CHECK),
+    ("Unser Laden ist vom 21.12. bis 31.12. geschlossen. Diese Tage bleiben unberücksichtigt.", CHECK),
+    ("Rechnen Sie zwischen Heiligabend und dem 04.01. bitte nicht mit uns.", SURE),
+    ("Am 24. und 31. Dezember zählen Sie bitte nicht auf uns.", SURE),
+]
+
+
+@pytest.mark.parametrize(("says", "confidence"), NOT_OF_THE_PERIOD)
+def test_what_a_bill_or_an_absence_leaves_out_is_no_day_of_the_period(says: str, confidence: str) -> None:
+    assert dated(f"{FORM} {says}") == (PLAIN[FORM], confidence)
+
+
+@pytest.mark.parametrize(
+    ("says", "expected"),
+    [
+        # 21, 22, 23 December, then 4, 5, 6, 7 January
+        ("Die Tage vom 24.12.2026 bis ausschließlich 04.01.2027 zählen nicht mit.", ("2027-01-07", SURE)),
+        ("Die Tage vom 24. bis ausschließlich 25. Dezember zählen nicht mit.", ("2026-12-31", SURE)),
+        (
+            "Wir haben vom 24.12. bis 03.01. geschlossen. Diese Tage zählen nicht mit. Ab dem 04.01. sind wir wieder da.",
+            None,
+        ),
+        # open again on the last day named: which is it?
+        (
+            "Wir haben vom 24.12. bis 04.01. geschlossen. Diese Tage zählen nicht mit. Ab Montag, dem 04.01., sind wir wieder da.",
+            ("2026-12-30", CHECK),
+        ),
+        (
+            "Wir haben vom 24.12. bis 04.01. geschlossen und öffnen am 04.01. um 9 Uhr. Diese Tage zählen nicht mit.",
+            ("2026-12-30", CHECK),
+        ),
+        ("The days from 24 December until 4 January are not counted.", ("2026-12-30", CHECK)),
+        ("The days from 24 December until 3 January inclusive are not counted.", None),
+        ("Die Tage vom 24.12. bis ausschließlich 24.12. zählen nicht mit.", ("2026-12-30", CHECK)),
+    ],
+)
+def test_the_day_a_place_opens_again_is_not_left_out(says: str, expected: tuple[str, str] | None) -> None:
+    assert dated(f"{FORM} {says}") == (expected or ("2027-01-07", SURE))
+
+
+#: What says of the days only what holds anyway needs no check, though a place or a condition can't be read …
+AS_ALWAYS = [
+    "Arbeitstage sind alle Tage außer Samstagen, Sonntagen und den Feiertagen in Hessen.",
+    "Samstage, Sonntage und die am Sitz der Bank geltenden Feiertage zählen nicht als Arbeitstage.",
+    "Samstage gelten nicht als Arbeitstage, soweit nichts anderes vereinbart ist.",
+    "Arbeitstage sind Montag bis Freitag, wie überall üblich.",
+]
+
+
+def test_a_definition_that_can_change_nothing_is_no_reason_to_check() -> None:
+    assert {says: dated(f"{FORM} {says}") for says in AS_ALWAYS} == dict.fromkeys(
+        AS_ALWAYS, (PLAIN[FORM], SURE)
+    )
+    # … a day it may name besides does, and so does Saturday where it counts
+    more = "Samstage, Sonntage und unsere Inventurtage zählen nicht als Arbeitstage."
+    assert dated(f"{FORM} {more}") == (PLAIN[FORM], CHECK)
+    more = "Samstage gelten nicht als Arbeitstage, ebenso halten wir es mit Inventurtagen."
+    assert dated(f"{FORM} {more}") == (PLAIN[FORM], CHECK)
+    bavaria = "Samstage, Sonntage und Feiertage in Bayern gelten nicht als Werktage."
+    assert dated(f"{KEYS} {bavaria}", KEYS) == (PLAIN[KEYS], CHECK)
+
+
+def test_counted_back_a_definition_is_found_behind_brackets_and_short_words() -> None:
+    # 30, 29, 28, 23, 22 December are the five days before 4 January 2027
+    for asks, says in (
+        ("Sagen Sie es uns 5 Arbeitstage vor dem 04.01.2027 zu.", "Der 24. und der 31.12. zählen nicht mit."),
+        (
+            "Sagen Sie spätestens 5 Arbeitstage vor dem 04.01.2027 ab.",
+            "Der 24.12. (Heiligabend) und der 31.12. (Silvester) sind keine Arbeitstage.",
+        ),
+    ):
+        assert dated(f"{asks} {says}", asks, -5, "2027-01-04") == ("2026-12-21", SURE)
+        assert dated(asks, asks, -5, "2027-01-04") == ("2026-12-23", SURE)
+
+
+@pytest.mark.parametrize(
+    ("text", "periods"),
+    [
+        ("Antworten Sie binnen 6 Arbeitstagen (am 24. und 31. sind keine Arbeitstage).", [6]),
+        ("Der 24. Dezember ist ein Arbeitstag. Antworten Sie an Werktagen.", []),
+        ("Reichen Sie alles binnen zehn Werktagen ein (Werktage sind Montag bis Freitag).", [10]),
+        ("Die Bank zahlt binnen eines Werktages aus; wir antworten am 3. Arbeitstag.", [1, 3]),
+        ("Am 24.12. Arbeitstage", []),
+    ],
+)
+def test_which_numbers_state_a_period_in_working_days(text: str, periods: list[int]) -> None:
+    said = "Der 24.12. gilt nicht als Arbeitstag. Der 24.12. gilt nicht als Werktag. Der 24.12. gilt nicht als Bankarbeitstag."
+    amounts = {period.amount for one in found(f"{text} {said}") for period in one.periods}
+    assert sorted(amounts) == periods
+
+
 def test_hidden_text_defines_nothing() -> None:
     hidden = Page(
         page=1,
@@ -344,6 +657,9 @@ def test_the_words_shown_are_the_letter_s_own_cut_to_length() -> None:
         lambda n: ASKS + "1. und " * n,
         lambda n: ASKS + "x" * 6 * n + "\n \t" * n,
         lambda n: (ASKS + "Montag, außer 24.12., " * 40 + "\n\n") * (n // 40),
+        lambda n: ASKS + "Samstage zählen nicht als Werktage. " * n,
+        lambda n: ASKS + "ab dem 04.01. wieder " * n,
+        lambda n: ASKS + "7 24.12. Arbeitstage " * n,
     ],
 )
 def test_a_hostile_page_takes_linear_time(build: object) -> None:
@@ -477,6 +793,12 @@ async def test_the_letters_own_count_dates_the_to_do_and_stays_when_it_is_recomp
         ("Beiträge, die nach dem 24.12. eingehen, sind nicht berücksichtigt.", ""),
         ("Die Tage zwischen den Jahren zählen dabei nicht mit.", "we couldn't read all of it"),
         ("Die Zeit vom 01.12. bis 31.03. zählt dabei nicht mit.", "more than a month of days"),
+        # of another period, of the days that count, of an account, denied, limited to something else
+        ("Wir prüfen sie dann binnen 12 Arbeitstagen (ohne den 24. und 31. Dezember).", ""),
+        ("Arbeitstage sind Montag bis Freitag außer Feiertagen, somit auch der 24. Dezember.", ""),
+        ("Die Zeit vom 21.12. bis 31.12. wird nicht angerechnet.", "or not clearly about it"),
+        ("Dass der 24. Dezember nicht mitzählt, trifft nicht zu.", "we couldn't read all of it"),
+        ("Der 24. Dezember zählt nicht als Arbeitstag (nur bei Reparaturen).", "we couldn't read all of it"),
     ],
 )
 async def test_what_the_letter_does_not_plainly_say_never_makes_it_later(

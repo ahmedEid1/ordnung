@@ -1662,20 +1662,32 @@ def _date_from(start: date, period: _Count, region: str | None, shift: bool) -> 
     return calendar_de.next_business_day(end, region) if shift else end
 
 
-#: Words of a period the law sets: a provision (never the rules for counting themselves, §§ 186–193 BGB, which a reading
-#: or a letter cites for its own period too) or "gesetzliche Frist".
+#: Words of a period the sender doesn't set: a provision (never the rules for counting themselves, §§ 186–193 BGB, which
+#: a reading or a letter cites for its own period too), a law by name, "gesetzliche Frist", a collective or works
+#: agreement — or a court, an authority that "hat Ihnen eine Frist von … gesetzt" in someone else's letter, or a right a
+#: law or a contract gives (to give notice, withdraw, object, pay the rent by the 3rd working day).
 _SET_BY_LAW = re.compile(
-    r"§{1,2}(?![§\s]*(?:18[6-9]|19[0-3])\b)|\bgesetzlich\w*\s+(?:\w+\s+)?\w*frist|\bstatutory\s+(?:\w+\s+)?(?:period|deadline)",
+    r"§{1,2}(?![§\s]*(?:18[6-9]|19[0-3])\b)|\bgesetzlich\w*\s+(?:\w+\s+)?\w*frist"
+    r"|\bgesetzlich\s+(?:vorgeschrieb|vorgeseh|festgeleg|bestimm)|\bstatutory\s+(?:\w+\s+)?(?:period|deadline)"
+    r"|\b\w*gesetz(?:e?s|buch\w*)?\b|\b\w*tarifvertr|\b(?:betriebs|dienst)vereinbarung|\b\w*gerichts?\b"
+    r"|\b(?:by|under)\s+(?:the\s+)?(?:law|statute)\b|\bcollective\s+agreement|\bcourt\b"
+    r"|\b\w*(?:behörde|(?<!ges)amt|kasse|jobcenter)\s+(?:\w+\s+){0,3}(?:hat|verlangt|fordert|setzt|gibt|gewährt)\b"
+    r"|\b(?:kündig|widerruf|widersprech|einwendung|beschwerde|anfecht|miete\b|terminat|revoke|withdraw)",
     re.IGNORECASE,
+)
+#: A word of a citation of those rules for counting alone ("§§ 187 Abs. 1, 188 BGB").
+_COUNTING_CITED = re.compile(
+    r"18[6-9]|19[0-3]|\d{1,2}|bgb|abs|absatz|satz|s|nr|alt|ff?|und|bis|i|v|m", re.IGNORECASE
 )
 #: The natures whose period a sender may count its own way: one it sets itself for an answer or a payment.
 _OWN_COUNT_NATURES = ("payment", "declaration", "other")
 #: Why a definition of the days a period counts did not make its date later (:data:`~ordnung.rules.own_days.Doubt`).
 _NOT_COUNTED_SO: dict[Doubt, str] = {
     "unread": "we couldn't read all of it",
-    "elsewhere": "it doesn't say so beside this period",
+    "unclear": "we couldn't read all of it",
+    "elsewhere": "it doesn't say so beside this period, or not clearly about it",
     "too_many": "that would leave out more than a month of days",
-    "law": "a period like this one is set by law or by a court, so a letter can't count it its own way",
+    "law": "this may be a period set by law or by a court, or agreed in a contract, which a letter can't count its own way",
 }
 
 
@@ -1709,6 +1721,7 @@ def _letters_count(
         or spec.nature not in _OWN_COUNT_NATURES
         or _REMEDY_WORDS.search(words)
         or _SET_BY_LAW.search(words)
+        or _cites_a_law(spec.legal_basis or "")
     ):
         own = own._replace(doubt="law")
 
@@ -1717,6 +1730,13 @@ def _letters_count(
         return period._replace(unit=unit, left_out=left_out)
 
     return _LettersCount(own, period, counted(own._replace(doubt=None)), counted(own))
+
+
+def _cites_a_law(basis: str) -> bool:
+    """Whether a reading's ``legal_basis`` cites more than the rules for counting (§§ 186–193 BGB): the period is then one
+    a provision or an agreement sets ("§ 5 Abs. 1 EFZG"), though its sentence may not say so."""
+    words = re.findall(r"[^\W_]+", basis)
+    return bool(_SET_BY_LAW.search(basis)) or not all(_COUNTING_CITED.fullmatch(word) for word in words)
 
 
 def _letters_count_step(
@@ -1762,15 +1782,16 @@ def _letters_count_note(
     own = found.own
     if own.doubt is None:
         if shown > plain:
+            says = "counts Saturdays" if backward else "leaves days out of its own count"
             trace.warnings.append(
-                f"The letter leaves days out of its own count (“{own.words}”). A plain count of working days would "
+                f"The letter {says} (“{own.words}”). A plain count of working days would "
                 f"end on {fmt_date(plain)}: acting by then is on time either way."
             )
         return
-    if own.doubt in ("elsewhere", "law") and letters == shown:
+    if own.doubt in ("unclear", "elsewhere", "law") and letters == shown:
         return
     then = ""
-    if letters is not None and letters != shown:
+    if letters is not None and letters != shown and own.doubt != "unread":
         then = f" Counted the letter's way it would be {fmt_date(letters)}."
     if backward and own.doubt in ("unread", "too_many"):
         kept = "The date may be earlier than the one shown, so act earlier to be safe"
