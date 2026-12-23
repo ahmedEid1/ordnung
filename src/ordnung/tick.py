@@ -2,9 +2,10 @@
 
 On startup and every 15 minutes :class:`DailyTick` checks the person's local date (their profile's
 time zone, or the simulated demo date). When it changed since meta ``last_tick_date`` it moves
-recurring to-dos whose date has passed on to their current occurrence (:mod:`ordnung.recurrence`),
-runs the triggers and expires stale Ideas, forgets the household's filings of letters that no longer exist
-(:func:`ordnung.secretary.household.prune_gone`), rebuilds the agenda and the brief (model-written only when
+recurring to-dos whose date has passed on to their current occurrence (:mod:`ordnung.recurrence`) and an
+appointment whose weekday does not fit its date from the weekday's day, once over, to the day printed
+(:func:`ordnung.ingest.plan.settle_over_slips`), runs the triggers and expires stale Ideas, forgets the
+household's filings of letters that no longer exist (:func:`ordnung.secretary.household.prune_gone`), rebuilds the agenda and the brief (model-written only when
 ``settings.llm_brief`` is on and the backend can answer), starts the weekly review in the background
 if the last one is more than 7 days old, and announces ``day.changed`` and ``suggestions.updated``.
 On every check (not only when the day changed) it shows the morning desktop notification once it is
@@ -38,7 +39,7 @@ from ordnung.days import parse_day
 from ordnung.days import simulated_day as simulated_day
 from ordnung.db.store import Store, background_context
 from ordnung.ingest.pipeline import ledger_lock
-from ordnung.ingest.plan import item_contexts
+from ordnung.ingest.plan import item_contexts, settle_over_slips
 from ordnung.llm.base import LLMError
 from ordnung.llm.runtime import LLMService
 from ordnung.models import CalendarSyncReport
@@ -155,7 +156,9 @@ class DailyTick:
     async def _new_day(self, today: date, previous: str | None) -> TickResult:
         store = self.ctx.store
         async with ledger_lock():  # the pipeline links and reconciles under the same lock
-            await _in_thread(roll_forward, store, today, item_contexts())
+            contexts = item_contexts()
+            await _in_thread(roll_forward, store, today, contexts)
+            await _in_thread(settle_over_slips, store, today, contexts)
             run = await _in_thread(run_and_reconcile, store, today)
         await self._prune_household()
         store.set_meta(LAST_TICK_KEY, today.isoformat())

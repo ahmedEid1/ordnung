@@ -46,17 +46,23 @@ second statement:
   rival), for a notice another right to cancel (a *Sonderkündigungsrecht* is not the ordinary notice),
   which is written in the past ("war fällig am …", "wurde"), or which is an early-payment discount
   (*Skonto*: paying after the discount date is not late — the net date is the obligation, so a discount
-  date is never a second due date; words that refuse a discount, "ohne Abzug", "kein Skonto", name the full amount and
-  hide nothing, also over a line's end: :data:`_NO_DISCOUNT`) or, for a notice or a declaration, an optional earlier day
+  date is never a second due date, whether the letter names it or only takes a few per cent or a smaller sum beside the
+  date, :data:`_DISCOUNT_AFTER`, :func:`_another_sum`; words that refuse a discount, "ohne Abzug", "kein Skonto", name
+  the full amount and hide nothing, also over a line's end: :data:`_NO_DISCOUNT`; and beside a discount the term the
+  letter calls net is the obligation's, "10 Tage 2 % Skonto, 14 Tage netto", :func:`_net_beside_discount`) or, for a notice or a declaration, an optional earlier day
   ("möglichst bis", "wenn möglich", a bonus for answering early). The page's line breaks stay: a due
   word counts for a date only on the date's own
   label or in its sentence, never from another label ("Rechnungsdatum: …" above "Zahlbar bis: …"),
-  and a remedy's sentence gives no payment period.
+  and a remedy's sentence gives no payment period. Where the to-do's own sentence says the sender collects the money
+  ("wird am 18.11.2026 abgebucht"), a term for those who transfer it is no second date (:func:`_collected`).
 * :func:`settle` (compute stage) computes each such statement with the rules engine, as the to-do's
   own date is computed. A statement whose date is the to-do's, or a written date on or before the
   letter's own (the letter's date itself; a reminder repeats the original invoice's due date:
   history, not a second date — before the day it arrived, or today, when the letter's date was not
-  read), is no conflict; nor is a reminder's period "after the invoice date" (it counts from the old
+  read), is no conflict; nor is a payment's period that ends later than the to-do's date, or whose own sentence names
+  that date as its last day ("innerhalb von 14 Tagen, spätestens bis zum 18.11.2026": :func:`_agrees`), or a printed
+  day that is the to-do's own period's end before it moved off a weekend (§ 193 BGB, :func:`_same_end`); nor is a
+  reminder's period "after the invoice date" (it counts from the old
   invoice's date, not the reminder's), a date before the letter's own date as read, or a date the letter
   gives for itself more than :data:`_LETTER_DATE_REACH` days from the one read (it is another's: an old
   invoice's, an offence's). When the letter does give another date, the to-do keeps the **earlier** one (the safe
@@ -77,6 +83,7 @@ from __future__ import annotations
 
 import itertools
 import re
+from bisect import bisect_left
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
@@ -270,6 +277,29 @@ _NO_DISCOUNT = re.compile(
 )
 #: A share of the amount ("10 Tage ab Rechnungsdatum 2 %") is a discount's, once the tax is taken out (:data:`_WITH_EXTRA`).
 _PERCENT = re.compile(r"\d\s*(?:%|prozent\b|per\s*cent\b)", re.IGNORECASE)
+#: The words right beside a printed day that make it the discount's, also without its name or before a label's colon: a
+#: share of a few per cent taken off ("Zahlungsziel 12.11.2026 2,00 %", "… abzgl. 2 %", "… mit 2 % Skonto: 346,36 EUR",
+#: "2 % bei Zahlung bis …"), or money the person may keep ("… können Sie 7,07 EUR abziehen") — never a tax or an
+#: interest rate, a share that opens a statement of its own ("2 % bei Zahlung bis …" on the next line), or what the
+#: person deducts from a tax.
+_FEW_PERCENT = r"(?<![\d.,])[1-9](?:[.,]\d{1,3})?\s*(?:%|prozent\b|per\s*cent\b)"
+_DISCOUNT_AFTER = re.compile(
+    r"^[\s:=(|-]{0,4}(?:(?:mit|abzgl\.?|abzüglich|unter|minus|less|with|\./\.)\s+)?(?:abzug\s+von\s+)?"
+    rf"{_FEW_PERCENT}(?!\s*(?:\w*zins|verzug|säumnis|über\b|gesetzl|mwst|mehrwertst|ust\b|umsatzst|vat\b))"
+    r"(?!\s+(?:skonto\s+)?(?:bei|bis|innerhalb|innert|binnen|if|for|within|by|until)\b)"
+    r"|^\s*(?:mit|unter\s+abzug\s+von|with)\s+skonto\b"
+    r"|^(?:(?!steuer)[^;:]){0,60}?\b(?:abziehen|abzuziehen)\b|^[^;:]{0,20}?\bziehen\s+sie\b[^;:]{0,40}?\bab\b",
+    re.IGNORECASE,
+)
+_DISCOUNT_BEFORE = re.compile(rf"{_FEW_PERCENT}\s+(?:bei|für|for|if)\b[^\n;]{{0,40}}$", re.IGNORECASE)
+#: A sum right after a statement on its line is what the statement is about ("Zahlbar bis 12.11.2026: 346,36 EUR") —
+#: not one the tax, postage or a fee still comes on top of. Less than the amount owed by at most a tenth, it is the amount less a discount.
+_SUM_BESIDE = re.compile(r"^[^\w\n]{0,4}(?:(?:€|eur|euro)\s*)?\d[\d.]*,\d{2}(?!\d)", re.IGNORECASE)
+_MORE_ADDED = re.compile(
+    r"zzgl|zuzüglich|\bnetto\b|\bplus\b|\+|mwst|\bust\b|steuer|\bvat\b|versand|porto|fracht|gebühr|\bshipping\b|\bfees?\b",
+    re.IGNORECASE,
+)
+_DISCOUNTED_SHARE = 0.9
 #: A statement about the past ("war fällig am …", "wurde … gesetzt"): history, not a date to meet.
 _PAST = re.compile(r"\b(?:war|waren|wurde|wurden|hatte|hatten|was|were|had)\b", re.IGNORECASE)
 #: A row of the table above the words that ask for the money ends with a sum ("19 % USt. 52,14", "Gesamt 119,00 EUR"):
@@ -365,14 +395,31 @@ _ASKS_AFTER = re.compile(
 _OTHER_ACT = re.compile(
     r"\b(?:(?:ver|zu(?:rück)?|ab)?send(?:en|et)|(?:ver)?schick(?:en|t)|(?:aus)?liefer(?:n|t)|(?:aus)?geliefert"
     r"|(?:lieferung|versand|zustellung|buchung)\s+erfolgt|verbuch(?:en|t)|buchen|gebucht|gutgeschrieben|mitteilen|mitzuteilen"
-    r"|teilen\s+sie|meld(?:en|et)|beantrag(?:en|t)|widerrufen|reklam\w*|beanstand\w*|umtausch\w*|rücksend\w*|prüfen"
+    r"|teilen\s+sie|meld(?:en|et)|beantrag(?:en|t)|widerrufen|reklam\w*|beanstand\w*"
+    r"|einwendung\w*|geltend|umtausch\w*|rücksend\w*|prüfen"
     r"|ships?|shipped|delivers?|delivered|sends?|sent|returns?|returned)\b",
     re.IGNORECASE,
 )
 #: What follows when the money does not come within the period ("nicht innerhalb von 30 Tagen nach Zugang", "30 Tage nach
 #: Rechnungsdatum in Verzug", § 286 Abs. 3 BGB): the day the default starts, no day to pay by.
-_NOT_BEFORE = re.compile(r"\b(?:nicht|not)\s+(?:\S+\s+){0,4}$", re.IGNORECASE)
+#: — but "nicht später als 14 Tage nach Rechnungsdatum" is one, and so is a period to act in so that no default starts
+#: ("Zur Vermeidung eines Zahlungsverzugs bitten wir um Überweisung innerhalb …", :data:`_AVOIDS`).
+_NOT_BEFORE = re.compile(
+    r"\b(?:nicht\s+(?!später\s+als\b)|not\s+(?!later\s+than\b))(?:\S+\s+){0,4}$", re.IGNORECASE
+)
 _IN_DEFAULT = re.compile(r"\b(?:zahlungs)?verzug\w*|\bin\s+default\b|\boverdue\b", re.IGNORECASE)
+_AVOIDS = re.compile(
+    r"\bvermeid\w*\s+(?:\w+\s+){0,3}?(?:zahlungs)?verzug\w*|\b(?:zahlungs)?verzug\w*\s+(?:zu\s+)?vermeid\w*"
+    r"|\bnicht\s+in\s+(?:zahlungs)?verzug\b|\bavoid\w*\s+(?:\w+\s+){0,3}?(?:default|overdue)\b",
+    re.IGNORECASE,
+)
+#: What "gilt" for a payment is its term, by its name ("Es gilt ein Zahlungsziel von 14 Tagen", "Als Zahlungsziel gelten
+#: …", "Für Ihre Zahlung gilt eine Frist von …") — never how long something lasts (:data:`_LASTS`).
+_TERM = r"zahlungs(?:ziel|frist|termin|bedingung|kondition)\w*"
+_TERM_HOLDS = re.compile(
+    rf"\b(?:gilt|gelten)\b(?=.{{0,80}}\b{_TERM})|\b(?:{_TERM}|zahlung(?:en)?):?\s+(?:es\s+)?(?:gilt|gelten)\b",
+    re.IGNORECASE | re.DOTALL,
+)
 _NEXT_STATEMENT = re.compile(r"\n(?=(?:Fällig|Zahlbar|Zu zahlen|Payable|Payment|Due)\b)")
 _SAVES = re.compile(r"\bspar(?:en|st|t)\b|\bsave\b", re.IGNORECASE)
 #: A term of payment by its name, on the period's line or the one above it: "Zahlungsbedingungen: 14 Tage netto", "Zahlung
@@ -380,8 +427,30 @@ _SAVES = re.compile(r"\bspar(?:en|st|t)\b|\bsave\b", re.IGNORECASE)
 _TERMS = re.compile(
     r"\b(?:zahl(?:ung|bar)\w*|überweisung|konditionen|payment|payable|terms)\b", re.IGNORECASE
 )
+#: The words between a period and the day its own sentence gives as its last: "(bis 16.11.2026)", ", d. h. bis zum …",
+#: "auf unser Konto, spätestens jedoch bis zum …" — never a label of its own ("Fällig am: …").
+_LAST_DAY_SAID = re.compile(
+    r"^(?:[^;:\n]{0,60}?(?:\b(?:spätestens|längstens|das\s+heißt|also|somit|at\s+the\s+latest)\b|\bd\.\s?h\.|\bi\.\s?e\.)"
+    r"|[^;:\n(]{0,40}\(|[\s,=]{1,3}(?:bis|by)\b)"
+    rf"(?:[\s,]*\b(?:jedoch|aber|bis|by|zum|am|den|spätestens|einschließlich)\b){{0,5}}[\s,]*{_WEEKDAY}(?:den\s+)?$",
+    re.IGNORECASE,
+)
+#: How many days that day may lie after the period's own end and still be how the sender counts it (a day or two for
+#: the post); further off, the sentence contradicts itself.
+_LAST_DAY_REACH = 7
 #: How much of the letter before and after a period is looked at for its own part of the sentence.
 _PART_REACH = 400
+#: … and where the words of one term end when a discount's stands beside it: at a comma, a line's end, a dash, "oder" —
+#: but not where the line only broke ("30 Tage" over "netto", "ohne" over "Abzug": :data:`_LINE_GOES_ON`).
+_TERM_ENDS = re.compile(
+    r"(?<!\d),|,(?!\d)|[;\n/]|\s-+\s|\b(?:oder|bzw|sonst|ansonsten|danach|und|or|and|otherwise)\b",
+    re.IGNORECASE,
+)
+_LINE_GOES_ON = re.compile(r"\n(?=[a-zäöü])|(?<=\bohne)\n")
+_NET = re.compile(r"\bnet(?:to)?\b", re.IGNORECASE)
+_SKONTO = re.compile(r"skonto", re.IGNORECASE)
+#: How many lines down from the words that name the terms a term may stand ("Zahlungsbedingungen:" over a line each).
+_TERM_LINES = 4
 _PAYS = re.compile(r"\b\w*(?:zahl|überweis|begleich|fällig|entricht|pay|paid|due)\w*", re.IGNORECASE)
 #: A request that names what is paid for ("Please pay for the goods delivered …"), with no second act beside it.
 _PAY_FOR = re.compile(
@@ -400,6 +469,13 @@ _WITH_EXTRA = re.compile(
     r"(?:(?:der|des|gesetzliche[nr]?|gesetzl\.|ges\.|geltenden?|gültigen?|jeweils)\s+){0,4}"
     rf"(?:\d+(?:,\d+)?\s*%\s*)?(?:\d[\d.,]*\s*(?:€|eur|euro)\s*)?{_EXTRA}(?:\s*(?:und|and|&)\s+{_EXTRA})?"
     r"(?:\s*\(\s*\d+(?:,\d+)?\s*%\s*\))?",
+    re.IGNORECASE,
+)
+#: … nor is the rate the amount is said to hold ("Der Endbetrag beinhaltet 19 % MwSt. und ist innerhalb …").
+_TAX_NAME = r"(?:mwst|mehrwertsteuer|ust|umsatzsteuer|vat)\b\.?"
+_TAX_RATE = re.compile(
+    rf"(?<!\d)\d{{1,2}}(?:,\d{{1,2}})?\s*(?:%|prozent)\s*(?:(?:gesetzliche[rn]?|gesetzl\.|ges\.)\s*)?{_TAX_NAME}"
+    rf"|\b{_TAX_NAME}\s*(?:(?:von|in\s+höhe\s+von)\s+|[:(]\s*)?\d{{1,2}}(?:,\d{{1,2}})?\s*(?:%|prozent\b)\)?",
     re.IGNORECASE,
 )
 _ARRIVAL_ANCHORS = (
@@ -479,6 +555,20 @@ _OTHER_OBLIGATION: dict[str, re.Pattern[str]] = {
         "period": r"\w*monatlich\w*|\w*jährlich\w*|\bmonthly\b|\bquarterly\b|\bannual(?:ly)?\b|\byearly\b",
     }.items()
 }
+#: The to-do's own sentence says the sender collects the money ("wird am 18.11.2026 von Ihrem Konto abgebucht", "ziehen
+#: wir … per Lastschrift ein"): the person transfers nothing by a day, so a term for those who do ("14 Tage netto",
+#: "Fälligkeit 16.11.2026") is no second date for it — another day of collection is.
+_COLLECTED = re.compile(
+    r"\b(?:abgebucht|eingezogen|abbuchen|abbuchung\w*|\w*lastschrift\w*|(?:konto|bank)einzug\w*|debited|direct\s+debit)\b"
+    r"|\b(?:wir\s+buchen|buchen\s+wir)\b[^;]{0,120}?\bab\b|\b(?:wir\s+ziehen|ziehen\s+wir)\b[^;]{0,120}?\bein\b",
+    re.IGNORECASE,
+)
+#: … never a sentence that asks the person to pay, or says the collection does not happen, failed or is one of two ways.
+_NOT_COLLECTED = re.compile(
+    r"überweis|\bzahlen\b|\bbezahlen\b|begleich|entricht|\b(?:kein\w*|nicht|ohne|falls|sofern|sollten?|wenn|soweit|oder)\b"
+    r"|zurück|rücklastschrift|geplatzt|fehlgeschlagen|\b(?:pay|transfer|if|unless|not|no|or)\b",
+    re.IGNORECASE,
+)
 #: The remedy an objection statement names: a date for a Widerspruch is not one for a Klage.
 _REMEDIES: dict[str, re.Pattern[str]] = {
     key: re.compile(pattern, re.IGNORECASE)
@@ -578,6 +668,9 @@ class Rival:
     #: An invoice's payment period without a start of its own (:data:`_BARE_PAYMENT`): counted from the letter's date,
     #: the earliest start, so it only counts where it gives the earlier date, and on an invoice alone.
     bare: bool = False
+    #: The last day the period's own sentence names ("innerhalb von 14 Tagen, spätestens bis zum 18.11.2026"): where
+    #: the to-do has that day, the period is no second date (:data:`_LAST_DAY_REACH`).
+    until: date | None = None
 
     @property
     def evidence(self) -> str:
@@ -599,6 +692,11 @@ class _Statement:
     context: str = ""
     quote: str = ""
     bare: bool = False
+    #: The payment statement's line up to its end, and what stands right after it there (:data:`_SUM_BESIDE`).
+    line: str = ""
+    beside: str = ""
+    #: The day the period's own sentence names as its last (:data:`_LAST_DAY_SAID`).
+    until: date | None = None
 
 
 # --------------------------------------------------------------------------------------------------
@@ -765,6 +863,11 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
             said = (before[cue:] if cue < len(before) else before[-40:]) + clause[start:end] + after[:30]
             if _PAST.search(said) or _discounted(before + after):
                 continue
+            if nature == "payment" and (
+                _DISCOUNT_AFTER.match(clause[end : min(hi, end + _AFTER_REACH)])
+                or _DISCOUNT_BEFORE.search(before)
+            ):
+                continue
             phrase = (before[cue:] + clause[start:end]).strip()
         elif (deadline := _deadline(clause, start, end, before, after)) is not None:
             nature, phrase = deadline
@@ -776,8 +879,28 @@ def _explicit(clause: str, dates: list[tuple[int, int, date]], grounding: Ground
         spec = DateSpec(type="fixed", date=day.isoformat(), nature=nature, shift_rule="auto", text=phrase)
         window = clause[max(0, start - _AMOUNT_REACH) : end + _AMOUNT_REACH]
         near = before if nature != "payment" else before[_table_above(before) :]
-        found.append(_Statement(spec, phrase, window, grounding, context=near + clause[start:end] + after))
+        found.append(
+            _Statement(
+                spec,
+                phrase,
+                window,
+                grounding,
+                context=near + clause[start:end] + after,
+                line=_line_before(clause, start) + clause[start:end],
+                beside=_line_after(clause, end),
+            )
+        )
     return found
+
+
+def _line_before(clause: str, start: int) -> str:
+    """What stands before ``start`` on its line."""
+    return clause[max(0, start - _PART_REACH) : start].rpartition("\n")[2]
+
+
+def _line_after(clause: str, end: int) -> str:
+    """What stands after ``end`` on its line."""
+    return clause[end : end + _AMOUNT_REACH].partition("\n")[0]
 
 
 def _discounted(text: str) -> bool:
@@ -819,6 +942,11 @@ def _due_label(clause: str, start: int, end: int) -> bool:
     return not label.group().endswith("\n") or end == len(clause) or clause[end] in "\n"
 
 
+def _without_tax(text: str) -> str:
+    """``text`` without the tax or the postage an amount names with it (:data:`_WITH_EXTRA`, :data:`_TAX_RATE`)."""
+    return _TAX_RATE.sub(" ", _WITH_EXTRA.sub("", text))
+
+
 def _pays_within(clause: str, period: re.Match[str], block: int, *, bare: bool) -> bool:
     """Whether the payment is what happens within ``period``, by its own part of the sentence (up to a comma or a
     dash, from ``block``, its sentence's start): nothing else is done in it before the period ("Nach Zahlungseingang
@@ -828,13 +956,13 @@ def _pays_within(clause: str, period: re.Match[str], block: int, *, bare: bool) 
     start (``bare``) stands right at the words that ask for the payment, or is a term of payment by its name ("14 Tage
     netto" after "Zahlungsbedingungen:")."""
     lead = clause[max(block, period.start() - _PART_REACH) : period.start()]
-    before = _PART_END.split(_WITH_EXTRA.sub("", _ASIDE.sub("", lead)))[-1]
-    rest = _WITH_EXTRA.sub("", clause[period.end() : period.end() + _PART_REACH])
+    before = _PART_END.split(_without_tax(_ASIDE.sub("", lead)))[-1]
+    rest = _without_tax(clause[period.end() : period.end() + _PART_REACH])
     # a capital "Fällig" or "Zahlbar" on the next line starts a statement of its own, as a label does
     after = _NEXT_STATEMENT.split(_PART_END.split(_label_after(rest), maxsplit=1)[0], maxsplit=1)[0]
-    if any(_PERCENT.search(part) or _IN_DEFAULT.search(part) for part in (before, after)):
+    if any(_PERCENT.search(part) or _IN_DEFAULT.search(_AVOIDS.sub(" ", part)) for part in (before, after)):
         return False
-    if _NOT_BEFORE.search(before) or _LASTS.search(before):
+    if _NOT_BEFORE.search(before) or _LASTS.search(_TERM_HOLDS.sub(" ", before + period.group())):
         return False  # … nor how long something lasts ("Die Garantie gilt 14 Tage ab Zugang")
     paid = [match.end() for match in _PAYS.finditer(before)]
     if _OTHER_ACT.search(before, paid[-1] if paid else 0) and (bare or not _PAY_FOR.search(before)):
@@ -849,6 +977,26 @@ def _pays_within(clause: str, period: re.Match[str], block: int, *, bare: bool) 
     return asked is not None and not _OTHER_ACT.search(asked.group())
 
 
+def _net_beside_discount(clause: str, period: re.Match[str], block: int) -> bool:
+    """Whether ``period`` is the full amount's term in a sentence that offers a discount too ("10 Tage 2 % Skonto, 14
+    Tage netto", "… mit 2 % Skonto, innerhalb von 14 Tagen ohne Abzug"): its own part, up to the next comma, line or
+    "oder" (:data:`_TERM_ENDS`), calls it net or refuses the discount, and takes nothing off."""
+    lead = "\n".join(
+        clause[max(block, period.start() - _PART_REACH) : period.start()].split("\n")[-_TERM_LINES:]
+    )
+    rest = clause[period.end() : period.end() + _PART_REACH]
+    before = _TERM_ENDS.split(lead)[-1]
+    own = before + period.group() + _TERM_ENDS.split(_LINE_GOES_ON.sub(" ", rest), maxsplit=1)[0]
+    if not (_NET.search(own) or _NO_DISCOUNT.search(own)):
+        return False
+    own = _without_tax(_NO_DISCOUNT.sub(" ", own))
+    if _DISCOUNT.search(own) or _CONDITION.search(own) or _LASTS.search(before) or _OTHER_ACT.search(before):
+        return False
+    return any(pattern.search(lead) for pattern in (_PAYS, _TERMS, _SKONTO)) or bool(
+        _SKONTO.search(rest[:_CUE_REACH])
+    )
+
+
 def _unconditional(clause: str, period: re.Match[str], block: tuple[int, int]) -> bool:
     """Whether a period without a start stands in a sentence that asks for the payment outright: no condition, no
     failure to pay, nothing the sender pays (:data:`_CONDITION`, :data:`_SENDER_PAYS`). A label's value ends with its
@@ -858,15 +1006,16 @@ def _unconditional(clause: str, period: re.Match[str], block: tuple[int, int]) -
     ends = clause.find("\n", period.end(), hi)
     if ends >= 0 and _LABEL_COLON.search(clause, line, period.end()) and not clause[ends + 1].islower():
         lo, hi = line, ends
-    own = _WITH_EXTRA.sub("", _NO_DISCOUNT.sub(" ", clause[lo:hi]))
+    own = _without_tax(_NO_DISCOUNT.sub(" ", clause[lo:hi]))
     return not _CONDITION.search(own) and not _SENDER_PAYS.search(own)
 
 
-def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
+def _relative(clause: str, dates: list[tuple[int, int, date]], grounding: Grounding) -> list[_Statement]:
     """Payment periods the clause counts from the invoice's date or its arrival ("binnen 14 Tagen nach
     dem Rechnungsdatum", "Zahlungsziel: 7 Tage nach Rechnungsdatum") — and those it counts from nothing it names
     ("Zahlbar innerhalb von 14 Tagen", :data:`_BARE_PAYMENT`; "Zahlbar 14 Tage netto", :data:`_NET_DAYS`), marked
-    ``bare``. Each is read in its own sentence, never one with the table above it (:func:`_blocks`)."""
+    ``bare``. Each is read in its own sentence, never one with the table above it (:func:`_blocks`); where that sentence
+    offers a discount too, only the term it calls net counts (:func:`_net_beside_discount`)."""
     asked = _PAYMENT_CUE_MORE.search(clause) and not _SENDER_PAYS.search(clause)
     if not (
         _PAYMENT_CUE.search(clause)
@@ -874,8 +1023,7 @@ def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
         or re.search(r"zahlung|überweis|payment|\bnetto?\b", clause, re.IGNORECASE)
     ):
         return []
-    if _discounted(clause):
-        return []
+    discount = _discounted(clause)
     if _OBJECTION_CUE.search(clause):
         return []  # a remedy's period ("Widerspruch … nach Zugang; die Zahlungspflicht bleibt"), not a payment's
     found = []
@@ -889,11 +1037,17 @@ def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
             (match, "")
             for pattern in (_BARE_PAYMENT, *_NET_DAYS)
             for match in pattern.finditer(clause, lo, hi)
-            if _unconditional(clause, match, (lo, hi))
         ]
         above = _row_above(clause, lo)
+        offered = bool(matches) and (discount or bool(_PERCENT.search(_without_tax(clause[lo:hi]))))
         for match, anchor in matches:
-            if not _pays_within(clause, match, lo, bare=not anchor):
+            # beside a discount only the term the letter calls net counts, never the discount's own
+            net = offered and _net_beside_discount(clause, match, lo)
+            if not net and (
+                discount
+                or (not anchor and not _unconditional(clause, match, (lo, hi)))
+                or not _pays_within(clause, match, lo, bare=not anchor)
+            ):
                 continue
             periods = parse_periods(re.sub(r"\([^)]*\)", "", match.group("period")))
             if len(periods) != 1:
@@ -915,9 +1069,30 @@ def _relative(clause: str, grounding: Grounding) -> list[_Statement]:
                 + _label_after(clause[match.end() : match.end() + _AFTER_REACH])
             )
             found.append(
-                _Statement(spec, match.group().strip(), window, grounding, context=context, bare=not anchor)
+                _Statement(
+                    spec,
+                    match.group().strip(),
+                    window,
+                    grounding,
+                    context=context,
+                    bare=not anchor,
+                    line=_line_before(clause, match.start()) + match.group(),
+                    beside=_line_after(clause, match.end()),
+                    until=_last_day_said(clause, match.end(), dates),
+                )
             )
     return found
+
+
+def _last_day_said(clause: str, end: int, dates: list[tuple[int, int, date]]) -> date | None:
+    """The day the sentence of a period that ends at ``end`` names as its last ("innerhalb von 14 Tagen, spätestens bis
+    zum 18.11.2026", "14 Tage netto (bis 16.11.2026)"): the next date, with words between that say so
+    (:data:`_LAST_DAY_SAID`)."""
+    at = bisect_left(dates, end, key=lambda found: found[0])
+    if at == len(dates) or dates[at][0] - end > _CUE_REACH:
+        return None
+    start, _, day = dates[at]
+    return day if _LAST_DAY_SAID.match(clause[end:start]) else None
 
 
 def _relative_deadline(clause: str, grounding: Grounding) -> list[_Statement]:
@@ -1092,7 +1267,7 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
         clauses = _clauses(join_hyphenated(text))  # "Rechnungs-" over "datum" is one word
         for clause, dates in clauses:
             found += _explicit(clause, dates, grounding)
-            found += _relative(clause, grounding)
+            found += _relative(clause, dates, grounding)
             found += _relative_deadline(clause, grounding)
             found += _letter_dates(clause, dates, grounding)
         for at, (clause, _) in enumerate(clauses):
@@ -1107,7 +1282,7 @@ def letter_statements(pages: Sequence[PageInput], *, blocks: bool = True) -> lis
                 asked = _ASKED_INCLUDING.match(whole)
             if whole:
                 found += _explicit(whole, dated, grounding)
-                found += _relative(whole, grounding)
+                found += _relative(whole, dated, grounding)
     return found
 
 
@@ -1140,6 +1315,24 @@ def _found(patterns: dict[str, re.Pattern[str]], text: str) -> set[str]:
 
 def _own_words(item: ExtractedItem) -> str:
     return f"{item.quote} {item.date.text or ''}"
+
+
+def _another_sum(statement: _Statement, amount: float) -> bool:
+    """Whether the sum right after a payment statement on its line (:data:`_SUM_BESIDE`) says it is about other money
+    than the to-do's ``amount``, wherever that stands near: the amount less a discount ("Zahlbar bis 12.11.2026: 346,36
+    EUR" of 353,43 EUR), or the price of days no word asks to pay within ("Miete Rüttelplatte 3 Tage netto 90,00")."""
+    if not _SUM_BESIDE.match(statement.beside) or _MORE_ADDED.search(statement.beside):
+        return False
+    beside = parse_amounts(statement.beside)
+    if not beside or any(abs(a - amount) < 0.005 for a in beside):
+        return False
+    asked = _PAYS.search(statement.line) or _TERMS.search(statement.line)
+    return _DISCOUNTED_SHARE * amount <= beside[0] < amount or (statement.bare and not asked)
+
+
+def _collected(words: str) -> bool:
+    """Whether ``words`` say that the sender collects the money (:data:`_COLLECTED`)."""
+    return bool(_COLLECTED.search(words)) and not _NOT_COLLECTED.search(words)
 
 
 def _other_obligation(statement: _Statement, item: ExtractedItem, others: Sequence[ExtractedItem]) -> bool:
@@ -1176,8 +1369,18 @@ def _other_obligation(statement: _Statement, item: ExtractedItem, others: Sequen
             and (other.date.amount, other.date.unit) == (spec.amount, spec.unit)
         ):
             return True
+    if item.amount is None:
+        return False
     amounts = parse_amounts(statement.window)
-    return item.amount is not None and bool(amounts) and all(abs(a - item.amount) >= 0.005 for a in amounts)
+    if amounts and all(abs(a - item.amount) >= 0.005 for a in amounts):
+        return True
+    return _another_sum(statement, item.amount)
+
+
+def _rival(statement: _Statement) -> Rival:
+    return Rival(
+        statement.spec, statement.phrase, statement.grounding, bare=statement.bare, until=statement.until
+    )
 
 
 #: What :func:`rival_statements` found in a letter, for :func:`find_rivals` of each of its to-dos.
@@ -1214,6 +1417,7 @@ def find_rivals(
     # says "innerhalb von 14 Tagen ab Rechnungsdatum", the date is the payment box's ("Zahlungsziel: 20.03.2026")
     periods: list[_Statement] = []
     elsewhere = False
+    collected = nature == "payment" and _collected(_own_words(item))
     for statement in rival_statements(pages) if statements is None else statements:
         if statement.letter_date is not None:
             if item.date.type == "relative":
@@ -1237,11 +1441,13 @@ def find_rivals(
             continue
         if statement.spec.type == "fixed" and statement.spec.date == item.date.date:
             elsewhere = True
+        if collected and not _collected(statement.line + statement.beside):
+            continue
         if _other_obligation(statement, item, others):
             continue
-        rivals.append(Rival(statement.spec, statement.phrase, statement.grounding, bare=statement.bare))
+        rivals.append(_rival(statement))
     if elsewhere:
-        rivals += [Rival(own.spec, own.phrase, own.grounding, bare=own.bare) for own in periods]
+        rivals += [_rival(own) for own in periods]
     unique = {(rival.spec.model_dump_json(), rival.statement, rival.letter_date): rival for rival in rivals}
     return tuple(unique.values())
 
@@ -1314,6 +1520,16 @@ def _history(written: date, ctx: RuleContext) -> bool:
     return written < (ctx.received_date or ctx.today)
 
 
+def _agrees(rival: Rival, due: date, own: date) -> bool:
+    """Whether a payment's period that ends on ``due`` says nothing against ``own``, the to-do's date. It ends later:
+    its end moves off a weekend (§ 193 BGB) where a printed day doesn't, it may count from the invoice's arrival, or it
+    is another thing's (a guarantee), and the date kept is the earlier one anyway. Or its own sentence names that day as
+    its last ("innerhalb von 14 Tagen, spätestens bis zum 18.11.2026")."""
+    if rival.spec.type != "relative" or rival.spec.nature != "payment" or rival.letter_date is not None:
+        return False
+    return due > own or (rival.until == own and (own - due).days <= _LAST_DAY_REACH)
+
+
 def _rival_candidate(rival: Rival, own: date, ctx: RuleContext, postal_buffer_days: int) -> _Candidate | None:
     """The date a rival statement gives, computed as the to-do's own is — ``None`` when it gives the
     same date, none, a written date that is history (:func:`_history`), or a date before the letter's own
@@ -1341,11 +1557,23 @@ def _rival_candidate(rival: Rival, own: date, ctx: RuleContext, postal_buffer_da
         compute_due(rival.spec, counted, postal_buffer_days=postal_buffer_days), rival.grounding, ()
     )
     due = parse_date(receipt.due_date)
-    if due is None or due == own or (rival.bare and due > own):
+    if due is None or due == own or _agrees(rival, due, own):
         return None
     if not rival.notice and ctx.document_date is not None and due < ctx.document_date:
         return None
     return _Candidate(due, receipt, rival.statement, rival.spec.type == "fixed", rival)
+
+
+def _same_end(item: ExtractedItem, found: _Candidate, ctx: RuleContext, postal_buffer_days: int) -> bool:
+    """Whether a day the letter prints for a payment is the very day the to-do's own period ends on, before that end
+    moved to the next working day (§ 193 BGB): "30 Tage nach Rechnungsdatum" beside "Fällig am: 01.11.2026", a
+    Sunday, says the same thing twice."""
+    if not found.fixed or item.date.type != "relative" or _nature(item) != "payment":
+        return False
+    ended = compute_due(
+        item.date.model_copy(update={"shift_rule": "none"}), ctx, postal_buffer_days=postal_buffer_days
+    )
+    return parse_date(ended.due_date) == found.due
 
 
 def rival_due(rival: Rival, own: date, ctx: RuleContext, postal_buffer_days: int) -> date | None:
@@ -1477,6 +1705,8 @@ def settle(
     others: list[_Candidate] = []
     for rival in rivals:
         found = _rival_candidate(rival, own_due, ctx, postal_buffer_days)
+        if found is not None and _same_end(item, found, ctx, postal_buffer_days):
+            continue
         if found is not None and all(found.due != seen.due for seen in others):
             others.append(found)
     if not others:

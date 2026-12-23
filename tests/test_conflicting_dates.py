@@ -1758,3 +1758,215 @@ def test_a_hostile_line_of_payment_words_is_read_in_linear_time() -> None:
         assert_linear(builds[index], 400, lambda text: find_rivals(own, [own], [(1, text, [], "text")]))
 
     check_rows(range(len(builds)), check)
+
+
+# --------------------------------------------------------------------------------------------------
+# Terms that say "gilt", a net term beside a discount, and what only looks like a second date
+# --------------------------------------------------------------------------------------------------
+
+#: 10 days after Mon 2 Mar 2026 is Thu 12 Mar 2026; the bill (:data:`_BILL`) prints Mon 23 Mar 2026.
+TERMS_THAT_COUNT = [
+    # "gilt" is said of the term itself, not of how long something lasts
+    "Es gilt ein Zahlungsziel von 10 Tagen nach Rechnungsdatum.",
+    "Es gilt ein Zahlungsziel von 10 Tagen.",
+    "Für diesen Auftrag gilt eine Zahlungsfrist von 10 Tagen ab Rechnungsdatum.",
+    "Als Zahlungsziel gelten 10 Tage ab Rechnungsdatum.",
+    "Für Ihre Zahlung gilt eine Frist von 10 Tagen nach Zugang dieser Rechnung.",
+    # "nicht später als" is a last day, "um Verzug zu vermeiden" a reason to pay by it
+    "Begleichen Sie die Rechnung bitte nicht später als 10 Tage nach Rechnungsdatum.",
+    "Please pay not later than 10 days after the invoice date.",
+    "Um Verzugszinsen zu vermeiden überweisen Sie bitte binnen 10 Tagen nach Rechnungsdatum.",
+    "Zur Vermeidung von Zahlungsverzug erbitten wir die Zahlung binnen 10 Tagen ab Rechnungsdatum.",
+    # a tax rate is no discount
+    "Der Endbetrag enthält 19 % USt. und ist innerhalb von 10 Tagen nach Rechnungsdatum fällig.",
+    "Der Betrag enthält MwSt. von 19 % und ist innerhalb von 10 Tagen zu zahlen.",
+    # the full amount's term beside the discount's
+    "Zahlungsbedingungen: 5 Tage 2 % Skonto, 10 Tage netto",
+    "Zahlbar: 5 Tage 2 %, 10 Tage netto",
+    "Zahlungsbedingungen:\n5 Tage 2 %\n10 Tage netto",
+    "Zahlbar innerhalb von 5 Tagen mit 2 % Skonto oder innerhalb von 10 Tagen ohne Abzug.",
+    "Zahlbar innerhalb von 5 Tagen mit 2 % Skonto, innerhalb von 10 Tagen ohne\nAbzug.",
+    "Zahlbar innerhalb 5 Tagen mit 2 % Skonto\nZahlbar innerhalb 10 Tagen netto",
+    "Payment terms: 2% 5 days, net 10 days",
+    # an earlier printed day with a tax rate, an interest rate or a net sum beside it is no discount's
+    "Zahlbar bis 12.03.2026 (inkl. 19 % MwSt.)",
+    "Zahlbar bis 12.03.2026 7 % MwSt. enthalten",
+    "Zahlbar bis 12.03.2026: 170,00 EUR zzgl. 32,30 EUR USt.",
+    "Zahlbar bis 12.03.2026: 190,00 EUR und 12,30 EUR Versand",
+    "Zahlbar bis 12.03.2026 - 5 % Verzugszinsen ab dann",
+    "Zahlbar bis 12.03.2026 ohne Abzug: 202,30 EUR",
+]
+
+NO_SECOND_DATES = [
+    # the discount's term, the net one being the printed day or later
+    "Zahlungsbedingungen: 10 Tage 2 % Skonto, 30 Tage netto",
+    "Zahlbar: 10 Tage 2 %, 21 Tage netto",
+    "Zahlbar innerhalb von 10 Tagen mit 2 % Skonto oder innerhalb von 21 Tagen ohne Abzug.",
+    "Zahlungsbedingungen:\n8 Tage 3 %\n10 Tage 2 %\n30 Tage netto",
+    "Payment terms: 2% 10 days, net 30 days",
+    # the discount's day, by a share, a smaller sum or money to keep beside it
+    "Zahlbar bis 12.03.2026 mit 2% Skonto: 198,25 EUR",
+    "Zahlbar bis 12.03.2026: 2,00 % Skonto",
+    "Zahlungsziel 12.03.2026 2,00 %",
+    "Fällig am\n12.03.2026\n2,00 %",
+    "Zahlbar bis 12.03.2026 abzgl. 2 %",
+    "Zahlbar bis 12.03.2026 (./. 2 % = 198,25 EUR)",
+    "2 % bei Zahlung bis 12.03.2026",
+    "Zahlbar bis 12.03.2026: 198,25 EUR",
+    "Zahlbar bis 12.03.2026: 198,25 EUR (2 % = 4,05 EUR)",
+    "Bei Überweisung bis zum 12.03.2026 können Sie 4,05 EUR abziehen.",
+    "Zahlen Sie bis zum 12.03.2026, ziehen Sie bitte 2 % ab.",
+    "Payable by 12 March 2026 less 2%",
+    # a default that starts, a guarantee, a right to complain, a price for days
+    "Zahlungsverzug tritt 10 Tage nach Rechnungsdatum ein.",
+    "Geht die Zahlung nicht innerhalb von 10 Tagen nach Rechnungsdatum ein, entstehen Kosten.",
+    "Gewährleistung: 24 Monate ab Rechnungsdatum\nZahlungsart: Rechnung",
+    "Einwendungen gegen die Rechnung sind innerhalb von 10 Tagen nach Zugang geltend zu machen.",
+    "Zahlungsart: Überweisung\nLeihgerät 3 Tage netto 45,00 EUR",
+    # a term as long as the printed day, or longer
+    "Es gilt ein Zahlungsziel von 21 Tagen nach Rechnungsdatum.",
+    "Zahlbar innerhalb von 30 Tagen nach Rechnungsdatum ohne Abzug.",
+]
+
+
+def test_a_term_that_counts_is_held_against_a_later_printed_day() -> None:
+    def check(sentence: str) -> None:
+        result = _bill(sentence, fixed("Fällig am: 23.03.2026", "2026-03-23", money=202.3))
+        assert (result.due_date, result.conflict) == ("2026-03-12", True)
+        assert result.receipt is not None and result.receipt.confidence == "low"
+
+    check_rows(TERMS_THAT_COUNT, check)
+
+
+def test_a_discount_a_default_or_a_later_term_is_no_second_date() -> None:
+    assert len(NO_SECOND_DATES) >= len(TERMS_THAT_COUNT)
+
+    def check(sentence: str) -> None:
+        result = _bill(sentence, fixed("Fällig am: 23.03.2026", "2026-03-23", money=202.3))
+        assert (result.due_date, result.conflict) == ("2026-03-23", False)
+        assert result.receipt is not None
+        assert not any("two dates" in warning for warning in result.receipt.warnings)
+
+    check_rows(NO_SECOND_DATES, check)
+
+
+def _invoice(letter: date, lines: str, own: ExtractedItem, **more: Any) -> ComputedDate:
+    text = f"Polsterei Muster\nRechnungsdatum {letter:%d.%m.%Y}\nRechnungsbetrag 202,30 EUR\n{lines}\n"
+    [verified] = read(text, own)
+    return computed(verified, replace(company(letter), letter_kind="invoice", **more))
+
+
+def test_a_term_that_ends_on_a_weekend_says_the_same_as_the_printed_day() -> None:
+    """30 days after Fri 2 Oct 2026 is Sun 1 Nov 2026: printed as such, paid on time on Mon 2 Nov (§ 193 BGB)."""
+    letter = date(2026, 10, 2)
+    sentence = "Zahlbar innerhalb von 30 Tagen nach Rechnungsdatum ohne Abzug."
+    lines = f"{sentence}\nFällig am: 01.11.2026"
+    printed = _invoice(letter, lines, fixed("Fällig am: 01.11.2026", "2026-11-01", money=202.3))
+    assert (printed.due_date, printed.conflict) == ("2026-11-01", False)
+    # the to-do quotes the term and took the printed day, or counted the term itself
+    quoted = _invoice(letter, lines, fixed(sentence, "2026-11-01", money=202.3))
+    assert (quoted.due_date, quoted.conflict) == ("2026-11-01", False)
+    term = {"type": "relative", "amount": 30, "unit": "days", "anchor": "document_date", "nature": "payment"}
+    counted = _invoice(letter, lines, item(sentence, money=202.3, text=sentence, **term))
+    assert (counted.due_date, counted.conflict) == ("2026-11-02", False)
+    # a printed day that is not the term's end is another date all the same
+    other = _invoice(
+        letter,
+        f"{sentence}\nFällig am: 30.10.2026",
+        item(sentence, money=202.3, text=sentence, **term),
+    )
+    assert (other.due_date, other.conflict) == ("2026-10-30", True)
+
+
+def test_a_term_counted_from_the_day_the_invoice_arrived_flags_nothing_later() -> None:
+    lines = "Zahlbar innerhalb von 21 Tagen nach Erhalt der Rechnung.\nFällig am: 23.03.2026"
+    own = fixed("Fällig am: 23.03.2026", "2026-03-23", money=202.3)
+    result = _invoice(date(2026, 3, 2), lines, own, received_date=date(2026, 3, 6))
+    assert (result.due_date, result.conflict) == ("2026-03-23", False)
+
+
+def test_a_sum_the_sender_collects_has_no_second_date_for_those_who_transfer() -> None:
+    debit = "Der Rechnungsbetrag wird am 18.03.2026 von Ihrem Konto abgebucht."
+
+    def quiet(terms: str) -> None:
+        own = fixed(debit, "2026-03-18", money=202.3)
+        result = _invoice(date(2026, 3, 2), f"{terms}\n{debit}", own)
+        assert (result.due_date, result.conflict) == ("2026-03-18", False)
+
+    check_rows(
+        [
+            "Zahlungsbedingungen: 14 Tage netto",
+            "Zahlungsart: SEPA-Lastschrift\nFälligkeit 16.03.2026",
+            "Fällig am 16.03.2026",
+            "Zahlbar innerhalb von 14 Tagen nach Zugang der Rechnung.",
+            "Kunden ohne Lastschrift überweisen bitte innerhalb von 14 Tagen nach Rechnungsdatum.",
+        ],
+        quiet,
+    )
+
+    def flagged(sentence: str) -> None:
+        """A sentence that asks for a transfer, whatever it says about a debit, is no collection."""
+        own = fixed(sentence, "2026-03-18", money=202.3)
+        terms = "Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum."
+        result = _invoice(date(2026, 3, 2), f"{terms}\n{sentence}", own)
+        assert (result.due_date, result.conflict) == ("2026-03-16", True)
+
+    check_rows(
+        [
+            "Die Lastschrift wurde nicht eingelöst, bitte überweisen Sie bis zum 18.03.2026.",
+            "Ohne Lastschriftmandat ist der Betrag am 18.03.2026 fällig.",
+        ],
+        flagged,
+    )
+    # another day of collection is a second date
+    two = f"Fällige Beträge werden zum Fälligkeitstermin am 13.03.2026 abgebucht.\n{debit}"
+    result = _invoice(date(2026, 3, 2), two, fixed(debit, "2026-03-18", money=202.3))
+    assert (result.due_date, result.conflict) == ("2026-03-13", True)
+
+
+def test_a_sentence_that_names_its_period_s_last_day_says_how_the_sender_counts() -> None:
+    def quiet(sentence: str, quote: str = "") -> None:
+        own = fixed(quote or sentence, "2026-03-18", money=202.3)
+        result = _invoice(date(2026, 3, 2), f"{sentence}\nZahlschein\nZahlbar bis: 18.03.2026", own)
+        assert (result.due_date, result.conflict) == ("2026-03-18", False)
+
+    check_rows(
+        [
+            "Bitte überweisen Sie innerhalb von 14 Tagen, spätestens bis zum 18.03.2026, auf unser Konto.",
+            "Bitte zahlen Sie innerhalb von 14 Tagen auf unser Konto, spätestens jedoch bis zum 18.03.2026.",
+            "Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum, d. h. bis Mittwoch, den 18.03.2026.",
+            "Zahlbar innerhalb von 14 Tagen (bis 18.03.2026) ohne Abzug.",
+        ],
+        quiet,
+    )
+    # the box's to-do is told the same by the sentence elsewhere
+    quiet("Zahlbar innerhalb von 14 Tagen (bis 18.03.2026).", "Zahlbar bis: 18.03.2026")
+
+    def flagged(lines: str, day: str) -> None:
+        own = fixed(lines.split("\n")[0], day, money=202.3)
+        result = _invoice(date(2026, 3, 2), lines, own)
+        assert (result.due_date, result.conflict) == ("2026-03-16", True)
+
+    # weeks later the sentence contradicts itself; a label of its own on the next line says nothing of the period
+    far = "Zahlbar innerhalb von 14 Tagen, spätestens bis zum 10.04.2026."
+    flagged(f"{far}\nZahlbar bis: 10.04.2026", "2026-04-10")
+    flagged("Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum\nFällig am: 18.03.2026", "2026-03-18")
+
+
+def test_hostile_terms_are_read_in_linear_time() -> None:
+    own = fixed("Zahlbar bis 14.05.2026", "2026-05-14", money=100.0)
+    builds = (
+        lambda n: "Zahlbar 14 Tage ab Rechnungsdatum 14.05.2026 " * n,
+        lambda n: "Zahlbar " + "14 Tage netto, 2 % Skonto " * n,
+        lambda n: "Zahlbar bis 14.05.2026 2 % " * n,
+        lambda n: "Es gilt " * n + "ein Zahlungsziel von 14 Tagen",
+        lambda n: "Zahlbar bis 14.05.2026" + " können" * n + " abziehen",
+        lambda n: "Zahlbar bis 14.05.2026: 98,00 EUR\n" * n,
+        lambda n: "vermeiden " * n + "Verzug, zahlbar 14 Tage netto",
+        lambda n: "9" * n + " % MwSt. zahlbar 14 Tage netto",
+    )
+
+    def check(index: int) -> None:
+        assert_linear(builds[index], 400, lambda text: find_rivals(own, [own], [(1, text, [], "text")]))
+
+    check_rows(range(len(builds)), check)
