@@ -58,7 +58,7 @@ from ordnung.rules.explain import (
     ordinal,
     reason_phrase,
 )
-from ordnung.rules.own_days import DayDefinition, Doubt, LeftOut, OwnDays, counted_with, own_days
+from ordnung.rules.own_days import DayDefinition, DaySpan, Doubt, counted_with, own_days
 from ordnung.rules.periods import (
     add_months,
     add_period,
@@ -1565,7 +1565,7 @@ class _Count(NamedTuple):
     amount: int
     unit: PeriodUnit
     day: int | None = None
-    left_out: tuple[LeftOut, ...] = ()
+    left_out: tuple[DaySpan, ...] = ()
 
 
 def _month_day(end: date, day: int | None) -> date:
@@ -1695,7 +1695,7 @@ class _LettersCount(NamedTuple):
     """A period in working days the letter itself says how to count (:func:`_letters_count`): what it says
     (``own``), and the period counted ``plain`` (as if it said nothing), the ``letters`` way, and as it is ``used``."""
 
-    own: OwnDays
+    own: DayDefinition
     plain: _Count
     letters: _Count
     used: _Count
@@ -1713,30 +1713,30 @@ def _letters_count(
     own = own_days(ctx.day_definitions, period.amount, period.unit, ctx.quote)
     if own is None:
         return None
-    words = _words(spec, ctx)
-    if own.doubt is None and (
-        statute is not None
-        or ctx.court
-        or ctx.rent
-        or spec.nature not in _OWN_COUNT_NATURES
-        or _REMEDY_WORDS.search(words)
-        or _SET_BY_LAW.search(words)
-        or _cites_a_law(spec.legal_basis or "")
-    ):
-        own = own._replace(doubt="law")
+    if own.doubt is None and not _sets_it_itself(spec, ctx, statute):
+        own = replace(own, doubt="law")
 
-    def counted(said: OwnDays) -> _Count:
+    def counted(said: DayDefinition) -> _Count:
         unit, left_out = counted_with(said, period.unit, backward=period.amount < 0)
         return period._replace(unit=unit, left_out=left_out)
 
-    return _LettersCount(own, period, counted(own._replace(doubt=None)), counted(own))
+    return _LettersCount(own, period, counted(replace(own, doubt=None)), counted(own))
 
 
-def _cites_a_law(basis: str) -> bool:
-    """Whether a reading's ``legal_basis`` cites more than the rules for counting (§§ 186–193 BGB): the period is then one
-    a provision or an agreement sets ("§ 5 Abs. 1 EFZG"), though its sentence may not say so."""
-    words = re.findall(r"[^\W_]+", basis)
-    return bool(_SET_BY_LAW.search(basis)) or not all(_COUNTING_CITED.fullmatch(word) for word in words)
+def _sets_it_itself(spec: DateSpec, ctx: RuleContext, statute: str | None) -> bool:
+    """Whether the sender sets the period itself, for an answer or a payment: nothing in the to-do, its sentence or its
+    ``legal_basis`` ("§ 5 Abs. 1 EFZG") names a law, a court or an agreement, but the rules for counting alone."""
+    basis = spec.legal_basis or ""
+    words = f"{_words(spec, ctx)}\n{basis}"
+    return (
+        statute is None
+        and not ctx.court
+        and not ctx.rent
+        and spec.nature in _OWN_COUNT_NATURES
+        and not _REMEDY_WORDS.search(words)
+        and not _SET_BY_LAW.search(words)
+        and all(_COUNTING_CITED.fullmatch(word) for word in re.findall(r"[^\W_]+", basis))
+    )
 
 
 def _letters_count_step(
@@ -1788,7 +1788,7 @@ def _letters_count_note(
                 f"end on {fmt_date(plain)}: acting by then is on time either way."
             )
         return
-    if own.doubt in ("unclear", "elsewhere", "law") and letters == shown:
+    if own.doubt in ("unclear", "elsewhere", "law") and letters == shown == plain:
         return
     then = ""
     if letters is not None and letters != shown and own.doubt != "unread":

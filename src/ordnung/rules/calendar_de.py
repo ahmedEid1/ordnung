@@ -31,9 +31,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import date, timedelta
 from functools import lru_cache
-from typing import Protocol
 
 from holidays.countries.germany import Germany
+
+from ordnung.rules.own_days import DaySpan
 
 NATIONWIDE_LABEL = "Germany (nationwide holidays only)"
 
@@ -221,11 +222,6 @@ def partial_holiday_place(region: str | None, name: str) -> str:
     return " and ".join(places)
 
 
-def good_friday(year: int) -> date:
-    """Good Friday of ``year``, which the days before Lent are counted from (Rosenmontag, Weiberfastnacht)."""
-    return next(day for day, name in _holidays_for(None, year).items() if name == "Karfreitag")
-
-
 def regional_holiday_lands(d: date) -> list[str]:
     """Land codes where ``d`` is a public holiday although it is not a nationwide one."""
     if is_holiday(d):
@@ -278,14 +274,9 @@ def previous_business_day(d: date, region: str | None = None) -> date:
     return d
 
 
-class Days(Protocol):
-    """Days a letter leaves out of its own count (:mod:`ordnung.rules.own_days`)."""
-
-    def covers(self, day: date) -> bool:
-        """Whether ``day`` is one of them."""
-
-
-def counts_day(d: date, region: str | None = None, *, werktage: bool, left_out: Sequence[Days] = ()) -> bool:
+def counts_day(
+    d: date, region: str | None = None, *, werktage: bool, left_out: Sequence[DaySpan] = ()
+) -> bool:
     """Whether a period in business days (*Werktage* with ``werktage``) counts ``d``: such a day, and none the
     letter leaves out of its own count (``left_out``)."""
     working = is_werktag(d, region) if werktage else is_business_day(d, region)
@@ -293,7 +284,7 @@ def counts_day(d: date, region: str | None = None, *, werktage: bool, left_out: 
 
 
 def _add_counted_days(
-    d: date, n: int, region: str | None, *, werktage: bool, left_out: Sequence[Days]
+    d: date, n: int, region: str | None, *, werktage: bool, left_out: Sequence[DaySpan]
 ) -> date:
     step = timedelta(days=1 if n >= 0 else -1)
     remaining = abs(n)
@@ -304,7 +295,9 @@ def _add_counted_days(
     return d
 
 
-def add_business_days(d: date, n: int, region: str | None = None, *, left_out: Sequence[Days] = ()) -> date:
+def add_business_days(
+    d: date, n: int, region: str | None = None, *, left_out: Sequence[DaySpan] = ()
+) -> date:
     """Move ``n`` business days from ``d`` (``d`` itself is not counted; ``n`` may be negative).
 
     ``add_business_days(d, 0)`` returns ``d`` unchanged. ``left_out``: the days a letter leaves out of its own
@@ -313,7 +306,7 @@ def add_business_days(d: date, n: int, region: str | None = None, *, left_out: S
     return _add_counted_days(d, n, region, werktage=False, left_out=left_out)
 
 
-def add_werktage(d: date, n: int, region: str | None = None, *, left_out: Sequence[Days] = ()) -> date:
+def add_werktage(d: date, n: int, region: str | None = None, *, left_out: Sequence[DaySpan] = ()) -> date:
     """Move ``n`` *Werktage* (Mon–Sat excluding holidays) from ``d``; ``n`` may be negative, ``left_out`` as in
     :func:`add_business_days`."""
     return _add_counted_days(d, n, region, werktage=True, left_out=left_out)
