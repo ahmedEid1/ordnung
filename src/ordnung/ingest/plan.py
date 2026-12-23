@@ -34,6 +34,7 @@ from typing import Any, Literal, NamedTuple
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
 from ordnung.ingest.conflicts import Rival, find_rivals, law_rivals, rival_due, settle, settle_law
+from ordnung.ingest.day_definitions import day_definitions
 from ordnung.ingest.gaps import (
     CHECK_SLOT,
     DEADLINE_REACH,
@@ -803,7 +804,8 @@ def rule_context(
     was filed as: its dates never use a delivery fiction and are never ``high``. A lease's payments are
     rent (``RuleContext.rent``, :mod:`ordnung.recurrence` point 8). The posting and delivery days the letter's
     ``pages`` state are found in code (:mod:`ordnung.ingest.stated_days`), and the days they write ground a later
-    posting day the reading names (``RuleContext.printed_days``).
+    posting day the reading names (``RuleContext.printed_days``). So are the days the letter itself leaves out of its
+    periods in working days (:mod:`ordnung.ingest.day_definitions`).
     """
     sender = extraction.sender
     kind = party.kind if party else (sender.kind if sender else None)
@@ -849,6 +851,7 @@ def rule_context(
         heir_by_will=heir_by_will(extraction),
         matter_days=matter_begun_days(pages),
         sent_abroad=addressed_abroad(pages, name),
+        day_definitions=day_definitions(pages),
     )
 
 

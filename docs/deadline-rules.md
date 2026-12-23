@@ -97,6 +97,7 @@ below). Concretely:
 | Reading counts a period forward that the letter counts back ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as two weeks *after* 14.01.2027) | Counts it back from that date, the earlier day, when a word that counts back follows the period itself ("vor", "vorher", "zuvor", "before", "prior to", "in advance"); `medium`, "please check" (`period_counted_back`). Words that leave the direction open, or a period counted back with no date to count back from, keep the reading's date at `low` (`period_direction_unclear`). Section 3. |
 | Reading ends a period on a day of its month ("bis zum Ende des Folgemonats") that the item's sentence doesn't name | Keeps the earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Section 3. |
 | Reading counts a period from a day its own sentence doesn't write ("14 Tage nach Rechnungsdatum", "zwei Wochen vor Kursbeginn", "ab dem Tag der Lieferung", "den Termin … drei Werktage vorher") | Counts it as the letter's day when the letter writes it for that event elsewhere: the invoice's or the letter's own date (beside its label, or the letter's date as read when the letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside its words — the only such day, or the one the words pick ("die letzte Ware": the latest). Any other day — one the letter doesn't write, writes for something else or as yet to come, or one of two the words don't choose between — `medium`, "please check" (`date_not_in_quote`). A delivery, conclusion or order is a day it happened: never one after the letter's date, one only promised ("Die Lieferung erfolgt am …") or a bound ("Lieferung bis spätestens …", "frühestens ab …") — the goods may come earlier, and the period with them. |
+| Letter says which days its period in working days leaves out, but part of it can't be read ("zwischen den Jahren", "unsere Brückentage", a condition), it doesn't say so beside the period, it would leave out more than 31 days, or the law or a court sets the period | Counts plainly, the earlier date, quotes the letter's words and names the date they would give when it can be told; `medium`, "please check" (section 2, "The letter's own count"). |
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
@@ -150,6 +151,15 @@ failure → `low`. The reasons are listed in `warnings` in plain English.
   as the three-day grace period for a tenancy notice. In legal language Saturday **is** a Werktag
   (BGH VIII ZR 206/04) — except for paying rent, where the 3rd working day counts business days
   (BGH VIII ZR 129/09; section 8, "Paying rent").
+- **The letter's own count.** Whoever sets a period in working days may say how it counts: §§ 187–193 BGB only
+  interpret a period that doesn't (§ 186 BGB). When the letter plainly says, beside the period, which days don't
+  count — "der 24. und der 31. Dezember zählen nicht mit", "unsere Betriebsferien vom 23.12. bis 02.01.
+  werden nicht mitgerechnet", "als Werktage gelten Montag bis Freitag", "24 and 31 December are not counted" —
+  the period is counted that way, forward and backward (`letter_counts_days`). The receipt quotes the letter, names
+  the days left out, and names the earlier date a plain count gives. Code finds the words on the letter's visible
+  text and must know every one of them (`ordnung.ingest.day_definitions`); a mere closure ("vom 24.12. bis 01.01.
+  geschlossen") moves nothing. In doubt the earlier date stays (section 1), and a period the law or a court sets is
+  never counted a sender's way.
 - **Holidays** come from the [`holidays`](https://pypi.org/project/holidays/) package
   (`holidays.Germany(subdiv=…)`). The nine nationwide holidays always count. Regional ones (e.g.
   Fronleichnam, Allerheiligen, Reformationstag, Buß- und Bettag, Frauentag in Berlin) count **only
@@ -1794,6 +1804,7 @@ action, contracts, sending and form, price increases).
 | `stpo_43` | Week periods (fines, penal orders) | § 43 StPO | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/stpo/__43.html) |
 | `holidays_place` | Which public holidays count | § 193 BGB; §§ 269, 270 Abs. 4 BGB; BAG 8 AZN 808/11 | — | [bundesarbeitsgericht.de](https://www.bundesarbeitsgericht.de/entscheidung/8-azn-808-11/) |
 | `unit_werktage` | Saturday is a Werktag | BGH VIII ZR 206/04 | — | [dejure.org](https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=27.04.2005&Aktenzeichen=VIII+ZR+206/04) |
+| `letter_counts_days` | Days the letter leaves out of its own count | § 186 BGB | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__186.html) |
 | `notice_no_shift` | Notice periods never move | BGH III ZR 172/04 | — | [dejure.org](https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04) |
 | `backward_no_shift` | Periods counted backwards never move later | § 193 BGB; safety policy | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/bgb/__193.html) |
 | `authority_deadline` | Deadlines and appointments set by an authority | § 108 AO; § 31 VwVfG; § 26 SGB X | — | [gesetze-im-internet.de](https://www.gesetze-im-internet.de/vwvfg/__31.html) |

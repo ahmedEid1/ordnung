@@ -194,6 +194,16 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         None,
     ),
     (
+        "letter_counts_days",
+        "Days the letter leaves out of its own count",
+        "§ 186 BGB",
+        "Whoever sets a period in working days may say how it counts: when the letter itself says beside the period "
+        "that certain days don't count (24 and 31 December, a Christmas closure, Saturdays), Ordnung leaves them out. "
+        "The law's rules for counting apply where the letter says nothing — and always to periods the law sets.",
+        f"{_GII}/bgb/__186.html",
+        None,
+    ),
+    (
         "notice_no_shift",
         "Notice periods never move to Monday",
         "BGH III ZR 172/04 (NJW 2005, 1354)",
