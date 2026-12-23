@@ -71,7 +71,11 @@ Never the rule a remedy notice explains ("zwei Wochen nach dem Tag der Zustellun
 Tag, an dem Ihnen dieser Bescheid zugestellt wurde", "drei Wochen nach Zugang der Kündigung": a delivery word after
 "nach", "seit", "ab", "binnen" or "innerhalb", or in a relative clause), a delivery that is yet to come or a
 condition ("wird Ihnen am … zugestellt", "zugestellt werden", "Sollte Ihnen das Schreiben am … nicht zugegangen
-sein", "will be handed over on …"), the sender's own receipt ("Ihr Schreiben ist uns am … zugegangen", "Wir haben
+sein", "will be handed over on …"), a last day or something still to be done ("… muss dem Landratsamt spätestens am …
+zugegangen sein", "Übergeben Sie die Schlüssel am …": :func:`~ordnung.ingest.service_notes.not_served_on`, read with
+the line above when its sentence goes on), the other side's service ("der Klägerin am … zugestellt"), the day a
+deposited letter was collected, the date of another label under an empty one ("Zugestellt am:" over "Termin:   …"),
+the sender's own receipt ("Ihr Schreiben ist uns am … zugegangen", "Wir haben
 Ihre Unterlagen am … erhalten"), something the person is still to get ("Sie erhalten am … eine Gutschrift"), the
 post ("der Post übergeben am …" is a posting day), nor another document's ("den Ihnen am 28.10.2026 zugestellten
 Mahnbescheid", "Der Mahnbescheid vom 16.10.2026 ist Ihnen zugestellt worden": the date follows "vom", or the cell
@@ -98,6 +102,7 @@ abroad counts a month after posting).
 
 from __future__ import annotations
 
+import bisect
 import itertools
 import re
 from collections.abc import Callable, Sequence
@@ -108,7 +113,15 @@ from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
 from ordnung.ingest.service_notes import DAY_ARTICLE as _DAY_ARTICLE
 from ordnung.ingest.service_notes import DAY_ARTICLE_S as _DAY_ARTICLE_S
 from ordnung.ingest.service_notes import FILLER as _FILLER
-from ordnung.ingest.service_notes import SERVICE_LABEL, TIME_ONLY, not_served_on, served_days
+from ordnung.ingest.service_notes import (
+    SERVICE_LABEL,
+    TIME_ONLY,
+    Served,
+    goes_on,
+    not_served_on,
+    served_days,
+    with_sides,
+)
 from ordnung.ingest.service_notes import WEEKDAY as _WEEKDAY
 from ordnung.ingest.verify import PageInput
 from ordnung.ingest.written_dates import date_spans
@@ -207,6 +220,15 @@ _LABEL_TAIL = re.compile(r"^[ \t]*(?::|-|am|vom|on)?[ \t]*:?[ \t]*$", re.IGNOREC
 #: What may stand before the one date of a value cell: "am", a weekday, "den".
 _VALUE_HEAD = re.compile(rf"^(?:am|on)?\s*{_FILLER}{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE)
 
+#: A cell that names a date of its own ("Termin zur Verhandlung", "Frist bis", "Fällig am", "Rechnungsdatum", any label
+#: with a colon), or the other side in a table of who was served when.
+_DATE_LABEL = re.compile(
+    r"(?::|\b(?:am|bis|zum|vom|ab|on|by|until)|datum|date)\s*$"
+    r"|\b(?:termin|frist|fällig|fälligkeit|zahlbar|verhandlung|anhörung|sitzung|hearing|deadline|due"
+    r"|(?:kläger|antragsteller|gläubiger)(?:in)?)\b",
+    re.IGNORECASE,
+)
+
 #: This letter, as a delivery word may name it ("Zugang der Kündigung", "Diese Kündigung: Übergabe am …").
 _THIS_LETTER = (
     r"(?:kündigung|kündigungsschreibens?|schreibens?|briefe?s?|bescheide?s?|beschlusses|beschluss|erklärung"
@@ -284,6 +306,8 @@ _WEAK_BETWEEN = re.compile(
 )
 #: A time of day: an appointment's ("um 10:00 Uhr", "10 Uhr", "10.30 Uhr", "14:00").
 _CLOCK = re.compile(r"\b\d{1,2}(?:[:.]\d{2})?\s*uhr\b|\b\d{1,2}:\d{2}\b", re.IGNORECASE)
+#: A handover, of a letter that was deposited at the post office: the day it was collected there.
+_COLLECTED = re.compile(r"übergeben|ausgehändigt|überreicht|übergabe", re.IGNORECASE)
 #: "übergeben am" after the post is a posting day ("der Post übergeben am …"), not a delivery day.
 _TO_THE_POST = re.compile(r"\bpost\s*$", re.IGNORECASE)
 #: The sender's own receipt of something, in the clause of an arrival or acknowledgement word: "Ihr Schreiben ist
@@ -451,17 +475,22 @@ def _acknowledges(cell: str, cue: re.Match[str]) -> bool:
     return bool(_FIRST_PERSON.search(head) or _HAVING.match(tail) or len(head.split()) <= 1)
 
 
-def _delivery_cues(cell: str) -> list[re.Match[str]]:
-    """The delivery words in one cell that state this letter's own delivery: never the rule a remedy notice
+def _delivery_cues(cell: str, lead: int = 0, *, deposit: bool = False) -> list[re.Match[str]]:
+    """The delivery words in one cell — after its first ``lead`` characters, the words of the line above that go on
+    into it (:func:`_led`) — that state this letter's own delivery: never the rule a remedy notice
     explains (:data:`_DELIVERY_RULE`); "übergeben am" never after the post ("der Post übergeben am …" is a posting
-    day); an arrival or a receipt word never in a clause about the sender's own receipt ("ist uns am … zugegangen",
-    "haben wir am … erhalten"); and a receipt word only as the recipient's acknowledgement (:func:`_acknowledges`).
+    day); a handover or a receipt never of a letter that was deposited (``deposit``: that is the day it was collected,
+    § 181 Abs. 1 S. 4 ZPO, :data:`_COLLECTED`); an arrival or a receipt word never in a clause about the sender's own
+    receipt ("ist uns am … zugegangen", "haben wir am … erhalten"); and a receipt word only as the recipient's
+    acknowledgement (:func:`_acknowledges`).
     An "Eingang" stamp is never one: on a letter's page it is the sender's stamp on the person's earlier letter as
     often as the person's own, and the two can't be told apart — the letter's date stays the start (the earliest)."""
     cues = []
-    for cue in _DELIVERY.finditer(cell):
+    for cue in _DELIVERY.finditer(cell, lead):
         before = cell[max(0, cue.start() - _REACH) : cue.start()]
         if _DELIVERY_RULE.search(before) or (cue["handed"] and _TO_THE_POST.search(before)):
+            continue
+        if deposit and (cue["ack"] or _COLLECTED.search(cue.group())):
             continue
         head, tail = _clause(cell, cue)
         if _weak(cue) and not _WEAK_HEAD.match(head):
@@ -496,16 +525,17 @@ def _weak_day(cell: str, cues: Sequence[re.Match[str]], start: int, end: int) ->
     return bool(right) and (bool(_WEAK_TAIL.match(clause)) or witnessed)
 
 
-def _delivery_label(cell: str) -> bool:
+def _delivery_label(cell: str, *, deposit: bool = False) -> bool:
     """Whether a cell ends in a delivery word that labels its value ("Zugestellt am", "Zustelldatum:")."""
-    return any(_LABEL_TAIL.match(cell[cue.end() :]) for cue in _delivery_cues(cell))
+    return any(_LABEL_TAIL.match(cell[cue.end() :]) for cue in _delivery_cues(cell, deposit=deposit))
 
 
 def _in_info_block(text: str, label: Callable[[str], bool]) -> list[date]:
     """Days an info block gives as a label and its value, where the laid-out page puts other columns on the
     same lines: the label ends its cell (``label``), and the value is the next cell on its line ("Aufgabe zur
     Post   21.11.2026") or, when that line has none, the one cell of the next line that holds only a date
-    ("Aufgabe zur Post" over "Quellenweg 7   Samstag, 21.11.2026")."""
+    ("Aufgabe zur Post" over "Quellenweg 7   Samstag, 21.11.2026") and has no label of its own beside it
+    ("Zugestellt am:" over "Frist bis   21.11.2026": :func:`_another_s`)."""
     lines = text.split("\n")
     found: list[date] = []
     for index, line in enumerate(lines):
@@ -516,11 +546,28 @@ def _in_info_block(text: str, label: Callable[[str], bool]) -> list[date]:
             value = _value(cells[at + 1]) if at + 1 < len(cells) else None
             if value is None and at + 1 == len(cells):
                 following = next((other for other in lines[index + 1 :] if other.strip()), "")
-                values = [day for other in _CELLS.split(following.strip()) if (day := _value(other))]
-                value = values[0] if len(values) == 1 else None
+                under = _CELLS.split(following.strip())
+                values = [(place, day) for place, other in enumerate(under) if (day := _value(other))]
+                if len(values) == 1 and not _another_s(cells, at, under, values[0][0]):
+                    value = values[0][1]
             if value is not None:
                 found.append(value)
     return found
+
+
+def _another_s(row: Sequence[str], label: int, below: Sequence[str], value: int) -> bool:
+    """Whether the date in ``below[value]``, on the line under the label ``row[label]``, belongs to another label: the
+    cell before it is one, or names the other side (:data:`_DATE_LABEL`), or holds any words but an address's under a
+    label that stands alone; or ``row`` has as many columns, and the date stands under another of them, or more, and
+    another label among them the date may stand under."""
+    if value and _DATE_LABEL.search(below[value - 1]):
+        return True
+    if len(row) == len(below) and value != label:
+        return True
+    if len(row) < len(below):
+        return value > 0 and not re.search(r"\d", below[value - 1])
+    others = [cell for at, cell in enumerate(row) if at != label]
+    return len(row) > len(below) and any(_DATE_LABEL.search(cell) for cell in others)
 
 
 def _timed_value(cell: str) -> date | None:
@@ -534,22 +581,25 @@ def _in_service_block(text: str) -> list[date]:
     """Days an info block or a form gives as the value of a label for the letter's service — a delivery word that isn't
     weak ("Zugestellt am", "Tag der Zustellung"), or the service itself
     (:data:`~ordnung.ingest.service_notes.SERVICE_LABEL`: "Ersatzzustellung am") —, with the server's time of day beside
-    it or not: the next cell of its line, or the cell under it in a line of as many cells ("Erlassen am
-    Ersatzzustellung am" over "11.12.2026   14.12.2026"), or the only date of the next line."""
-    rows = [_CELLS.split(line.strip()) for line in text.split("\n") if line.strip()]
+    it or not: the next cell of its line, or the cell right under it, in a next line of as many cells ("Erlassen am
+    Ersatzzustellung am" over "11.12.2026   14.12.2026") — never one with a label of its own beside it (an empty
+    "Zugestellt am:" over "Termin:   17.11.2026, 10:00 Uhr"), nor a lone date under two columns, which may be the other
+    one's: a server fills the field in on the envelope, so on the letter it is often empty. The dates further down the
+    label's column count too: a table of the parties, each served on its own day, settles none."""
+    rows = [_CELLS.split(line.strip()) for line in text.split("\n")]
     found: list[date] = []
-    for row, below in itertools.pairwise([*rows, []]):
-        labels = [at for at, cell in enumerate(row) if _names_service(cell)]
-        if not labels:
-            continue
-        under = [_timed_value(other) for other in below]
-        dated = [value for value in under if value is not None]
-        for at in labels:
+    for index, row in enumerate(rows):
+        below = rows[index + 1] if index + 1 < len(rows) else []
+        for at, cell in enumerate(row):
+            if not _names_service(cell):
+                continue
             day = _timed_value(row[at + 1]) if at + 1 < len(row) else None
-            if day is None and len(below) == len(row):
-                day = under[at]
-            elif day is None and at + 1 == len(row) and len(dated) == 1:
-                day = dated[0]
+            if day is None and len(below) == len(row) and not _another_s(row, at, below, at):
+                day = _timed_value(below[at])
+                for lower in rows[index + 2 :] if day is not None else ():
+                    if len(lower) != len(row) or (further := _timed_value(lower[at])) is None:
+                        break
+                    found.append(further)
             if day is not None:
                 found.append(day)
     return found
@@ -562,36 +612,59 @@ def _names_service(cell: str) -> bool:
     )
 
 
-def _delivered_in(cell: str) -> date | None:
-    """The delivery day one cell states (see the module), else ``None``."""
-    cues = _delivery_cues(cell)
-    if not cues or _DELIVERY_PENDING.search(cell):
+def _delivered_in(cell: str, lead: str = "", *, deposit: bool = False) -> date | None:
+    """The delivery day one cell states (see the module), else ``None``. ``lead``: the words of the line above that go
+    on into it (:func:`_led`) — no day is read from them, but what they say of the cell's holds ("… muss dem Amt
+    spätestens" over "am 20.11.2026 zugegangen sein"); ``deposit``: as for :func:`_delivery_cues`."""
+    said, at = (f"{lead} {cell}", len(lead) + 1) if lead else (cell, 0)
+    cues = _delivery_cues(said, at, deposit=deposit)
+    if not cues or _DELIVERY_PENDING.search(said):
         return None
-    spans = date_spans(cell)
-    if any(cue["ack"] and _FIRST_PERSON.search(_clause(cell, cue)[0]) for cue in cues):
+    spans = [(start + at, end + at, mention) for start, end, mention in date_spans(cell)]
+    if any(cue["ack"] and _FIRST_PERSON.search(_clause(said, cue)[0]) for cue in cues):
         # "Ich habe die Kündigung vom 18.11.2026 am 19.11.2026 erhalten": the first date names the letter itself
-        spans = [span for span in spans if not _DOCUMENT_DATE_BEFORE.search(cell[: span[0]])]
+        spans = [span for span in spans if not _DOCUMENT_DATE_BEFORE.search(said[at : span[0]])]
     days = {day for _, _, mention in spans if (day := mention.as_date())}
     if len(days) != 1 or len({(start, end) for start, end, _ in spans}) != 1:
         return None
     start, end, _ = spans[0]
-    if _DELIVERY_CONDITION.search(cell[:end]) or not_served_on(cell, start, end):
+    if _DELIVERY_CONDITION.search(said[:end]) or not_served_on(said, start, end):
         return None
     if all(_weak(cue) for cue in cues):
-        return days.pop() if _weak_day(cell, cues, start, end) else None
-    beside = any(cue.end() <= start and not cell[cue.end() : start].strip() for cue in cues)
-    if not (beside or _DELIVERY_DAY_HEAD.search(cell[:start])):
+        return days.pop() if _weak_day(said, cues, start, end) else None
+    beside = any(cue.end() <= start and not said[cue.end() : start].strip() for cue in cues)
+    if not (beside or _DELIVERY_DAY_HEAD.search(said[at:start])):
         return None
     return days.pop()
 
 
-def _delivered(text: str) -> list[date]:
-    """Delivery days written beside their delivery word, one cell at a time (see the module)."""
+def _led(above: str, line: str) -> str:
+    """The words of the line ``above`` that go on into ``line``, from their sentence's start: when ``line`` starts with a
+    small letter or ``above`` ends in the middle of a phrase (:func:`~ordnung.ingest.service_notes.goes_on`), both one
+    column wide — else none: a label's or a heading's line stands alone."""
+    if not goes_on(above, line) or _CELLS.search(above) or _CELLS.search(line):
+        return ""
+    return above[max((match.end() for match in _CELL_CLAUSE_START.finditer(above)), default=0) :].strip()
+
+
+def _led_cells(text: str) -> list[tuple[str, str]]:
+    """The cells of a page's lines (a line, or one column of a laid-out line), each with the words of the line above
+    that go on into it (:func:`_led`)."""
+    lines = [line.strip() for line in text.split("\n")]
+    return [
+        (_led(above, line), cell)
+        for above, line in itertools.pairwise(["", *lines])
+        for cell in _CELLS.split(line)
+    ]
+
+
+def _delivered(text: str, *, deposit: bool = False) -> list[date]:
+    """Delivery days written beside their delivery word, one cell at a time (see the module), each line with the words
+    of the line above that go on into it (:func:`_led`)."""
     return [
         day
-        for line in text.split("\n")
-        for cell in _CELLS.split(line.strip())
-        if (day := _delivered_in(cell)) is not None
+        for lead, cell in _led_cells(text)
+        if (day := _delivered_in(cell, lead, deposit=deposit)) is not None
     ]
 
 
@@ -737,21 +810,50 @@ def stated_posting_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
 def stated_delivery_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
     """The delivery days the letter states for itself, in the order they are written, each once (see the
     module). A day it gives for depositing the document is none beside the day the notice of the deposit was left
-    (:attr:`~ordnung.ingest.service_notes.Served.deposited`)."""
+    (:attr:`~ordnung.ingest.service_notes.Served.deposited`), and a letter that was deposited was collected on the day
+    it was handed over or received, not served (:attr:`~ordnung.ingest.service_notes.Served.deposit`). A line with two
+    dates settles none by itself (:func:`_delivered_in`): when the server's note is one of them, the others it writes
+    beside a delivery word count as days too, and the engine settles on none."""
+    texts = [with_sides(_text(page)) for page in pages]
+    served = [served_days(text) for text in texts]
+    deposit = any(note.deposit for note in served)
+    dropped = _not_service(served)
     found: list[date] = []
-    deposited: set[date] = set()
-    for page in pages:
-        text = _text(page)
-        served = served_days(text)
-        deposited |= served.deposited
+    for page, text, note in zip(pages, texts, served, strict=True):
         found += [
-            *_delivered(text),
-            *_in_info_block(text, _delivery_label),
+            *_delivered(text, deposit=deposit),
+            *_in_info_block(text, lambda cell: _delivery_label(cell, deposit=deposit)),
             *_in_service_block(text),
-            *served.days,
+            *note.days,
+            *(day for _, cell in _led_cells(text) for day in _beside_note(cell, note.days, deposit=deposit)),
             *_envelope_days(page),
         ]
-    return _unique([day for day in found if day not in deposited])
+    return _unique([day for day in found if day not in dropped])
+
+
+def _not_service(served: Sequence[Served]) -> set[date]:
+    """The days the notes on a letter's pages give for something else than its service: the deposit's, and, once a page
+    says it was deposited, the day it was handed over (:class:`~ordnung.ingest.service_notes.Served`)."""
+    dropped = {day for note in served for day in note.deposited}
+    if any(note.deposit for note in served):
+        served_on = {day for note in served for day in note.days if day not in note.handed}
+        dropped |= {day for note in served for day in note.handed} - served_on
+    return dropped
+
+
+def _beside_note(cell: str, noted: Sequence[date], *, deposit: bool) -> set[date]:
+    """The other days a cell gives for a delivery (:func:`_beside_delivery_in_sentence`) when a note of formal service in
+    it gives one of ``noted``: "Ihnen zugestellt am 11.11.2026, am 16.11.2026 Ihrer Tochter übergeben"."""
+    if not noted:
+        return set()
+    days = {day for _, _, mention in date_spans(cell) if (day := mention.as_date())}
+    if len(days) < 2 or days.isdisjoint(noted):
+        return set()
+    return {
+        day
+        for sentence in _sentences(cell)
+        for day in _beside_delivery_in_sentence(sentence, deposit=deposit) - set(noted)
+    }
 
 
 def _received(text: str, start: int, end: int) -> bool:
@@ -844,21 +946,22 @@ def posting_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
     return frozenset(found)
 
 
-def _beside_delivery(cell: str) -> set[date]:
-    """The days one cell writes beside a delivery word that states this letter's delivery and isn't weak
-    (:func:`_delivery_cues`, :func:`_weak`), with no delivery yet to come or condition in the cell, and no word
-    tying the day to another event or document (:data:`_OTHER_BEFORE`, :data:`_OTHER_AFTER`: "die Kündigung vom
-    18.11.2026")."""
-    cues = [cue for cue in _delivery_cues(cell) if not _weak(cue)]
-    if not cues or _DELIVERY_PENDING.search(cell) or _DELIVERY_CONDITION.search(cell):
+def _beside_delivery(cell: str, lead: str = "", *, deposit: bool = False) -> set[date]:
+    """The days one cell (after its ``lead``, as for :func:`_delivered_in`) writes beside a delivery word that states
+    this letter's delivery and isn't weak (:func:`_delivery_cues`, :func:`_weak`), with no delivery yet to come or
+    condition in the cell, and no word tying the day to another event or document (:data:`_OTHER_BEFORE`,
+    :data:`_OTHER_AFTER`: "die Kündigung vom 18.11.2026")."""
+    said, at = (f"{lead} {cell}", len(lead) + 1) if lead else (cell, 0)
+    cues = [cue for cue in _delivery_cues(said, at, deposit=deposit) if not _weak(cue)]
+    if not cues or _DELIVERY_PENDING.search(said) or _DELIVERY_CONDITION.search(said):
         return set()
     return {
         day
         for start, end, mention in date_spans(cell)
         if (day := mention.as_date())
-        and not _OTHER_BEFORE.search(cell[:start])
-        and not _OTHER_AFTER.match(cell[end:])
-        and not not_served_on(cell, start, end)
+        and not _OTHER_BEFORE.search(said[max(at, start + at - 2 * _REACH) : start + at])
+        and not _OTHER_AFTER.match(said[end + at : end + at + 2 * _REACH])
+        and not not_served_on(said, start + at, end + at)
     }
 
 
@@ -869,11 +972,13 @@ _GOODS_DELIVERED = re.compile(r"\b(?:geliefert|ausgeliefert|angeliefert|delivere
 _DONE_TENSE = re.compile(
     r"\b(?:hat|haben|hatte|hatten|wurde|wurden|ist|sind|war|waren|has|have|had|was|were)\b", re.IGNORECASE
 )
+#: How many delivery words on each side of a day may be the nearest one (two kinds of them may overlap).
+_AROUND = 3
 #: Right before a day a sentence names as the day it happened: "am", "on", "heute, am".
 _ON_DAY = re.compile(rf"\b(?:am|on)\s+{_WEEKDAY}{_DAY_ARTICLE_S}$", re.IGNORECASE)
 
 
-def _beside_delivery_in_sentence(sentence: str) -> set[date]:
+def _beside_delivery_in_sentence(sentence: str, *, deposit: bool = False) -> set[date]:
     """The days one sentence of the running text (its lines joined) writes as the day of a delivery that happened:
     a delivery word that isn't weak (:func:`_delivery_cues`) or goods delivered in the past (:data:`_GOODS_DELIVERED`
     with :data:`_DONE_TENSE`), no delivery yet to come, planned or conditional in it (:data:`_DELIVERY_PENDING`,
@@ -881,26 +986,32 @@ def _beside_delivery_in_sentence(sentence: str) -> set[date]:
     tying it to another event or document (:data:`_OTHER_BEFORE`, :data:`_OTHER_AFTER`) — and whose nearest delivery
     word is such a one: never a day the sender's own receipt names ("Wir haben Ihre Bestellung am … erhalten und am …
     geliefert": only the second)."""
-    cues = [cue for cue in _delivery_cues(sentence) if not _weak(cue)]
+    cues = [cue for cue in _delivery_cues(sentence, deposit=deposit) if not _weak(cue)]
     goods = list(_GOODS_DELIVERED.finditer(sentence)) if _DONE_TENSE.search(sentence) else []
     if not (cues or goods) or any(
         pattern.search(sentence) for pattern in (_DELIVERY_PENDING, _DELIVERY_CONDITION, _PENDING)
     ):
         return set()
     counted = {(word.start(), word.end()) for word in [*cues, *goods]}
-    words = [(word.start(), word.end()) for word in [*_DELIVERY.finditer(sentence), *goods]]
+    words = sorted((word.start(), word.end()) for word in [*_DELIVERY.finditer(sentence), *goods])
     found = set()
     for start, end, mention in date_spans(sentence):
         day = mention.as_date()
+        before = sentence[max(0, start - 2 * _REACH) : start]
         if (
             day is None
-            or not _ON_DAY.search(sentence[:start])
-            or _OTHER_BEFORE.search(sentence[:start])
-            or _OTHER_AFTER.match(sentence[end:])
+            or not _ON_DAY.search(before)
+            or _OTHER_BEFORE.search(before)
+            or _OTHER_AFTER.match(sentence[end : end + 2 * _REACH])
             or not_served_on(sentence, start, end)
         ):
             continue
-        nearest = min(words, key=lambda word: max(word[0] - end, start - word[1]))
+        # one of the few words around the day: a page in one sentence takes linear time
+        at = bisect.bisect_left(words, (start, start))
+        nearest = min(
+            words[max(0, at - _AROUND) : at + _AROUND],
+            key=lambda word: max(word[0] - end, start - word[1]),
+        )
         if nearest in counted:
             found.add(day)
     return found
@@ -923,17 +1034,21 @@ def delivery_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
     of them (``RuleContext.delivery_word_days``: :func:`ordnung.rules.deadlines.read_delivery_day`,
     :func:`ordnung.rules.deadlines.grounded_delivery_day`): never a day something else is handed over or sent
     ("Ihre Arbeitspapiere erhalten Sie am 10.12.2026 per Post", "Übergabe am … um 10 Uhr")."""
-    found = set(stated_delivery_days(pages))
-    for page in pages:
-        text = _text(page)
-        found |= set(served_days(text, dated=True).days)
+    texts = [with_sides(_text(page)) for page in pages]
+    served = [served_days(text, dated=True) for text in texts]
+    deposit = any(note.deposit for note in served)
+    found = {*stated_delivery_days(pages), *(day for note in served for day in note.days)} - _not_service(
+        served
+    )
+    for text in texts:
+        found |= {
+            day for lead, cell in _led_cells(text) for day in _beside_delivery(cell, lead, deposit=deposit)
+        }
         found |= {
             day
-            for line in text.split("\n")
-            for cell in _CELLS.split(line.strip())
-            for day in _beside_delivery(cell)
+            for sentence in _sentences(text)
+            for day in _beside_delivery_in_sentence(sentence, deposit=deposit)
         }
-        found |= {day for sentence in _sentences(text) for day in _beside_delivery_in_sentence(sentence)}
     return frozenset(found)
 
 

@@ -193,6 +193,131 @@ def test_a_note_in_a_page_s_hidden_text_is_never_read() -> None:
     assert stated_delivery_days([page_with_hidden]) == ()
 
 
+# --------------------------------------------------------------------------------------------------
+# A day beside the same words that is something else: counted from it, a deadline would come out too late
+# --------------------------------------------------------------------------------------------------
+
+SOMETHING_ELSE = {
+    "a request": [
+        "Übergeben Sie Diensthandy und Zugangskarte am 12.11.2026 an die Mitarbeiterin im Personalbüro.",
+        "Übergeben Sie den ausgefüllten Bogen am Donnerstag, 12.11.2026, an den Mitarbeiter am Empfang.",
+        "Händigen Sie das Schreiben am 12.11.2026 Ihrem Sohn aus.",
+        "Bitte das Schreiben am 12.11.2026 persönlich übergeben",
+    ],
+    "still to be done": [
+        "Der Umschlag mit den Chipkarten ist am 12.11.2026 der Mitarbeiterin am Empfang zu übergeben.",
+        "Das Schreiben ist am 12.11.2026 Ihren Eltern auszuhändigen.",
+        "Rückgabe der Chipkarten am 12.11.2026 durch Einwurf in den Briefkasten der Verwaltung",
+        "Der Betrag ist zahlbar bei\nZustellung am 12.11.2026.",
+        "Das Original erhalten Sie am 12.11.2026 per Boten.",
+        "Die Zustellung erfolgt am 12.11.2026 durch Einwurf in Ihren Briefkasten.",
+    ],
+    "a last day": [
+        "Die Belege müssen dem Bürgeramt spätestens am 12.11.2026 zugegangen sein.",
+        "Die Belege müssen dem Bürgeramt am 12.11.2026 zugegangen sein.",
+        "Die Belege müssen dem Bürgeramt spätestens\nam 12.11.2026 zugegangen sein.",
+        "Ihr Widerspruch muss zwei Wochen nach Zustellung, spätestens am 12.11.2026, bei uns eingeworfen sein.",
+        "Geben Sie die Belege spätestens am 12.11.2026 durch Einwurf in den Hausbriefkasten des Bürgeramts ab.",
+        "Letzter Tag der Zustellung: 12.11.2026",
+    ],
+    "another letter box, a second copy": [
+        "Das Schreiben wurde am 12.11.2026 in den Briefkasten der Hausverwaltung eingeworfen.",
+        "Das Schreiben wurde am 12.11.2026 in unseren Briefkasten eingeworfen.",
+        "Der Bescheid wurde am 12.11.2026 Ihrer Tochter nochmals ausgehändigt.",
+        "Eine Kopie dieses Schreibens geht Ihnen am 12.11.2026 zusätzlich per Boten zu.",
+    ],
+    "the other side": [
+        "Das Urteil wurde am 12.11.2026 dem Geschäftsführer der Klägerin übergeben.",
+        "Der Beschluss wurde am 12.11.2026 dem Ehemann der Antragstellerin ausgehändigt.",
+        "Der Beschluss wurde am 12.11.2026 der Mutter des Kindes übergeben.",
+        "Der Beschluss wurde am 12.11.2026 dem Ehemann übergeben.",
+        "Die Ausfertigung wurde am 12.11.2026 der Mitarbeiterin des Jugendamts ausgehändigt.",
+        "Das Urteil ist der Klägerin am 12.11.2026 zugestellt worden.",
+        "Zustellung am 12.11.2026 durch Übergabe an Frau Rechtsanwältin Muster für die Klägerin",
+        "Ersatzzustellung am 12.11.2026 beim Kläger",
+        # in a family court's order the letter may be the applicant's
+        "Beschluss in der Familiensache\n\nDer Beschluss wurde am 12.11.2026 der Antragsgegnerin übergeben.",
+    ],
+    "it failed": [
+        "Zustellung am 12.11.2026 durch Übergabe an den Adressaten blieb ohne Erfolg.",
+        "Zustellung am 12.11.2026: niemand angetroffen, Einlegen in den Briefkasten nicht möglich.",
+    ],
+}
+
+
+@pytest.mark.parametrize("text", [text for texts in SOMETHING_ELSE.values() for text in texts])
+def test_a_day_beside_a_delivery_word_that_is_something_else_is_no_day_of_service(text: str) -> None:
+    assert stated_delivery_days([_page(text)]) == ()
+    assert delivery_word_days([_page(text)]) == frozenset()  # nor for a reading that names it
+
+
+STILL_SERVED = [
+    # the reason for a substituted service is no failure
+    "Zugestellt am 12.11.2026 - Übergabe nicht möglich, in den Hausbriefkasten eingelegt",
+    "Zugestellt am 12.11.2026 durch Einwurf, da persönliche Übergabe nicht möglich",
+    # served by a deposit: the sender has the day from the deed of service, which names the notice's
+    "Der Bescheid wurde Ihnen durch Niederlegung am 12.11.2026 zugestellt.",
+    "Der Bescheid wurde Ihnen am 12.11.2026 durch Niederlegung zugestellt.",
+    "Zugestellt durch Niederlegung am 12.11.2026",
+    "Zustellart: Niederlegung, Zustelldatum: 12.11.2026",
+    "Eine Mitteilung über die Niederlegung wurde am 12.11.2026 an der Wohnungstür angeheftet.",
+    # what another line asks for is none of the note's
+    "Bitte beachten Sie die Rückseite\nErsatzzustellung am 12.11.2026",
+    "Ersatzzustellung am 12.11.2026\nDer Einspruch ist binnen zwei Wochen einzulegen.",
+    "Ersatzzustellung am 12.11.2026\nIn dem Rechtsstreit der Klägerin Ina Muster gegen Sie",
+    # the reader, whatever the sentence names beside
+    "Auf Antrag der Gläubigerin wurde Ihnen das Schriftstück am 12.11.2026 persönlich übergeben.",
+    "Dieses Schreiben erhalten Sie am 12.11.2026 durch Boten.",
+    "Übergeben am 12.11.2026 an Ihre Mutter",
+    "Mahnbescheid\n\nDas Schriftstück wurde am 12.11.2026 der Antragsgegnerin übergeben.",
+]
+
+
+@pytest.mark.parametrize("text", STILL_SERVED)
+def test_the_words_around_a_note_don_t_take_its_day_away(text: str) -> None:
+    assert stated_delivery_days([_page(text)]) == (DAY,)
+
+
+COLLECTED = date(2026, 11, 16)
+
+
+@pytest.mark.parametrize(
+    ("text", "days"),
+    [
+        # only the deposit's own day beside it: the letter's date stays the start
+        ("Zustellung durch Niederlegung am 12.11.2026 bei der Postfiliale\nAusgehändigt am 16.11.2026", ()),
+        (
+            "Niedergelegt am 12.11.2026 bei der Postagentur.\n"
+            "Das Schriftstück wurde am 16.11.2026 der Empfängerin ausgehändigt.",
+            (),
+        ),
+        ("Niederlegung 12.11.2026\nErhalten am 16.11.2026", ()),
+        (
+            "Eine Mitteilung über die Niederlegung wurde am 12.11.2026 hinterlassen. "
+            "Das Schriftstück wurde Ihnen am 16.11.2026 persönlich ausgehändigt.",
+            (DAY,),
+        ),
+        ("Zugestellt durch Niederlegung am 12.11.2026\nErhalten am 16.11.2026", (DAY,)),
+        # the rule a notice explains deposits nothing
+        (
+            "Bei Zustellung durch Niederlegung beginnt die Frist mit der Mitteilung.\n"
+            "Übergeben am 12.11.2026 an Ihren Ehemann",
+            (DAY,),
+        ),
+    ],
+)
+def test_a_deposited_letter_was_not_served_on_the_day_it_was_collected(
+    text: str, days: tuple[date, ...]
+) -> None:
+    """§ 181 Abs. 1 S. 4 ZPO: the day the notice was left counts, whenever the person fetched the letter — and no
+    reading that names the later day is borne out by it, on another page of the letter either."""
+    assert stated_delivery_days([_page(text)]) == days
+    assert COLLECTED not in delivery_word_days([_page(text)])
+    first, _, last = text.partition("\n")
+    if last:
+        assert COLLECTED not in delivery_word_days([_page(first), (2, last, [], "text")])
+
+
 @pytest.mark.slow  # times its own growth (helpers_timing): a wall-clock ratio
 @pytest.mark.parametrize(
     "unit",
@@ -205,11 +330,20 @@ def test_a_note_in_a_page_s_hidden_text_is_never_read() -> None:
         "an Ihren in der Wohnung ",
         "Ersatzzustellung (§ 1 a",
         "\n",
+        "Übergeben Sie das Schreiben am 12.11.2026 an die ",
+        "Zugestellt am 12.11.2026 der Mutter der ",
+        "zugestellt am 12.11.2026, am 13.11.2026 ",
+        "spätestens am\n",
+        "wurde durch Niederlegung ",
+        "Zugestellt am\n12.11.2026\n",
+        "Zugestellt am   12.11.2026\n",
+        "12.11.2026 der Briefkasten Einwurf ",
+        "ab" + " " * 40,
     ],
 )
 def test_a_page_full_of_notes_takes_linear_time(unit: str) -> None:
     def read(text: str) -> None:
-        stated_delivery_days([_page(text)])
+        delivery_word_days([_page(text)])  # stated_delivery_days among them
 
     assert_linear(lambda size: unit * size, 400, read)
 
@@ -236,6 +370,11 @@ STILL_A_DUE_DAY = [
     "Zahlbar am 12.11.2026, Zustellung durch Boten",
     "Zahlbar bei Übergabe am 12.11.2026",
     "Zahlbar bis 12.11.2026\nZugestellt am 12.11.2026",
+    "Ihr Widerspruch muss nach Zustellung dieses Bescheids spätestens am 12.11.2026 der Behörde zugegangen sein.",
+    "Der Widerspruch ist nach der Zustellung einzulegen und muss dem Bürgeramt spätestens am 12.11.2026 zugegangen sein.",
+    "Der Betrag von 35,00 EUR ist zahlbar bei\nZustellung am 12.11.2026.",
+    "Bitte zahlen Sie die Kaution von 300,00 EUR in bar\n"
+    "Übergeben Sie den Betrag am 12.11.2026 an die Mitarbeiterin der Hausverwaltung.",
 ]
 
 
@@ -406,3 +545,40 @@ def test_the_span_counts_from_the_earliest_date_the_letter_has() -> None:
     )
     assert stated_start(_spec(), ctx) is None
     assert "2026-10-28" in {spec.anchor_date for spec, _ in start_variants(_spec(), ctx)}
+
+
+# --------------------------------------------------------------------------------------------------
+# The other side's service, a last day and an empty label never move a deadline
+# --------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Die Belege müssen dem Bürgeramt spätestens am 20.11.2026 zugegangen sein.",
+        "Übergeben Sie die Chipkarte am 20.11.2026 an die Mitarbeiterin am Empfang.",
+        "Das Urteil wurde am 16.11.2026 dem Geschäftsführer der Klägerin übergeben.",
+        "Zugestellt am:\nTermin:   Dienstag, 17.11.2026, 10:00 Uhr",
+    ],
+)
+def test_a_period_from_arrival_keeps_the_letter_s_date_beside_such_a_day(line: str) -> None:
+    [(_, result)] = computed(from_receipt(ZUSTELLUNG), [plain(line, "", ZUSTELLUNG)], None)
+    assert (result.due_date, result.receipt.confidence) == (FROM_LETTER, "low")
+    assert not from_stated_delivery(result.receipt)  # so the app asks when the letter came
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Ihnen zugestellt am 10.11.2026, der Beschluss wurde am 16.11.2026 der Mutter des Kindes übergeben.",
+        "Zugestellt am 10.11.2026 durch Einlegen in den Briefkasten. "
+        "Der Bescheid wurde am 16.11.2026 Ihrer Tochter nochmals ausgehändigt.",
+    ],
+)
+def test_the_reading_s_own_day_stands_beside_the_other_side_s_later_one(line: str) -> None:
+    reading = from_receipt(ZUSTELLUNG)
+    spec = reading.items[0].date
+    assert spec is not None
+    spec.anchor_date = "2026-11-10"
+    [(_, result)] = computed(reading, [plain(ZUSTELLUNG, "", line)], None)
+    assert result.due_date == "2026-12-10"  # a month from Tue 10 Nov 2026

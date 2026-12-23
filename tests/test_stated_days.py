@@ -493,6 +493,47 @@ def test_the_days_written_beside_a_word_for_delivering_the_letter(text: str, day
     assert {day.day for day in delivery_word_days([_page(text)])} == days
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        # an empty label, and the date of the next one
+        "Zugestellt am:\nTermin:   Dienstag, 24.11.2026, 10:00 Uhr",
+        "Zugestellt am\nVerhandlung am   24.11.2026, 10:00 Uhr",
+        "Ersatzzustellung am\nZahlbar bis   24.11.2026",
+        "Zugestellt am:\n\n24.11.2026, 10:00 Uhr",
+        "Termin zur Verhandlung   Zugestellt am\n24.11.2026, 10:00 Uhr",
+        "Rechnungsdatum:   Zugestellt am:   Fällig am:\n24.11.2026   16.11.2026",
+        # a provision for the way of service names no day
+        "Zustellung (§ 3 VwZG)\nFrist bis   24.11.2026",
+        "Zustellung (§ 3 VwZG)   24.11.2026",
+    ],
+)
+def test_an_empty_label_takes_no_other_label_s_date(text: str) -> None:
+    """The server fills "Zugestellt am" in on the envelope, so on the letter it is often empty: the hearing or the last
+    day under it is no day of service (§ 217 ZPO: a summons is served days before the hearing)."""
+    assert stated_delivery_days([_page(text)]) == ()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Zugestellt am:   19.11.2026, 10:40 Uhr\nTermin:   Dienstag, 24.11.2026, 10:00 Uhr",
+        "Erlassen am   Zugestellt am\n18.11.2026   19.11.2026, 10:40 Uhr",
+        "Zustellung (§ 180 ZPO)   19.11.2026",
+        "Zugestellt am:\n19.11.2026",
+        "Zugestellt am\nQuellenweg 7   Donnerstag, 19.11.2026",
+    ],
+)
+def test_a_filled_label_keeps_its_own_date(text: str) -> None:
+    assert stated_delivery_days([_page(text)]) == (date(2026, 11, 19),)
+
+
+def test_a_table_of_parties_served_on_their_own_days_settles_none() -> None:
+    """Which line is the reader's isn't written, so both days are given and the engine counts from neither."""
+    table = "Partei   Zugestellt am\nHerr Jan Muster   23.11.2026\nFrau Mara Muster   19.11.2026"
+    assert set(stated_delivery_days([_page(table)])) == {date(2026, 11, 19), date(2026, 11, 23)}
+
+
 # --------------------------------------------------------------------------------------------------
 # The day written on the envelope of a formal service (a scan of the yellow Zustellungsumschlag)
 # --------------------------------------------------------------------------------------------------
