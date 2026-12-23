@@ -69,6 +69,7 @@ from ordnung.ingest.stated_days import (
     printed_days,
     stated_delivery_days,
     stated_posting_days,
+    states_third_day,
 )
 from ordnung.ingest.verify import (
     AMOUNT_NOT_IN_QUOTE,
@@ -849,6 +850,7 @@ def rule_context(
         sender_land_signs=sender_land_signs(extraction, party, pages),
         heir_by_will=heir_by_will(extraction),
         matter_days=matter_begun_days(pages),
+        states_third_day=states_third_day(pages),
         sent_abroad=addressed_abroad(pages, name),
     )
 

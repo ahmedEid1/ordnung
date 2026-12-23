@@ -89,9 +89,11 @@ the day it was received ("Eingang: …", "eingegangen am …"): a later posting 
 is one of them (``RuleContext.printed_days``), and so does a delivery day the reading names for a deadline the law
 adds when code found none (:func:`ordnung.rules.deadlines.grounded_delivery_day`).
 
-Two more things a letter says about its own delivery: :func:`matter_begun_days`, the days it gives for the start of the
-matter it decides ("Ihr Antrag vom …": three Länder keep the old 3rd day for an older one), and :func:`addressed_abroad`,
-the country its address block names (a tax letter sent abroad counts a month after posting).
+Three more things a letter says about its own delivery: :func:`matter_begun_days`, the days it gives for the start of
+the matter it decides ("Ihr Antrag vom …": three Länder keep the old 3rd day for an older one), :func:`states_third_day`,
+whether it says itself that it counts as delivered on the 3rd day after posting ("gilt am dritten Tag nach der Aufgabe
+zur Post als bekannt gegeben"), and :func:`addressed_abroad`, the country its address block names (a tax letter sent
+abroad counts a month after posting).
 """
 
 from __future__ import annotations
@@ -99,7 +101,7 @@ from __future__ import annotations
 import itertools
 import re
 from collections.abc import Callable, Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from ordnung.ingest.normalize import fold_punctuation, join_hyphenated
@@ -936,8 +938,11 @@ def delivery_word_days(pages: Sequence[PageInput]) -> frozenset[date]:
 
 
 #: What a person or an authority starts an administrative matter with, as the letter that decides it names it: an
-#: application (also a compound, "Bauantrag"), an objection, a hearing.
-_MATTER = r"(?:\w*antrag(?:s|es|e)?|widerspruch(?:s|es)?|anhörung(?:sschreibens?)?)"
+#: application (also a compound, "Bauantrag", a preliminary one, "Bauvoranfrage", or by its older name, "Baugesuch"),
+#: an objection, a hearing.
+_MATTER = (
+    r"(?:\w*(?:antrag(?:s|es|e)?|voranfrage|gesuch(?:s|es)?)|widerspruch(?:s|es)?|anhörung(?:sschreibens?)?)"
+)
 #: Before the day such a step was taken: "Ihr Antrag vom", "Ihrem Antrag auf Erteilung einer Baugenehmigung vom",
 #: "Antrag, eingegangen am", "Eingang Ihres Antrags am", "Antragseingang:", "Antragstellung am", "Anhörung vom" — never
 #: over another document ("Widerspruch gegen den Bescheid vom …": the day is the decision's).
@@ -954,8 +959,9 @@ _MATTER_BEFORE = re.compile(
 #: 14.09.2024 einen Antrag auf … gestellt", "Ihr am 14.09.2024 gestellter Antrag", "Mit Schreiben vom 02.10.2024 wurden
 #: Sie … angehört", "… legten Sie Widerspruch ein", "… erhoben Sie Widerspruch", "am 02.12.2024 Widerspruch eingelegt".
 _MATTER_AFTER = re.compile(
-    r"^(?:[^.!?;]{0,160}?\b(?:beantragt(?:en)?|(?:antrag|anträge)\b[^.!?;]{0,160}?\b(?:gestellt|eingereicht)|(?:stellten|reichten)\s+Sie\b"
-    r"[^.!?;]{0,80}?\b\w*antrag|erhoben\s+Sie\s+(?:[^\W\d]+\s+){0,3}?widerspruch|angehört"
+    r"^(?:[^.!?;]{0,160}?\b(?:beantragt(?:en)?|\w*(?:antrag|anträge|voranfrage|gesuch)\b[^.!?;]{0,160}?\b(?:gestellt|eingereicht)"
+    r"|(?:stellten|reichten)\s+Sie\b[^.!?;]{0,80}?\b\w*(?:antrag|voranfrage|gesuch)"
+    r"|erhoben\s+Sie\s+(?:[^\W\d]+\s+){0,3}?widerspruch|angehört"
     r"|gelegenheit\s+(?:zur\s+(?:stellungnahme|äußerung)|gegeben)"
     r"|widerspruch\s+(?:[^\W\d]+\s+){0,4}?(?:eingelegt|erhoben|ein(?=\s*(?:[.!?;,]|und\b|$))))\b"
     r"|\s*(?:bei\s+uns\s+|hier\s+)?(?:schriftlich\s+|elektronisch\s+)?(?:ein)?(?:gestellt|gegangen|gereicht|gelegt|erhoben)e[nrms]?\s+"
@@ -972,6 +978,54 @@ _LATER_STEP = re.compile(
 #: The same with the subject first: "Sie stellten am 14.09.2024 einen Antrag", "Sie erhoben am 02.12.2024 Widerspruch".
 _YOU_STARTED = re.compile(r"\bSie\s+(?:stellten|reichten|erhoben)\s+am\s+$", re.IGNORECASE)
 _A_MATTER_NEXT = re.compile(rf"^\s*(?:[^\W\d]+\s+){{0,3}}?{_MATTER}\b", re.IGNORECASE)
+#: The matter by its own name, as this letter's: "Ihr Verfahren", "dieses Verwaltungsverfahren", "das Verfahren", "this
+#: procedure" — never Verfahren in general ("Für Verfahren, die …"), nor a court's, a prosecutor's or an insolvency's.
+_THIS_MATTER = (
+    r"\b(?:ihr(?:e[mns]|es)?|dies(?:es|em)|das|dem|unser(?:e[mns]|es)?|(?:im\s+)?vorliegende[mns]?|your|this|the)\s+"
+    r"(?:(?:vorliegende|hiesige|laufende|genannte|administrative)[mns]?\s+)?"
+    r"(?:(?!(?:insolvenz|straf|ermittlungs|klage|gerichts|mahn|bußgeld|vergabe|eil)\w*)\w*verfahren|procedure|proceedings|case)"
+)
+_BEGUN = (
+    r"(?:begonnen|eingeleitet|eröffnet|anhängig|in\s+gang\s+gesetzt|began|begun|started|opened|initiated)"
+)
+#: Words between the matter, its day and the verb, none of which turns the statement round ("hat nicht vor dem … begonnen",
+#: "erst nach dem …").
+_PLAIN_WORDS = r"(?:(?!(?:nicht|nach|erst|keine?|not|after|only)\b)[^\W\d_]+\s+)"
+#: A bound before a day: "vor dem 7. Februar 2025", "vor Inkrafttreten der Neufassung am 7. Februar 2025". The matter
+#: began the day before at the latest.
+_BEFORE_DAY = (
+    r"(?:(?:vor|before)\s+(?:dem\s+)?"
+    r"|vor\s+(?:(?:der|dem|deren|dessen)\s+)?(?:in-?kraft-?treten|änderung|neufassung|neuregelung|umstellung)\s+"
+    r"(?:[^\W\d_]+\s+){0,5}?(?:am|zum|vom)\s+)"
+)
+#: The day the matter itself began, before that day: "Ihr Verfahren hat vor dem …", "Weil dieses Verfahren am …", "Das
+#: Verfahren ist seit dem …", "Ihr bereits vor dem … (begonnenes Verfahren)", "Da Sie Ihren Antrag vor dem …" …
+_MATTER_ITSELF = re.compile(
+    rf"(?:{_THIS_MATTER}\s+{_PLAIN_WORDS}{{0,6}}?|\b(?:ihr(?:e[mns]|es)?|dies(?:es|em)|dem|im|your)\s+(?:(?:bereits|schon|noch)\s+)?"
+    rf"|\b(?:ihr(?:e[mns]?)?|your)\s+(?:{_MATTER}|application)\s+{_PLAIN_WORDS}{{0,6}}?)"
+    rf"(?:(?P<before>{_BEFORE_DAY})|(?:am|seit(?:\s+dem)?|on|since)\s+)$",
+    re.IGNORECASE,
+)
+#: … and after it, its beginning: "… begonnen", "… eingeleitet wurde", "… anhängig", "… begonnenes Verfahren", "… bei uns
+#: gestellt haben", "… eingegangen" — or the verb stands before the day ("Ihr Verfahren begann vor dem …").
+_MATTER_ITSELF_AFTER = re.compile(
+    rf"^\s*{_PLAIN_WORDS}{{0,4}}?(?:{_BEGUN}(?:e[mnrs]?\s+\w*verfahren)?|gestellt|eingereicht|eingegangen|eingelegt|submitted|received|filed)\b",
+    re.IGNORECASE,
+)
+_MATTER_BEGAN = re.compile(
+    r"\b(?:begann|läuft|began|started|was\s+(?:opened|initiated|started|submitted|received|filed))\s+(?:[^\W\d_]+\s+){0,8}$",
+    re.IGNORECASE,
+)
+#: … never a rule that leaves open whether this matter is one of those: "Wenn Ihr Verfahren vor dem … begonnen hat", "Hat
+#: Ihr Verfahren vor dem … begonnen, gilt …".
+_MATTER_OPEN = re.compile(
+    r"\b(?:wenn|falls|sofern|soweit|ob|if|whether|unless)\b[^,]*$"
+    r"|(?-i:\b(?:Hat|Haben|Ist|Sind|Wurden?|War|Waren|Sollten?|Has|Have|Had|Was|Were|Did)\b)[^,]*$",
+    re.IGNORECASE,
+)
+#: How far (characters) from a day the words that make it the start of a matter are read: a sentence of a thousand days
+#: is read once, not once for each.
+_MATTER_REACH = 400
 #: A form's label over or beside such a day, alone in its cell: "Ihr Antrag vom", "Antrag vom", "Antragsdatum".
 _MATTER_LABEL = re.compile(
     rf"(?:(?:ihre?[mns]?|der|zum)\s+)?(?:{_MATTER}\s+(?:vom|eingegangen\s+am)|antrags?(?:eingang|datum))\s*:?",
@@ -979,10 +1033,23 @@ _MATTER_LABEL = re.compile(
 )
 
 
+def _matter_itself(head: str, tail: str, day: date) -> date | None:
+    """The day by which the matter had begun, when the words before (``head``) and after (``tail``) a ``day`` say that
+    this letter's own matter began on it, or before it (:data:`_BEFORE_DAY`: then the day before), else ``None``."""
+    said = _MATTER_ITSELF.search(head)
+    if said is None or _MATTER_OPEN.search(head):
+        return None
+    if not (_MATTER_ITSELF_AFTER.match(tail) or _MATTER_BEGAN.search(head)):
+        return None
+    return day - timedelta(days=1) if said["before"] else day
+
+
 def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
     """The days the letter gives for a step that began the matter it decides, each once: an application ("Ihr Antrag
     vom 14.09.2024", "Am 14.09.2024 haben Sie … beantragt", a form's column "Ihr Antrag vom" over its date), an
-    objection ("Auf Ihren Widerspruch vom …") or a hearing ("Anhörung vom …", "mit Schreiben vom … angehört").
+    objection ("Auf Ihren Widerspruch vom …") or a hearing ("Anhörung vom …", "mit Schreiben vom … angehört") — or the
+    matter itself ("Das Verfahren wurde am … eingeleitet"); one it says began before a day ("Das Verfahren begann vor dem
+    1. Januar 2025") began the day before that at the latest (:func:`_matter_itself`).
 
     Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern keep the old law, and its 3rd day of delivery, for a matter
     begun before they moved to the 4th (§ 102b LVwVfG, Art. 98 BayVwVfG, § 120a VwVfG M-V): the engine reads only a day
@@ -994,14 +1061,19 @@ def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
         for sentence in _sentences(text):
             for start, end, mention in date_spans(sentence):
                 day = mention.as_date()
-                head = sentence[:start]
-                after = _MATTER_AFTER.match(sentence[end:]) if _MATTER_DAY.search(head) else None
+                head, tail = (
+                    sentence[max(0, start - _MATTER_REACH) : start],
+                    sentence[end : end + _MATTER_REACH],
+                )
+                after = _MATTER_AFTER.match(tail) if _MATTER_DAY.search(head) else None
                 if day and (
                     _MATTER_BEFORE.search(head)
                     or (after is not None and not _LATER_STEP.search(after.group()))
-                    or (_YOU_STARTED.search(head) and _A_MATTER_NEXT.match(sentence[end:]))
+                    or (_YOU_STARTED.search(head) and _A_MATTER_NEXT.match(tail))
                 ):
                     found.append(day)
+                elif day and (begun := _matter_itself(head, tail, day)):
+                    found.append(begun)
         rows = [_CELLS.split(line.strip()) for line in text.split("\n") if line.strip()]
         for row, below in itertools.pairwise([*rows, []]):
             for at, cell in enumerate(row):
@@ -1013,6 +1085,231 @@ def matter_begun_days(pages: Sequence[PageInput]) -> tuple[date, ...]:
                     ]
                     found += [day for day in values if day][:1]
     return _unique(found)
+
+
+#: What a letter counts its delivery from: its posting ("Aufgabe zur Post", also "der Aufgabe dieses Bescheids zur Post"),
+#: or an electronic one's sending ("Absendung").
+_SENDING_OFF = (
+    r"(?:(?:aufgabe|einlieferung|übergabe)\s+(?:de[sr]\s+[^\W\d_]+\s+|diese[sr]\s+[^\W\d_]+\s+)?(?:zur|bei\s+der|an\s+die)\s+post"
+    r"|postaufgabe|absendung|absendens?|versendung|versands?|versendens?|übersendung|zusendung|übermittlung|postausgangs?"
+    r"|poststempels?)\b"
+)
+#: The 3rd day after it, or three days: "am dritten Tag nach der Aufgabe zur Post", "mit dem dritten Tage nach Absendung",
+#: "am 3. Tag, nachdem er zur Post gegeben wurde", "drei Tage nach dem Tag der Aufgabe zur Post", "am dritten auf die
+#: Aufgabe zur Post folgenden Tag", "on the third day after it was posted", "three days after the date of posting" — never
+#: Werktage (another count), nor "am dritten, seit 2025 am vierten Tag nach …".
+_THIRD_DAY = re.compile(
+    r"\b(?:(?:dritten?|3\.)\s+(?:kalender)?tag(?:es?)?|(?:drei|3)\s+(?:kalender)?tagen?)\s*,?\s+"
+    rf"(?:nach\s+(?:[^\W\d_]+\s+){{0,5}}?{_SENDING_OFF}"
+    rf"|(?:nachdem|an\s+dem)\s+(?:[^\W\d_]+\s+){{0,6}}?(?:{_SENT})\b|der\s+auf\s+(?:die|den)\s+{_SENDING_OFF})"
+    rf"|\b(?:dritten|3\.)\s+(?:auf\s+(?:die|den)|der|dem)\s+(?:tag\s+der\s+)?{_SENDING_OFF}\s+folgenden\s+(?:kalender)?tage?\b"
+    r"|\b(?:(?:third|3rd)\s+(?:calendar\s+)?day|(?:three|3)\s+(?:calendar\s+)?days)\s+(?:after|following)\s+"
+    r"(?:[^\W\d_]+\s+){0,6}?(?:posting|posted|mailing|mailed|dispatch|dispatched|sending|sent|post)\b",
+    re.IGNORECASE,
+)
+#: The old rule by its name, "Es gilt die Drei-Tage-Fiktion", "die dreitägige Bekanntgabefiktion bleibt maßgeblich"; a
+#: "Drei-Tage-Regel" only in a sentence on notification (:data:`_NOTIFIED`): there is one for sick notes too.
+_THIRD_DAY_NAMED = re.compile(
+    r"\b(?:(?:drei|3)-?tages?-?(?:(?:bekanntgabe|zugangs|zustell(?:ungs)?)-?)?(?:fiktion|regel(?:ung)?|vermutung)"
+    r"|dreitägigen?\s+(?:(?:bekanntgabe|zugangs|zustell(?:ungs)?)-?)?(?:fiktion|vermutung))\b",
+    re.IGNORECASE,
+)
+_APPLIES = re.compile(r"\b(?:gilt|bleibt|findet|greift|anzuwenden|maßgeblich|maßgebend)\b", re.IGNORECASE)
+#: Any word that turns a sentence round, for the rule's name alone ("Die Drei-Tage-Fiktion gilt nicht mehr").
+_TURNED_ROUND = re.compile(
+    r"\b(?:nicht|kein\w*|statt|anstatt|anstelle|früher\w*|bisher|bislang|vormals|ehemalig\w*|abgeschafft|abgelöst|ersetzt"
+    r"|aufgehoben|verlängert|galt|wurde)\b",
+    re.IGNORECASE,
+)
+#: What that day is, in the same sentence: the day of notification ("als bekannt gegeben", "die Bekanntgabe"), or, with a
+#: word for counting as (:data:`_COUNTS_AS`), of service, arrival or receipt ("gilt … als zugestellt", "is deemed
+#: delivered"); or the day the period begins ("Die Widerspruchsfrist beginnt …"). Without one it is another thing's day
+#: ("Drei Tage nach Absendung Ihrer Unterlagen erhalten Sie …").
+_NOTIFIED = re.compile(
+    r"\bbekannt\s*(?:gegeben|gemacht)|bekanntgabe|\b\w*frist\w*\b[^.;]{0,120}?\b(?:beginnt|läuft|begonnen)\b"
+    r"|\bbeginnt\b[^.;]{0,80}?frist",
+    re.IGNORECASE,
+)
+_DELIVERED_THEN = re.compile(
+    r"\b(?:zugestellt|zustellung|zugegangen|zugang|eingegangen|erhalten|empfangen|bewirkt|delivered|delivery|served|service"
+    r"|notified|notification|received|receipt)\b",
+    re.IGNORECASE,
+)
+_COUNTS_AS = re.compile(
+    r"\b(?:gilt|gelten|gelte|anzusehen|angesehen|vermutet|fingiert|deemed|considered|regarded|presumed|counts?\s+as"
+    r"|treated\s+as)\b",
+    re.IGNORECASE,
+)
+#: Where the sentence around it ends: a full stop before a capital, never an abbreviation's ("§ 41 Abs. 2", "a. F.", "gem.
+#: Art. 41"), a semicolon, a blank line, another column, the notice's heading on its line ("Rechtsbehelfsbelehrung"). A
+#: date's dots are masked first (:func:`_masked`).
+_STATEMENT_END = re.compile(
+    r"(?<![\s(.][^\W\d_])(?<!\bAbs)(?<!\bNr)(?<!\bArt)(?<!\bgem)(?<!\bvgl)(?<!\bbzw)(?<!\bggf)(?<!\bsog)"
+    r"[.!?]\s+(?=[\"(]?[A-ZÄÖÜ])|;|\n[ \t]*\n|[ \t]{3,}"
+    r"|\b(?i:(?:rechtsbehelfs|rechtsmittel|widerspruchs|klage)?belehrung|hinweise?)[ \t]*:?[ \t]*\n"
+)
+#: How far (characters) from the statement its sentence is read, before it and after it.
+_STATEMENT_REACH = 400
+#: A day of the time in which the 3rd day was the law everywhere (posted by 31 December 2024) and one of 2025, when the
+#: Länder switched, as :func:`_marked` writes them; and either, or a month or a year of that time.
+_OLD_DAY, _DAY_2025 = "olddate", "switchdate"
+_BY_THEN = (
+    r"\b(?:bis|vor|before|until|up\s+to)\s+(?:(?:zum|dem|einschließlich|the|end|of|ende|anfang)\s+)*"
+    rf"(?:{_OLD_DAY}|{_DAY_2025}|(?:[^\W\d_]{{3,9}}\s+)?20(?:[01]\d|2[0-5]))\b"
+)
+_SENT_OFF = r"(?:zur\s+post\s+\w+|aufgegeben\w*|(?:ab|ver|über|zu)(?:ge)?(?:sandt|sendet|schickt)\w*|posted|mailed|dispatched|sent)"
+#: The statement is none of this letter's: right before it, a word that takes it back or calls it past ("nicht mehr am",
+#: "statt wie bisher am", "früher: am"; never "nach bisher geltendem Recht am") or a time that has gone ("bis 31.12.2024:
+#: am") …
+_TAKEN_BACK = re.compile(
+    r"\b(?:nicht|statt|anstatt|anstelle|bisher|bislang|früher|vormals|stelle|not|no\s+longer|instead\s+of|previously|formerly)\b:?"
+    r"(?:\s+(?:mehr|wie|bisher|bislang|früher|schon|bereits|als|am|mit|der|dem|den|des|von|on|the|as|to|be|have|been"
+    r"|deemed|considered|delivered|served|notified|received)\b)*\s*$"
+    rf"|{_BY_THEN}\s*[:,)]?\s*(?:(?:war|galt|gilt|es|am|der|mit|dem|den|on|the)\s+)*$",
+    re.IGNORECASE,
+)
+#: … a rule for letters posted by then ("bei Aufgabe zur Post bis 31.12.2024", "vor dem 1. Januar 2025 versandte
+#: Bescheide") …
+_POSTED_BY_THEN = re.compile(
+    rf"{_BY_THEN}\s+(?:(?!\w*(?:fassung|recht|gesetz|geltend|gültig|verfahren|antrag))[^\W\d_]+\s+){{0,3}}?{_SENT_OFF}\b"
+    rf"|(?:{_SENDING_OFF}|\b(?:{_SENT_OFF}|bescheide|letters|decisions))\s+(?:[^\W\d_]+\s+){{0,2}}?{_BY_THEN}",
+    re.IGNORECASE,
+)
+_ONLY_BY_THEN = re.compile(rf"^\s*[(,]?\s*{_BY_THEN}", re.IGNORECASE)
+#: … and the 4th day since ("seit dem 1. Januar 2025 am vierten Tag") …
+_FOURTH_SINCE = re.compile(
+    rf"\b(?:seit|ab|since|from)\s+(?:dem\s+)?(?:{_OLD_DAY}|{_DAY_2025}|20\d\d)\s+(?:[^\W\d_]+\s+){{0,4}}?(?:vierten?|fourth)\b",
+    re.IGNORECASE,
+)
+#: … a rule the sentence quotes to say it is over ("Die Regel, dass … am dritten Tag …, gilt nicht mehr") …
+_RULE_THAT = re.compile(
+    r"\b(?:\w*regel\w*|\w*fiktion|\w*vermutung|vorschrift|rule|provision)\b[^.;]{0,40}?\b(?:dass|wonach|nach\s+der|that)\b",
+    re.IGNORECASE,
+)
+_OVER = re.compile(
+    r"\b(?:nicht\s+mehr|keine\s+anwendung|nicht\s+anwendbar|überholt|aufgehoben|abgeschafft|no\s+longer)\b",
+    re.IGNORECASE,
+)
+#: … an earlier decision's delivery: told in the past ("galt der Bescheid … am dritten Tag"), of a decision dated or posted
+#: then ("Der Ausgangsbescheid vom 05.12.2024 gilt …"), or with the day it gave ("also am 08.12.2024") …
+_WAS = re.compile(r"\b(?:galt(?:en)?|war(?:en)?)\b|\b(?:was|were)\s+(?:deemed|considered)\b", re.IGNORECASE)
+_IS = re.compile(r"\b(?:gilt|gelten|ist|sind|is|are)\b", re.IGNORECASE)
+_EARLIER_DECISION = re.compile(
+    rf"\b\w*(?:bescheid|verfügung|entscheidung|anordnung|beschluss|decision)(?:e?s)?\s+(?:vom|of|dated)\s+{_OLD_DAY}\b"
+    rf"|\b{_OLD_DAY}\s+(?:[^\W\d_]+\s+){{0,3}}?zur\s+post\s+\w+",
+    re.IGNORECASE,
+)
+_GAVE_DAY = re.compile(
+    r"^\s*[,(]?\s*(?:(?:also|mithin|somit|demnach|hier|das\s+ist|dies\s+ist|that\s+is)\s*,?\s*)*"
+    rf"(?:(?:am|der|den|dem|on)\s+)?{_OLD_DAY}\b",
+    re.IGNORECASE,
+)
+#: … the person's own letter ("Ihr Widerspruch gilt am dritten Tag nach …") …
+_THEIR_THING = (
+    r"(?:widerspruch|einspruch|kündigung|schreiben|antrag|klage|brief|antwort|unterlagen|erklärung)"
+)
+_PERSONS_LETTER = re.compile(
+    rf"\bihre?\s+(?:[^\W\d_]+\s+){{0,2}}?{_THEIR_THING}\s+(?:gilt|gelten)\b|\b(?:gilt|gelten)\s+ihre?\s+{_THEIR_THING}\b",
+    re.IGNORECASE,
+)
+#: … or a rule for matters begun by then, in general ("Für Verfahren, die vor dem … begonnen haben, gilt …") or on a
+#: condition ("Wurde Ihr Antrag vor dem … gestellt, gilt …"), that leaves open whether this one is: the 4th day and the
+#: note on an older matter stay (:func:`ordnung.rules.deadlines._older_matter_note`). Never the condition that the letter
+#: is posted ("Versenden wir den Bescheid mit der Post, gilt er …").
+_ANY_MATTER = re.compile(
+    r"\b(?:für|bei|in|for)\s+(?:(?:alle\w*|sämtliche\w*|solche\w*|diejenigen|denjenigen|die|den|all|those)\s+)*"
+    r"(?:\w*verfahren|\w*anträgen?|\w*fällen?|proceedings|procedures|cases|applications)\s*,?\s*(?:die|in\s+denen|deren|that|which|begun)\b"
+    r"|\b(?:für|bei|in)\s+(?:(?:alle\w*|bereits|schon|noch)\s+)*(?:vor|bis)\s+[^.;,]{0,60}?"
+    r"\b(?:begonnenen?|eingeleiteten?|anhängigen?|gestellten?)\s+(?:\w*verfahren|\w*anträgen?)\b",
+    re.IGNORECASE,
+)
+_IF_BEGUN = re.compile(
+    r"(?:\b(?:wenn|falls|sofern|soweit|if|where|provided)\b|(?-i:\b(?:Hat|Haben|Ist|Sind|Wurden?|War|Waren|Sollten?|Has|Was|Did)\b))"
+    r"[^.;,]{0,120}?\b(?:\w*verfahren|\w*antrag|\w*anträge|procedure|proceedings|application)\b[^.;,]{0,120}?"
+    r"\b(?:vor|bis|before)\b",
+    re.IGNORECASE,
+)
+
+
+def _marked(piece: str) -> str:
+    """``piece`` with its written days as one word each, by their time: :data:`_OLD_DAY` to the end of 2024,
+    :data:`_DAY_2025` in 2025, "newdate" after it (and for a day without a year)."""
+    out, at = [], 0
+    for start, end, mention in date_spans(piece):
+        if start < at:
+            continue  # an ambiguous day's second reading, at the same place
+        day = mention.as_date()
+        era = _OLD_DAY if day and day.year < 2025 else _DAY_2025 if day and day.year == 2025 else "newdate"
+        out += [piece[at:start], era]
+        at = end
+    return "".join([*out, piece[at:]])
+
+
+def _around(text: str, masked: str, start: int, end: int) -> tuple[str, str]:
+    """The words of the sentence of ``text[start:end]`` before it and after it (:data:`_STATEMENT_END`, looked for in
+    ``masked``), at most :data:`_STATEMENT_REACH` characters each, with their days marked (:func:`_marked`)."""
+    low = max(0, start - _STATEMENT_REACH)
+    low = max((match.end() for match in _STATEMENT_END.finditer(masked, low, start)), default=low)
+    high = min(len(text), end + _STATEMENT_REACH)
+    stop = _STATEMENT_END.search(masked, end, high)
+    return _marked(text[low:start]), _marked(text[end : stop.start() if stop else high])
+
+
+def _of_another(before: str, after: str) -> bool:
+    """Whether the sentence around a statement of the 3rd day takes it back, limits it to other letters or tells of
+    another one's delivery: see the patterns above."""
+    whole = f"{before} … {after}"
+    return bool(
+        _TAKEN_BACK.search(before)
+        or _POSTED_BY_THEN.search(before)
+        or _POSTED_BY_THEN.search(after)
+        or _ONLY_BY_THEN.match(after)
+        or _FOURTH_SINCE.search(after)
+        or (_RULE_THAT.search(before) and _OVER.search(after))
+        or (_WAS.search(whole) and not _IS.search(whole))
+        or _EARLIER_DECISION.search(whole)
+        or _GAVE_DAY.match(after)
+        or _PERSONS_LETTER.search(whole)
+        or _ANY_MATTER.search(whole)
+        or _IF_BEGUN.search(before)
+    )
+
+
+def states_third_day(pages: Sequence[PageInput]) -> bool:
+    """Whether the letter says itself that it counts as delivered on the 3rd day after it was posted or sent
+    (:data:`_THIRD_DAY`): "Ein mit der Post versandter Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt
+    gegeben", "Die Bekanntgabe gilt mit dem dritten Tage nach Absendung als bewirkt", "Es gilt die
+    Drei-Tage-Fiktion", "This decision is deemed delivered on the third day after posting" — in its visible text, never its
+    hidden text.
+
+    The law counts the 4th day since 2025, but not everywhere nor for every matter (Hessen; an older matter in
+    Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern), and an office may still print its old text: the engine counts
+    the day the letter names (``RuleContext.states_third_day``), the earlier one. So such a sentence only ever makes a date
+    earlier, whoever wrote it. A letter that states the 4th day is not read here: where Ordnung counts the 3rd by the law of
+    a Land, a sentence on the letter never makes the date later.
+
+    Never a sentence about another letter, or one that leaves open whether it holds for this one (:func:`_of_another`)."""
+    for page in pages:
+        text = _text(page)
+        masked = _masked(text, [(start, end, date.min) for start, end, _ in date_spans(text)])
+        for said in _THIRD_DAY.finditer(text):
+            before, after = _around(text, masked, said.start(), said.end())
+            whole = f"{before} {after}"
+            counted = _NOTIFIED.search(whole) or (_DELIVERED_THEN.search(whole) and _COUNTS_AS.search(whole))
+            if counted and not _of_another(before, after):
+                return True
+        for named in _THIRD_DAY_NAMED.finditer(text):
+            before, after = _around(text, masked, named.start(), named.end())
+            whole = f"{before} {after}"
+            on_letters = _NOTIFIED.search(whole) or "fiktion" in named.group().lower()
+            if (
+                on_letters
+                and _APPLIES.search(whole)
+                and not _TURNED_ROUND.search(whole)
+                and not _of_another(before, after)
+            ):
+                return True
+    return False
 
 
 #: An address in Germany by its five-digit postcode and town, wherever it stands in a line: "50667 Köln",
