@@ -98,6 +98,7 @@ from ordnung.ingest.verify import (
     working_day_consistency,
     wrongly_passed,
 )
+from ordnung.ingest.weekdays import WeekdaySlip, find_slip, settle_slip
 from ordnung.models import (
     DOCUMENT_KINDS,
     HIGH_STAKES_KINDS,
@@ -213,7 +214,9 @@ class VerifiedItem:
     (:func:`day_evidence`). ``rivals``: the letter's other statements that date the same obligation
     (:func:`~ordnung.ingest.conflicts.find_rivals`), for :func:`compute_item` to settle. ``notice``: for a to-do
     that dates the objection, the period the letter's own remedy notice gives
-    (:func:`~ordnung.ingest.gaps.notice_rival`), a rival only when it ends weeks earlier."""
+    (:func:`~ordnung.ingest.gaps.notice_rival`), a rival only when it ends weeks earlier. ``slip``: the weekday the
+    letter writes beside the to-do's date, when the calendar says otherwise
+    (:func:`~ordnung.ingest.weekdays.find_slip`), settled there too."""
 
     item: ExtractedItem
     evidence: Evidence
@@ -222,6 +225,7 @@ class VerifiedItem:
     rivals: tuple[Rival, ...] = ()
     day_evidence: Evidence | None = None
     notice: Rival | None = None
+    slip: WeekdaySlip | None = None
 
     @property
     def all_evidence(self) -> list[Evidence]:
@@ -467,7 +471,13 @@ def _verify_item(
         step.set(**facts.quote("item", evidence, check, index=index, reasons=reasons, slot_key=key))
     rivals = find_rivals(item, others, pages)
     return VerifiedItem(
-        item=item, evidence=evidence, reasons=reasons, slot_key=key, rivals=rivals, day_evidence=day
+        item=item,
+        evidence=evidence,
+        reasons=reasons,
+        slot_key=key,
+        rivals=rivals,
+        day_evidence=day,
+        slip=find_slip(item, pages),
     )
 
 
@@ -918,7 +928,8 @@ def own_context(store: Store, item: Item, today: date) -> RuleContext:
 @dataclass(frozen=True)
 class ComputedDate:
     """The rules engine's result for one item. ``conflict``: the letter gives the item another date
-    too; the earlier one was kept (:func:`~ordnung.ingest.conflicts.settle`) and the item is "Please
+    too, or a weekday that does not fit its date; the earlier one was kept
+    (:func:`~ordnung.ingest.conflicts.settle`, :func:`~ordnung.ingest.weekdays.settle_slip`) and the item is "Please
     check" (:func:`checked_evidence`)."""
 
     receipt: ComputationReceipt | None
@@ -1042,13 +1053,28 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
             receipt = receipt.model_copy(
                 update={"rule_ids": [*receipt.rule_ids, "pzu"], "warnings": [*receipt.warnings, *far]}
             )
+    slipped = (
+        settle_slip(
+            receipt,
+            verified.item,
+            verified.slip,
+            ctx,
+            postal_buffer_days=postal_buffer_days,
+            receipt_fixed=fixed,
+            confirmed=verified.evidence.grounding == "user",
+        )
+        if verified.slip is not None
+        else None
+    )
+    if slipped is not None:
+        receipt, fixed = slipped.receipt, slipped.fixed
     source: DueDateSource = "none" if receipt.due_date is None else ("fixed" if fixed else "computed")
     return ComputedDate(
         receipt=receipt,
         due_date=receipt.due_date,
         send_by=receipt.send_by,
         source=source,
-        conflict=settled is not None,
+        conflict=settled is not None or slipped is not None,
         notice=bool(notice) and settled is not None,
     )
 
@@ -1246,8 +1272,8 @@ def _envelope_words(envelope: date | None, ctx: RuleContext, written: date | Non
 
 def checked_evidence(verified: VerifiedItem, computed: ComputedDate) -> Evidence:
     """The item's evidence as stored: not ``value_consistent`` when the letter gives the item two dates
-    (``computed.conflict``) — its quote states only one of them, so the to-do is "Please check"
-    (:func:`needs_check`)."""
+    (``computed.conflict``: another date, or a weekday that is another day's) — its quote states only one of
+    them, so the to-do is "Please check" (:func:`needs_check`)."""
     if not computed.conflict:
         return verified.evidence
     return verified.evidence.model_copy(update={"value_consistent": False})
