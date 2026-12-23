@@ -2026,6 +2026,14 @@ CALENDAR_ENDS = [
         "2027-09-30",
         "2028-03-31",
     ),
+    # a year that ends in February ends on the 28th in a leap year too, the earlier day ("endet am 28.02."); three
+    # months to it, not to the 29th (which would leave until 30 Nov)
+    (
+        {"notice_to": "business_year", "notice_to_month": 2, "notice_value": 3, "notice_unit": "months"},
+        "2027-09-25",
+        "2027-11-28",
+        "2028-02-28",
+    ),
     # never before the contract starts, nor before its first term ends
     (
         {"notice_to": "quarter", "notice_value": 1, "notice_unit": "months", "start_date": "2027-02-01"},
@@ -2190,6 +2198,32 @@ def test_every_day_the_words_leave_open_is_planned_and_the_earliest_counts() -> 
         ],
         check,
     )
+
+
+def test_words_left_open_beside_a_right_to_leave_on_any_day_name_both() -> None:
+    """Read as "any day with three months' notice", a contract has no last day; its words may still mean one. The
+    earliest day they may mean counts, and the note says that it may be left on any day as well."""
+    club = {
+        "category": "membership",
+        "association": True,
+        "start_date": "2021-05-01",
+        "notice_basis": "any_time",
+    }
+    words = {"notice_value": 3, "notice_unit": "months", "notice_left_open": ((9, 30),)}
+    alone = compute_contract(terms(**club, notice_value=3, notice_unit="months"), ctx())
+    # posted today, it should arrive by Thu 1 Oct: three months later
+    assert (alone.cancel_by, alone.earliest_exit) == (None, "2027-01-01")
+    plan = compute_contract(terms(**club, **words), ctx())
+    assert (plan.cancel_by, plan.earliest_exit, plan.confidence) == ("2026-09-30", "2026-12-31", "low")
+    (note,) = [warning for warning in plan.warnings if "more than one way" in warning]
+    assert "or you can leave on any day with notice, the first being Fri 1 Jan 2027" in note
+
+
+def test_words_left_open_without_a_notice_period_give_no_day_and_say_what_is_missing() -> None:
+    club = {"category": "membership", "association": True, "notice_basis": "any_time"}
+    plan = compute_contract(terms(**club, notice_left_open=((9, 30),)), ctx())
+    assert (plan.cancel_by, plan.earliest_exit) == (None, None)
+    assert "The contract's notice period is missing." in plan.warnings
 
 
 def test_notice_to_a_year_s_end_that_may_be_the_contract_s_own_takes_the_earlier_day() -> None:

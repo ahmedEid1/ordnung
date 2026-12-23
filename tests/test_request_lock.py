@@ -495,7 +495,7 @@ def _recorded_prompt_version(key: str) -> str:
 
 
 def harness_expected_drift() -> dict[str, int]:
-    """Every extraction (photos too: the transcript is laid out as pages): the 480 letters' and the two re-asks. And
-    every baseline but the photos', on the splits recorded in every condition (dev, test and dev2): three each for
-    their 112 text letters."""
-    return {"extract": 480 + 2, "eval_baseline": 3 * 112}
+    """Every extraction (photos too: the transcript is laid out as pages): the 638 letters' and the three re-asks. And
+    every baseline but the photos', on the splits recorded in every condition: three each for the 112 text letters of
+    dev, test and dev2 and the 132 of holdout5 and newkinds2."""
+    return {"extract": 638 + 3, "eval_baseline": 3 * (112 + 132)}
