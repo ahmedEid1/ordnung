@@ -325,7 +325,7 @@ The tour in pictures: eight here, ten more one click below. Everything else Ordn
 </tr>
 <tr>
 <td><img src="assets/pay.png" alt="The Pay panel with a GiroCode"><br><b>Pay by scan.</b> For a bank transfer the Pay panel shows a GiroCode (EPC-QR) your banking app scans. Never for a direct debit, a scam or a bill a reminder replaced; a value read from a photo waits until you compare it with the paper, and so does the first code to a payee and IBAN: you compare its details with the letter once, and later bills from the same sender to that account show their code at once.</td>
-<td><img src="assets/ask.png" alt="Ask with a checked answer"><br><b>Ask.</b> Answers about your letters, every date and amount checked against the record it cites. Here the fine's amount, read from a photo, stays in quotation marks as the letter's, and a note says so.</td>
+<td><img src="assets/ask.png" alt="Ask with a checked answer"><br><b>Ask.</b> Answers about your letters, every date and amount checked against the record it cites. Here the fine's amount, read from a photo, isn't confirmed, so the answer leaves it out and sends you to the paper letter.</td>
 </tr>
 <tr>
 <td><img src="assets/week.png" alt="The weekly review, step Pay this week"><br><b>Weekly review.</b> Ten minutes, seven short steps: what's new, what to compare with the paper, pay, post, wait for, decide and file. It ends with "All clear until …" ("All clear for today" when the next thing is due tomorrow) and that next thing, or with what is overdue.</td>
