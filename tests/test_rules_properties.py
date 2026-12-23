@@ -23,6 +23,7 @@ from ordnung.rules.deadlines import RuleContext
 from ordnung.rules.delivery import (
     ALL_SWITCHED,
     FOURTH_DAY_COUNTED,
+    THIRD_DAY_STATED,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     deemed_delivery,
@@ -316,6 +317,54 @@ def test_an_older_matter_never_moves_a_date(
         assert _LEVEL[receipt.confidence] == max(_LEVEL[plain.confidence] - 1, 0)
     else:
         assert receipt.confidence == plain.confidence
+
+
+@given(
+    st.dates(min_value=date(2024, 12, 1), max_value=date(2040, 12, 31)),
+    regions,
+    st.sampled_from(["ao", "vwvfg", "sgbx", None]),
+    st.sampled_from(["de_admin_post", "de_admin_electronic", "de_admin_portal"]),
+    st.integers(min_value=-12, max_value=36).filter(bool),
+    positive_units,
+    natures,
+    st.sampled_from([(), (date(2024, 8, 12),), (date(2026, 1, 5),)]),
+)
+def test_a_letter_that_states_the_3rd_day_never_gets_a_later_date(
+    posted: date,
+    land: str | None,
+    scope: str | None,
+    rule: str,
+    amount: int,
+    unit: str,
+    nature: str,
+    matter_days: tuple[date, ...],
+) -> None:
+    """A letter's text is untrusted: its own statement of the 3rd day only ever makes the date and the send-by date
+    earlier, under any law, and the date it had without the statement is then named."""
+    spec = DateSpec(
+        type="relative",
+        anchor="deemed_delivery",
+        amount=amount,
+        unit=unit,  # type: ignore[arg-type]
+        delivery_rule=rule,  # type: ignore[arg-type]
+        nature=nature,  # type: ignore[arg-type]
+    )
+    context = RuleContext(
+        today=posted,
+        region=land,
+        recipient_region=land,
+        document_date=posted,
+        delivery_scope=scope,  # type: ignore[arg-type]
+        matter_days=matter_days,
+    )
+    plain, said = compute_due(spec, context), compute_due(spec, replace(context, states_third_day=True))
+    assert plain.due_date is not None and said.due_date is not None
+    assert said.due_date <= plain.due_date
+    assert (said.send_by or said.due_date) <= (plain.send_by or plain.due_date)
+    noted = [warning for warning in said.warnings if warning.startswith(THIRD_DAY_STATED)]
+    if said.due_date < plain.due_date:
+        assert len(noted) == 1 and said.confidence != "high"
+        assert amount < 0 or fmt_date(date.fromisoformat(plain.due_date)) in noted[0]
 
 
 @given(

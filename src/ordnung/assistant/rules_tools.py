@@ -218,7 +218,8 @@ REALSTEUER_HINT = (
 )
 OLDER_MATTER_HINT = (
     "If the letter gives a day before {switched} on which its matter began (the application, the objection, the "
-    "hearing), the deadline is {due}, the earlier one the warning names."
+    "hearing), or says itself that it counts as delivered on the 3rd day after posting, the deadline is {due}, the "
+    "earlier one the warning names."
 )
 UNCHECKED_DAY_HINT = (
     "Pass document_date: the engine checks a stated posting or delivery day against the letter's date "
