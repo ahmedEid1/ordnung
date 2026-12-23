@@ -278,7 +278,7 @@ def _recorded_on(root: Path) -> set[str]:
     }
 
 
-@pytest.mark.slow  # replays or records a whole run: once, in backend-slow, without coverage
+@pytest.mark.slow  # replays or records a whole run: once, in the slow job, without coverage
 def test_the_live_smoke_checks_a_repeat_against_run_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

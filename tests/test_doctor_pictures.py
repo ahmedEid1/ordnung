@@ -4,8 +4,8 @@ line for this system; a Tesseract Ordnung can't use (too old, no German, didn't 
 Settings or by ``ORDNUNG_OCR=off`` is info too (the variable wins). The same row, as a state, is what
 ``GET /api/health`` reports for Settings' card (:func:`ordnung.doctor.picture_text_status`).
 
-The other-systems CI job runs this file on macOS and Windows, where Tesseract is missing: there the real lookup
-gives *Not installed (optional)* with that system's line."""
+CI runs this file on Windows and, weekly, macOS (scripts/check_system.py), where Tesseract is missing: there the real
+lookup gives *Not installed (optional)* with that system's line."""
 
 from __future__ import annotations
 

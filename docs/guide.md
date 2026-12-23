@@ -67,8 +67,8 @@ ready, without a restart; meanwhile search finds it by the words in its PDF.
 
 <details><summary>Which systems CI tests</summary>
 
-CI tests Ordnung on Linux, with a real Tesseract for text in pictures. A CI job on macOS and Windows (Windows on
-every pull request, both on main and weekly, required to pass) installs Ordnung, checks the demo and
+CI tests Ordnung on Linux, with a real Tesseract for text in pictures. A job on Windows (on every pull request and
+on main) and one on macOS (weekly) installs Ordnung, checks the demo and
 `ordnung doctor`, and runs the tests of the code that differs there: the data-folder lock, durable writes, hand-off
 sync, phone access's network lookups and certificates, autostart entries, app-menu shortcuts, backups and text in
 pictures (looking for Tesseract, which isn't installed there). The other tests, desktop notifications, starting at a
@@ -193,7 +193,7 @@ doesn't add the demo, which opens with `ordnung demo`.
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` or `ORDNUNG_OCR`: when one is set in your terminal,
   `ordnung shortcut` prints the `setx` command that sets it for your account.
 
-CI's job on macOS and Windows tests the files the shortcut writes there, and on Windows that the shell
+CI's jobs on Windows and macOS test the files the shortcut writes there, and on Windows that the shell
 reads its target and opens it; opening it from the desktop's own menu isn't tested on any system.
 
 ### On your phone

@@ -3,7 +3,7 @@
 It moves on this connection's writes to the letters, pages, to-dos, contracts, senders, cases and the
 profile (counted by temporary triggers that live in the open connection only), on any other connection's
 commit and on a schema change; Ask's own writes (usage log, chat, activity, settings) leave it as it was.
-Plain SQLite only, no Linux paths: meant for CI's other-systems job too, since the Pythons on macOS and
+Plain SQLite only, no Linux paths: meant for scripts/check_system.py too, since the Pythons on macOS and
 Windows bundle other SQLite builds.
 """
 

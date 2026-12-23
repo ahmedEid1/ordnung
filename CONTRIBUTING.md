@@ -108,57 +108,17 @@ of its own on ports 8799 to 8802, with throwaway data folders; `web/e2e/env.ts` 
 `E2E_GROUP=<name>` runs one group of its projects (`E2E_GROUPS` in `web/e2e/env.ts`) on fresh servers of its own,
 only the ones that group uses; CI runs the groups side by side.
 
-<details>
-<summary>How long CI takes, job by job</summary>
-
-CI runs its jobs side by side, none waiting for another.
-
-- **The whole run.** A whole run took 40 to 50 minutes with each suite in one process and 13 to 16 once the
-  suites ran in parallel; with every published number replayed in a job of its own and the slow tests in two, a
-  pull request's run took 10 to 12 (the runs of 19 November 2026, on which the minutes here were measured unless
-  another day is named; where two are given, they are the shortest and the longest of that day, and the same job
-  can take half as long again on another runner). With what the paragraphs below describe it takes 8 to 9: 8.3,
-  8.5 and 9.1 minutes in the three runs of 25 November 2026, the last two with every job started within 52
-  seconds. What sets the time now is the runner a job happens to get: the lowest versions' job took 6.3, 8.5 and
-  5.4 minutes in those runs, the longest slow tests 5.7, 7.9 and 9.0.
-- **The slow tests.** The slow tests took 10 as one job, and 15 on a slower runner, where every test ran about
-  1.6 times as long (three runs of five that day): they run as two jobs side by side, each with about half the
-  work, the seven files with the longest tests in one (5 to 6 minutes, most of it the kill test of
-  `tests/test_sync_pull_process.py`) and every other slow test in the other (4 to 5 minutes).
-- **End to end.** The end-to-end job waits for no other job: its legs, one for each group of Playwright's
-  projects or part of one, took 7 to 12 as four legs; the layout guards took 23 as one leg and up to 12 as the
-  first of two halves, so they run in four parts (Playwright's `--shard`, each part on a demo of its own: a layout
-  file sets up what it needs and relies on no file before it), and the layout sweep has a group of its own: seven
-  legs. In the first run with eight legs (25 November 2026), one of them the evaluation's report page, since
-  retired, they took 3 to 7.
-- **The other jobs.** The backend's 3.12 leg, which measures the coverage, took 7 to 12 as one leg: it runs as
-  two halves side by side, each on half of the test files, and a short job adds up their coverage and holds the
-  sum to the floors (in the first run the halves took 9 and 6 minutes, the adding up 20 seconds, and the whole
-  run 9.5). The backend's other legs (Python 3.13 and 3.14, and on `main` 3.11) take 4 to 6, the lowest versions
-  (and, weekly, the newest) 5 to 8, the frontend 4 to 7; lint and types, the wheel and the dependency audit take
-  under a minute each. On a pull request Python 3.11 is tested in the lowest versions' job alone, which runs the
-  same tests on 3.11: with its own leg as well, a pull request's run had 21 jobs of several minutes for the 20
-  GitHub runs at once, and the one left waiting started about four minutes late, whichever it happened to be
-  (25 November 2026). With 20, every job starts within the minute the three short ones take. The replayed benchmark's gates run one after another: with the replay without the Land and the
-  Ask benchmark's gates among them, both since retired from CI, they took 7.5 to 8.5 (25 November 2026).
-- **Windows and macOS.** Windows runs on every pull request too, with the tests of the code that differs per
-  system (`PER_SYSTEM_TESTS` in `tests/test_ci_workflow.py`), and has to pass, as Linux does. Those tests run in
-  one process, and as one job Windows took 6.6 to 9.9 minutes (three runs, 25 November 2026), mostly the sync
-  tests: it runs in two parts side by side, the sync files from a to c (the crash tests among them) in one, every
-  other file and the wheel's checks in the other. macOS (3 to 6 minutes) runs the same tests as one job on
-  `main`, weekly and when the workflow is started by hand, not on a pull request: on one pull request of three its
-  runner was 10 minutes in coming, and on another none came in 15 minutes, the job was cancelled and the run
-  failed with every other job passed. The weekly run asks for an Apple silicon Mac, the others for an Intel one: on
-  23 December 2026 five of six jobs got no Apple silicon machine.
-
-</details>
+CI (`.github/workflows/ci.yml`) runs its jobs side by side, none waiting for another: the end-to-end job waits for no
+other job either. `weekly.yml` checks on Mondays, or when you start it by hand, what can break without a change here:
+the newest version of every dependency, macOS, the rules' age and the real Claude Code. Windows and macOS run
+`scripts/check_system.py`: the wheel installed and run, and the tests of the code that differs per system.
 
 ## Checks
 
 `make check` runs what most changes need: ruff (lint and format) and mypy (strict, over the package,
 `evals/` and `scripts/`), the backend tests in parallel processes (the fast ones with coverage, then the slow
 ones), and the web app's ESLint, type check and Vitest tests. CI runs more; run the ones near your change before
-you open a pull request. These are CI's commands and thresholds (`.github/workflows/ci.yml`):
+you open a pull request. These are CI's commands and thresholds:
 
 ```bash
 make check
@@ -400,8 +360,8 @@ check shows in the numbers at once, and costs nothing.
   major version (`actions/checkout@v7`), and `release.yml` pins each to a commit with its version beside it;
   keep both on the same major (`tests/test_release_workflow.py` compares them). `demo.yml`, which publishes
   the online demo, names them as `ci.yml` does (`tests/test_demo_workflow.py`).
-- **Weekly**: CI's weekly "latest" job tests every Python package at its newest version, and its dependency audit
-  checks `constraints.txt` and the web app's packages for known vulnerabilities.
+- **Weekly**: `weekly.yml` tests every Python package at its newest version. `make audit` checks `constraints.txt` and
+  the web app's packages for known vulnerabilities, there and on every pull request.
 
 ## Commits and pull requests
 

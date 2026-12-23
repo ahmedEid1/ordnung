@@ -164,8 +164,8 @@ src/ordnung/            (the main modules; the package itself is the complete li
 web/            React + TS + Vite + Tailwind v4 source
 scripts/        generated data: make_sample_life.py (+ samplelife/; the demo's sample life), gen_mock_*.py (the
                 static demo's), make_*_fixture.py (end-to-end fixtures), make_postcode_table.py (the postcode table);
-                the README's media: capture.sh (web/scripts/capture.mjs); releases and CI's weekly checks:
-                release_notes.py, check_rules_age.py, check_claude_flags.py; the evaluation:
+                the README's media: capture.sh (web/scripts/capture.mjs); releases and CI's checks:
+                release_notes.py, check_system.py, check_rules_age.py, check_claude_flags.py; the evaluation:
                 deadline_check_ablation.py, build_final_facts.py
 evals/          the benchmark: letters, runner, recordings, results and report (evals/README.md#layout)
 docs/           every document, by its reader in docs/README.md; decisions/ (the ADRs), assets/ (the README's and the

@@ -9,13 +9,12 @@ Most of the rest of what README states is pinned where the fact lives (``tests/t
 
 from __future__ import annotations
 
-import json
 import re
 import tomllib
 from pathlib import Path
 
 from ordnung.secretary.triggers import Ledger
-from test_ci_workflow import _workflow
+from test_ci_workflow import _jobs
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
@@ -104,18 +103,8 @@ def test_the_readme_s_one_diagram_is_a_mermaid_flowchart_of_a_letter_s_way() -> 
 
 def test_the_readme_s_python_version_is_the_oldest_pyproject_allows() -> None:
     """The install names the oldest Python that pyproject.toml's ``requires-python`` allows, which is the oldest CI
-    tests (the backend job's Pythons are two lists, a pull request's and every other event's: tests/test_ci_workflow.py
-    says why a pull request tests the oldest in the lowest versions' job alone)."""
-    jobs = _workflow()["jobs"]
-    on_pull_request, versions = (
-        json.loads(listed)
-        for listed in re.findall(r"'(\[[^']*\])'", jobs["backend"]["strategy"]["matrix"]["python"])
-    )
-    (lowest,) = [
-        s["with"]["python-version"] for s in jobs["lowest"]["steps"] if "setup-uv" in s.get("uses", "")
-    ]
-    assert sorted({lowest, *on_pull_request}) == versions, "a pull request tests every Python main does"
-    oldest = versions[0]
+    tests."""
+    oldest = _jobs()["backend"]["strategy"]["matrix"]["include"][0]["python"]
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["requires-python"] == f">={oldest}"
     assert f"You need Git, Python {oldest} or newer," in _plain(_readme())

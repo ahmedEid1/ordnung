@@ -139,25 +139,21 @@ def test_mypy_is_strict_on_the_rules_engine() -> None:
 
 def test_the_ci_gates_row_says_where_each_test_suite_runs() -> None:
     """docs/architecture.md's *CI gates* row: the backend tests run on each Python of the backend job's matrix, and
-    Vitest once, in the frontend job on its Node version; neither suite is said to run on every Python. The
-    matrix's Pythons are two lists, a pull request's and every other event's (main): the row names main's, and
-    says which of them a pull request tests in the lowest versions' job alone."""
+    Vitest once, in the frontend job on its Node version; neither suite is said to run on every Python. The oldest
+    Python runs them with the lowest supported versions, the others with the pinned ones."""
     import yaml
 
     jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))["jobs"]
-    on_pull_request, versions = (
-        json.loads(listed)
-        for listed in re.findall(r"'(\[[^']*\])'", jobs["backend"]["strategy"]["matrix"]["python"])
-    )
+    legs = jobs["backend"]["strategy"]["matrix"]["include"]
+    versions = [leg["python"] for leg in legs]
+    assert [leg["python"] for leg in legs if "lowest-direct" in leg["versions"]] == versions[:1]
     frontend = jobs["frontend"]["steps"]
     (node,) = [step["with"]["node-version"] for step in frontend if "setup-node" in step.get("uses", "")]
     assert any(step.get("run") == "npm test" for step in frontend)
     testing = _section((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"), "## Testing strategy")
     (row,) = [_flat(line) for line in testing.splitlines() if line.startswith("| CI gates |")]
     tested = ", ".join(versions[:-1]) + f" and {versions[-1]}"
-    assert f"the backend tests on Python {tested} with the versions pinned in constraints.txt" in row
-    (left_out,) = [python for python in versions if python not in on_pull_request]
-    assert f"on a pull request {left_out} runs in that job alone" in row
+    assert f"the backend tests on Python {tested} ({versions[0]} with the lowest supported versions," in row
     assert f"Vitest on Node {node}," in row
     assert "both test suites" not in row
 
@@ -2342,7 +2338,6 @@ def test_the_launchers_the_docs_describe_are_the_ones_ordnung_shortcut_writes(tm
     """The guide, SPEC and ADR 0013 against ``ordnung.shortcut`` (the launcher package): where each launcher
     goes, that the Linux entry asks for a terminal, what it runs, the Windows link's mark, the command's
     options, and that CI's macOS and Windows job runs the shortcut's tests (the guide)."""
-    import yaml
     from typer.testing import CliRunner
 
     from ordnung.cli import app
@@ -2363,9 +2358,7 @@ def test_the_launchers_the_docs_describe_are_the_ones_ordnung_shortcut_writes(tm
     help_text = CliRunner().invoke(app, ["shortcut", "--help"], env={"NO_COLOR": "1", "TERM": "dumb"}).output
     for option in ("--remove", "--dry-run", "--port"):
         assert option in help_text, option
-    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
-    steps = " ".join(str(step.get("run", "")) for step in ci["jobs"]["other-systems"]["steps"])
-    assert "tests/test_shortcut.py" in steps
+    assert '"tests/test_shortcut.py"' in (ROOT / "scripts" / "check_system.py").read_text(encoding="utf-8")
     assert "autostart entries, app-menu shortcuts, backups and text in pictures" in _flat(_guide())
 
 
@@ -2548,7 +2541,7 @@ def test_the_docs_say_the_windows_link_names_its_target(tmp_path: Path) -> None:
     text = _without_a_terminal()
     assert "may show no target" not in text and "Properties" not in text
     assert (
-        "CI's job on macOS and Windows tests the files the shortcut writes there, and on Windows that the shell "
+        "CI's jobs on Windows and macOS test the files the shortcut writes there, and on Windows that the shell "
         "reads its target and opens it;"
     ) in text
     assert (

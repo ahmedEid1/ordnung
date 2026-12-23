@@ -47,7 +47,7 @@ DATASET = ROOT / "evals" / "dataset"
 MODEL = "claude-sonnet-5"
 RECORDED = ROOT / "evals" / "recorded" / MODEL
 #: Replays every recorded reading (about 45 s; five times that under coverage): CI runs it once, in the job of the
-#: longest slow tests, without coverage (``.github/workflows/ci.yml``).
+#: slow tests, without coverage (``.github/workflows/ci.yml``).
 pytestmark = pytest.mark.slow
 #: The letters whose recorded first reading came back incomplete: only its required fields, and no to-do for the
 #: objection its own remedy names.

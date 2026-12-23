@@ -4,7 +4,7 @@ Ordnung's own launcher, its state, the command, and ``serve --from-shortcut``, w
 
 The launchers of every system are planned and written on every system. What needs the real system —
 macOS opening the bundle, Windows reading and opening the ``.lnk`` — is skipped elsewhere and runs in
-CI's other-systems job, which runs this whole file on macOS and Windows."""
+scripts/check_system.py, which runs this whole file on macOS and Windows."""
 
 from __future__ import annotations
 
