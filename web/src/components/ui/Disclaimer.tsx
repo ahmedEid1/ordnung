@@ -135,7 +135,7 @@ export interface DisclaimerProps {
 }
 
 /**
- * Point-of-use legal disclaimer: "Based on the law as of 25 Sep 2026. Not legal advice. Not
+ * Point-of-use legal disclaimer: "Based on the law as of 23 Dec 2026. Not legal advice. Not
  * reviewed by a lawyer." Show wherever dates are computed or letters are drafted. The date is the
  * backend's `rules_last_checked` (the day the rules catalog was checked against the law).
  */

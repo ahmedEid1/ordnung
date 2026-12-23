@@ -65,7 +65,7 @@ export const TEMPLATES: TemplateConfig[] = [
       { name: "subject_matter", type: "text", label: "What did you order or sign up for?", placeholder: "e.g. Kaffeemaschine KM-200", required: true, need: "what you ordered" },
       { name: "ordered_on", type: "date", label: "Ordered or signed on", when: "past" },
       { name: "received_on", type: "date", label: "Goods received on", hint: "For goods, the 14 days start when they arrive.", when: "past" },
-      { name: "instructions_missing", type: "checkbox", label: "I was never told about my right to withdraw", hint: "Then it can last up to 12 months and 14 days." },
+      { name: "instructions_missing", type: "checkbox", label: "I was never told about my right to withdraw", hint: "Then it can last up to 12 months and 14 days — for loans and insurance possibly longer." },
     ],
     wishes: "e.g. Please refund the money to my card.",
   },

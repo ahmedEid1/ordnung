@@ -575,7 +575,10 @@ async def test_proof_missing_stays_when_the_person_only_says_it_was_answered(
     sent.mark_answered(ctx.store, letter.id, TODAY)
     assert ctx.store.get_item(followup_item_id(letter.id)).status == "done"  # type: ignore[union-attr]
     (idea,) = _ideas(ctx, "proof_missing")
-    assert "courts have accepted as a sign" in idea.body and "that is what shows it did" not in idea.body
+    assert (
+        "evidence that a letter arrived, not certain proof" in idea.body
+        and "that is what shows it did" not in idea.body
+    )
     assert _ideas(ctx, "proof_missing", today=date(2027, 12, 2)) == []
     overview = sent.overview(ctx.store, letter.id, TODAY)
     assert any("Auslieferungsbeleg" in line for line in overview.missing)

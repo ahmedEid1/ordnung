@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import pytest
 from scripts.check_rules_age import MAX_AGE_DAYS, main, stale_warning
 
-from ordnung.rules.catalog import LAST_CHECKED, PENDING_CHANGES, PendingChange
+from ordnung.rules.catalog import LAST_CHECKED, PENDING_CHANGES, RULES, PendingChange
 
 CHECKED = date.fromisoformat(LAST_CHECKED)
 
@@ -39,10 +39,16 @@ def test_the_warning_says_what_to_update_for_each_pending_change() -> None:
         "and docs/deadline-rules.md, then update LAST_CHECKED in src/ordnung/rules/catalog.py.\n"
         "Pending changes to re-check:\n"
         "- A new rule on notice periods. Status as of 2026-01-01: In committee. Rules: bgb_573c, bgb_574b. "
-        "When it passes, update the notice cards."
+        "What to update: the notice cards."
     )
     assert stale_warning(date(2026, 1, 1), date(2026, 6, 1), []) == warning.split("\n", 1)[0]
     assert stale_warning(date(2026, 1, 1), date(2026, 3, 31), [change]) is None
+
+
+def test_every_pending_change_names_real_rules_and_a_source() -> None:
+    for change in PENDING_CHANGES:
+        assert change.rule_ids and all(rule_id in RULES for rule_id in change.rule_ids), change.change
+        assert change.source.startswith("https://"), change.change
 
 
 def test_mecklenburg_vorpommerns_portal_rule_is_pending() -> None:

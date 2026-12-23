@@ -35,6 +35,7 @@ from ordnung.rules.delivery import (
     LAND_EMAIL_UNCONFIRMED,
     MAY_BE_PUBLIC_KINDS,
     MAY_COUNT_THREE_DAYS,
+    PORTAL_TAX_PROVISION_ONLY_FROM,
     VWVFG_FOUR_DAY_FROM,
     VWVFG_OLD_PROCEDURES,
     DeliveryChannel,
@@ -1928,6 +1929,7 @@ def _act_by(
 def _late_receipt_note(
     ctx: RuleContext,
     trace: Trace,
+    posted: date,
     event: date,
     due: date,
     period: _Count,
@@ -1936,13 +1938,27 @@ def _late_receipt_note(
 ) -> None:
     """The note on a confirmed arrival after the deemed delivery day: the date from it, once shown.
 
-    None when the arrival day gives the same date (a weekend or holiday between the two days).
+    None when the arrival day gives the same date (a weekend or holiday between the two days). A tax decision made
+    available in ELSTER from 2026 (``posted``) names no later date: opening it later moves nothing (§ 122a Abs. 4 AO).
     """
     received = ctx.received_date if ctx.received_confirmed else None
     if received is None or received <= event:
         return
     alt = _date_from(received, period, region, shift)
     if alt == due:
+        return
+    if "ao_122a_4" in trace.rule_ids and posted >= PORTAL_TAX_PROVISION_ONLY_FROM:
+        late = (
+            " If you missed it through no fault of your own, ask the tax office at once to accept a late objection "
+            "(Wiedereinsetzung, § 110 AO)."
+            if due < ctx.today and "ao_355" in trace.rule_ids
+            else ""
+        )
+        trace.warnings.append(
+            f"{TOLD_ARRIVAL} {fmt_date(received)}. That doesn't move this deadline if the decision was put in ELSTER or "
+            "another portal: it counts as delivered on the 4th day after that, whenever you opened it or saw the email "
+            f"(§ 122a Abs. 4 AO). If it came by post, a later arrival you can show (keep the envelope) can move it.{late}"
+        )
         return
     trace.warnings.append(
         f"{TOLD_ARRIVAL} {fmt_date(received)}, after the day we counted it as delivered "
@@ -2544,7 +2560,7 @@ def _compute_relative(
             check_regional_holidays(trace, [raw_end], later=False)
     if uses_delivery and not backward:
         _stated_posting_note(read, ctx, trace, anchor, due, postal_buffer_days)
-        _late_receipt_note(ctx, trace, event, due, count, place, shift)
+        _late_receipt_note(ctx, trace, anchor.day, event, due, count, place, shift)
         _older_matter_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
         _newer_matter_note(ctx, trace, due, periods, place, shift)
         _abroad_note(ctx, trace, periods, place, shift)

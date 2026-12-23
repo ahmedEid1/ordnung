@@ -42,6 +42,9 @@ DeliveryChannel = Literal["post", "electronic", "portal"]
 
 #: First posting day under the 4-day rule (PostModG, Art. 97 § 1 Abs. 15 EGAO).
 FOUR_DAY_RULE_FROM = date(2025, 1, 1)
+#: First day of § 122a Abs. 4 AO as it stands: a tax decision in ELSTER counts from the day it was made available,
+#: whatever day the person was told of it or opened it (Art. 97 § 28 Abs. 2 EGAO).
+PORTAL_TAX_PROVISION_ONLY_FROM = date(2026, 1, 1)
 
 _SCOPE_BY_PARTY_KIND: dict[str, DeliveryScope] = {
     "tax_office": "ao",

@@ -27,7 +27,7 @@ export const TEST_HEALTH: Health = {
   backend: "fake",
   claude: { installed: true, version: "test", path: null, ok: true, detail: null, needs_version: null },
   model_pinned: null,
-  rules_last_checked: "2026-09-25",
+  rules_last_checked: "2026-12-23",
   checks: [],
   client: "computer",
   picture_text: null,

@@ -3073,7 +3073,7 @@ export const MOCK_WEEK: WeeklySession = {
           "party_name": "FitWell Studios",
           "doc_id": "doc_gym_price",
           "status": "sent",
-          "note": "Ask Deutsche Post for a copy of the delivery record (Auslieferungsbeleg) — they issue it only within 15 months of posting, so best right after delivery — or keep the return receipt (Rückschein) if you sent it with one. The online tracking status alone was not accepted as proof that a letter arrived (BAG 2 AZR 68/24).",
+          "note": "Ask Deutsche Post for a copy of the delivery record (Auslieferungsbeleg) — they issue it only within 15 months of posting, so best right after delivery — or keep the return receipt (Rückschein) if you sent it with one. The online tracking status alone was not accepted as proof that a letter arrived (BAG 2 AZR 68/24), nor was the delivery record of an Einwurf-Einschreiben under the procedure used until mid-2026 (BAG 2 AZR 184/25): it is evidence, not certain proof.",
           "tone": "warn",
           "overdue": false,
           "item": null

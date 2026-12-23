@@ -85,7 +85,7 @@ const entries: GlossaryEntry[] = [
   {
     term: "Rundfunkbeitrag",
     translation: "broadcasting fee",
-    explanation: "The mandatory fee per household for public TV and radio (€18.36 per month in 2026).",
+    explanation: "The mandatory fee per household for public TV and radio (€18.36 per month as of December 2026).",
   },
   {
     term: "Semesterbeitrag",
@@ -105,7 +105,7 @@ const entries: GlossaryEntry[] = [
   {
     term: "Einschreiben",
     translation: "registered letter",
-    explanation: "A tracked letter. \"Einwurf-Einschreiben\" proves delivery to the mailbox — keep the receipt.",
+    explanation: "A tracked letter. \"Einwurf-Einschreiben\" is put in the mailbox: keep the posting receipt and ask for the delivery record — evidence that it arrived, not certain proof.",
   },
 ];
 

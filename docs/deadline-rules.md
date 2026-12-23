@@ -3,7 +3,7 @@
 Every rule Ordnung's engine applies to a date, with its source, for anyone who wants to check a date Ordnung
 computed or change a rule.
 
-> **Not legal advice.** This page describes the law as of **25 September 2026** (`LAST_CHECKED` in
+> **Not legal advice.** This page describes the law as of **23 December 2026** (`LAST_CHECKED` in
 > `src/ordnung/rules/catalog.py`). It was researched and cross-checked against the statutes and court
 > decisions linked below, but it has **not been reviewed by a lawyer**. When a date really matters —
 > a court case, a fine, your residence permit — get advice (Verbraucherzentrale, Studierendenwerk,
@@ -16,7 +16,7 @@ computed or change a rule.
 - **The model never computes a date:** Claude returns what the letter says, and the rules engine turns it into a
   date with a receipt, "Why this date?" (below).
 - **A letter an authority posts counts as delivered on the 4th day after posting for most senders** (the 3rd if
-  posted before 1 January 2025). Some states switched later, and Hessen and the Saarland count the 3rd: for a state
+  posted before 1 January 2025). Some states switched later, Hessen counts the 3rd and the Saarland may: for a state
   authority whose state it doesn't know, Ordnung counts the 4th and names the earlier deadline from the 3rd ("please
   check"), or counts the 3rd when the letter points to Hessen or the Saarland ([§5](#5-deemed-delivery-bekanntgabefiktion)).
 - **A deadline that ends on a weekend or holiday usually moves to the next working day;** a notice period never
@@ -73,7 +73,8 @@ A rule changed here is changed there too, with the prompt's `version` bumped
 holiday the engine knows, and recomputes its examples with the engine).
 Its version 11 is the one the published run was read with, and its recorded answers belong to it, so what was added
 since waits for the next recording: the 3rd delivery day a letter states for itself, the days a letter leaves out of its
-own working days, a weekday that doesn't fit its date, and more wordings for the day a letter was served.
+own working days, a weekday that doesn't fit its date, more wordings for the day a letter was served, and the
+changes of 23 December 2026.
 
 ---
 
@@ -82,7 +83,7 @@ own working days, a weekday that doesn't fit its date, and more wordings for the
 **Missing a deadline is far worse than acting early.** Whenever something is uncertain, the engine
 computes the **earliest plausible date**, lowers the confidence and says why. One exception is deliberate: an
 authority whose Land is unknown is counted with the 4th day of federal law and of 14 of the 16 Länder, and the
-earlier deadline from the 3rd day that Hessen and the Saarland count is named beside it, at lower confidence (row
+earlier deadline from the 3rd day, which Hessen counts and the Saarland may, is named beside it, at lower confidence (row
 below). Concretely:
 
 | Uncertainty | What Ordnung does |
@@ -90,7 +91,7 @@ below). Concretely:
 | Holiday region of the sender unknown | Uses only nationwide holidays: counted forward, a regional holiday could only make the deadline *later*. A period counted back in working days or *Werktage* ("fünf Arbeitstage vor dem Termin") is counted in every Land's calendar, and the **earliest** date any Land gives is shown: a holiday of some Länder among the days counted is no working day there (`medium`; the note names the holiday and the date with nationwide holidays only) — confirming the Land can only make it later. Up to this version the nationwide date was shown, a working day late where the holiday holds, with a warning only. The safe date of a deadline that never moves (a notice period, a date counted back in weeks or months) could still be *earlier* there: flagged (`medium`), "act a working day before it". |
 | Payment to a company or person, payer's Land unknown | Uses only nationwide holidays (money is owed at the payer's home, §§ 269, 270 Abs. 4 BGB). |
 | Posting day unknown | Uses the date printed on the letter (the real posting day can only be the same or later). |
-| Letter arrived later than the deemed delivery day | Keeps the earlier deadline; shows the later one as "only if you can show it" (keep the envelope). |
+| Letter arrived later than the deemed delivery day | Keeps the earlier deadline; shows the later one as "only if you can show it" (keep the envelope). Not for a tax decision in ELSTER from 2026: opening it later moves nothing (§ 122a Abs. 4 AO). |
 | Letter says a later posting day than its date ("Zur Post gegeben am …", "Postausgang: …", "Der Bescheid ist am … an Sie abgesandt worden") | Counts from that day, which the letter states for itself — found in code on its own visible text beside a word for sending it, at most 14 days after its date, the only such day, and never one the reading contradicts; or named by the reading, written on the letter's visible text (not as the day it was received or delivered), at most 14 days after its date, where code found no posting day. A warning names the date counted from the letter's date ("acting by then is on time either way"). Otherwise keeps the letter's date, says why, and lowers the confidence (`medium`, "please check"): the later day may be the real one. |
 | Reading names a posting day before the letter's date | Counts from it (the earlier day) but lowers the confidence (`medium`, "please check") unless the letter states that day itself: a letter is posted on its date or later. |
 | Fixed objection, payment or declaration date on a Saturday, Sunday or holiday | Keeps the date as written (the earlier one; an authority may have set that very day) and says it may legally move to the next working day (`medium`, "please check"). Not for a day someone said never moves (`shift_rule: none`) nor a payment collected, paid in or paid on site: a note only. |
@@ -430,7 +431,8 @@ Only the *end* of the following objection period moves in every scope.
 portal). A portal decision of a general authority — or of a sender whose law is unknown — counts as
 delivered the day after download (§ 41 Abs. 2a VwVfG); unless the download day is known, Ordnung
 takes the day it was made available as the earliest download. Tax portals use the 4th day after
-provision (§ 122a Abs. 4 AO), social-law portals the 4th day after the notification (§ 37 Abs. 2a SGB X).
+provision (§ 122a Abs. 4 AO), whatever day the person opened it; for a couple with one address, provision in one
+partner's account is enough for both unless one of them asked for paper (§ 122 Abs. 7 S. 2 AO). Social-law portals use the 4th day after the notification (§ 37 Abs. 2a SGB X).
 
 **The Länder.** Authorities of a Land apply their own VwVfG or the federal one by reference; the gazettes were
 checked on 4 Nov 2026, for Bremen and Sachsen-Anhalt, whose gazettes could not be reached, the Landtag's record of
@@ -450,7 +452,7 @@ of its law in a bill the Landtag adopted (below).
 | Niedersachsen | 4th from 1 Jan 2025 (federal VwVfG) | § 1 NVwVfG of 3 Dec 1976 (Nds. GVBl. S. 311), last amended by the act of 22 Sep 2022 (Nds. GVBl. S. 589), voris.wolterskluwer-online.de |
 | Nordrhein-Westfalen | 4th from 1 Jan 2025 (§ 97: posting decides) | §§ 41, 97 VwVfG NRW (GV. NRW. 2024 S. 1184), recht.nrw.de |
 | Rheinland-Pfalz | 4th from 1 Jan 2025 (federal VwVfG, dynamic reference, as the government's bill states it; § 3 Abs. 1 LVwVfG not read) | § 1 Abs. 1 LVwVfG as stated in the reasoning of Landtag RP Drs. 14/2221 (adopted unanimously, PlPr 14/51; GVBl. 2003 Nr. 11 S. 155); mdi.rlp.de; Bürgerschaft Bremen Drs. 21/299 |
-| Saarland | 3rd (not confirmed: its 2025 act could not be read) | Gesetz vom 27.08.2025, Amtsbl. 2025 Nr. 38 S. 854 (Landtag Drs. 17/1587), not read: every Saarland host refused |
+| Saarland | 3rd (not confirmed, the cautious count: since 15 Oct 2025 its act probably refers to the federal VwVfG, the 4th day — so the bill and later commentary, but the act itself could not be read, last tried on 23 Dec 2026) | Gesetz vom 27.08.2025, Amtsbl. 2025 Nr. 38 S. 854 (Landtag Drs. 17/1587), not read: every Saarland host refused |
 | Sachsen | 4th from 1 Jan 2025 (federal VwVfG "in der jeweils geltenden Fassung") | § 1 SächsVwVfZG, revosax.sachsen.de |
 | Sachsen-Anhalt | 4th from 1 Jan 2025 (federal VwVfG "in der jeweils geltenden Fassung"; checked against the Landtag record) | § 1 Abs. 1 VwVfG LSA of 18 Nov 2005 (GVBl. LSA S. 698, 699); Landtag LSA Drs. 4/1838, 4/2412 |
 | Schleswig-Holstein | 4th from 1 Jan 2025 | § 110 Abs. 2 LVwG; Art. 1 Nr. 2, Art. 2 Abs. 2 of the act of 13 Dec 2024, GVOBl. 2024 Nr. 15 S. 934, 936 |
@@ -458,7 +460,7 @@ of its law in a bill the Landtag adopted (below).
 
 Before a Land's switch its old law counts the 3rd day. For the Saarland, whose act of 2025 could not be read,
 Ordnung uses the **3rd day** with `medium` confidence (SPEC § 21). When the Land is unknown it counts the **4th
-day**, the rule of the federal VwVfG and of every Land but Hessen and the Saarland, and, when the 3rd day gives an
+day**, the rule of the federal VwVfG and of every Land but Hessen (the Saarland's is not confirmed), and, when the 3rd day gives an
 earlier deadline, a warning names that deadline with its own send-by date ("If it is in Hessen or the Saarland …",
 `medium`, `vwvfg_land_days`): an unknown Land is far more often one of the fourteen, and counting the 3rd day made
 their letters' deadlines a day early, or more around weekends and holidays. It keeps the **3rd day** (`medium`) when
@@ -666,7 +668,8 @@ for the day).
 **Early receipt changes nothing** (BFH X R 96/98; BSG B 14 AS 12/09 R) — except an e-mailed decision of a
 Brandenburg authority, which counts from the day it arrived when that can be shown (§ 7 VwVfGBbg). **Late receipt** only helps
 if you can show it (BFH VI R 18/22, VI R 6/23, IX B 95/25): Ordnung keeps the earlier deadline and
-adds the later one as a warning. A **pre-dated** letter (received before its printed date) is
+adds the later one as a warning. The exception is a tax decision made available in ELSTER from 2026: § 122a Abs. 4 AO
+counts from the provision alone, so the note says that the later day moves nothing. A **pre-dated** letter (received before its printed date) is
 counted from the day it arrived, with a hint that you may get more time (Wiedereinsetzung).
 
 **Formal delivery.** With a yellow envelope (*Postzustellungsurkunde*) the date written on the
@@ -1244,7 +1247,7 @@ without operating costs, so a result within the cap is only "as far as these amo
 hardship, the tenant can object and ask to stay; the objection must reach the landlord **at the latest
 two months before the tenancy ends**, counted backwards, never moved to a later day (a safe date on the
 working day before). Since the *Bürokratieentlastungsgesetz IV* (1 Jan 2025) text form is enough; a
-signed letter by Einwurf-Einschreiben is still the safest proof. If the landlord didn't point out the
+signed letter by Einwurf-Einschreiben, or handed over with a witness, is easier to prove. If the landlord didn't point out the
 right to object, its form and its deadline in time (§ 568 Abs. 2 BGB), it can still be raised at the
 first hearing of an eviction suit (§ 574b Abs. 2 S. 2) — the card says so, and so does the receipt once
 the date has passed; the date shown is never moved for it. A notice without notice period gets no
@@ -1448,7 +1451,8 @@ and **sending in time is enough** (§ 355 Abs. 1 S. 5 BGB), so the send-by date 
 Since 19 June 2026 contracts made online must offer a withdrawal button (§ 356a BGB); it doesn't exist
 for contracts made at the door or by phone, so the sending advice recommends e-mail and lists the
 button as one channel. Without proper instructions the 14 days don't start (§ 356 Abs. 3 S. 1 BGB) and
-the right ends at the latest "zwölf Monate und 14 Tage" later (§ 356 Abs. 4 S. 1 BGB): twelve months
+the right ends at the latest "zwölf Monate und 14 Tage" later (§ 356 Abs. 4 S. 1 BGB; for insurance, loans and
+other financial services that end may not apply, § 356 Abs. 4 S. 2, § 356b Abs. 2 BGB, § 8 Abs. 4 S. 3 VVG): twelve months
 after the regular period would have ended (Art. 10 Abs. 1 Directive 2011/83/EU); the German wording can
 also be read as "12 months, then 14 days", which differs by a day or two around month ends — the earlier
 date is used. A letter's wording routes here only when it cites §§ 355/356 BGB or names a
@@ -1463,6 +1467,10 @@ ticks "I was never told about my right to withdraw": whether instructions were p
 judgement (they are often in the terms or the order e-mail), so while the 14 days run they stay the
 send-by date and the twelve months and 14 days are only a note; only once the 14 days have passed does
 the longer period become the date, with "get advice if you're unsure".
+Consumer loans and purchases on credit can be withdrawn too, also when signed in a shop; since 20 November 2026 most
+interest-free pay-later offers as well (§§ 495, 506 BGB; older contracts keep the old law, Art. 229 § 71 EGBGB). Ordnung
+counts the 14 days only: the period may start later (§ 356b BGB) or last as long as the shop's own right of return
+(§ 358 Abs. 2a BGB).
 
 | Start | Deadline | Source |
 |---|---|---|
@@ -1494,7 +1502,7 @@ the other party's kind and its dates (`regime_for`), then computes:
   weekends); `None` when the contract can be ended any day with a fixed notice period;
 - `safe_date` — last business day on or before `cancel_by`;
 - `send_by` — by channel: online cancellation button → `cancel_by` itself (it counts the moment you
-  press it, § 312k BGB); e-mail, fax, portal, in person → `safe_date`; letter → 4 business days
+  confirm it with "jetzt kündigen", § 312k BGB); e-mail, fax, portal, in person → `safe_date`; letter → 4 business days
   before `safe_date`. Never before today;
 - `next_renewal` — the day it continues if nobody cancels in time (`None` = nothing locks you in);
 - `earliest_exit` — when it ends if you act today;
@@ -1641,9 +1649,9 @@ Terms a notice period can't say:
 
 | Regime | Applies to | Rule |
 |---|---|---|
-| `bgb309_new` | consumer contracts concluded from 1 Mar 2022 (streaming, gym, energy …) | first term ≤ 2 years, notice ≤ 1 month before its end; afterwards indefinite, cancellable any day with ≤ 1 month (§ 309 Nr. 9 BGB, Art. 229 § 60 EGBGB) — or by the contract's own day of the month for that month's end (`notice_day`). Fixed renewals in such contracts are invalid. |
+| `bgb309_new` | consumer contracts concluded from 1 Mar 2022 (streaming, gym, energy …) | first term ≤ 2 years from the day it was signed, notice ≤ 1 month before its end; afterwards indefinite, cancellable any day with ≤ 1 month (§ 309 Nr. 9 BGB, Art. 229 § 60 EGBGB) — or by the contract's own day of the month for that month's end (`notice_day`). Fixed renewals in such contracts are invalid. |
 | `bgb309_old` | consumer contracts concluded before 1 Mar 2022 | first term ≤ 2 years (a longer one is capped, `medium`), renewals ≤ 1 year, notice ≤ 3 months before the end of each term |
-| `tkg56` | phone and internet | first term ≤ 24 months; afterwards one month's notice any day, also for old contracts (§ 56 Abs. 1, 3 TKG) |
+| `tkg56` | phone and internet | first term ≤ 24 months from the day it was signed; afterwards one month's notice any day, also for old contracts (§ 56 Abs. 1, 3 TKG) |
 | `vvg11` | insurance (not statutory health) | renews for ≤ 1 year; notice 1–3 months before the end of the insurance year; contracts > 3 years (by term or end date) can be cancelled at the end of year 3 and every later year with **three** months' notice, whatever shorter notice the contract has (§ 11 Abs. 4 VVG) |
 | `sgbv175` | statutory health insurance | 12-month lock-in, then to the end of the second month after the month of notice — always a month end, so a lock-in ending mid-month is left at the end of that month; switching = just join the new insurer (§ 175 SGB V) |
 | `stromgvv20` | basic energy supply (*Grundversorgung*) | two weeks' notice any day, text form (§ 20 StromGVV/GasGVV) |
@@ -1658,6 +1666,9 @@ What is missing or ends by itself:
 - **The day of signing.** Without it a consumer contract is dated by its start. One that started from 1 March to
   31 August 2022 and renews for months — by the month only when its notice is longer than one — may have been signed before the law changed: the older rules (`bgb309_old`) then
   give the earlier date, at `low`, asking when it was signed.
+- **A first term that starts after the signing.** The 24 months count from the day the contract was concluded (BGH,
+  08.01.2026, III ZR 8/25). When the company's own end lies a month or more later (fibre signed in March, switched on
+  in September), a warning names the earlier end; the date shown stays the company's (`medium`).
 - **The term a notice runs to the end of.** "Einen Monat zum Ende der Laufzeit" without the term gives no date while a
   first term may still run (two years from the start, or no start known): the card asks for the term.
 - **30 days for a month.** A contract's 30 days that end up to 3 days before the month the law allows (before the end of
@@ -1754,12 +1765,16 @@ Worked examples (demo persona Sam, today = Fri 25 Sep 2026, region NW, letter by
 | Basic supply | § 5 Abs. 2, 3 StromGVV (announced ≥ 6 weeks ahead, only on the 1st of a month) | the day before | increase Fri 1 Jan 2027 (announce by Thu 19 Nov 2026) → by Thu 31 Dec 2026 |
 | Phone/internet | § 57 Abs. 1, 2 TKG (told 1–2 months ahead) | 3 months after you were told; before the change if you want the new price never to apply | told Thu 15 Oct, change Tue 1 Dec 2026 → until Fri 15 Jan 2027 (by Mon 30 Nov to avoid the new price) |
 | Insurance | § 40 VVG | 1 month after you were told (the arrival day you confirmed, else the letter's date) | told Fri 20 Nov 2026 → by Sun 20 Dec 2026 (safe Fri 18 Dec) |
-| Statutory health insurance | § 175 Abs. 4 S. 5 SGB V (only when the *Zusatzbeitrag* rate rises: the letter's old and new rate must be read as numbers; a contribution that rises with income opens no right) | end of the month the higher contribution is first charged | from 1 Jan 2027 → Sun 31 Jan 2027 |
+| Statutory health insurance | § 175 Abs. 4 S. 6 SGB V (only when the *Zusatzbeitrag* rate rises: the letter's old and new rate must be read as numbers; a contribution that rises with income opens no right) | end of the month the higher contribution is first charged | from 1 Jan 2027 → Sun 31 Jan 2027 |
 | Anything else | — | no statutory special right (`low`) | — |
 
-Late notices are flagged (the increase may not be valid yet — object, and cancel in time anyway).
+Late notices are flagged (the increase may not be valid yet — object, and cancel in time anyway). A health insurer that
+first tells its members in the month of the increase or later can't hold a late switch against them (§ 175 Abs. 4 S. 7–9
+SGB V, since 18 Dec 2026): for increases from January 2027 a warning says so and the date stays the month's end; a letter
+that arrives after that day gets no date.
 Not detectable from a letter and therefore not computed: unchanged pass-through of a VAT change or of
-lower regulated price components (no special right, § 41 Abs. 6 EnWG) and increases under the
+lower regulated price components (no special right, § 41 Abs. 6 EnWG; the electricity tax cut of 2027 lowers the prices
+in letters sent before 1 Jan 2027 by law, § 118 Abs. 55 EnWG, so the extra cost shown may be too high) and increases under the
 pass-through clause of a fixed-price electricity contract (§ 41a Abs. 4 EnWG, since 23 Dec 2025).
 Windows are not moved off weekends; `safe_date` gives the working day before.
 
@@ -1782,7 +1797,7 @@ Windows are not moved off weekends; `safe_date` gives the working day before.
 | Objection to a court payment order (`zpo_692`) | in writing to the court, best on the enclosed form; no reasons needed; **not by e-mail** (§ 694, § 692 Abs. 1 Nr. 5 ZPO) | signed form by Einwurf-Einschreiben, online-mahnantrag.de (ID card or barcode print-out), a *Rechtsantragstelle* (`zpo_129a`: at another court than the issuing one it only counts once the record arrives there — go early), fax of the signed form, letter |
 | Objection to an enforcement order (`zpo_339`) | in writing to the court; not by e-mail (§ 700, § 340 ZPO) | signed letter by Einwurf-Einschreiben, *Rechtsantragstelle* (as above, § 129a Abs. 3 S. 2 ZPO), fax, letter; an objection doesn't stop enforcement by itself |
 | Objection to a labour court's order (`arbgg_46a`, `arbgg_59`) | within **one week**, in writing to the labour court or for the record at its office (§ 46a Abs. 3, § 59 S. 2 ArbGG); not by e-mail | signed form or letter by Einwurf-Einschreiben, the labour court's office, fax, letter — not online-mahnantrag.de |
-| Tenant's objection to a landlord's notice (`bgb_574b`) | text form since 2025 (§ 574b Abs. 1 BGB) | signed letter by Einwurf-Einschreiben (safest proof), in person with a witness, e-mail, letter |
+| Tenant's objection to a landlord's notice (`bgb_574b`) | text form since 2025 (§ 574b Abs. 1 BGB) | signed letter by Einwurf-Einschreiben, in person with a witness, e-mail, letter |
 | Withdrawal (`bgb_355`) | any clear statement; **sending it in time is enough** (§ 355 Abs. 1 S. 5 BGB), so send-by = the deadline | e-mail, the withdrawal button (`bgb_356a`, since 19 Jun 2026, only for contracts made online), Einwurf-Einschreiben, fax, letter |
 | Deferral of a tax payment (`ao_222`) | no form (§ 222 AO); until agreed, the full amount stays due | ELSTER, fax, e-mail, letter |
 | Defect notice to the landlord (`bgb_536c`) | no form, but keep proof: the rent is reduced while the defect lasts, and if the landlord didn't know of it you can lose that for the time they couldn't repair it (§ 536c Abs. 2 BGB) | Einwurf-Einschreiben, e-mail, in person, letter |
@@ -1793,7 +1808,9 @@ Windows are not moved off weekends; `safe_date` gives the working day before.
 | An objection, reply or request for more time to a recipient typed in as a court's abbreviation before a place ("AG Hagen", "LG Köln"; `may_be_court`) | in writing, if it is a court | the court's channels, signed letter first; e-mail last, "Not valid if this is a court … Fine for a company whose name only starts like one" ("LG Electronics" can't be told apart) — other letters (a withdrawal) keep their own channels |
 
 For an Einwurf-Einschreiben keep the posting receipt and request the delivery record
-(*Auslieferungsbeleg*): the online tracking status alone is no proof (BAG 2 AZR 68/24).
+(*Auslieferungsbeleg*): the online tracking status alone is no proof (BAG 2 AZR 68/24), and the delivery record is
+evidence but not certain proof — the BAG did not accept it for the scan procedure Deutsche Post used until mid-2026
+(2 AZR 184/25), and no court has ruled on the new one. If much depends on it, hand the letter over with a witness.
 `must_arrive_by` is the due date; `send_by` is when to post a letter: 4 business days before the last
 business day on or before the due date. The post must deliver 95 % of letters by the 3rd and 99 %
 by the 4th working day after posting (§ 18 PostG); Ordnung counts Mon–Fri and from the safe date,
@@ -1805,12 +1822,26 @@ which is slightly more cautious than counting Saturday deliveries.
 
 Changes to the law that are on their way and would change a rule or its copy. They are listed in code
 (`PENDING_CHANGES` in `src/ordnung/rules/catalog.py`, next to `LAST_CHECKED`) and re-checked whenever
-`LAST_CHECKED` is updated; until they pass, Ordnung says what holds "under current law".
+`LAST_CHECKED` is updated; until they are in force, Ordnung says what holds "under current law".
 
-| Change | Status (25 Sep 2026) | Update when it passes | Source |
+| Change | Status (23 Dec 2026) | What to update | Source |
 |---|---|---|---|
-| *Mietrecht II* (BT-Drs. 21/6807), new § 573 Abs. 4 BGB: paying the rent arrears within the grace period also undoes an **ordinary** notice for arrears, once per tenancy | adopted by the federal cabinet on 29 Apr 2026; first reading on 9 Jul 2026, in committee | `ARREARS_CURE` (the card's fact, the ordinary card's step, the composer's refusal) and the landlord's notice above | [Deubner Recht](https://www.deubner-recht.de/themen/neues-mietrecht/mietrechtsreform-2026/schonfristzahlung.html) |
-| Mecklenburg-Vorpommern's new § 41 Abs. 2 (Art. 1 Nr. 14 of the act of 8 Jul 2026, GVOBl. 2026 Nr. 21): a decision made available for download counts as delivered on the day it is downloaded, at the latest the 4th day after it was made available | (4 Nov 2026) promulgated 21 Jul 2026; in force only with the federal Gesetz zur Fortentwicklung des Verwaltungsverfahrensgesetzes (Art. 95 Abs. 5), which has not passed | count an MV portal decision (and the federal one, if it passes with the same words) from the day it was made available, not the day after (`vwvfg_41_2a`) | [Landtag M-V](https://www.dokumentation.landtag-mv.de/parldok/dokument/72069) |
+| *Mietrecht II* (BT-Drs. 21/6807), new § 573 Abs. 4 BGB: paying the arrears within the grace period also undoes an **ordinary** notice for arrears, once per tenancy, with an exception for landlords of few flats; and § 549 Abs. 2 Nr. 1 BGB: a let counts as temporary only for a special need of up to six months (`bgb_574b`, `bgb_549`) | passed by the Bundestag on 17 Dec 2026 (BT-Drs. 21/9936); the Bundesrat has not decided yet; reported to apply to notices given after it enters into force, the short lets a few months later | `ARREARS_CURE` by the day of the notice (the card's fact, the ordinary card's step, the composer's refusal), `_SHORT_LET`, `_NOTICE_OBJECTION` and the landlord's notice above | [Bundestag](https://www.bundestag.de/dokumente/textarchiv/2026/kw51-de-mietrecht-1245302) |
+| Mecklenburg-Vorpommern's new § 41 Abs. 2 (Art. 1 Nr. 14 of the act of 8 Jul 2026, GVOBl. 2026 Nr. 21): a decision made available for download counts as delivered on the day it is downloaded, at the latest the 4th day after it was made available | promulgated 21 Jul 2026; in force only with the federal Gesetz zur Fortentwicklung des Verwaltungsverfahrensgesetzes (Art. 95 Abs. 5), which has not passed (next row) | count an MV portal decision from the day it was made available, not the day after (`vwvfg_41_2a`) | [Landtag M-V](https://www.dokumentation.landtag-mv.de/parldok/dokument/72069) |
+| Federal § 41 VwVfG (that act, BR-Drs. 755/26): a decision in an electronic mailbox counts from the mailbox's receipt confirmation, at the latest the 4th day after it was made available; post sent abroad one month after posting | adopted by the federal cabinet on 9 Dec 2026; before the Bundesrat (opinion due 29 Jan 2027) | count a portal decision from the day it was made available, also in the Länder whose law refers to the federal one (`vwvfg_41_2a`, `vwvfg_41_2`, `vwvfg_land_days`) | [BMI](https://www.bmi.bund.de/SharedDocs/gesetzgebungsverfahren/DE/VII1/fortentwicklung-VwVfG.html) |
+| Objections by plain e-mail: an electronic document meets a written form unless a law says otherwise (new § 3a Abs. 2 VwVfG, to which § 70 VwGO refers); and the 7th VwGO amendment (BT-Drs. 21/7824) allows them where the authority has opened that way (§ 70 VwGO, § 84 SGG) | § 3a: promulgated 9 Jul 2026 (BGBl. 2026 I Nr. 199), in force 1 Jul 2027; the bill: first reading on 25 Sep 2026, not passed | "a plain e-mail is not enough" in `vwgo_70`, `rules/send.py` and § 9 (also `sgg_84`) | [BT-Drs. 21/7824](https://dserver.bundestag.de/btd/21/078/2107824.pdf) |
+| § 141 Abs. 1a SGB III: registering as unemployed only counts if you prove who you are by the 7th day after your job ended, or after you registered if that was later | promulgated 22 Dec 2026 (BGBl. 2026 I Nr. 411); in force 1 Jan 2028 | `sgb3_141`, the dismissal card's step and `JOB_AGENCY` | [BGBl.](https://www.recht.bund.de/bgbl/1/2026/411/VO.html) |
+| § 242b SGB V: 2.5 percentage points more for members with a co-insured spouse — no higher *Zusatzbeitrag*, so no special right to switch | promulgated (BGBl. 2026 I Nr. 228 and Nr. 383); in force 1 Jan 2028 | `zusatzbeitrag_raised`, before the letters of autumn 2027 (`sgbv_175_4_zb`) | [buzer.de](https://www.buzer.de/gesetz/17857/a347440.htm) |
+| Employment-law bill (BT-Drs. 21/10013), § 14 TzBfG: a fixed term without a reason for up to four years (hired until the end of 2030), and agreed in text form | government bill of 21 Dec 2026, not passed | `_FIXED_TERM_CLAIM`: "in writing", "longer than two years" (`tzbfg_17`) | [BT-Drs. 21/10013](https://dserver.bundestag.de/btd/21/100/2110013.pdf) |
+
+Also to look at next time; no rule is known to change: the telecoms act amendment (BT-Drs. 21/8277, passed by the
+Bundestag on 17 Dec 2026, its §§ 56, 57 not read), the EU Payment Services Regulation (adopted by the Parliament on
+15 Dec 2026; transfer days and a bank account's notice) and Saxony's opposition bill for replacement holidays
+(Drs. 8/5111).
+
+How this was checked on 23 December 2026: the federal paragraphs were read in buzer.de's consolidated text, with every
+amending act since July 2026, as Gesetze im Internet could not be reached. Court decisions, bills and the law of the
+Länder were checked by web search only; the rows of § 5 are still those of 4 November 2026.
 
 One Länder rule that needs no change: § 97 VwVfG NRW keeps the old law for a step begun before 1 Jan 2025, and posting is the step, so the posting day decides, as in Ordnung (4 Nov 2026). Two that need no change either, read on 4 Nov 2026: Schleswig-Holstein's portal rules. A decision downloaded from an authority's portal counts as delivered the day after the download (§ 110 Abs. 2a LVwG, as the federal § 41 Abs. 2a VwVfG), and one in an OZG mailbox on the 3rd or the 4th day after it was made available (§ 110 Abs. 2b S. 4, S. 3 before 31 Dec 2024: Art. 1 Nr. 9 of the act of 16 Mar 2022, GVOBl. 2022 S. 286–287, the 3rd day; Art. 1 Nr. 5 of the act of 13 Dec 2024, GVOBl. 2024 S. 935, in force on 31 Dec 2024, puts two first sentences on consent only in place of Satz 1, so the day's sentence becomes Satz 4; Art. 1 Nr. 2, S. 934, in force on 1 Jan 2025, makes "dritten" "vierten" but names the sentence by its old number, Satz 3, so it may miss it). Ordnung's day after provision is the same or earlier either way.
 
@@ -1906,6 +1937,6 @@ action, contracts, sending and form, price increases).
 
 ---
 
-*Law as of 25 September 2026. Not legal advice. Not reviewed by a lawyer.* If you find a mistake,
+*Law as of 23 December 2026. Not legal advice. Not reviewed by a lawyer.* If you find a mistake,
 please open an issue with the statute or decision — every rule here is a unit test, so a correction
 is one test away.

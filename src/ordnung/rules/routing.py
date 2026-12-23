@@ -266,7 +266,7 @@ _OTHER_INCREASE = re.compile(r"staffelmiete|indexmiete|preisindex|\b557[ab]\b[^�
 #: bleiben unberücksichtigt"), a letter may adjust the prepayments at the same time, and the new total rent
 #: includes them — so these veto only when the quote doesn't ask for consent itself (:data:`_ASKS_CONSENT`).
 _COST_INCREASE = re.compile(
-    r"\b(?:559[a-e]?|560)\b[^§]{0,20}\bBGB\b|"
+    r"\b(?:559[a-f]?|560)\b[^§]{0,20}\bBGB\b|"
     r"(?:anpassung|erhöhung)\s+(?:der|ihrer)\s+\S*vorauszahlung|"
     r"vorauszahlung\w*\s+(?:(?:wird|werden)\s+(?:(?!nicht\b|keine?\b)\S+\s+){0,3}(?:angepasst|erhöht)|erhöh|steig)",
     re.I,
@@ -284,7 +284,7 @@ _ASKS_CONSENT = re.compile(
 #: The same as the reading's (English) title may call it: another kind of increase …
 _OTHER_INCREASE_TITLE = re.compile(
     r"index[- ](?:rent|linked)|indexed rent|price index|graduated|stepped rent|staggered rent|staffel|"
-    r"\b55(?:7a|7b|9|60)\b",
+    r"\b(?:557[ab]|559[a-f]?)\b",
     re.I,
 )
 #: … or an adjustment of the prepayments next to it, which vetoes only when the quote doesn't ask for consent.

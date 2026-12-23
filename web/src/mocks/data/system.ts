@@ -20,7 +20,7 @@ export const HEALTH: Health = {
   backend: "replay",
   claude: { installed: true, version: "2.1.4 (Claude Code)", path: "/usr/local/bin/claude", ok: true, detail: "Signed in with your Claude subscription.", needs_version: null },
   model_pinned: null,
-  rules_last_checked: "2026-09-25",
+  rules_last_checked: "2026-12-23",
   checks: [],
   // the computer's own browser (a phone listener's mock answers `client: "phone"`, see mocks/phone.ts)
   client: "computer",

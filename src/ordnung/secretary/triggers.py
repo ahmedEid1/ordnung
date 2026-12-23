@@ -374,7 +374,7 @@ def price_increase_right(ledger: Ledger) -> list[Suggestion]:
         cost = f": +{eur(extra)}/year extra cost" if extra is not None and extra > 0 else ""
         title = f"{who} raises prices{cost} — you may cancel until {day_label(due, today)}"
         act = parse_day(receipt.send_by) or due
-        body = _sentences(receipt.summary, *receipt.warnings[:1], "Compare offers before you decide.")
+        body = _sentences(receipt.summary, *receipt.warnings[:2], "Compare offers before you decide.")
         rationale = (
             f"Special right to cancel after a price increase ({_citations(receipt.rule_ids, _PRICE_RULES)})."
         )
@@ -797,8 +797,9 @@ def proof_missing(ledger: Ledger) -> list[Suggestion]:
             "Add the tracking number and a photo of the posting receipt (Einlieferungsbeleg) — or, for an "
             "Einschreiben bought online, the number next to the stamp's square code — and ask Deutsche "
             "Post for the delivery record (Auslieferungsbeleg); they issue it only within 15 months of "
-            "posting. Together with the posting receipt, that is what courts have accepted as a sign "
-            "that a letter arrived — never as proof of what was inside.",
+            "posting. Together with the posting receipt, that is evidence that a letter arrived, not "
+            "certain proof (the Federal Labour Court did not accept it for the procedure used until mid-2026, "
+            "BAG 2 AZR 184/25), and never proof of what was inside.",
         )
         refs = [_ref("draft", draft.id)]
         if draft.contract_id:

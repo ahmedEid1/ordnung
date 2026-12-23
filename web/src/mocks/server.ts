@@ -655,7 +655,7 @@ function composeTemplateDraft(db: MockDb, body: DraftCreate & { kind: TemplateDr
       "The demo uses Ordnung's fixed sentences only. With Claude connected, it also writes a short polite paragraph in your words.",
       ...letter.notes,
       ...(signer ? [signerNote(signer)] : []),
-      "Based on the law as of 25 September 2026. Not legal advice. Not reviewed by a lawyer.",
+      "Based on the law as of 23 December 2026. Not legal advice. Not reviewed by a lawyer.",
     ],
     checks: [],
     send_guidance: letter.guidance,
@@ -744,7 +744,7 @@ function composeDraft(db: MockDb, body: DraftCreate): Draft {
               ? "Must be signed by hand on paper — print, sign and send by Einwurf-Einschreiben."
               : "Text form is enough: email or letter.",
           channels: [
-            { channel: "registered_letter" as const, label: "Einwurf-Einschreiben", allowed: true, recommended: true, note: "Keep the receipt as proof of delivery.", citation: null },
+            { channel: "registered_letter" as const, label: "Einwurf-Einschreiben", allowed: true, recommended: true, note: "Keep the posting receipt and ask for the delivery record (Auslieferungsbeleg).", citation: null },
             { channel: "email" as const, label: party?.email ? `Email to ${party.email}` : "Email", allowed: !(contract?.category === "rent" || contract?.category === "employment"), recommended: false, note: null, citation: null },
           ],
           tips: ["Keep a copy of what you sent."],

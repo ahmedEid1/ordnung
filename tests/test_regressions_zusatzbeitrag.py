@@ -1,4 +1,4 @@
-"""The health-insurance special right (§ 175 Abs. 4 S. 5 SGB V): a structured rule, not sentence parsing.
+"""The health-insurance special right (§ 175 Abs. 4 S. 6 SGB V): a structured rule, not sentence parsing.
 
 Reading German sentences is the model's job. The special-right Idea for a health insurer's price
 increase is raised only when the extracted change states the rate as numbers — ``unit_price_old`` and

@@ -1490,7 +1490,7 @@ day is pointed out (`conflicts`: one of them is wrong), as is a delivery before 
 upload form starts it on the sending day. Each kind states what it shows and
 what it doesn't; *What would make it stronger* depends on the channel (Einschreiben: tracking number,
 posting receipt, and the delivery record or return receipt — the posting receipt with the online
-status alone was not accepted as prima facie proof of arrival, BAG 30.01.2025 2 AZR 68/24; bought
+status alone was not accepted as prima facie proof of arrival, BAG 30.01.2025 2 AZR 68/24, and the delivery record is evidence, not certain proof, BAG 07.05.2026 2 AZR 184/25; bought
 online: no posting receipt exists, so a printout of the online stamp, and for a deadline the post
 office counter; fax: the
 transmission report; e-mail: the sent message; cancel button: the saved page and the provider's
@@ -2613,8 +2613,8 @@ could not be reached, against the Landtag record of the act as adopted, and for 
 government's statement of its reference to the federal law in a bill the Landtag adopted (its § 3 Abs. 1 LVwVfG,
 which modifies § 41 Abs. 2 Satz 1, unread; `docs/deadline-rules.md` § 5); for the
 Saarland the conservative earlier count (3 days) with `medium` confidence. For an unknown Land the 4th day, the rule of
-federal law and of every Land but Hessen and the Saarland — `medium` with a warning naming the deadline the 3rd day
-gives, which counts there, when that deadline is earlier (when both days lead to the same deadline, nothing is
+federal law and of every Land but Hessen and perhaps the Saarland — `medium` with a warning naming the deadline the 3rd day
+gives, which counts in Hessen and may in the Saarland, when that deadline is earlier (when both days lead to the same deadline, nothing is
 noted and the confidence stays); but the 3rd day itself when the letter (a postcode, a Postfach's by its first two
 digits, the Land's name or a larger town of it) or the
 person's own Land shows a sign of Hessen or the Saarland (`rules.postcodes.land_signs`; a sign never sets the Land,

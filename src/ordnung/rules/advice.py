@@ -87,12 +87,18 @@ COURT_DESK = HelpLink(
 )
 LEGAL_AID = HelpLink(
     name="Beratungshilfe (legal advice on a low income)",
-    what="A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+    what=(
+        "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and "
+        "Bremen the public legal advice service (ÖRA, ÖRB) does this instead."
+    ),
     url="https://service.justiz.de/beratungshilfe",
 )
 DEBT_ADVICE = HelpLink(
-    name="Schuldnerberatung (free debt advice)",
-    what="Recognised debt advice centres check claims and help you answer them, free of charge.",
+    name="Schuldnerberatung (debt advice)",
+    what=(
+        "Recognised debt advice centres check claims and help you answer them. A centre that charges a fee must tell "
+        "you how much beforehand."
+    ),
     url="https://www.meine-schulden.de/",
 )
 CONSUMER_ADVICE = HelpLink(
@@ -1071,7 +1077,8 @@ def letter_advice(
     if kind == "landlord_notice":
         steps = [
             "Don't agree to move out or sign anything before you have had advice.",
-            "If you object, keep proof that it arrived; a letter is safest, text form is enough since 2025.",
+            "If you object, make sure you can prove that it arrived: send a signed letter by Einwurf-Einschreiben, or hand it "
+            "over with a witness. Text form (such as an email) is enough since 2025.",
             "If the landlord didn't tell you in time about your right to object, its form and its deadline, "
             "you can still object at the first hearing of an eviction suit (§ 574b Abs. 2 S. 2 BGB).",
             f"There is no hardship objection for {_NOT_A_HOME}, nor for {_SHORT_LET} — ask a tenants' "

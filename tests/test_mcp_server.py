@@ -2060,6 +2060,8 @@ def test_without_a_household_the_tools_answer_byte_for_byte_as_before(
     reached Ask, so no recorded answer stops matching for the household or the choices. The new repeat fields
     of a repeating to-do (tested below) are left out here: they are new on purpose."""
     monkeypatch.setattr(mcp_server, "_repeat_fields", lambda ledger, item: {})
+    # every answer names the day the rules were last checked: the one from when the digests were taken
+    monkeypatch.setattr("ordnung.rules.LAST_CHECKED", "2026-09-25")
     stored = json.loads(BASE_TOOL_TEXTS.read_text(encoding="utf-8"))
     now = text_digests(demo_tool_texts(settled_demo_store))
     assert sorted(now) == sorted(stored)

@@ -34,13 +34,13 @@ export const ADVICE_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
         "url": "https://www.online-mahnantrag.de/"
       },
       {
-        "name": "Schuldnerberatung (free debt advice)",
-        "what": "Recognised debt advice centres check claims and help you answer them, free of charge.",
+        "name": "Schuldnerberatung (debt advice)",
+        "what": "Recognised debt advice centres check claims and help you answer them. A centre that charges a fee must tell you how much beforehand.",
         "url": "https://www.meine-schulden.de/"
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       }
     ],
@@ -81,12 +81,12 @@ export const ADVICE_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       },
       {
-        "name": "Schuldnerberatung (free debt advice)",
-        "what": "Recognised debt advice centres check claims and help you answer them, free of charge.",
+        "name": "Schuldnerberatung (debt advice)",
+        "what": "Recognised debt advice centres check claims and help you answer them. A centre that charges a fee must tell you how much beforehand.",
         "url": "https://www.meine-schulden.de/"
       }
     ],
@@ -133,7 +133,7 @@ export const ADVICE_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       },
       {
@@ -158,7 +158,7 @@ export const ADVICE_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
     "urgent": false,
     "steps": [
       "Don't agree to move out or sign anything before you have had advice.",
-      "If you object, keep proof that it arrived; a letter is safest, text form is enough since 2025.",
+      "If you object, make sure you can prove that it arrived: send a signed letter by Einwurf-Einschreiben, or hand it over with a witness. Text form (such as an email) is enough since 2025.",
       "If the landlord didn't tell you in time about your right to object, its form and its deadline, you can still object at the first hearing of an eviction suit (§ 574b Abs. 2 S. 2 BGB).",
       "There is no hardship objection for a garage, parking space or business premises let on its own (§ 578 BGB), nor for a short let or a furnished room in the flat your landlord lives in (§ 549 Abs. 2 BGB) — ask a tenants' association.",
       "No hardship objection when the landlord had grounds for a notice without notice period (fristlos), such as high rent arrears — even against a notice with a notice period, and even once the arrears are paid (§ 574 Abs. 1 S. 2 BGB; BGH, 01.07.2020, VIII ZR 323/18). If it is for rent arrears (§ 569 Abs. 3 Nr. 2 BGB), paying all rent due by then, and the compensation for using the flat after the notice (§ 546a BGB) — or a public body such as the Jobcenter or Sozialamt promising to pay it — at the latest two months after an eviction suit is served can undo the notice without notice period (not if that already happened within the last two years), but under current law not a notice with a notice period given as well. Object in time anyway if you think there were no such grounds, and get advice at once."
@@ -172,7 +172,7 @@ export const ADVICE_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       }
     ],
@@ -289,13 +289,13 @@ export const ADVICE_ARRIVED_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
         "url": "https://www.online-mahnantrag.de/"
       },
       {
-        "name": "Schuldnerberatung (free debt advice)",
-        "what": "Recognised debt advice centres check claims and help you answer them, free of charge.",
+        "name": "Schuldnerberatung (debt advice)",
+        "what": "Recognised debt advice centres check claims and help you answer them. A centre that charges a fee must tell you how much beforehand.",
         "url": "https://www.meine-schulden.de/"
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       }
     ],
@@ -336,12 +336,12 @@ export const ADVICE_ARRIVED_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       },
       {
-        "name": "Schuldnerberatung (free debt advice)",
-        "what": "Recognised debt advice centres check claims and help you answer them, free of charge.",
+        "name": "Schuldnerberatung (debt advice)",
+        "what": "Recognised debt advice centres check claims and help you answer them. A centre that charges a fee must tell you how much beforehand.",
         "url": "https://www.meine-schulden.de/"
       }
     ],
@@ -388,7 +388,7 @@ export const ADVICE_ARRIVED_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       },
       {
@@ -413,7 +413,7 @@ export const ADVICE_ARRIVED_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
     "urgent": false,
     "steps": [
       "Don't agree to move out or sign anything before you have had advice.",
-      "If you object, keep proof that it arrived; a letter is safest, text form is enough since 2025.",
+      "If you object, make sure you can prove that it arrived: send a signed letter by Einwurf-Einschreiben, or hand it over with a witness. Text form (such as an email) is enough since 2025.",
       "If the landlord didn't tell you in time about your right to object, its form and its deadline, you can still object at the first hearing of an eviction suit (§ 574b Abs. 2 S. 2 BGB).",
       "There is no hardship objection for a garage, parking space or business premises let on its own (§ 578 BGB), nor for a short let or a furnished room in the flat your landlord lives in (§ 549 Abs. 2 BGB) — ask a tenants' association.",
       "No hardship objection when the landlord had grounds for a notice without notice period (fristlos), such as high rent arrears — even against a notice with a notice period, and even once the arrears are paid (§ 574 Abs. 1 S. 2 BGB; BGH, 01.07.2020, VIII ZR 323/18). If it is for rent arrears (§ 569 Abs. 3 Nr. 2 BGB), paying all rent due by then, and the compensation for using the flat after the notice (§ 546a BGB) — or a public body such as the Jobcenter or Sozialamt promising to pay it — at the latest two months after an eviction suit is served can undo the notice without notice period (not if that already happened within the last two years), but under current law not a notice with a notice period given as well. Object in time anyway if you think there were no such grounds, and get advice at once."
@@ -427,7 +427,7 @@ export const ADVICE_ARRIVED_BY_KIND: Record<HighStakesKind, LetterAdvice> = {
       },
       {
         "name": "Beratungshilfe (legal advice on a low income)",
-        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht.",
+        "what": "A lawyer's advice for a small fee if you have little money; apply at your local Amtsgericht. In Hamburg and Bremen the public legal advice service (ÖRA, ÖRB) does this instead.",
         "url": "https://service.justiz.de/beratungshilfe"
       }
     ],

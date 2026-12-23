@@ -130,6 +130,9 @@ SendChannelKind = Literal[
 
 #: First conclusion day under the new § 309 Nr. 9 BGB (Art. 229 § 60 EGBGB).
 NEW_CONSUMER_LAW_FROM: Final = date(2022, 3, 1)
+#: Higher additional contributions from this day: an insurer that tells its members only later than the month before
+#: can't hold a late switch against them (§ 175 Abs. 4 S. 7, 8 SGB V, in force since 18 Dec 2026).
+LATE_NOTICE_KEEPS_SWITCH_FROM: Final = date(2027, 1, 1)
 
 #: What a membership of an association may be read as (``ContractTerms.association``).
 _ASSOCIATION_CATEGORIES = ("membership", "gym", "other")
@@ -768,10 +771,28 @@ def _plan_minimum_term(trace: Trace, inp: _Inputs, regime: ContractRegime) -> _P
         )
     if first_end is None or first_end < inp.today:
         return after(None)
+    _signed_earlier_note(trace, inp.terms, first_end)
     limited = _limit(trace, written, cap, first_end, cap_rule, term_end_day=True) if written else None
     if day is not None:
         return _plan_first_term(trace, inp, first_end, replace(day, notice=limited), after)
     return _plan_first_term(trace, inp, first_end, limited or cap, after)
+
+
+def _signed_earlier_note(trace: Trace, terms: ContractTerms, first_end: date) -> None:
+    """The first 24 months count from the day the contract was concluded, not from the day the service started
+    (BGH, 08.01.2026, III ZR 8/25): said when that ends them a month or more before the company's own date, which
+    stays the date shown. An extension counts from its own conclusion (BGH III ZR 61/24): the clear ones are left out
+    (started after those 24 months, or ending later than 24 months after the start), the first words cover the rest."""
+    signed, start = parse_date(terms.concluded_date), parse_date(terms.start_date)
+    if signed is None or start is None or signed >= start:
+        return
+    limit = term_end(signed, 24)
+    if start <= limit and add_months(limit, 1) <= first_end <= term_end(start, 24):
+        trace.soft(
+            "If you haven't extended this contract, its first 24 months count from the day you signed, not from the day "
+            f"the service started (BGH III ZR 8/25), so they end on {fmt_date(limit)}. After that you can "
+            "probably leave with one month's notice — get advice if the company insists on its later date."
+        )
 
 
 def _term_unread(inp: _Inputs) -> bool:
@@ -1144,7 +1165,7 @@ def _send_by(
     if channel == "online_button":
         send_by, rule_id = cancel_by, "bgb_312k"
         label = (
-            f"An online cancellation button counts the moment you press it (§ 312k BGB): use it by "
+            f"An online cancellation counts the moment you confirm it ('jetzt kündigen', § 312k BGB): do it by "
             f"{fmt_date(cancel_by)}"
         )
     elif channel in _SAME_DAY_CHANNELS:
@@ -1285,7 +1306,7 @@ def compute_contract(
 
     ``channel`` is how the person plans to cancel: a letter must be posted ``postal_buffer_days``
     business days before the safe date; email, fax, portal or in person must arrive on a business
-    day (the safe date); an online cancellation button counts the moment it is pressed (§ 312k BGB),
+    day (the safe date); an online cancellation counts the moment it is confirmed (§ 312k BGB),
     so it works up to ``cancel_by`` itself. Rent and employment notices always need a signed letter.
     ``ctx.region`` is the holiday region of the other party (``None`` → nationwide holidays only).
     Misread numbers or dates never raise: the result then has no dates and ``low`` confidence.
@@ -1811,6 +1832,14 @@ def price_increase_window(
             month_end,
             "sgbv_175_4_zb",
         )
+        told = notified_on or ctx.document_date
+        month_start = effective_date.replace(day=1)
+        if effective_date >= LATE_NOTICE_KEEPS_SWITCH_FROM and told is not None and told >= month_start:
+            trace.warnings.append(
+                f"Your insurer had to tell you by {fmt_date(month_start - timedelta(days=1))}. If this letter was the "
+                f"first to tell you, switching after {fmt_date(month_end)} still counts as in time (§ 175 Abs. 4 "
+                "S. 7, 8 SGB V)."
+            )
         summary = (
             f"Because the contribution goes up on {fmt_date(effective_date)}, you can switch health insurer until "
             f"{fmt_date(month_end)} — join the new one and it tells your current insurer."

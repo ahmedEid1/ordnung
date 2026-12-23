@@ -12,13 +12,13 @@ from dataclasses import dataclass
 from ordnung.models import RuleInfo
 
 #: Date on which the rules and links below were last checked against the law.
-LAST_CHECKED = "2026-09-25"
+LAST_CHECKED = "2026-12-23"
 
 
 @dataclass(frozen=True)
 class PendingChange:
     """A change to the law that is on its way and would change rules or copy here: what it changes, where it
-    stands (as of :data:`LAST_CHECKED`), the rules it touches, what in Ordnung to update when it passes, and a
+    stands (as of :data:`LAST_CHECKED`), the rules it touches, what in Ordnung to update for it, and a
     source."""
 
     change: str
@@ -29,20 +29,26 @@ class PendingChange:
 
 
 #: Changes to re-check whenever :data:`LAST_CHECKED` is next updated (docs/deadline-rules.md, "Pending
-#: changes"): until they pass, Ordnung says what holds "under current law".
+#: changes"): until they are in force, Ordnung says what holds "under current law".
 PENDING_CHANGES: tuple[PendingChange, ...] = (
     PendingChange(
         change=(
-            "Mietrecht II (BT-Drs. 21/6807), new § 573 Abs. 4 BGB: paying the rent arrears within the grace "
-            "period (Schonfristzahlung) also undoes an ordinary notice for arrears, once per tenancy"
+            "Mietrecht II (BT-Drs. 21/6807), new § 573 Abs. 4 BGB: paying the arrears within the grace period "
+            "(Schonfristzahlung) also undoes an ordinary notice for arrears, once per tenancy, with an exception for "
+            "landlords of few flats; and § 549 Abs. 2 Nr. 1 BGB: a let counts as temporary only for a special need of "
+            "up to six months"
         ),
-        status="Adopted by the federal cabinet on 29 Apr 2026; first reading on 9 Jul 2026, now in committee",
-        rule_ids=("bgb_574b",),
+        status=(
+            "Passed by the Bundestag on 17 Dec 2026 (BT-Drs. 21/9936); the Bundesrat has not decided yet; reported to "
+            "apply to notices given after it enters into force, the short lets a few months later"
+        ),
+        rule_ids=("bgb_574b", "bgb_549"),
         update=(
-            "ARREARS_CURE in ordnung.rules.advice (the card's fact, the ordinary card's step and the composer's "
-            "refusal NO_HARDSHIP_OBJECTION) and the landlord's notice section of docs/deadline-rules.md"
+            "ARREARS_CURE in ordnung.rules.advice, by the day of the notice (the card's fact, the ordinary card's step "
+            "and the composer's refusal NO_HARDSHIP_OBJECTION), _SHORT_LET there, _NOTICE_OBJECTION in "
+            "ordnung.rules.routing, and the landlord's notice section of docs/deadline-rules.md"
         ),
-        source="https://www.deubner-recht.de/themen/neues-mietrecht/mietrechtsreform-2026/schonfristzahlung.html",
+        source="https://www.bundestag.de/dokumente/textarchiv/2026/kw51-de-mietrecht-1245302",
     ),
     PendingChange(
         change=(
@@ -52,14 +58,67 @@ PENDING_CHANGES: tuple[PendingChange, ...] = (
         ),
         status=(
             "Promulgated 21 Jul 2026; in force only with the federal Gesetz zur Fortentwicklung des "
-            "Verwaltungsverfahrensgesetzes (Art. 95 Abs. 5), which has not passed"
+            "Verwaltungsverfahrensgesetzes (Art. 95 Abs. 5), which has not passed (next entry)"
         ),
         rule_ids=("vwvfg_41_2a",),
-        update=(
-            "count an MV portal decision (and the federal one, if it passes with the same words) from the day it was "
-            "made available, not the day after"
-        ),
+        update="count an MV portal decision from the day it was made available, not the day after",
         source="https://www.dokumentation.landtag-mv.de/parldok/dokument/72069",
+    ),
+    PendingChange(
+        change=(
+            "Federal § 41 VwVfG (Gesetz zur Fortentwicklung des Verwaltungsverfahrensgesetzes, BR-Drs. 755/26): a "
+            "decision in an electronic mailbox counts from the mailbox's receipt confirmation, at the latest the 4th "
+            "day after it was made available; post sent abroad one month after posting"
+        ),
+        status="Adopted by the federal cabinet on 9 Dec 2026; before the Bundesrat (opinion due 29 Jan 2027)",
+        rule_ids=("vwvfg_41_2a", "vwvfg_41_2", "vwvfg_land_days"),
+        update="count a portal decision from the day it was made available (ordnung.rules.delivery), also in the Länder "
+        "whose law refers to the federal one",
+        source="https://www.bmi.bund.de/SharedDocs/gesetzgebungsverfahren/DE/VII1/fortentwicklung-VwVfG.html",
+    ),
+    PendingChange(
+        change=(
+            "Objections by plain email: from 1 Jul 2027 an electronic document meets a written form unless a law says "
+            "otherwise (new § 3a Abs. 2 VwVfG, to which § 70 VwGO refers); and a bill (7th VwGO amendment, BT-Drs. "
+            "21/7824) allows them where the authority has opened that way (§ 70 VwGO, § 84 SGG)"
+        ),
+        status=(
+            "§ 3a VwVfG: promulgated 9 Jul 2026 (BGBl. 2026 I Nr. 199), in force 1 Jul 2027; the bill: first reading on "
+            "25 Sep 2026, not passed"
+        ),
+        rule_ids=("vwgo_70", "sgg_84"),
+        update="'a plain email is not enough' in the vwgo_70 summary, ordnung.rules.send and docs/deadline-rules.md § 9",
+        source="https://dserver.bundestag.de/btd/21/078/2107824.pdf",
+    ),
+    PendingChange(
+        change=(
+            "§ 141 Abs. 1a SGB III: registering as unemployed only counts if you prove who you are by the 7th day after "
+            "your job ended, or after you registered if that was later"
+        ),
+        status="Promulgated 22 Dec 2026 (BGBl. 2026 I Nr. 411); in force 1 Jan 2028",
+        rule_ids=("sgb3_141",),
+        update="the sgb3_141 summary, and the dismissal card's step and JOB_AGENCY in ordnung.rules.advice",
+        source="https://www.recht.bund.de/bgbl/1/2026/411/VO.html",
+    ),
+    PendingChange(
+        change=(
+            "§ 242b SGB V: 2.5 percentage points more for members with a co-insured spouse. That is no higher "
+            "Zusatzbeitrag, so it opens no special right to switch"
+        ),
+        status="Promulgated (BGBl. 2026 I Nr. 228 and Nr. 383); in force 1 Jan 2028",
+        rule_ids=("sgbv_175_4_zb",),
+        update="zusatzbeitrag_raised in ordnung.secretary.ledger, before the letters of autumn 2027",
+        source="https://www.buzer.de/gesetz/17857/a347440.htm",
+    ),
+    PendingChange(
+        change=(
+            "Employment-law bill (BT-Drs. 21/10013), § 14 TzBfG: a fixed term without a reason for up to four years "
+            "(hired until the end of 2030), and agreed in text form"
+        ),
+        status="Government bill of 21 Dec 2026, not passed",
+        rule_ids=("tzbfg_17",),
+        update="_FIXED_TERM_CLAIM in ordnung.rules.routing ('in writing', 'longer than two years')",
+        source="https://dserver.bundestag.de/btd/21/100/2110013.pdf",
     ),
 )
 
@@ -321,9 +380,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
     (
         "ao_122a_4",
         "Tax decisions in ELSTER: 4th day after provision",
-        "§ 122a Abs. 4 AO",
+        "§ 122a Abs. 4 AO; § 122 Abs. 7 S. 2 AO",
         "A tax decision made available for download (Mein ELSTER) counts as delivered on the 4th day "
-        "after it was made available (decisions issued from 2026). For decisions issued in 2025 the 4th day "
+        "after it was made available, whenever you open it (decisions issued from 2026). For a couple with one address, "
+        "one partner's account is enough for both, unless one of you asked for paper. For decisions issued in 2025 the 4th day "
         "after the notification email counts, before 2025 the 3rd day.",
         f"{_GII}/ao_1977/__122a.html",
         "2025-01-01",
@@ -359,9 +419,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Rhineland-Palatinate and Saxony-Anhalt follow the federal law by reference; as their gazettes could not be "
         "reached, this was checked against the Landtag record of Bremen's and Saxony-Anhalt's acts and, for "
         "Rhineland-Palatinate, against its government's statement of its law in a bill the Landtag adopted. Hessen "
-        "keeps the 3rd day. For the Saarland, whose law Ordnung could not read, Ordnung uses the earlier 3rd day. "
+        "keeps the 3rd day. The Saarland probably counts the 4th since 15 October 2025, but Ordnung could not read its "
+        "law, so it uses the earlier 3rd day. "
         "When the Land is unknown it counts the 4th day, the rule of federal law and of every other Land, and names "
-        "the deadline from the 3rd, which counts in Hessen and the Saarland; it keeps the 3rd day when the letter "
+        "the deadline from the 3rd, which counts in Hessen and may count in the Saarland; it keeps the 3rd day when the letter "
         "shows a sign of either (a postcode, the Land's name) or says itself that the 3rd day counts, or the person lives "
         "there.",
         f"{_GII}/vwvfg/__41.html",
@@ -489,7 +550,8 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Arriving late may help — if you can show it",
         "§ 122 Abs. 2 AO; § 41 Abs. 2 S. 3 VwVfG; § 37 Abs. 2 S. 3 SGB X; BFH VI R 18/22",
         "If a letter really arrived after its deemed delivery day, the actual day counts, but you may "
-        "have to show it (keep the envelope). Ordnung keeps the earlier, safe date.",
+        "have to show it (keep the envelope). Ordnung keeps the earlier, safe date. Not for tax decisions in "
+        "ELSTER issued from 2026: opening them later changes nothing (§ 122a Abs. 4 AO).",
         _court("BFH", "20.02.2025", "VI R 18/22"),
         None,
     ),
@@ -809,7 +871,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB",
         "Contracts concluded online, by phone or at your door can be withdrawn within 14 days without "
         "reasons; for goods the days start when they arrive. Sending the withdrawal in time is enough, and "
-        "a period ending on a Saturday, Sunday or holiday runs to the next working day.",
+        "a period ending on a Saturday, Sunday or holiday runs to the next working day. Consumer loans and most "
+        "purchases on credit can be withdrawn too (§§ 495, 506 BGB), also when signed in a shop; since 20 November 2026 "
+        "that includes most interest-free pay-later offers, but not when the seller itself just gives you a short time "
+        "to pay its bill.",
         f"{_GII}/bgb/__355.html",
         None,
     ),
@@ -845,8 +910,8 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "bgb_309_9_new",
         "Consumer contracts from March 2022",
         "§ 309 Nr. 9 BGB; Art. 229 § 60 EGBGB",
-        "For consumer contracts concluded from 1 March 2022: a first term of at most two years, notice "
-        "of at most one month before its end, and after that the contract only continues indefinitely "
+        "For consumer contracts concluded from 1 March 2022: a first term of at most two years from the day the "
+        "contract was concluded (BGH III ZR 8/25), notice of at most one month before its end, and after that the contract only continues indefinitely "
         "and can be cancelled at any time with at most one month's notice.",
         f"{_GII}/bgb/__309.html",
         "2022-03-01",
@@ -864,8 +929,8 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "tkg_56",
         "Phone and internet contracts",
         "§ 56 Abs. 1, 3 TKG",
-        "A first term of at most 24 months; after it the contract continues indefinitely and can be "
-        "cancelled at any time with one month's notice.",
+        "A first term of at most 24 months from the day the contract was concluded (BGH III ZR 8/25); after it the "
+        "contract continues indefinitely and can be cancelled at any time with one month's notice.",
         f"{_GII}/tkg_2021/__56.html",
         "2021-12-01",
     ),
@@ -969,7 +1034,7 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         "Online cancellation button",
         "§ 312k BGB",
         "If you could sign up for a contract on a website, the company must offer a 'cancel contracts "
-        "here' button there.",
+        "here' button there. It opens a form: the cancellation counts once you press the last button ('jetzt kündigen').",
         f"{_GII}/bgb/__312k.html",
         "2022-07-01",
     ),
@@ -1049,9 +1114,10 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
     (
         "sgbv_175_4_zb",
         "Health insurance contribution increase",
-        "§ 175 Abs. 4 S. 5, 6 SGB V",
+        "§ 175 Abs. 4 S. 6–9 SGB V",
         "If your health insurer raises its additional contribution, you can switch insurer until the end "
-        "of the month for which the higher rate is first charged.",
+        "of the month for which the higher rate is first charged. If it first told you only in that month or later "
+        "(increases from January 2027), a later switch still counts.",
         f"{_GII}/sgb_5/__175.html",
         None,
     ),
