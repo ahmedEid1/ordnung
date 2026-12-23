@@ -463,7 +463,7 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
           "label": "Signed form or letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
+          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the Federal Labour Court did not accept it for the procedure used until mid-2026 (BAG 2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": null
         },
         {
@@ -530,7 +530,7 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
           "label": "Signed letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
+          "note": "Send it to the court that issued the order. Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the Federal Labour Court did not accept it for the procedure used until mid-2026 (BAG 2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": null
         },
         {
@@ -588,7 +588,7 @@ export const STATUTORY_OBJECTIONS: Record<string, { guidance: SendGuidance; note
           "label": "Signed letter by Einwurf-Einschreiben",
           "allowed": true,
           "recommended": true,
-          "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
+          "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the Federal Labour Court did not accept it for the procedure used until mid-2026 (BAG 2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
           "citation": "§ 574b Abs. 1, 2 BGB; § 574 BGB"
         },
         {
@@ -656,7 +656,7 @@ export const WITHDRAWAL_GUIDANCE: SendGuidance = {
       "label": "Letter by Einwurf-Einschreiben",
       "allowed": true,
       "recommended": false,
-      "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
+      "note": "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record (Auslieferungsbeleg). Even that may not be enough: the Federal Labour Court did not accept it for the procedure used until mid-2026 (BAG 2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it.",
       "citation": "§ 355 Abs. 1, 2 BGB; § 356 Abs. 2 BGB; § 193 BGB"
     },
     {

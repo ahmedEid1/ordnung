@@ -13,8 +13,8 @@ Policy:
    posting receipt with the online tracking status alone was not accepted as prima facie proof that a
    letter arrived (BAG, 30 January 2025, 2 AZR 68/24). With a copy of the delivery record it was, for the
    older peel-off label (BGH V ZR 203/22), but not for the scan procedure (BAG, 7 May 2026, 2 AZR 184/25);
-   Deutsche Post has changed that since, and no court has ruled on the new one. An Einschreiben bought online (its number is
-   an online stamp's, :mod:`ordnung.drafts.tracking`) comes with no posting receipt: its printout is
+   Deutsche Post has changed that since, and no court has ruled on the new one. An Einschreiben bought
+   online (its number is an online stamp's, :mod:`ordnung.drafts.tracking`) comes with no posting receipt: its printout is
    asked for instead, with the note that a letter handed in at a post office counter gets one. A fax
    wants its transmission report, an e-mail the sent message, the cancel button (§ 312k BGB) its saved
    page and the provider's confirmation. A plain letter leaves nothing that shows it arrived, which is
@@ -105,8 +105,8 @@ PROOF_KINDS: dict[ProofKind, ProofKindInfo] = {
         "Auslieferungsbeleg",
         "The day the carrier delivered it, as the carrier recorded it — put in their letterbox "
         "(Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). "
-        "Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the BAG did not accept "
-        "it under the procedure used until mid-2026 (2 AZR 184/25).",
+        "Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the Federal Labour Court "
+        "did not accept it under the procedure used until mid-2026 (BAG 2 AZR 184/25).",
         "What was in the envelope.",
         arrival=True,
     ),

@@ -39,8 +39,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
     open it (§ 122a Abs. 4 AO). The note no longer names a later deadline.
   - A health insurer that tells you about a higher Zusatzbeitrag only in the month it starts can't hold a late switch
     against you (§ 175 Abs. 4 SGB V, increases from January 2027). Ordnung says so.
-  - An Einwurf-Einschreiben is no longer called the safest proof: the BAG did not accept its delivery record for the
-    procedure used until mid-2026 (2 AZR 184/25).
+  - An Einwurf-Einschreiben is no longer called the safest proof: the Federal Labour Court did not accept its
+    delivery record for the procedure used until mid-2026 (BAG 2 AZR 184/25).
   - A contract's first 24 months count from the day you signed (BGH III ZR 8/25). When the company's own end lies a month or
     more later, a warning names the earlier one.
   - The online cancellation and withdrawal buttons count once you confirm on the page they open, not at the first click.

@@ -790,8 +790,8 @@ def _signed_earlier_note(trace: Trace, terms: ContractTerms, first_end: date) ->
     if start <= limit and add_months(limit, 1) <= first_end <= term_end(start, 24):
         trace.soft(
             "If you haven't extended this contract, its first 24 months count from the day you signed, not from the day "
-            f"the service started (BGH III ZR 8/25), so they end on {fmt_date(limit)}. After that you can probably leave with one month's notice — "
-            "get advice if the company insists on its later date."
+            f"the service started (BGH III ZR 8/25), so they end on {fmt_date(limit)}. After that you can "
+            "probably leave with one month's notice — get advice if the company insists on its later date."
         )
 
 

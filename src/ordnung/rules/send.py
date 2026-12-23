@@ -42,8 +42,8 @@ GuidanceKind = DraftKind
 
 _EINSCHREIBEN = (
     "Einwurf-Einschreiben (registered letter): keep the posting receipt and ask for the delivery record "
-    "(Auslieferungsbeleg). Even that may not be enough: the BAG did not accept it for the procedure used until "
-    "mid-2026 (2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it."
+    "(Auslieferungsbeleg). Even that may not be enough: the Federal Labour Court did not accept it for the "
+    "procedure used until mid-2026 (BAG 2 AZR 184/25). If much depends on it, hand the letter over with a witness who has read it."
 )
 
 
@@ -374,7 +374,8 @@ def _withdrawal() -> SendGuidance:
                 "online_button",
                 "The withdrawal button (contracts made online)",
                 "For a contract made on a website or in an app, the company must offer one since 19 June 2026; it "
-                "counts when you press the last button ('Widerruf bestätigen') — save the confirmation. Not for contracts made at the door or by phone.",
+                "counts when you press the last button ('Widerruf bestätigen') — save the confirmation. Not for contracts "
+                "made at the door or by phone.",
                 "bgb_356a",
             ),
             _channel("registered_letter", "Letter by Einwurf-Einschreiben", _EINSCHREIBEN, "bgb_355"),

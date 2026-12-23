@@ -798,8 +798,8 @@ def proof_missing(ledger: Ledger) -> list[Suggestion]:
             "Einschreiben bought online, the number next to the stamp's square code — and ask Deutsche "
             "Post for the delivery record (Auslieferungsbeleg); they issue it only within 15 months of "
             "posting. Together with the posting receipt, that is evidence that a letter arrived, not "
-            "certain proof (the BAG did not accept it for the procedure used until mid-2026, 2 AZR 184/25), and never "
-            "proof of what was inside.",
+            "certain proof (the Federal Labour Court did not accept it for the procedure used until mid-2026, "
+            "BAG 2 AZR 184/25), and never proof of what was inside.",
         )
         refs = [_ref("draft", draft.id)]
         if draft.contract_id:

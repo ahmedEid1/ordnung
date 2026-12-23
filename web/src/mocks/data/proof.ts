@@ -27,7 +27,7 @@ export const PROOF_TEXTS: Record<ProofKind, { label: string; shows: string; does
   delivery_record: {
     label: "Delivery record",
     shows:
-      "The day the carrier delivered it, as the carrier recorded it — put in their letterbox (Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the BAG did not accept it under the procedure used until mid-2026 (2 AZR 184/25).",
+      "The day the carrier delivered it, as the carrier recorded it — put in their letterbox (Einwurf-Einschreiben) or handed over against a signature (Übergabe-Einschreiben). Evidence that the letter arrived, not certain proof: for an Einwurf-Einschreiben the Federal Labour Court did not accept it under the procedure used until mid-2026 (BAG 2 AZR 184/25).",
     doesNotShow: "What was in the envelope.",
     arrival: true,
   },
