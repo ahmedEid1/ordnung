@@ -727,8 +727,8 @@ def _day_of_service(phrase: str, words: str, day: date) -> bool:
     period starts from, never one something is due on. Only when the words between the due word and the date
     (``phrase``) name the service, or the date starts a sentence of its own there — "Zahlbar am 14.12.2026, Zustellung
     durch Boten" stays a due day — and the words around it, up to its neighbours, state it as that day
-    (:func:`~ordnung.ingest.stated_days.stated_delivery_days`), which a last day's words never do ("Widerspruch nach
-    Zustellung, spätestens am …")."""
+    (:func:`~ordnung.ingest.stated_days.stated_delivery_days`), which a last day's or a request's words never do
+    ("Widerspruch nach Zustellung, spätestens am …", "Übergeben Sie den Betrag am … an …")."""
     if not _SERVICE_WORD.search(phrase):
         return False
     return day in stated_delivery_days([(1, words, [], "text")])

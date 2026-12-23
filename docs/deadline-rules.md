@@ -613,15 +613,29 @@ von …", a signature line): never "bei der Übergabe am 25.11.2026 um 10:00 Uhr
 letter as often as the person's own on this one, and code can't tell the two apart — the letter's date stays the
 start, the earliest.
 
+Neither is a day that these words stand beside and that is something else (`service_notes.not_served_on`; the line above
+counts when its sentence goes on): a last day ("… muss dem Landratsamt spätestens am … zugegangen sein"), something still
+to be done ("Übergeben Sie die Schlüssel am … an …", "ist am … zu übergeben", "zahlbar bei Zustellung am …"), a second
+copy ("nochmals", "zusätzlich per Boten"), the sender's or an office's own letter box, and the other side's service ("der
+Klägerin am … zugestellt", "dem Ehemann der Antragstellerin ausgehändigt"): each party's period runs from its own
+service (§ 63 Abs. 3 FamFG, §§ 517, 339 ZPO). "Antragsgegner" is the reader on a page that names a Mahnbescheid or its
+procedure (§ 693 ZPO), else a party who may be the other one. An empty "Zugestellt am:" takes no date that has a label of
+its own ("Termin:   Dienstag, 17.11.2026" on the next line), and "Zustellung (§ 3 VwZG)" labels no day: it names the way
+of service. Each such day would make a deadline later than the law's; the letter's date stays the start, asking.
+
 A letter served formally may tell more of its service than "zugestellt am", and that note is read sentence by sentence,
 across its line ends (`ingest/service_notes.py`): substituted service by name ("Ersatzzustellung am …", "… im Wege der
 Ersatzzustellung …"); "Zustellung" with how it was done, a time of day allowed ("Zustellung: am … um 9:05 Uhr durch
 Einlegen in den Briefkasten", "durch Übergabe an Ihre Mutter am …"), or in the past tense about the document ("Die
 Zustellung dieses Bescheides erfolgte am …"); the document handed to the person, the family, a flatmate or someone
-employed there (§§ 177, 178 ZPO), put in the letter box (§ 180) or left behind when it was refused (§ 179). Deposited at
+employed there (§§ 177, 178 ZPO: "Ihnen", "Ihrem Ehemann", "der Ehefrau des Schuldners" — never "dem
+Ehemann" alone, who may be the other side), put in the letter box (§ 180), also when the note says a handover "war nicht
+möglich", or left behind when it was refused (§ 179). Deposited at
 the post office or the court (§ 181), it counts as served on the day the written notice was left ("Die Mitteilung über
 die Niederlegung wurde am … eingelegt"), never on the day of the deposit ("niedergelegt am …": alone, the letter's date
-stays the start) nor the day it was picked up. Never a rule or an example ("bei einer Ersatzzustellung am …"), one
+stays the start) nor the day it was picked up: in a letter that says it was deposited, a day it was "ausgehändigt" or
+"erhalten" counts neither as the letter's own nor for a reading that names it. "Zugestellt durch Niederlegung am …" gives
+the day of service itself. Never a rule or an example ("bei einer Ersatzzustellung am …"), one
 planned, tried or failed ("Zustellversuch am …", "am … nicht möglich"), another thing's handover ("Die Schlüssel
 wurden am … Ihrem Ehemann übergeben") or a letter handed to a neighbour, the post or the sender's own people; a sentence
 that dates the document ("Der Bescheid vom … wurde am … Ihrer Ehefrau übergeben") may tell of another one, so its day only
