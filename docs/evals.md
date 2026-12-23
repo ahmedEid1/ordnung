@@ -169,7 +169,7 @@ Each cell counts the letter-reads on which the scorer's check is true, out of th
 python -m evals.summary --check   # this page, the README block and the charts, from the protocol and the results files
 ```
 
-Each read, replayed with no API key at commit [`4bd35942`](https://github.com/ahmedEid1/ordnung/tree/4bd35942f09d49a86c04176a1f5fc66594374072), which holds the whole run and the code it was made with (later code may answer otherwise):
+Each read, replayed with no API key at commit [`4bd35942`](https://github.com/ahmedEid1/ordnung/tree/4bd35942f09d49a86c04176a1f5fc66594374072), which holds the whole run and the code it was made with. Later code answers otherwise: it was fixed on what these letters showed, so they are unseen no more, and what it makes of them is no result.
 
 ```bash
 git fetch origin 4bd35942f09d49a86c04176a1f5fc66594374072 && git checkout 4bd35942

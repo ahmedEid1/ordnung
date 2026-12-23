@@ -71,6 +71,9 @@ The benchmark's *LLM + rules text* baseline is given these rules condensed into 
 A rule changed here is changed there too, with the prompt's `version` bumped
 (`tests/test_eval_rules_text.py` checks that it names every statute, law-added deadline, Land and regional
 holiday the engine knows, and recomputes its examples with the engine).
+Its version 11 is the one the published run was read with, and its recorded answers belong to it, so what was added
+since waits for the next recording: the 3rd delivery day a letter states for itself, the days a letter leaves out of its
+own working days, a weekday that doesn't fit its date, and more wordings for the day a letter was served.
 
 ---
 

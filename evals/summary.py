@@ -1320,7 +1320,8 @@ def _reproduce(reads: Sequence[Read], protocol: bool) -> list[str]:
     if reads:
         lines += [
             f"Each read, replayed with no API key at commit [`{RUN_COMMIT[:8]}`]({REPOSITORY}/tree/{RUN_COMMIT}), which "
-            "holds the whole run and the code it was made with (later code may answer otherwise):",
+            "holds the whole run and the code it was made with. Later code answers otherwise: it was fixed on what "
+            "these letters showed, so they are unseen no more, and what it makes of them is no result.",
             "",
             "```bash",
             f"git fetch origin {RUN_COMMIT} && git checkout {RUN_COMMIT[:8]}",

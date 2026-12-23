@@ -186,6 +186,13 @@ not change.
   letters; one's search printed a few lines of the program that writes `newkinds2`, one with a letter's notice period.
   None of its findings rests on them. Merged after the last read, they change no date in a replay of the six reads: only
   the letter set aside reads otherwise, where Ordnung now names the later day beside the earlier one it keeps.
+- **23 December 2026, the letters are unseen no more.** After the run was published, the causes of Ordnung's misses in
+  both splits were fixed in the app, with these letters and answers open. The published numbers stay as they were read.
+  A replay with later code dates more of these letters right (CI gates it, so that nothing is lost again), which says
+  nothing about letters the code has not seen: that needs new letters, written after a new freeze, and a new run. Before
+  one, [rules_text.md](prompts/rules_text.md) has to be told what these fixes added, listed in
+  [docs/deadline-rules.md](../docs/deadline-rules.md): it is still at the version the run was read with, because
+  its recorded answers belong to it.
 
 ```protocol
 primary: holdout5

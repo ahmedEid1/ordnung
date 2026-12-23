@@ -15,6 +15,10 @@ was tuned on them, so a number on them says nothing about letters it has not see
 recorded again in the open on their letters' own days, as `dev` and `test` are, with Ordnung alone; their baselines
 are neither recorded again nor replayed.
 
+`holdout5` and `newkinds2`, this version's held-out pair, were unseen when they were read and are not any more: the
+causes of Ordnung's misses on them have been fixed since. The published result was read before that and stands; CI's
+replay of the six reads with today's code guards the fixes and is no result. A new number needs new letters.
+
 What is measured:
 
 - **Reading letters** (`run.py`, `ordnung eval`): whether each deadline of a letter is found and its due date is

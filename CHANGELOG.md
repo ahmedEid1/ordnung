@@ -17,12 +17,34 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   against the change (§ 4 S. 2 KSchG); the end of a fixed-term job gets three weeks after it to challenge the fixed
   term (§ 17 TzBfG); a probate court's letter to an heir gets six weeks to renounce the inheritance (§ 1944 BGB).
   Each is filed only when the letter doesn't already give that deadline itself (ADR 0010, updated).
+- **A letter's own working days are counted its way.** "Als Arbeitstage zählen Montag bis Freitag, der 24. und der 31.
+  Dezember nicht" or "die Tage unserer Weihnachtsschließung zählen nicht mit" leaves those days out of a period in
+  working days, and *Why this date?* names them and the date without them. Only when the letter plainly says that the
+  days don't count: a mere "closed from … to …" moves nothing. Never for a period the law, a court or an authority
+  sets.
+- **A weekday that doesn't fit its date is caught.** "Tuesday, 14 January 2027" is a Thursday: one of the two is wrong.
+  Such an appointment, payment or deadline now says "Please check", names both days, keeps the earlier and, for an
+  appointment, tells you to ask the sender before then.
 - **"Bis zum Ende des Folgemonats" and "am 15. des Folgemonats" are computed.** A period that ends on a day of a
   month is counted to that day (§ 192 BGB) before any weekend shift; a day the letter's sentence doesn't name
   never makes the date later.
 
 ### Changed
 
+- **More of a server's notes give the day a letter was served.** "Ersatzzustellung am …", "Zustellung: am … durch
+  Übergabe an …", a letter handed to a relative, a flatmate or an employee, put in the letter box or refused, and the
+  notice of a deposit at the post office (§§ 177–181 ZPO) now start the periods of a court order or a fine; before, they
+  counted from the printed date, days too early. A deposit's own day no longer counts, only the day its notice was left
+  (§ 181 ZPO). The day of service is never taken for a due date any more, and the to-do Ordnung files itself when the
+  reading left one out starts on it too.
+- **A letter that says it counts as delivered on the 3rd day is counted so.** Where the law gives the 4th, the earlier
+  date is shown and the later one named; in Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern, where the 3rd day
+  still holds for a matter begun before their switch in 2025, more ways of dating the matter are understood ("Ihre
+  Bauvoranfrage vom …", "Das Verfahren begann vor dem …"). Before, such a date could be a day late.
+- **An invoice's payment period is seen beside a later printed date in more letters.** "Innerhalb von 21 Tagen ab
+  Rechnungsdatum ohne Abzug" with a later "Zahlungsziel: …" below went unnoticed when the line broke between "ohne" and
+  "Abzug" or a table stood above; now the earlier date counts and both are named. "14 Tage netto" and a label without a
+  colon ("Zahlungsziel 12.03.2026") count too.
 - **An older matter in Baden-Württemberg, Bavaria or Mecklenburg-Vorpommern counts the 3rd day.** Those Länder keep
   the old rule for a matter begun before their switch in 2025. When the letter gives that day in words Ordnung knows
   ("Ihr Antrag vom 12.08.2024", "Sie haben am … einen Antrag auf … gestellt", an objection, a hearing), it now counts
