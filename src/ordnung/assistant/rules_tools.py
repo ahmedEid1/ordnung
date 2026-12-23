@@ -39,7 +39,8 @@ Policies:
   never guessed: the engine uses the earliest plausible date and says so, and ``hints`` name the
   argument that would settle it (and never one that was given). What the app reads on the letter's
   page and no argument carries — an address abroad, a Grundsteuer heading, a matter begun before its
-  Land's switch — a hint names too, with the date it would give (:func:`letter_words_hints`).
+  Land's switch, an old text that states the 3rd day of delivery — a hint names too, with the date it
+  would give (:func:`letter_words_hints`); a statement of the 3rd day in ``spec.text`` is read there.
 * **Formal service.** A letter served in a yellow envelope has no deemed delivery; the spec help
   says how to pass its date, and a result that applied deemed delivery to a posted letter says so.
 * **A model's arrival day is checked.** In the app a person enters ``received_date``; here a model
@@ -221,6 +222,11 @@ OLDER_MATTER_HINT = (
     "hearing), or says itself that it counts as delivered on the 3rd day after posting, the deadline is {due}, the "
     "earlier one the warning names."
 )
+STATED_THIRD_DAY_HINT = (
+    "If the letter says itself that it counts as delivered on the 3rd day after it was sent (such as 'am dritten Tag nach "
+    "der Aufgabe zur Post', often an old text), give that sentence in spec.text too: the deadline is then {due}, the "
+    "earlier one, and that is the one to name."
+)
 UNCHECKED_DAY_HINT = (
     "Pass document_date: the engine checks a stated posting or delivery day against the letter's date "
     "(it counts from the letter's date when a stated posting day is later)."
@@ -368,6 +374,7 @@ class RulesTools:
         today: str | None = None,
     ) -> dict[str, Any]:
         """The date a ``DateSpec`` describes, computed by the rules engine, with its receipt."""
+        from ordnung.ingest.stated_days import states_third_day
         from ordnung.rules import RuleContext, compute_due, is_private_sender, scope_for_party_kind
         from ordnung.rules.deadlines import from_arrival, period_problem
         from ordnung.rules.delivery import is_federal_authority
@@ -422,6 +429,8 @@ class RulesTools:
             federal_authority=is_federal_authority(sender_name, scope=scope),
             # the spec's words stand in for the letter's text: an address or a Land they name
             sender_land_signs=land_signs(name=sender_name, visible_text=notice),
+            # … or the 3rd day of delivery the letter states for itself (the app reads its pages)
+            states_third_day=states_third_day([(1, parsed.text, [], "text")]),
         )
         # A period that can't be read is not computed at all: nothing runs from an arrival day.
         unreadable = parsed.type == "relative" and period_problem(parsed) is not None
@@ -1212,9 +1221,10 @@ def letter_words_hints(spec: DateSpec, context: RuleContext, receipt: Computatio
     """What only the letter's own page says and no argument carries: the app reads it there, the tool never sees it.
 
     A country other than Germany in the address block, a heading that names only the Grundsteuer or Gewerbesteuer
-    (or § 122 AO in the letter), and a matter begun before its Land's switch each change the day an authority's posted
-    letter counts as delivered (:func:`ordnung.ingest.plan.rule_context` finds them). Each is named only where it
-    would change this date, with the date it gives."""
+    (or § 122 AO in the letter), a matter begun before its Land's switch, and the letter's own statement that it counts
+    as delivered on the 3rd day each change the day an authority's letter counts as delivered
+    (:func:`ordnung.ingest.plan.rule_context` finds them). Each is named only where it would change this date, with the
+    date it gives."""
     from ordnung.rules import compute_due
     from ordnung.rules.delivery import VWVFG_FOUR_DAY_FROM
     from ordnung.rules.explain import fmt_date
@@ -1228,19 +1238,24 @@ def letter_words_hints(spec: DateSpec, context: RuleContext, receipt: Computatio
         return fmt_date(date.fromisoformat(due)) if due not in (None, receipt.due_date) else None
 
     hints: list[str] = []
+    third = otherwise(states_third_day=True)
+    stated = [STATED_THIRD_DAY_HINT.format(due=third)] if third else []
     if context.delivery_scope == "ao":
         if abroad := otherwise(sent_abroad="another country", recipient_region=None):
             hints.append(ABROAD_HINT.format(due=abroad))
-        return hints
+        return hints + stated
     if context.delivery_scope != "vwvfg":
-        return hints
+        return stated
     town = context.sender_kind in ("authority", "other") and not context.federal_authority
     if town and (tax := otherwise(delivery_scope="ao")):
         hints.append(REALSTEUER_HINT.format(due=tax))
     switched = VWVFG_FOUR_DAY_FROM.get(context.region or "")
     if switched and (older := otherwise(matter_days=(switched - timedelta(days=1),))):
-        hints.append(OLDER_MATTER_HINT.format(switched=fmt_date(switched), due=older))
-    return hints
+        return [
+            *hints,
+            OLDER_MATTER_HINT.format(switched=fmt_date(switched), due=older),
+        ]  # names that statement too
+    return hints + stated
 
 
 def _warned(receipt: ComputationReceipt, text: str, *, start: bool = False) -> bool:

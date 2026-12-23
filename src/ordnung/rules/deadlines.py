@@ -41,6 +41,8 @@ from ordnung.rules.delivery import (
     VWVFG_OLD_PROCEDURES,
     DeliveryChannel,
     DeliveryScope,
+    ThirdDayStated,
+    fourth_day_law,
     resolve_delivery,
     shows_administrative_act,
 )
@@ -427,8 +429,8 @@ class RuleContext:
     days the letter gives for the start of the matter it decides ("Ihr Antrag vom …", "Ihr Widerspruch vom …",
     "Anhörung vom …"; :func:`ordnung.ingest.stated_days.matter_begun_days`): in Baden-Württemberg, Bavaria and
     Mecklenburg-Vorpommern one before the Land's switch keeps the 3rd day (:func:`_newer_matter_note`).
-    ``states_third_day``: the letter itself says it counts as delivered on the 3rd day after posting
-    (:func:`ordnung.ingest.stated_days.states_third_day`), which then counts whatever the law gives, the earlier date
+    ``states_third_day``: the letter itself says it counts as delivered on the 3rd day after posting, or only for one way
+    of sending it (:func:`ordnung.ingest.stated_days.states_third_day`), which then counts whatever the law gives, the earlier date
     (:func:`_stated_third_day_note`). ``sent_abroad``: the letter's own address block names a country other than Germany
     (:func:`ordnung.ingest.stated_days.addressed_abroad`): a tax letter counts as delivered one month after posting
     (§ 122 Abs. 2 Nr. 2 AO) — unless the person lives in a German Land by their own profile (``recipient_region``):
@@ -472,7 +474,7 @@ class RuleContext:
     sender_land_signs: frozenset[str] = frozenset()
     heir_by_will: bool = False
     matter_days: tuple[date, ...] = ()
-    states_third_day: bool = False
+    states_third_day: ThirdDayStated = False
     sent_abroad: str | None = None
     day_definitions: tuple[DayDefinition, ...] = ()
 
@@ -1471,6 +1473,7 @@ def _apply_delivery(
         federal=ctx.federal_authority,
         may_be_in=_land_signs(ctx, backward=backward),
         begun=min(ctx.matter_days, default=None),
+        begun_last=max(ctx.matter_days, default=None),
         states_third_day=ctx.states_third_day,
     )
     if addressed_abroad:
@@ -1834,14 +1837,6 @@ def _newer_matter_note(
     )
 
 
-#: The provision on the 4th day a letter's outdated text leaves out, by the law its delivery follows.
-_FOURTH_DAY_LAW: Final[dict[DeliveryScope, str]] = {
-    "ao": "§ 122 Abs. 2 AO",
-    "sgbx": "§ 37 Abs. 2 SGB X",
-    "vwvfg": "§ 41 Abs. 2 VwVfG",
-}
-
-
 def _stated_third_day_note(
     ctx: RuleContext,
     trace: Trace,
@@ -1849,6 +1844,7 @@ def _stated_third_day_note(
     periods: list[_Count],
     region: str | None,
     shift: bool,
+    channel: DeliveryChannel,
     *,
     backward: bool,
 ) -> None:
@@ -1885,7 +1881,7 @@ def _stated_third_day_note(
         since = VWVFG_FOUR_DAY_FROM[land] if general and land else FOUR_DAY_RULE_FROM
         why = (
             f"That is the old rule: for letters sent since {fmt_date(since)} the law counts the 4th day "
-            f"({_FOURTH_DAY_LAW[ctx.delivery_scope or 'vwvfg']}). By that law {then}. We show the earlier date, by the "
+            f"({fourth_day_law(ctx.delivery_scope, channel, land if general else None)}). By that law {then}. We show the earlier date, by the "
             "letter's own words — please check."
         )
     trace.soft(f"{THIRD_DAY_STATED} {why}")
@@ -2596,7 +2592,8 @@ def _compute_relative(
         _abroad_note(ctx, trace, periods, place, shift)
         _third_day_note(ctx, trace, due, periods, place, shift, spec.nature, postal_buffer_days)
     if uses_delivery:
-        _stated_third_day_note(ctx, trace, due, periods, place, shift, backward=backward)
+        channel = _CHANNEL_BY_RULE.get(spec.delivery_rule, "post")
+        _stated_third_day_note(ctx, trace, due, periods, place, shift, channel, backward=backward)
     if late is not None:
         _private_late_note(trace, ctx, late, due)
     if own is not None:
