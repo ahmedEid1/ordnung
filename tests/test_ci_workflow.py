@@ -425,6 +425,24 @@ def test_the_only_third_party_action_runs_a_fixed_commit() -> None:
     assert all(name.startswith("actions/") for name in others), others
 
 
+def test_the_audit_lets_through_one_flaw_only_while_no_pillow_fixes_it_and_nothing_here_uses_the_part() -> (
+    None
+):
+    """CVE-2026-137940 is a crash in Pillow's ``ImageMath`` that no release fixes (23 Dec 2026): an audit red for it
+    would hide the next flaw. The exception stands only for the version it was judged on, and while no code here uses
+    that part."""
+    ignored = re.findall(r"--ignore-vuln[ =](\S+)", _script(_jobs()["audit"]))
+    assert ignored == ["CVE-2026-137940"]
+    pins = (ROOT / "constraints.txt").read_text(encoding="utf-8").splitlines()
+    assert "pillow==13.0.0" in pins, (
+        "a newer Pillow: take --ignore-vuln out of ci.yml if it fixes CVE-2026-137940"
+    )
+    ours = [path for folder in ("src/ordnung", "evals", "scripts") for path in (ROOT / folder).rglob("*.py")]
+    assert len(ours) > 100
+    using = [path for path in ours if re.search(r"ImageMath|_imagingmath", path.read_text(encoding="utf-8"))]
+    assert not using, f"ImageMath can crash on a crafted picture (CVE-2026-137940): {using}"
+
+
 def test_the_frontend_job_fails_on_any_difference_from_the_committed_build() -> None:
     """The sources' hash alone passes a committed bundle changed by hand: the build is reproducible, so the step
     right after ``npm run build`` (which writes into the committed folder) fails on any changed, added or removed
