@@ -226,7 +226,7 @@ _ARRIVAL_WORDS = re.compile(
 #: Words that count a period from the letter's delivery — its notification, service, arrival or receipt ("nach
 #: Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "nach Erhalt", "after receipt") — and that count
 #: it from the letter's own date instead ("ab dem Datum dieses Schreibens", "nach Rechnungsdatum", "ab heute"):
-#: :func:`_counts_from_delivery`.
+#: :func:`counts_from_delivery`.
 _FROM_DELIVERY = re.compile(
     r"\b(?:nach|ab|seit|mit|von|binnen)\s+(?:(?:der|dem|des|ihrer|seiner|dieser|diesem|deren|dessen)\s+)?"
     r"(?:\w+\s+){0,2}?\w*(?:bekanntgabe|zustellung|zugang|erhalt|empfang)\b"
@@ -2044,7 +2044,7 @@ def _court_notes(trace: Trace, spec: DateSpec, ctx: RuleContext) -> None:
         )
 
 
-def _counts_from_delivery(spec: DateSpec, ctx: RuleContext) -> bool:
+def counts_from_delivery(spec: DateSpec, ctx: RuleContext) -> bool:
     """Whether a period's words count it from the letter's delivery — its notification, service, arrival or receipt
     (:data:`_FROM_DELIVERY`: "nach Bekanntgabe", "ab Zustellung", "nach Zugang dieses Schreibens", "after receipt")
     — and not from its own date (:data:`_FROM_OWN_DATE`: "ab dem Datum dieses Schreibens", "nach Rechnungsdatum"):
@@ -2074,13 +2074,13 @@ def _from_service(spec: DateSpec, ctx: RuleContext, trace: Trace) -> DateSpec:
     the envelope) runs from the day it was served — the date the server wrote on the yellow envelope (§ 3 VwZG with
     § 180 ZPO) —, never from a delivery fiction. Read as counted from the day it would usually count as delivered (``deemed_delivery``: a
     notice saying "nach Bekanntgabe" invites it), or from the letter's date while its words count it from delivery
-    (:func:`_counts_from_delivery`), it is counted from its service instead (``receipt``): the day the letter
+    (:func:`counts_from_delivery`), it is counted from its service instead (``receipt``): the day the letter
     states (:func:`stated_delivery_day`: "Zugestellt am …" on the envelope), the envelope date the person entered,
     else the letter's date with the question for the envelope date — never later than the law's start. One level
     lower: the reading said otherwise. A posting day the reading names is no day of service: dropped."""
     if spec.anchor == "deemed_delivery":
         how = "from the day it would usually count as delivered"
-    elif spec.anchor == "document_date" and _counts_from_delivery(spec, ctx):
+    elif spec.anchor == "document_date" and counts_from_delivery(spec, ctx):
         how = "from the letter's date"
     else:
         return spec
@@ -2190,7 +2190,7 @@ def _compute_relative(
         not formal
         and spec.anchor == "document_date"
         and spec.delivery_rule == "none"
-        and _counts_from_delivery(spec, ctx)
+        and counts_from_delivery(spec, ctx)
     ):
         # counted from the letter's date though its words count it from delivery: the earliest start, kept
         trace.soft(
