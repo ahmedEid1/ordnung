@@ -629,6 +629,26 @@ def test_an_address_block_abroad_names_its_country() -> None:
 
 
 @pytest.mark.parametrize(
+    "greeting",
+    [
+        "Sehr geehrter Herr Muster,",
+        "Sehr geehrtes Ehepaar Muster,",
+        "Sehr geehrten Damen und Herren,",
+        "SEHR GEEHRTER HERR DR. MUSTER,",
+        "Lieber Herr Muster,",
+        "Guten Tag Herr Muster,",
+        "Hello Mr Muster,",
+    ],
+)
+def test_the_address_block_ends_at_every_greeting(greeting: str) -> None:
+    """In a letter to a man ("Sehr geehrter Herr") the greeting was not seen, so an office in Germany its text names
+    was read as a recipient's address there, and the longer period of a letter sent abroad was missed."""
+    head = "Herrn\nMax Muster\nBeispielgasse 7\n1010 Wien\nÖSTERREICH\n\n"
+    text = f"{greeting}\n\nSenden Sie den Einspruch an unsere Außenstelle, Am Markt 2, 54321 Beispielstadt.\n"
+    assert addressed_abroad([_page(ABROAD_HEAD + head + text)], "Finanzamt Musterstadt") == "Austria"
+
+
+@pytest.mark.parametrize(
     "text",
     [
         # an address in Germany; one there beside the person's own abroad (an adviser's, a relative's)

@@ -20,6 +20,7 @@ from ordnung.models import CalendarSyncState, CancellationSent, ExtractedChange,
 from ordnung.secretary import household
 from ordnung.secretary.brief import build_agenda
 from ordnung.secretary.household import MINE, HouseholdMember
+from ordnung.secretary.ledger import _sentences
 from ordnung.secretary.triggers import (
     HIDDEN_TEXT_SIGN,
     TRIGGERS,
@@ -125,6 +126,27 @@ def test_deadline_soon_reports_items_within_their_reminder_window(seeded: Seeded
     assert parking.priority == "critical"
     assert parking.action is not None and parking.action.label == "Pay"
     assert "tomorrow" in parking.body
+
+
+def test_an_idea_s_sentences_are_told_apart_when_the_reading_s_has_no_full_stop(
+    store: Store, ids: dict[str, str]
+) -> None:
+    """A to-do's "what to do" is the reading's own text, often without a full stop: before, "… to the city treasury by
+    the deadline shown Send it by Thu 1 Oct …"."""
+    store.update_item(
+        ids["parking_payment"], action="Transfer the fine to the city treasury by the deadline shown"
+    )
+    [body] = [
+        idea.body for idea in ideas(store, "deadline_soon") if idea.refs[0].id == ids["parking_payment"]
+    ]
+    assert "by the deadline shown. That's tomorrow." in body
+    # one that ends in its own mark, a bracket or a quotation mark, or stands last
+    assert _sentences("Pay now!", "Or later.", "(Not today.)", "Law: https://example.org/a") == (
+        "Pay now! Or later. (Not today.) Law: https://example.org/a"
+    )
+    assert (
+        _sentences("Pay the fine (€25) ", None, " ", "Keep the proof") == "Pay the fine (€25). Keep the proof"
+    )
 
 
 def test_deadline_soon_leaves_out_direct_debits(store: Store, ids: dict[str, str]) -> None:
@@ -976,7 +998,7 @@ def test_without_a_household_every_title_is_as_before(tmp_path: Path) -> None:
     store = Store.open(Paths(tmp_path / "demo"))
     try:
         stored = {s.fingerprint: (s.title, s.body, s.rationale, s.status) for s in store.list_suggestions()}
-        assert len(stored) == 16
+        assert len(stored) == 17
         run = run_and_reconcile(store, local_today(store))
         assert (run.new, run.expired) == (0, 0)
         assert {

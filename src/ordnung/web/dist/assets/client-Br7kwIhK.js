@@ -1,0 +1,1 @@
+import{Z as e}from"./hooks-B22FPNEt.js";function t(){return e().data?.client===`phone`}export{t};

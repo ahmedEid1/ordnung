@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from helpers_secretary import TODAY, seed_ledger
+from helpers_secretary import TODAY, add_doc, seed_ledger
 from helpers_tables import check_rows
 from ordnung.db.store import Store
 from ordnung.llm.base import LLMRequest
@@ -194,8 +194,27 @@ async def test_run_review_stores_a_valid_idea(store: Store, ids: dict[str, str])
     assert request.purpose == "review" and request.model == store.get_settings().models.review
     assert request.cache_key == expected_key
     assert "<untrusted_document>" in request.prompt and "Therapy invoice" not in request.prompt
-    assert request.schema_ is not None and request.prompt_version == "1+1"
+    assert request.schema_ is not None and request.prompt_version == "2+1"
     assert ids["doc_private"] not in request.doc_ids and ids["doc_tax"] in request.doc_ids
+
+
+async def test_a_saving_is_what_a_contract_it_is_about_costs_a_year(
+    store: Store, ids: dict[str, str]
+) -> None:
+    """An amount that stands somewhere in the ledger is no saving: only the yearly cost of the contract the idea is
+    about is — and not beside a letter that raises its price, where saying no saves the difference alone."""
+    rise = add_doc(store, "rise", kind="price_increase", doc_date="2026-09-20")
+    phone, ticket = ({"type": "contract", "id": ids[name]} for name in ("phone", "ticket"))
+    letter = {"type": "document", "id": rise}
+    ideas, _ = await review_with(
+        store,
+        [
+            proposal(title="Compare phone plans", refs=[phone], savings_estimate=359.88),
+            proposal(title="Look at your ticket", refs=[ticket], savings_estimate=359.88),
+            proposal(title="Weigh the dearer tariff", refs=[phone, letter], savings_estimate=359.88),
+        ],
+    )
+    assert [idea.savings_estimate for idea in ideas] == [359.88, None, None]
 
 
 async def test_run_review_drops_unsafe_or_unfounded_ideas(store: Store, ids: dict[str, str]) -> None:

@@ -96,7 +96,7 @@ below). Concretely:
 | Period counted backwards ("one month before …") on a weekend/holiday | Never moves to a later day + a `safe_date` on the working day before. |
 | Reading counts a period forward that the letter counts back ("spätestens zwei Wochen vor Kursbeginn am 14.01.2027" read as two weeks *after* 14.01.2027) | Counts it back from that date, the earlier day, when a word that counts back follows the period itself ("vor", "vorher", "zuvor", "before", "prior to", "in advance"); `medium`, "please check" (`period_counted_back`). Words that leave the direction open, or a period counted back with no date to count back from, keep the reading's date at `low` (`period_direction_unclear`). Section 3. |
 | Reading ends a period on a day of its month ("bis zum Ende des Folgemonats") that the item's sentence doesn't name | Keeps the earlier of that day and the period's own end, `medium`, "please check" (`end_day_not_in_quote`). Section 3. |
-| Reading counts a period from a day its own sentence doesn't write ("14 Tage nach Rechnungsdatum", "zwei Wochen vor Kursbeginn", "ab dem Tag der Lieferung") | Counts it as the letter's day when the letter writes it for that event elsewhere: the invoice's or the letter's own date (beside its label, or the letter's date as read when the letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside its words — the only such day, or the one the words pick ("die letzte Ware": the latest). Any other day — one the letter doesn't write, writes for something else or as yet to come, or one of two the words don't choose between — `medium`, "please check" (`date_not_in_quote`). A delivery, conclusion or order is a day it happened: never one after the letter's date, one only promised ("Die Lieferung erfolgt am …") or a bound ("Lieferung bis spätestens …", "frühestens ab …") — the goods may come earlier, and the period with them. |
+| Reading counts a period from a day its own sentence doesn't write ("14 Tage nach Rechnungsdatum", "zwei Wochen vor Kursbeginn", "ab dem Tag der Lieferung", "den Termin … drei Werktage vorher") | Counts it as the letter's day when the letter writes it for that event elsewhere: the invoice's or the letter's own date (beside its label, or the letter's date as read when the letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside its words — the only such day, or the one the words pick ("die letzte Ware": the latest). Any other day — one the letter doesn't write, writes for something else or as yet to come, or one of two the words don't choose between — `medium`, "please check" (`date_not_in_quote`). A delivery, conclusion or order is a day it happened: never one after the letter's date, one only promised ("Die Lieferung erfolgt am …") or a bound ("Lieferung bis spätestens …", "frühestens ab …") — the goods may come earlier, and the period with them. |
 | Implausible period (over 100 years) or a date at the end of the calendar | No date, `low` confidence, "please check" — never an error that stops the document. |
 | Arrival day of a letter needed but not confirmed | Uses the letter's date and asks when it really arrived (`low` confidence). |
 | Arrival day stated in the letter and a different one entered by the person | Uses the earlier of the two and names both (one soft failure). |
@@ -1499,11 +1499,10 @@ Terms a notice period can't say:
   the contract's quoted notice sentence (`contract_words.own_words`), only when it names one such end and joins it to
   the notice's own period or to leaving — not the end of a holiday, a bonus or a price, nor the longer period of a later
   year ("nach fünf Jahren zwei Monate zum Ende eines Kalendervierteljahres"), nor the one day a dismissal or
-  one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten"), nor an association's *Geschäftsjahr*, which
-  may end on any day, unless the contract's own words make it the calendar's ("Das Geschäftsjahr ist das Kalenderjahr",
-  "Geschäftsjahres (31.12.)"); a reading that says a month's end wins, and so does a notice the person entered on the
-  card. Where it says any day, an end joined to the period ("jederzeit mit drei Monaten Frist zum Quartalsende") or
-  right after "jederzeit" ("jederzeit zum Quartalsende kündbar") counts and a warning names the other reading. The
+  one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten"); a reading that says a month's end wins, and so does a notice the person entered on the
+  card. Where it says any day, an end joined to the period ("jederzeit mit drei Monaten Frist zum Quartalsende"),
+  right after "jederzeit" ("jederzeit zum Quartalsende kündbar") or at which the words allow leaving ("Der Austritt ist
+  zum 31.12. möglich", "nur zum 31.12. kündigen", not "bei Umzug … zum 31.12. möglich") counts and a warning names the other reading. The
   contract then ends on the first such day whose notice can still arrive, never before its first term ends. Read under
   `as_written`, `bgb309_old` and `employment622`, where a contract may ask that.
 - **An end that may be the contract's own.** "Zum Ablauf eines Jahres", or "zum Jahresende" or "zum Quartalsende" on a
@@ -1514,6 +1513,51 @@ Terms a notice period can't say:
   Kündigung zum Jahresende haben wir erhalten", "Der Austritt ist zum 31.12. möglich", "Mitglieder können nur zum 31.12.
   kündigen", "Sie können Ihre Mitgliedschaft zum 31.12. kündigen"), while notice to the term's end
   can still arrive.
+- **Words on leaving that aren't plainly understood leave every day open** (`notice_left_open`,
+  `contracts._earliest_left_open`). Code understands a few sentences in full: one end, the notice's own period and a
+  short list of words, nothing else ("Der Austritt ist mit einer Frist von drei Monaten zum Jahresende möglich",
+  `contract_words._is_plain`), and one that only says when the club's year ends. Any other sentence that ties leaving to
+  a day of the year or to some year's end ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag
+  ist der 30.09.", "bis Ende September") is not guessed at: the plan read from it, the end of the contract's own term,
+  the calendar year's end and each day those sentences name are all planned, each day both as the contract's end and as
+  the last day to give notice by. The earliest still ahead counts, at `low`, and a warning names the others, also that
+  the contract can be left on any day, where that was read. A year that begins on a day ends the day before; a day to give
+  notice by counts for the end of a first term too, from the last such day before it.
+  - *A year's end* is any word with a year in it that isn't on the short list of others ("Jahresbeitrag", "pro Kalenderjahr",
+    "von Jahr zu Jahr", "für die Dauer eines Jahres"), so "Jahresultimo" and "Jahreswende" are one. A school year, a
+    semester or a season without a day of its own may end on the days most of them do (`_ENDS_OF_OTHERS`).
+  - *A sentence without a word of leaving* counts where it leans on one that has it ("Er muss bis Ende August vorliegen"),
+    says what may be or has to be done by then, or speaks of the contract or a year (`_LEANS`), not where something of its
+    own happens then ("Das Studio ist am 31. Dezember geschlossen"). One that starts with a fee, a price or a statement
+    needs a word of leaving or of the contract's end ("Beitragsfälligkeit und Vertragsablauf: 1. Januar").
+  - *Nothing new* is a sentence that only gives the end of the contract's own year as it was read ("Hauptfälligkeit:
+    10.04." on an insurance from 10 April), and any day on a contract that was read to end by its date, unless its words
+    say that it goes on or ask for a notice: it ends by itself.
+  - *A date with its year* counts as a last day to give notice right after "bis" or "spätestens" ("Kündigung spätestens bis
+    30.09.2026"), not as how long the contract runs or can't be left, nor for a price rise's one-off right.
+  - *A feast or the holidays* that name a last day ("bis Michaeli", "bis Pfingsten", "vor den Sommerferien") count by the
+    earliest day they can fall on (`_FEASTS`), so a year's own day may be some weeks later than shown.
+  - *Known gaps:* a day in words that name no day, month or year at all ("bis zum Trainingsbeginn") is not read, and the
+    plan can be months later than it says, with no warning.
+
+  Read under `as_written`, `bgb309_old` and `vvg11`, whose own year may be the calendar's ("Kündbar mit einem Monat
+  Frist zum Ende des Kalenderjahres", "Hauptfälligkeit ist der 1. Januar"); not where the law lets a contract end every
+  month or on any day, whatever its words say (a job, a flat, a phone or a newer consumer contract), nor without a known
+  notice period, which gives no day at all.
+- **A contract that can be left once a year is a decision.** Missing the day costs a year, whether or not a renewal is
+  stated: `next_renewal` is the day after the end, so the brief, the calendar and Ideas show it. Not for a job, nor for a
+  quarter's or a half-year's end.
+- **The end of an association's *Geschäftsjahr*** ("drei Monate zum Ende des Geschäftsjahres"), which may be any
+  month's. Where the contract's own words give it, that day counts (`notice_to` "business_year" with
+  `notice_to_month`): "Das Geschäftsjahr endet am 30. Juni", "vom 1. Juli bis zum 30. Juni",
+  "beginnt am 1. Juli"; and the calendar year's end where they make it that ("Das Geschäftsjahr ist das Kalenderjahr",
+  "Geschäftsjahres (31.12.)"). The day to give notice by is none ("Die Kündigung zum Geschäftsjahresende ist zum 30.09.
+  zu erklären"), nor is a fee's, a first year's or what comes after the year ("nach Ende des Geschäftsjahres (31.03.)").
+  A day that stands only beside that end ("Geschäftsjahres (30.06.)") may be that end or the last day to give notice for
+  another: it is left open, as above. Where no word gives it, the calendar year and the contract's own term are both
+  planned, the one whose notice must arrive first counts, at `low`, and a warning gives the other's days; without a term of its own the
+  calendar year counts, at `low`, with a warning that this is a guess. Read only where no sentence gives the notice
+  another end, and for a job only where the words give the day (else § 622 BGB's days stay).
 - **The statutory notice periods the contract names** (`notice_statutory`: "unter Einhaltung der
   gesetzlichen Kündigungsfristen (§ 622 BGB)", "Es gelten die gesetzlichen Kündigungsfristen"; migration
   0005). Where a statute gives the person's period, that is the contract's period, as if it were stated:

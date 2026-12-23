@@ -25,6 +25,7 @@ import type {
 import { addToTotals, formatDate, formatMoney, type Totals } from "@/lib/format";
 import { offersEndingLetter } from "@/features/contracts/links";
 import { cancellationSent, noticeFromYou } from "@/features/contracts/model";
+import { asSentence } from "@/lib/glue";
 import { isDirectDebit } from "@/lib/payments";
 import { MOVING_RULE } from "./moving";
 
@@ -210,7 +211,7 @@ function roleFor(item: Item): DateRole {
 
 function firstSentence(text: string | null | undefined): string | null {
   const t = text?.trim();
-  return t ? t : null;
+  return t ? asSentence(t) : null;
 }
 
 /**

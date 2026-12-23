@@ -535,6 +535,7 @@ describe("the verdict leads in English", () => {
     expect(consequenceWords("Andernfalls wird der Vorgang außergerichtlich weiterbearbeitet und die Sache geht an die Stelle.").lead).toBe("The letter names what happens then:");
     const english = "The contribution notice becomes final if no objection is filed in time.";
     expect(consequenceWords(english)).toEqual({ lead: english, quote: null });
+    expect(consequenceWords("the assessment becomes final").lead).toBe("The assessment becomes final.");
   });
 
   it("gives very long title words the smaller headline", () => {

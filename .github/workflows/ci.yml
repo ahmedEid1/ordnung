@@ -290,6 +290,16 @@ jobs:
         run: |
           .venv/bin/ordnung eval --split holdout4 --repeat 1 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
           .venv/bin/ordnung eval --split newkinds --repeat 1 --conditions ordnung --min-accuracy 1.0 --max-dangerous-late 0 --quiet
+      - name: The held-out holdout5 and newkinds2 replayed, every read (Ordnung alone, no model calls)
+        # as many right dates as the published run had, and no more dangerously late: 115, 116 and 116 of 123 (the
+        # letter set aside included) with 4 late, and 24 of 29 with none. The published numbers are docs/evals.md's
+        run: |
+          .venv/bin/ordnung eval --split holdout5 --repeat 1 --conditions ordnung --min-accuracy 0.934 --max-dangerous-late 0.0326 --quiet
+          .venv/bin/ordnung eval --split holdout5 --repeat 2 --conditions ordnung --min-accuracy 0.943 --max-dangerous-late 0.0326 --quiet
+          .venv/bin/ordnung eval --split holdout5 --repeat 3 --conditions ordnung --min-accuracy 0.943 --max-dangerous-late 0.0326 --quiet
+          .venv/bin/ordnung eval --split newkinds2 --repeat 1 --conditions ordnung --min-accuracy 0.827 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split newkinds2 --repeat 2 --conditions ordnung --min-accuracy 0.827 --max-dangerous-late 0 --quiet
+          .venv/bin/ordnung eval --split newkinds2 --repeat 3 --conditions ordnung --min-accuracy 0.827 --max-dangerous-late 0 --quiet
       - name: The evaluation's README block, report and chart are what the protocol and the results files render
         run: .venv/bin/python -m evals.summary --check
       - name: Demo rebuilds identically from the samples and recordings

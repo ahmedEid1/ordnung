@@ -50,6 +50,19 @@ def reading(
     return ExtractedItem(kind="deadline", title="To do", date=spec, quote=quote)
 
 
+def _visit(lines: str, cancel: str) -> str:
+    """An office's invitation of 9 Nov 2026 with ``lines`` about the appointment and a last sentence on cancelling."""
+    return (
+        "Stadt Beispielhausen · Bürgeramt · Am Rathaus 2 · 38100 Braunschweig        Braunschweig, 09.11.2026\n\n"
+        "Ihr Ausweis ist noch bis zum 31.01.2027 gültig.\n\n"
+        f"{lines}\n\n{cancel}\n"
+    )
+
+
+SAY_SO = "Falls Sie zum Termin nicht kommen können, sagen Sie bitte zwei Werktage vorher Bescheid."
+VISIT = "Ihr Termin: Donnerstag, 03.12.2026, 9:15 Uhr, Zimmer 12"
+
+
 def reasons(letter: str, item: ExtractedItem, letter_date: str | None = None) -> tuple[str, ...]:
     return consistency_reasons(
         item, [(1, letter, [], "text")], letter_date=D(letter_date) if letter_date else None
@@ -210,6 +223,18 @@ SIGN_UP = "Bitte melden Sie Ihr Kind innerhalb von zehn Tagen ab heute für die 
 
 CONFIRMED: list[Any] = [
     pytest.param(
+        _visit(VISIT, SAY_SO),
+        reading(SAY_SO, "2026-12-03", -2, "werktage", nature="other"),
+        None,
+        id="two working days before the appointment the sentence names first",
+    ),
+    pytest.param(
+        COURSE.replace(COURSE_FEE, "Sagen Sie uns zum Kursbeginn zwei Wochen im Voraus Bescheid."),
+        reading("Sagen Sie uns zum Kursbeginn zwei Wochen im Voraus Bescheid.", "2027-01-11", -2, "weeks"),
+        None,
+        id="two weeks ahead of the start the sentence names first",
+    ),
+    pytest.param(
         PARTIAL_DELIVERY,
         reading(WITHDRAW, "2027-02-10", text=f"{WITHDRAW} … {LAST_GOODS}"),
         None,
@@ -263,6 +288,24 @@ def test_a_day_the_letter_writes_for_the_event_is_no_longer_flagged() -> None:
 # --------------------------------------------------------------------------------------------------
 
 FLAGGED: list[Any] = [
+    pytest.param(
+        _visit(VISIT, SAY_SO),
+        reading(SAY_SO, "2027-01-31", -2, "werktage", nature="other"),
+        None,
+        id="the card's last day for the appointment",
+    ),
+    pytest.param(
+        _visit(f"{VISIT}\nOder Termin: Dienstag, 08.12.2026, 14:00 Uhr", SAY_SO),
+        reading(SAY_SO, "2026-12-03", -2, "werktage", nature="other"),
+        None,
+        id="one of two appointments the words don't choose between",
+    ),
+    pytest.param(
+        _visit(VISIT, "Melden Sie sich bitte zwei Werktage vorher. Der Termin dauert zehn Minuten."),
+        reading("Melden Sie sich bitte zwei Werktage vorher.", "2026-12-03", -2, "werktage", nature="other"),
+        None,
+        id="before something the sentence doesn't name",
+    ),
     pytest.param(
         PARTIAL_DELIVERY,
         reading(WITHDRAW, "2027-01-28", text=f"{WITHDRAW} … {LAST_GOODS}"),
@@ -418,6 +461,22 @@ def test_a_period_from_the_letter_s_date_is_high_and_needs_no_check() -> None:
     earlier = extraction.model_copy(update={"document_date": "2026-12-17"})
     [unsure] = verify_extraction("doc_p", earlier, [(1, PARKING, [], "text")]).items
     assert unsure.reasons == (DATE_NOT_IN_QUOTE,) and unsure.needs_check
+
+
+def test_a_courtesy_about_the_appointment_is_no_reason_to_check_the_letter() -> None:
+    """ "Können Sie nicht kommen, sagen Sie bitte zwei Werktage vorher Bescheid" counts back from the appointment the
+    letter writes two lines up: before, this one low-priority reminder put the whole letter under "Please check"."""
+    item = reading(SAY_SO, "2026-12-03", -2, "werktage", nature="other")
+    extraction = DocumentExtraction(
+        kind="appointment",
+        title="ID card",
+        summary="s",
+        explanation="e",
+        document_date="2026-11-09",
+        items=[item],
+    )
+    verification = verify_extraction("doc_v", extraction, [(1, _visit(VISIT, SAY_SO), [], "text")])
+    assert not verification.needs_review and verification.items[0].evidence.value_consistent
 
 
 PARKING_LETTER = Letter(

@@ -184,7 +184,8 @@ not change.
 - **23 December 2026, code written meanwhile.** Fixes to the app were written on a branch of their own from the commit
   that adds this page, and are in no read. The agents that wrote and checked them were told not to open the new
   letters; one's search printed a few lines of the program that writes `newkinds2`, one with a letter's notice period.
-  None of its findings rests on them.
+  None of its findings rests on them. Merged after the last read, they change no date in a replay of the six reads: only
+  the letter set aside reads otherwise, where Ordnung now names the later day beside the earlier one it keeps.
 
 ```protocol
 primary: holdout5

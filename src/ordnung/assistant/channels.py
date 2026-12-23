@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 RECORD_OPEN = "<ordnung_record>"
@@ -46,6 +47,39 @@ shorten an oversized result for the model, and a copy cut anywhere else would lo
 VERIFIED_GROUNDING = frozenset({"verified", "user"})
 """Evidence levels whose amounts and terms belong to the record (ADR 0003: found in the text layer
 with matching digits, or confirmed by the person)."""
+
+
+PLEASE_CHECK = "Not confirmed against the letter's own text: say it should be compared with the letter."
+"""What a record's ``please_check`` says: a date or amount the letter's text does not confirm — not found in it, or
+read from a photo alone. Words the answer can use — as a bare flag, ``needs_check`` was once quoted to the person."""
+SAFER_ARRIVAL = "safer_to_arrive_by"
+"""The key of the engine's safe day (its receipts' ``safe_date``) in every tool result."""
+SAFER_ARRIVAL_NOTE = (
+    "The working day before the last day: it should have arrived by then. This is never the day to send it: "
+    "that is send_by, which is earlier."
+)
+
+
+SAFER_ARRIVAL_LATE_NOTE = (
+    "The working day before the last day: it should have arrived by then. The usual day to post it (send_by) has "
+    "passed: say to send it today, by the fastest way allowed."
+)
+
+
+def safer_arrival(
+    last_day: str | None, safe_day: str | None, send_by: str | None, today: date | None = None
+) -> dict[str, str]:
+    """The engine's safe day as a tool result gives it: the working day a letter or a payment should have *arrived*
+    by when its last day (``last_day``) is a weekend or holiday, under a name and with a note that say so. As a bare
+    ``safe_date`` it was read as the day to post by — which is the ``send_by`` day, earlier by the post's days.
+    Nothing when it is the last day itself (a second name for one day says nothing new), nor where ``send_by`` isn't
+    earlier: with a day left, "send it today" is all there is to say, and a direct debit is sent by nobody. A
+    ``send_by`` before ``today`` (a to-do keeps the one it was filed with) is no day to send it any more."""
+    if safe_day is None or safe_day == last_day or send_by is None or send_by >= safe_day:
+        return {}
+    late = today is not None and send_by < today.isoformat()
+    note = SAFER_ARRIVAL_LATE_NOTE if late else SAFER_ARRIVAL_NOTE
+    return {SAFER_ARRIVAL: safe_day, f"{SAFER_ARRIVAL}_note": note}
 
 
 class LetterText:

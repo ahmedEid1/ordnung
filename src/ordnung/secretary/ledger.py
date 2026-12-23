@@ -185,8 +185,14 @@ def english(text: str | None) -> str | None:
     return None if german >= 2 and german > len(_ENGLISH_WORDS.findall(text)) else text
 
 
+#: A sentence that has its end: a full stop, "!", "?", ":" or "…", also before a closing bracket or quotation mark.
+_ENDED = re.compile(r"[.!?:…][)\]\"'”“’»«]*$")
+
+
 def _sentences(*parts: str | None) -> str:
-    return " ".join(part.strip() for part in parts if part and part.strip())
+    """``parts`` as one text: one without its full stop (a reading's own words may have none) gets it before the next."""
+    *said, last = [part.strip() for part in parts if part and part.strip()] or [""]
+    return " ".join([*(part if _ENDED.search(part) else f"{part}." for part in said), last])
 
 
 #: A reading's own verdict at the end of a title: "… (Likely Scam)", "… [possible scam]".

@@ -850,7 +850,7 @@ async def test_request_uses_only_the_read_only_mcp_tools(
     assert req.max_budget_usd == 0.5
     assert req.timeout_s == 120
     assert req.schema_ is None
-    assert req.prompt_version == "12+1"
+    assert req.prompt_version == "13+1"
     server = req.mcp_config["mcpServers"]["ordnung"] if req.mcp_config else {}
     assert server["command"] == sys.executable
     # ledger tools only: a rules tool computes a date from what the model passed it, and no record holds it
@@ -874,6 +874,12 @@ async def test_request_uses_only_the_read_only_mcp_tools(
     assert "Monday, 2026-09-28 is today for every answer, as the today tool also says." in words
     assert "such as your own environment's date, can be a computer's clock" in words
     assert "never use it to decide whether something has passed" in words
+    # prompt 13: the safe day is one to arrive by, and the tools' field names are not words for the person
+    assert "It is never the day to post it" in words
+    assert "please_check means the date or amount is not confirmed against the letter's own text" in words
+    assert (
+        "Field names (must_arrive_by, please_check, do_not_pay …) are for you, never for the person" in words
+    )
     assert "English" in req.system
     assert req.prompt.endswith("The person asks:\nAnything due { {today}}?\n")
     assert "<untrusted_document>" not in req.prompt  # no history yet
@@ -1039,9 +1045,9 @@ def test_the_ledger_fingerprint_reads_only_the_watched_tables(
 
 
 #: Ask's ledger fingerprint of the demo, without a household or a *For taxes* choice: the one its answers were
-#: recorded with. It moves only with the demo's recorded readings (the readings before these, under the code
-#: these were recorded with, still gave the fingerprint of 0.3.0).
-DEMO_FINGERPRINT = "c168d1b123da3ade1dbb3d6706012b7ff1117a0b0b1b9c21f7c2d776596b0b56"
+#: recorded with. It moves only with what the demo's records say: last when cancelling the appointment "three
+#: working days before" lost its "Please check" (with that letter's old rows put back it is the one before).
+DEMO_FINGERPRINT = "66dba63a60401c008b7f91d8c1bec4227a63b528682ad86e2bfba5ab8e39f031"
 DEMO_DB = Path(__file__).resolve().parents[1] / "src" / "ordnung" / "demo" / "demo_db"
 
 

@@ -1021,7 +1021,11 @@ the file's SHA-256), so adding it again finds the letter already there. The `.ms
 - **Brief** — deterministic agenda + optional 2–3 sentence prose (cached per day + agenda hash). The
   code-written note is served as the ledger stands (a stored one only while it still says the same),
   and while letters from the watched folder wait unread it never says "all clear": "Nothing is due in
-  the next 7 days from the letters that were read." (the count is not sent to the model). The model sees
+  the next 7 days from the letters that were read." (the count is not sent to the model). The model is told
+  the to-dos of a group (overdue, today, the next 7 days) the most important first — by priority, then by
+  day, an appointment today or tomorrow with the critical ones and another to-do for these days with the high ones, a
+  payment by direct debit last — with `priority` and `collected`; the code-written note chooses the
+  three it names in the same order. The model sees
   each to-do's dates labelled — `due`, and `send_by` when a transfer or letter must go out earlier — and
   a note that calls a send-by day "due"/"fällig" for the to-do it names (written out, or as "today",
   "tomorrow" or a weekday) is rejected for the code-written note, which says "send by …, due …" (a fee
@@ -1093,7 +1097,7 @@ price increase opened — the one its Idea shows, computed on read; of several l
 first (in `contract_deadlines`, of those in the range) — is in the contract's `list_contracts` row,
 `explain_date` (with its steps and rules) and `contract_deadlines` row, and in the price letter's
 `get_document` (`special_cancellation`); `timeline` gives every letter's window's days
-(`special_cancellation_send_by`, `special_cancellation_cancel_by`). It is flagged `needs_check` when the
+(`special_cancellation_send_by`, `special_cancellation_must_arrive_by`). It is flagged `please_check` when the
 letter's text does not write a day it is computed from — the effective date, and the letter's own date where
 the window counts from being told (§ 57 TKG, § 40 VVG) — and gone once the cancellation was sent or
 confirmed. Ask runs `claude -p` with `--tools ""`,
@@ -1124,7 +1128,8 @@ HTML and without remote images.
   shows it (a number is what the model read, never verified against the page) and puts what code decided
   in the record: each number's kind, group and check-digit result (with its code-written note and law),
   the letter and party ids to cite, an identity document's expiry as its to-do (`id`, `due_date`,
-  `needs_check` when not confirmed against the letter) and an open case's next to-do (no `send_by` and
+  `please_check` when not confirmed against the letter; `appointment`, the next open one its letter gives before that
+  day) and an open case's next to-do (no `send_by` and
   `at_appointment` for a fee paid at the appointment; `direction: in` for money coming in, never
   overdue). It takes `section` (about_you, organisations,
   open_cases) and `organisation` (an id or name: that call sheet and its open cases only, never the
@@ -1157,8 +1162,14 @@ HTML and without remote images.
   moves on to once marked done (also after a date moved by hand), and for a rent a later rent replaces that
   rent's to-do and the month it starts in. A one-off, done or dismissed to-do has none; an undated one only
   `repeats`.
+- **The days of a letter to send.** Every tool names them by what happens on them: `send_by`, the day to post it;
+  `must_arrive_by`, the last day a cancellation may arrive (the engine's `cancel_by`; a to-do's `due_date`);
+  and `safer_to_arrive_by`, the engine's `safe_date` where it differs from the last day and `send_by` is
+  earlier still — the working day a letter or a payment should have arrived by — with a note that it is never the
+  day to send it, or, once `send_by` is over, to send it today by the fastest way (`channels.safer_arrival`; the rules
+  tools' `compute_deadline` too). A bare `safe_date` had been given to people as the day to post by.
 - **What the record says.** `money_summary` lists open payments with no stored due date and, apart, the
-  demands of letters with scam signs (`do_not_pay`: not to be paid until the person has checked with
+  demands of letters with scam signs (`do_not_pay`, there only when there are any: not to be paid until the person has checked with
   the sender — a real sender whose bank details changed shows the same signs), with `today` and each
   fixed-cost contract's category. An invoice payment still to be made that a later payment reminder took
   over, or a to-do of an e-mail whose attached bill asks for the same payment, says so in its record
@@ -1244,6 +1255,13 @@ HTML and without remote images.
   sentence a left-out value is never shown; another sentence without a citation of its own can still
   state the same date when a cited record holds it anywhere in its record part (literal support, listed
   in the limits).
+- **In words.** A field's name in the answer ("needs_check", "must_arrive_by") is written in plain words, in the
+  answer's language, before the check reads it (`support.in_words`). A sentence that states a record's safe day
+  gets a note in Ordnung's words: it is the day to have arrived by, and the earlier day to send it (once that is here or
+  over: today, by the fastest way allowed) — unless the sentence calls it a day to arrive and the answer states the day
+  to send it too ("post it by 26 Oct, so that it arrives by 30 Oct"), names a way that arrives at once (an e-mail, in
+  person), or another record it cites gives the same day. A sentence that says to send something on or by its last day
+  to arrive gets the same note.
 - **The note.** What was left out, quoted or cited, the citations removed and the weekday names
   corrected, and why — worded as what is true, for a non-expert ("isn't among the dates and amounts
   Ordnung saved for the linked letter, to-do or contract"; "a letter's text has it") — and, for the records concerned, their own dates or amounts on file (never
@@ -1254,14 +1272,15 @@ HTML and without remote images.
   label) — what was checked, not every claim. A checked answer is stored with the label (alone when
   nothing changed), so an answer stored before this check is never shown as checked; a model sentence
   that starts like the note — also with look-alike letters or across a soft line break — is left out.
-- **The prompt** (`ask_system` version 12: since 7 a to-do's own words are letter text, since 8 a year
+- **The prompt** (`ask_system` version 13: since 7 a to-do's own words are letter text, since 8 a year
   standing alone in its title too, since 9 a matter's open to-dos and appointments are looked up before the
   answer says what to do, since 10, when the records hold nothing on the question, the first paragraph says
   only that — no date, amount or other record — and a related record may follow in a paragraph of its own; the
   check keeps the answer's paragraph breaks; since 12 the date it gives, which the `today` tool gives too, is
   today for every answer, and any other date the model may be shown, such as its own environment's (the claude
   CLI tells it the computer's), can be a computer's clock and never decides whether something has passed — the
-  demo runs on a day of its own, as 0.4.0's Ask benchmark did) says what the check does: a value only a letter holds
+  demo runs on a day of its own, as 0.4.0's Ask benchmark did; since 13 it tells the day to post from the days to
+  arrive by, and to write no field's name) says what the check does: a value only a letter holds
   is not stated (it would be shown as "[… only in the letter]", however the sentence frames it), only a cited
   record's flagged amount and the person's own words stay as quotes (a `terms_unverified` contract's term
   dates are left out, its cost stays), today's date is checked like any other date, each sentence and list
@@ -2695,7 +2714,8 @@ the direction left open → `period_direction_unclear`, `low`); a relative perio
 from (`verify.anchor_written_for`, `plan._stated_in_document`): the invoice's or the letter's own date ("14 Tage
 nach Rechnungsdatum", "nach dem Briefdatum", "ab heute": beside its label, or the letter's date as read when the
 letter prints it), a delivery, a contract's conclusion, an order, a start, an end or an appointment written beside
-its words ("mit der Lieferung am …", "Kursbeginn: …"; never a day another noun owns, "Der Mahnbescheid vom …",
+its words ("mit der Lieferung am …", "Kursbeginn: …"; also an appointment or a start the sentence names before a word
+that counts back to it, "den Termin … drei Werktage vorher"; never a day another noun owns, "Der Mahnbescheid vom …",
 nor one yet to come of an event that must have happened — written as to come, after the letter's date, only
 promised, "Die Lieferung erfolgt am …", or a bound, "Lieferung bis spätestens …"), the only such day or the one the words pick ("die letzte
 Ware": the latest), else `date_not_in_quote`; fixed dates must parse from their quote (or be written elsewhere in the letter; a recurring
@@ -2842,7 +2862,8 @@ shared or downloaded, only in the `ready` state) or to copy the details. The sta
 (`scripts/gen_mock_girocodes.py`) and point to the sample life's fictional accounts.
 
 **Review scope.** The LLM review may only produce `saving`, `hygiene`, `followup`, `opportunity`
-Ideas; legal rights and dates come only from deterministic triggers. `work_days_limit` trigger is
+Ideas; legal rights and dates come only from deterministic triggers. Its `savings_estimate` is kept only when it is the
+yearly cost of a contract the Idea refers to, and never beside a price-increase letter. `work_days_limit` trigger is
 replaced by a static info card with links.
 
 **Privacy.** First-run consent screen; `docs/privacy.md`; per-call "What was sent" (purpose, document

@@ -42,14 +42,30 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   "zum 31.12. eines jeden Jahres" are planned to that day when the words belong to the notice; an association's membership (not a service an *e. V.*
   sells) follows its statutes (§ 39 BGB), not the month's notice of consumer contracts, which could come months too
   late. The day one cancellation names ("Ihre Kündigung zum 31.12. haben wir erhalten") is no such day; "Mitglieder
-  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* that is "das
-  Kalenderjahr" are.
+  können nur zum 31.12. kündigen", "jederzeit zum Quartalsende" and the end of a *Geschäftsjahr* are.
   Where the words leave two readings open — "Haus mit Garage", a year's end that may be the contract's own, "zum Ende
   der Mindestlaufzeit und danach zum 31.12." —
   Ordnung plans both, keeps the earlier day and names the other. A consumer contract that started in the half-year
   after 1 March 2022, renews for more than a month at a time or asks more than a month's notice, and has no day of
   signing gets the older rules' earlier date and asks when it was signed. A notice "to the end of the term" without
   the term gives no date instead of "any day".
+- **A club's membership that can be left once a year is on the brief.** "Zum Jahresende", "zum Ende des Vereinsjahres":
+  its last day to send a cancellation now stands in the brief, the calendar and Ideas, as for a contract that renews;
+  before, it was shown on the contract's card alone, as one you can cancel any month.
+  A Turkish "ı" or "İ" in such a sentence no longer stops the brief.
+- **Unclear words on a contract's end now show the earliest day they allow.** Ordnung now understands only a few plain sentences
+  on when you can leave ("mit drei Monaten Frist zum Jahresende möglich"). Any other that names a year's end or a day
+  of the year ("Er ist nur zum Jahresende zulässig", "Geschäftsjahres (31.03.)", "Stichtag ist der 30.09.") may mean the
+  day the contract ends or the last day to give notice, so every such day is worked out, beside the calendar year's end
+  and the end of your own term. You see the earliest that is still ahead, "Please check", and the others by name. Before,
+  one of them could stand alone, months too late. A contract with its own term and no such words keeps its date. So for
+  an insurance: "zum Ende des Kalenderjahres" and "Hauptfälligkeit ist der 1. Januar" were not read, and a car insurance
+  from 15 March showed 14 February as its last day instead of 30 November. Another word for the year's end
+  ("Jahresultimo", "Jahreswende"), a school year's, "bis Mitte August" and a last day printed with its year ("Kündigung
+  spätestens bis 30.09.2026") count too. A contract that ends by itself still says so, and so does one you can leave on
+  any day; a sentence on something else ("Im Dezember erscheint unser Jahresrückblick") changes nothing. A feast or the
+  holidays ("bis Michaeli", "vor den Sommerferien") count from the earliest day they can fall on. Still not read, and so
+  without a warning: a last day in words that name no day at all ("bis zum Trainingsbeginn").
 - **Nothing to cancel on something paid once.** A course, a trip or a purchase with no term, renewal or notice no longer
   gets a right to cancel it at a month's notice.
 - **A payment plan ends with its last instalment.** A repeating payment whose sentence names its last month ("die letzte
@@ -176,6 +192,44 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **An answer never sends you to post on a day that is over or too late.** Where Ask names the day a letter should have
+  arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
+  by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has
+  both days right, or hands the letter over in person, none.
+- **What to do before your permit expires starts with the visit booked for it.** When the same letter invites you to the
+  office first, Ask now sees that appointment beside the expiry; one answer on what to do before then had left it out.
+- **The daily note names today's appointment too.** Beside three urgent to-dos for the same day, a visit without a
+  priority stood last and was only counted ("and 1 more"); tomorrow's already came first.
+- **An Idea's "Could save …" is what giving up that contract saves.** The weekly review could put a whole year's price
+  beside a letter that raises it by 24 €. The sum now has to be the yearly cost of a contract the Idea is about, and an
+  Idea about a price rise shows none. Nor does it say that something has ended while its last day is still ahead.
+- **Ask tells the day to post a letter from the day it should arrive.** Its tools gave the working day a cancellation
+  should have *arrived* by as a bare "safe date", and some answers offered it as a day to post, which can be days too
+  late. It now comes under a name and with a note that say what it is, and an answer that states it gets the earlier day
+  to send it by from Ordnung itself. Ordnung's internal words ("needs_check", "cancel_by", "do_not_pay") no longer
+  reach an answer: they are written out in its language.
+- **A tax letter to a man abroad counts the longer period too.** The address block of a letter that starts "Sehr geehrter
+  Herr" was read on into its text, so an office in Germany the text names hid the address abroad (§ 122 Abs. 2 Nr. 2 AO).
+- **A club whose year may end on any day gets the earlier last day.** Rules that let a member leave "zum Ende des
+  Geschäftsjahres" were planned to the end of the member's own term, which can be months too late. The year's end the
+  words give counts ("Das Geschäftsjahr endet am 30. Juni"); where they give none, Ordnung
+  plans the calendar year and the member's own term, keeps the earlier day and names the other. The day to give notice
+  by ("Die Kündigung zum Geschäftsjahresende ist zum 30.09. zu erklären") or a fee's day is not taken for the year's end.
+- **"Der Austritt ist zum 31.12. möglich" has a last day, also where the reading says "any day".** So has "nur zum 31.12.
+  kündigen"; no last day was shown before. A right to leave for a reason ("Bei Umzug … zum Jahresende möglich") is no
+  such day.
+- **An invoice's own payment period counts also after an amount with its tax.** "Wir bitten um Zahlung von 119,00 € inkl.
+  MwSt. innerhalb von 10 Tagen" (or "einschl. gesetzl. MwSt.", "inkl. MwSt. (19 %)") was not read as a period, so a
+  later date on the same invoice stood alone.
+- **The daily note names what matters before what is collected anyway.** A group's to-dos were told by day alone, so two
+  fees by direct debit on Thursday stood before a fine to pay and library books to return by Friday, and the note left
+  those out. The critical ones and an appointment tomorrow come first now, and a direct debit, for which there is
+  nothing to do, last.
+- **An Idea's sentences are told apart.** A to-do's text without a full stop ran into the next sentence ("… by the
+  deadline shown Send it by Thu 1 Oct").
+- **"Sagen Sie den Termin drei Werktage vorher ab" no longer says "Please check".** The appointment it counts back from
+  stands in the letter, but only "drei Werktage vor dem Termin" was matched with it, so a courtesy reminder put the
+  whole letter under "Please check", with a high-priority Idea.
 - **More municipal tax notices count under the Abgabenordnung.** A Grundsteuer or Gewerbesteuer notice whose remedy
   section names no tax (its heading does), or a letter that names § 122 AO elsewhere, now moves the 4th day off a weekend
   (§ 108 Abs. 3 AO); it was counted a working day or more early. A tax letter addressed abroad counts one month after
@@ -332,6 +386,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
   Bußgeldbescheid; it now cites § 67 OWiG, and § 410 StPO for a court's penal order. For a fine from a tax office it
   offered ELSTER and e-mail, as for a tax objection: a plain e-mail is not enough for a fine. A coercive fine
   (Zwangsgeld) — its objection is a Widerspruch, runs for months or names another law — keeps its sender's law.
+- **A sentence on a letter's card starts with a capital and ends with a full stop.** Where Claude left them out ("the
+  assessment becomes final"), the card and Top 3 now add them.
 
 ### Security
 

@@ -847,14 +847,34 @@ def test_read_1_of_0_4_0_s_final_splits_is_replayed_with_a_gate_never_below_what
         assert maximum <= math.ceil(Fraction(late_k, late_n) * 10000) / 10000, (split, repeat)
 
 
+def test_every_read_of_the_held_out_run_is_replayed_with_a_gate_at_what_it_recorded() -> None:
+    """Each published read of a final split has a gate (Ordnung alone, no model call) at what its results file holds for
+    Ordnung, the letter set aside included: its exact-date accuracy floored to 3 decimals, its dangerously-late rate
+    rounded up at 4. So no change to the code gets a date fewer right, or one more dangerously late, unseen."""
+    recorded = {}
+    for path in sorted((ROOT / "evals" / "results").glob("*.json")):
+        results = json.loads(path.read_text(encoding="utf-8"))
+        ordnung = results["metrics"]["ordnung"]
+        right, late = ordnung["due_date_accuracy"], ordnung["dangerous_late_rate"]
+        recorded[(results["meta"]["split"], results["meta"]["repeat"])] = (
+            math.floor(Fraction(int(right["k"]), int(right["n"])) * 1000) / 1000,
+            math.ceil(Fraction(int(late["k"]), int(late["n"])) * 10000) / 10000,
+        )
+    finals = {split.name for split in splits.REGISTRY if splits.is_final(split.name)}
+    assert set(recorded) == {(split, read) for split in finals for read in (1, 2, 3)}
+    gates = _all_gates(_script(_jobs()["backend-slow"]))
+    assert {key: gate for key, gate in gates.items() if splits.is_final(key[0])} == recorded
+
+
 def test_no_gate_s_failure_is_swallowed() -> None:
     """A gate fails its step when it fails: its line is the command alone (no shell operator or redirection that
     would let the step pass, nothing before it), and neither its step nor its job continues on error."""
     job = _jobs()["backend-slow"]
     steps = [step for step in job["steps"] if "ordnung eval" in step.get("run", "")]
-    assert len(steps) == 3 and not job.get("continue-on-error")
+    assert len(steps) == 4 and not job.get("continue-on-error")
     assert not any(step.get("continue-on-error") for step in steps)
-    assert len(_all_gates(_script(job))) == len(GATED_SPLITS) == 8
+    # read 1 of each split that is not final, and the three reads of the two final ones
+    assert len(GATED_SPLITS) == 8 and len(_all_gates(_script(job))) == 8 + 6
     gate = ".venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0"
     for line in (f"{gate} || true", f"{gate}; true", f"{gate} | tee log", f"{gate} > log", f"{gate} 2>/dev/null",
                  f"{gate} &", f"true || {gate}", f"! {gate}"):  # fmt: skip

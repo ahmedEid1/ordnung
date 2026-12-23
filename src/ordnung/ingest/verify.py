@@ -22,7 +22,7 @@ import calendar
 import functools
 import itertools
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
@@ -1330,6 +1330,12 @@ _COUNTED_FROM = re.compile(
     r"\b(?:nach|ab|seit|vor|mit|beginnt|beginnen|läuft|laufen|from|after|before|following|since|of|begins|runs)\b",
     re.IGNORECASE,
 )
+# One that counts back to an event its sentence has already named, which is yet to come ("Können Sie den Termin nicht
+# wahrnehmen, sagen Sie ihn bitte drei Werktage vorher ab") — no comparison ("wie vorher").
+_COUNTED_BACK_TO = re.compile(
+    r"\b(?<!wie\s)(?:vorher|zuvor|davor|vorab|im\s+voraus|beforehand|in\s+advance)\b", re.IGNORECASE
+)
+_TO_COME = ("appointment", "start")
 _COUNTED_FROM_REACH = 80  # the characters after it looked at for the event's word, within its sentence
 # The words that pick one of several such days: "ab dem Tag, an dem die letzte Ware … angekommen ist".
 _PICK_LAST = re.compile(r"\b(?:letzte[mnrs]?|last|final)\b", re.IGNORECASE)
@@ -1370,18 +1376,24 @@ class _Written:
 def _events_counted_from(words: Sequence[str]) -> set[_Counted]:
     """The events ``words`` (an item's quote, its spec's words the letter writes) count a period from: an event's word
     in the sentence a few words after a word that counts from it ("nach dem Briefdatum", "ab dem Tag der
-    Sofalieferung", "vor Kursbeginn", "of the invoice date")."""
+    Sofalieferung", "vor Kursbeginn", "of the invoice date"), or an appointment's or a start's before one that counts
+    back to it ("Können Sie den Termin nicht wahrnehmen, … drei Werktage vorher")."""
+
+    def named(said: str, events: Iterable[str]) -> set[_Counted]:
+        pick: Literal["last", "first"] | None = (
+            "last" if _PICK_LAST.search(said) else "first" if _PICK_FIRST.search(said) else None
+        )
+        return {_Counted(event, pick) for event in events if _EVENTS[event].search(said)}
+
     found: set[_Counted] = set()
     for text in words:
         folded = fold_punctuation(text)
         for counted in _COUNTED_FROM.finditer(folded):
             window = folded[counted.end() : counted.end() + _COUNTED_FROM_REACH]
             stop = _WORDS_END.search(window)
-            window = window[: stop.start()] if stop else window
-            pick: Literal["last", "first"] | None = (
-                "last" if _PICK_LAST.search(window) else "first" if _PICK_FIRST.search(window) else None
-            )
-            found |= {_Counted(event, pick) for event, pattern in _EVENTS.items() if pattern.search(window)}
+            found |= named(window[: stop.start()] if stop else window, _EVENTS)
+        for back in _COUNTED_BACK_TO.finditer(folded):
+            found |= named(_WORDS_END.split(folded[: back.start()])[-1], _TO_COME)
     return found
 
 
@@ -1485,11 +1497,11 @@ def anchor_written_for(
 
     The words name the event after a word that counts from it (:func:`_events_counted_from`): a delivery ("ab dem
     Tag der Sofalieferung", "nach Erhalt der Ware"), the contract's conclusion ("ab Vertragsschluss"), an order, a
-    start ("vor Kursbeginn"), an end ("vor dem Ende des Mietverhältnisses"), an appointment ("vor dem Termin"), or the
-    letter's own date ("nach dem Briefdatum", "nach Rechnungsdatum"). The letter must write the day for that event
-    (:func:`_for_event`: "mit der heutigen Lieferung am 17.12.2026", "Der Kurs beginnt am 14.01.2027"), or — the
-    letter's own date — as its date ("Musterauenhof, 18.12.2026" read as the letter's date) or beside its label
-    ("Rechnungsdatum: 10.12.2026"). It must be the only day the letter writes for that event, or the one the words
+    start ("vor Kursbeginn"), an end ("vor dem Ende des Mietverhältnisses"), an appointment ("vor dem Termin", or "den
+    Termin … drei Werktage vorher"), or the letter's own date ("nach dem Briefdatum", "nach Rechnungsdatum"). The
+    letter must write the day for that event (:func:`_for_event`: "mit der heutigen Lieferung am 17.12.2026", "Der Kurs
+    beginnt am 14.01.2027"), or — the letter's own date — as its date ("Musterauenhof, 18.12.2026" read as the letter's
+    date) or beside its label ("Rechnungsdatum: 10.12.2026"). It must be the only day the letter writes for that event, or the one the words
     pick ("die letzte Ware": the latest of two deliveries, "the first": the earliest). Any other day — one the letter
     doesn't write, writes for something else, or writes for the same event beside another the words don't choose
     between — stays unconfirmed (``DATE_NOT_IN_QUOTE``)."""

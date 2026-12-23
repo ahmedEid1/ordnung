@@ -16,7 +16,6 @@ import { formatMoney, protectRefs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ContractWhy } from "./ContractWhy";
 import {
-  CONTINUES_MONTHLY,
   cancellationSent,
   contractMonthlyCost,
   endsAtTheFifteenth,
@@ -26,6 +25,7 @@ import {
   noticeEditable,
   pleaseCheckHint,
   ruleInWords,
+  runsOnMonthly,
   termsUnclear,
 } from "./model";
 import { composerHrefFor, endingLetterLabel, offersEndingLetter } from "./links";
@@ -233,7 +233,7 @@ export function ContractCard({
           </Row>
         ) : null}
         {comp?.next_renewal && comp.next_renewal >= today ? (
-          <Row label={CONTINUES_MONTHLY.has(comp.regime) || !c.renewal_term_months ? "Then monthly from" : "Renews on"}>
+          <Row label={runsOnMonthly(c) ? "Then monthly from" : "Renews on"}>
             <DateText date={comp.next_renewal} />
           </Row>
         ) : null}

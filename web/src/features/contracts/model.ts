@@ -108,6 +108,16 @@ export function endsAtTheFifteenth(c: Pick<Contract, "computed" | "notice_basis"
 export const CONTINUES_MONTHLY = new Set<string>(["bgb309_new", "tkg56", "stromgvv20", "sgbv175"]);
 
 /**
+ * Whether an uncancelled contract runs on month by month from its `next_renewal`. One that can be left only
+ * at the end of a year (a club's "nur zum Jahresende": a next renewal, no term of its own) runs on for a year.
+ */
+export function runsOnMonthly(c: Pick<Contract, "computed" | "renewal_term_months">): boolean {
+  const k = c.computed;
+  const onceAYear = Boolean(k?.next_renewal && !k.current_term_end);
+  return CONTINUES_MONTHLY.has(k?.regime ?? "") || !(c.renewal_term_months || onceAYear);
+}
+
+/**
  * A contract that ends by itself on its end date (a fixed-term job). Not one whose end date is
  * only the end of its minimum term: a consumer contract that then runs on month by month (it has
  * a next renewal, or a rule that keeps it going) is not ending.
@@ -491,7 +501,7 @@ export function contractLanes(contracts: Contract[], range: { from: string; to: 
       // no notice period in the letter: don't draw it as cancellable any time (nor invent an end)
       bars.push(bar("open", "Terms unclear", start, beyond, { open_end: true }));
     } else {
-      const anyTime = c.notice_basis === "any_time" || comp?.regime === "bgb309_new" || comp?.regime === "stromgvv20";
+      const anyTime = (c.notice_basis === "any_time" && !comp?.next_renewal) || comp?.regime === "bgb309_new" || comp?.regime === "stromgvv20";
       bars.push(bar("open", anyTime ? "Cancellable any time" : "Open-ended", start, beyond, { open_end: true }));
     }
 

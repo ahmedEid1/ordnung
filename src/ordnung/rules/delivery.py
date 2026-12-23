@@ -269,14 +269,18 @@ _SETS = re.compile(
     r"(?:[^.;!?]|\.(?!\s+(?-i:[A-ZÄÖÜ]))){0,300}?\bfest(?:gesetzt)?\b",
     re.IGNORECASE,
 )
-#: Where a letter's own text starts, and how many lines its head takes at most without that.
-_SALUTATION = re.compile(r"^\s*(?:sehr\s+geehrte[nrs]?|guten\s+tag|hallo|liebe[rs]?|dear)\b", re.IGNORECASE)
+#: Where a letter's own text starts: its greeting, to a woman or a man, in German or English, matched at the start of
+#: a line without its indent. The one pattern for it: a copy that knew "Sehr geehrte" but not "Sehr geehrter" read a
+#: letter to a man on into its text as if that were still its address block.
+SALUTATION = re.compile(r"(?:sehr\s+geehrte[nrs]?|guten\s+tag|hallo|hello|liebe[rs]?|dear)\b", re.IGNORECASE)
+#: How many lines a letter's head takes at most without one.
 _HEAD_LINES = 40
 
 
 def _head(lines: list[str]) -> list[str]:
-    """The letter's lines above its salutation (:data:`_SALUTATION`, :data:`_HEAD_LINES`)."""
-    top = next((at for at, line in enumerate(lines) if _SALUTATION.match(line)), min(len(lines), _HEAD_LINES))
+    """The letter's lines above its salutation (:data:`SALUTATION`, :data:`_HEAD_LINES`)."""
+    ends = (at for at, line in enumerate(lines) if SALUTATION.match(line.lstrip()))
+    top = next(ends, min(len(lines), _HEAD_LINES))
     return lines[:top]
 
 

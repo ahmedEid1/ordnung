@@ -11,7 +11,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from ordnung.contract_words import NoticeTo, own_words
+from ordnung.contract_words import NoticeTo, OwnTerm, own_words
 from ordnung.llm.base import DEFAULT_MODEL
 
 # --------------------------------------------------------------------------------------------------
@@ -454,9 +454,9 @@ class ContractTerms(_Model):
     ``notice_before_end``: a contract with an end date whose own clause lets it be ended earlier by
     ordinary notice (read for a job, § 15 Abs. 4 TzBfG). ``notice_statutory``: the contract names the
     statutory notice periods ("unter Einhaltung der gesetzlichen Kündigungsfristen"), which count as its
-    period where a statute gives the person's. ``own_let``, ``own_let_unsure``, ``notice_to``,
-    ``notice_to_term``, ``association`` and ``collective_agreement`` are read by code from the contract's own words
-    (:mod:`ordnung.contract_words`); ``paid_once``: its price is paid once.
+    period where a statute gives the person's. ``own_let``, ``own_let_unsure``, ``notice_to``, ``notice_to_month``,
+    ``notice_to_term``, ``notice_left_open``, ``association`` and ``collective_agreement`` are read by code from the
+    contract's own words (:mod:`ordnung.contract_words`); ``paid_once``: its price is paid once.
     The rules engine's docstrings hold the policies."""
 
     category: ContractCategory = "other"
@@ -478,7 +478,9 @@ class ContractTerms(_Model):
     own_let: bool = False
     own_let_unsure: bool = False
     notice_to: NoticeTo | None = None
+    notice_to_month: int | None = None
     notice_to_term: bool = False
+    notice_left_open: tuple[tuple[int, int], ...] = ()
     association: bool = False
     collective_agreement: bool = False
     status: Literal["active", "cancelled", "ended"] = "active"
@@ -539,9 +541,16 @@ class Contract(_Model):
             category=self.category,
             notice=(self.notice_value, self.notice_unit),
             basis=self.notice_basis,
+            term=OwnTerm(
+                self.start_date or self.concluded_date,
+                self.end_date,
+                self.initial_term_months,
+                self.renewal_term_months,
+            ),
         )
         if any(evidence.grounding == "user" for evidence in self.evidence):
-            words["notice_to"] = None  # the person entered the notice terms on the card: theirs count
+            # the person entered the notice terms on the card: theirs count
+            words["notice_to"], words["notice_left_open"] = None, ()
         return ContractTerms(
             category=self.category,
             party_kind=party_kind,

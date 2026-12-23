@@ -108,6 +108,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BeforeValidator, ConfigDict, Field, ValidationError, field_validator
 
+from ordnung.assistant.channels import safer_arrival
 from ordnung.models import DateSpec, PartyKind, RemedyType
 
 if TYPE_CHECKING:
@@ -475,7 +476,7 @@ class RulesTools:
             "due_date": receipt.due_date,
             "weekday": _weekday(receipt.due_date),
             "send_by": receipt.send_by,
-            "safe_date": receipt.safe_date,
+            **safer_arrival(receipt.due_date, receipt.safe_date, receipt.send_by),
             "summary": receipt.summary,
             "confidence": receipt.confidence,
             "warnings": receipt.warnings,
