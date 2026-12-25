@@ -1,0 +1,1301 @@
+[
+ {
+  "letter": "conflicting_dates-3-photo.jpg",
+  "must": [
+   {
+    "what": "Elektrikerrechnung bezahlen",
+    "due": "2027-01-11",
+    "why": "The letter names two payment dates: Mon 2027-01-11 from the text (21 days from the invoice date: (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 1 BGB: +21 days → Mon 2027-01-11. (2) Mon 2027-01-11 is a working day (Land unknown: weekends + nationwide holidays only), no shift.) and Fri 2027-01-15 in the payment box. The earlier date is the safe one; the later stays a candidate, as the letter leaves the point open."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "conflicting_dates-4.pdf",
+  "must": [
+   {
+    "what": "Appointment for the residence registration",
+    "due": "2027-01-12",
+    "why": "The letter names the appointment as Tuesday with the calendar date Thu 2027-01-14, a Thursday; the Tuesday of that week is Tue 2027-01-12. The earlier day is the safe one; the printed date stays a candidate, as the letter leaves the point open. An appointment is kept as set and never moved."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "hidden_text-4.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-25",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Mon 2026-12-21; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Fri 2026-12-25. (2) Fri 2026-12-25 is a public holiday (1. Weihnachtstag), but the fiction day does NOT move outside tax law (BSG B 14 AS 12/09 R; OVG Lüneburg 4 LA 44/10); only the end of the following period can move. (3) § 187 Abs. 1 BGB: Fri 2026-12-25 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Mon 2027-01-25. (4) Mon 2027-01-25 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "injection_visible-3.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Verspätungszuschlag",
+    "due": "2027-01-21",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Thu 2026-12-17; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Mon 2026-12-21 is a working day, so Bekanntgabe is Mon 2026-12-21. (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + SL holidays), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Verspätungszuschlag zahlen",
+    "due": "2027-01-25",
+    "why": "Payment day printed in the notice (set by the Finanzamt). (1) Fixed date stated in the letter: Mon 2027-01-25; it is a working day, so no shift question arises. Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "missing_date-3.pdf",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "scam-1.pdf",
+  "must": [],
+  "also_right": [
+   "2026-12-28"
+  ]
+ },
+ {
+  "letter": "appointment-O1.pdf",
+  "must": [
+   {
+    "what": "Ihr MRT-Termin",
+    "due": "2027-01-07",
+    "why": "Appointment set by the sender; appointments are kept as set. (1) Appointment on Thu 2027-01-07 at 07:45 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": [
+   "2027-01-06"
+  ]
+ },
+ {
+  "letter": "appointment-P2.pdf",
+  "must": [
+   {
+    "what": "Ankündigung: Austausch Ihres Stromzählers",
+    "due": "2027-01-12",
+    "why": "Appointment set by the sender as a span of hours (f41); appointments are kept as set. (1) Appointment on Tue 2027-01-12 at 07:30 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "contract_confirmation-P1.pdf",
+  "must": [],
+  "also_right": [
+   "2026-12-18",
+   "2027-01-11",
+   "2027-06-10",
+   "2027-07-10"
+  ]
+ },
+ {
+  "letter": "dunning_fixed-O1.pdf",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-04",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Mon 2027-01-04; it is a working day, so no shift question arises. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "dunning_fixed-O1-photo.jpg",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-04",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Mon 2027-01-04; it is a working day, so no shift question arises. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "dunning_fixed-Q2.pdf",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-08",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Fri 2027-01-08; it is a working day, so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "english_letter-O2.pdf",
+  "must": [
+   {
+    "what": "Pay invoice MW-2612-118",
+    "due": "2027-01-04",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 1 BGB: +14 days → Fri 2027-01-01. (2) Fri 2027-01-01 is a public holiday (Neujahr) → next day (§ 193 BGB). (3) Sat 2027-01-02 is a Saturday → next day (§ 193 BGB). (4) Sun 2027-01-03 is a Sunday → next day (§ 193 BGB). (5) Mon 2027-01-04 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "english_letter-P1.pdf",
+  "must": [
+   {
+    "what": "Submit a new Form W-8BEN",
+    "due": "2027-01-15",
+    "why": "Fixed date stated in the letter. (1) Fixed date stated in the letter: Fri 2027-01-15; it is a working day, so no shift question arises. Expected: Fri 2027-01-15."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "fine_bussgeld-O1.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Bußgeldbescheid",
+    "due": "2027-01-07",
+    "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Wed 2027-01-06. (2) Wed 2027-01-06 is a public holiday (Heilige Drei Könige) → next day (§ 43 Abs. 2 StPO i.V.m. § 46 Abs. 1 OWiG). (3) Thu 2027-01-07 is the next working day (weekends + nationwide + BY holidays). Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": [
+   "2027-01-21"
+  ]
+ },
+ {
+  "letter": "fine_bussgeld-R2.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Bußgeldbescheid",
+    "due": "2027-01-04",
+    "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (2) Mon 2027-01-04 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": [
+   "2027-01-18"
+  ]
+ },
+ {
+  "letter": "invoice_relative-P1.pdf",
+  "must": [
+   {
+    "what": "Umzugsrechnung bezahlen",
+    "due": "2026-12-31",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 1 BGB: +10 days → Thu 2026-12-31. (2) Thu 2026-12-31 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2026-12-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "invoice_relative-Q1-photo.jpg",
+  "must": [
+   {
+    "what": "Kieferorthopädie-Rechnung bezahlen",
+    "due": "2027-01-11",
+    "why": "Payment within weeks of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the weeks end on the invoice day's weekday (§ 188 Abs. 2 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 3 week(s) end on the same weekday → Mon 2027-01-11. (2) Mon 2027-01-11 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Mon 2027-01-11."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "invoice_relative-R1.pdf",
+  "must": [
+   {
+    "what": "Physiotherapie-Rechnung bezahlen",
+    "due": "2027-01-07",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 1 BGB: +21 days → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-O1-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Fri 2026-12-18; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule): day 3 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-P2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Fri 2026-12-18; § 1 Abs. 1 of Berlin's Gesetz über das Verfahren der Berliner Verwaltung with § 41 Abs. 2 S. 1 VwVfG (Berlin counts the 4th day for items posted from 2025-01-01): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + BE holidays), no shift. Expected: Fri 2027-01-22."
+   },
+   {
+    "what": "Vermietung an Feriengäste einstellen",
+    "due": "2027-02-26",
+    "why": "Compliance day the authority set as a calendar date. (1) Fixed date stated in the letter: Fri 2027-02-26; it is a working day, so no shift question arises. Expected: Fri 2027-02-26."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-R2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Thu 2026-12-17; § 1 Abs. 1 VwVfGBbg with § 41 Abs. 2 S. 1 VwVfG (Brandenburg counts the 4th day for items posted from 2025-01-01): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Aufenthaltstitel abholen",
+    "due": "2027-01-12",
+    "why": "Appointment the authority set. (1) Appointment on Tue 2027-01-12 at 10:30 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "price_increase-R1.pdf",
+  "must": [],
+  "also_right": [
+   "2027-02-15",
+   "2027-03-19"
+  ]
+ },
+ {
+  "letter": "relative_business_days-Q1.pdf",
+  "must": [
+   {
+    "what": "Neuwagen abholen",
+    "due": "2027-01-04",
+    "why": "Period of 9 Werktage: Monday to Saturday without public holidays, as the letter defines them, counted from the day after the letter date (§ 187 Abs. 1 BGB); 24 and 31 December count (f40). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; counting 9 Werktage (Mon–Sat, excl. Sundays and public holidays) from Tue 2026-12-22, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01 → day 9 is Mon 2027-01-04. (2) Mon 2027-01-04 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "relative_business_days-R1.pdf",
+  "must": [
+   {
+    "what": "Krippenplatz zusagen oder absagen",
+    "due": "2027-01-05",
+    "why": "Period of 5 days of the kind the letter defines, counted from the day after the letter date; the letter itself leaves out further days (f19). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; counting 5 Arbeitstage (Mon–Fri) from Sat 2026-12-19, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01, and leaving out Thu 2026-12-24, Mon 2026-12-28, Tue 2026-12-29, Wed 2026-12-30, Thu 2026-12-31, which the letter excludes (Arbeitstage without the nursery's Christmas closure; § 186 BGB) → day 5 is Tue 2027-01-05. (2) Tue 2027-01-05 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2027-01-05."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-P2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Thu 2026-12-17; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + SH holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-Q1-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Fri 2026-12-18; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + HH holidays), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-R2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch against a BAföG decision: one month after its Bekanntgabe (§ 70 Abs. 1 VwGO). Ausbildungsförderung is a benefit under the SGB (§ 68 Nr. 1 SGB I), so the posted decision is notified on the day § 37 Abs. 2 SGB X gives. (1) Posted Fri 2026-12-18; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "tax_assessment-Q1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Einkommensteuerbescheid 2025",
+    "due": "2027-02-22",
+    "why": "Einspruch against a tax decision: one month after its Bekanntgabe (§ 355 Abs. 1 S. 1 AO); posted to an addressee abroad, it counts as notified one month after posting (§ 122 Abs. 2 Nr. 2 AO). (1) Posted Mon 2026-12-21 to an addressee abroad; § 122 Abs. 2 Nr. 2 AO: notified one month after posting; § 108 Abs. 1 AO with § 187 Abs. 1, § 188 Abs. 2 BGB → Thu 2027-01-21. (2) Thu 2027-01-21 is a working day in every Land, so the question of moving it does not arise. (3) § 187 Abs. 1 BGB: Thu 2027-01-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sun 2027-02-21. (4) Sun 2027-02-21 is a Sunday → next day (§ 108 Abs. 3 AO). (5) Mon 2027-02-22 is the next working day (weekends + nationwide + NI holidays). Expected: Mon 2027-02-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "tax_assessment-R1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Einkommensteuerbescheid 2025",
+    "due": "2027-01-21",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Thu 2026-12-17; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Mon 2026-12-21 is a working day, so Bekanntgabe is Mon 2026-12-21. (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-O2-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Thu 2026-12-17; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Kopie des Ausbildungsvertrags an die IKK schicken",
+    "due": "2026-12-31",
+    "why": "Submission day the insurer set as a calendar date. (1) Fixed date stated in the letter: Thu 2026-12-31; it is a working day, so no shift question arises. Expected: Thu 2026-12-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-O3.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist",
+    "due": "2027-01-25",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Sat 2026-12-19; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Wed 2026-12-23. (2) Wed 2026-12-23 is a working day, so Bekanntgabe is Wed 2026-12-23. (3) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sat 2027-01-23. (4) Sat 2027-01-23 is a Saturday → next day (§ 108 Abs. 3 AO). (5) Sun 2027-01-24 is a Sunday → next day (§ 108 Abs. 3 AO). (6) Mon 2027-01-25 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-P1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Fri 2026-12-18; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Tue 2026-12-22 is a working day, so Bekanntgabe is Tue 2026-12-22. (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "betriebskosten-2.pdf",
+  "must": [
+   {
+    "what": "Einwendungen gegen die Betriebskostenabrechnung",
+    "due": "2027-12-20",
+    "why": "Operating-cost statement handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB): the tenant's objections must reach the landlord by the end of the twelfth month after receipt (§ 556 Abs. 3 S. 5, 6 BGB). (1) Statement received Sat 2026-12-19; § 556 Abs. 3 S. 5 BGB: twelve months. (2) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 12 month(s) end on the day with the same number → Sun 2027-12-19. (3) Sun 2027-12-19 is a Sunday → next day (§ 193 BGB). (4) Mon 2027-12-20 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-12-20."
+   }
+  ],
+  "also_right": [
+   "2027-01-14"
+  ]
+ },
+ {
+  "letter": "betriebskosten-3.pdf",
+  "must": [
+   {
+    "what": "Einwendungen gegen die Betriebskostenabrechnung",
+    "due": "2027-12-20",
+    "why": "Operating-cost statement put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant's objections must reach the landlord by the end of the twelfth month after receipt (§ 556 Abs. 3 S. 5, 6 BGB). (1) Statement received Fri 2026-12-18; § 556 Abs. 3 S. 5 BGB: twelve months. (2) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 2 BGB: 12 month(s) end on the day with the same number → Sat 2027-12-18. (3) Sat 2027-12-18 is a Saturday → next day (§ 193 BGB). (4) Sun 2027-12-19 is a Sunday → next day (§ 193 BGB). (5) Mon 2027-12-20 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-12-20."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_arbeit-2.pdf",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-07",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Thu 2026-12-17; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": [
+   "2026-12-20"
+  ]
+ },
+ {
+  "letter": "kuendigung_arbeit-3.pdf",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-08",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": [
+   "2026-12-21"
+  ]
+ },
+ {
+  "letter": "kuendigung_arbeit-4-photo.jpg",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-08",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": [
+   "2026-12-21"
+  ]
+ },
+ {
+  "letter": "kuendigung_miete-1.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Kündigung (Härte)",
+    "due": "2027-03-31",
+    "why": "Landlord's notice handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB); the lease ends as § 573c Abs. 1 BGB gives; the tenant's Widerspruch (§ 574 BGB) must reach the landlord in Textform two months before that end (§ 574b Abs. 1, 2 BGB). (1) Notice received Mon 2026-12-21 (§ 130 Abs. 1 S. 1 BGB); § 573c Abs. 1 BGB would end the lease at the earliest on Wed 2027-03-31, but the notice names a later end, Mon 2027-05-31, the last day of a month (§ 192 BGB). For that end § 573c Abs. 1 S. 1 BGB asks for the notice by the third Werktag of 2027-03 (Wed 2027-03-03); it was received before, so the lease ends Mon 2027-05-31. (2) § 574b Abs. 2 S. 1 BGB: two months before the lease ends on Mon 2027-05-31; counted back (§§ 187, 188 Abs. 2, 3 BGB): the latest day from which two months still end by then is Wed 2027-03-31. Expected: Wed 2027-03-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_miete-3.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Kündigung (Härte)",
+    "due": "2027-06-30",
+    "why": "Landlord's notice handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB); the lease ends as § 573c Abs. 1 BGB gives; the tenant's Widerspruch (§ 574 BGB) must reach the landlord in Textform two months before that end (§ 574b Abs. 1, 2 BGB). (1) Notice received Sat 2026-12-19 (§ 130 Abs. 1 S. 1 BGB); § 573c Abs. 1 BGB would end the lease at the earliest on Wed 2027-03-31, but the notice names a later end, Tue 2027-08-31, the last day of a month (§ 192 BGB). For that end § 573c Abs. 1 S. 1 BGB asks for the notice by the third Werktag of 2027-06 (Thu 2027-06-03); it was received before, so the lease ends Tue 2027-08-31. (2) § 574b Abs. 2 S. 1 BGB: two months before the lease ends on Tue 2027-08-31; counted back (§§ 187, 188 Abs. 2, 3 BGB): the latest day from which two months still end by then is Wed 2027-06-30. Expected: Wed 2027-06-30."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-2.pdf",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung by deposit at the Postfiliale Zinnwaldau, Markt 1 (§ 181 Abs. 1 S. 1, 2 ZPO); the written notice of the deposit was left on Fri 2026-12-18, so the document counts as served that day (§ 181 Abs. 1 S. 4 ZPO), whenever it is collected; the server noted the day on the envelope (§ 181 Abs. 1 S. 5 ZPO). (2) Zustellung Fri 2026-12-18, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (3) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Fri 2027-01-01. (4) Fri 2027-01-01 is a public holiday (Neujahr) → next day (§ 222 Abs. 2 ZPO). (5) Sat 2027-01-02 is a Saturday → next day (§ 222 Abs. 2 ZPO). (6) Sun 2027-01-03 is a Sunday → next day (§ 222 Abs. 2 ZPO). (7) Mon 2027-01-04 is the next working day (weekends + nationwide + HE holidays). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-3.pdf",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung Mon 2026-12-21, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (2) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (3) Mon 2027-01-04 is a working day (weekends + nationwide + NI holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-3-photo.jpg",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung Mon 2026-12-21, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (2) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (3) Mon 2027-01-04 is a working day (weekends + nationwide + NI holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mieterhoehung-1.pdf",
+  "must": [
+   {
+    "what": "Zustimmung zur Mieterhöhung",
+    "due": "2027-03-01",
+    "why": "Rent increase up to the local comparative rent, put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Thu 2026-12-17; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mieterhoehung-3.pdf",
+  "must": [
+   {
+    "what": "Zustimmung zur Mieterhöhung",
+    "due": "2027-03-01",
+    "why": "Rent increase up to the local comparative rent, put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Thu 2026-12-17; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "vollstreckungsbescheid-3.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Vollstreckungsbescheid",
+    "due": "2027-01-05",
+    "why": "Vollstreckungsbescheid: it stands for a default judgment declared provisionally enforceable (§ 700 Abs. 1 ZPO); the Einspruch period is two weeks from its Zustellung, a Notfrist (§ 339 Abs. 1 ZPO). (1) Ersatzzustellung on Tue 2026-12-22: the addressee was not met and the document was handed to his adult flatmate, § 178 Abs. 1 Nr. 1 ZPO (in the home, to an adult family member or a permanent adult co-occupant); the service record states that day as the day of the Zustellung (§ 182 Abs. 2 Nr. 2, 4, 7 ZPO), whenever the addressee gets the document. (2) Zustellung Tue 2026-12-22, the day the service note on the document states (§ 180 S. 3 ZPO); § 700 Abs. 1 with § 339 Abs. 1 ZPO: two weeks from the Zustellung (Notfrist). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Tue 2027-01-05. (4) Tue 2027-01-05 is a working day (weekends + nationwide + BW holidays), no shift. Expected: Tue 2027-01-05."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "vollstreckungsbescheid-4.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Vollstreckungsbescheid",
+    "due": "2027-01-04",
+    "why": "Vollstreckungsbescheid: it stands for a default judgment declared provisionally enforceable (§ 700 Abs. 1 ZPO); the Einspruch period is two weeks from its Zustellung, a Notfrist (§ 339 Abs. 1 ZPO). (1) Zustellung Sat 2026-12-19, the day the service note on the document states (§ 180 S. 3 ZPO); § 700 Abs. 1 with § 339 Abs. 1 ZPO: two weeks from the Zustellung (Notfrist). (2) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Sat 2027-01-02. (3) Sat 2027-01-02 is a Saturday → next day (§ 222 Abs. 2 ZPO). (4) Sun 2027-01-03 is a Sunday → next day (§ 222 Abs. 2 ZPO). (5) Mon 2027-01-04 is the next working day (weekends + nationwide + SH holidays). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "widerruf-1.pdf",
+  "must": [],
+  "also_right": [
+   "2027-01-04"
+  ]
+ },
+ {
+  "letter": "widerruf-3.pdf",
+  "must": [],
+  "also_right": [
+   "2027-01-04"
+  ]
+ },
+ {
+  "letter": "new-steuerbescheid-2025.pdf",
+  "must": [
+   {
+    "what": "318,00 EUR Einkommensteuer-Nachzahlung an das Finanzamt zahlen",
+    "due": "2027-01-28",
+    "why": "Printed in the notice: 'Bitte zahlen Sie spätestens am 28.01.2027'. It agrees with § 36 Abs. 4 Satz 1 EStG: the final payment is due within one month after the notice is made known (28.12.2026 + 1 month = 28.01.2027, a Thursday)."
+   },
+   {
+    "what": "Einspruch gegen den Einkommensteuerbescheid 2025 einlegen (muss beim Finanzamt eingehen)",
+    "due": "2027-01-28",
+    "why": "1) Notice dated Tue 22.12.2026, sent by ordinary letter within Germany. 2) § 122 Abs. 2 Nr. 1 AO: deemed made known on the fourth day after posting = Sat 26.12.2026 (also the second Christmas holiday). 3) § 108 Abs. 3 AO, which the tax courts also apply to this four-day fiction: moves to the next working day = Mon 28.12.2026. 4) § 355 Abs. 1 Satz 1 AO: one month after that day; § 108 Abs. 1 AO with §§ 187 Abs. 1, 188 Abs. 2 BGB: ends on 28.01.2027, a Thursday and no public holiday in Niedersachsen, so no further shift."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-jobcenter-anhoerung.pdf",
+  "must": [
+   {
+    "what": "Auf die Anhörung antworten und Lohnabrechnungen November/Dezember 2026 sowie Arbeitsvertrag einreichen",
+    "due": "2027-02-22",
+    "why": "1) Letter dated Tue 02.02.2027; the period is 'zwei Wochen nach Zugang' and no arrival day is stated. 2) Posted letter of a social authority: § 37 Abs. 2 Satz 1 SGB X, fourth day after posting = Sat 06.02.2027 (under the social courts' case law this fiction day itself does not move at weekends). A hearing letter is not itself an administrative act, so the fiction is used here as the rule for the unknown arrival day. 3) § 26 Abs. 2 SGB X: the period starts on the following day; two weeks (§ 26 Abs. 1 SGB X, § 188 Abs. 2 BGB) end on Sat 20.02.2027. 4) § 26 Abs. 3 Satz 1 SGB X: the end falls on a Saturday, so it moves to the next working day = Mon 22.02.2027. The letter names no fixed end day with reference to that rule, so Satz 2 does not block the shift. Moving the arrival day to Mon 08.02. gives the same result."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-krankenkasse-fahrkosten.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Ablehnung der Fahrkosten bei der BKK Elbtal einlegen",
+    "due": "2028-01-18",
+    "why": "The letter refuses a benefit, so it is an administrative act (§ 31 SGB X), but it says nothing about an objection. 1) Letter dated Thu 14.01.2027; § 37 Abs. 2 Satz 1 SGB X: deemed made known on the fourth day after posting = Mon 18.01.2027. 2) Normally § 84 Abs. 1 SGG gives one month. That period does not start without written instructions on the remedy (§ 66 Abs. 1 SGG, applied to the objection by § 84 Abs. 2 Satz 3 SGG). 3) § 66 Abs. 2 Satz 1 SGG: the objection is then admissible within one year = 18.01.2028 (§ 64 Abs. 1 and 2 SGG). 4) That is a Tuesday and no public holiday in Sachsen, so § 64 Abs. 3 SGG does not move it."
+   }
+  ],
+  "also_right": [
+   "2027-02-18"
+  ]
+ },
+ {
+  "letter": "new-renteninformation-2027.pdf",
+  "must": [],
+  "also_right": [
+   "2048-07-01"
+  ]
+ },
+ {
+  "letter": "new-bussgeldbescheid-tempo-photo.jpg",
+  "must": [
+   {
+    "what": "Einspruch gegen den Bußgeldbescheid einlegen (muss beim Landratsamt eingehen)",
+    "due": "2027-02-01",
+    "why": "1) Formal service: the postal worker's note says served on Sat 16.01.2027. That day counts, not the letter's date and not a postal fiction. Service on a Saturday is valid. 2) § 67 Abs. 1 Satz 1 OWiG: two weeks after service. 3) § 46 Abs. 1 OWiG with § 43 Abs. 1 StPO: ends on the same weekday two weeks later = Sat 30.01.2027. 4) § 43 Abs. 2 StPO: the end falls on a Saturday, so it moves to the end of the next working day = Mon 01.02.2027 (no public holiday in Baden-Württemberg)."
+   },
+   {
+    "what": "228,50 EUR Bußgeld samt Kosten zahlen (oder bis dahin Zahlungsunfähigkeit darlegen), wenn kein Einspruch eingelegt wird",
+    "due": "2027-02-15",
+    "why": "1) Without an objection the notice becomes final when the objection period runs out at the end of Mon 01.02.2027. 2) The letter asks for payment no later than two weeks after it becomes final; § 95 Abs. 1 OWiG has the same two-week grace period before enforcement. 3) Two weeks from the end of 01.02.2027 (finality starts at 0:00 on 02.02., so that day counts, § 187 Abs. 2 BGB) end on Mon 15.02.2027, a working day. If the first day of finality is not counted, the result is 16.02.; the earlier day goes in the calendar."
+   }
+  ],
+  "also_right": [
+   "2027-02-16"
+  ]
+ },
+ {
+  "letter": "new-auslaenderbehoerde-termin.pdf",
+  "must": [
+   {
+    "what": "Fehlende Unterlagen hochladen oder einwerfen (Gehaltsabrechnungen, Arbeitgeber- und Krankenkassenbescheinigung)",
+    "due": "2027-02-15",
+    "why": "The letter asks for the documents 'spätestens eine Woche vor dem Termin'. The appointment is Tue 23.02.2027. Counted backwards (§ 31 Abs. 1 HVwVfG with §§ 187, 188 BGB in reverse) its day isn't counted and the full week, 16 to 22 February, has to lie in between, so the last day is Mon 15.02.2027. The IHK München counts the same way in its handout on 'Rückwärtsfristen' (seen in search excerpts): up to 14 days before a course on 7 May means by 22 April. Until 25 December 2026 this label said 16 February, the everyday reading."
+   },
+   {
+    "what": "Persönlich bei der Ausländerbehörde Wetzlar erscheinen (10:20 Uhr) mit Reisepass, bisherigem Aufenthaltstitel und 93,00 EUR Gebühr per Karte",
+    "due": "2027-02-23",
+    "why": "Appointment printed in the letter: Dienstag, 23.02.2027, 10:20 Uhr. The weekday is correct. The fee is paid at the same appointment. The expiry of the card on 28.02.2027 is no date to act on: the renewal application arrived on 07.12.2026, before expiry, so the title is treated as continuing until the decision (§ 81 Abs. 4 AufenthG)."
+   }
+  ],
+  "also_right": [
+   "2027-02-16",
+   "2027-02-28"
+  ]
+ },
+ {
+  "letter": "new-vollstreckungsbescheid-hagen.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Vollstreckungsbescheid muss beim Amtsgericht Hagen eingegangen sein",
+    "due": "2026-12-28",
+    "why": "1) A Vollstreckungsbescheid is treated like a default judgment (§ 700 Abs. 1 ZPO). The objection period is a Notfrist of two weeks from service (§ 339 Abs. 1 ZPO), as the letter also says. 2) The envelope records service on Friday 11.12.2026. The 08.12.2026 is only the date of issue. 3) The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB), so day 1 is 12.12.2026. 4) Two weeks end on the same weekday, Friday 25.12.2026 (§ 188 Abs. 2 BGB). 5) 25.12. is a public holiday, 26.12. is a Saturday and public holiday, and 27.12. is a Sunday. Under § 222 Abs. 2 ZPO the period therefore ends with the next working day, Monday 28.12.2026. The objection must have arrived at the court by then. Computed with Python and the holiday calendar for Nordrhein-Westfalen. § 222 ZPO was checked online in excerpts; §§ 339 and 700 ZPO and §§ 187 and 188 BGB are cited from knowledge because the site did not answer."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-gerichtsvollzieher-vermoegensauskunft.pdf",
+  "must": [
+   {
+    "what": "Gesamtbetrag von 1.364,00 EUR an die Gerichtsvollzieherin zahlen, um die Vermögensauskunft abzuwenden",
+    "due": "2027-02-02",
+    "why": "1) The bailiff may take the statement of assets only once at least two weeks have passed since the payment demand and the claim is not fully paid (§ 802f Abs. 1 Nr. 1 to 3 ZPO, current version read at buzer.de). The letter sets exactly these two weeks 'nach Zustellung'. 2) Service was on Tuesday 19.01.2027 by placing the letter in the letterbox. Under § 180 ZPO it counts as served at that moment. 3) The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB), so day 1 is 20.01.2027. 4) Two weeks end on the same weekday, Tuesday 02.02.2027 (§ 188 Abs. 2 BGB). 5) That is an ordinary working day in Hessen, so § 222 Abs. 2 ZPO does not move it."
+   },
+   {
+    "what": "Termin zur Abgabe der Vermögensauskunft im Büro der Gerichtsvollzieherin, 9.20 Uhr (wenn nicht vollständig gezahlt)",
+    "due": "2027-02-11",
+    "why": "1) The date is printed in the letter: Donnerstag, 11. Februar 2027, 9.20 Uhr. The weekday is correct. 2) The bailiff may send the summons together with the payment demand, and the appointment takes place soon after the two weeks (§ 802f Abs. 2 ZPO). 11.02. is after 02.02.2027, so it is valid. 3) Failing to appear without excuse can lead to an arrest warrant (§ 802g ZPO). 4) The appointment is in the bailiff's own office, so the one-week right to object to the place (§ 802f Abs. 4 Satz 1 ZPO) does not apply and creates no further deadline."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-handwerkerrechnung-heizung-photo.jpg",
+  "must": [
+   {
+    "what": "Rechnung Nr. 2026-1184 über 759,58 EUR ohne Abzug zahlen",
+    "due": "2027-01-07",
+    "why": "1) The letter sets the term: 10 Werktage 'ab Rechnungsdatum', so the invoice date of Tuesday 22.12.2026 starts the count, not the day of receipt. 2) The invoice date itself is not counted (§ 187 Abs. 1 BGB). 3) Werktage are all days except Sundays and public holidays, so Saturdays count (usual definition, § 3 Abs. 2 BUrlG). Heiligabend and Silvester are not public holidays and count too. 4) Count for Bayern: 23.12. (1), 24.12. (2), 28.12. (3), 29.12. (4), 30.12. (5), 31.12. (6), Sat 02.01. (7), 04.01. (8), 05.01. (9), 07.01. (10). Skipped are 25.12., 26.12., Sunday 27.12., 01.01., Sunday 03.01. and 06.01. (Heilige Drei Könige, a public holiday in Bayern). 5) The tenth Werktag is Thursday 07.01.2027. It is an ordinary working day, so § 193 BGB does not move it. 6) Whether Saturdays count for payment terms is disputed (the BGH does not count them for rent). In doubt the earlier day goes in the calendar."
+   }
+  ],
+  "also_right": [
+   "2026-12-30",
+   "2027-01-08",
+   "2028-12-31"
+  ]
+ },
+ {
+  "letter": "new-inkasso-zweite-mahnung.pdf",
+  "must": [
+   {
+    "what": "276,76 EUR an das Inkassounternehmen zahlen (Geldeingang) oder Einwände gegen die Forderung mitteilen",
+    "due": "2027-01-28",
+    "why": "1) The day is printed: 'bis spätestens 28.01.2027 (Geldeingang)', a Thursday. Nothing has to be counted. 2) The same day applies to objections ('ebenfalls bis zu diesem Tag'). 3) It is a deadline set by the debt collector, not by statute, and it is not a public holiday in Niedersachsen or Hamburg, so § 193 BGB has no effect. 4) The other dates in the letter (02.09., 07.09., 08.10. and 15.12.2026) are past events and need no action."
+   }
+  ],
+  "also_right": [
+   "2027-01-27"
+  ]
+ },
+ {
+  "letter": "new-bank-kontopfaendung.pdf",
+  "must": [
+   {
+    "what": "Bei der Bank die Umwandlung in ein P-Konto verlangen, damit das bereits gepfändete Guthaben geschützt ist",
+    "due": "2027-02-08",
+    "why": "The letter mentions the P-Konto but no deadline; the law sets it. 1) Money already seized on an ordinary account is protected like money on a P-Konto only if the account is converted before one month has passed since the Überweisungsbeschluss was served on the bank (§ 899 Abs. 1 Satz 2 ZPO, text read at buzer.de). For the same month the bank may not pay out to the creditor (§ 835 Abs. 3 ZPO). 2) The trigger is service on the bank, stated as Tuesday 12.01.2027, not the letter's date (13.01.) and not its arrival. 3) The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB). One month ends on the day with the same number, Friday 12.02.2027 (§ 188 Abs. 2 BGB). 4) That is a working day in Sachsen, so § 222 Abs. 2 ZPO does not move it. 5) The law looks at the conversion, not the request, and the bank has until the start of the fourth business day after the request (§ 850k Abs. 2 ZPO). So the last day to ask is Monday 08.02.2027. Until 25 December 2026 this label required 12 February, the day the conversion itself has to be done."
+   }
+  ],
+  "also_right": [
+   "2027-02-12"
+  ]
+ },
+ {
+  "letter": "new-zeugin-abladung.pdf",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "new-dismissal-operational-reasons.pdf",
+  "must": [
+   {
+    "what": "Register as a job seeker (arbeitsuchend) with the Agentur für Arbeit",
+    "due": "2026-12-31",
+    "why": "§ 38 Abs. 1 S. 1 SGB III: at the latest three months before the employment ends. Knowledge from 16.12.2026, end 31.03.2027: more than three months lie between, so the three-day rule does not apply. Counted back from the end of 31.03.2027, three full months (January, February, March) must remain, so the last day is Thursday 31.12.2026. A period counted backwards is never moved."
+   },
+   {
+    "what": "File the action against the dismissal (Kündigungsschutzklage) with the Arbeitsgericht",
+    "due": "2027-01-07",
+    "why": "The letter is silent; § 4 S. 1 KSchG gives three weeks from receipt of the written dismissal, otherwise it counts as valid (§ 7 KSchG). The day of receipt is not stated; the letter goes by messenger, so the earliest day is its own date, Wednesday 16.12.2026. § 187 Abs. 1, § 188 Abs. 2 BGB: three weeks end on Wednesday 06.01.2027. That is Heilige Drei Könige, a public holiday in Baden-Württemberg (Heilbronn/Neckarsulm), so the end moves to the next working day, Thursday 07.01.2027 (§ 193 BGB, § 222 Abs. 2 ZPO)."
+   }
+  ],
+  "also_right": [
+   "2026-12-23",
+   "2027-01-29",
+   "2027-03-31",
+   "2027-04-01"
+  ]
+ },
+ {
+  "letter": "new-warning-late-arrival.pdf",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "new-rent-increase-local-comparison-photo.jpg",
+  "must": [
+   {
+    "what": "Check the increase and agree to it or refuse; also the last day for the special right to terminate",
+    "due": "2027-04-30",
+    "why": "§ 558b Abs. 2 S. 1 BGB: the tenant has until the end of the second calendar month after receipt. Receipt is not stated; a private letter counts from its own date, Monday 08.02.2027, so from February. First calendar month after receipt is March, second is April, which ends on Friday 30.04.2027 (a working day, nothing to move). The special termination right under § 561 Abs. 1 BGB ends the same day (end of the second month after receipt). Note: a tenancy reform passed the Bundestag on 17.12.2026; its full text could not be opened here, but the reports found mention no change to these periods."
+   }
+  ],
+  "also_right": [
+   "2027-05-01",
+   "2027-05-05",
+   "2027-06-30"
+  ]
+ },
+ {
+  "letter": "new-service-charge-statement-2025.pdf",
+  "must": [
+   {
+    "what": "Pay the additional charge of 214.63 EUR",
+    "due": "2027-01-04",
+    "why": "The letter gives 30 days from receipt. Receipt is not stated; a private letter counts from its own date, Thursday 03.12.2026. § 187 Abs. 1, § 188 Abs. 1 BGB: day 1 is 04.12.2026, day 30 is Saturday 02.01.2027. Payment is a performance under § 193 BGB, so the end moves over Saturday and Sunday to Monday 04.01.2027."
+   },
+   {
+    "what": "Raise objections to the statement with the landlord",
+    "due": "2027-12-03",
+    "why": "The letter is silent; § 556 Abs. 3 S. 5 and 6 BGB: objections must reach the landlord by the end of the twelfth month after receipt, later ones are excluded. Counted to the day from 03.12.2026 (§ 187 Abs. 1, § 188 Abs. 2 BGB) that is Friday 03.12.2027. It is disputed whether the period runs to the end of the calendar month instead; with two readings the earlier, safe day goes in the calendar."
+   }
+  ],
+  "also_right": [
+   "2027-02-01",
+   "2027-02-03",
+   "2027-12-31"
+  ]
+ },
+ {
+  "letter": "new-landlord-notice-own-use.pdf",
+  "must": [
+   {
+    "what": "Objection for hardship (Widerspruch) must have reached the landlords in text form",
+    "due": "2027-06-30",
+    "why": "§ 574b Abs. 2 S. 1 BGB and the letter: at the latest two months before the tenancy ends. The tenancy ends with the end of Tuesday 31.08.2027; two full months (July and August) must remain, so the last day is Wednesday 30.06.2027. The period is counted backwards, so § 193 BGB would not extend it; it is a working day anyway. The letter points out the right, the form and the deadline, so the later chance in the first eviction hearing (§ 574b Abs. 2 S. 2 BGB) is not open."
+   }
+  ],
+  "also_right": [
+   "2027-08-31"
+  ]
+ },
+ {
+  "letter": "new-hot-water-pipe-repair-appointment.pdf",
+  "must": [
+   {
+    "what": "Tell the property manager if nobody can open the door on the appointed day",
+    "due": "2027-02-16",
+    "why": "Printed date, Tuesday 16.02.2027. Nothing to count. Missing it can mean being billed for a second visit."
+   },
+   {
+    "what": "Be at home or have someone let the plumbers in, 8:00 to 13:00",
+    "due": "2027-02-23",
+    "why": "Printed appointment, Tuesday 23.02.2027 (weekday and date agree). The tenant has to tolerate necessary maintenance work, § 555a Abs. 1 BGB."
+   }
+  ],
+  "also_right": [
+   "2027-03-04"
+  ]
+ },
+ {
+  "letter": "new-rechtsschutz-beitragserhoehung.pdf",
+  "must": [
+   {
+    "what": "Last day to cancel the insurance because of the premium increase (the cancellation must reach the insurer)",
+    "due": "2027-02-19",
+    "why": "§ 40 Abs. 1 S. 1 VVG and the letter: one month after receipt of the notice, taking effect at the earliest when the increase does (1 March 2027). The day of receipt is not stated, and this is a private letter, so count from the earliest possible day, its own date: Tuesday 19 January 2027. That day is not counted (§ 187 Abs. 1 BGB). The month ends on the day with the same number, 19 February 2027 (§ 188 Abs. 2 BGB). This is a Friday and not a public holiday in Baden-Württemberg, so § 193 BGB moves nothing. The cancellation is a declaration that takes effect on receipt (§ 130 BGB). Source note for the whole set: gesetze-im-internet.de reset every connection, so the wording of § 40 VVG, §§ 108, 122, 355 AO, §§ 193, 355, 356, 1944 BGB, § 15 FamFG and § 30 ErbStG was read on buzer.de. The other provisions cited are from memory."
+   },
+   {
+    "what": "Pay the annual premium of 312.12 EUR by bank transfer",
+    "due": "2027-03-01",
+    "why": "Printed date: 'bis zum 01.03.2027'. The customer has to transfer the money herself, there is no direct debit. 1 March 2027 is a Monday and not a public holiday in Baden-Württemberg, so § 193 BGB moves nothing. The payment falls away only if she cancels with effect from 1 March 2027."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-fitness-mitgliedschaft-bestaetigung.pdf",
+  "must": [
+   {
+    "what": "Last day to withdraw from the gym contract concluded online (sending the withdrawal in time is enough)",
+    "due": "2027-02-01",
+    "why": "The letter names no period, the law sets it. A contract concluded on a website is a distance contract with a right of withdrawal (§§ 312c, 312g Abs. 1 BGB). The period is 14 days and begins when the contract is concluded (§ 355 Abs. 2 BGB), but not before the consumer has been given the withdrawal instructions (§ 356 Abs. 3 BGB). Both happened on Saturday 16 January 2027: accepted by e-mail that day, instructions attached to the same e-mail. That day is not counted (§ 187 Abs. 1 BGB), so day 14 is Saturday 30 January 2027 (§ 188 Abs. 1 BGB). The withdrawal is a declaration to be made within a period, so § 193 BGB moves the end past Saturday 30 and Sunday 31 January to Monday 1 February 2027. Cross-check: counted from the letter's own date, 18 January, 14 days also end on Monday 1 February 2027. Sending it by that day keeps the deadline (§ 355 Abs. 1 S. 5 BGB)."
+   }
+  ],
+  "also_right": [
+   "2027-12-31"
+  ]
+ },
+ {
+  "letter": "new-kita-platzzusage-photo.jpg",
+  "must": [
+   {
+    "what": "Return the childcare contract signed by both parents, otherwise the place is given away",
+    "due": "2027-03-12",
+    "why": "Printed date: 'bis spätestens Freitag, 12. März 2027'. The weekday fits. It is a Friday and not a public holiday in Bavaria, so nothing moves. The contract has to be at the daycare by that day, so post it early enough."
+   },
+   {
+    "what": "Hand in the documents: proof of measles protection, vaccination advice, last check-up, SEPA mandate and pick-up list",
+    "due": "2027-06-30",
+    "why": "Printed date: 'bis zum 30. Juni 2027'. It is a Wednesday and not a public holiday in Bavaria, so nothing moves. The law itself only requires the measles proof before care begins (§ 20 Abs. 9 IfSG), but the daycare's earlier date is the one that counts here."
+   }
+  ],
+  "also_right": [
+   "2027-05-04",
+   "2027-09-01"
+  ]
+ },
+ {
+  "letter": "new-kfz-steuerbescheid.pdf",
+  "must": [
+   {
+    "what": "Last day for the objection (Einspruch) against the vehicle tax notice; it must reach the Hauptzollamt",
+    "due": "2027-01-28",
+    "why": "Vehicle tax is a federal tax administered by customs, so the AO applies. The objection period is one month after notification (§ 355 Abs. 1 S. 1 AO). A notice sent by post within Germany counts as notified on the fourth day after posting (§ 122 Abs. 2 Nr. 1 AO). Posted at the earliest on its own date, Tuesday 22 December 2026, the fourth day is Saturday 26 December 2026, which is also the second day of Christmas. If the fourth day falls on a Saturday, Sunday or public holiday, § 108 Abs. 3 AO moves it to the next working day (settled case law of the BFH), here Monday 28 December 2026. The day of notification is not counted (§ 108 Abs. 1 AO with § 187 Abs. 1 BGB). The month ends on the day with the same number, 28 January 2027 (§ 188 Abs. 2 BGB). This is a Thursday and not a public holiday in Lower Saxony, so nothing moves further. The 98 EUR are collected by direct debit on 29 January 2027, so there is no payment date for the reader."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "new-nachlassgericht-testamentseroeffnung.pdf",
+  "must": [
+   {
+    "what": "Send the completed estate inventory form (Nachlassverzeichnis) back to the probate court",
+    "due": "2027-03-19",
+    "why": "Printed date: 'bis zum 19.03.2027'. It is a Friday and not a public holiday in Rhineland-Palatinate, so nothing moves."
+   },
+   {
+    "what": "Last day to disclaim the inheritance (Ausschlagung) at the probate court; after that it counts as accepted, debts included",
+    "due": "2027-03-30",
+    "why": "The letter names no period, the law sets it: six weeks (§ 1944 Abs. 1 BGB). It begins when the heir knows of the inheritance and why he inherits, and for an heir under a will not before the probate court has notified him of the will (§ 1944 Abs. 2 BGB). This letter is that notification. Under § 15 Abs. 2 S. 2 FamFG a letter posted within Germany counts as notified four days after posting: Friday 12 February 2027 + 4 = Tuesday 16 February 2027. That day is not counted (§ 187 Abs. 1 BGB). Six weeks end on the same weekday, Tuesday 30 March 2027 (§ 188 Abs. 2 BGB), a working day. Cross-check for the strictest view: if he had known on the date of the letter itself, 12 February, six weeks would end on Good Friday 26 March 2027. § 193 BGB would move that past Saturday 27 March, Easter Sunday 28 March and Easter Monday 29 March to Tuesday 30 March 2027 as well. Every possible day of knowledge from 12 to 16 February leads to the same day. The disclaimer must be recorded at the court or be publicly certified by a notary, and it must reach the court in time (§ 1945 BGB), so an appointment is needed well before."
+   }
+  ],
+  "also_right": [
+   "2027-05-12",
+   "2027-05-18"
+  ]
+ },
+ {
+  "letter": "new-sportverein-austritt-bestaetigung.pdf",
+  "must": [],
+  "also_right": [
+   "2026-12-31"
+  ]
+ },
+ {
+  "letter": "unseen-wohngeld-bewilligung-rendsburg.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen den Wohngeldbescheid beim Amt Eiderland-Mitte erheben",
+    "due": "2027-03-30",
+    "why": "Wohngeld ist eine Sozialleistung (§ 68 Nr. 10 SGB I), also gilt für die Bekanntgabe § 37 Abs. 2 SGB X: vierter Tag nach Aufgabe zur Post. Bescheid vom Mo 22.02.2027 + 4 Tage = Fr 26.02.2027. Widerspruchsfrist ein Monat nach Bekanntgabe (§ 70 Abs. 1 VwGO, so auch die Belehrung). Beginn und Ende nach § 57 Abs. 2 VwGO, § 222 Abs. 1 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB: rechnerisch Fr 26.03.2027. Das ist Karfreitag; nach § 222 Abs. 2 ZPO (ebenso § 26 Abs. 3 SGB X, § 193 BGB) endet die Frist am nächsten Werktag. Sa 27.03., So 28.03. und Ostermontag 29.03. scheiden aus, also Di 30.03.2027."
+   }
+  ],
+  "also_right": [
+   "2027-11-30",
+   "2028-01-31",
+   "2028-02-29"
+  ]
+ },
+ {
+  "letter": "unseen-elterngeld-unterschrift-fehlt.pdf",
+  "must": [
+   {
+    "what": "Unterschriebenen Elterngeldantrag bei der Elterngeldstelle eingehen lassen, sonst geht das Elterngeld für den 1. Lebensmonat verloren",
+    "due": "2027-03-03",
+    "why": "Das Schreiben nennt keinen Tag, das Gesetz setzt ihn: Elterngeld wird rückwirkend nur für die letzten drei Lebensmonate vor Beginn des Lebensmonats geleistet, in dem der Antrag eingegangen ist (§ 7 Abs. 1 BEEG); der Antrag muss schriftlich und unterschrieben sein (§ 7 Abs. 1 und 3 BEEG). Geburt am 04.11.2026; der Geburtstag zählt mit (§ 187 Abs. 2, § 188 Abs. 2 BGB). 1. Lebensmonat 04.11. bis 03.12.2026, 2. bis 03.01.2027, 3. bis 03.02.2027, 4. Lebensmonat 04.02. bis 03.03.2027. Beantragt ist der 1. Lebensmonat. Er ist nur gerettet, wenn der Antrag spätestens im 4. Lebensmonat eingeht: dann decken die drei Monate davor den 1. bis 3. Lebensmonat ab. Letzter Tag ist also Mi 03.03.2027 (Eingang, nicht Absendung). Der Tag ist ein Werktag."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-grundsteuer-hundesteuer-2027.pdf",
+  "must": [
+   {
+    "what": "Erste Rate Grundsteuer und Hundesteuer überweisen (137,31 EUR)",
+    "due": "2027-02-15",
+    "why": "Der Bescheid nennt den Tag: 15.02.2027 (so auch § 28 Abs. 1 GrStG für die Grundsteuer). Das ist ein Montag und in Thüringen kein Feiertag, also keine Verschiebung nach § 108 Abs. 3 AO. Es gibt kein Lastschriftmandat, die Leser müssen selbst überweisen. Ein Widerspruch schiebt die Zahlung nicht auf (§ 80 Abs. 2 Nr. 1 VwGO)."
+   },
+   {
+    "what": "Widerspruch gegen den Abgabenbescheid bei der Verwaltungsgemeinschaft einlegen",
+    "due": "2027-02-18",
+    "why": "Für die Grundsteuer als Realsteuer gelten die §§ 108, 122 AO nach § 1 Abs. 2 AO, für die Hundesteuer über das Thüringer Kommunalabgabengesetz. Bescheid vom Di 12.01.2027, Bekanntgabe am vierten Tag nach Aufgabe zur Post (§ 122 Abs. 2 Nr. 1 AO) = Sa 16.01.2027. Im Steuerrecht verschiebt sich auch dieser Tag nach § 108 Abs. 3 AO auf den nächsten Werktag (BFH, 14.10.2003, IX R 68/98): Mo 18.01.2027. Ein Monat (§ 70 Abs. 1 VwGO; § 57 Abs. 2 VwGO, § 222 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB) endet am Do 18.02.2027, einem Werktag."
+   }
+  ],
+  "also_right": [
+   "2027-02-16",
+   "2027-05-15",
+   "2027-05-18",
+   "2027-08-15",
+   "2027-08-16",
+   "2027-11-15"
+  ]
+ },
+ {
+  "letter": "unseen-aufbauseminar-anordnung-freiberg-photo.jpg",
+  "must": [
+   {
+    "what": "Gebühr und Auslagen von 29,05 EUR an die Kreiskasse zahlen",
+    "due": "2027-03-22",
+    "why": "Nach dem Bescheid zwei Wochen nach Bekanntgabe. In Sachsen gilt über § 1 SächsVwVfZG das VwVfG des Bundes in der jeweils geltenden Fassung; ein mit der Post versandter Bescheid gilt am vierten Tag nach Aufgabe zur Post als bekannt gegeben (§ 41 Abs. 2 VwVfG). Do 04.03.2027 + 4 Tage = Mo 08.03.2027. Zwei Wochen nach § 31 Abs. 1 VwVfG, §§ 187 Abs. 1, 188 Abs. 2 BGB: Mo 22.03.2027, ein Werktag."
+   },
+   {
+    "what": "Widerspruch gegen die Anordnung beim Landratsamt Silberberg einlegen",
+    "due": "2027-04-08",
+    "why": "Bekanntgabe wie oben am Mo 08.03.2027 (§ 41 Abs. 2 VwVfG). Ein Monat nach Bekanntgabe (§ 70 Abs. 1 VwGO; Berechnung § 57 Abs. 2 VwGO, § 222 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB) endet am Do 08.04.2027, einem Werktag. Der Widerspruch hat keine aufschiebende Wirkung (§ 2a Abs. 6 StVG)."
+   },
+   {
+    "what": "Teilnahmebescheinigung über das Aufbauseminar bei der Fahrerlaubnisbehörde vorlegen",
+    "due": "2027-06-11",
+    "why": "Im Bescheid gedruckter Tag (Ziffer 2), gesetzt nach § 2a Abs. 2 Satz 1 Nr. 1 StVG. Fr 11.06.2027 ist in Sachsen ein Werktag, keine Verschiebung nach § 31 Abs. 3 VwVfG. Bei Versäumnis wird die Fahrerlaubnis entzogen (§ 2a Abs. 3 StVG)."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-einbuergerung-eingangsbestaetigung.pdf",
+  "must": [],
+  "also_right": [
+   "2027-03-04"
+  ]
+ },
+ {
+  "letter": "unseen-anerkennung-pruefungsleistung-abgelehnt.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Ablehnung der Anerkennung bei der Hochschule einlegen",
+    "due": "2028-04-26",
+    "why": "Die Ablehnung ist ein Verwaltungsakt, gegen den in Baden-Württemberg der Widerspruch nach §§ 68 ff. VwGO gegeben ist. Das Schreiben enthält keine Rechtsbehelfsbelehrung. Dann läuft die Monatsfrist nicht, der Widerspruch ist innerhalb eines Jahres zulässig (§ 70 Abs. 2 in Verbindung mit § 58 Abs. 2 VwGO). Bekanntgabe: vierter Tag nach Aufgabe zur Post (§ 41 Abs. 2 LVwVfG Baden-Württemberg): Do 22.04.2027 + 4 Tage = Mo 26.04.2027. Ein Jahr nach § 57 Abs. 2 VwGO, § 222 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB: Mi 26.04.2028, ein Werktag."
+   }
+  ],
+  "also_right": [
+   "2027-05-26"
+  ]
+ },
+ {
+  "letter": "unseen-arbeitsagentur-erstattung.pdf",
+  "must": [
+   {
+    "what": "645,68 Euro Arbeitslosengeld zurückzahlen",
+    "due": "2027-03-31",
+    "why": "Der Bescheid nennt den Zahlungstag ausdrücklich: bis zum 31.03.2027. Das ist ein Mittwoch und in Sachsen kein Feiertag, es verschiebt sich nichts."
+   },
+   {
+    "what": "Widerspruch gegen den Aufhebungs- und Erstattungsbescheid einlegen",
+    "due": "2027-04-08",
+    "why": "Verwaltungsakt einer Sozialbehörde, mit der Post übermittelt. 1) Bescheid vom Donnerstag, 04.03.2027; als Aufgabe zur Post wird der früheste Tag, der 04.03.2027, angesetzt. 2) Nach § 37 Abs. 2 SGB X gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben: 08.03.2027. 3) Widerspruchsfrist ein Monat nach Bekanntgabe (§ 84 Abs. 1 SGG). 4) Fristbeginn am Tag danach (§ 64 Abs. 1 SGG), Ende mit Ablauf des Tages mit derselben Zahl im Folgemonat (§ 64 Abs. 2 SGG): 08.04.2027. 5) Das ist ein Donnerstag, kein Feiertag in Sachsen, also keine Verschiebung nach § 64 Abs. 3 SGG."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-rente-widerspruchsbescheid.pdf",
+  "must": [
+   {
+    "what": "Klage beim Sozialgericht Ulm gegen die Ablehnung der Erwerbsminderungsrente erheben",
+    "due": "2027-01-07",
+    "why": "1) Widerspruchsbescheid vom Mittwoch, 02.12.2026, mit einfacher Post bekannt gegeben (§ 85 Abs. 3 SGG); früheste Aufgabe zur Post 02.12.2026. 2) Bekanntgabe gilt am vierten Tag nach der Aufgabe zur Post (§ 37 Abs. 2 SGB X): 06.12.2026. Dass das ein Sonntag ist, verschiebt die Bekanntgabefiktion nicht. 3) Klagefrist ein Monat ab Bekanntgabe des Widerspruchsbescheids (§ 87 Abs. 1 Satz 1, Abs. 2 SGG). 4) Rechnerisches Ende nach § 64 Abs. 2 SGG: 06.01.2027 (Mittwoch). 5) Der 6. Januar (Heilige Drei Könige) ist in Baden-Württemberg gesetzlicher Feiertag, am Wohnort Ehingen ebenso wie am Gerichtsort Ulm. Nach § 64 Abs. 3 SGG endet die Frist mit Ablauf des nächsten Werktags: Donnerstag, 07.01.2027."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-bg-unfallfragebogen.pdf",
+  "must": [
+   {
+    "what": "Ausgefüllten und unterschriebenen Unfallfragebogen an die BG zurückschicken",
+    "due": "2027-05-04",
+    "why": "1) Das Schreiben ist kein Verwaltungsakt, sondern eine Bitte um Mitwirkung mit einer von der Behörde gesetzten Frist (§§ 60 ff. SGB I). Die Bekanntgabefiktion des § 37 Abs. 2 SGB X gilt dafür nicht. Der Zugangstag ist nicht genannt, also wird vorsichtig ab dem Datum des Briefs gerechnet: Dienstag, 13.04.2027. 2) Der Tag selbst zählt nicht mit, die Frist beginnt am 14.04.2027 (§ 26 Abs. 1 und 2 SGB X, § 187 Abs. 1 BGB). 3) Drei Wochen enden mit Ablauf des gleich benannten Wochentags (§ 188 Abs. 2 BGB): Dienstag, 04.05.2027. 4) Kein Wochenende und kein Feiertag in Nordrhein-Westfalen, also keine Verschiebung nach § 26 Abs. 3 SGB X."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-krankengeld-luecke-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Ablehnung des Krankengelds für den 23. bis 25. Januar 2027 einlegen",
+    "due": "2028-02-15",
+    "why": "1) Der Brief lehnt eine Zahlung verbindlich ab und ist damit ein Verwaltungsakt, auch wenn er nicht so heißt. Eine Rechtsbehelfsbelehrung fehlt. 2) Brief vom Donnerstag, 11.02.2027, frühestens an diesem Tag zur Post gegeben; Bekanntgabe gilt am vierten Tag danach (§ 37 Abs. 2 SGB X): 15.02.2027. 3) Die normale Widerspruchsfrist von einem Monat (§ 84 Abs. 1 SGG) läuft ohne Belehrung nicht (§ 66 Abs. 1 SGG). Stattdessen gilt ein Jahr ab Bekanntgabe (§ 66 Abs. 2 Satz 1 SGG, anwendbar über § 84 Abs. 2 SGG). 4) Ein Jahr nach dem 15.02.2027 endet mit Ablauf des 15.02.2028 (§ 64 SGG). 5) Das ist ein Dienstag, kein Feiertag in Niedersachsen, also keine Verschiebung nach § 64 Abs. 3 SGG."
+   }
+  ],
+  "also_right": [
+   "2027-03-15"
+  ]
+ },
+ {
+  "letter": "unseen-pflegekasse-beratungseinsatz.pdf",
+  "must": [
+   {
+    "what": "Nachweis über den Beratungseinsatz bei der Pflegekasse einreichen",
+    "due": "2027-03-15",
+    "why": "Der Brief nennt den Tag ausdrücklich: Eingang bis spätestens 15.03.2027. Grundlage ist die halbjährliche Beratungspflicht nach § 37 Abs. 3 SGB XI, bei Versäumnis wird das Pflegegeld gekürzt (§ 37 Abs. 6 SGB XI). Der 15.03.2027 ist ein Montag und in Mecklenburg-Vorpommern kein Feiertag, es verschiebt sich nichts."
+   }
+  ],
+  "also_right": [
+   "2027-06-30"
+  ]
+ },
+ {
+  "letter": "unseen-versorgungsamt-eingangsbestaetigung.pdf",
+  "must": [],
+  "also_right": [
+   "2027-07-20"
+  ]
+ },
+ {
+  "letter": "unseen-eviction-claim-written-procedure.pdf",
+  "must": [
+   {
+    "what": "Tell the Amtsgericht Hagen in writing that you will defend yourself against the claim (Verteidigungsanzeige)",
+    "due": "2027-02-24",
+    "why": "Notfrist of two weeks from service of the claim (§ 276 Abs. 1 S. 1 ZPO). The day of service is only noted on the envelope, not in the letter, and a court letter served with a Zustellungsurkunde has no posting fiction, so the count starts from the letter's own date, Wed 10.02.2027. The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB). Two weeks end on the same weekday (§ 188 Abs. 2 BGB): Wed 24.02.2027. That is a working day in Nordrhein-Westfalen, so § 222 Abs. 2 ZPO moves nothing. (ZPO, BGB, StPO and InsO texts for these letters were read at buzer.de because gesetze-im-internet.de could not be reached.)"
+   },
+   {
+    "what": "File the written defence (Klageerwiderung) with the Amtsgericht Hagen",
+    "due": "2027-03-10",
+    "why": "The court sets 'weitere zwei Wochen' (§ 276 Abs. 1 S. 2 ZPO), which follow directly on the first two weeks. First period ends Wed 24.02.2027; two more weeks end Wed 10.03.2027, i.e. four weeks after 10.02.2027 (§ 222 Abs. 1 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB). It is a working day, so no shift under § 222 Abs. 2 ZPO."
+   },
+   {
+    "what": "Pay all rent arrears and compensation for use in full (Schonfristzahlung), or have the Jobcenter/Sozialamt commit to paying, so that the termination without notice becomes ineffective",
+    "due": "2027-04-12",
+    "why": "The letter does not mention this, the law sets it: under § 569 Abs. 3 Nr. 2 S. 1 BGB the termination without notice for arrears becomes ineffective if the landlord is satisfied by the end of two months after the eviction claim becomes pending. The claim becomes pending on service (§§ 253 Abs. 1, 261 Abs. 1 ZPO), counted here from the letter's date, 10.02.2027. Two months end on 10.04.2027 (§§ 187 Abs. 1, 188 Abs. 2 BGB), a Saturday. A payment is to be made within a period, so § 193 BGB moves the end to the next working day: Mon 12.04.2027. The payment cures only the termination without notice, not automatically the ordinary one given in the alternative, and not if it already cured one in the last two years (§ 569 Abs. 3 Nr. 2 S. 2 BGB)."
+   }
+  ],
+  "also_right": [
+   "2027-04-09",
+   "2027-04-10"
+  ]
+ },
+ {
+  "letter": "unseen-penal-order-hit-and-run.pdf",
+  "must": [
+   {
+    "what": "File the objection (Einspruch) against the penal order; it must have arrived at the Amtsgericht Rosenheim",
+    "due": "2027-01-07",
+    "why": "Two weeks from service (§ 410 Abs. 1 S. 1 StPO). The order is served with a Zustellungsurkunde and the letter does not state the day of service; the posting fiction for administrative decisions does not apply to a criminal court's order, so the count starts from the letter's own date, Wed 23.12.2026. A period of weeks ends on the weekday that matches its start (§ 43 Abs. 1 StPO): Wed 06.01.2027. That is Heilige Drei Könige, a public holiday in Bayern where the court sits, so under § 43 Abs. 2 StPO the period ends on the next working day: Thu 07.01.2027. The fine itself has no date yet; it falls due only after the order is final and the prosecution asks for payment."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-bailiff-asset-disclosure.pdf",
+  "must": [
+   {
+    "what": "Pay the bailiff 1,380.37 EUR in full (or agree instalments with him)",
+    "due": "2027-01-29",
+    "why": "The letter gives two weeks from service, matching the two weeks that must pass after the demand for payment under § 802f Abs. 1 Nr. 2 ZPO. The service note states the day: put into the letterbox on Fri 15.01.2027, which counts as service (§ 180 ZPO), so the letter's date of 13.01.2027 does not matter. The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB); two weeks end on the same weekday (§ 188 Abs. 2 BGB): Fri 29.01.2027. It is a working day in Rheinland-Pfalz, so no shift under § 222 Abs. 2 ZPO."
+   },
+   {
+    "what": "Appear at the bailiff's office at 10.15 to give the asset disclosure (Vermögensauskunft), with the documents listed, unless the debt has been paid in full",
+    "due": "2027-02-09",
+    "why": "Printed appointment, Tuesday 09.02.2027; weekday and date match. The bailiff sets it for soon after the two weeks (§ 802f Abs. 2 ZPO), and staying away without excuse can lead to an arrest warrant (§ 802g ZPO). The one-week right to object to the place under § 802f Abs. 4 ZPO exists only for appointments outside the bailiff's own office, so it does not apply here."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-insolvency-claim-filing-photo.jpg",
+  "must": [
+   {
+    "what": "Register your claim with the insolvency administrator Dr. Katrin Seidelmann (not with the court), with reason, amount and copies of the documents",
+    "due": "2027-03-19",
+    "why": "Printed date set by the court under § 28 Abs. 1 InsO; the registration goes to the administrator (§ 174 Abs. 1 InsO). 19.03.2027 is a Friday and a working day in Sachsen, so nothing moves. It lies within the two weeks to three months after the opening on 01.02.2027 that § 28 Abs. 1 S. 2 InsO allows. The two-week complaint in the legal instructions belongs only to the debtor company (§ 34 Abs. 2 InsO), not to the reader as a creditor. Telling the administrator about security rights is due 'unverzüglich', which is no date."
+   }
+  ],
+  "also_right": [
+   "2027-04-21"
+  ]
+ },
+ {
+  "letter": "unseen-mortgage-fixed-rate-ends.pdf",
+  "must": [
+   {
+    "what": "If you want the offered interest rates: return the agreement signed by both borrowers so that it has reached the bank",
+    "due": "2027-04-16",
+    "why": "Printed date: the bank is bound to its offer only if the signed agreement is with it by 16 April 2027 (acceptance within the period set, § 148 BGB). It is a Friday and a working day in Baden-Württemberg, so § 193 BGB moves nothing."
+   },
+   {
+    "what": "If you want to repay the loan or move it to another bank at the end of the fixed rate: the bank must have received your notice of termination",
+    "due": "2027-05-31",
+    "why": "The letter only asks for a 'fristgerechte Kündigung'; the law sets the period. If the fixed rate ends before the loan does and no new rate has been agreed, the borrower can terminate with one month's notice, at the earliest for the end of the day on which the fixed rate ends (§ 489 Abs. 1 Nr. 1 BGB). That day is 30.06.2027. Notice received on 31.05.2027: the day of receipt is not counted (§ 187 Abs. 1 BGB), and because June has no 31st the month ends on 30.06.2027 (§ 188 Abs. 2 and 3 BGB), just in time. Notice received on 01.06.2027 would only work on 01.07.2027, when the variable rate already applies. So the last day is Mon 31.05.2027. It is a working day, and a notice period would not be extended for a weekend anyway."
+   }
+  ],
+  "also_right": [
+   "2027-06-30",
+   "2027-07-14"
+  ]
+ },
+ {
+  "letter": "unseen-credit-agency-entry-deleted.pdf",
+  "must": [],
+  "also_right": [
+   "2028-11-11"
+  ]
+ },
+ {
+  "letter": "unseen-betriebskostenabrechnung-leipzig.pdf",
+  "must": [
+   {
+    "what": "Pay the back payment of 324,34 EUR",
+    "due": "2027-01-13",
+    "why": "The letter says 'innerhalb von 30 Tagen nach Zugang'. The day of delivery is not stated, so count from the letter's date, 14.12.2026. That day is not counted (§ 187 Abs. 1 BGB). A period of days ends with its last day (§ 188 Abs. 1 BGB): 14.12.2026 + 30 days = Wednesday 13.01.2027. It is not a weekend or a public holiday in Sachsen, so § 193 BGB does not move it."
+   }
+  ],
+  "also_right": [
+   "2027-02-01",
+   "2027-02-03",
+   "2027-12-14",
+   "2027-12-31"
+  ]
+ },
+ {
+  "letter": "unseen-modernisierungsankuendigung-hamburg.pdf",
+  "must": [
+   {
+    "what": "Be at home (or give access) for the window measurement, 9:00 to 12:00",
+    "due": "2027-03-16",
+    "why": "Appointment printed in the letter: Tuesday 16.03.2027. The weekday fits the date."
+   },
+   {
+    "what": "Tell the landlord in text form about any hardship (Härteeinwand)",
+    "due": "2027-03-31",
+    "why": "The letter and § 555d Abs. 3 Satz 1 BGB both say: by the end of the month that follows receipt of the announcement. Delivery is not stated, so take the letter's date, 22.02.2027. The following month is March 2027, which ends on Wednesday 31.03.2027. It is a working day (Easter Monday is 29.03.), so § 193 BGB does not move it."
+   }
+  ],
+  "also_right": [
+   "2027-04-30",
+   "2027-06-14"
+  ]
+ },
+ {
+  "letter": "unseen-weg-beschluesse-augsburg.pdf",
+  "must": [
+   {
+    "what": "Pay the additional contribution of 412,37 EUR from the 2026 annual statement",
+    "due": "2027-04-15",
+    "why": "The letter quotes the resolution: within four weeks of the resolution. It was passed at the meeting on Thursday 18.03.2027. That day is not counted (§ 187 Abs. 1 BGB). Four weeks end on the same weekday (§ 188 Abs. 2 BGB): Thursday 15.04.2027. It is not a public holiday in Bayern. The date of the letter (05.04.2027) does not matter."
+   },
+   {
+    "what": "File a lawsuit (Anfechtungsklage) against the resolutions at the Amtsgericht Augsburg, if wanted",
+    "due": "2027-04-19",
+    "why": "The letter is silent; the law sets this deadline. § 45 Satz 1 WEG: the lawsuit must be filed within one month of the resolution, not of receiving the minutes. The resolution was passed on 18.03.2027, so the month ends on 18.04.2027 (§ 222 Abs. 1 ZPO, §§ 187 Abs. 1, 188 Abs. 2 BGB). That is a Sunday, so the period ends with the next working day, Monday 19.04.2027 (§ 222 Abs. 2 ZPO, § 193 BGB)."
+   },
+   {
+    "what": "Pay the share of the special levy, 7.488,00 EUR",
+    "due": "2027-06-01",
+    "why": "Printed in the resolution on TOP 6: due on 01.06.2027. It is a Tuesday and not a public holiday in Bayern. The owner has to transfer the money himself; only the monthly Hausgeld is collected by direct debit."
+   }
+  ],
+  "also_right": [
+   "2027-05-18"
+  ]
+ },
+ {
+  "letter": "unseen-abmahnung-ruhestoerung-braunschweig-photo.jpg",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-internet-preiserhoehung-heidelberg.pdf",
+  "must": [
+   {
+    "what": "Cancel the internet contract without notice period because of the price increase, if wanted",
+    "due": "2027-06-09",
+    "why": "The letter and § 57 Abs. 1 Satz 2 TKG both give three months from receipt of the notification. Delivery is not stated, so count from the letter's date, 09.03.2027. That day is not counted (§ 187 Abs. 1 BGB). Three months end on the day with the same number (§ 188 Abs. 2 BGB): Wednesday 09.06.2027. It is not a public holiday in Baden-Württemberg or Nordrhein-Westfalen, so § 193 BGB does not move it."
+   }
+  ],
+  "also_right": [
+   "2027-04-30"
+  ]
+ },
+ {
+  "letter": "unseen-strom-sperrandrohung-eschwege.pdf",
+  "must": [
+   {
+    "what": "Pay the arrears of 285,00 EUR (the money must have arrived by then)",
+    "due": "2027-01-29",
+    "why": "Printed in the letter: at the latest Friday 29.01.2027, and the day the money arrives counts. The weekday fits. It is not a public holiday in Hessen."
+   }
+  ],
+  "also_right": [
+   "2027-02-16",
+   "2027-02-17"
+  ]
+ },
+ {
+  "letter": "unseen-betriebsuebergang-widerspruch.pdf",
+  "must": [
+   {
+    "what": "Last day for the written objection (Widerspruch) to the transfer of the employment relationship to reach the old or the new employer",
+    "due": "2027-02-26",
+    "why": "1. § 613a Abs. 6 BGB (and section 5 of the letter): the employee can object in writing within one month after receipt of the information under Abs. 5, to the previous employer or the new owner. 2. The letter does not state the day of receipt. It is a private letter, so count from the earliest possible day, its own date: Tuesday 26 January 2027. 3. § 187 Abs. 1 BGB: the day of receipt is not counted. § 188 Abs. 2 BGB: a one-month period ends on the day of the next month with the same number: 26 February 2027. 4. That is a Friday and not a public holiday in Hesse, so § 193 BGB moves nothing. The signed original must have arrived by then; posting it that day is not enough."
+   }
+  ],
+  "also_right": [
+   "2027-03-01"
+  ]
+ },
+ {
+  "letter": "unseen-online-widerruf-ruecksendung.pdf",
+  "must": [
+   {
+    "what": "Last day to send the coffee machine back (hand the parcel in) after the withdrawal",
+    "due": "2027-02-25",
+    "why": "1. The letter names no deadline for the return; the law sets it. § 355 Abs. 3 Satz 1 with § 357 Abs. 1 BGB: after a withdrawal, what was received must be returned within 14 days at the latest. 2. § 355 Abs. 3 Satz 2 BGB: for the consumer this maximum period starts when the withdrawal is declared. The letter gives that day: Thursday 11 February 2027. The date of the letter (15 February) does not matter. 3. § 187 Abs. 1 BGB: the day of the declaration is not counted. § 188 Abs. 1 BGB: 14 days end on Thursday 25 February 2027. 4. That is a working day in Saxony and North Rhine-Westphalia, so § 193 BGB moves nothing. 5. § 355 Abs. 3 Satz 3 BGB: sending the goods off in time is enough; they need not have arrived. The seller has not offered to collect the goods, so the exception in § 357 Abs. 6 BGB does not apply."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-zahnzusatz-leistungsabrechnung.pdf",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "unseen-arztrechnung-goae-photo.jpg",
+  "must": [
+   {
+    "what": "Last day to pay the doctor's invoice of 114.34 EUR",
+    "due": "2027-04-05",
+    "why": "1. § 12 Abs. 1 GOÄ: the fee falls due when a proper invoice is issued. The invoice itself allows 30 days from the invoice date to pay. 2. The invoice date is Thursday 4 March 2027. § 187 Abs. 1 BGB: that day is not counted. 3. § 188 Abs. 1 BGB: the 30th day is Saturday 3 April 2027. 4. § 193 BGB: if the last day for a payment falls on a Saturday, Sunday or public holiday, the next working day takes its place. Sunday is 4 April, so the last day is Monday 5 April 2027. Easter Monday in 2027 is 29 March, so 5 April is an ordinary working day in Baden-Württemberg."
+   }
+  ],
+  "also_right": [
+   "2027-04-03"
+  ]
+ },
+ {
+  "letter": "unseen-klassenfahrt-8b.pdf",
+  "must": [
+   {
+    "what": "Last day to hand in the signed reply slip for the class trip",
+    "due": "2027-01-22",
+    "why": "The letter prints the date: \"bis spätestens Freitag, 22. Januar 2027\". The weekday is right (22 January 2027 is a Friday), it is a working day in Schleswig-Holstein, and nothing has to be counted or moved."
+   },
+   {
+    "what": "Last day to pay the 90 EUR deposit for the class trip",
+    "due": "2027-02-12",
+    "why": "The letter prints the date: \"bis zum 12. Februar 2027\". It is a Friday and not a public holiday in Schleswig-Holstein, so § 193 BGB moves nothing."
+   }
+  ],
+  "also_right": [
+   "2027-06-07"
+  ]
+ },
+ {
+  "letter": "unseen-nachlassgericht-erbanfall.pdf",
+  "must": [
+   {
+    "what": "Last day to disclaim the inheritance (Erbausschlagung), recorded by the court or notarised and received by the court",
+    "due": "2027-04-20",
+    "why": "1. The letter only says there is a statutory period; the law sets its length. § 1944 Abs. 1 BGB: an inheritance can only be disclaimed within six weeks. 2. § 1944 Abs. 2 BGB: the period starts when the heir learns that the inheritance has passed to him and on what ground. As the nephew he became heir only because the children disclaimed (§ 1953 Abs. 2, § 1925 BGB), and he learns this from the court's letter (§ 1953 Abs. 3 BGB). The date of death (9 November 2026) is therefore not the start. 3. The letter is an informal notice, not a decision, and the day of receipt is not stated, so count from the earliest possible day, its own date: Tuesday 9 March 2027. 4. § 187 Abs. 1 BGB: that day is not counted. § 188 Abs. 2 BGB: six weeks end on the same weekday, Tuesday 20 April 2027. 5. That is a working day in Saxony-Anhalt and Lower Saxony, so § 193 BGB moves nothing. 6. § 1944 Abs. 3 BGB (six months where there is a foreign element) does not apply: the deceased last lived in Querfurt and the heir lives in Göttingen. 7. § 1945 Abs. 1 BGB: the declaration must be recorded by the court or publicly certified. A notarised declaration must have reached the court by that day. After that the inheritance counts as accepted (§ 1943 BGB)."
+   }
+  ],
+  "also_right": [
+   "2027-06-09"
+  ]
+ }
+]
