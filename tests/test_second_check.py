@@ -533,6 +533,28 @@ async def test_the_law_s_date_said_to_be_right_stays_ordnung_s_with_another_to_d
         assert shown == [("2026-10-12", "computed"), ("2026-10-13", "computed")]
 
 
+@pytest.mark.parametrize("confirmed", [False, True])
+async def test_the_to_do_that_shows_the_law_s_date_keeps_it_beside_one_with_claude_s(
+    data_dir: Path, confirmed: bool
+) -> None:
+    """Both show 12 October: one by law, the other as Claude's date, also once the person said that one is right."""
+    letter = _dated_19_october("Kündigungsschutzklage erheben", "Klage: Anwalt beauftragen")
+    dates = {"Kündigungsschutz": ("2026-10-12", ""), "Anwalt": ("2026-10-12", "")}
+    async with api_for(data_dir, router=LetterRouter((letter,), dates)) as api:
+        doc_id = await _read(api, letter)
+        own = [i for i in api.ctx.store.list_items(doc_id=doc_id) if i.origin == "extracted"]
+        [law], [claudes] = ([i for i in own if needs_check(i) is asked] for asked in (False, True))
+        if confirmed:
+            await api.client.post(f"/api/items/{claudes.id}/confirm")
+        shown = []
+        for change in ({"postal_buffer_days": 6}, {"received_date": "2026-09-22"}):
+            path = "/api/profile" if "postal_buffer_days" in change else f"/api/documents/{doc_id}"
+            await api.client.request("PUT" if path == "/api/profile" else "PATCH", path, json=change)
+            [item] = [i for i in api.ctx.store.list_items(doc_id=doc_id) if i.id == law.id]
+            shown.append(item.due_date)
+        assert shown == ["2026-10-12", "2026-10-13"]
+
+
 async def test_a_rent_increase_keeps_the_date_it_says_it_keeps(data_dir: Path) -> None:
     """By law the person has until 30 November to agree; Claude takes the printed 31 October."""
     quote = "Bitte stimmen Sie der Mieterhöhung bis zum 31.10.2026 zu."

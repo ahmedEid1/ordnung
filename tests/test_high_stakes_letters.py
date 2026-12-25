@@ -1330,6 +1330,35 @@ async def test_the_laws_date_stays_with_the_to_do_that_showed_it(
         assert dates.pop(shows.id) == "2026-10-12" and list(dates.values()) == ["2026-10-19"]
 
 
+async def test_the_laws_date_never_moves_to_a_snoozed_to_do_that_didnt_show_it(data_dir: Path) -> None:
+    """The snoozed one's own month counts from the arrival, so its date moves too: that doesn't make it the law's."""
+    letter = _dated_19_october(
+        "Klage beim Arbeitsgericht erheben", "Kündigungsschutzklage: Anwalt beauftragen"
+    )
+    letter.payload["items"][0]["date"] = {
+        "type": "relative",
+        "anchor": "receipt",
+        "amount": 1,
+        "unit": "months",
+        "nature": "objection",
+        "text": "innerhalb eines Monats nach Zugang",
+    }
+    letter.payload["items"][1]["date"] |= {"date": "2026-10-26", "text": "bis zum 26.10.2026"}
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "other"})
+        [month] = [i for i in _by_origin(api, doc_id)["extracted"] if i.title.startswith("Klage beim")]
+        snooze = {"status": "snoozed", "snoozed_until": "2026-09-30"}
+        await api.client.patch(f"/api/items/{month.id}", json=snooze)
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "dismissal"})
+        shown = []
+        for received in (None, "2026-09-22"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [item] = [i for i in _by_origin(api, doc_id)["extracted"] if i.id != month.id]
+            shown.append(item.due_date)
+        assert shown == ["2026-10-12", "2026-10-13"]
+
+
 @pytest.mark.parametrize("title", ["Decide whether to sue against the dismissal", "Zur Anwältin gehen"])
 async def test_the_laws_date_stays_when_a_new_reading_calls_the_to_do_something_else(
     data_dir: Path, title: str

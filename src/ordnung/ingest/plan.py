@@ -2326,7 +2326,7 @@ class OwnDate(NamedTuple):
     :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
     acted on it — edited, done, dismissed or snoozed it). ``picked``: its date is Claude's, which the person said is
     right. ``ranks``: in a recompute, the deadlines it may take the date of although they acted on it, by rule: the
-    lowest first (:func:`_recounted`)."""
+    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`)."""
 
     spec: DateSpec
     rule_ids: Sequence[str]
@@ -2369,29 +2369,27 @@ def _recounted(
 ) -> list[OwnDate]:
     """The letter's own to-dos (``mine``) for a recompute, which has just counted them from their own wording
     (``before``: as they were until then) and files no to-do that is missing. So that a deadline without a to-do of
-    the law's own isn't lost, one the person acted on may take its date too (:attr:`OwnDate.ranks`) when it asks for
-    it by its title, the title it was read with, or by having shown it until now. Never one whose date they set."""
+    the law's own isn't lost, one the person acted on may take its date too when it asks for it by its title or the
+    title it was read with. The one that showed the law's date until now comes first (:attr:`OwnDate.ranks`), then an
+    untouched one, one they acted on, and last a closed one. Never one whose date they set."""
     filed = {item.slot_key for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
-    unfiled = [entry.rule_id for entry in derived if RULE_SLOT_PREFIX + entry.rule_id not in filed]
+    unfiled = [entry for entry in derived if RULE_SLOT_PREFIX + entry.rule_id not in filed]
     extraction = store.get_extraction(document.id) if unfiled else None
     read = extraction.items if extraction is not None else []
     titles = dict(zip(slot_keys(read), (item.title for item in read), strict=True))
     own = []
     for item in mine:
         counted, was = own_date(item), before.get(item.id)
-        cited = was.computation.rule_ids if was is not None and was.computation is not None else []
-        later = was is not None and _later_than_the_law(counted.due, was.due_date)
         ranks = {}
-        for rule_id in unfiled if item.due_date_source != "manual" else ():
-            asks = [(counted.rule_ids, item.title), (counted.rule_ids, titles.get(item.slot_key or "", ""))]
-            if rule_id in cited and rule_id not in counted.rule_ids:  # it showed the law's date
-                asks.append(([rule_id], ""))  # enough for a duty of its nature, whatever its titles say
-            if not any(duty_match(counted.spec, rules, title, rule_id) for rules, title in asks):
-                continue
-            if item.status not in ROLLING_STATUSES:
-                ranks[rule_id] = 3
-            else:
-                ranks[rule_id] = 0 if later else 1 if counted.open else 2
+        for entry in unfiled if item.due_date_source != "manual" else ():
+            rule_id = entry.rule_id
+            showed = was is not None and _shows_the_law(was.computation, entry)
+            if showed or any(
+                duty_match(counted.spec, counted.rule_ids, title, rule_id)
+                for title in (item.title, titles.get(item.slot_key or "", ""))
+            ):
+                closed = item.status not in ROLLING_STATUSES
+                ranks[rule_id] = 3 if closed else 0 if showed else 1 if counted.open else 2
         own.append(counted._replace(ranks=ranks))
     return own
 
@@ -2482,11 +2480,12 @@ class LawDate:
         basis = self.entry.spec.legal_basis or "the law"
         if self.redated and law is not None:
             mine = parse_date(self.own_due)
+            only, earlier = _law_shown(self.entry)
             note = (
-                f"The letter gives no date for this; {fmt_date(law)} is the law's date ({basis})."
+                f"The letter gives no date for this; {fmt_date(law)} {only}"
                 if mine is None
                 else f"The letter's own wording gives {fmt_date(mine)} for this; by law the date is "
-                f"{fmt_date(law)} ({basis}) — we show the earlier."
+                f"{fmt_date(law)} {earlier}"
             )
             return self.receipt.model_copy(update={"warnings": [*self.receipt.warnings, note]})
         mine = parse_date(self.own_due)
@@ -2496,6 +2495,18 @@ class LawDate:
         if any(fmt_date(law) in warning for warning in receipt.warnings):
             return None  # its own rule already compared the two (a letter rule's receipt)
         return receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
+
+
+def _law_shown(entry: DerivedDeadline) -> tuple[str, str]:
+    """How the receipt of a to-do that takes the law's date ends its note about it (:meth:`LawDate.own_receipt`):
+    where the letter gives none, and where its own is later."""
+    basis = entry.spec.legal_basis or "the law"
+    return f"is the law's date ({basis}).", f"({basis}) — we show the earlier."
+
+
+def _shows_the_law(receipt: ComputationReceipt | None, entry: DerivedDeadline) -> bool:
+    """Whether one of the letter's own to-dos shows the date of a deadline the law adds: its receipt says so."""
+    return receipt is not None and any(note.endswith(_law_shown(entry)) for note in receipt.warnings)
 
 
 def law_dates(
@@ -2521,8 +2532,9 @@ def law_dates(
     the works council's week) for a deadline a letter may shorten (:func:`_stands_in`); one without a date or with a
     later one takes the law's (``redated``, the one counted under the rule first, else the first) — unless the person
     acted on it, which keeps it as it is; the law's to-do is then filed next to it, as it is next to an own to-do
-    with an earlier date that doesn't stand in for it. Each own to-do answers for one deadline at most, the earliest
-    that is not later than the law's first."""
+    with an earlier date that doesn't stand in for it. In a recompute, the one that showed the law's date until now
+    keeps it, whatever else stands in for the deadline (:attr:`OwnDate.ranks`). Each own to-do answers for one
+    deadline at most, the earliest that is not later than the law's first."""
     laws = []
     taken: set[int] = set()
     scan = letter_scan(pages if derived else [])
@@ -2563,7 +2575,8 @@ def law_dates(
             ),
             key=lambda index: (own[index].ranks.get(entry.rule_id, 1), matches[index] != "rule", index),
         )
-        if covering:
+        keeps = bool(redatable) and own[redatable[0]].ranks.get(entry.rule_id) == 0
+        if covering and not keeps:
             taken.add(covering[0])
             law = LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due)
         elif redatable:

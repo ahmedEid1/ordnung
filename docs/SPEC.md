@@ -368,7 +368,8 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   the four deadlines a letter can't shorten (§ 558b BGB, § 2 KSchG, § 17 TzBfG, § 1944 BGB), has the law's to-do
   filed next to it; when it names no date or a later one, it takes the law's date with its own wording and a
   receipt naming its own date ("we show the earlier"); one the person changed or closed keeps its date and the
-  law's is filed next to it — a letter's own date later than the law's never stands alone. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
+  law's is filed next to it — a letter's own date later than the law's never stands alone. When a fact changes, the
+  to-do that showed the law's date goes on following it, also once the person acted on it. A dismissal's own court action in three weeks follows § 4 KSchG. The three weeks of § 4
   KSchG run from the dismissal's arrival whoever the employer is — a city or a university too, never with
   an authority's delivery fiction — and a regional holiday moves their end only where it holds both at
   the employer's seat and where the person lives (the action may be filed at the court of the place of
