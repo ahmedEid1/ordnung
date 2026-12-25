@@ -256,7 +256,7 @@ RULES: dict[RuleId, Rule] = {
     ),
     "letter_period_before": Rule(
         "The letter counts back from an event ('at least two weeks before the course starts'). Give period; "
-        "event_date: the day of the event.",
+        "'a day before at the latest' means the day before, so 0 days. event_date: the day of the event.",
         law("§ 188 BGB"),
         "back_from_event",
         moves=None,

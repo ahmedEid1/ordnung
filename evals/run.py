@@ -47,14 +47,18 @@ class Score(BaseModel):
 
 
 class Answer(NamedTuple):
-    dates: set[date]
+    dates: dict[date, str]  #: and what each is for
     cost: float
 
 
 async def with_ordnung(pdf: bytes) -> Answer:
     result = await read(pdf)
-    used = {action.deadline for action in result.reading.actions if action.deadline}
-    return Answer({due for name in used if (due := compute(result.claims[name]).due)}, result.cost)
+    dates = {
+        due: action.title
+        for action in result.reading.actions
+        if action.deadline and (due := compute(result.claims[action.deadline]).due)
+    }
+    return Answer(dates, result.cost)
 
 
 class Deadline(BaseModel):
@@ -89,7 +93,7 @@ async def claude_alone(pdf: bytes) -> Answer:
             **FALLBACK,
         )
     found = message.parsed_output.deadlines if message.parsed_output else []
-    return Answer({deadline.due for deadline in found}, cost(message.usage))
+    return Answer({deadline.due: deadline.what for deadline in found}, cost(message.usage))
 
 
 async def main() -> None:
@@ -113,14 +117,15 @@ async def main() -> None:
         expected = {item.due for item in label.must}
         result = Score(
             letter=label.letter,
-            right=sorted(expected & answer.dates),
-            missed=sorted(expected - answer.dates),
-            extra=sorted(answer.dates - expected - set(label.also_right)),
+            right=sorted(expected & answer.dates.keys()),
+            missed=sorted(expected - answer.dates.keys()),
+            extra=sorted(answer.dates.keys() - expected - set(label.also_right)),
             cost=answer.cost,
             seconds=seconds,
         )
         print(f"{'✗' if result.missed else '✓'} {result.letter:40}", end="")
-        print(*(f" missed {day}" for day in result.missed), *(f" extra {day}" for day in result.extra))
+        print(*(f" missed {day}" for day in result.missed), end="")
+        print(*(f" extra {day} ({answer.dates[day]})" for day in result.extra))
         return result
 
     chosen = [label for label in labels if options.only in label.letter]
