@@ -45,7 +45,7 @@ So the calculator doesn't make Claude more accurate. It makes the date something
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 22.12 or newer, and a [Claude Console](https://platform.claude.com) account.
 
 ```bash
-git clone --branch v2 https://github.com/ahmedEid1/ordnung
+git clone https://github.com/ahmedEid1/ordnung
 cd ordnung
 npm --prefix web ci
 npm --prefix web run build

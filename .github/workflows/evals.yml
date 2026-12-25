@@ -5,9 +5,6 @@ on:
       arguments:
         description: "Such as: --alone, or --only tax"
         default: ""
-  push:
-    branches: [v2]
-    paths: [.github/workflows/evals.yml]
 permissions:
   contents: read
 
@@ -20,4 +17,4 @@ jobs:
       - run: uv run --locked evals/run.py $ARGUMENTS
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ARGUMENTS: ${{ github.event_name == 'push' && '--only tax_assessment' || inputs.arguments }}
+          ARGUMENTS: ${{ inputs.arguments }}
