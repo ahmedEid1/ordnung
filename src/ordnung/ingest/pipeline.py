@@ -38,7 +38,7 @@ import logging
 import sqlite3
 import weakref
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -74,7 +74,7 @@ from ordnung.ingest.intake import (
     render_pages,
     store_original,
 )
-from ordnung.ingest.link import ensure_party, link_document
+from ordnung.ingest.link import ensure_party, known_party, link_document
 from ordnung.ingest.own_files import OWN_LETTER, is_own_file
 from ordnung.ingest.plan import (
     KIND_CHOSEN,
@@ -98,6 +98,7 @@ from ordnung.ingest.plan import (
     with_payment_note,
     write_plan,
 )
+from ordnung.ingest.second_check import CheckInput, second_check
 from ordnung.ingest.text import (
     PageText,
     PdfText,
@@ -1133,8 +1134,28 @@ async def _run_stages(
         today=arrived,
         cross_check=reading.cross_check,
     )
-    await progress.stage("compute")
     profile = store.get_profile()
+    if ctx.settings.second_check and not ctx.settings.demo:  # the demo's answers are recorded
+        _refuse_gone(store, document.id)  # sent again: never once it was trashed or deleted meanwhile
+        sender = known_party(store, extraction)
+        checked = await second_check(
+            ctx.llm,
+            CheckInput(
+                doc_id=document.id,
+                sha256=document.sha256,
+                pages=pages,
+                today=person_today(store).isoformat(),
+                language=profile.language,
+                region=sender.region if sender else None,
+                received=document.received_date,
+            ),
+            verification.items,
+            model=models.extract,
+            use_cache=not force,
+            trace=trace,
+        )
+        verification = replace(verification, items=checked)
+    await progress.stage("compute")
     data = LedgerInput(
         document=store.get_document(document.id) or document,
         extraction=extraction,

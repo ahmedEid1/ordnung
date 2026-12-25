@@ -227,14 +227,10 @@ def recompute_document_items(
             if keeps_later_date(item, item.recurrence, item.date_spec, moved.due_date, item_ctx):
                 moved = at_occurrence(recomputed, item.due_date, item_ctx, postal_buffer_days=buffer) or item
             fields: dict[str, Any] = {name: getattr(moved, name) for name in SCHEDULE_FIELDS}
-            if (
-                result.conflict
-                and item.grounding != "user"
-                and item.evidence
-                and item.evidence[0].value_consistent
-            ):
-                # the letter gives the to-do two dates: "Please check", as when it was read (not once confirmed:
-                # a to-do the person confirmed keeps the earlier date, and its evidence stays as they confirmed)
+            if item.evidence and item.grounding != "user":
+                # the letter gives the to-do two dates, or Claude got another: "Please check", as when it was read
+                # (not once confirmed: a to-do the person confirmed keeps the earlier date, and its evidence stays
+                # as they confirmed)
                 fields["evidence"] = [checked_evidence(verified, result), *item.evidence[1:]]
             if any(getattr(item, name) != value for name, value in fields.items()):
                 changed.append(store.update_item(item.id, **fields))

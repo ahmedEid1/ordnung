@@ -2155,6 +2155,11 @@ export interface components {
              */
             llm_review: boolean;
             /**
+             * Second Check
+             * @default true
+             */
+            second_check: boolean;
+            /**
              * Desktop Notifications
              * @default off
              * @enum {string}
@@ -3813,7 +3818,8 @@ export interface components {
          *
          *     ``grounding``: ``verified`` — quote located in the PDF text layer with all digits matching;
          *     ``model_read`` — located only in the AI transcription of a scan/photo; ``unverified`` — not found;
-         *     ``user`` — confirmed by the person.
+         *     ``user`` — confirmed by the person. ``second``: the to-do's date worked out a second time, left out of a dump
+         *     while there is none.
          */
         Evidence: {
             /** Doc Id */
@@ -3840,6 +3846,7 @@ export interface components {
             score: number;
             /** Boxes */
             boxes: components["schemas"]["Box"][];
+            second?: components["schemas"]["SecondDate"] | null;
         };
         /**
          * FolderPickup
@@ -6167,6 +6174,24 @@ export interface components {
              */
             topic: string | null;
         };
+        /**
+         * SecondDate
+         * @description The date Claude got for a to-do when it worked it out again on its own (:mod:`ordnung.ingest.second_check`).
+         *
+         *     ``why``: its reason, for the person. ``ours``: Ordnung's date it was compared with; once a new fact (the day the
+         *     letter arrived, say) gives Ordnung another one, this one no longer counts.
+         */
+        SecondDate: {
+            /** Date */
+            date: string;
+            /**
+             * Why
+             * @default
+             */
+            why: string;
+            /** Ours */
+            ours: string | null;
+        };
         /** SendChannel */
         SendChannel: {
             /**
@@ -6242,6 +6267,11 @@ export interface components {
             llm_brief?: boolean | null;
             /** Llm Review */
             llm_review?: boolean | null;
+            /**
+             * Second Check
+             * @description let Claude work out each letter's dates a second time on its own (ADR 0026)
+             */
+            second_check?: boolean | null;
             /** Desktop Notifications */
             desktop_notifications?: ("off" | "discreet" | "full") | null;
             /**

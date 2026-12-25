@@ -17,6 +17,7 @@ from ordnung import clock, durable
 from ordnung.assistant import ask
 from ordnung.config import OCR_SWITCH, Paths
 from ordnung.db.store import Store
+from ordnung.ingest import pipeline
 
 # One Hypothesis profile for every test, loaded before any test module is imported, so a test runs the same
 # examples alone, in a subset, in a parallel worker or in the whole suite. No example database: no examples are
@@ -39,6 +40,21 @@ def _text_in_pictures_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """Text in pictures (ADR 0024) is off in every test, so a Tesseract installed on this computer or runner never
     reads a test's letters. A test that wants it on says so: ``monkeypatch.delenv("ORDNUNG_OCR")``."""
     monkeypatch.setenv(OCR_SWITCH, "off")
+
+
+async def _unchecked(_llm: Any, _data: Any, items: Any, **_: Any) -> list[Any]:
+    return list(items)
+
+
+# The second check of a letter's dates (ADR 0026) asks Claude once more per letter; the tests of everything else program
+# and count the reading's own calls. A test that wants it says so: ``@pytest.mark.second_check``.
+_SECOND_CHECK, pipeline.second_check = pipeline.second_check, _unchecked
+
+
+@pytest.fixture(autouse=True)
+def _second_check_where_wanted(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    if request.node.get_closest_marker("second_check") is not None:
+        monkeypatch.setattr(pipeline, "second_check", _SECOND_CHECK)
 
 
 @pytest.fixture(autouse=True)

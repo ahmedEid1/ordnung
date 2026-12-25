@@ -664,6 +664,12 @@ Stages (jobs table is the queue of record; CPU work in `asyncio.to_thread`):
    (`extract_complete`: the gap, whether its answer was used, why not) and its usage-log row names the call it
    completes (`repair_of`, which no repair count includes). The check at **verify** runs on whichever reading
    is kept.
+   **Second check of the dates** (`second_check.py`, ADR 0026), after **verify** and before the ledger is written:
+   one more call (`purpose="check"`) with the letter, the numbered titles and quotes of its dated to-dos (not
+   recurring, incoming or milestones), the sender's Land and the arrival day where the person gave them, and the
+   rules-only MCP server — never Ordnung's dates. Its date is kept in the to-do's evidence (`second`) with
+   Ordnung's (`ours`), and `second_date.compare` keeps the earlier of two (`second_check`, `low`, "Please check"). Off
+   with `AppSettings.second_check` and in the demo; any model error leaves the to-dos as they are.
 5. **verify** — for each quote: normalise (with offset map) → `partial_ratio_alignment` against each
    page; score ≥ 90 **and** every digit token of the quote present verbatim on that page →
    located. Grounding: text page → `verified` (+ boxes from matched words); transcript page →

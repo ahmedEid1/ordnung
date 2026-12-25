@@ -26,7 +26,7 @@ import { quoteLanguage } from "@/components/ui/Receipt";
 import { toast } from "@/components/ui/Toast";
 import { focusAfterLeaving, focusMayMoveOnceAnswered } from "@/lib/focus";
 import { useLetterLanguage } from "./WhyThisDate";
-import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion, statedDay, statedDelivery } from "./verdict";
+import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion, secondOpinion, statedDay, statedDelivery } from "./verdict";
 import { HIGH_STAKES_KINDS } from "@/api/types";
 import { useItemActions } from "./actions";
 import { useEvidence } from "./EvidenceContext";
@@ -642,7 +642,22 @@ function checkReason(item: Item, scam: boolean, notFound: boolean): string {
   }
   if (isDeadlineCheck(item))
     return "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.";
-  return notFound ? GROUNDING_COPY.unverified.label + "." : "The date or amount doesn't match the sentence it came from.";
+  const twoDates = secondOpinionReason(item);
+  if (notFound) return [GROUNDING_COPY.unverified.label + ".", twoDates].filter(Boolean).join(" ");
+  return twoDates ?? "The date or amount doesn't match the sentence it came from.";
+}
+
+const fullDate = (date: string) => formatDate(date, { style: "short", withYear: "always" });
+
+/** Ordnung's date and Claude's own, with Claude's reason (ADR 0026); null when there are no two dates. */
+function secondOpinionReason(item: Item): string | null {
+  const two = secondOpinion(item);
+  if (!two) return null;
+  const why = two.why ? ` Claude's reason: “${two.why}”` : "";
+  if (!two.other)
+    return `When this letter was read, Ordnung counted ${fullDate(two.ours)} and Claude got ${fullDate(two.theirs)}.${why} The date has changed since, so check it against the letter.`;
+  const kept = item.due_date! < two.other ? "the earlier one" : `Ordnung's date`;
+  return `Ordnung counted ${fullDate(two.ours)}. Claude worked it out on its own and got ${fullDate(two.theirs)}.${why} Until you say which is right, ${kept} counts.`;
 }
 
 /** The German terms Ordnung writes into its own titles and notes, marked for screen readers. */
@@ -693,6 +708,8 @@ function PleaseCheckItem({ item, scam = false }: { item: Item; scam?: boolean })
     run();
   };
   const busy = (name: string) => ({ "aria-disabled": pending || undefined, loading: pending && answer === name });
+  // Ordnung and Claude got two dates: one button for each
+  const other = secondOpinion(item)?.other ?? null;
 
   return (
     <CheckCard headingId={checkHeadingId(item.id)}>
@@ -753,11 +770,16 @@ function PleaseCheckItem({ item, scam = false }: { item: Item; scam?: boolean })
           ) : own && !item.due_date ? null : (
             // an undated deadline of Ordnung's own has no date to call correct: "Correct" would file it undated for good
             <Button size="sm" variant="secondary" icon={Check} onClick={unlessBusy("confirm", () => confirmItem(item))} {...busy("confirm")}>
-              Correct
+              {other && item.due_date ? `${fullDate(item.due_date)} is right` : "Correct"}
             </Button>
           )}
+          {other ? (
+            <Button size="sm" variant="secondary" icon={Check} onClick={unlessBusy("other", () => changeDate(item, other))} {...busy("other")}>
+              {fullDate(other)} is right
+            </Button>
+          ) : null}
           <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
-            {item.due_date ? "Change date" : "Set a date"}
+            {other ? "Another date" : item.due_date ? "Change date" : "Set a date"}
           </Button>
           <Button size="sm" variant="ghost" icon={X} onClick={unlessBusy("dismiss", () => dismiss(item))} {...busy("dismiss")}>
             Not a real to-do

@@ -600,7 +600,7 @@ describe("AI & models", () => {
     ).toBeInTheDocument();
     expect(
       calls.find((c) => c.method === "PUT" && c.path === "/settings")?.body,
-    ).toEqual({ concurrency: 2, llm_brief: false, llm_review: true });
+    ).toEqual({ concurrency: 2, second_check: true, llm_brief: false, llm_review: true });
     expect(srv.db.state.settings.llm_brief).toBe(false);
     expect(screen.queryByText("Unsaved changes")).toBeNull();
   });

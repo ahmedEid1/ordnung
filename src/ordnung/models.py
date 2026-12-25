@@ -201,12 +201,25 @@ class Box(_Model):
     y1: float
 
 
+class SecondDate(_Model):
+    """The date Claude got for a to-do when it worked it out again on its own (:mod:`ordnung.ingest.second_check`).
+
+    ``why``: its reason, for the person. ``ours``: Ordnung's date it was compared with; once a new fact (the day the
+    letter arrived, say) gives Ordnung another one, this one no longer counts.
+    """
+
+    date: str
+    why: str = ""
+    ours: str | None = None
+
+
 class Evidence(_Model):
     """Where a fact came from.
 
     ``grounding``: ``verified`` — quote located in the PDF text layer with all digits matching;
     ``model_read`` — located only in the AI transcription of a scan/photo; ``unverified`` — not found;
-    ``user`` — confirmed by the person.
+    ``user`` — confirmed by the person. ``second``: the to-do's date worked out a second time, left out of a dump
+    while there is none.
     """
 
     doc_id: str
@@ -216,6 +229,7 @@ class Evidence(_Model):
     value_consistent: bool = True
     score: float = 0.0
     boxes: list[Box] = Field(default_factory=list)
+    second: SecondDate | None = Field(default=None, exclude_if=lambda second: second is None)
 
     @property
     def verified(self) -> bool:
@@ -971,6 +985,8 @@ class AppSettings(_Model):
     inbox_auto_read: bool = False
     llm_brief: bool = True
     llm_review: bool = True
+    #: Claude works out each letter's dates a second time on its own (ADR 0026); never in the demo.
+    second_check: bool = True
     #: The morning desktop notification (:mod:`ordnung.notify.desktop`): off, a count only, or the details.
     desktop_notifications: DesktopNotifyMode = "off"
     #: Local time (``HH:MM``) from which the day's desktop notification is shown.
@@ -1187,6 +1203,18 @@ class DraftOutput(_Model):
     body_translation: str = ""
     enclosures: list[str] = Field(default_factory=list)
     notes_for_user: list[str] = Field(default_factory=list)
+
+
+class CheckedDate(_Model):
+    n: int
+    why: str
+    date: str | None
+
+
+class SecondCheckOutput(_Model):
+    """Claude's second look at a letter's dates (:mod:`ordnung.ingest.second_check`): one entry per to-do asked about."""
+
+    dates: list[CheckedDate]
 
 
 class DraftTranslationOutput(_Model):

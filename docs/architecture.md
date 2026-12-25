@@ -161,6 +161,8 @@ sequenceDiagram
   A->>C: extract (page text in <untrusted_document>, JSON schema)
   C-->>A: DocumentExtraction with DateSpecs + verbatim quotes
   A->>T: ground every quote (fuzzy ≥ 90 + exact digits) → boxes, grounding level
+  A->>C: work out each to-do's date again, on its own (rules tools only)
+  C-->>A: a second date and a reason — another one than the engine's makes the to-do "Please check"
   A->>R: classify the letter (court order, dismissal, tenancy …) from the reading
   A->>R: compute_due / compute_contract (RuleContext: today, region, delivery scope, letter kind)
   R-->>A: due date · send-by · receipt (steps, citations, confidence) + deadlines the law adds

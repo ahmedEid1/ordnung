@@ -310,6 +310,16 @@ _RULES: list[tuple[str, str, str, str, str | None, str | None]] = [
         None,
     ),
     (
+        "second_check",
+        "Claude's own date beside Ordnung's",
+        "Ordnung safety policy (ADR 0026)",
+        "After Ordnung has worked out a letter's dates, Claude works each one out again on its own, without "
+        "seeing Ordnung's. When the two differ, Ordnung keeps the earlier one — acting by it is on time "
+        "whichever is right —, names both and marks the to-do 'Please check' (low confidence).",
+        None,
+        None,
+    ),
+    (
         "backward_no_shift",
         "Periods counted backwards never move later",
         "§ 193 BGB; Ordnung safety policy",

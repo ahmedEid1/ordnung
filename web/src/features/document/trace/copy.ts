@@ -24,6 +24,9 @@ const list = (a: Attrs, k: string): unknown[] => (Array.isArray(a[k]) ? (a[k] as
 export const isCompletion = (span: Pick<TraceSpan, "attributes" | "key">): boolean =>
   str(span.attributes, "prompt") === "reading_gaps" || span.key.endsWith("model:extract_complete");
 
+/** The second check of the dates (ADR 0026, `src/ordnung/ingest/second_check.py`). */
+const isSecondCheck = (span: Pick<TraceSpan, "key">): boolean => span.key.endsWith("model:second_check");
+
 /** Why the reading was asked for again, by the gap Ordnung found (`reading_gap`). */
 const ASKED_BECAUSE: Record<string, string> = {
   empty: "the reading came back almost blank",
@@ -280,13 +283,16 @@ export function spanCopy(span: TraceSpan, today?: string, transfer?: boolean): S
       // a comparison's step has no facts: its key still says which call it was
       const repair = str(a, "prompt") === "extract_repair" || span.key.endsWith("model:extract_repair");
       const completion = isCompletion(span);
+      const second = isSecondCheck(span);
       const title = page
         ? `Page ${page} read by Claude`
         : repair
           ? "Claude, asked again"
           : completion
             ? "Claude, asked for what it left out"
-            : "Claude reads the letter";
+            : second
+              ? "Claude works out the dates again, on its own"
+              : "Claude reads the letter";
       // the re-ask says whether its answer was used, whatever the call's outcome (a usable answer may not be
       // more complete than the first)
       const used = completion && span.status !== "error" && typeof a.accepted === "boolean" ? (a.accepted as boolean) : null;
@@ -296,7 +302,7 @@ export function spanCopy(span: TraceSpan, today?: string, transfer?: boolean): S
             ? { text: "Answer used", tone: "ok" }
             : { text: "First reading kept", tone: "warn" }
           : outcome === "invalid"
-            ? { text: "Answer didn't fit — asked again", tone: "warn" }
+            ? { text: second ? "Answer didn't fit — left out" : "Answer didn't fit — asked again", tone: "warn" }
             : outcome === "repaired"
               ? { text: "Fixed on the second try", tone: "ok" }
               : outcome === "failed" || span.status === "error"
@@ -496,6 +502,11 @@ export function spanDetails(
       const completion = isCompletion(span);
       const because = completion ? ASKED_BECAUSE[str(a, "reading_gap") ?? ""] : undefined;
       if (because) add("Asked because", `${because.charAt(0).toUpperCase()}${because.slice(1)}`);
+      const dates = num(a, "dates_asked");
+      if (dates !== null) {
+        const answered = num(a, "dates_answered");
+        add("Dates", answered === null ? "No usable answer — the dates stay as Ordnung worked them out" : `${answered} of ${dates} worked out again`);
+      }
       const asked = modelName(str(a, "request_model"));
       const served = str(a, "served_model");
       add("Model", served && modelName(served) !== asked ? `${asked} asked · ${modelName(served)} answered` : asked);

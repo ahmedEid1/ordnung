@@ -135,6 +135,7 @@ privacy settings before processing sensitive documents.
 |---|---|
 | **Read a letter** — text PDFs | the page text of that document, today's date, your country and region, your name, and the names and kinds of organisations you already have (no numbers from other letters) |
 | **Read a letter** — photos/scans | each page image (JPEG, ≤ 1600 px) for transcription, then the transcribed text as above |
+| **Check every date twice** (on; can be switched off in Settings) | the same letter's text again, the titles and sentences of its to-dos, today's date, and the sender's state and the day the letter arrived if you gave them. Claude can use Ordnung's date calculator while it answers, nothing else |
 | **Weekly Ideas** (weekly; can be switched off in Settings) | a compact summary of open to-dos, contracts, recent letter summaries and warnings, the organisations involved, and your language, region and whether you are on a student visa |
 | **Secretary's note** (optional) | today's agenda (titles, dates, amounts, organisations) and your first name |
 | **Ask** | your question and the last few messages of the conversation; the assistant then reads what it needs through Ordnung's **read-only** tools (search results, document excerpts) |
@@ -151,7 +152,9 @@ on its page.
 <details>
 <summary>Sent twice, the postcode question, the moving checklist, <i>For taxes</i> and your household</summary>
 
-Reading a letter can send its text more than once, never anything more: when Claude's answer doesn't fit
+Every letter with a date to check is sent a second time, so that Claude works its dates out on its own
+([ADR 0026](decisions/0026-claude-dates-each-letter-a-second-time.md)); *Settings → AI & models → Check every date
+twice* turns that off. Reading a letter can also send its text more than once, never anything more: when Claude's answer doesn't fit
 the form it is asked once more with the problems listed, and when its reading comes back incomplete (almost
 blank, or without the deadline to object the letter's instructions state) it is asked once more for what it
 left out ([ADR 0016](decisions/0016-an-incomplete-reading-is-asked-for-once-more.md)). A letter you

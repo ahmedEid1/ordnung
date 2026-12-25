@@ -71,6 +71,7 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
+from ordnung.ingest.second_date import compare, differs
 from ordnung.ingest.stated_days import (
     addressed_abroad,
     delivery_word_days,
@@ -140,6 +141,7 @@ from ordnung.models import (
     Priority,
     Recurrence,
     Remedy,
+    SecondDate,
 )
 from ordnung.payments import is_collected_or_incoming, pays_on_site
 from ordnung.recurrence import (
@@ -989,7 +991,9 @@ class ComputedDate:
     """The rules engine's result for one item. ``conflict``: the letter gives the item another date
     too, or a weekday that does not fit its date or the day it counts from; the earlier one was kept
     (:func:`~ordnung.ingest.conflicts.settle`, :func:`~ordnung.ingest.weekdays.settle_slip`,
-    :func:`~ordnung.ingest.weekdays.settle_start`) and the item is "Please check" (:func:`checked_evidence`)."""
+    :func:`~ordnung.ingest.weekdays.settle_start`) and the item is "Please check" (:func:`checked_evidence`).
+    ``doubted``: so it is when Claude, working the date out on its own, got another one (``second``, as compared:
+    :func:`~ordnung.ingest.second_date.compare`)."""
 
     receipt: ComputationReceipt | None
     due_date: str | None
@@ -999,6 +1003,8 @@ class ComputedDate:
     #: The letter's own notice ended weeks before the reading's objection date and was set beside it
     #: (:attr:`VerifiedItem.notice`).
     notice: bool = False
+    second: SecondDate | None = None
+    doubted: bool = False
 
 
 def grade_receipt(receipt: ComputationReceipt, verified: VerifiedItem) -> ComputationReceipt:
@@ -1080,7 +1086,36 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
 
     A period that counts from a day the letter writes with another day's weekday (:attr:`VerifiedItem.start_slips`) is
     counted from both days, and the earlier date is kept (:func:`~ordnung.ingest.weekdays.settle_start`).
+
+    Last, the date is compared with the one Claude worked out on its own, if it did
+    (:func:`~ordnung.ingest.second_date.compare`).
     """
+    computed = _ordnungs_date(verified, ctx, postal_buffer_days=postal_buffer_days)
+    second = verified.evidence.second
+    if second is None or computed.receipt is None or computed.due_date is None:
+        return computed
+    receipt, second, doubted = compare(
+        computed.receipt,
+        second,
+        verified.item.date,
+        ctx,
+        postal_buffer_days=postal_buffer_days,
+        confirmed=verified.evidence.grounding == "user",
+    )
+    source = computed.source if receipt.due_date == computed.due_date else "computed"
+    return replace(
+        computed,
+        receipt=receipt,
+        due_date=receipt.due_date,
+        send_by=receipt.send_by,
+        source=source,
+        second=second,
+        doubted=doubted,
+    )
+
+
+def _ordnungs_date(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days: int) -> ComputedDate:
+    """:func:`compute_item` before Claude's own date is set beside it."""
     computed = _computed_item(verified, ctx, postal_buffer_days=postal_buffer_days)
     named = verified.slip.printed if verified.slip and counts_from_day(verified.item.date) else None
     for slip in verified.start_slips:
@@ -1409,10 +1444,16 @@ def _envelope_words(envelope: date | None, ctx: RuleContext, written: date | Non
 def checked_evidence(verified: VerifiedItem, computed: ComputedDate) -> Evidence:
     """The item's evidence as stored: not ``value_consistent`` when the letter gives the item two dates
     (``computed.conflict``: another date, or a weekday that is another day's) — its quote states only one of
-    them, so the to-do is "Please check" (:func:`needs_check`)."""
-    if not computed.conflict:
-        return verified.evidence
-    return verified.evidence.model_copy(update={"value_consistent": False})
+    them, so the to-do is "Please check" (:func:`needs_check`) — nor when Claude got another date
+    (``computed.doubted``); a new fact that gives Ordnung Claude's date ends that doubt."""
+    evidence = verified.evidence
+    if computed.second is not None:
+        settled = differs(evidence.second) and not differs(computed.second)
+        consistent = not verified.reasons if settled else evidence.value_consistent
+        evidence = evidence.model_copy(update={"second": computed.second, "value_consistent": consistent})
+    if computed.conflict or computed.doubted:
+        evidence = evidence.model_copy(update={"value_consistent": False})
+    return evidence
 
 
 def is_statement(kind: str | None, extraction: DocumentExtraction | None, *, chosen: bool = False) -> bool:
@@ -2215,7 +2256,7 @@ def sync_rule_items(
     laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
     for law in laws:
         if law.own is not None:
-            _answer_for_the_law(store, mine[law.own], law)
+            _answer_for_the_law(store, mine[law.own], law, ctx, postal_buffer_days=postal_buffer_days)
     receipts = {law.entry.rule_id: law.receipt for law in laws}
     # per rule that counts from the letter's date: the other dates the letter gives for itself — and the day it counts
     # from, when the letter writes it with another day's weekday
@@ -2302,11 +2343,14 @@ def own_date(item: Item) -> OwnDate:
 _PRIORITIES: tuple[Priority, ...] = ("low", "normal", "high", "critical")
 
 
-def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
+def _answer_for_the_law(
+    store: Store, item: Item, law: LawDate, ctx: RuleContext, *, postal_buffer_days: int
+) -> None:
     """Make the letter's own to-do the one to-do for a deadline the law adds (:func:`law_dates`): the law's date,
     receipt and priority when it takes the law's date (``redated``), its action and consequence where it has none,
-    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date);
-    else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
+    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date), or
+    when Claude, working the date out on its own, got another one than the law's
+    (:func:`~ordnung.ingest.second_date.compare`); else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
     if item.user_modified or item.status != "open":
         return
     receipt = law.own_receipt(item.computation)
@@ -2316,6 +2360,14 @@ def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
         return
     assert receipt is not None  # a to-do takes the law's date only when the law gives one
     entry = law.entry
+    first = item.evidence[0] if item.evidence else None
+    doubted = False
+    if first is not None and first.second is not None:
+        second = first.second.model_copy(update={"ours": None})  # Ordnung's date is now the law's
+        receipt, second, doubted = compare(
+            receipt, second, entry.spec, ctx, postal_buffer_days=postal_buffer_days
+        )
+        first = first.model_copy(update={"second": second})
     fields: dict[str, Any] = {
         "due_date": receipt.due_date,
         "send_by": receipt.send_by,
@@ -2325,8 +2377,8 @@ def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
         "action": item.action or entry.action,
         "consequence": item.consequence or entry.consequence,
     }
-    if item.evidence:
-        first = item.evidence[0].model_copy(update={"value_consistent": not law.needs_check})
+    if first is not None:
+        first = first.model_copy(update={"value_consistent": not law.needs_check and not doubted})
         fields["evidence"] = [first, *item.evidence[1:]]
     if any(getattr(item, name) != value for name, value in fields.items()):
         store.update_item(item.id, **fields)

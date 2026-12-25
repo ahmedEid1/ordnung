@@ -18,6 +18,7 @@ from ordnung.models import (
     DraftOutput,
     DraftTranslationOutput,
     ReviewOutput,
+    SecondCheckOutput,
     TranscriptionOutput,
 )
 
@@ -62,6 +63,11 @@ def completion_schema() -> dict[str, Any]:
     required = list(schema.get("required", []))
     schema["required"] = [*required, *(name for name in COMPLETION_REQUIRED if name not in required)]
     return schema
+
+
+@cache
+def second_check_schema() -> dict[str, Any]:
+    return schema_for(SecondCheckOutput)
 
 
 @cache

@@ -5605,6 +5605,11 @@
             "title": "Llm Review",
             "default": true
           },
+          "second_check": {
+            "type": "boolean",
+            "title": "Second Check",
+            "default": true
+          },
           "desktop_notifications": {
             "type": "string",
             "enum": [
@@ -5651,6 +5656,7 @@
           "inbox_auto_read",
           "llm_brief",
           "llm_review",
+          "second_check",
           "desktop_notifications",
           "desktop_notify_time",
           "read_picture_text",
@@ -10579,6 +10585,16 @@
             },
             "type": "array",
             "title": "Boxes"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -10592,7 +10608,7 @@
           "boxes"
         ],
         "title": "Evidence",
-        "description": "Where a fact came from.\n\n``grounding``: ``verified`` — quote located in the PDF text layer with all digits matching;\n``model_read`` — located only in the AI transcription of a scan/photo; ``unverified`` — not found;\n``user`` — confirmed by the person."
+        "description": "Where a fact came from.\n\n``grounding``: ``verified`` — quote located in the PDF text layer with all digits matching;\n``model_read`` — located only in the AI transcription of a scan/photo; ``unverified`` — not found;\n``user`` — confirmed by the person. ``second``: the to-do's date worked out a second time, left out of a dump\nwhile there is none."
       },
       "FolderPickup": {
         "properties": {
@@ -16935,6 +16951,38 @@
         ],
         "title": "RuleInfo"
       },
+      "SecondDate": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why",
+            "default": ""
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "why",
+          "ours"
+        ],
+        "title": "SecondDate",
+        "description": "The date Claude got for a to-do when it worked it out again on its own (:mod:`ordnung.ingest.second_check`).\n\n``why``: its reason, for the person. ``ours``: Ordnung's date it was compared with; once a new fact (the day the\nletter arrived, say) gives Ordnung another one, this one no longer counts."
+      },
       "SendChannel": {
         "properties": {
           "channel": {
@@ -17161,6 +17209,18 @@
               }
             ],
             "title": "Llm Review"
+          },
+          "second_check": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Check",
+            "description": "let Claude work out each letter's dates a second time on its own (ADR 0026)"
           },
           "desktop_notifications": {
             "anyOf": [

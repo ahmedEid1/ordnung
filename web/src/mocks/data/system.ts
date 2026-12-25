@@ -69,6 +69,7 @@ export const SETTINGS: AppSettings = {
   inbox_auto_read: false,
   llm_brief: true,
   llm_review: true,
+  second_check: true,
   desktop_notifications: "off",
   desktop_notify_time: "08:00",
   read_picture_text: true,

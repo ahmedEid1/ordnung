@@ -191,6 +191,23 @@ export function needsCheck(i: Item): boolean {
   return i.evidence.some((e) => e.grounding === "unverified" || !e.value_consistent);
 }
 
+/** Claude's own date for a to-do where it got another than Ordnung (ADR 0026), as they were compared. */
+export interface SecondOpinion {
+  ours: string;
+  theirs: string;
+  why: string;
+  /** The date that isn't the to-do's now; null once the to-do has a third date (a new fact changed Ordnung's). */
+  other: string | null;
+}
+
+/** The two dates of a to-do whose date Claude, working it out on its own, got another one for; null when they agree. */
+export function secondOpinion(i: Pick<Item, "evidence" | "due_date">): SecondOpinion | null {
+  const second = i.evidence[0]?.second;
+  if (!second?.ours || second.ours === second.date) return null;
+  const other = i.due_date === second.ours ? second.date : i.due_date === second.date ? second.ours : null;
+  return { ours: second.ours, theirs: second.date, why: second.why, other };
+}
+
 /**
  * The rules a to-do's receipt cites when its period runs from formal delivery, the date the postman wrote on
  * the yellow envelope: a court's letter (`zpo_180`, § 180 ZPO) or a letter served with a Postzustellungsurkunde
@@ -492,7 +509,7 @@ export function existingDraft(drafts: readonly Draft[], kind: DraftKind): Draft 
  * only with them needs no "Based on the law as of …" disclaimer (a passport's expiry, a dentist's
  * appointment).
  */
-const NO_LAW = new Set(["date_as_written", "authority_deadline", "postal_buffer", "conflicting_dates"]);
+const NO_LAW = new Set(["date_as_written", "authority_deadline", "postal_buffer", "conflicting_dates", "second_check"]);
 /** A bank's execution time (§ 675s BGB) — nothing to transfer for a direct debit. */
 const TRANSFER_TIME = "bgb_675s";
 
