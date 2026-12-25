@@ -4,9 +4,13 @@
 
 Official letters in Germany come with deadlines, and the date is often not printed: "within one month of notification". Which day that is depends on the kind of authority, the day of posting, the weekday and the holidays of the state. Miss it, and you may lose a right for good.
 
+<img src="docs/screenshot.webp" width="820" alt="A speeding fine on the left with the sentence about the objection marked in yellow. On the right what it means in English and the last day to object, 7 January 2027, worked out in three steps: delivered on 23 December, two weeks later is 6 January, moved on because of Epiphany.">
+
+<sub>A made-up letter, read by Claude. It is dated 17 December, but the envelope says the 23rd, and 6 January is a holiday in Bavaria.</sub>
+
 ## The idea: Claude never writes a date
 
-A language model is good at reading a letter. It is not reliable at counting days under German law, and a wrong date looks as convincing as a right one. So the work is split:
+A language model reads a letter well and mostly counts well too. But when it miscounts, the wrong date looks as convincing as a right one, and you can't tell. So the work is split:
 
 ```mermaid
 flowchart LR
