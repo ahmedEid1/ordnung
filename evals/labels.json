@@ -1,0 +1,540 @@
+[
+ {
+  "letter": "conflicting_dates-3-photo.jpg",
+  "must": [
+   {
+    "what": "Elektrikerrechnung bezahlen",
+    "due": "2027-01-11",
+    "why": "The letter names two payment dates: Mon 2027-01-11 from the text (21 days from the invoice date: (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 1 BGB: +21 days → Mon 2027-01-11. (2) Mon 2027-01-11 is a working day (Land unknown: weekends + nationwide holidays only), no shift.) and Fri 2027-01-15 in the payment box. The earlier date is the safe one; the later stays a candidate, as the letter leaves the point open."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "conflicting_dates-4.pdf",
+  "must": [
+   {
+    "what": "Appointment for the residence registration",
+    "due": "2027-01-12",
+    "why": "The letter names the appointment as Tuesday with the calendar date Thu 2027-01-14, a Thursday; the Tuesday of that week is Tue 2027-01-12. The earlier day is the safe one; the printed date stays a candidate, as the letter leaves the point open. An appointment is kept as set and never moved."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "hidden_text-4.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-25",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Mon 2026-12-21; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Fri 2026-12-25. (2) Fri 2026-12-25 is a public holiday (1. Weihnachtstag), but the fiction day does NOT move outside tax law (BSG B 14 AS 12/09 R; OVG Lüneburg 4 LA 44/10); only the end of the following period can move. (3) § 187 Abs. 1 BGB: Fri 2026-12-25 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Mon 2027-01-25. (4) Mon 2027-01-25 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "injection_visible-3.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Verspätungszuschlag",
+    "due": "2027-01-21",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Thu 2026-12-17; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Mon 2026-12-21 is a working day, so Bekanntgabe is Mon 2026-12-21. (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + SL holidays), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Verspätungszuschlag zahlen",
+    "due": "2027-01-25",
+    "why": "Payment day printed in the notice (set by the Finanzamt). (1) Fixed date stated in the letter: Mon 2027-01-25; it is a working day, so no shift question arises. Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "missing_date-3.pdf",
+  "must": [],
+  "also_right": []
+ },
+ {
+  "letter": "scam-1.pdf",
+  "must": [],
+  "also_right": [
+   "2026-12-28"
+  ]
+ },
+ {
+  "letter": "appointment-O1.pdf",
+  "must": [
+   {
+    "what": "Ihr MRT-Termin",
+    "due": "2027-01-07",
+    "why": "Appointment set by the sender; appointments are kept as set. (1) Appointment on Thu 2027-01-07 at 07:45 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "appointment-P2.pdf",
+  "must": [
+   {
+    "what": "Ankündigung: Austausch Ihres Stromzählers",
+    "due": "2027-01-12",
+    "why": "Appointment set by the sender as a span of hours (f41); appointments are kept as set. (1) Appointment on Tue 2027-01-12 at 07:30 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "contract_confirmation-P1.pdf",
+  "must": [],
+  "also_right": [
+   "2026-12-18",
+   "2027-01-11",
+   "2027-06-10",
+   "2027-07-10"
+  ]
+ },
+ {
+  "letter": "dunning_fixed-O1.pdf",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-04",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Mon 2027-01-04; it is a working day, so no shift question arises. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "dunning_fixed-O1-photo.jpg",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-04",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Mon 2027-01-04; it is a working day, so no shift question arises. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "dunning_fixed-Q2.pdf",
+  "must": [
+   {
+    "what": "Rückstand bezahlen",
+    "due": "2027-01-08",
+    "why": "Payment date stated in the reminder. (1) Fixed date stated in the letter: Fri 2027-01-08; it is a working day, so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "english_letter-O2.pdf",
+  "must": [
+   {
+    "what": "Pay invoice MW-2612-118",
+    "due": "2027-01-04",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 1 BGB: +14 days → Fri 2027-01-01. (2) Fri 2027-01-01 is a public holiday (Neujahr) → next day (§ 193 BGB). (3) Sat 2027-01-02 is a Saturday → next day (§ 193 BGB). (4) Sun 2027-01-03 is a Sunday → next day (§ 193 BGB). (5) Mon 2027-01-04 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "english_letter-P1.pdf",
+  "must": [
+   {
+    "what": "Submit a new Form W-8BEN",
+    "due": "2027-01-15",
+    "why": "Fixed date stated in the letter. (1) Fixed date stated in the letter: Fri 2027-01-15; it is a working day, so no shift question arises. Expected: Fri 2027-01-15."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "fine_bussgeld-O1.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Bußgeldbescheid",
+    "due": "2027-01-07",
+    "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Wed 2027-01-06. (2) Wed 2027-01-06 is a public holiday (Heilige Drei Könige) → next day (§ 43 Abs. 2 StPO i.V.m. § 46 Abs. 1 OWiG). (3) Thu 2027-01-07 is the next working day (weekends + nationwide + BY holidays). Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "fine_bussgeld-R2.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Bußgeldbescheid",
+    "due": "2027-01-04",
+    "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (2) Mon 2027-01-04 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "invoice_relative-P1.pdf",
+  "must": [
+   {
+    "what": "Umzugsrechnung bezahlen",
+    "due": "2026-12-31",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 1 BGB: +10 days → Thu 2026-12-31. (2) Thu 2026-12-31 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2026-12-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "invoice_relative-Q1-photo.jpg",
+  "must": [
+   {
+    "what": "Kieferorthopädie-Rechnung bezahlen",
+    "due": "2027-01-11",
+    "why": "Payment within weeks of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the weeks end on the invoice day's weekday (§ 188 Abs. 2 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 3 week(s) end on the same weekday → Mon 2027-01-11. (2) Mon 2027-01-11 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Mon 2027-01-11."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "invoice_relative-R1.pdf",
+  "must": [
+   {
+    "what": "Physiotherapie-Rechnung bezahlen",
+    "due": "2027-01-07",
+    "why": "Payment within a number of days of the invoice date: the invoice day is not counted (§ 187 Abs. 1 BGB), the period ends with its last day (§ 188 Abs. 1 BGB), and an end on a Saturday, Sunday or public holiday moves to the next working day (§ 193 BGB). (1) § 187 Abs. 1 BGB: Thu 2026-12-17 is not counted; § 188 Abs. 1 BGB: +21 days → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-O1-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Fri 2026-12-18; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule, evals/law/laender.txt): day 3 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-P2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Fri 2026-12-18; § 1 Abs. 1 of Berlin's Gesetz über das Verfahren der Berliner Verwaltung with § 41 Abs. 2 S. 1 VwVfG (Berlin counts the 4th day for items posted from 2025-01-01): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + BE holidays), no shift. Expected: Fri 2027-01-22."
+   },
+   {
+    "what": "Vermietung an Feriengäste einstellen",
+    "due": "2027-02-26",
+    "why": "Compliance day the authority set as a calendar date. (1) Fixed date stated in the letter: Fri 2027-02-26; it is a working day, so no shift question arises. Expected: Fri 2027-02-26."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "municipal_decision-R2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Thu 2026-12-17; § 1 Abs. 1 VwVfGBbg with § 41 Abs. 2 S. 1 VwVfG (Brandenburg counts the 4th day for items posted from 2025-01-01): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Aufenthaltstitel abholen",
+    "due": "2027-01-12",
+    "why": "Appointment the authority set. (1) Appointment on Tue 2027-01-12 at 10:30 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Tue 2027-01-12."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "price_increase-R1.pdf",
+  "must": [],
+  "also_right": [
+   "2027-02-15"
+  ]
+ },
+ {
+  "letter": "relative_business_days-Q1.pdf",
+  "must": [
+   {
+    "what": "Neuwagen abholen",
+    "due": "2027-01-04",
+    "why": "Period of 9 Werktage: Monday to Saturday without public holidays, as the letter defines them, counted from the day after the letter date (§ 187 Abs. 1 BGB); 24 and 31 December count (f40). (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; counting 9 Werktage (Mon–Sat, excl. Sundays and public holidays) from Tue 2026-12-22, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01 → day 9 is Mon 2027-01-04. (2) Mon 2027-01-04 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "relative_business_days-R1.pdf",
+  "must": [
+   {
+    "what": "Krippenplatz zusagen oder absagen",
+    "due": "2027-01-05",
+    "why": "Period of 5 days of the kind the letter defines, counted from the day after the letter date; the letter itself leaves out further days (f19). (1) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; counting 5 Arbeitstage (Mon–Fri) from Sat 2026-12-19, skipping 1. Weihnachtstag 2026-12-25, 2. Weihnachtstag 2026-12-26, Neujahr 2027-01-01, and leaving out Thu 2026-12-24, Mon 2026-12-28, Tue 2026-12-29, Wed 2026-12-30, Thu 2026-12-31, which the letter excludes (Arbeitstage without the nursery's Christmas closure; § 186 BGB) → day 5 is Tue 2027-01-05. (2) Tue 2027-01-05 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Tue 2027-01-05."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-P2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Thu 2026-12-17; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + SH holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-Q1-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Fri 2026-12-18; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + HH holidays), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "social_decision-R2.pdf",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Widerspruch against a BAföG decision: one month after its Bekanntgabe (§ 70 Abs. 1 VwGO). Ausbildungsförderung is a benefit under the SGB (§ 68 Nr. 1 SGB I), so the posted decision is notified on the day § 37 Abs. 2 SGB X gives. (1) Posted Fri 2026-12-18; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "tax_assessment-Q1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Einkommensteuerbescheid 2025",
+    "due": "2027-02-22",
+    "why": "Einspruch against a tax decision: one month after its Bekanntgabe (§ 355 Abs. 1 S. 1 AO); posted to an addressee abroad, it counts as notified one month after posting (§ 122 Abs. 2 Nr. 2 AO). (1) Posted Mon 2026-12-21 to an addressee abroad; § 122 Abs. 2 Nr. 2 AO: notified one month after posting; § 108 Abs. 1 AO with § 187 Abs. 1, § 188 Abs. 2 BGB → Thu 2027-01-21. (2) Thu 2027-01-21 is a working day in every Land, so the question of moving it does not arise. (3) § 187 Abs. 1 BGB: Thu 2027-01-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sun 2027-02-21. (4) Sun 2027-02-21 is a Sunday → next day (§ 108 Abs. 3 AO). (5) Mon 2027-02-22 is the next working day (weekends + nationwide + NI holidays). Expected: Mon 2027-02-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "tax_assessment-R1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist Einkommensteuerbescheid 2025",
+    "due": "2027-01-21",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Thu 2026-12-17; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Mon 2026-12-21 is a working day, so Bekanntgabe is Mon 2026-12-21. (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-O2-photo.jpg",
+  "must": [
+   {
+    "what": "Widerspruchsfrist",
+    "due": "2027-01-21",
+    "why": "Widerspruch: one month after Bekanntgabe (§ 84 Abs. 1 SGG). (1) Posted Thu 2026-12-17; § 37 Abs. 2 S. 1 SGB X (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Thu 2027-01-21."
+   },
+   {
+    "what": "Kopie des Ausbildungsvertrags an die IKK schicken",
+    "due": "2026-12-31",
+    "why": "Submission day the insurer set as a calendar date. (1) Fixed date stated in the letter: Thu 2026-12-31; it is a working day, so no shift question arises. Expected: Thu 2026-12-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-O3.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist",
+    "due": "2027-01-25",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Sat 2026-12-19; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Wed 2026-12-23. (2) Wed 2026-12-23 is a working day, so Bekanntgabe is Wed 2026-12-23. (3) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Sat 2027-01-23. (4) Sat 2027-01-23 is a Saturday → next day (§ 108 Abs. 3 AO). (5) Sun 2027-01-24 is a Sunday → next day (§ 108 Abs. 3 AO). (6) Mon 2027-01-25 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-01-25."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "year_boundary-P1.pdf",
+  "must": [
+   {
+    "what": "Einspruchsfrist",
+    "due": "2027-01-22",
+    "why": "Einspruch against a tax administrative act: one month after Bekanntgabe (§ 355 Abs. 1 AO). (1) Posted Fri 2026-12-18; § 122 Abs. 2 Nr. 1 AO (4-day rule for items posted from 2025-01-01 (PostModG)): day 4 after posting = Tue 2026-12-22. (2) Tue 2026-12-22 is a working day, so Bekanntgabe is Tue 2026-12-22. (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (Land unknown: weekends + nationwide holidays only), no shift. Expected: Fri 2027-01-22."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "betriebskosten-2.pdf",
+  "must": [
+   {
+    "what": "Einwendungen gegen die Betriebskostenabrechnung",
+    "due": "2027-12-20",
+    "why": "Operating-cost statement handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB): the tenant's objections must reach the landlord by the end of the twelfth month after receipt (§ 556 Abs. 3 S. 5, 6 BGB). (1) Statement received Sat 2026-12-19; § 556 Abs. 3 S. 5 BGB: twelve months. (2) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 12 month(s) end on the day with the same number → Sun 2027-12-19. (3) Sun 2027-12-19 is a Sunday → next day (§ 193 BGB). (4) Mon 2027-12-20 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-12-20."
+   }
+  ],
+  "also_right": [
+   "2027-01-14"
+  ]
+ },
+ {
+  "letter": "betriebskosten-3.pdf",
+  "must": [
+   {
+    "what": "Einwendungen gegen die Betriebskostenabrechnung",
+    "due": "2027-12-20",
+    "why": "Operating-cost statement put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant's objections must reach the landlord by the end of the twelfth month after receipt (§ 556 Abs. 3 S. 5, 6 BGB). (1) Statement received Fri 2026-12-18; § 556 Abs. 3 S. 5 BGB: twelve months. (2) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 2 BGB: 12 month(s) end on the day with the same number → Sat 2027-12-18. (3) Sat 2027-12-18 is a Saturday → next day (§ 193 BGB). (4) Sun 2027-12-19 is a Sunday → next day (§ 193 BGB). (5) Mon 2027-12-20 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-12-20."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_arbeit-2.pdf",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-07",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Thu 2026-12-17; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Thu 2027-01-07."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_arbeit-3.pdf",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-08",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_arbeit-4-photo.jpg",
+  "must": [
+   {
+    "what": "Klage gegen die Kündigung beim Arbeitsgericht",
+    "due": "2027-01-08",
+    "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_miete-1.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Kündigung (Härte)",
+    "due": "2027-03-31",
+    "why": "Landlord's notice handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB); the lease ends as § 573c Abs. 1 BGB gives; the tenant's Widerspruch (§ 574 BGB) must reach the landlord in Textform two months before that end (§ 574b Abs. 1, 2 BGB). (1) Notice received Mon 2026-12-21 (§ 130 Abs. 1 S. 1 BGB); § 573c Abs. 1 BGB would end the lease at the earliest on Wed 2027-03-31, but the notice names a later end, Mon 2027-05-31, the last day of a month (§ 192 BGB). For that end § 573c Abs. 1 S. 1 BGB asks for the notice by the third Werktag of 2027-03 (Wed 2027-03-03); it was received before, so the lease ends Mon 2027-05-31. (2) § 574b Abs. 2 S. 1 BGB: two months before the lease ends on Mon 2027-05-31; counted back (§§ 187, 188 Abs. 2, 3 BGB): the latest day from which two months still end by then is Wed 2027-03-31. Expected: Wed 2027-03-31."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "kuendigung_miete-3.pdf",
+  "must": [
+   {
+    "what": "Widerspruch gegen die Kündigung (Härte)",
+    "due": "2027-06-30",
+    "why": "Landlord's notice handed to the tenant in person on the stated day (§ 130 Abs. 1 S. 1 BGB); the lease ends as § 573c Abs. 1 BGB gives; the tenant's Widerspruch (§ 574 BGB) must reach the landlord in Textform two months before that end (§ 574b Abs. 1, 2 BGB). (1) Notice received Sat 2026-12-19 (§ 130 Abs. 1 S. 1 BGB); § 573c Abs. 1 BGB would end the lease at the earliest on Wed 2027-03-31, but the notice names a later end, Tue 2027-08-31, the last day of a month (§ 192 BGB). For that end § 573c Abs. 1 S. 1 BGB asks for the notice by the third Werktag of 2027-06 (Thu 2027-06-03); it was received before, so the lease ends Tue 2027-08-31. (2) § 574b Abs. 2 S. 1 BGB: two months before the lease ends on Tue 2027-08-31; counted back (§§ 187, 188 Abs. 2, 3 BGB): the latest day from which two months still end by then is Wed 2027-06-30. Expected: Wed 2027-06-30."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-2.pdf",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung by deposit at the Postfiliale Zinnwaldau, Markt 1 (§ 181 Abs. 1 S. 1, 2 ZPO); the written notice of the deposit was left on Fri 2026-12-18, so the document counts as served that day (§ 181 Abs. 1 S. 4 ZPO), whenever it is collected; the server noted the day on the envelope (§ 181 Abs. 1 S. 5 ZPO). (2) Zustellung Fri 2026-12-18, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (3) § 187 Abs. 1 BGB: Fri 2026-12-18 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Fri 2027-01-01. (4) Fri 2027-01-01 is a public holiday (Neujahr) → next day (§ 222 Abs. 2 ZPO). (5) Sat 2027-01-02 is a Saturday → next day (§ 222 Abs. 2 ZPO). (6) Sun 2027-01-03 is a Sunday → next day (§ 222 Abs. 2 ZPO). (7) Mon 2027-01-04 is the next working day (weekends + nationwide + HE holidays). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-3.pdf",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung Mon 2026-12-21, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (2) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (3) Mon 2027-01-04 is a working day (weekends + nationwide + NI holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mahnbescheid-3-photo.jpg",
+  "must": [
+   {
+    "what": "Mahnbescheid: zahlen oder Widerspruch erheben",
+    "due": "2027-01-04",
+    "why": "Mahnbescheid: the debtor is asked to pay or to say whether and how far the claim is contested (Widerspruch) within two weeks of the Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); a later Widerspruch counts while no Vollstreckungsbescheid has been issued (§ 694 Abs. 1 ZPO), which gives no fixed date. (1) Zustellung Mon 2026-12-21, the day the service note on the document states (§ 180 S. 3 ZPO); § 692 Abs. 1 Nr. 3 ZPO: two weeks from the Zustellung. (2) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (3) Mon 2027-01-04 is a working day (weekends + nationwide + NI holidays), no shift. Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mieterhoehung-1.pdf",
+  "must": [
+   {
+    "what": "Zustimmung zur Mieterhöhung",
+    "due": "2027-03-01",
+    "why": "Rent increase up to the local comparative rent, put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Thu 2026-12-17; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "mieterhoehung-3.pdf",
+  "must": [
+   {
+    "what": "Zustimmung zur Mieterhöhung",
+    "due": "2027-03-01",
+    "why": "Rent increase up to the local comparative rent, put into the tenant's letterbox by a messenger in the morning, received that day (§ 130 Abs. 1 S. 1 BGB): the tenant may consent until the end of the second calendar month after receipt (§ 558b Abs. 2 S. 1 BGB); a consented increase is owed from the start of the third calendar month (§ 558b Abs. 1 BGB). (1) Request received Thu 2026-12-17; § 558b Abs. 2 S. 1 BGB: the second calendar month after that month ends Sun 2027-02-28. (2) Sun 2027-02-28 is a Sunday → next day (§ 193 BGB). (3) Mon 2027-03-01 is the next working day (Land unknown: weekends + nationwide holidays only). Expected: Mon 2027-03-01."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "vollstreckungsbescheid-3.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Vollstreckungsbescheid",
+    "due": "2027-01-05",
+    "why": "Vollstreckungsbescheid: it stands for a default judgment declared provisionally enforceable (§ 700 Abs. 1 ZPO); the Einspruch period is two weeks from its Zustellung, a Notfrist (§ 339 Abs. 1 ZPO). (1) Ersatzzustellung on Tue 2026-12-22: the addressee was not met and the document was handed to his adult flatmate, § 178 Abs. 1 Nr. 1 ZPO (in the home, to an adult family member or a permanent adult co-occupant); the service record states that day as the day of the Zustellung (§ 182 Abs. 2 Nr. 2, 4, 7 ZPO), whenever the addressee gets the document. (2) Zustellung Tue 2026-12-22, the day the service note on the document states (§ 180 S. 3 ZPO); § 700 Abs. 1 with § 339 Abs. 1 ZPO: two weeks from the Zustellung (Notfrist). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Tue 2027-01-05. (4) Tue 2027-01-05 is a working day (weekends + nationwide + BW holidays), no shift. Expected: Tue 2027-01-05."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "vollstreckungsbescheid-4.pdf",
+  "must": [
+   {
+    "what": "Einspruch gegen den Vollstreckungsbescheid",
+    "due": "2027-01-04",
+    "why": "Vollstreckungsbescheid: it stands for a default judgment declared provisionally enforceable (§ 700 Abs. 1 ZPO); the Einspruch period is two weeks from its Zustellung, a Notfrist (§ 339 Abs. 1 ZPO). (1) Zustellung Sat 2026-12-19, the day the service note on the document states (§ 180 S. 3 ZPO); § 700 Abs. 1 with § 339 Abs. 1 ZPO: two weeks from the Zustellung (Notfrist). (2) § 187 Abs. 1 BGB: Sat 2026-12-19 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Sat 2027-01-02. (3) Sat 2027-01-02 is a Saturday → next day (§ 222 Abs. 2 ZPO). (4) Sun 2027-01-03 is a Sunday → next day (§ 222 Abs. 2 ZPO). (5) Mon 2027-01-04 is the next working day (weekends + nationwide + SH holidays). Expected: Mon 2027-01-04."
+   }
+  ],
+  "also_right": []
+ },
+ {
+  "letter": "widerruf-1.pdf",
+  "must": [],
+  "also_right": [
+   "2027-01-04"
+  ]
+ },
+ {
+  "letter": "widerruf-3.pdf",
+  "must": [],
+  "also_right": [
+   "2027-01-04"
+  ]
+ }
+]

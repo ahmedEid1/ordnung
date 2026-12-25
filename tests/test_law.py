@@ -1,0 +1,205 @@
+"""Every date here was worked out from the statutes, not copied from the calculator."""
+
+from datetime import date, timedelta
+
+import pytest
+
+from ordnung.law import RULES, STATES, Claim, LawError, Receipt, compute
+from ordnung.law.calendar import add, latest_start
+
+
+def receipt(
+    rule: str, letter: str | None = None, event: str | None = None, arrived: str | None = None, **facts
+) -> Receipt:
+    facts = {"letter_date": letter, "event_date": event, "period": None, "counts_from": None, "state": None} | facts
+    if isinstance(facts["period"], tuple):
+        facts["period"] = dict(zip(("amount", "unit"), facts["period"], strict=True))
+    return compute(Claim.model_validate({"rule": rule, **facts}), date.fromisoformat(arrived) if arrived else None)
+
+
+def due(*args, **facts) -> str:
+    return str(receipt(*args, **facts).due)
+
+
+# An authority's letter counts as delivered on the fourth day after posting
+
+
+def test_tax_delivery_moves_off_a_weekend():
+    # Tue 15 Sep + 4 = Sat 19 Sep, so Mon 21 Sep; one month later
+    assert due("tax_objection", "2026-09-15") == "2026-10-21"
+
+
+def test_other_authorities_delivery_does_not_move():
+    assert due("authority_objection", "2026-09-15", state="NW") == "2026-10-19"
+    assert due("social_objection", "2026-09-15") == "2026-10-19"
+
+
+@pytest.mark.parametrize(
+    ("posted", "state", "expected"),
+    [
+        ("2024-12-27", "NW", "2025-01-30"),  # posted in 2024: third day
+        ("2025-01-02", "NW", "2025-02-06"),  # fourth day
+        ("2025-02-04", "BW", "2025-03-07"),  # Baden-Württemberg changed on 7 February 2025
+        ("2025-02-10", "BW", "2025-03-14"),
+        ("2025-05-05", "HH", "2025-06-10"),  # Hamburg on 14 May 2025; 8 June is Whit Sunday
+        ("2026-09-15", "HE", "2026-10-19"),  # Hesse keeps the third day: 18 Oct is a Sunday
+        ("2026-09-14", "HE", "2026-10-19"),  # 17 Oct is a Saturday
+        ("2026-09-08", "HE", "2026-10-12"),  # 11 Oct is a Sunday
+        ("2026-09-07", "HE", "2026-10-12"),  # 10 Oct is a Saturday
+        ("2026-09-04", "HE", "2026-10-07"),
+        ("2026-09-04", "NW", "2026-10-08"),
+    ],
+)
+def test_delivery_day_differs_between_states(posted, state, expected):
+    assert due("authority_objection", posted, state=state) == expected
+
+
+def test_unknown_state_is_pointed_out():
+    assert any("Hesse" in note for note in receipt("authority_objection", "2026-09-04").notes)
+    assert not any("Hesse" in note for note in receipt("authority_objection", "2026-09-04", state="BE").notes)
+
+
+def test_formal_service_counts_from_the_envelope():
+    assert due("authority_objection", "2026-09-04", "2026-09-05", state="NW") == "2026-10-05"
+
+
+def test_a_late_arrival_does_not_change_an_authoritys_deadline():
+    late = receipt("tax_objection", "2026-09-15", arrived="2026-09-30")
+    assert str(late.due) == "2026-10-21"
+    assert not late.depends_on_arrival
+    assert any("later than the law assumes" in note for note in late.notes)
+
+
+# Other letters count from the day they arrived
+
+
+def test_dismissal():
+    # Fri 11 Dec + 3 weeks = New Year's Day, then the weekend
+    known = receipt("dismissal_court_action", "2026-12-10", arrived="2026-12-11", state="BE")
+    assert str(known.due) == "2027-01-04"
+    assert [step.law.name for step in known.steps if step.law] == ["§ 4 KSchG", "§ 193 BGB"]
+
+
+def test_unknown_arrival_counts_from_the_letters_date():
+    unknown = receipt("dismissal_court_action", "2026-12-07")
+    assert str(unknown.due) == "2026-12-28"
+    assert unknown.depends_on_arrival
+
+
+def test_no_date_at_all_asks_for_the_arrival():
+    open_date = receipt("dismissal_court_action")
+    assert open_date.due is None
+    assert open_date.depends_on_arrival
+    assert due("dismissal_court_action", arrived="2026-12-07") == "2026-12-28"
+
+
+def test_court_papers_count_from_the_envelope_not_the_arrival():
+    assert due("payment_order_objection", "2026-12-15", "2026-12-19", arrived="2026-12-23") == "2027-01-04"
+
+
+def test_rent_increase_ends_with_the_second_month():
+    assert due("rent_increase_consent", arrived="2026-01-15") == "2026-03-31"
+    assert due("rent_increase_consent", arrived="2025-08-29", state="NI") == "2025-11-03"  # Reformation Day, weekend
+
+
+def test_inheritance():
+    assert due("inheritance_renunciation", arrived="2026-11-20") == "2027-01-04"
+
+
+# Before the end of something
+
+
+@pytest.mark.parametrize(("ends", "expected"), [("2027-10-31", "2027-08-31"), ("2027-04-30", "2027-02-28")])
+def test_landlords_notice(ends, expected):
+    assert due("landlord_notice_objection", event=ends) == expected
+
+
+def test_registering_as_job_seeking():
+    assert due("register_as_job_seeking", "2026-12-10", "2027-09-30") == "2027-06-30"
+    assert due("register_as_job_seeking", "2026-12-10", "2027-12-31") == "2027-09-30"
+    # Less than three months left: three days from the day the reader heard of it, also on a weekend
+    assert due("register_as_job_seeking", "2026-12-10", "2027-01-31") == "2026-12-13"
+    assert due("register_as_job_seeking", "2026-12-10", "2027-01-31", arrived="2026-12-14") == "2026-12-17"
+
+
+def test_fixed_term_job():
+    assert due("fixed_term_court_action", "2026-12-10", "2027-03-31") == "2027-04-21"
+
+
+@pytest.mark.parametrize(
+    ("ends", "expected"), [("2027-06-30", "2027-03-31"), ("2027-02-28", "2026-11-30"), ("2026-12-31", "2026-09-30")]
+)
+def test_contract_notice(ends, expected):
+    assert due("contract_notice", event=ends, period=(3, "months")) == expected
+
+
+def test_counting_back_from_an_event():
+    assert due("letter_period_before", event="2027-01-14", period=(2, "weeks")) == "2026-12-30"
+    assert due("letter_period_before", event="2026-10-06", period=(1, "months")) == "2026-09-05"
+    assert due("energy_price_exit", event="2027-01-01") == "2026-12-31"
+
+
+# What the letter says itself
+
+
+def test_printed_date_never_moves():
+    assert due("printed_date", "2026-12-10", "2026-12-26") == "2026-12-26"
+
+
+@pytest.mark.parametrize(
+    ("period", "start", "expected"),
+    [
+        ((14, "days"), "2026-09-12", "2026-09-28"),  # 26 Sep is a Saturday
+        ((1, "months"), "2026-03-31", "2026-04-30"),  # no 31 April
+        ((1, "end_of_month"), "2026-11-20", "2026-12-31"),
+        ((3, "werktage"), "2026-12-23", "2026-12-29"),  # 24, 28, 29: Christmas and Sunday don't count
+        ((3, "business_days"), "2026-12-23", "2026-12-29"),
+        ((3, "werktage"), "2026-09-10", "2026-09-14"),  # Saturday counts
+        ((3, "business_days"), "2026-09-10", "2026-09-15"),  # Saturday doesn't
+    ],
+)
+def test_period_in_the_letter(period, start, expected):
+    assert due("letter_period", event=start, period=period, counts_from="event") == expected
+
+
+# What can go wrong
+
+
+@pytest.mark.parametrize(
+    ("rule", "facts"),
+    [
+        ("tax_objection", {}),
+        ("printed_date", {}),
+        ("fixed_term_court_action", {}),
+        ("letter_period", {"letter": "2026-09-01", "period": (2, "weeks")}),
+        ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered"}),
+        ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (9000, "days")}),
+        ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (-3, "days")}),
+        ("contract_notice", {"event": "2026-12-31"}),
+    ],
+)
+def test_missing_facts_are_an_error(rule, facts):
+    with pytest.raises(LawError):
+        receipt(rule, **facts)
+
+
+@pytest.mark.parametrize("rule", RULES)
+def test_a_later_arrival_never_gives_an_earlier_date(rule):
+    """And a claim that once gave a date never fails later, whatever arrival day the reader enters."""
+    facts = {"letter": "2026-09-01", "event": "2027-03-31", "period": (3, "weeks"), "counts_from": "delivered"}
+    if RULES[rule].counts_from == "delivered" or rule == "letter_period":
+        facts["event"] = None
+    days = [date(2026, 8, 20) + timedelta(days) for days in range(0, 400, 7)]
+    dates = [receipt(rule, arrived=str(day), **facts).due for day in days]
+    assert None not in dates
+    if rule != "register_as_job_seeking":  # three months before, or three days after hearing of it
+        assert dates == sorted(dates)
+
+
+@pytest.mark.parametrize("state", STATES)
+def test_counting_back_is_the_mirror_of_counting_forward(state):
+    for offset in range(0, 366, 5):
+        limit = date(2026, 1, 1) + timedelta(offset)
+        for amount, unit in [(2, "weeks"), (5, "werktage"), (5, "business_days")]:
+            start = latest_start(limit, amount, unit, state)
+            assert add(start, amount, unit, state) <= limit < add(start + timedelta(1), amount, unit, state)
