@@ -237,6 +237,8 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **A sync folder moved away is not called empty.** Moved in the moment Ordnung looked at it, the folder was said to be
+  empty until the next look, with the offer to fill it again; now Ordnung says that it isn't there.
 - **The end of a fixed-term job gets its court deadline also when Claude's summary names the action.** "Entfristungsklage"
   was taken for the job being made permanent, so the three weeks (§ 17 TzBfG) were not filed.
 - **A deadline set by law stays with a to-do you snoozed or confirmed.** Entering the day a dismissal arrived moved such
