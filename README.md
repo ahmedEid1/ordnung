@@ -10,7 +10,7 @@ Official letters in Germany come with deadlines, and the date is often not print
 
 ## The idea: Claude never writes a date
 
-A language model reads a letter well and mostly counts well too. But when it miscounts, the wrong date looks as convincing as a right one, and you can't tell. So the work is split:
+A language model reads a letter well, and it mostly counts well too. But you can't check its date, and when you learn something new, such as the day the letter really arrived, you have to ask again and trust it again. So the work is split:
 
 ```mermaid
 flowchart LR
@@ -26,6 +26,19 @@ flowchart LR
 - **When it is unclear, the earlier date wins.** Too early costs nothing; too late can cost the case.
 - **Facts are stored, dates aren't.** Enter the day a letter arrived and every date is worked out again at once, without asking Claude.
 - **A letter can't give orders.** While reading, Claude has a single tool, and all it can do is calculate.
+
+## Are the dates right?
+
+Tried once on 30 letters that played no part in building it, with 37 dates to find:
+
+| | dates right | too late |
+|---|---|---|
+| Ordnung | 36 of 37 | 0 |
+| The same model without the calculator | 37 of 37 | 0 |
+
+So the calculator doesn't make Claude more accurate. It makes the date something you can check, correct and rely on to stay the same. The one miss was two days early, on purpose: the law was unclear.
+
+<sub>The letters are made up, and the right dates come from two separate Claude sessions that had to agree, not from a lawyer. An earlier set of 24 new letters went 25 of 29 against 27 of 29; the rules were improved after that. All 103 letters and the reasoning behind each date are in [`evals/`](evals).</sub>
 
 ## Run it
 
@@ -55,6 +68,6 @@ Letters are kept in one file on your computer (`~/.ordnung/letters.db`) and sent
 | [`app.py`](src/ordnung/app.py), [`store.py`](src/ordnung/store.py) | A small web server and one SQLite table. |
 | [`web/`](web/src) | Two pages in React, no UI library. |
 
-`uv run pytest` runs the tests without a key. `uv run evals/run.py` reads 49 test letters with Claude and counts the right dates; that costs a few dollars.
+`uv run pytest` runs the tests without a key. `uv run evals/run.py` reads the 103 test letters with Claude and counts the right dates; that costs about $5.
 
 Ordnung explains letters. It is no substitute for legal advice.
