@@ -69,7 +69,9 @@
     "why": "Appointment set by the sender; appointments are kept as set. (1) Appointment on Thu 2027-01-07 at 07:45 as stated; appointments are kept as set, even on a weekend or holiday (no shift). Expected: Thu 2027-01-07."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2027-01-06"
+  ]
  },
  {
   "letter": "appointment-P2.pdf",
@@ -156,7 +158,9 @@
     "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Wed 2026-12-23 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Wed 2027-01-06. (2) Wed 2027-01-06 is a public holiday (Heilige Drei Könige) → next day (§ 43 Abs. 2 StPO i.V.m. § 46 Abs. 1 OWiG). (3) Thu 2027-01-07 is the next working day (weekends + nationwide + BY holidays). Expected: Thu 2027-01-07."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2027-01-21"
+  ]
  },
  {
   "letter": "fine_bussgeld-R2.pdf",
@@ -167,7 +171,9 @@
     "why": "Einspruch against a Bußgeldbescheid: two weeks after its Zustellung (§ 67 Abs. 1 OWiG), served with a Postzustellungsurkunde on the day the carrier noted on the envelope; counted under § 43 StPO with § 46 Abs. 1 OWiG. (1) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 2 week(s) end on the same weekday → Mon 2027-01-04. (2) Mon 2027-01-04 is a working day (weekends + nationwide + TH holidays), no shift. Expected: Mon 2027-01-04."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2027-01-18"
+  ]
  },
  {
   "letter": "invoice_relative-P1.pdf",
