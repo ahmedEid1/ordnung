@@ -20,7 +20,7 @@ dates. `ingest/second_date.py` then sets the two side by side:
 |---|---|
 | Same date | unchanged; *Why this date?* says that both got it |
 | Two dates | keeps the **earlier**, `low`, "Please check" (`second_check`): both dates, Claude's reason, one button for each |
-| Claude's is before the letter's own date, or already over while Ordnung's is ahead | keeps Ordnung's, still "Please check" |
+| Claude's is before the letter's own date, or already over | keeps Ordnung's, still "Please check" |
 | Two days for an appointment | keeps Ordnung's, still "Please check": moved to another day, nothing would name it on its own |
 | Claude gives none, or Ordnung has none | unchanged |
 
@@ -30,8 +30,8 @@ dates. `ingest/second_date.py` then sets the two side by side:
 - **Never in the way.** A check that fails (a usage limit, a timeout, an unusable answer) leaves the dates as Ordnung
   counted them; *How it was read* says so. A letter trashed, deleted or made private meanwhile isn't sent again.
 - **Later facts.** The person's arrival day or the sender's state changes Ordnung's date, not Claude's. The new date is
-  shown and the doubt stays until the person answers, or until Ordnung gets the date Claude had. A date
-  the person picks is theirs and stays. Reading the letter again checks again.
+  shown and the doubt stays until the person answers, or until Ordnung gets the date Claude had. Claude's
+  date, once picked, stays; Ordnung's goes on following later facts. Reading the letter again checks again.
 - **The answer is untrusted.** A letter that talks to the AI can make a to-do due earlier, never later, and only with
   "Please check". Claude's reason is short plain text on the letter's page and nowhere else: not in the receipt, which
   Ask answers from as Ordnung's own record ([ADR 0008](0008-two-channels-and-claim-level-citations.md)).

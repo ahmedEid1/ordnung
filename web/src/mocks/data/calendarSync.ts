@@ -27,7 +27,7 @@ const KIND_SYMBOLS: Record<string, string> = { deadline: "⚑", payment: "€", 
 const DISCREET_TITLES: Record<string, string> = { payment: "Ordnung: payment", appointment: "Ordnung: appointment" };
 const DISCREET_INCOMING = "Ordnung: money in";
 const DISCREET_CHECK_TITLE = " — check the date";
-const DISCREET_CHECK = "This date couldn't be confirmed in the letter: check it in Ordnung before you rely on it.";
+const DISCREET_CHECK = "Check this date in Ordnung before you rely on it.";
 const CHECK_PREFIX = "⚠ check: ";
 const ALARM_HOUR = "09:00";
 

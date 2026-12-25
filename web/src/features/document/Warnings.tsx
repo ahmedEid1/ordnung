@@ -628,7 +628,7 @@ export function isDeadlineCheck(item: Pick<Item, "slot_key">): boolean {
 /** Why a to-do needs checking, under its title. */
 function checkReason(item: Item, scam: boolean, notFound: boolean): string {
   if (scam)
-    return "This letter shows signs of a scam: don't pay before you've checked with the sender, using contact details you already know.";
+    return withTwoDates(item, "This letter shows signs of a scam: don't pay before you've checked with the sender, using contact details you already know.");
   if (item.slot_key === READING_CHECK_SLOT) {
     // the placeholder "Read this letter yourself" is a task, and so is its cross-check beside a second answer
     // Ordnung used (ADR 0016); the objection deadline, dated or not, a deadline

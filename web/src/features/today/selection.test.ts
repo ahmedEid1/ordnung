@@ -167,6 +167,10 @@ describe("actions from to-dos & dates", () => {
     ).toBe("draft");
     // an unconfirmed date always asks for a check first — even for a payment
     expect(verb({ kind: "payment", title: "Parking fine", grounding: "unverified" })).toBe("check");
+    // two dates, and the person said which is right: the evidence stays as it was read, but nothing is left to check
+    const evidence = [{ doc_id: "doc_1", page: 1, quote: "bis", grounding: "verified" as const, value_consistent: false, score: 100, boxes: [] }];
+    expect(verb({ kind: "payment", title: "Parking fine", evidence })).toBe("check");
+    expect(verb({ kind: "payment", title: "Parking fine", evidence, grounding: "user" })).toBe("pay");
   });
 
   it("flags items from letters that need review, with the letter's warning as the reason", () => {

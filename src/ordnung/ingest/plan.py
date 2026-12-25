@@ -2330,9 +2330,9 @@ class OwnDate(NamedTuple):
 def own_date(item: Item) -> OwnDate:
     """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
     action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
-    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept: the law's date is weighed against
-    the letter's own wording."""
-    second = item.evidence[0].second if item.evidence else None
+    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept (not where the person picked that):
+    the law's date is weighed against the letter's own wording."""
+    second = item.evidence[0].second if item.evidence and item.due_date_source != "manual" else None
     due = second.ours if second is not None and item.due_date == second.date else item.due_date
     return OwnDate(
         item.date_spec or DateSpec(type="none"),

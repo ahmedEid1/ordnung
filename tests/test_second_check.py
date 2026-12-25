@@ -196,6 +196,21 @@ async def test_a_day_already_over_never_hides_a_deadline_still_ahead(
     assert "Claude's is already over" in steps(item)
 
 
+async def test_the_day_claude_s_date_is_over_the_to_do_moves_to_ordnung_s(data_dir: Path) -> None:
+    async with api_for(data_dir, router=CheckingRouter({"Einspruch": (EARLIER, "")})) as api:
+        document = await read_letter(api.ctx)
+        shown = []
+        for day, received in (("2026-10-14", None), ("2026-10-15", None), ("2026-10-22", "2026-09-19")):
+            clock.set_today(day)
+            await DailyTick(api.ctx).check()
+            if received:  # with both over, a new fact never puts Claude's older one back
+                await api.client.patch(f"/api/documents/{document.id}", json={"received_date": received})
+            item = objection(api.ctx, document.id)
+            shown.append(item.due_date)
+            assert needs_check(item)
+    assert shown == [EARLIER, OURS, OURS]
+
+
 async def test_too_late_to_post_is_said_for_the_date_kept(ctx: AppContext, router: CheckingRouter) -> None:
     clock.set_today("2026-10-10")
     router.dates = {"Einspruch": ("2026-10-13", "")}
@@ -337,17 +352,16 @@ async def test_the_person_picks_a_date(data_dir: Path) -> None:
             else:
                 answer = await api.client.patch(f"/api/items/{item.id}", json={"due_date": picked})
             assert answer.status_code == 200
-            assert answer.json()["evidence"][0]["second"]["ours"] == OURS
             item = objection(api.ctx, document.id)
             assert item.due_date == picked and not needs_check(item)
-            # the date is theirs now, and nothing still says that they have to choose
-            assert item.due_date_source == "manual" and item.computation is not None
+            # nothing still says that they have to choose
+            assert item.computation is not None
             assert "until you say" not in item.computation.model_dump_json()
-            # a fact learned later neither moves it nor asks again
-            changed = await api.client.patch(f"/api/documents/{document.id}", json={"doc_date": "2026-09-16"})
+            # a fact learned later never asks again: Claude's date is theirs and stays, Ordnung's is counted on
+            changed = await api.client.patch(f"/api/documents/{document.id}", json={"doc_date": "2026-09-18"})
             assert changed.status_code == 200
             item = objection(api.ctx, document.id)
-            assert item.due_date == picked and not needs_check(item)
+            assert item.due_date == ("2026-10-22" if picked == OURS else picked) and not needs_check(item)
 
 
 async def test_a_new_fact_keeps_the_doubt_until_both_agree(data_dir: Path) -> None:
@@ -404,6 +418,19 @@ async def test_a_deadline_the_law_adds_is_weighed_against_claude_s_date(
             await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
             [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.origin == "extracted"]
             assert (item.due_date, needs_check(item)) == (due, asked)
+
+
+async def test_a_later_date_the_person_picked_leaves_the_law_s_deadline_beside_it(data_dir: Path) -> None:
+    async with api_for(
+        data_dir, router=LetterRouter(LETTERS, {"Kündigungsschutz": ("2026-10-19", "")})
+    ) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.origin == "extracted"]
+        await api.client.patch(f"/api/items/{item.id}", json={"due_date": "2026-10-19"})
+        reprocess(api.ctx, doc_id)
+        await api.read_all()
+        dates = {(i.origin, i.due_date) for i in api.ctx.store.list_items(doc_id=doc_id)}
+    assert dates >= {("extracted", "2026-10-19"), ("rule", "2026-10-12")}
 
 
 async def test_a_rent_increase_keeps_the_date_it_says_it_keeps(data_dir: Path) -> None:

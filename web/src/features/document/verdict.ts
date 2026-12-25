@@ -274,7 +274,8 @@ export function namesStatedDelivery(detail: DocumentDetail, primary: Item | null
  * does one counted from the delivery day the letter states ({@link statedDelivery}).
  */
 export function needsArrivalDate(i: Item, doc: Pick<Document, "received_date">): boolean {
-  if (!isOpenItem(i)) return false;
+  // a date the person set doesn't move with the arrival day
+  if (!isOpenItem(i) || i.due_date_source === "manual") return false;
   if (!runsFromArrival(i)) return false;
   if (!doc.received_date) return statedDelivery(i, doc) === null;
   return Boolean(i.computation?.rule_ids.some((r) => r.includes("fallback")));

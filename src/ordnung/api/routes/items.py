@@ -21,12 +21,18 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ordnung.api.deps import CtxDep, StoreDep, TodayDep
 from ordnung.api.routes.common import IsoDate, ledger_changed, require, set_aside
-from ordnung.api.routes.dates import date_nature, manual_date_fields, refresh_review_status, schedule_spec
+from ordnung.api.routes.dates import (
+    date_nature,
+    manual_date_fields,
+    recompute_document_items,
+    refresh_review_status,
+    schedule_spec,
+)
 from ordnung.calendar.ics import TooFarAhead, build_ics
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
 from ordnung.ingest.plan import item_context, item_contexts
-from ordnung.ingest.second_date import differs
+from ordnung.ingest.second_date import two_dates
 from ordnung.models import (
     Area,
     ComputationReceipt,
@@ -394,8 +400,33 @@ def _update_answer(store: Store, item_id: str, patch: ItemPatch, today: date) ->
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, TOO_FAR_BACK) from exc
 
 
+def _ordnungs_is_right(store: Store, item: Item, today: date) -> Item | None:
+    """The person says that Ordnung's date is right where Claude got another one (ADR 0026): the to-do is counted again
+    without Claude's and is theirs to rely on — still Ordnung's, so a later fact (the arrival day, the sender's Land)
+    moves it like any other. ``None``, with nothing changed for good, when that doesn't give the date they picked."""
+    document = store.get_document(item.doc_id) if item.doc_id else None
+    if document is None:
+        return None
+    first = item.evidence[0].model_copy(update={"second": None})
+    store.update_item(item.id, evidence=[first, *item.evidence[1:]])
+    recompute_document_items(store, document, today)
+    return store.get_item(item.id)
+
+
 def _update_in_tx(store: Store, item_id: str, patch: ItemPatch, today: date) -> tuple[Item, bool]:
     item = require(store.get_item(item_id), NOT_FOUND)
+    if patch.model_fields_set == {"due_date"} and two_dates(item):
+        second = item.evidence[0].second
+        if (
+            second is not None
+            and patch.due_date != second.date
+            and patch.due_date in (item.due_date, second.ours)
+        ):
+            counted = _ordnungs_is_right(store, item, today)
+            if counted is not None and counted.due_date == patch.due_date:
+                settled = store.update_item(item_id, grounding="user", user_modified=True)
+                refresh_review_status(store, item.doc_id)
+                return settled, False
     changes = patch.model_dump(exclude_unset=True, exclude={"seen_due_date"})
     fields: dict[str, Any] = {name: changes[name] for name in _CONTENT_FIELDS if name in changes}
     if "recurrence" in fields:  # the rule as read, so the same rule sent again compares equal to it
@@ -470,9 +501,7 @@ async def update_item(
 
 def _confirm(store: Store, item_id: str, today: date) -> Item:
     item = require(store.get_item(item_id), NOT_FOUND)
-    if item.due_date is not None and item.evidence and differs(item.evidence[0].second):
-        # Ordnung and Claude got two dates (ADR 0026): the one shown is the person's now, like the other when they
-        # pick that — never computed away from it later
+    if two_dates(item) and item.due_date is not None:
         return _update(store, item_id, ItemPatch(due_date=item.due_date), today)
     with store.tx():
         item = store.update_item(item_id, grounding="user", user_modified=True)

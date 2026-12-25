@@ -4,7 +4,7 @@
 * The same date: *Why this date?* says that both got it.
 * Two dates: the earlier one is kept — acting by it is on time whichever is right — with ``low`` confidence, a warning
   that names both, and rule ``second_check``; the to-do is "Please check". Ordnung's is kept, and the to-do still
-  "Please check", when Claude's is no day to act by: before the letter's own, or over while Ordnung's is still ahead.
+  "Please check", when Claude's is no day to act by: before the letter's own, or already over.
   So it is for an appointment, which is on one day: moved to another, nothing would name it on its own.
 * Ordnung's date has changed since they were compared (the person said when the letter arrived, or where the sender
   is): Claude's no longer counts, but the doubt stays until the person answers — unless Ordnung now gets Claude's date.
@@ -20,7 +20,7 @@ from typing import NamedTuple
 
 from ordnung.models import ComputationReceipt, ComputationStep, DateNature, DateSpec, Item, SecondDate
 from ordnung.rules import RuleContext, catalog, compute_due
-from ordnung.rules.deadlines import parse_date
+from ordnung.rules.deadlines import SENDING_TIME_PASSED, parse_date
 from ordnung.rules.explain import fmt_date
 
 SECOND_CHECK = "second_check"
@@ -91,7 +91,7 @@ def compare(
         else "Claude's is before the letter was written"
         if ctx.document_date is not None and theirs < ctx.document_date
         else "Claude's is already over"
-        if theirs < ctx.today <= ours
+        if theirs < ctx.today
         else None
     )
     keeps_theirs = reason is None
@@ -112,7 +112,9 @@ def compare(
         # as written: a letter's own rule (a rent increase's months to agree) would move it again
         own = compute_due(fixed, replace(ctx, letter_kind=None), postal_buffer_days=postal_buffer_days)
         steps += [step for step in own.steps if step.rule_id in _SENDING]
-        warnings += [warning for warning in own.warnings if warning not in warnings]
+        warnings += [
+            text for text in own.warnings if text.startswith(SENDING_TIME_PASSED) and text not in warnings
+        ]
         update = {"due_date": own.due_date, "send_by": own.send_by, "safe_date": own.safe_date}
     warnings.append(
         f"Ordnung counted {fmt_date(ours)}; Claude, working it out on its own, got {fmt_date(theirs)}. "

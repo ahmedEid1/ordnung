@@ -11,7 +11,7 @@ import { makeTestQueryClient, renderWithProviders } from "@/test/render";
 import { VerdictCard } from "./VerdictCard";
 import { DocumentWarnings } from "./Warnings";
 import { makeDetail, makeDoc, makeItem, makeReceipt } from "./fixtures";
-import { secondOpinion } from "./verdict";
+import { needsArrivalDate, secondOpinion } from "./verdict";
 import { spanCopy, spanDetails } from "./trace/copy";
 import type { TraceSpan } from "@/api/types";
 
@@ -121,6 +121,12 @@ describe("a to-do with two dates", () => {
 it("is nothing to ask about when the two agree, or when there was no second date", () => {
   expect(secondOpinion(doubted({ due_date: OURS }, { date: OURS }))).toBeNull();
   expect(secondOpinion(makeItem({}))).toBeNull();
+});
+
+it("doesn't ask when the letter arrived for a date the person set", () => {
+  const court = makeItem({ kind: "deadline", due_date: THEIRS, date_spec: { type: "relative", anchor: "receipt", nature: "objection" } as Item["date_spec"], computation: makeReceipt({}) });
+  expect(needsArrivalDate(court, { received_date: null })).toBe(true);
+  expect(needsArrivalDate({ ...court, due_date_source: "manual" }, { received_date: null })).toBe(false);
 });
 
 describe("How it was read", () => {

@@ -16,7 +16,7 @@ Items the person dated by hand (``due_date_source="manual"``) are never recomput
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from ordnung.db.store import Store
@@ -43,6 +43,7 @@ from ordnung.ingest.plan import (
     with_notice,
     with_payment_note,
 )
+from ordnung.ingest.second_date import two_dates
 from ordnung.ingest.verify import ground_evidence
 from ordnung.ingest.weekdays import WeekdaySlip, find_slip
 from ordnung.models import (
@@ -56,6 +57,7 @@ from ordnung.models import (
     Page,
 )
 from ordnung.recurrence import (
+    ROLLING_STATUSES,
     SCHEDULE_FIELDS,
     at_occurrence,
     keeps_later_date,
@@ -244,6 +246,24 @@ def recompute_document_items(
         )
         final = store.list_items(doc_id=document.id)
     return _changed_since(started, final, changed)
+
+
+def settle_over_second_dates(store: Store, today: date) -> None:
+    """The day's tick for a to-do that stands at Claude's earlier date (ADR 0026): once that day is over and
+    Ordnung's isn't, it moves to Ordnung's, as if the letter were read today — still "Please check"."""
+    over = store.list_items(status=ROLLING_STATUSES, to_date=today - timedelta(days=1), include_undated=False)
+    letters = {
+        item.doc_id
+        for item in over
+        if two_dates(item)
+        and (second := item.evidence[0].second) is not None
+        and second.date == item.due_date
+        and (second.ours or "") >= today.isoformat()
+    }
+    for doc_id in letters:
+        document = store.get_document(doc_id) if doc_id else None
+        if document is not None:
+            recompute_document_items(store, document, today)
 
 
 def _changed_since(started: dict[str, Item], final: Sequence[Item], changed: Sequence[Item]) -> list[Item]:

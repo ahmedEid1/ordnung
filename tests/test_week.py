@@ -1170,7 +1170,7 @@ def test_the_date_looking_right_never_vouches_for_the_amount_in_pay_this_week(st
     week = weekly_session(store, TODAY)
     (row,) = _step(week, "check").entries
     assert row.note == "Its date was read by AI from a photo — compare it with the paper letter."
-    _confirm(store, fine)
+    _confirm(store, fine, TODAY)
     week = weekly_session(store, TODAY)
     assert _step(week, "check").entries == []
     (pay,) = _step(week, "pay").entries
