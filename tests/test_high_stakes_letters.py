@@ -1351,6 +1351,19 @@ async def test_the_laws_date_stays_when_a_new_reading_calls_the_to_do_something_
         assert (action.due_date, action.title) == ("2026-10-13", title)
 
 
+async def test_the_new_rent_never_takes_the_date_to_consent_by(data_dir: Path) -> None:
+    """Both cite § 558b BGB, but the rent is a payment: with the law's to-do deleted, its date goes to nobody."""
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, RENT_INCREASE)
+        for law in _by_origin(api, doc_id)["rule"]:
+            await api.client.delete(f"/api/items/{law.id}")
+        shown = []
+        for received in ("2026-10-20", "2026-09-28"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            shown += [item.due_date for item in _by_origin(api, doc_id)["extracted"] if "rent" in item.title]
+        assert shown == ["2027-01-01", "2027-01-01"]  # by law; a repeating to-do never moves back
+
+
 async def test_a_letter_said_to_be_a_dismissal_later_gets_the_laws_to_do_beside_one_acted_on(
     data_dir: Path,
 ) -> None:

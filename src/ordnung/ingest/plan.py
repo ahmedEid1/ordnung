@@ -2379,22 +2379,19 @@ def _recounted(
     own = []
     for item in mine:
         counted, was = own_date(item), before.get(item.id)
+        cited = was.computation.rule_ids if was is not None and was.computation is not None else []
+        later = was is not None and _later_than_the_law(counted.due, was.due_date)
         ranks = {}
         for rule_id in unfiled if item.due_date_source != "manual" else ():
-            shown = (
-                was is not None
-                and was.computation is not None
-                and rule_id in was.computation.rule_ids
-                and _later_than_the_law(counted.due, was.due_date)
-            )
-            asks = shown or any(
-                duty_match(counted.spec, counted.rule_ids, title, rule_id)
-                for title in (item.title, titles.get(item.slot_key or "", ""))
-            )
-            if asks and item.status not in ROLLING_STATUSES:
+            asks = [(counted.rule_ids, item.title), (counted.rule_ids, titles.get(item.slot_key or "", ""))]
+            if rule_id in cited and rule_id not in counted.rule_ids:  # it showed the law's date
+                asks.append(([rule_id], ""))  # enough for a duty of its nature, whatever its titles say
+            if not any(duty_match(counted.spec, rules, title, rule_id) for rules, title in asks):
+                continue
+            if item.status not in ROLLING_STATUSES:
                 ranks[rule_id] = 3
-            elif asks:
-                ranks[rule_id] = 0 if shown else 1 if counted.open else 2
+            else:
+                ranks[rule_id] = 0 if later and rule_id in cited else 1 if counted.open else 2
         own.append(counted._replace(ranks=ranks))
     return own
 
