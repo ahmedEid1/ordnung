@@ -8,7 +8,7 @@ from typing import Any
 from anthropic import beta_async_tool
 from anthropic.lib.tools import ToolError
 from anthropic.types.beta import BetaContentBlockParam
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from .claude import EFFORT, FALLBACK, MODEL, ClaudeError, client, cost, readable_errors, system_prompt
 from .documents import for_claude, has_date, page_texts
@@ -50,6 +50,13 @@ class Result(BaseModel):
     reading: Reading
     claims: dict[str, Claim]
     cost: float
+
+    @field_validator("claims")
+    @classmethod
+    def _every_claim_gives_a_date(cls, claims: dict[str, Claim]) -> dict[str, Claim]:
+        for claim in claims.values():  # one stored by an older version may not
+            compute(claim)
+        return claims
 
 
 _TOOL = "Works out one deadline under German law and returns its date, the steps and an id.\n\nRules:\n" + "\n".join(

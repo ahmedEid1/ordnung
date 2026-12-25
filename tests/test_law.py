@@ -212,10 +212,18 @@ def test_counting_back_from_an_event():
         ("2027-02-23", (1, "business_days"), "2027-02-19"),  # Monday does, and the last day is no Sunday
         ("2027-02-23", (1, "werktage"), "2027-02-20"),
         ("2027-03-30", (1, "business_days"), "2027-03-24"),  # Easter: Thursday 25 March lies in between
+        ("2026-12-29", (2, "business_days"), "2026-12-22"),  # 28 and 23 December do, but many banks rest on the 24th
     ],
 )
 def test_counting_back_in_working_days(event, period, expected):
     assert due("letter_period_before", event=event, period=period, state="NW") == expected
+
+
+def test_a_holiday_that_only_some_towns_have_never_makes_a_date_later():
+    # 15 August is one in Munich, but not in all of Bavaria
+    assert due("letter_period_before", event="2028-08-17", period=(3, "werktage"), state="BY") == "2028-08-11"
+    facts = {"event": "2028-08-14", "period": (1, "werktage"), "counts_from": "event"}
+    assert due("letter_period", state="BY", **facts) == "2028-08-15"
 
 
 # What the letter says itself
@@ -245,6 +253,7 @@ def test_a_seized_account():
     # Served on the bank on Tue 12 Jan: changed by Fri 12 Feb, and the bank has until the fourth business day
     assert due("account_seized", "2027-01-13", "2027-01-12") == "2027-02-08"
     assert due("account_seized", "2027-01-15", "2027-01-14") == "2027-02-08"  # Sunday 14 Feb doesn't move
+    assert due("account_seized", "2026-11-25", "2026-11-24") == "2026-12-17"  # many banks rest on 24 December
 
 
 @pytest.mark.parametrize(
@@ -254,7 +263,10 @@ def test_a_seized_account():
         ("§§ 58, 70 Abs. 2 Satz 1 VwGO", "https://www.gesetze-im-internet.de/vwgo/__58.html"),
         ("§ 569 (3) Nr. 2 BGB", "https://www.gesetze-im-internet.de/bgb/__569.html"),
         ("§ 12 SächsKAG, § 122 AO", "https://www.gesetze-im-internet.de/ao_1977/__122.html"),
+        ("§ 312 g Abs. 1 BGB", "https://www.gesetze-im-internet.de/bgb/__312g.html"),
         ("§ 12 SächsKAG", None),
+        ("§ 41 (2) VwVfG NRW", None),
+        ("§ 1 VVG-InfoV", None),
         ("Art. 246 EGBGB", None),
     ],
 )
@@ -322,7 +334,7 @@ def test_a_later_arrival_never_gives_an_earlier_date(rule):
 
 @pytest.mark.parametrize("state", STATES)
 @pytest.mark.parametrize("unit", ["werktage", "business_days"])
-def test_counting_back_leaves_exactly_that_many_working_days(state, unit):
+def test_counting_back_leaves_that_many_working_days(state, unit):
     def works(day):
         return add(day - timedelta(1), 1, unit, state) == day
 
@@ -330,4 +342,5 @@ def test_counting_back_leaves_exactly_that_many_working_days(state, unit):
         start = date(2026, 1, 1) + timedelta(offset)
         last = before(start, 5, unit, state)
         between = [last + timedelta(days) for days in range(1, (start - last).days)]
-        assert (works(last), sum(map(works, between))) == (True, 5)
+        assert works(last)
+        assert 5 <= sum(map(works, between)) <= 7  # more only around a day that may not count

@@ -1,8 +1,10 @@
 """The whole way of a letter: from the upload to the calendar, over the web API."""
 
 import asyncio
+import json
 import sqlite3
 import time
+from contextlib import closing
 from datetime import date, timedelta
 
 import pytest
@@ -10,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from ordnung.app import create_app
 from ordnung.claude import ClaudeError
+from ordnung.law import Claim
 from ordnung.store import Store
 
 
@@ -163,16 +166,32 @@ def test_a_letter_stored_by_an_older_version_still_opens(web, fake_claude, tax_l
     assert web.get("/api/letters").json()[0]["next_step"] == "Go to the labour court"
 
 
-def test_a_letter_an_older_version_read_differently_can_be_read_again(web, fake_claude, tax_letter, tmp_path):
+@pytest.mark.parametrize(
+    "claim",
+    [
+        {"rule": "tax_objection"},  # facts that didn't exist yet are missing
+        dict.fromkeys(Claim.model_fields) | {"rule": "tax_objection"},  # the calculator no longer accepts them
+    ],
+)
+def test_a_letter_an_older_version_read_differently_can_be_read_again(web, fake_claude, tax_letter, tmp_path, claim):
     fake_claude.uses_deadline(rule="tax_objection", letter_date="2026-09-15")
     fake_claude.answers_with(reading(action(deadline="d1")))
     fake_claude.answers_with(reading())
     old, new = upload(web, tax_letter)["id"], upload(web, tax_letter)["id"]
-    with sqlite3.connect(tmp_path / "letters.db") as db:
-        db.execute("UPDATE letters SET result = json_remove(result, '$.claims.d1.law') WHERE id = ?", (old,))
-    assert [letter["status"] for letter in web.get("/api/letters").json()] in (["read", "failed"], ["failed", "read"])
-    assert "read it again" in web.get(f"/api/letters/{old}").json()["error"]
-    assert web.get(f"/api/letters/{new}").json()["status"] == "read"
+    url = f"/api/letters/{old}"
+    with closing(sqlite3.connect(tmp_path / "letters.db", isolation_level=None)) as db:
+        db.execute(
+            "UPDATE letters SET result = json_set(result, '$.claims.d1', json(?)) WHERE id = ?",
+            (json.dumps(claim), old),
+        )
+        assert {row["id"]: row["status"] for row in web.get("/api/letters").json()} == {old: "failed", new: "read"}
+        assert web.get("/api/calendar.ics").status_code == 200
+        assert "read it again" in web.get(url).json()["error"]
+        # While it is read again, and if that fails, the page says so
+        db.execute("UPDATE letters SET status = 'reading' WHERE id = ?", (old,))
+        assert web.get(url).json()["status"] == "reading"
+        db.execute("UPDATE letters SET status = 'failed', error = 'No key' WHERE id = ?", (old,))
+        assert web.get(url).json()["error"] == "No key"
 
 
 def test_a_claim_without_its_facts_never_gets_stored(web, fake_claude, tax_letter):

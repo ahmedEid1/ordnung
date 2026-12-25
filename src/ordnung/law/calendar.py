@@ -15,9 +15,9 @@ SATURDAY, SUNDAY = 5, 6
 
 
 @cache
-def _calendar(state: State | None) -> holidays.HolidayBase:
+def _calendar(state: State | None, categories: tuple[str, ...] = ("public",)) -> holidays.HolidayBase:
     # Without a state only the nationwide holidays count.
-    return holidays.country_holidays("DE", subdiv=state, language="en_US")
+    return holidays.country_holidays("DE", subdiv=state, language="en_US", categories=categories)
 
 
 def holiday(day: date, state: State | None) -> str | None:
@@ -42,6 +42,12 @@ def next_working_day(day: date, state: State | None) -> date:
 def _works(day: date, unit: Unit, state: State | None) -> bool:
     """*Werktage* are Monday to Saturday, business days Monday to Friday, both without public holidays."""
     return day.weekday() <= (SATURDAY if unit == "werktage" else SATURDAY - 1) and not holiday(day, state)
+
+
+def _works_everywhere(day: date, unit: Unit, state: State | None) -> bool:
+    """Leaves out holidays that only some towns of the state have, and the two days on which many banks rest."""
+    bank_holiday = unit == "business_days" and day.month == 12 and day.day in (24, 31)
+    return _works(day, unit, state) and not bank_holiday and day not in _calendar(state, ("public", "catholic"))
 
 
 def _last_of_month(year: int, month: int) -> int:
@@ -80,11 +86,14 @@ def add(day: date, amount: int, unit: Unit, state: State | None) -> date:
 
 
 def before(start: date, amount: int, unit: Unit, state: State | None) -> date:
-    """The last day after which a full period still lies before ``start`` begins (§§ 187, 188 BGB backwards)."""
+    """The last day after which a full period still lies before ``start`` begins (§§ 187, 188 BGB backwards).
+
+    A day that may not count as a working day is skipped here: counting back, that is the earlier and safe answer.
+    """
     if unit in ("werktage", "business_days"):
         amount += 1  # the last day is itself a working day
         while amount:
             start -= timedelta(days=1)
-            amount -= _works(start, unit, state)
+            amount -= _works_everywhere(start, unit, state)
         return start
     return add(start, -amount, unit, state) - timedelta(days=1)

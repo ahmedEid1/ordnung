@@ -15,7 +15,8 @@ _BOOKS = {
     "TzBfG": "tzbfg", "VVG": "vvg_2008", "VwGO": "vwgo", "VwVfG": "vwvfg", "WEG": "woeigg", "ZPO": "zpo",
 }  # fmt: skip
 # A section and the statute it belongs to, with nothing but its parts in between: "§ 122 (2) AO", "§§ 58 Abs. 2 VwGO"
-_CITATION = re.compile(rf"§\s?(\d+[a-z]?)\b[\d\s,.()a-zAHNS]*?\s({'|'.join(_BOOKS)})\b")
+# A state's own version ("VwVfG NRW") and a regulation ("VVG-InfoV") are other laws and get no link.
+_CITATION = re.compile(rf"§\s?(\d+(?:\s?[a-z]\b(?![.)]))?)\b[\d\s,.()a-zAHNS]*?\s({'|'.join(_BOOKS)})\b(?!-|\s[A-Z])")
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,10 @@ class Law:
 def law(name: str) -> Law:
     """``law("§ 122 (2) AO")``: the citation with its link to the official text."""
     found = _CITATION.search(name)
-    return Law(name, found and f"https://www.gesetze-im-internet.de/{_BOOKS[found[2]]}/__{found[1]}.html")
+    if found is None:
+        return Law(name, None)
+    section = "".join(found[1].split())
+    return Law(name, f"https://www.gesetze-im-internet.de/{_BOOKS[found[2]]}/__{section}.html")
 
 
 _WEEKEND = law("§ 193 BGB")
@@ -72,7 +76,7 @@ class Rule:
     advice: str | None = None
 
 
-_ARRIVED = "It must have arrived by this day; the postmark doesn't count."
+_ARRIVED = "What you send must have arrived by this day; the postmark doesn't count."
 _COURT = "This is a court deadline: if you miss it, you usually lose the right. Get legal advice in time. " + _ARRIVED
 
 RULES: dict[RuleId, Rule] = {

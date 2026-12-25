@@ -122,5 +122,8 @@ def _letter(row: sqlite3.Row) -> Letter:
     try:
         return Letter.model_validate(values, extra="ignore")
     except ValidationError:  # read by an older version, which stored other facts
-        error = "Ordnung has changed since this letter was read. Please read it again."
-        return Letter.model_validate(values | {"status": "failed", "error": error, "result": None})
+        values["result"] = None
+        if values["status"] == "read":
+            error = "Ordnung has changed since this letter was read. Please read it again."
+            values |= {"status": "failed", "error": error}
+        return Letter.model_validate(values)

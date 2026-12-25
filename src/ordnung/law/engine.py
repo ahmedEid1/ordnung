@@ -229,9 +229,8 @@ class _Calculation:
             raise LawError("end_of_month can't be counted backwards. Use months or days.")
         self._step("The event is on" if starts else "It ends on", event)
         day = self._before(event if starts else add(event, 1, "days", None), period)
-        return self._step(
-            f"At least {_words(period)} before" if period.amount else "The last day before", day, self.law
-        )
+        text = "The last day before" if starts else "The last day"
+        return self._step(f"At least {_words(period)} before" if period.amount else text, day, self.law)
 
     def _before(self, start: date, period: Period) -> date:
         states = [self.claim.state] if self.claim.state else STATES
