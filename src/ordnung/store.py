@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .reader import Result
 
@@ -119,4 +119,8 @@ def _letter(row: sqlite3.Row) -> Letter:
     values = dict(row)
     for column in ("result", "done"):
         values[column] = values[column] and json.loads(values[column])
-    return Letter.model_validate(values, extra="ignore")  # an older version may have stored more
+    try:
+        return Letter.model_validate(values, extra="ignore")
+    except ValidationError:  # read by an older version, which stored other facts
+        error = "Ordnung has changed since this letter was read. Please read it again."
+        return Letter.model_validate(values | {"status": "failed", "error": error, "result": None})

@@ -163,6 +163,18 @@ def test_a_letter_stored_by_an_older_version_still_opens(web, fake_claude, tax_l
     assert web.get("/api/letters").json()[0]["next_step"] == "Go to the labour court"
 
 
+def test_a_letter_an_older_version_read_differently_can_be_read_again(web, fake_claude, tax_letter, tmp_path):
+    fake_claude.uses_deadline(rule="tax_objection", letter_date="2026-09-15")
+    fake_claude.answers_with(reading(action(deadline="d1")))
+    fake_claude.answers_with(reading())
+    old, new = upload(web, tax_letter)["id"], upload(web, tax_letter)["id"]
+    with sqlite3.connect(tmp_path / "letters.db") as db:
+        db.execute("UPDATE letters SET result = json_remove(result, '$.claims.d1.law') WHERE id = ?", (old,))
+    assert [letter["status"] for letter in web.get("/api/letters").json()] in (["read", "failed"], ["failed", "read"])
+    assert "read it again" in web.get(f"/api/letters/{old}").json()["error"]
+    assert web.get(f"/api/letters/{new}").json()["status"] == "read"
+
+
 def test_a_claim_without_its_facts_never_gets_stored(web, fake_claude, tax_letter):
     fake_claude.uses_deadline(rule="letter_period", counts_from="delivered")  # no period, no date
     fake_claude.answers_with(reading(action(deadline="d1")))

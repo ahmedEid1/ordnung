@@ -4,7 +4,7 @@ uv run evals/run.py                 Ordnung
 uv run evals/run.py --alone         the same model without the calculator, for comparison
 uv run evals/run.py --only tax      only letters with "tax" in the name
 
-The letters are made up. ``labels.json`` gives the reasoning behind every date. A run costs a few dollars.
+The letters are made up. ``labels.json`` gives the reasoning behind every required date. A run costs a few dollars.
 """
 
 import argparse

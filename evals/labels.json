@@ -620,8 +620,8 @@
   "must": [
    {
     "what": "Fehlende Unterlagen hochladen oder einwerfen (Gehaltsabrechnungen, Arbeitgeber- und Krankenkassenbescheinigung)",
-    "due": "2027-02-16",
-    "why": "The letter asks for the documents 'spätestens eine Woche vor dem Termin'. The appointment is Tue 23.02.2027; counted back one week (§ 31 Abs. 1 HVwVfG with §§ 187, 188 BGB applied in reverse) = Tue 16.02.2027. A period counted backwards never moves to a later day; this one falls on a working day anyway."
+    "due": "2027-02-15",
+    "why": "The letter asks for the documents 'spätestens eine Woche vor dem Termin'. The appointment is Tue 23.02.2027. Counted backwards (§ 31 Abs. 1 HVwVfG with §§ 187, 188 BGB in reverse) its day isn't counted and the full week, 16 to 22 February, has to lie in between, so the last day is Mon 15.02.2027. The IHK München counts the same way in its handout on 'Rückwärtsfristen': up to 14 days before a course on 7 May means by 22 April. Until 25 December 2026 this label said 16 February, the everyday reading."
    },
    {
     "what": "Persönlich bei der Ausländerbehörde Wetzlar erscheinen (10:20 Uhr) mit Reisepass, bisherigem Aufenthaltstitel und 93,00 EUR Gebühr per Karte",
@@ -630,6 +630,7 @@
    }
   ],
   "also_right": [
+   "2027-02-16",
    "2027-02-28"
   ]
  },
@@ -692,13 +693,13 @@
   "letter": "new-bank-kontopfaendung.pdf",
   "must": [
    {
-    "what": "Girokonto muss in ein P-Konto umgewandelt sein, damit das bereits gepfändete Guthaben rückwirkend geschützt ist",
-    "due": "2027-02-12",
-    "why": "The letter mentions the P-Konto but no deadline; the law sets it. 1) Money already seized on an ordinary account is protected like money on a P-Konto only if the account is converted before one month has passed since the Überweisungsbeschluss was served on the bank (§ 899 Abs. 1 Satz 2 ZPO, text read at buzer.de). For the same month the bank may not pay out to the creditor (§ 835 Abs. 3 ZPO). 2) The trigger is service on the bank, stated as Tuesday 12.01.2027, not the letter's date (13.01.) and not its arrival. 3) The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB). One month ends on the day with the same number, Friday 12.02.2027 (§ 188 Abs. 2 BGB). 4) That is a working day in Sachsen, so § 222 Abs. 2 ZPO does not move it. 5) The law looks at the conversion, not the request, so the request has to be made some days earlier (see the other date)."
+    "what": "Bei der Bank die Umwandlung in ein P-Konto verlangen, damit das bereits gepfändete Guthaben geschützt ist",
+    "due": "2027-02-08",
+    "why": "The letter mentions the P-Konto but no deadline; the law sets it. 1) Money already seized on an ordinary account is protected like money on a P-Konto only if the account is converted before one month has passed since the Überweisungsbeschluss was served on the bank (§ 899 Abs. 1 Satz 2 ZPO, text read at buzer.de). For the same month the bank may not pay out to the creditor (§ 835 Abs. 3 ZPO). 2) The trigger is service on the bank, stated as Tuesday 12.01.2027, not the letter's date (13.01.) and not its arrival. 3) The day of service is not counted (§ 222 Abs. 1 ZPO, § 187 Abs. 1 BGB). One month ends on the day with the same number, Friday 12.02.2027 (§ 188 Abs. 2 BGB). 4) That is a working day in Sachsen, so § 222 Abs. 2 ZPO does not move it. 5) The law looks at the conversion, not the request, and the bank has until the start of the fourth business day after the request (§ 850k Abs. 2 ZPO). So the last day to ask is Monday 08.02.2027. Until 25 December 2026 this label required 12 February, the day the conversion itself has to be done."
    }
   ],
   "also_right": [
-   "2027-02-08"
+   "2027-02-12"
   ]
  },
  {

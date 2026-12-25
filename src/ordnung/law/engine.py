@@ -3,13 +3,14 @@
 Where the facts leave more than one day possible, it takes the earliest: a date that is too early costs nothing.
 """
 
+import re
 from collections.abc import Callable
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .calendar import STATES, State, Unit, add, day_off, latest_start, next_working_day
-from .rules import RULES, CountsFrom, Law, Period, Rule, RuleId, cited, law
+from .calendar import STATES, State, Unit, add, before, day_off, next_working_day
+from .rules import RULES, CountsFrom, Law, Period, Rule, RuleId, law
 
 
 class LawError(ValueError):
@@ -46,7 +47,7 @@ class Claim(BaseModel):
         description="For letter_period, other_law, authority_objection and authority_court_action; else only "
         "delivered, if an authority's decision was formally served. posted_*: 'nach Bekanntgabe'. delivered: 'nach "
         "Zugang/Erhalt/Zustellung'. event: the invoice date, the letter's date or another day (give event_date). "
-        "back_from: counted backwards from event_date."
+        "back_from_event: counted backwards from event_date."
     )
     state: State | None = Field(
         description="The Land whose holidays count: the one the authority or court is in; for a payment to a company, "
@@ -133,18 +134,17 @@ class _Calculation:
         if counts_from is None:
             raise LawError(f"{self.claim.rule} needs counts_from: what does the period count from?")
         if self.claim.rule == "other_law":
-            try:
-                self.law = cited(self.claim.law or "")
-            except ValueError as error:
-                raise LawError("other_law needs law: the provision that sets the period.") from error
-        if counts_from == "back_from":
-            return self._backwards()
+            if not re.search(r"\d", self.claim.law or ""):
+                raise LawError("other_law needs law: the provision that sets the period.")
+            self.law = law(self.claim.law or "")
+        if counts_from in ("back_from_event", "back_from_end"):
+            return self._backwards(starts=counts_from == "back_from_event")
         start: Callable[[], date | None] = {
             "posted_tax": self._deemed_delivery,
             "posted_social": self._deemed_delivery,
             "posted_authority": self._deemed_delivery,
             "delivered": lambda: self._delivery(self.claim.event_date),
-            "event": lambda: self._step("The period starts", self._event()),
+            "event": lambda: self._step("The period starts after this day", self._event()),
         }[counts_from]
         self.counts_from = counts_from
         self._period()  # complains now, not only once the day of arrival is known
@@ -215,21 +215,31 @@ class _Calculation:
         period = self._period()
         end = add(start, *period, self.claim.state)
         self._step(f"{_words(period)} later", end, self.law)
+        if self.rule.lead:
+            day = self._before(add(end, 1, "days", None), self.rule.lead)
+            return self._step(f"{_words(self.rule.lead)} earlier, as it can take that long", day, self.rule.lead_law)
         return self._moved(end, self.rule.moves) if self.rule.moves else end
 
-    def _backwards(self) -> date:
-        event = self._step("Counted back from", self._event())
-        period = self._period()
+    def _backwards(self, *, starts: bool) -> date:
+        event, period = self._event(), self._period()
+        if period.unit == "end_of_month":
+            raise LawError("end_of_month can't be counted backwards. Use months or days.")
+        self._step("The event is on" if starts else "It ends on", event)
+        day = self._before(event if starts else add(event, 1, "days", None), period)
+        return self._step(
+            f"At least {_words(period)} before" if period.amount else "The last day before", day, self.law
+        )
+
+    def _before(self, start: date, period: Period) -> date:
         states = [self.claim.state] if self.claim.state else STATES
-        day = min(latest_start(event, *period, state) for state in states)
-        return self._step(f"{_words(period)} before", day, self.law)
+        return min(before(start, *period, state) for state in states)
 
     def _register_as_job_seeking(self) -> date | None:
         """Three months before the job ends; where that day had passed when the letter came, within three days."""
         self.depends_on_arrival = True
         learned = self.arrived_on or self.claim.letter_date
         if self.claim.event_date:
-            by = self._backwards()
+            by = self._backwards(starts=False)
             if learned is None or learned <= by:
                 return by
             self.steps.clear()

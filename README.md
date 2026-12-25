@@ -22,7 +22,7 @@ flowchart LR
     P -- "ask for instalments" --> R["<b>Claude</b> writes<br/>the German reply"]
 ```
 
-- **Every date can be checked.** The page shows each step, the law behind it with a link, and the sentence of the letter it rests on, marked in the letter itself if it is a PDF with text.
+- **Every date can be checked.** The page shows each step, the law behind it (with a link if it is one of the usual statutes), and the sentence of the letter it rests on, marked in the letter itself if it is a PDF with text.
 - **When it is unclear, the earlier date wins.** Too early costs nothing; too late can cost the case.
 - **Facts are stored, dates aren't.** Enter the day a letter arrived and every date is worked out again at once, without asking Claude.
 - **A letter can't give orders.** While reading, Claude has a single tool, and all it can do is calculate.
@@ -36,9 +36,9 @@ Tried once on 30 letters that played no part in building it, with 37 dates to fi
 | Ordnung | 36 of 37 | 0 |
 | The same model without the calculator | 37 of 37 | 0 |
 
-So the calculator doesn't make Claude more accurate. It makes the date something you can check, correct and rely on to stay the same. The one miss was two days early, on purpose: the law was unclear.
+So the calculator doesn't make Claude more accurate. It makes the date something you can check, correct and rely on to stay the same. The one miss was two days early: for a bill that mixes property tax with another local tax, Ordnung takes the earlier of two possible days.
 
-<sub>The letters are made up, and the right dates come from two separate Claude sessions that had to agree, not from a lawyer. An earlier set of 24 new letters went 25 of 29 against 27 of 29; the rules were improved after that. All 103 letters and the reasoning behind each date are in [`evals/`](evals).</sub>
+<sub>The letters are made up, and the right dates come from two separate Claude sessions that had to agree, not from a lawyer. An earlier set of 24 new letters went 25 of 29 against 27 of 29; the rules were improved after that, and the explanations again after this one. All 103 letters and the reasoning behind each required date are in [`evals/`](evals).</sub>
 
 ## Run it
 

@@ -39,6 +39,11 @@ def next_working_day(day: date, state: State | None) -> date:
     return day
 
 
+def _works(day: date, unit: Unit, state: State | None) -> bool:
+    """*Werktage* are Monday to Saturday, business days Monday to Friday, both without public holidays."""
+    return day.weekday() <= (SATURDAY if unit == "werktage" else SATURDAY - 1) and not holiday(day, state)
+
+
 def _last_of_month(year: int, month: int) -> int:
     return monthrange(year, month)[1]
 
@@ -52,8 +57,8 @@ def _add_months(day: date, months: int) -> date:
 def add(day: date, amount: int, unit: Unit, state: State | None) -> date:
     """The day a period of ``amount`` ``unit`` ends that was set off by an event on ``day``.
 
-    The event's own day isn't counted (§ 187 (1) BGB). *Werktage* are Monday to Saturday, business days Monday to
-    Friday, both without public holidays. ``end_of_month`` is the last day of the month ``amount`` months later.
+    The event's own day isn't counted (§ 187 (1) BGB). ``end_of_month`` is the last day of the month ``amount``
+    months later.
     """
     match unit:
         case "days":
@@ -68,16 +73,18 @@ def add(day: date, amount: int, unit: Unit, state: State | None) -> date:
             later = _add_months(day.replace(day=1), amount)
             return later.replace(day=_last_of_month(later.year, later.month))
         case "werktage" | "business_days":
-            last = SATURDAY if unit == "werktage" else SATURDAY - 1
             while amount:
                 day += timedelta(days=1)
-                amount -= day.weekday() <= last and not holiday(day, state)
+                amount -= _works(day, unit, state)
             return day
 
 
-def latest_start(limit: date, amount: int, unit: Unit, state: State | None) -> date:
-    """The last day from which a full period still ends by ``limit``: how a period is counted backwards."""
-    day = limit
-    while add(day, amount, unit, state) > limit:
-        day -= timedelta(days=1)
-    return day
+def before(start: date, amount: int, unit: Unit, state: State | None) -> date:
+    """The last day after which a full period still lies before ``start`` begins (§§ 187, 188 BGB backwards)."""
+    if unit in ("werktage", "business_days"):
+        amount += 1  # the last day is itself a working day
+        while amount:
+            start -= timedelta(days=1)
+            amount -= _works(start, unit, state)
+        return start
+    return add(start, -amount, unit, state) - timedelta(days=1)

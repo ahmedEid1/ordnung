@@ -5,7 +5,8 @@ from datetime import date, timedelta
 import pytest
 
 from ordnung.law import RULES, STATES, Claim, LawError, Receipt, compute
-from ordnung.law.calendar import add, latest_start
+from ordnung.law.calendar import add, before
+from ordnung.law.rules import law
 
 
 def receipt(
@@ -105,7 +106,7 @@ def test_delivery_depends_on_the_kind_of_decision():
         ("tax_court_action", ["§ 122 (2) AO", "§ 47 (1) FGO", "§ 222 (2) ZPO"]),
         ("social_objection", ["§ 37 (2) SGB X", "§ 84 (1) SGG", "§ 26 (3) SGB X"]),
         ("social_court_action", ["§ 37 (2) SGB X", "§ 87 (1) SGG", "§ 64 (3) SGG"]),
-        ("authority_objection", ["§ 41 (2) VwVfG", "§ 70 (1) VwGO", "§ 31 (3) VwVfG"]),
+        ("authority_objection", ["§ 41 (2) VwVfG", "§ 70 (1) VwGO", "§ 222 (2) ZPO"]),
         ("authority_court_action", ["§ 41 (2) VwVfG", "§ 74 (1) VwGO", "§ 222 (2) ZPO"]),
     ],
 )
@@ -195,11 +196,26 @@ def test_contract_notice(ends, expected):
 
 
 def test_counting_back_from_an_event():
-    assert due("letter_period_before", event="2027-01-14", period=(2, "weeks")) == "2026-12-31"
-    assert due("letter_period_before", event="2026-10-06", period=(1, "months")) == "2026-09-06"
-    assert due("letter_period_before", event="2026-10-06", period=(1, "days")) == "2026-10-05"
-    assert due("letter_period_before", event="2027-02-23", period=(3, "werktage"), state="NW") == "2027-02-19"
+    # The full period lies in between: the 14 days before 7 May start on 23 April, so 22 April is the last day
+    assert due("letter_period_before", event="2027-05-07", period=(14, "days")) == "2027-04-22"
+    assert due("letter_period_before", event="2027-01-14", period=(2, "weeks")) == "2026-12-30"
+    assert due("letter_period_before", event="2026-10-06", period=(1, "months")) == "2026-09-05"
+    assert due("letter_period_before", event="2027-02-28", period=(1, "months")) == "2027-01-27"
+    assert due("letter_period_before", event="2026-10-06", period=(0, "days")) == "2026-10-05"
     assert due("energy_price_exit", event="2027-01-01") == "2026-12-31"
+
+
+@pytest.mark.parametrize(
+    ("event", "period", "expected"),
+    [
+        ("2027-02-24", (1, "business_days"), "2027-02-22"),  # Tuesday lies in between
+        ("2027-02-23", (1, "business_days"), "2027-02-19"),  # Monday does, and the last day is no Sunday
+        ("2027-02-23", (1, "werktage"), "2027-02-20"),
+        ("2027-03-30", (1, "business_days"), "2027-03-24"),  # Easter: Thursday 25 March lies in between
+    ],
+)
+def test_counting_back_in_working_days(event, period, expected):
+    assert due("letter_period_before", event=event, period=period, state="NW") == expected
 
 
 # What the letter says itself
@@ -226,16 +242,20 @@ def test_period_in_the_letter(period, start, expected):
 
 
 def test_a_seized_account():
-    # Served on the bank on Thu 14 Jan; a Sunday, and it doesn't move: the bank would pay out on Monday
-    assert due("account_seized", "2027-01-15", "2027-01-14") == "2027-02-14"
+    # Served on the bank on Tue 12 Jan: changed by Fri 12 Feb, and the bank has until the fourth business day
+    assert due("account_seized", "2027-01-13", "2027-01-12") == "2027-02-08"
+    assert due("account_seized", "2027-01-15", "2027-01-14") == "2027-02-08"  # Sunday 14 Feb doesn't move
 
 
 @pytest.mark.parametrize(
     ("cited", "url"),
     [
         ("§ 66 (2) SGG", "https://www.gesetze-im-internet.de/sgg/__66.html"),
+        ("§§ 58, 70 Abs. 2 Satz 1 VwGO", "https://www.gesetze-im-internet.de/vwgo/__58.html"),
+        ("§ 569 (3) Nr. 2 BGB", "https://www.gesetze-im-internet.de/bgb/__569.html"),
+        ("§ 12 SächsKAG, § 122 AO", "https://www.gesetze-im-internet.de/ao_1977/__122.html"),
         ("§ 12 SächsKAG", None),
-        ("§§ 58, 70 VwGO", None),
+        ("Art. 246 EGBGB", None),
     ],
 )
 def test_a_law_that_claude_names(cited, url):
@@ -245,6 +265,12 @@ def test_a_law_that_claude_names(cited, url):
     assert str(found.due) == "2028-01-18"
     assert (found.steps[-1].law.name, found.steps[-1].law.url) == (cited, url)
     assert "Claude named the law" in found.notes[-1]
+
+
+def test_every_rule_links_its_law():
+    laws = [found for rule in RULES.values() for found in (rule.law, rule.moves, rule.lead_law) if found]
+    assert all(found.url for found in laws)
+    assert law("§ 122 (2) AO").url == "https://www.gesetze-im-internet.de/ao_1977/__122.html"
 
 
 # What can go wrong
@@ -263,6 +289,7 @@ def test_a_law_that_claude_names(cited, url):
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (9000, "days")}),
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (-3, "days")}),
         ("contract_notice", {"event": "2026-12-31"}),
+        ("letter_period_before", {"event": "2026-12-31", "period": (1, "end_of_month")}),
         ("account_seized", {"letter": "2026-09-01"}),
         ("other_law", {"letter": "2026-09-01", "counts_from": "delivered", "period": (1, "months")}),
         ("other_law", {"letter": "2026-09-01", "counts_from": "delivered", "period": (1, "months"), "law": "maybe"}),
@@ -278,7 +305,7 @@ def test_a_later_arrival_never_gives_an_earlier_date(rule):
     """And a claim that once gave a date never fails later, whatever arrival day the reader enters."""
     facts = {"letter": "2026-09-01", "event": "2027-03-31", "period": (3, "weeks"), "counts_from": "delivered"}
     facts |= {"law": "§ 517 ZPO"}
-    if RULES[rule].counts_from not in ("event", "back_from") and rule != "printed_date":
+    if RULES[rule].counts_from not in ("event", "back_from_event", "back_from_end") and rule != "printed_date":
         facts["event"] = None
     days = [date(2026, 8, 20) + timedelta(days) for days in range(0, 400, 7)]
     dates = [receipt(rule, arrived=str(day), **facts).due for day in days]
@@ -288,9 +315,13 @@ def test_a_later_arrival_never_gives_an_earlier_date(rule):
 
 
 @pytest.mark.parametrize("state", STATES)
-def test_counting_back_is_the_mirror_of_counting_forward(state):
-    for offset in range(0, 366, 5):
-        limit = date(2026, 1, 1) + timedelta(offset)
-        for amount, unit in [(2, "weeks"), (5, "werktage"), (5, "business_days")]:
-            start = latest_start(limit, amount, unit, state)
-            assert add(start, amount, unit, state) <= limit < add(start + timedelta(1), amount, unit, state)
+@pytest.mark.parametrize("unit", ["werktage", "business_days"])
+def test_counting_back_leaves_exactly_that_many_working_days(state, unit):
+    def works(day):
+        return add(day - timedelta(1), 1, unit, state) == day
+
+    for offset in range(0, 366, 3):
+        start = date(2026, 1, 1) + timedelta(offset)
+        last = before(start, 5, unit, state)
+        between = [last + timedelta(days) for days in range(1, (start - last).days)]
+        assert (works(last), sum(map(works, between))) == (True, 5)

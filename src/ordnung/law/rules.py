@@ -10,15 +10,17 @@ from typing import Literal, NamedTuple, get_args
 from .calendar import Unit
 
 _BOOKS = {
-    "AO": "ao_1977", "BGB": "bgb", "EnWG": "enwg_2005", "FGO": "fgo", "KSchG": "kschg", "OWiG": "owig_1968",
-    "SGB III": "sgb_3", "SGB X": "sgb_10", "SGG": "sgg", "StPO": "stpo", "TKG": "tkg_2021", "TzBfG": "tzbfg",
-    "VVG": "vvg_2008", "VwGO": "vwgo", "VwVfG": "vwvfg", "ZPO": "zpo",
+    "AO": "ao_1977", "BEEG": "beeg", "BGB": "bgb", "EnWG": "enwg_2005", "FGO": "fgo", "KSchG": "kschg",
+    "OWiG": "owig_1968", "SGB III": "sgb_3", "SGB X": "sgb_10", "SGG": "sgg", "StPO": "stpo", "TKG": "tkg_2021",
+    "TzBfG": "tzbfg", "VVG": "vvg_2008", "VwGO": "vwgo", "VwVfG": "vwvfg", "WEG": "woeigg", "ZPO": "zpo",
 }  # fmt: skip
+# A section and the statute it belongs to, with nothing but its parts in between: "§ 122 (2) AO", "§§ 58 Abs. 2 VwGO"
+_CITATION = re.compile(rf"§\s?(\d+[a-z]?)\b[\d\s,.()a-zAHNS]*?\s({'|'.join(_BOOKS)})\b")
 
 
 @dataclass(frozen=True)
 class Law:
-    """A section of a statute, and where to read it."""
+    """A section of a statute, and where to read it if the statute is in the list above."""
 
     name: str
     url: str | None
@@ -26,21 +28,8 @@ class Law:
 
 def law(name: str) -> Law:
     """``law("§ 122 (2) AO")``: the citation with its link to the official text."""
-    found = re.fullmatch(r"§ (\d+[a-z]?)(?: \([\da-z]+\))? (.+)", name)
-    if found is None:
-        raise ValueError(f"not a citation: {name}")
-    section, book = found.groups()
-    return Law(name, f"https://www.gesetze-im-internet.de/{_BOOKS[book]}/__{section}.html")
-
-
-def cited(name: str) -> Law:
-    """A citation that isn't in the table below, with a link if its statute is known."""
-    if not re.match(r"(§§?|Art\.) ?\d", name):
-        raise ValueError(f"not a citation: {name}")
-    try:
-        return law(name)
-    except (KeyError, ValueError):
-        return Law(name, None)
+    found = _CITATION.search(name)
+    return Law(name, found and f"https://www.gesetze-im-internet.de/{_BOOKS[found[2]]}/__{found[1]}.html")
 
 
 _WEEKEND = law("§ 193 BGB")
@@ -57,7 +46,8 @@ CountsFrom = Literal[
     "posted_authority",  # … any other authority
     "delivered",  # the day it was formally served or reached the mailbox
     "event",  # another day the letter names
-    "back_from",  # counted backwards from an event or a contract's last day
+    "back_from_event",  # counted backwards: before an event starts
+    "back_from_end",  # counted backwards: before the end of a contract's last day
 ]
 
 RuleId = Literal[
@@ -77,10 +67,14 @@ class Rule:
     counts_from: CountsFrom | None = None  #: None: the letter decides
     period: Period | None = None  #: None: the letter decides
     moves: Law | None = _WEEKEND  #: why an end on a weekend or holiday moves on; None: it doesn't
+    lead: Period | None = None  #: how long the other side may take, so that much earlier is the last day
+    lead_law: Law | None = None
     advice: str | None = None
 
 
-_COURT = "This is a court deadline. If you miss it, you usually lose the right. Get legal advice in time."
+_ARRIVED = "It must have arrived by this day; the postmark doesn't count."
+_ON_PAPER = _ARRIVED + " A plain email isn't enough."
+_COURT = "This is a court deadline: if you miss it, you usually lose the right. Get legal advice in time. " + _ON_PAPER
 
 RULES: dict[RuleId, Rule] = {
     # Decisions of authorities: one month from the day the letter counts as delivered
@@ -90,6 +84,7 @@ RULES: dict[RuleId, Rule] = {
         "posted_tax",
         Period(1, "months"),
         moves=law("§ 108 (3) AO"),
+        advice=_ARRIVED,
     ),
     "tax_court_action": Rule(
         "Klage to the Finanzgericht, after an Einspruchsentscheidung.",
@@ -106,6 +101,7 @@ RULES: dict[RuleId, Rule] = {
         "posted_social",
         Period(1, "months"),
         moves=law("§ 26 (3) SGB X"),
+        advice=_ON_PAPER,
     ),
     "social_court_action": Rule(
         "Klage to the Sozialgericht, usually after a Widerspruchsbescheid.",
@@ -122,7 +118,8 @@ RULES: dict[RuleId, Rule] = {
         "broadcasting fee (Rundfunkbeitrag), municipal fees and other local taxes.",
         law("§ 70 (1) VwGO"),
         period=Period(1, "months"),
-        moves=law("§ 31 (3) VwVfG"),
+        moves=law("§ 222 (2) ZPO"),
+        advice=_ON_PAPER,
     ),
     "authority_court_action": Rule(
         "Klage to the Verwaltungsgericht. counts_from: delivered if the letter is a Widerspruchsbescheid, which is "
@@ -139,6 +136,7 @@ RULES: dict[RuleId, Rule] = {
         "delivered",
         Period(2, "weeks"),
         moves=law("§ 43 (2) StPO"),
+        advice=_ARRIVED,
     ),
     "penal_order_objection": Rule(
         "Einspruch against a Strafbefehl.",
@@ -185,7 +183,7 @@ RULES: dict[RuleId, Rule] = {
         "Every dismissal and every fixed-term job that ends: registering with the Agentur für Arbeit, even if the "
         "letter doesn't mention it. event_date: the job's last day.",
         law("§ 38 (1) SGB III"),
-        "back_from",
+        "back_from_end",
         Period(3, "months"),
         moves=None,
         advice="Registering late can cost a week of unemployment benefit. Online or by phone is enough.",
@@ -203,7 +201,7 @@ RULES: dict[RuleId, Rule] = {
         "The landlord gives the tenant ordinary notice (Kündigung), even if the letter doesn't mention an objection. "
         "event_date: the tenancy's last day.",
         law("§ 574b (2) BGB"),
-        "back_from",
+        "back_from_end",
         Period(2, "months"),
         moves=None,
         advice="Your objection must have arrived by this day, in writing. A tenants' association can help.",
@@ -217,12 +215,15 @@ RULES: dict[RuleId, Rule] = {
     # Money, contracts and family
     "account_seized": Rule(
         "A bank says the reader's account is seized (Pfändung), even if the letter names no deadline: until then, "
-        "turning it into a P-Konto also protects the money already on it. event_date: the day the bank was served.",
+        "turning it into a P-Konto also protects the money already on it. event_date: the day the bank was served, "
+        "if the letter prints it. If not, don't call this: the action is to ask the bank today, without a deadline.",
         law("§ 899 (1) ZPO"),
         "event",
         Period(1, "months"),
         moves=None,
-        advice="Ask the bank at once: it can take until the fourth working day to change the account.",
+        lead=Period(4, "business_days"),
+        lead_law=law("§ 850k (2) ZPO"),
+        advice="Ask the bank today. Until the account is changed, you can't use the money.",
     ),
     "withdrawal": Rule(
         "Widerruf of a contract made online, by phone or at the door. event_date: the day of the contract, or the "
@@ -237,14 +238,15 @@ RULES: dict[RuleId, Rule] = {
         law("§ 1944 (1) BGB"),
         "delivered",
         Period(6, "weeks"),
-        advice="The six weeks may have begun earlier: on the day you learned that you inherit. " + _COURT,
+        advice="The six weeks may have begun earlier: on the day you learned that you inherit. You must declare it in "
+        "person at the court or have your signature certified by a notary; a letter or an email isn't enough.",
     ),
     "energy_price_exit": Rule(
         "An electricity or gas supplier raises its price (optional for the reader). event_date: the first day of "
         "the new price.",
         law("§ 41 (5) EnWG"),
-        "back_from",
-        Period(1, "days"),
+        "back_from_event",
+        Period(0, "days"),
         moves=None,
     ),
     "phone_price_exit": Rule(
@@ -264,7 +266,8 @@ RULES: dict[RuleId, Rule] = {
     "other_law": Rule(
         "A period set by a law that no rule above covers. Give law, period and counts_from.",
         advice="Ordnung has no rule for this one: Claude named the law and the period, and only the counting is "
-        "checked. Read the law or ask for advice before you rely on the date.",
+        "checked. Read the law or ask for advice before you rely on the date. If it was moved on from a weekend or "
+        "holiday, be ready before that: a few laws don't allow it.",
     ),
     # What the letter itself says
     "printed_date": Rule(
@@ -279,16 +282,16 @@ RULES: dict[RuleId, Rule] = {
     ),
     "letter_period_before": Rule(
         "The letter counts back from an event ('at least two weeks before the course starts'). Give period. "
-        "event_date: the day of the event.",
+        "'a day before at the latest' means the day before, so 0 days. event_date: the day of the event.",
         law("§ 188 BGB"),
-        "back_from",
+        "back_from_event",
         moves=None,
     ),
     "contract_notice": Rule(
         "The last day a cancellation must arrive to end a contract at the end of its term (optional for the "
         "reader). Give the notice period as period; event_date: the term's last day.",
         law("§ 130 (1) BGB"),
-        "back_from",
+        "back_from_end",
         moves=None,
     ),
 }
