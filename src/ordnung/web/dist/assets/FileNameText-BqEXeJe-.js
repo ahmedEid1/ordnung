@@ -1,0 +1,1 @@
+import{d as e,n as t,o as n,u as r}from"./index-CoWEc-gp.js";var i=e(r(),1),a=t();function o({name:e}){let t=e.split(`_`).map(e=>n(e.replace(/\d+(?:-\d+)+/g,e=>e.replace(/-/g,`‑`))));return(0,a.jsx)(a.Fragment,{children:t.map((e,t)=>(0,a.jsxs)(i.Fragment,{children:[t?(0,a.jsxs)(a.Fragment,{children:[`_`,(0,a.jsx)(`wbr`,{})]}):null,e]},t))})}export{o as t};
