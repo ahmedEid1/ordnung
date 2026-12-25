@@ -19,6 +19,10 @@ class Todo(BaseModel):
     marks: list[Mark] = []  #: where the quote stands in the letter; empty if its text couldn't be found
 
 
+class PaymentView(Payment):
+    iban_ok: bool  #: the check digits fit; if not, a digit was misread or misprinted
+
+
 class LetterView(BaseModel):
     id: int
     status: str
@@ -31,7 +35,7 @@ class LetterView(BaseModel):
     letter_date: date | None = None
     summary: str = ""
     todos: list[Todo] = []
-    payment: Payment | None = None
+    payment: PaymentView | None = None
     warnings: list[str] = []
     reply_ideas: list[str] = []
     cost: float = 0
@@ -71,8 +75,15 @@ def letter_view(letter: Letter, pdf: bytes) -> LetterView:
     if letter.result is None:
         return view
     todos = [todo.model_copy(update={"marks": find(pdf, todo.action.quote)}) for todo in _todos(letter)]
-    reading = letter.result.reading.model_copy()
-    return view.model_copy(update={**dict(reading), "todos": todos, "cost": letter.result.cost})
+    reading, payment = letter.result.reading, letter.result.reading.payment
+    checked = payment and PaymentView(**dict(payment), iban_ok=_iban_ok(payment.iban or ""))
+    return view.model_copy(update={**dict(reading), "todos": todos, "payment": checked, "cost": letter.result.cost})
+
+
+def _iban_ok(iban: str) -> bool:
+    """The check of ISO 13616: the first four characters go last, letters become numbers, and 1 is left over."""
+    code = "".join(iban.split()).upper()
+    return code.isalnum() and code.isascii() and int("".join(str(int(c, 36)) for c in code[4:] + code[:4])) % 97 == 1
 
 
 def letter_rows(letters: list[Letter]) -> list[LetterRow]:

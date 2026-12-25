@@ -65,9 +65,7 @@ _TOOL = "Works out one deadline under German law and returns its date, the steps
 )
 
 
-async def read(
-    pdf: bytes, *, language: str = "English", arrived_on: date | None = None, on_deadline: OnDeadline | None = None
-) -> Result:
+async def read(pdf: bytes, *, language: str = "English", on_deadline: OnDeadline | None = None) -> Result:
     """What the letter says and wants, explained in ``language``. ``on_deadline`` hears of each date as it is found."""
     texts = await asyncio.to_thread(page_texts, pdf)
     claims: dict[str, Claim] = {}
@@ -75,7 +73,7 @@ async def read(
     async def deadline(**facts: Any) -> str:
         try:
             claim = Claim.model_validate(facts)
-            receipt = compute(claim, arrived_on)
+            receipt = compute(claim)
             if receipt.due and claim.letter_date and receipt.due < claim.letter_date:
                 raise LawError(f"This gives {receipt.due}, before the letter was written. Check the dates.")
         except (LawError, ValidationError) as error:

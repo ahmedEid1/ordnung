@@ -122,10 +122,8 @@ def test_a_reply(web, fake_claude, tax_letter):
     assert "minute" in refused.json()["detail"]
 
 
-def test_wrong_input_is_refused(web, fake_claude, tax_letter):
+def test_wrong_input_is_refused(web):
     tomorrow = str(date.today() + timedelta(1))
-    files = {"files": ("letter.pdf", tax_letter)}
-    assert web.post("/api/letters", files=files, data={"arrived_on": tomorrow}).status_code == 422
     assert web.post("/api/letters", files={"files": ("a.txt", b"hello")}).status_code == 422
     assert web.patch("/api/letters/1", json={"arrived_on": tomorrow}).status_code == 422
     assert web.patch("/api/letters/1", json={"done": [1]}).status_code == 404
@@ -139,6 +137,6 @@ def test_other_websites_are_kept_out(web):
 
 
 def test_a_reading_cut_off_by_a_restart_can_be_repeated(tmp_path, tax_letter):
-    Store(tmp_path / "letters.db").add(tax_letter, "English", None)
+    Store(tmp_path / "letters.db").add(tax_letter, "English")
     (letter,) = Store(tmp_path / "letters.db").all()  # the app starts again
     assert letter.status == "failed"

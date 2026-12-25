@@ -182,11 +182,7 @@ class _Calculation:
         if self.arrived_on:
             return self._step("Arrived, as you said", self.arrived_on)
         if self.claim.letter_date:
-            self.notes.append(
-                "Counted from the letter's own date, the earliest possible day. Enter the day it arrived for the "
-                "exact date."
-            )
-            return self._step("Letter dated", self.claim.letter_date)
+            return self._step("Letter dated, so it can't have arrived earlier", self.claim.letter_date)
         self.notes.append("Enter the day the letter arrived to get the date.")
         return None
 

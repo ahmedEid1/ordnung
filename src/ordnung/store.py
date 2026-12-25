@@ -64,13 +64,10 @@ class Store:
         finally:
             db.close()
 
-    def add(self, pdf: bytes, language: str, arrived_on: date | None) -> int:
+    def add(self, pdf: bytes, language: str) -> int:
         with self._open() as db:
-            row = db.execute(
-                "INSERT INTO letters (pdf, language, arrived_on) VALUES (?, ?, ?) RETURNING id",
-                (pdf, language, arrived_on and arrived_on.isoformat()),
-            ).fetchone()
-            return int(row["id"])
+            sql = "INSERT INTO letters (pdf, language) VALUES (?, ?) RETURNING id"
+            return int(db.execute(sql, (pdf, language)).fetchone()["id"])
 
     def all(self) -> list[Letter]:
         with self._open() as db:

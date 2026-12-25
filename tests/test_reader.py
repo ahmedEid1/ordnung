@@ -62,7 +62,7 @@ def test_the_date_comes_from_the_calculator(fake_claude, tax_letter):
 def test_every_letter_shares_a_cached_beginning(fake_claude, tax_letter, photo):
     for letter, language in ((tax_letter, "English"), (tax_letter, "Polski")):
         fake_claude.answers_with({**READING, "actions": []})
-        asyncio.run(read(letter, language=language, arrived_on=date(2026, 12, 19)))
+        asyncio.run(read(letter, language=language))
     first, second = fake_claude.requests
     assert (first["tools"], first["system"]) == (second["tools"], second["system"])
     assert first["system"][0]["cache_control"] == {"type": "ephemeral"}

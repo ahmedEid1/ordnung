@@ -1,1 +1,57 @@
-# Ordnung
+<h1><img src="web/public/logo.svg" width="34" align="top" alt=""> Ordnung</h1>
+
+**Drop in a German letter. See what it wants, by when, and why, in your own language. Then answer it in German.**
+
+Official letters in Germany come with deadlines, and the date is often not printed: "within one month of notification". Which day that is depends on the kind of authority, the day of posting, the weekday and the holidays of the state. Miss it, and you may lose a right for good.
+
+## The idea: Claude never writes a date
+
+A language model is good at reading a letter. It is not reliable at counting days under German law, and a wrong date looks as convincing as a right one. So the work is split:
+
+```mermaid
+flowchart LR
+    L["Letter<br/>PDF or photos"] --> C["<b>Claude</b> reads<br/>which rule applies,<br/>which facts are printed"]
+    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>22 rules as data,<br/>16 state calendars"]
+    K -- "date, steps, law" --> C
+    C --> P["<b>Page</b><br/>what to do, by when,<br/>the quote behind it"]
+    P -- "it arrived on Tuesday" --> K
+    P -- "ask for instalments" --> R["<b>Claude</b> writes<br/>the German reply"]
+```
+
+- **Every date can be checked.** The page shows each step, the law behind it with a link, and the sentence of the letter marked on the page.
+- **When it is unclear, the earlier date wins.** Too early costs nothing; too late can cost the case.
+- **Facts are stored, dates aren't.** Enter the day a letter arrived and every date is worked out again at once, without asking Claude.
+- **A letter can't give orders.** While reading, Claude has a single tool, and all it can do is calculate.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) and a [Claude Console](https://platform.claude.com) account.
+
+```bash
+git clone --branch v2 https://github.com/ahmedEid1/ordnung
+cd ordnung
+npm --prefix web ci
+npm --prefix web run build
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+uv run ordnung
+```
+
+Letters are kept in one file on your computer (`~/.ordnung/letters.db`) and sent to nobody but the Claude API. The default model needs an organization with 30-day data retention; `ORDNUNG_MODEL` picks another one.
+
+## The code
+
+| | |
+|---|---|
+| [`law/rules.py`](src/ordnung/law/rules.py) | The law as a table. A new rule is a new entry, nothing else. |
+| [`law/engine.py`](src/ordnung/law/engine.py) | From a rule and its facts to a date with its steps. No AI, no I/O. |
+| [`reader.py`](src/ordnung/reader.py) | One conversation with Claude: the letter, the calculator as a tool, a typed answer. |
+| [`reply.py`](src/ordnung/reply.py) | The German answer, streamed. |
+| [`app.py`](src/ordnung/app.py), [`store.py`](src/ordnung/store.py) | A small web server and one SQLite table. |
+| [`web/`](web/src) | Two pages in React, no UI library. |
+
+```bash
+uv run pytest           # needs no key
+uv run evals/run.py     # reads 49 test letters with Claude and counts the right dates; costs a few dollars
+```
+
+Ordnung explains letters. It is no substitute for legal advice.

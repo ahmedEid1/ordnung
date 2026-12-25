@@ -35,13 +35,10 @@ def _not_in_the_future(day: date) -> date:
     return day
 
 
-Arrival = Annotated[date, AfterValidator(_not_in_the_future)]
-
-
 class Change(BaseModel):
     """What the reader can change about a letter. A field left out stays as it is."""
 
-    arrived_on: Arrival | None = None
+    arrived_on: Annotated[date, AfterValidator(_not_in_the_future)] | None = None
     done: list[int] = []
 
 
@@ -77,7 +74,7 @@ class Readings:
         try:
             letter = self._store.get(id)
             pdf = self._store.pdf(id)
-            result = await read(pdf, language=letter.language, arrived_on=letter.arrived_on, on_deadline=found)
+            result = await read(pdf, language=letter.language, on_deadline=found)
             self._store.finish(id, result)
         except ClaudeError as error:
             self._store.fail(id, str(error))
@@ -132,13 +129,9 @@ def create_app(store: Store) -> FastAPI:
         return letter_rows(store.all())
 
     @app.post("/api/letters", status_code=201)
-    async def add_letter(
-        files: list[UploadFile],
-        language: Annotated[str, Form(max_length=40)] = "English",
-        arrived_on: Annotated[Arrival | None, Form()] = None,
-    ) -> int:
+    async def add_letter(files: list[UploadFile], language: Annotated[str, Form(max_length=40)] = "English") -> int:
         pdf = await asyncio.to_thread(to_pdf, [await file.read() for file in files])
-        id = store.add(pdf, language, arrived_on)
+        id = store.add(pdf, language)
         readings.start(id)
         return id
 

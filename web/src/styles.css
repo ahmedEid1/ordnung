@@ -1,0 +1,508 @@
+/* Three colours carry meaning: yellow is what the letter says, blue is what the law says, black is the result. */
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#e8ecef, #14181b);
+  --card: light-dark(#fff, #1e2428);
+  --ink: light-dark(#12181d, #eef2f4);
+  --soft: light-dark(#55616b, #a3afb8);
+  --line: light-dark(#d0d8dd, #343d44);
+  --letter: light-dark(#ffe352, #ffd91a);
+  --quoted: light-dark(#fff7c9, #3a3512);
+  --law: light-dark(#0b50c4, #8fb8ff);
+  --urgent: light-dark(#b3261e, #ff9a8f);
+  --urgent-back: light-dark(#fdeceb, #3b1d1b);
+  font:
+    1.0625rem / 1.5 "Atkinson Hyperlegible Next Variable",
+    system-ui,
+    sans-serif;
+  background: var(--back);
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.3rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+a {
+  color: var(--law);
+}
+small,
+em {
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--soft);
+}
+:focus-visible {
+  outline: 3px solid var(--law);
+  outline-offset: 2px;
+}
+
+button,
+.button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+}
+button,
+.button,
+select,
+input[type="checkbox"] {
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  border-color: var(--ink);
+}
+.button {
+  text-decoration: none;
+}
+.primary {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+  font-weight: 650;
+}
+.primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.quiet {
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-decoration: underline;
+  padding: 0.2rem;
+}
+
+header {
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+main {
+  padding: 1rem 1.5rem 4rem;
+  margin: auto;
+}
+footer {
+  color: var(--soft);
+  font-size: 0.9rem;
+  margin-top: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.error {
+  background: var(--urgent-back);
+  color: var(--urgent);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+/* Start page */
+
+.home {
+  max-width: 54rem;
+}
+.home h1 {
+  margin: 1.5rem 0;
+  max-width: 20em;
+}
+.drop {
+  display: grid;
+  gap: 0.3rem;
+  place-content: center;
+  text-align: center;
+  min-height: 13rem;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.drop:hover,
+.drop:focus-within,
+.drop.over {
+  border-color: var(--ink);
+}
+.drop.over {
+  background: var(--quoted);
+}
+.drop strong {
+  font-size: 1.35rem;
+}
+.drop span {
+  color: var(--soft);
+}
+.drop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.language {
+  display: block;
+  margin: 0.8rem 0 2.5rem;
+}
+.letters {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 5.2rem 1.2fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.row:hover {
+  border-color: var(--ink);
+}
+.row span:not(.tile),
+.row em {
+  display: block;
+}
+.what span {
+  color: var(--soft);
+}
+.tile {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-height: 4.2rem;
+  border-radius: 8px;
+  background: var(--back);
+  font-size: 0.85rem;
+  line-height: 1.15;
+}
+.tile b {
+  font-size: 1.8rem;
+}
+.tile.urgent {
+  background: var(--urgent-back);
+  color: var(--urgent);
+}
+.tile.none {
+  font-size: 1.5rem;
+  color: var(--soft);
+}
+
+/* A letter: its pages on the left, what it means on the right */
+
+.letter {
+  max-width: 82rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+.pages {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 6px;
+}
+figure {
+  position: relative;
+  margin-bottom: 1rem;
+}
+figure img {
+  display: block;
+  width: 100%;
+  min-height: 20rem;
+  background: #fff;
+}
+mark {
+  position: absolute;
+  background: #ffe352;
+  mix-blend-mode: multiply;
+  outline: 3px solid #ffe352;
+  animation: marked 0.4s ease-out;
+}
+@keyframes marked {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.from {
+  color: var(--soft);
+  margin-bottom: 0.3rem;
+}
+.summary {
+  margin: 0.8rem 0;
+  font-size: 1.12rem;
+}
+article h2 {
+  margin: 2rem 0 0.8rem;
+}
+.warnings {
+  background: var(--urgent-back);
+  color: var(--urgent);
+  border-radius: 10px;
+  padding: 0.8rem 1rem 0.8rem 2rem;
+}
+.arrival {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin-top: 1.2rem;
+}
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem;
+  margin-bottom: 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.card.done > :not(.heading) {
+  display: none;
+}
+.card.done h3 {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+.check {
+  white-space: nowrap;
+}
+.due {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  align-items: baseline;
+}
+.due time {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.due.urgent em {
+  color: var(--urgent);
+  font-weight: 650;
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  font-size: 0.97rem;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr;
+  position: relative;
+}
+.steps li > span {
+  padding: 0 0 0.6rem 1.3rem;
+  border-left: 2px solid var(--line);
+}
+.steps li:first-child > span {
+  border-image: linear-gradient(transparent 0.8em, var(--line) 0.8em) 1;
+}
+.steps li:last-child > span {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+.steps li > span::before {
+  content: "";
+  position: absolute;
+  left: calc(6.6rem - 4px);
+  top: 0.45em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--soft);
+}
+.steps li:last-child > span::before {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.steps li:last-child time {
+  font-weight: 700;
+}
+.law {
+  white-space: nowrap;
+}
+.note {
+  color: var(--soft);
+  font-size: 0.97rem;
+}
+.quote {
+  background: var(--quoted);
+  border: 0;
+  border-left: 4px solid var(--letter);
+  border-radius: 0 6px 6px 0;
+  padding: 0.5rem 0.8rem;
+  text-align: left;
+}
+button.quote:hover {
+  border-color: var(--letter);
+  text-decoration: underline;
+}
+.quote small {
+  display: block;
+  margin-top: 0.3rem;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr auto;
+  align-items: baseline;
+  padding: 0.2rem 0;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.busy {
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* The reply */
+
+.reply form {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+}
+.reply textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  field-sizing: content;
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.reply .paper {
+  margin-top: 1.2rem;
+  padding: 2rem;
+  min-height: 24rem;
+  line-height: 1.5;
+}
+.print {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .letter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pages {
+    position: static;
+    order: 1;
+    max-height: none;
+  }
+}
+@media (max-width: 36rem) {
+  main,
+  header {
+    padding-inline: 1rem;
+  }
+  .row {
+    grid-template-columns: 4.6rem 1fr;
+  }
+  .next {
+    grid-column: 2;
+  }
+  .steps li {
+    grid-template-columns: 5.4rem 1fr;
+  }
+  .steps li > span::before {
+    left: calc(5.4rem - 4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Prints only the reply, as a letter */
+@media print {
+  @page {
+    margin: 25mm 20mm;
+  }
+  body:has(.print) :not(:has(.print), .print) {
+    display: none;
+  }
+  .reply .print {
+    display: block;
+    font:
+      11pt / 1.5 "Atkinson Hyperlegible Next Variable",
+      sans-serif;
+    white-space: pre-wrap;
+  }
+  :has(.print) {
+    all: revert;
+  }
+}
