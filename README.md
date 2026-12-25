@@ -11,7 +11,7 @@ A language model is good at reading a letter. It is not reliable at counting day
 ```mermaid
 flowchart LR
     L["Letter<br/>PDF or photos"] --> C["<b>Claude</b> reads<br/>which rule applies,<br/>which facts are printed"]
-    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>27 rules as data,<br/>16 state calendars"]
+    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>25 rules as data,<br/>16 state calendars"]
     K -- "date, steps, law" --> C
     C --> P["<b>Page</b><br/>what to do, by when,<br/>the quote behind it"]
     P -- "it arrived on Tuesday" --> K
@@ -32,9 +32,11 @@ git clone --branch v2 https://github.com/ahmedEid1/ordnung
 cd ordnung
 npm --prefix web ci
 npm --prefix web run build
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+ant auth login
 uv run ordnung
 ```
+
+`ant auth login` signs you in with your browser; it needs the [`ant` command](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). You can set `ANTHROPIC_API_KEY` instead.
 
 Letters are kept in one file on your computer (`~/.ordnung/letters.db`) and sent to nobody but the Claude API. The default model needs an organization with 30-day data retention; `ORDNUNG_MODEL` picks another one.
 
@@ -49,9 +51,6 @@ Letters are kept in one file on your computer (`~/.ordnung/letters.db`) and sent
 | [`app.py`](src/ordnung/app.py), [`store.py`](src/ordnung/store.py) | A small web server and one SQLite table. |
 | [`web/`](web/src) | Two pages in React, no UI library. |
 
-```bash
-uv run pytest           # needs no key
-uv run evals/run.py     # reads 49 test letters with Claude and counts the right dates; costs a few dollars
-```
+`uv run pytest` runs the tests without a key. `uv run evals/run.py` reads 49 test letters with Claude and counts the right dates; that costs a few dollars.
 
 Ordnung explains letters. It is no substitute for legal advice.

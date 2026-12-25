@@ -44,6 +44,7 @@ def _opened(pdf: bytes) -> Iterator[pdfium.PdfDocument]:
     with _PDFIUM:
         try:
             document = pdfium.PdfDocument(pdf)
+            document.init_forms()  # so that a page shows what was typed into its fields
         except pdfium.PdfiumError as error:
             raise DocumentError("This PDF can't be opened. Is it protected by a password?") from error
         try:
@@ -70,6 +71,10 @@ def _merged(pdfs: Sequence[bytes]) -> bytes:
         whole = pdfium.PdfDocument.new()
         for pdf in pdfs:
             with _opened(pdf) as part:
+                if part.formenv:
+                    for page in part:
+                        page.flatten()  # what was typed into the form becomes part of the page
+                        page.close()
                 whole.import_pages(part)
         whole.save(buffer)
         whole.close()

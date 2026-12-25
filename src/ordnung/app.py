@@ -170,7 +170,8 @@ def main() -> None:
     address = f"http://127.0.0.1:{PORT}"
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", PORT)) == 0:
-            webbrowser.open(address)  # it runs already
+            print(f"Ordnung already runs at {address}, or another program uses port {PORT}.")
+            webbrowser.open(address)
             return
     print(f"Ordnung runs at {address}. Press Ctrl+C to stop it. Your letters are in {DATA}.")
     threading.Timer(1, webbrowser.open, [address]).start()

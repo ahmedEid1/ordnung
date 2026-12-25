@@ -1,6 +1,7 @@
 """The whole way of a letter: from the upload to the calendar, over the web API."""
 
 import asyncio
+import sqlite3
 import time
 from datetime import date, timedelta
 
@@ -152,6 +153,14 @@ def test_a_reply_that_breaks_off_does_not_look_finished(web, fake_claude, tax_le
         asyncio.run(ask())
     assert sent[-1]["body"] == b"Sehr geehrte Frau"
     assert sent[-1]["more_body"]  # the browser is never told that this was the end
+
+
+def test_a_letter_stored_by_an_older_version_still_opens(web, fake_claude, tax_letter, tmp_path):
+    fake_claude.answers_with(reading(action(title="Go to the labour court")))
+    upload(web, tax_letter)
+    with sqlite3.connect(tmp_path / "letters.db") as db:
+        db.execute("""UPDATE letters SET result = json_set(result, '$.reading.actions[0].kind', 'object')""")
+    assert web.get("/api/letters").json()[0]["next_step"] == "Go to the labour court"
 
 
 def test_a_claim_without_its_facts_never_gets_stored(web, fake_claude, tax_letter):

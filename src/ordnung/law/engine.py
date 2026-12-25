@@ -5,7 +5,6 @@ Where the facts leave more than one day possible, it takes the earliest: a date 
 
 from collections.abc import Callable
 from datetime import date
-from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -41,7 +40,8 @@ class Claim(BaseModel):
     )
     period: ClaimPeriod | None = Field(description="Only for letter_period, letter_period_before, contract_notice.")
     counts_from: CountsFrom | None = Field(
-        description="Only for letter_period. posted_*: an authority's period 'nach Bekanntgabe'. delivered: 'nach "
+        description="For letter_period, authority_objection and authority_court_action; for other rules only "
+        "delivered, if an authority's decision was formally served. posted_*: 'nach Bekanntgabe'. delivered: 'nach "
         "Zugang/Erhalt/Zustellung'. event: the invoice date, the letter's date or another day (give event_date)."
     )
     state: State | None = Field(
@@ -62,7 +62,6 @@ class Step(BaseModel):
 class Receipt(BaseModel):
     """A deadline and how it came about."""
 
-    title: str
     due: date | None  #: None: the day the letter arrived is needed first
     steps: list[Step]
     notes: list[str]
@@ -74,15 +73,11 @@ def compute(claim: Claim, arrived_on: date | None = None) -> Receipt:
     return _Calculation(claim, arrived_on).run()
 
 
-class _Posted(NamedTuple):
-    delivery: Law  #: when an authority's posted letter counts as delivered
-    weekend: Law  #: what happens on a weekend or holiday
-
-
-_POSTED: dict[CountsFrom, _Posted] = {
-    "posted_tax": _Posted(law("§ 122 (2) AO"), law("§ 108 (3) AO")),
-    "posted_social": _Posted(law("§ 37 (2) SGB X"), law("§ 26 (3) SGB X")),
-    "posted_authority": _Posted(law("§ 41 (2) VwVfG"), law("§ 31 (3) VwVfG")),
+# When an authority's posted letter counts as delivered
+_POSTED: dict[CountsFrom, Law] = {
+    "posted_tax": law("§ 122 (2) AO"),
+    "posted_social": law("§ 37 (2) SGB X"),
+    "posted_authority": law("§ 41 (2) VwVfG"),
 }
 
 # How many days after posting an authority's letter counts as delivered: three until the end of 2024, then four.
@@ -116,7 +111,6 @@ class _Calculation:
         if self.rule.advice:
             self.notes.append(self.rule.advice)
         return Receipt(
-            title=self.rule.title,
             due=due,
             steps=self.steps,
             notes=self.notes,
@@ -128,9 +122,11 @@ class _Calculation:
             return self._step("Date printed in the letter", self._event())
         if self.claim.rule == "register_as_job_seeking":
             return self._register_as_job_seeking()
-        counts_from = self.rule.counts_from or self.claim.counts_from
+        counts_from = self.rule.counts_from
+        if counts_from is None or (counts_from in _POSTED and self.claim.counts_from == "delivered"):
+            counts_from = self.claim.counts_from
         if counts_from is None:
-            raise LawError("letter_period needs counts_from: what does the letter count the period from?")
+            raise LawError(f"{self.claim.rule} needs counts_from: what does the period count from?")
         if counts_from in ("back_from_event", "back_from_end"):
             return self._backwards(starts=counts_from == "back_from_event")
         start: Callable[[], date | None] = {
@@ -164,9 +160,9 @@ class _Calculation:
         four_from = _FOUR_DAYS_LATER.get(state, _FOUR_DAYS_FROM) if general and state else _FOUR_DAYS_FROM
         days = 3 if posted < four_from or (general and state in _THREE_DAYS) else 4
         day = add(posted, days, "days", None)
-        self._step(f"Counts as delivered on day {days} after posting", day, _POSTED[self.counts_from].delivery)
+        self._step(f"Counts as delivered on day {days} after posting", day, _POSTED[self.counts_from])
         if self.counts_from == "posted_tax":  # only tax law moves the day of delivery (BFH IX R 68/98)
-            day = self._moved(day)
+            day = self._moved(day, law("§ 108 (3) AO"))
         elif general and state is None and posted >= _FOUR_DAYS_FROM:
             self.notes.append("The state isn't known, so this counts three days, as in Hesse. Mostly it is four.")
         if self.arrived_on and self.arrived_on > day:
@@ -180,7 +176,7 @@ class _Calculation:
         """The day a letter reached the reader: written on it, told by the reader, or at the earliest its own date."""
         if written:
             sent = self.claim.letter_date
-            if sent and written > add(sent, 14, "days", None):
+            if sent and written >= add(sent, 14, "days", None):
                 raise LawError(
                     "event_date is long after letter_date. If the letter says it was delivered that day, call again "
                     "with letter_date null; if event_date is another day, call again with event_date null."
@@ -209,7 +205,7 @@ class _Calculation:
         period = self._period()
         end = add(start, *period, self.claim.state)
         self._step(f"{_words(period)} later", end, self.rule.law)
-        return self._moved(end) if self.rule.moves else end
+        return self._moved(end, self.rule.moves) if self.rule.moves else end
 
     def _backwards(self, *, starts: bool) -> date:
         event, period = self._event(), self._period()
@@ -232,12 +228,11 @@ class _Calculation:
         arrival = self._delivery(None)
         return arrival and self._step("Within 3 days", add(arrival, 3, "days", None), self.rule.law)
 
-    def _moved(self, day: date) -> date:
-        """An end on a weekend or public holiday moves to the next working day."""
+    def _moved(self, day: date, source: Law) -> date:
+        """A day on a weekend or public holiday moves to the next working day."""
         if off := day_off(day, self.claim.state):
             day = next_working_day(day, self.claim.state)
-            posted = _POSTED.get(self.counts_from)
-            self._step(f"Moved on: {off}", day, posted.weekend if posted else self.rule.moves)
+            self._step(f"Moved on: {off}", day, source)
         return day
 
     def _step(self, text: str, day: date, source: Law | None = None) -> date:

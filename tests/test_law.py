@@ -17,6 +17,10 @@ def receipt(
     return compute(Claim.model_validate({"rule": rule, **facts}), date.fromisoformat(arrived) if arrived else None)
 
 
+def authority(*args, rule="authority_objection", counts_from="posted_authority", **facts) -> Receipt:
+    return receipt(rule, *args, counts_from=counts_from, **facts)
+
+
 def due(*args, **facts) -> str:
     return str(receipt(*args, **facts).due)
 
@@ -30,7 +34,7 @@ def test_tax_delivery_moves_off_a_weekend():
 
 
 def test_other_authorities_delivery_does_not_move():
-    assert due("authority_objection", "2026-09-15", state="NW") == "2026-10-19"
+    assert str(authority("2026-09-15", state="NW").due) == "2026-10-19"
     assert due("social_objection", "2026-09-15") == "2026-10-19"
 
 
@@ -51,33 +55,64 @@ def test_other_authorities_delivery_does_not_move():
     ],
 )
 def test_delivery_day_differs_between_states(posted, state, expected):
-    assert due("authority_objection", posted, state=state) == expected
+    assert str(authority(posted, state=state).due) == expected
 
 
 def test_unknown_state_is_pointed_out():
-    assert any("Hesse" in note for note in receipt("authority_objection", "2026-09-04").notes)
-    assert not any("Hesse" in note for note in receipt("authority_objection", "2026-09-04", state="BE").notes)
+    assert any("Hesse" in note for note in authority("2026-09-04").notes)
+    assert not any("Hesse" in note for note in authority("2026-09-04", state="BE").notes)
 
 
 def test_unknown_state_never_gives_a_later_date_than_the_real_one():
     for offset in range(0, 1100, 3):
         posted = str(date(2024, 12, 1) + timedelta(offset))
-        unknown = receipt("authority_objection", posted).due
-        assert all(unknown <= receipt("authority_objection", posted, state=state).due for state in STATES)
+        unknown = authority(posted).due
+        assert all(unknown <= authority(posted, state=state).due for state in STATES)
         back = {"event": posted, "period": (5, "business_days")}
         unknown = receipt("letter_period_before", **back).due
         assert all(unknown <= receipt("letter_period_before", state=state, **back).due for state in STATES)
 
 
 def test_formal_service_counts_from_the_envelope():
-    assert due("authority_objection", "2026-09-04", "2026-09-05", state="NW") == "2026-10-05"
+    assert str(authority("2026-09-04", "2026-09-05", state="NW").due) == "2026-10-05"
+
+
+@pytest.mark.parametrize("rule", ["authority_court_action", "tax_court_action", "social_objection"])
+def test_formal_service_without_a_visible_day_counts_from_the_arrival(rule):
+    unknown = authority("2026-09-07", rule=rule, counts_from="delivered")
+    assert (str(unknown.due), unknown.depends_on_arrival) == ("2026-10-07", True)
+    assert str(authority("2026-09-07", rule=rule, counts_from="delivered", arrived="2026-09-08").due) == "2026-10-08"
+
+
+def test_delivery_depends_on_the_kind_of_decision():
+    # Tue 15 Sep + 4 = Sat 19 Sep: only a town's tax notice moves to Mon 21 Sep. Hesse keeps three days for its own law
+    assert str(authority("2026-09-15", counts_from="posted_tax", state="NW").due) == "2026-10-21"
+    assert str(authority("2026-09-04", counts_from="posted_social", state="HE").due) == "2026-10-08"
+
+
+@pytest.mark.parametrize(
+    ("rule", "laws"),
+    [
+        ("tax_objection", ["§ 122 (2) AO", "§ 355 (1) AO", "§ 108 (3) AO"]),
+        ("tax_court_action", ["§ 122 (2) AO", "§ 47 (1) FGO", "§ 222 (2) ZPO"]),
+        ("social_objection", ["§ 37 (2) SGB X", "§ 84 (1) SGG", "§ 26 (3) SGB X"]),
+        ("social_court_action", ["§ 37 (2) SGB X", "§ 87 (1) SGG", "§ 64 (3) SGG"]),
+        ("authority_objection", ["§ 41 (2) VwVfG", "§ 70 (1) VwGO", "§ 31 (3) VwVfG"]),
+        ("authority_court_action", ["§ 41 (2) VwVfG", "§ 74 (1) VwGO", "§ 222 (2) ZPO"]),
+    ],
+)
+def test_the_law_shown_fits_the_remedy(rule, laws):
+    # Sun 6 Sep + 4 = Thu 10 Sep; 10 Oct is a Saturday
+    steps = authority("2026-09-06", rule=rule, state="NW").steps
+    assert [step.law.name for step in steps if step.law] == laws
+    assert str(steps[-1].day) == "2026-10-12"
 
 
 def test_another_day_is_not_taken_for_the_delivery():
     with pytest.raises(LawError, match="letter_date null"):
-        receipt("dismissal_court_action", "2026-12-10", "2027-03-31")  # the job's last day
+        receipt("dismissal_court_action", "2026-12-10", "2026-12-24")  # the job's last day, two weeks' notice
     with pytest.raises(LawError, match="letter_date null"):
-        receipt("authority_objection", "2026-12-10", "2027-03-31")
+        authority("2026-12-10", "2027-03-31")
     assert due("enforcement_order_objection", event="2026-12-14") == "2026-12-28"  # served long after its date
 
 
@@ -187,6 +222,7 @@ def test_period_in_the_letter(period, start, expected):
     ("rule", "facts"),
     [
         ("tax_objection", {}),
+        ("authority_objection", {"letter": "2026-09-01"}),
         ("printed_date", {}),
         ("fixed_term_court_action", {}),
         ("letter_period", {"letter": "2026-09-01", "period": (2, "weeks")}),

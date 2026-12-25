@@ -21,7 +21,12 @@ dependencies = [
 ordnung = "ordnung.app:main"
 
 [dependency-groups]
-dev = ["mypy>=1.19", "pytest>=9", "ruff>=0.14"]
+dev = [
+    "mypy>=1.19",
+    "pypdf>=7.4.2",
+    "pytest>=9",
+    "ruff>=0.14",
+]
 
 [build-system]
 requires = ["hatchling"]

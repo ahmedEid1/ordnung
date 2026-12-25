@@ -101,14 +101,14 @@ async def main() -> None:
     labels = TypeAdapter(list[Label]).validate_json((HERE / "labels.json").read_bytes())
     at_once = asyncio.Semaphore(4)
 
-    async def score(label: Label) -> Score:
+    async def score(label: Label) -> Score | None:
         async with at_once:
             start = time.monotonic()
             try:
                 answer = await ask(to_pdf([(HERE / "letters" / label.letter).read_bytes()]))
             except ClaudeError as error:
-                print(f"  {label.letter}: {error}")
-                answer = Answer(set(), 0)
+                print(f"? {label.letter:40} not read: {error}")
+                return None
             seconds = time.monotonic() - start
         expected = {item.due for item in label.must}
         result = Score(
@@ -123,11 +123,18 @@ async def main() -> None:
         print(*(f" missed {day}" for day in result.missed), *(f" extra {day}" for day in result.extra))
         return result
 
-    first, *rest = [label for label in labels if options.only in label.letter]
-    scores = [await score(first), *await asyncio.gather(*map(score, rest))]  # the first one fills the prompt cache
+    chosen = [label for label in labels if options.only in label.letter]
+    if not chosen:
+        raise SystemExit(f"No letter has {options.only!r} in its name.")
+    first, *rest = chosen
+    tried = [await score(first), *await asyncio.gather(*map(score, rest))]  # the first one fills the prompt cache
+    scores = [result for result in tried if result]
+    if not scores:
+        raise SystemExit("No letter could be read.")
 
     right, missed, extra = (sum(len(getattr(s, part)) for s in scores) for part in ("right", "missed", "extra"))
-    print(f"\n{'Claude alone' if options.alone else 'Ordnung'}, {MODEL}, effort {EFFORT}, {len(scores)} letters")
+    print(f"\n{'Claude alone' if options.alone else 'Ordnung'}, {MODEL}, effort {EFFORT}")
+    print(f"letters read     {len(scores)} of {len(tried)}")
     print(f"dates right      {right} of {right + missed} ({right / max(right + missed, 1):.0%})")
     print(f"dates too many   {extra}")
     print(f"for each letter  ${sum(s.cost for s in scores) / len(scores):.3f}, ", end="")

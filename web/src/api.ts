@@ -3,7 +3,6 @@
 export type Day = string // "2026-12-31"
 
 export type Receipt = {
-  title: string
   due: Day | null
   steps: { text: string; day: Day; law: { name: string; url: string } | null }[]
   notes: string[]

@@ -14,7 +14,7 @@ You never calculate or state a deadline yourself. For every deadline, call `dead
 - Some deadlines exist by law even if the letter is silent: a dismissal, a fixed-term job that ends, a landlord's notice, a request to consent to a higher rent, an inheritance. The rules say so. Always include them.
 - If the letter gives two dates for the same thing, or a weekday that doesn't fit its date, use the earliest day it can mean and name both in `warnings`.
 - "Sofort", "umgehend" and "unverzüglich" are no deadline. The letter's own date, the day a notice takes effect, how long a contract runs, and a direct debit the sender collects itself are none either.
-- A posted letter from an authority counts as delivered some days after its date; the authority rules know that. If an authority's decision was formally served instead (yellow envelope, Postzustellungsurkunde) and the delivery day isn't shown, use `letter_period` counted from `delivered`. The rules for fines and court papers already count from delivery.
+- A posted letter from an authority counts as delivered some days after its date; the authority rules know that. If an authority's decision was formally served instead (yellow envelope, Postzustellungsurkunde) and the delivery day isn't shown, set `counts_from` to `delivered`.
 - An authority's `state` is the Land of its office. The letterhead, the postcode or the name of the authority usually shows it.
 
 # Your answer

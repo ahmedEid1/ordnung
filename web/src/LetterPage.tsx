@@ -20,9 +20,13 @@ export function LetterPage({ id }: { id: number }) {
   const [shown, setShown] = useState<Mark[]>([])
 
   /** Runs a request that gives back the letter, and shows the letter or what went wrong. */
-  const update = useCallback((request: Promise<Letter>) => {
-    setError("")
-    return request.then(setLetter).catch((error: Error) => setError(error.message))
+  const update = useCallback(async (request: Promise<Letter>) => {
+    try {
+      setLetter(await request)
+      setError("")
+    } catch (error) {
+      setError((error as Error).message)
+    }
   }, [])
   const load = useCallback(() => update(getLetter(id)), [id, update])
   useEffect(() => void load(), [load])

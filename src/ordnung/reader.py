@@ -8,18 +8,14 @@ from typing import Any
 from anthropic import beta_async_tool
 from anthropic.lib.tools import ToolError
 from anthropic.types.beta import BetaContentBlockParam
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from .claude import EFFORT, FALLBACK, MODEL, ClaudeError, client, cost, readable_errors, system_prompt
 from .documents import for_claude, has_date, page_texts
 from .law import RULES, Claim, LawError, compute
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
-class Action(_Strict):
+class Action(BaseModel):
     title: str = Field(description="What to do, as a short command: 'Pay the back tax'.")
     detail: str = Field(description="One or two sentences: how, and what happens otherwise.")
     optional: bool
@@ -27,7 +23,7 @@ class Action(_Strict):
     quote: str
 
 
-class Payment(_Strict):
+class Payment(BaseModel):
     amount: float
     currency: str
     recipient: str
@@ -35,7 +31,7 @@ class Payment(_Strict):
     reference: str | None = Field(description="What to write as the payment reference (Verwendungszweck).")
 
 
-class Reading(_Strict):
+class Reading(BaseModel):
     """Claude's answer."""
 
     sender: str

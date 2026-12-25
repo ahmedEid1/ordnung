@@ -1,6 +1,7 @@
 import io
 from datetime import date
 
+import pypdf
 import pypdfium2 as pdfium
 import pytest
 from PIL import Image
@@ -13,6 +14,17 @@ QUOTE = "beim Finanzamt Beispieldiabasbach eingehen; er kann schriftlich, elektr
 def test_a_pdf_stays_as_it_is(tax_letter):
     assert to_pdf([tax_letter]) == tax_letter
     assert for_claude(tax_letter)[0]["type"] == "document"
+
+
+def test_a_pdf_locked_against_changes_is_unlocked(tax_letter):
+    writer = pypdf.PdfWriter(clone_from=io.BytesIO(tax_letter))
+    writer.encrypt("", "an owner's password", algorithm="RC4-128")
+    locked = io.BytesIO()
+    writer.write(locked)
+    assert b"/Encrypt" in locked.getvalue()
+    letter = to_pdf([locked.getvalue()])
+    assert b"/Encrypt" not in letter
+    assert page_texts(letter) == page_texts(tax_letter)
 
 
 def test_photos_become_one_pdf_with_a_page_each(photo):
@@ -69,7 +81,9 @@ def test_a_quote_is_marked_where_it_is_seen_on_a_turned_page(tax_letter, turn):
     turned = io.BytesIO()
     document.save(turned)
     page = Image.open(io.BytesIO(page_image(turned.getvalue(), 1))).convert("L")
-    for mark in find(turned.getvalue(), QUOTE):
+    marks = find(turned.getvalue(), "beim Finanzamt Beispieldiabasbach eingehen")
+    assert marks
+    for mark in marks:
         left, top = mark.left * page.width, mark.top * page.height
         box = page.crop((left, top, left + mark.width * page.width, top + mark.height * page.height))
         assert box.getextrema()[0] < 100  # there are letters under the mark

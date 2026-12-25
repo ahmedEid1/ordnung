@@ -119,4 +119,4 @@ def _letter(row: sqlite3.Row) -> Letter:
     values = dict(row)
     for column in ("result", "done"):
         values[column] = values[column] and json.loads(values[column])
-    return Letter.model_validate(values)
+    return Letter.model_validate(values, extra="ignore")  # an older version may have stored more
