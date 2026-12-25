@@ -176,6 +176,23 @@ def test_a_missing_folder_is_never_recreated(anna: Computer) -> None:
     assert outcome.decision.problem.code == "folder_missing"  # type: ignore[attr-defined]
 
 
+def test_a_folder_moved_while_it_is_looked_at_is_missing_not_empty(
+    anna: Computer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    anna.connect()
+    folder = anna.s.scanner.folder
+    listed = folder.key_files
+
+    def moved_first() -> Any:
+        if anna.folder.exists():
+            anna.folder.rename(anna.folder.with_name("elsewhere"))
+        return listed()
+
+    monkeypatch.setattr(folder, "key_files", moved_first)
+    problem = anna.s.scan().problem
+    assert problem is not None and problem.code == "folder_missing"
+
+
 def test_an_emptied_folder_is_filled_again_only_when_asked(anna: Computer) -> None:
     anna.add_letter("x")
     anna.connect()

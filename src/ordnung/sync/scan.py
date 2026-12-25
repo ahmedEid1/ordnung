@@ -223,6 +223,8 @@ class Scanner:
                 return FolderView(problem=Problem("folder_other")), cache
             if folder.has_any_of_ours():
                 return FolderView(problem=Problem("folder_missing")), cache
+            if not folder.is_dir():  # moved away while it was looked at: it only seemed empty
+                return FolderView(problem=Problem("folder_missing")), cache
             return FolderView(problem=Problem("folder_empty")), cache
         ours = keys[state.key_file]
         if ours.size != KEY_FILE_BYTES or ours.online_only:

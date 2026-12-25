@@ -422,6 +422,10 @@ Every limit Ordnung has, by topic: [dates and the law](#dates-and-the-law) ·
 - **Not legal advice:** the rules were researched against statutes and case law and checked against worked examples,
   but not reviewed by a lawyer. Court deadlines always come with a "get advice" warning, and in doubt Ordnung picks
   the earliest plausible date. [Every rule and its source](deadline-rules.md).
+- **Two dates for one to-do.** Claude works out the dates of a letter's one-off to-dos a second time on its own. When it
+  gets another one than Ordnung, the to-do keeps the earlier date (an appointment Ordnung's) and says "Please check":
+  tap the date that is right. *Settings → AI &
+  models → Check every date twice* turns this off (it costs a few cents per letter).
 - **Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a warning
   that names the earlier date.** For a Land authority's letters it then uses nationwide public holidays (1–3 days early
   on 0.4.0's benchmark letters, none late) and the 4th-day delivery rule of federal law and 14 of the 16 states. Hessen

@@ -7,6 +7,10 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Added
 
+- **The dates of a letter's one-off to-dos are checked twice.** After Ordnung has worked them out, Claude works each one
+  out again on its own, without seeing Ordnung's. When it gets another one, the to-do keeps the earlier date (an
+  appointment Ordnung's) and says "Please check": it names both dates and Claude's reason, and one tap says which is right. This costs 2 to 5 cents more per
+  letter (API-equivalent) and some seconds; *Settings → AI & models → Check every date twice* turns it off (ADR 0026).
 - **An operating-cost statement gets a to-do for its objection period.** The twelve months a tenant has to
   object to a Betriebskostenabrechnung (§ 556 Abs. 3 S. 5 BGB: later objections are excluded) were only a
   sentence on the letter's card. Every letter Ordnung recognises as a statement now gets *Check the
@@ -233,6 +237,13 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **A sync folder moved away is not called empty.** Moved in the moment Ordnung looked at it, the folder was said to be
+  empty until the next look, with the offer to fill it again; now Ordnung says that it isn't there.
+- **The end of a fixed-term job gets its court deadline also when Claude's summary names the action.** "Entfristungsklage"
+  was taken for the job being made permanent, so the three weeks (§ 17 TzBfG) were not filed.
+- **A deadline set by law stays with a to-do you snoozed or confirmed.** Entering the day a dismissal arrived moved such
+  a to-do back to the letter's own, later date, a week after the last day to go to court (§ 4 KSchG) in one case. It now
+  follows the law's date like any other, also once you edited, finished or dismissed it; a date you set yourself stays.
 - **An answer never sends you to post on a day that is over or too late.** Where Ask names the day a letter should have
   arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
   by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has

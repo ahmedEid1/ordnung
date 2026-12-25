@@ -1215,6 +1215,225 @@ async def test_the_laws_date_is_kept_when_the_letters_own_date_is_later(data_dir
         assert {item.slot_key for item in found.get("rule", [])} == {"rule:sgb3_38"}
 
 
+@pytest.mark.parametrize(
+    "act",
+    [
+        {"status": "snoozed", "snoozed_until": "2026-09-28"},
+        {"status": "done"},
+        {"status": "dismissed"},
+        {"title": "Zur Anwältin gehen", "priority": "low"},
+        "confirm",
+    ],
+)
+async def test_a_to_do_that_stands_for_the_laws_deadline_does_so_after_the_person_acted_on_it(
+    data_dir: Path, act: dict[str, str] | str
+) -> None:
+    """A new arrival day moves the law's date (12 Oct) by a day, also for a to-do the person snoozed, confirmed, edited
+    or closed: it never falls back to the later date the letter's own wording gave (19 Oct), and nothing else the
+    person set is changed. The to-do goes on being the duty's only one."""
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        [action] = _by_origin(api, doc_id)["extracted"]
+        if act == "confirm":
+            answer = await api.client.post(f"/api/items/{action.id}/confirm")
+        else:
+            answer = await api.client.patch(f"/api/items/{action.id}", json=act)
+        assert answer.status_code == 200
+        acted = api.ctx.store.get_item(action.id)
+        assert acted is not None
+        for received, due in (("2026-09-22", "2026-10-13"), ("2026-09-23", "2026-10-14")):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            found = _by_origin(api, doc_id)
+            [action] = found["extracted"]
+            assert action.due_date == due and action.computation is not None
+            assert (action.send_by, action.computation.due_date) == (action.computation.send_by, due)
+            for name in ("status", "title", "priority", "action", "consequence", "grounding"):
+                assert getattr(action, name) == getattr(acted, name), name
+            assert {item.slot_key for item in found["rule"]} == {"rule:sgb3_38"}
+
+
+def _dated_19_october(*titles: str) -> Letter:
+    """The same dismissal, its to-dos dated "bis zum 19.10.2026" and only their titles saying what they are for."""
+    payload = copy.deepcopy(PUBLIC_DISMISSAL_LATER.payload)
+    day = {"type": "fixed", "date": "2026-10-19", "nature": "objection", "text": "bis zum 19.10.2026"}
+    payload["items"] = [
+        {"kind": kind, "title": title, "date": day, "quote": PUBLIC_ACTION_QUOTE}
+        for kind, title in zip(("deadline", "task"), titles, strict=False)
+    ]
+    marker = f"{PUBLIC_DISMISSAL_LATER.marker} (19.10.)"
+    pages = tuple(
+        tuple(marker if line == PUBLIC_DISMISSAL_LATER.marker else line for line in page)
+        for page in PUBLIC_DISMISSAL_LATER.pages
+    )
+    return replace(PUBLIC_DISMISSAL_LATER, marker=marker, pages=pages, payload=payload)
+
+
+@pytest.mark.parametrize(
+    "act",
+    [
+        {"status": "snoozed", "snoozed_until": "2026-09-28"},
+        {"title": "Zur Anwältin gehen"},
+        {"status": "done"},
+    ],
+)
+async def test_an_arrival_day_corrected_twice_ends_at_the_laws_date(
+    data_dir: Path, act: dict[str, str]
+) -> None:
+    """Typed wrong (30 Sep), the law's date is after the letter's own (19 Oct), which then counts. Put right, the law's
+    counts again — also when nothing but the title it was read with said what the to-do is for."""
+    letter = _dated_19_october("Kündigungsschutzklage")
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        [action] = _by_origin(api, doc_id)["extracted"]
+        await api.client.patch(f"/api/items/{action.id}", json=act)
+        shown = []
+        for received in ("2026-09-22", "2026-09-30", "2026-09-22"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [action] = _by_origin(api, doc_id)["extracted"]
+            shown.append(action.due_date)
+        assert shown == ["2026-10-13", "2026-10-19", "2026-10-13"]
+
+
+@pytest.mark.parametrize("dismissed", [0, 1])
+async def test_the_laws_date_goes_to_the_open_to_do_not_to_one_dismissed(
+    data_dir: Path, dismissed: int
+) -> None:
+    letter = _dated_19_october(
+        "Klage beim Arbeitsgericht erheben", "Kündigungsschutzklage: Anwalt beauftragen"
+    )
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        items = _by_origin(api, doc_id)["extracted"]
+        gone, kept = items[dismissed], items[1 - dismissed]
+        await api.client.patch(f"/api/items/{gone.id}", json={"status": "dismissed"})
+        await api.client.patch(
+            f"/api/items/{kept.id}", json={"status": "snoozed", "snoozed_until": "2026-09-28"}
+        )
+        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+        after = api.ctx.store.get_item(kept.id)
+        assert after is not None and after.due_date == "2026-10-13"
+
+
+@pytest.mark.parametrize("titles", [(0, 1), (1, 0)])
+async def test_the_laws_date_stays_with_the_to_do_that_showed_it(
+    data_dir: Path, titles: tuple[int, int]
+) -> None:
+    """Of two for the same deadline, the confirmed one keeps the law's date, whichever the letter names first."""
+    names = ("Kündigungsschutzklage erheben", "Klage beim Arbeitsgericht: Anwalt beauftragen")
+    letter = _dated_19_october(*(names[index] for index in titles))
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        [shows] = [item for item in _by_origin(api, doc_id)["extracted"] if item.due_date == "2026-10-12"]
+        await api.client.post(f"/api/items/{shows.id}/confirm")
+        await api.client.put("/api/profile", json={"postal_buffer_days": 6})
+        dates = {item.id: item.due_date for item in _by_origin(api, doc_id)["extracted"]}
+        assert dates.pop(shows.id) == "2026-10-12" and list(dates.values()) == ["2026-10-19"]
+
+
+async def test_the_laws_date_never_moves_to_a_snoozed_to_do_that_didnt_show_it(data_dir: Path) -> None:
+    """The snoozed one's own month counts from the arrival, so its date moves too: that doesn't make it the law's."""
+    letter = _dated_19_october(
+        "Klage beim Arbeitsgericht erheben", "Kündigungsschutzklage: Anwalt beauftragen"
+    )
+    letter.payload["items"][0]["date"] = {
+        "type": "relative",
+        "anchor": "receipt",
+        "amount": 1,
+        "unit": "months",
+        "nature": "objection",
+        "text": "innerhalb eines Monats nach Zugang",
+    }
+    letter.payload["items"][1]["date"] |= {"date": "2026-10-26", "text": "bis zum 26.10.2026"}
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "other"})
+        [month] = [i for i in _by_origin(api, doc_id)["extracted"] if i.title.startswith("Klage beim")]
+        snooze = {"status": "snoozed", "snoozed_until": "2026-09-30"}
+        await api.client.patch(f"/api/items/{month.id}", json=snooze)
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "dismissal"})
+        shown = []
+        for received in (None, "2026-09-22"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [item] = [i for i in _by_origin(api, doc_id)["extracted"] if i.id != month.id]
+            shown.append(item.due_date)
+        assert shown == ["2026-10-12", "2026-10-13"]
+
+
+@pytest.mark.parametrize("title", ["Decide whether to sue against the dismissal", "Zur Anwältin gehen"])
+async def test_the_laws_date_stays_when_a_new_reading_calls_the_to_do_something_else(
+    data_dir: Path, title: str
+) -> None:
+    """Read again, Claude words the title without naming the duty: the edited to-do still stands for the deadline."""
+    letter = _dated_19_october("Decide whether to sue against the dismissal")
+    router = _router_for(letter)
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, letter)
+        [action] = _by_origin(api, doc_id)["extracted"]
+        await api.client.patch(f"/api/items/{action.id}", json={"title": title, "priority": "high"})
+        router.payloads[letter.marker]["items"][0]["title"] = (
+            "Decide whether to challenge the dismissal in court"
+        )
+        await api.client.post(f"/api/documents/{doc_id}/reprocess")
+        await api.read_all()
+        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+        [action] = _by_origin(api, doc_id)["extracted"]
+        assert (action.due_date, action.title) == ("2026-10-13", title)
+
+
+async def test_the_new_rent_never_takes_the_date_to_consent_by(data_dir: Path) -> None:
+    """Both cite § 558b BGB, but the rent is a payment: with the law's to-do deleted, its date goes to nobody."""
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, RENT_INCREASE)
+        for law in _by_origin(api, doc_id)["rule"]:
+            await api.client.delete(f"/api/items/{law.id}")
+        shown = []
+        for received in ("2026-10-20", "2026-09-28"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            shown += [item.due_date for item in _by_origin(api, doc_id)["extracted"] if "rent" in item.title]
+        assert shown == ["2027-01-01", "2027-01-01"]  # by law; a repeating to-do never moves back
+
+
+async def test_a_letter_said_to_be_a_dismissal_later_gets_the_laws_to_do_beside_one_acted_on(
+    data_dir: Path,
+) -> None:
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "other"})
+        [action] = _by_origin(api, doc_id)["extracted"]
+        assert action.due_date == "2026-10-19"
+        await api.client.patch(f"/api/items/{action.id}", json={"status": "dismissed"})
+        await api.client.patch(f"/api/documents/{doc_id}", json={"kind": "dismissal"})
+        for received, due in ((None, "2026-10-12"), ("2026-09-22", "2026-10-13")):
+            if received:
+                await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [law] = [item for item in _by_origin(api, doc_id)["rule"] if item.slot_key == "rule:kschg_4"]
+            assert (law.due_date, law.status) == (due, "open")
+
+
+async def test_a_confirmed_to_do_with_only_the_laws_date_keeps_one(data_dir: Path) -> None:
+    """ "Melden Sie sich umgehend arbeitsuchend" gives no date: the to-do has the law's (§ 38 SGB III), and still has it
+    when a new arrival day comes after the person confirmed it."""
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, DISMISSAL_END_ELSEWHERE)
+        [item] = [item for item in _by_origin(api, doc_id)["extracted"] if "job-seeking" in item.title]
+        assert item.due_date == "2026-12-31"
+        assert (await api.client.post(f"/api/items/{item.id}/confirm")).status_code == 200
+        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+        after = api.ctx.store.get_item(item.id)
+        assert after is not None and after.due_date == "2026-12-31"
+
+
+async def test_a_date_the_person_set_stays_when_the_laws_date_moves(data_dir: Path) -> None:
+    async with api_for(data_dir, router=_router()) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        [action] = _by_origin(api, doc_id)["extracted"]
+        for mine in ("2026-10-09", "2026-10-20"):
+            await api.client.patch(f"/api/items/{action.id}", json={"due_date": mine})
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+            [action] = _by_origin(api, doc_id)["extracted"]
+            assert (action.due_date, action.due_date_source) == (mine, "manual")
+
+
 async def test_a_dismissal_s_end_read_outside_the_change_dates_its_one_registration_to_do(
     data_dir: Path,
 ) -> None:

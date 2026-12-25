@@ -34,6 +34,7 @@ from ordnung.drafts.proof import (
 from ordnung.drafts.tracking import tracking_info
 from ordnung.ingest.gaps import CHECK_SLOT, is_check_slot
 from ordnung.ingest.held import is_held
+from ordnung.ingest.second_date import two_dates
 from ordnung.models import (
     Contract,
     Document,
@@ -860,6 +861,12 @@ def please_check(ledger: Ledger) -> list[Suggestion]:
             body = (
                 "Claude's reading of this letter left out a date the letter sets for you, so Ordnung added a to-do "
                 "from the letter's own words. Open the letter and check it."
+            )
+        elif unsure and all(two_dates(item) for item in unsure):
+            # Claude, working the date out on its own, got another one (ADR 0026)
+            listed = ", ".join(item.title for item in unsure[:3])
+            body = (
+                f"Ordnung and Claude got different dates ({listed}). Open the letter and say which is right."
             )
         elif unsure:
             listed = ", ".join(item.title for item in unsure[:3])

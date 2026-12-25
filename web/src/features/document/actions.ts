@@ -14,6 +14,7 @@ import { useTodayISO } from "@/lib/today";
 import { ignoreFailedRequest } from "@/api/client";
 import { focusOrigin } from "@/lib/focus";
 import { useOnePress } from "@/lib/hooks";
+import { needsCheck, secondOpinion } from "./verdict";
 
 /**
  * The date a repeating to-do stood at when "done" or "open again" was pressed (`seen_due_date`): the server leaves it
@@ -140,12 +141,17 @@ export function useItemActions() {
           update.mutateAsync(
             { id: item.id, patch: { due_date: date } },
             {
-              onSuccess: () => {
+              onSuccess: (saved) => {
                 onDone?.();
                 toast.success(`Date changed to ${formatDate(date, { style: "short" })}`, {
                   // a repeating to-do's new date stands in for this one only (ordnung.recurrence, point 7)
-                  description: item.recurrence ? "Only this one moves — the ones after keep their day." : "You set this date yourself, so Ordnung won't overwrite it.",
-                  undo: item.due_date ? () => update.mutateAsync({ id: item.id, patch: { due_date: item.due_date } }).then(() => undefined) : undefined,
+                  description: item.recurrence
+                    ? "Only this one moves — the ones after keep their day."
+                    : saved.due_date_source !== "manual"
+                      ? "It stays Ordnung's date, so a new fact like the day the letter arrived can still move it."
+                      : "You set this date yourself, so Ordnung won't overwrite it.",
+                  // Claude's date taken over Ordnung's (or the other way round): undone, the question wouldn't come back
+                  undo: item.due_date && !(needsCheck(item) && secondOpinion(item)) ? () => update.mutateAsync({ id: item.id, patch: { due_date: item.due_date } }).then(() => undefined) : undefined,
                 });
               },
             },

@@ -223,7 +223,7 @@ def _consent(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> Com
     written = _written_date(spec)
     if written is not None and written != due:
         keep = (
-            "a landlord can't shorten the time you have to decide, so the law's date is shown"
+            "a landlord can't shorten the time you have to decide, so Ordnung counts the law's date"
             if written < due
             else "the law's date is shown, the earlier one"
         )
@@ -263,7 +263,7 @@ def _new_rent(spec: DateSpec, ctx: RuleContext, trace: Trace, buffer: int) -> Co
             trace,
             written,
             rent_from,
-            keep="a landlord can't ask for the higher rent earlier, so the law's date is shown",
+            keep="a landlord can't ask for the higher rent earlier, so Ordnung counts the law's date",
         )
     region = place_region(spec, ctx)
     send_by = _send_by(trace, ctx, due, "payment", region, buffer)
@@ -448,7 +448,10 @@ def _statutory_date(trace: Trace, spec: DateSpec, due: date, *, who: str, rule_i
     written = _written_date(spec)
     if written is not None and written < due:
         _note_letter_date(
-            trace, written, due, keep=f"{who} can't shorten the law's period, so the law's date is shown"
+            trace,
+            written,
+            due,
+            keep=f"{who} can't shorten the law's period, so Ordnung counts the law's date",
         )
         if not routing.cites_statute(rule_id, spec):
             trace.soft(

@@ -77,7 +77,7 @@ export function RulesSection() {
       <SectionHeading
         id="set-rules"
         title="How dates are computed"
-        description="The AI never decides a date. It reads what the letter says; tested rules turn that into a date — and every date shows its reasons under “Why this date?”."
+        description="Claude reads what the letter says; tested rules turn that into a date, with its reasons under “Why this date?”. Where Claude, working it out on its own, gets another date, you say which is right."
       />
       <div className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-2">

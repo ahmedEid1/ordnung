@@ -164,6 +164,10 @@ class SettingsPatch(BaseModel):
     )
     llm_brief: bool | None = None
     llm_review: bool | None = None
+    second_check: bool | None = Field(
+        default=None,
+        description="let Claude work out each letter's dates a second time on its own (ADR 0026)",
+    )
     desktop_notifications: DesktopNotifyMode | None = None
     desktop_notify_time: str | None = Field(
         default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$", description="Local time of day, HH:MM (24 h)"

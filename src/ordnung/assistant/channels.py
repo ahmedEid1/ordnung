@@ -52,6 +52,11 @@ with matching digits, or confirmed by the person)."""
 PLEASE_CHECK = "Not confirmed against the letter's own text: say it should be compared with the letter."
 """What a record's ``please_check`` says: a date or amount the letter's text does not confirm — not found in it, or
 read from a photo alone. Words the answer can use — as a bare flag, ``needs_check`` was once quoted to the person."""
+TWO_DATES = (
+    "Ordnung and Claude got different dates for this: say that the person should open the letter in Ordnung and "
+    "say which is right."
+)
+"""``please_check`` of a to-do with two dates (:func:`~ordnung.ingest.second_date.two_dates`)."""
 SAFER_ARRIVAL = "safer_to_arrive_by"
 """The key of the engine's safe day (its receipts' ``safe_date``) in every tool result."""
 SAFER_ARRIVAL_NOTE = (

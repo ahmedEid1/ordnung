@@ -154,11 +154,14 @@ class DailyTick:
         return replace(result, desktop=await self._desktop(today), calendar=await self._calendar())
 
     async def _new_day(self, today: date, previous: str | None) -> TickResult:
+        from ordnung.api.routes.dates import settle_over_second_dates  # the routes import this module
+
         store = self.ctx.store
         async with ledger_lock():  # the pipeline links and reconciles under the same lock
             contexts = item_contexts()
             await _in_thread(roll_forward, store, today, contexts)
             await _in_thread(settle_over_slips, store, today, contexts)
+            await _in_thread(settle_over_second_dates, store, today)
             run = await _in_thread(run_and_reconcile, store, today)
         await self._prune_household()
         store.set_meta(LAST_TICK_KEY, today.isoformat())

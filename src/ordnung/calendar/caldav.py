@@ -120,7 +120,7 @@ DISCREET_TITLES: dict[str, str] = {"payment": "Ordnung: payment", "appointment":
 DISCREET_INCOMING = "Ordnung: money in"
 DISCREET_DESCRIPTION = "Open Ordnung on your computer to see what this is — the details stay there."
 DISCREET_CHECK_TITLE = " — check the date"
-DISCREET_CHECK = "This date couldn't be confirmed in the letter: check it in Ordnung before you rely on it."
+DISCREET_CHECK = "Check this date in Ordnung before you rely on it."
 #: errors after which the rest of a run is pointless (every other request would fail the same way)
 FATAL: frozenset[CalendarSyncErrorKind] = frozenset(
     {"address", "auth", "forbidden", "not_found", "network", "tls", "unavailable"}

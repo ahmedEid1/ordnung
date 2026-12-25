@@ -547,9 +547,10 @@ _JOB_CONTRACT = re.compile(
 )
 _PROBATION = re.compile(r"probezeit|probation", re.I)
 #: A job going on: extended, converted into a lasting one, taken on ("Wir verlängern Ihren befristeten Vertrag",
-#: "unbefristet weiterbeschäftigen"). Negated ("wird nicht verlängert") it is the fixed term ending.
+#: "unbefristet weiterbeschäftigen") — not the court action against its end (*Entfristungsklage*). Negated ("wird nicht
+#: verlängert") it is the fixed term ending.
 _JOB_GOES_ON = re.compile(
-    r"\b(?:verlänger\w*|entfrist\w*|unbefristet\w*|übernommen|übernehmen|fortgesetzt|fortsetzen|fortzusetzen"
+    r"\b(?:verlänger\w*|entfrist(?!ungsklage)\w*|unbefristet\w*|übernommen|übernehmen|fortgesetzt|fortsetzen|fortzusetzen"
     r"|renew\w*|extend\w*|permanent)",
     re.I,
 )

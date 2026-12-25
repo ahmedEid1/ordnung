@@ -26,7 +26,7 @@ import { quoteLanguage } from "@/components/ui/Receipt";
 import { toast } from "@/components/ui/Toast";
 import { focusAfterLeaving, focusMayMoveOnceAnswered } from "@/lib/focus";
 import { useLetterLanguage } from "./WhyThisDate";
-import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion, statedDay, statedDelivery } from "./verdict";
+import { actionDate, arrivalSavedNote, isCourtServed, isOpenItem, isServed, MAY_BE_PUBLIC_KINDS, needsArrivalDate, needsCheck, scamSuggestion, secondOpinion, statedDay, statedDelivery } from "./verdict";
 import { HIGH_STAKES_KINDS } from "@/api/types";
 import { useItemActions } from "./actions";
 import { useEvidence } from "./EvidenceContext";
@@ -628,7 +628,7 @@ export function isDeadlineCheck(item: Pick<Item, "slot_key">): boolean {
 /** Why a to-do needs checking, under its title. */
 function checkReason(item: Item, scam: boolean, notFound: boolean): string {
   if (scam)
-    return "This letter shows signs of a scam: don't pay before you've checked with the sender, using contact details you already know.";
+    return withTwoDates(item, "This letter shows signs of a scam: don't pay before you've checked with the sender, using contact details you already know.");
   if (item.slot_key === READING_CHECK_SLOT) {
     // the placeholder "Read this letter yourself" is a task, and so is its cross-check beside a second answer
     // Ordnung used (ADR 0016); the objection deadline, dated or not, a deadline
@@ -637,12 +637,32 @@ function checkReason(item: Item, scam: boolean, notFound: boolean): string {
         ? "Ordnung's first reading of this letter came back blank, so it asked Claude once more and used the second answer. Check the letter for a deadline Claude may have missed; if it gives one, give this to-do that date with “Set a date”."
         : "Claude's reading of this letter came back almost blank. Read the letter yourself; if it asks you to do something by a date, give this to-do that date with “Set a date”.";
     return item.due_date
-      ? "Ordnung worked this date out from the letter's own instructions on how to object, because Claude's reading left it out."
+      ? withTwoDates(item, "Ordnung worked this date out from the letter's own instructions on how to object, because Claude's reading left it out.")
       : "Ordnung found the letter's instructions on how to object but couldn't work out the date from them — enter the deadline with “Set a date”.";
   }
   if (isDeadlineCheck(item))
-    return "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.";
-  return notFound ? GROUNDING_COPY.unverified.label + "." : "The date or amount doesn't match the sentence it came from.";
+    return withTwoDates(item, "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.");
+  if (notFound) return withTwoDates(item, GROUNDING_COPY.unverified.label + ".");
+  // two dates, and the sentence states another amount as well: both are the person's to check
+  const amount = item.computation?.warnings.find((warning) => warning.startsWith("The amount doesn't appear"));
+  if (secondOpinion(item)) return withTwoDates(item, amount ?? "");
+  return "The date or amount doesn't match the sentence it came from.";
+}
+
+/** What is said of a to-do, and of its two dates where Claude got another one than Ordnung. */
+const withTwoDates = (item: Item, said: string) => [said, secondOpinionReason(item)].filter(Boolean).join(" ");
+
+const fullDate = (date: string) => formatDate(date, { style: "short", withYear: "always" });
+
+/** Ordnung's date and Claude's own, with Claude's reason (ADR 0026); null when there are no two dates. */
+function secondOpinionReason(item: Item): string | null {
+  const two = secondOpinion(item);
+  if (!two) return null;
+  const why = two.why ? ` Claude's reason: “${two.why}”` : "";
+  if (!two.other)
+    return `When this letter was read, Ordnung counted ${fullDate(two.ours)} and Claude got ${fullDate(two.theirs)}.${why} The date has changed since, so check it against the letter.`;
+  const kept = item.due_date! < two.other ? "the earlier one" : `Ordnung's date`;
+  return `Ordnung counted ${fullDate(two.ours)}. Claude worked it out on its own and got ${fullDate(two.theirs)}.${why} Until you say which is right, ${kept} counts.`;
 }
 
 /** The German terms Ordnung writes into its own titles and notes, marked for screen readers. */
@@ -693,6 +713,8 @@ function PleaseCheckItem({ item, scam = false }: { item: Item; scam?: boolean })
     run();
   };
   const busy = (name: string) => ({ "aria-disabled": pending || undefined, loading: pending && answer === name });
+  // Ordnung and Claude got two dates: one button for each
+  const other = secondOpinion(item)?.other ?? null;
 
   return (
     <CheckCard headingId={checkHeadingId(item.id)}>
@@ -753,11 +775,16 @@ function PleaseCheckItem({ item, scam = false }: { item: Item; scam?: boolean })
           ) : own && !item.due_date ? null : (
             // an undated deadline of Ordnung's own has no date to call correct: "Correct" would file it undated for good
             <Button size="sm" variant="secondary" icon={Check} onClick={unlessBusy("confirm", () => confirmItem(item))} {...busy("confirm")}>
-              Correct
+              {other && item.due_date ? `${fullDate(item.due_date)} is right` : "Correct"}
             </Button>
           )}
+          {other ? (
+            <Button size="sm" variant="secondary" icon={Check} onClick={unlessBusy("other", () => changeDate(item, other))} {...busy("other")}>
+              {fullDate(other)} is right
+            </Button>
+          ) : null}
           <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
-            {item.due_date ? "Change date" : "Set a date"}
+            {other ? "Another date" : item.due_date ? "Change date" : "Set a date"}
           </Button>
           <Button size="sm" variant="ghost" icon={X} onClick={unlessBusy("dismiss", () => dismiss(item))} {...busy("dismiss")}>
             Not a real to-do

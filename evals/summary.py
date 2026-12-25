@@ -1286,6 +1286,8 @@ def _limitations(model: str | None, cli: str) -> list[str]:
         "days early.)",
         "- Ordnung got more tuning than the baselines: its prompts and code were tuned on the development splits, "
         "which now include every earlier held-out split; the baselines' prompts on the dev split.",
+        "- These numbers were recorded before Ordnung had Claude check every date a second time "
+        "([ADR 0026](decisions/0026-claude-dates-each-letter-a-second-time.md)); they don't include it.",
     ]
     if model is not None:
         lines.append(

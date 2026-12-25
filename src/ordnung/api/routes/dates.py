@@ -16,7 +16,7 @@ Items the person dated by hand (``due_date_source="manual"``) are never recomput
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from ordnung.db.store import Store
@@ -43,6 +43,7 @@ from ordnung.ingest.plan import (
     with_notice,
     with_payment_note,
 )
+from ordnung.ingest.second_date import two_dates
 from ordnung.ingest.verify import ground_evidence
 from ordnung.ingest.weekdays import WeekdaySlip, find_slip
 from ordnung.models import (
@@ -56,6 +57,7 @@ from ordnung.models import (
     Page,
 )
 from ordnung.recurrence import (
+    ROLLING_STATUSES,
     SCHEDULE_FIELDS,
     at_occurrence,
     keeps_later_date,
@@ -129,6 +131,9 @@ def _verified(
             slip = find_slip(extracted, pages, scan.days)
     grounding = "user" if item.grounding == "user" else (evidence.grounding if evidence else "unverified")
     graded = (evidence or _placeholder_evidence(item)).model_copy(update={"grounding": grounding})
+    if graded.second is not None and graded.second.ours is None:
+        # Ordnung had no date to compare Claude's with: one it gets now rests on a fact Claude never knew
+        graded = graded.model_copy(update={"second": None})
     return VerifiedItem(
         item=extracted,
         evidence=graded,
@@ -227,24 +232,39 @@ def recompute_document_items(
             if keeps_later_date(item, item.recurrence, item.date_spec, moved.due_date, item_ctx):
                 moved = at_occurrence(recomputed, item.due_date, item_ctx, postal_buffer_days=buffer) or item
             fields: dict[str, Any] = {name: getattr(moved, name) for name in SCHEDULE_FIELDS}
-            if (
-                result.conflict
-                and item.grounding != "user"
-                and item.evidence
-                and item.evidence[0].value_consistent
-            ):
-                # the letter gives the to-do two dates: "Please check", as when it was read (not once confirmed:
-                # a to-do the person confirmed keeps the earlier date, and its evidence stays as they confirmed)
+            if item.evidence and item.grounding != "user":
+                # the letter gives the to-do two dates, or Claude got another: "Please check", as when it was read
+                # (not once confirmed: a to-do the person confirmed keeps the earlier date, and its evidence stays
+                # as they confirmed)
                 fields["evidence"] = [checked_evidence(verified, result), *item.evidence[1:]]
             if any(getattr(item, name) != value for name, value in fields.items()):
                 changed.append(store.update_item(item.id, **fields))
         contracts = [item.contract_id for item in store.list_items(doc_id=document.id)]
         settle_rents(store, today, contexts, contract_ids=contracts)  # point 9, in the new context
         changed.extend(
-            _refresh_rule_items(store, document, ctx, today, buffer, create=refile_rules, pages=pages)
+            _refresh_rule_items(
+                store, document, ctx, today, buffer, create=refile_rules, pages=pages, before=started
+            )
         )
         final = store.list_items(doc_id=document.id)
     return _changed_since(started, final, changed)
+
+
+def settle_over_second_dates(store: Store, today: date) -> None:
+    """The day's tick for a to-do that stands at Claude's earlier date (ADR 0026): once that day is over it moves to
+    Ordnung's, as if the letter were read today — still "Please check"."""
+    over = store.list_items(status=ROLLING_STATUSES, to_date=today - timedelta(days=1), include_undated=False)
+    letters = {
+        item.doc_id
+        for item in over
+        if two_dates(item)
+        and (second := item.evidence[0].second) is not None
+        and second.date == item.due_date
+    }
+    for doc_id in letters:
+        document = store.get_document(doc_id) if doc_id else None
+        if document is not None:
+            recompute_document_items(store, document, today)
 
 
 def _changed_since(started: dict[str, Item], final: Sequence[Item], changed: Sequence[Item]) -> list[Item]:
@@ -275,10 +295,11 @@ def _refresh_rule_items(
     *,
     create: bool,
     pages: Sequence[Page],
+    before: dict[str, Item],
 ) -> list[Item]:
     """Recompute the deadlines the law adds to the letter's (possibly corrected) kind, filing missing
-    ones only with ``create``; returns the rule to-dos that are new or whose dates changed."""
-    before = {item.id: item for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
+    ones only with ``create``; returns the rule to-dos that are new or whose dates changed since ``before``, the
+    letter's to-dos as they were."""
     extraction = store.get_extraction(document.id)
     derived = law_deadlines(
         document.kind,
@@ -297,6 +318,7 @@ def _refresh_rule_items(
         postal_buffer_days=buffer,
         create=create,
         end_evidence=ground_evidence(document.id, end.quote, pages) if end and end.quote else None,
+        before=before,
     )
     dates = ("due_date", "send_by")
     return [

@@ -182,6 +182,12 @@ def completion(gap: str, *, accepted: bool, kept_because: str | None) -> dict[st
     return {"reading_gap": gap, "accepted": accepted, "kept_because": kept_because}
 
 
+def second_check(asked: int, answered: int | None) -> dict[str, object]:
+    """The second check of the dates (:mod:`ordnung.ingest.second_check`): how many to-dos Claude was asked to date
+    again, and for how many it gave a date (``None``: no usable answer) — counts only."""
+    return {"dates_asked": asked, "dates_answered": answered}
+
+
 def reading_check(gap: str, item: str) -> dict[str, object]:
     """A reading found incomplete (:mod:`ordnung.ingest.gaps`): why (``empty`` | ``remedy_left_out``) and the
     to-do code filed for it (``dated`` | ``undated`` | ``read_yourself``) — codes only."""

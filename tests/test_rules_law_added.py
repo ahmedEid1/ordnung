@@ -348,6 +348,12 @@ def test_the_earlier_of_two_ends_read_counts() -> None:
     assert routing.fixed_term_end(_fixed_term(FIXED_TERM_ENDS[0], change=price)) is None
 
 
+def test_naming_the_court_action_doesnt_extend_the_job() -> None:
+    letter = _fixed_term(FIXED_TERM_ENDS[0])
+    named = letter.model_copy(update={"summary": "You have three weeks for an Entfristungsklage."})
+    assert routing.fixed_term_end(named) == D("2027-03-31")
+
+
 NOT_A_FIXED_TERM_END = [
     # no fixed term: a plain end, or the probation
     ("Ihr Arbeitsverhältnis endet am 31.03.2027.", {}),

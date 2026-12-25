@@ -1748,6 +1748,20 @@ def test_an_earlier_date_stands_in_only_when_counted_under_the_rule_or_a_date_of
     assert (law.wanted, law.own) == (True, None)
 
 
+def test_of_two_to_dos_that_showed_the_laws_date_the_open_one_keeps_it() -> None:
+    """A reading that got the letter's date wrong left the law's old date on one the person has snoozed since."""
+    from ordnung.ingest.plan import OwnDate, law_dates
+    from ordnung.rules.routing import derived_deadlines
+
+    derived = derived_deadlines("employment", end=None, fixed_term=date(2027, 1, 31))
+    later = DateSpec(type="fixed", date="2027-03-10", nature="objection", text="bis zum 10.03.2027")
+    snoozed = OwnDate(later, [], "2027-03-10", "File an Entfristungsklage", open=False, ranks={"tzbfg_17": 0})
+    ctx = RuleContext(today=date(2026, 12, 1), document_date=date(2026, 12, 1))
+    for own in ([snoozed, snoozed._replace(open=True)], [snoozed._replace(open=True), snoozed]):
+        [law] = law_dates(derived, own, ctx, [], postal_buffer_days=3)
+        assert law.redated and law.own is not None and own[law.own].open
+
+
 def test_the_to_do_counted_under_the_rule_takes_the_law_s_date_first() -> None:
     """Of two to-dos for the duty without a date or with a later one, the one counted under the rule takes the law's
     date, whatever their order."""

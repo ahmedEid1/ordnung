@@ -37,6 +37,7 @@ from ordnung.clock import now_iso
 from ordnung.days import local_today, parse_day, parse_timestamp
 from ordnung.db.store import NotFoundError, Store
 from ordnung.display_text import clean_display_text
+from ordnung.ingest.second_date import SAY_WHICH, two_dates
 from ordnung.models import Contract, ContractComputation, Item, Profile
 from ordnung.rules.deadlines import older_matter_note
 from ordnung.rules.explain import fmt_date
@@ -190,6 +191,12 @@ def _amount(item: Item) -> str | None:
     return f"{item.amount:.2f} {item.currency}"
 
 
+def _check_note(item: Item) -> str:
+    if two_dates(item):
+        return SAY_WHICH
+    return "Please check this date in Ordnung — it couldn't be confirmed in the letter."
+
+
 def _item_description(ledger: Ledger, item: Item, due: date, send_by: date | None) -> str:
     doc = ledger.document(item.doc_id)
     party = ledger.party_name(item.party_id or (doc.party_id if doc else None))
@@ -204,9 +211,7 @@ def _item_description(ledger: Ledger, item: Item, due: date, send_by: date | Non
         f"Amount: {amount}" if amount else None,
         f"Why this date: {receipt}" if receipt else None,
         f"With: {party}" if party else None,
-        "Please check this date in Ordnung — it couldn't be confirmed in the letter."
-        if needs_check(item) and is_open
-        else None,
+        _check_note(item) if needs_check(item) and is_open else None,
         DISCLAIMER,
     ]
     return "\n".join(line for line in lines if line)

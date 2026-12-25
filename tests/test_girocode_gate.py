@@ -754,7 +754,7 @@ def test_moving_the_date_never_vouches_for_the_amount(store: Store) -> None:
 
 def test_correct_on_a_please_check_card_never_vouches_for_the_amount(store: Store) -> None:
     _, item_id = unstated_amount(store)
-    _confirm(store, item_id)
+    _confirm(store, item_id, TODAY)
     code = code_for(store, item_id)
     assert isinstance(code, GiroCodeBlocked) and code.to_check == ["amount"]
 

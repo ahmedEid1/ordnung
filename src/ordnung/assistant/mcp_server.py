@@ -40,6 +40,7 @@ from pydantic import Field
 
 from ordnung.assistant.channels import (
     PLEASE_CHECK,
+    TWO_DATES,
     LetterText,
     ToolAnswer,
     currency_code,
@@ -119,6 +120,28 @@ _DATE_SOURCES = {
     "manual": "The person entered or changed this date themselves.",
     "none": "No date is stored.",
 }
+
+
+#: ``how`` of a to-do kept at the date Claude worked out on its own (ADR 0026).
+_CLAUDES_DATE = (
+    "Claude's own date, kept until the person says which is right: it is earlier than the one Ordnung's date rules "
+    "computed (see the receipt)."
+)
+
+
+def _how_dated(item: Item) -> str:
+    from ordnung.ingest.second_date import two_dates
+
+    kept = two_dates(item) and item.evidence[0].second
+    return _CLAUDES_DATE if kept and kept.date == item.due_date else _DATE_SOURCES[item.due_date_source]
+
+
+def _please_check(item: Item) -> str | None:
+    from ordnung.ingest.second_date import two_dates
+
+    if two_dates(item):
+        return TWO_DATES
+    return PLEASE_CHECK if item.grounding == "unverified" else None
 
 
 class ToolInputError(ValueError):
@@ -1092,7 +1115,7 @@ def _item_row(ledger: Ledger, item: Item, letters: LetterText) -> dict[str, Any]
         "party_id": item.party_id,
         "doc_id": item.doc_id,
         "contract_id": item.contract_id,
-        "please_check": PLEASE_CHECK if item.grounding == "unverified" else None,
+        "please_check": _please_check(item),
         "scam_warning": bool(scam) or None,
         "payment_note": payment_note(item),
     }
@@ -1666,9 +1689,9 @@ def _explain_item(
         "due_time": _clock_time(item.due_time, letters, item.id),
         "send_by": None if in_person else item.send_by,
         "doc_id": item.doc_id,
-        "how": _DATE_SOURCES[item.due_date_source],
+        "how": _how_dated(item),
         "grounding": [ev.grounding for ev in item.evidence],
-        "please_check": PLEASE_CHECK if item.grounding == "unverified" else None,
+        "please_check": _please_check(item),
         "scam_warning": bool(scam) or None,
         "payment_note": payment_note(item),
         **(repeat or {}),

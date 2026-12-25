@@ -92,8 +92,8 @@ flowchart TB
   reads --> computes --> decides
 ```
 
-A letter is untrusted data, read with no tools: the model never computes a date, and a date without its sentence is
-marked *Please check*. Python (FastAPI, SQLite) and a React web app; Ordnung handles no API key, the model runs in
+A letter is untrusted data, read with no tools: rules compute the date, then Claude works it out once more with
+Ordnung's date calculator. Where the two differ, or a date has no sentence in the letter, it is marked *Please check*. Python (FastAPI, SQLite) and a React web app; Ordnung handles no API key, the model runs in
 your own Claude Code ([ADR 0001](docs/decisions/0001-claude-cli-as-the-model-runtime.md)).
 
 ## Evaluation

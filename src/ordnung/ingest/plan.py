@@ -26,9 +26,10 @@ import calendar
 import hashlib
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
+from types import MappingProxyType
 from typing import Any, Literal, NamedTuple
 
 from ordnung.clock import now_iso
@@ -71,6 +72,7 @@ from ordnung.ingest.gaps import (
 from ordnung.ingest.gaps import needs_check as needs_check
 from ordnung.ingest.link import LinkResult
 from ordnung.ingest.normalize import normalise_with_map
+from ordnung.ingest.second_date import compare, differs
 from ordnung.ingest.stated_days import (
     addressed_abroad,
     delivery_word_days,
@@ -140,6 +142,7 @@ from ordnung.models import (
     Priority,
     Recurrence,
     Remedy,
+    SecondDate,
 )
 from ordnung.payments import is_collected_or_incoming, pays_on_site
 from ordnung.recurrence import (
@@ -989,7 +992,9 @@ class ComputedDate:
     """The rules engine's result for one item. ``conflict``: the letter gives the item another date
     too, or a weekday that does not fit its date or the day it counts from; the earlier one was kept
     (:func:`~ordnung.ingest.conflicts.settle`, :func:`~ordnung.ingest.weekdays.settle_slip`,
-    :func:`~ordnung.ingest.weekdays.settle_start`) and the item is "Please check" (:func:`checked_evidence`)."""
+    :func:`~ordnung.ingest.weekdays.settle_start`) and the item is "Please check" (:func:`checked_evidence`).
+    ``doubted``: so it is when Claude, working the date out on its own, got another one (``second``, as compared:
+    :func:`~ordnung.ingest.second_date.compare`)."""
 
     receipt: ComputationReceipt | None
     due_date: str | None
@@ -999,6 +1004,8 @@ class ComputedDate:
     #: The letter's own notice ended weeks before the reading's objection date and was set beside it
     #: (:attr:`VerifiedItem.notice`).
     notice: bool = False
+    second: SecondDate | None = None
+    doubted: bool = False
 
 
 def grade_receipt(receipt: ComputationReceipt, verified: VerifiedItem) -> ComputationReceipt:
@@ -1080,7 +1087,35 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
 
     A period that counts from a day the letter writes with another day's weekday (:attr:`VerifiedItem.start_slips`) is
     counted from both days, and the earlier date is kept (:func:`~ordnung.ingest.weekdays.settle_start`).
+
+    Last, the date is compared with the one Claude worked out on its own, if it did
+    (:func:`~ordnung.ingest.second_date.compare`).
     """
+    computed = _ordnungs_date(verified, ctx, postal_buffer_days=postal_buffer_days)
+    second = verified.evidence.second
+    if second is None or computed.receipt is None or computed.due_date is None:
+        return computed
+    receipt, second, doubted = compare(
+        computed.receipt,
+        second,
+        "appointment" if verified.item.kind == "appointment" else verified.item.date.nature,
+        ctx,
+        postal_buffer_days=postal_buffer_days,
+    )
+    source = computed.source if receipt.due_date == computed.due_date else "computed"
+    return replace(
+        computed,
+        receipt=receipt,
+        due_date=receipt.due_date,
+        send_by=receipt.send_by,
+        source=source,
+        second=second,
+        doubted=doubted,
+    )
+
+
+def _ordnungs_date(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days: int) -> ComputedDate:
+    """:func:`compute_item` before Claude's own date is set beside it."""
     computed = _computed_item(verified, ctx, postal_buffer_days=postal_buffer_days)
     named = verified.slip.printed if verified.slip and counts_from_day(verified.item.date) else None
     for slip in verified.start_slips:
@@ -1208,6 +1243,7 @@ def settle_over_slips(store: Store, today: date, context: ItemContext) -> int:
             send_by=computed.send_by,
             computation=computed.receipt,
             due_date_source=computed.source,
+            evidence=[checked_evidence(verified, computed), *item.evidence[1:]],
         )
         moved += 1
     return moved
@@ -1409,10 +1445,16 @@ def _envelope_words(envelope: date | None, ctx: RuleContext, written: date | Non
 def checked_evidence(verified: VerifiedItem, computed: ComputedDate) -> Evidence:
     """The item's evidence as stored: not ``value_consistent`` when the letter gives the item two dates
     (``computed.conflict``: another date, or a weekday that is another day's) — its quote states only one of
-    them, so the to-do is "Please check" (:func:`needs_check`)."""
-    if not computed.conflict:
-        return verified.evidence
-    return verified.evidence.model_copy(update={"value_consistent": False})
+    them, so the to-do is "Please check" (:func:`needs_check`) — nor when Claude got another date
+    (``computed.doubted``); a new fact that gives Ordnung Claude's date ends that doubt."""
+    evidence = verified.evidence
+    if computed.second is not None:
+        settled = differs(evidence.second) and not differs(computed.second)
+        consistent = not verified.reasons if settled else evidence.value_consistent
+        evidence = evidence.model_copy(update={"second": computed.second, "value_consistent": consistent})
+    if computed.conflict or computed.doubted:
+        evidence = evidence.model_copy(update={"value_consistent": False})
+    return evidence
 
 
 def is_statement(kind: str | None, extraction: DocumentExtraction | None, *, chosen: bool = False) -> bool:
@@ -2174,6 +2216,7 @@ def sync_rule_items(
     postal_buffer_days: int,
     create: bool = True,
     end_evidence: Evidence | None = None,
+    before: Mapping[str, Item] | None = None,
     trace: Span = NO_SPAN,
 ) -> list[Item]:
     """File the deadlines the law adds to a high-stakes letter as to-dos (``origin="rule"``).
@@ -2186,9 +2229,9 @@ def sync_rule_items(
     none), and says which date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one
     (the earliest plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never
     changed: the law's own to-do is then filed next to it when its date is later or missing, as it is next to an
-    earlier one that doesn't stand in for it. Dates come straight from the rules
-    engine: there
-    is no quote to grade — except the end a termination announces, which the model read: a to-do that
+    earlier one that doesn't stand in for it — but for a recompute, which files none: it takes the law's date then
+    (:func:`_recounted`, ``before``: the to-dos until then), and nothing else of it changes. Dates come straight from the rules engine: there is no quote
+    to grade — except the end a termination announces, which the model read: a to-do that
     counts from an end the letter doesn't write (the engine cites ``termination_end``, ``low``) gets the
     termination's sentence (``end_evidence``) as evidence that doesn't state its value, so it is marked
     "Please check" (:func:`needs_check`). When the letter gives two dates for itself (its stored pages:
@@ -2210,12 +2253,16 @@ def sync_rule_items(
         for item in store.list_items(doc_id=document.id)
         if item.origin == "extracted" and item.date_spec is not None
     ]
-    own = [own_date(item) for item in mine]
+    own = (
+        [own_date(item) for item in mine]
+        if create
+        else _recounted(store, document, mine, derived, before or {})
+    )
     pages = store.list_pages(document.id) if derived else []
     laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
     for law in laws:
         if law.own is not None:
-            _answer_for_the_law(store, mine[law.own], law)
+            _answer_for_the_law(store, mine[law.own], law, ctx, postal_buffer_days=postal_buffer_days)
     receipts = {law.entry.rule_id: law.receipt for law in laws}
     # per rule that counts from the letter's date: the other dates the letter gives for itself — and the day it counts
     # from, when the letter writes it with another day's weekday
@@ -2277,56 +2324,121 @@ class OwnDate(NamedTuple):
     """One of the letter's own to-dos as :func:`law_dates` weighs it against the deadlines the law adds: its DateSpec,
     its receipt's rule ids, its due date, its wording (its title: what it asks the person to do,
     :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
-    acted on it — edited, done, dismissed or snoozed it)."""
+    acted on it — edited, done, dismissed or snoozed it). ``picked``: its date is Claude's, which the person said is
+    right. ``ranks``: in a recompute, the deadlines it may take the date of although they acted on it, by rule: the
+    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`); of two, an open one."""
 
     spec: DateSpec
     rule_ids: Sequence[str]
     due: str | None
     wording: str = ""
     open: bool = True
+    picked: bool = False
+    ranks: Mapping[str, int] = MappingProxyType({})
 
 
 def own_date(item: Item) -> OwnDate:
     """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
     action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
-    acted on it."""
+    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept (not where the person picked that):
+    the law's date is weighed against the letter's own wording."""
+    second = item.evidence[0].second if item.evidence else None
+    claudes = second is not None and item.due_date == second.date
+    picked = claudes and item.due_date_source == "manual"
+    due = second.ours if second is not None and claudes and not picked else item.due_date
     return OwnDate(
         item.date_spec or DateSpec(type="none"),
         item.computation.rule_ids if item.computation is not None else [],
-        item.due_date,
+        due,
         item.title,
-        item.status == "open" and not item.user_modified,
+        _untouched(item),
+        picked,
     )
+
+
+def _untouched(item: Item) -> bool:
+    return item.status == "open" and not item.user_modified
+
+
+def _recounted(
+    store: Store,
+    document: Document,
+    mine: Sequence[Item],
+    derived: Sequence[DerivedDeadline],
+    before: Mapping[str, Item],
+) -> list[OwnDate]:
+    """The letter's own to-dos (``mine``) for a recompute, which has just counted them from their own wording
+    (``before``: as they were until then) and files no to-do that is missing. So that a deadline without a to-do of
+    the law's own isn't lost, one the person acted on may take its date too when it asks for it by its title or the
+    title it was read with. The one that showed the law's date until now comes first (:attr:`OwnDate.ranks`), then an
+    untouched one, one they acted on, and last a closed one. Never one whose date they set."""
+    filed = {item.slot_key for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
+    unfiled = [entry for entry in derived if RULE_SLOT_PREFIX + entry.rule_id not in filed]
+    extraction = store.get_extraction(document.id) if unfiled else None
+    read = extraction.items if extraction is not None else []
+    titles = dict(zip(slot_keys(read), (item.title for item in read), strict=True))
+    own = []
+    for item in mine:
+        counted, was = own_date(item), before.get(item.id)
+        ranks = {}
+        for entry in unfiled if item.due_date_source != "manual" else ():
+            rule_id = entry.rule_id
+            showed = was is not None and _shows_the_law(was.computation, entry)
+            if showed or any(
+                duty_match(counted.spec, counted.rule_ids, title, rule_id)
+                for title in (item.title, titles.get(item.slot_key or "", ""))
+            ):
+                closed = item.status not in ROLLING_STATUSES
+                ranks[rule_id] = 3 if closed else 0 if showed else 1 if counted.open else 2
+        own.append(counted._replace(ranks=ranks))
+    return own
 
 
 _PRIORITIES: tuple[Priority, ...] = ("low", "normal", "high", "critical")
 
 
-def _answer_for_the_law(store: Store, item: Item, law: LawDate) -> None:
+def _answer_for_the_law(
+    store: Store, item: Item, law: LawDate, ctx: RuleContext, *, postal_buffer_days: int
+) -> None:
     """Make the letter's own to-do the one to-do for a deadline the law adds (:func:`law_dates`): the law's date,
     receipt and priority when it takes the law's date (``redated``), its action and consequence where it has none,
-    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date);
-    else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
-    if item.user_modified or item.status != "open":
-        return
+    and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date), or
+    when Claude, working the date out on its own, got another one than the law's
+    (:func:`~ordnung.ingest.second_date.compare`); else only the law's date in its receipt when its own is earlier.
+    One the person acted on is left as it is, but for the law's date where it is to take that (:attr:`OwnDate.ranks`)."""
     receipt = law.own_receipt(item.computation)
     if not law.redated:
-        if receipt is not None and receipt != item.computation:
+        if _untouched(item) and receipt is not None and receipt != item.computation:
             store.update_item(item.id, computation=receipt)
         return
     assert receipt is not None  # a to-do takes the law's date only when the law gives one
     entry = law.entry
+    first = item.evidence[0] if item.evidence else None
+    doubted = False
+    if first is not None and first.second is not None:
+        second = first.second
+        if (
+            second.ours == law.own_due
+        ):  # just compared with the letter's own wording: Ordnung's date is the law's
+            second = second.model_copy(update={"ours": None})
+        receipt, second, doubted = compare(
+            receipt, second, entry.spec.nature, ctx, postal_buffer_days=postal_buffer_days
+        )
+        first = first.model_copy(update={"second": second})
     fields: dict[str, Any] = {
         "due_date": receipt.due_date,
         "send_by": receipt.send_by,
         "computation": receipt,
         "due_date_source": "computed",
-        "priority": max(item.priority, entry.priority, key=_PRIORITIES.index),
-        "action": item.action or entry.action,
-        "consequence": item.consequence or entry.consequence,
     }
-    if item.evidence:
-        first = item.evidence[0].model_copy(update={"value_consistent": not law.needs_check})
+    if _untouched(item):
+        fields |= {
+            "priority": max(item.priority, entry.priority, key=_PRIORITIES.index),
+            "action": item.action or entry.action,
+            "consequence": item.consequence or entry.consequence,
+        }
+    if first is not None:
+        first = first.model_copy(update={"value_consistent": not law.needs_check and not doubted})
         fields["evidence"] = [first, *item.evidence[1:]]
     if any(getattr(item, name) != value for name, value in fields.items()):
         store.update_item(item.id, **fields)
@@ -2368,11 +2480,12 @@ class LawDate:
         basis = self.entry.spec.legal_basis or "the law"
         if self.redated and law is not None:
             mine = parse_date(self.own_due)
+            only, earlier = _law_shown(self.entry)
             note = (
-                f"The letter gives no date for this; {fmt_date(law)} is the law's date ({basis})."
+                f"The letter gives no date for this; {fmt_date(law)} {only}"
                 if mine is None
                 else f"The letter's own wording gives {fmt_date(mine)} for this; by law the date is "
-                f"{fmt_date(law)} ({basis}) — we show the earlier."
+                f"{fmt_date(law)} {earlier}"
             )
             return self.receipt.model_copy(update={"warnings": [*self.receipt.warnings, note]})
         mine = parse_date(self.own_due)
@@ -2382,6 +2495,18 @@ class LawDate:
         if any(fmt_date(law) in warning for warning in receipt.warnings):
             return None  # its own rule already compared the two (a letter rule's receipt)
         return receipt.model_copy(update={"warnings": [*receipt.warnings, note]})
+
+
+def _law_shown(entry: DerivedDeadline) -> tuple[str, str]:
+    """How the receipt of a to-do that takes the law's date ends its note about it (:meth:`LawDate.own_receipt`):
+    where the letter gives none, and where its own is later."""
+    basis = entry.spec.legal_basis or "the law"
+    return f"is the law's date ({basis}).", f"({basis}) — we show the earlier."
+
+
+def _shows_the_law(receipt: ComputationReceipt | None, entry: DerivedDeadline) -> bool:
+    """Whether one of the letter's own to-dos shows the date of a deadline the law adds: its receipt says so."""
+    return receipt is not None and any(note.endswith(_law_shown(entry)) for note in receipt.warnings)
 
 
 def law_dates(
@@ -2407,8 +2532,9 @@ def law_dates(
     the works council's week) for a deadline a letter may shorten (:func:`_stands_in`); one without a date or with a
     later one takes the law's (``redated``, the one counted under the rule first, else the first) — unless the person
     acted on it, which keeps it as it is; the law's to-do is then filed next to it, as it is next to an own to-do
-    with an earlier date that doesn't stand in for it. Each own to-do answers for one deadline at most, the earliest
-    that is not later than the law's first."""
+    with an earlier date that doesn't stand in for it. In a recompute, the one that showed the law's date until now
+    keeps it, whatever else stands in for the deadline (:attr:`OwnDate.ranks`). Each own to-do answers for one
+    deadline at most, the earliest that is not later than the law's first."""
     laws = []
     taken: set[int] = set()
     scan = letter_scan(pages if derived else [])
@@ -2432,6 +2558,8 @@ def law_dates(
             how = (
                 None if index in taken else duty_match(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
             )
+            if how is None and index not in taken and entry.rule_id in mine.ranks:
+                how = "words"
             if how is not None:
                 matches[index] = how
         covering = sorted(
@@ -2442,11 +2570,18 @@ def law_dates(
             (
                 index
                 for index in matches
-                if own[index].open and _later_than_the_law(own[index].due, receipt.due_date)
+                if (own[index].open or entry.rule_id in own[index].ranks)
+                and _later_than_the_law(own[index].due, receipt.due_date)
             ),
-            key=lambda index: (matches[index] != "rule", index),
+            key=lambda index: (
+                own[index].ranks.get(entry.rule_id, 1),
+                not own[index].open,
+                matches[index] != "rule",
+                index,
+            ),
         )
-        if covering:
+        keeps = bool(redatable) and own[redatable[0]].ranks.get(entry.rule_id) == 0
+        if covering and not keeps:
             taken.add(covering[0])
             law = LawDate(entry, receipt, others, False, covering[0], False, own[covering[0]].due)
         elif redatable:
@@ -2471,13 +2606,13 @@ def _law_receipt(
 def _stands_in(own: OwnDate, how: DutyMatch, law: str | None, entry: DerivedDeadline) -> bool:
     """Whether the letter's own to-do for a duty (``how`` it does it: :func:`~ordnung.rules.routing.duty_match`)
     stands in for the law's to-do with its own date: it is the law's date or earlier, and it was counted under the
-    rule, is the law's date, or — for a deadline a letter may shorten, not one of
+    rule, is the law's date, was picked by the person where Claude got another one, or — for a deadline a letter may shorten, not one of
     :data:`~ordnung.rules.routing.UNSHORTENED` — names the duty with a date of its own ("bis zum 20.12.2026
     arbeitsuchend melden"), not a period of its own: a period the rule didn't count is another duty's (the works
     council's week, § 3 KSchG), and the law's to-do is filed beside it."""
     if _later_than_the_law(own.due, law):
         return False
-    if how == "rule" or own.due == law:
+    if how == "rule" or own.due == law or own.picked:
         return True
     return entry.rule_id not in UNSHORTENED and own.spec.type == "fixed"
 

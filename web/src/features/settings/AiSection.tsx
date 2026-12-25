@@ -10,9 +10,9 @@ import { FIELD_WIDTH, SaveBar, SectionHeading, SettingsCard } from "./SettingsCa
 /** What the language setting is called everywhere in Settings. */
 export const LANGUAGE_SETTING = "Language for explanations";
 
-type AiForm = Pick<AppSettings, "concurrency" | "llm_brief" | "llm_review">;
-const pick = (s: AppSettings): AiForm => ({ concurrency: s.concurrency, llm_brief: s.llm_brief, llm_review: s.llm_review });
-const same = (a: AiForm, b: AiForm) => a.concurrency === b.concurrency && a.llm_brief === b.llm_brief && a.llm_review === b.llm_review;
+type AiForm = Pick<AppSettings, "concurrency" | "second_check" | "llm_brief" | "llm_review">;
+const pick = (s: AppSettings): AiForm => ({ concurrency: s.concurrency, second_check: s.second_check, llm_brief: s.llm_brief, llm_review: s.llm_review });
+const same = (a: AiForm, b: AiForm) => (Object.keys(a) as (keyof AiForm)[]).every((key) => a[key] === b[key]);
 
 /** A row that leads to a setting kept elsewhere (the model, the language): its name and its current value. */
 function ElsewhereLink({ to, icon: Icon, label, value }: { to: string; icon: typeof Cpu; label: string; value: string }) {
@@ -31,7 +31,7 @@ function ElsewhereLink({ to, icon: Icon, label, value }: { to: string; icon: typ
 }
 
 /**
- * "AI & models": how many letters at once, the daily note and the weekly Ideas. One model does every
+ * "AI & models": how many letters at once, the second check of dates, the daily note and the weekly Ideas. One model does every
  * job — the one under Claude connection → Model — so no job offers a model of its own here.
  */
 export function AiSection({ settings, profile }: { settings: AppSettings; profile: Profile }) {
@@ -66,6 +66,12 @@ export function AiSection({ settings, profile }: { settings: AppSettings; profil
                 ))}
               </Select>
             </Field>
+            <Switch
+              checked={form.second_check}
+              onCheckedChange={(v) => setForm((f) => ({ ...f, second_check: v }))}
+              label="Check every date twice"
+              description="Claude works out each letter's dates again on its own, and you're asked when it gets another date than Ordnung. Sends the letter to Claude a second time and adds a few seconds per letter."
+            />
             <Switch
               checked={form.llm_brief}
               onCheckedChange={(v) => setForm((f) => ({ ...f, llm_brief: v }))}

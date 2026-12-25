@@ -16,7 +16,7 @@ from typing import Any, Literal, Protocol, runtime_checkable
 from pydantic import BaseModel, ConfigDict, Field
 
 LLMPurpose = Literal[
-    "transcribe", "extract", "review", "brief", "ask", "draft", "eval_baseline", "doctor", "test"
+    "transcribe", "extract", "check", "review", "brief", "ask", "draft", "eval_baseline", "doctor", "test"
 ]
 INTERACTIVE_PURPOSES: frozenset[str] = frozenset({"ask", "draft", "brief", "doctor"})
 

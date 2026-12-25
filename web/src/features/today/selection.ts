@@ -170,8 +170,8 @@ function isOwnCheck(item: Pick<Item, "slot_key">): boolean {
 }
 
 function needsCheckFor(item: Item, reviewIds: Set<string>): boolean {
-  // Ordnung's own to-do the person confirmed or dated: nothing left to check (as `needsCheck` on the letter page)
-  if (isOwnCheck(item) && item.grounding === "user") return false;
+  // a to-do the person confirmed or dated: nothing left to check (as `needsCheck` on the letter page)
+  if (item.grounding === "user") return false;
   return (
     item.grounding === "unverified" ||
     item.computation?.confidence === "low" ||

@@ -252,7 +252,11 @@ async def observe_letter(
         models = ModelSettings(extract=model, transcribe=model, draft=model)
         with ctx.store.tx():
             ctx.store.save_profile(_profile(entry))
-            ctx.store.save_settings(AppSettings(simulated_today=entry.today, concurrency=1, models=models))
+            # the second check of dates (ADR 0026) is no part of the recorded runs
+            settings = AppSettings(
+                simulated_today=entry.today, concurrency=1, models=models, second_check=False
+            )
+            ctx.store.save_settings(settings)
         ctx.reload_settings()
         document = await _read(ctx, entry, dataset_dir)
         await DailyTick(OfflineTickContext(ctx.store)).check()

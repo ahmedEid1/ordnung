@@ -645,6 +645,7 @@ export function stageToStep(stage: string | null | undefined): number {
 export const LLM_PURPOSE_LABELS: Record<string, string> = {
   transcribe: "Reading photos",
   extract: "Understanding letters",
+  check: "Checking dates again",
   review: "Weekly Ideas",
   ask: "Answering questions",
   draft: "Drafting letters",

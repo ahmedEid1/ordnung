@@ -281,6 +281,14 @@ def match_party(store: Store, sender: ExtractedParty | None, references: Sequenc
     return PartyMatch(best[1], "similar_name", score=best[0], candidates=others[:MAX_CANDIDATES])
 
 
+def known_party(store: Store, extraction: DocumentExtraction) -> Party | None:
+    """The party :func:`ensure_party` would file the letter under, if it is known already; nothing is changed."""
+    sender = extraction.sender
+    if sender is not None:
+        sender = sender.model_copy(update={"name": party_name(sender.name)})
+    return resolve_party(store, sender, extraction.references)
+
+
 def resolve_party(
     store: Store, sender: ExtractedParty | None, references: Sequence[Identifier]
 ) -> Party | None:
