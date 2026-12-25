@@ -403,12 +403,14 @@ def _update_answer(store: Store, item_id: str, patch: ItemPatch, today: date) ->
 def _ordnungs_is_right(store: Store, item: Item, today: date) -> Item | None:
     """The person says that Ordnung's date is right where Claude got another one (ADR 0026): the to-do is counted again
     without Claude's and is theirs to rely on — still Ordnung's, so a later fact (the arrival day, the sender's Land)
-    moves it like any other. ``None``, with nothing changed for good, when that doesn't give the date they picked."""
+    moves it like any other. Counted as confirmed, as every later recompute counts it: a doubt about the reading that
+    kept the date early no longer does then. ``None``, or a to-do with another date, when that isn't the one they
+    picked."""
     document = store.get_document(item.doc_id) if item.doc_id else None
-    if document is None:
+    if document is None or document.deleted_at is not None:  # a letter in the trash isn't recomputed
         return None
     first = item.evidence[0].model_copy(update={"second": None})
-    store.update_item(item.id, evidence=[first, *item.evidence[1:]])
+    store.update_item(item.id, evidence=[first, *item.evidence[1:]], grounding="user", user_modified=True)
     recompute_document_items(store, document, today)
     return store.get_item(item.id)
 
@@ -424,9 +426,8 @@ def _update_in_tx(store: Store, item_id: str, patch: ItemPatch, today: date) -> 
         ):
             counted = _ordnungs_is_right(store, item, today)
             if counted is not None and counted.due_date == patch.due_date:
-                settled = store.update_item(item_id, grounding="user", user_modified=True)
                 refresh_review_status(store, item.doc_id)
-                return settled, False
+                return counted, False
     changes = patch.model_dump(exclude_unset=True, exclude={"seen_due_date"})
     fields: dict[str, Any] = {name: changes[name] for name in _CONTENT_FIELDS if name in changes}
     if "recurrence" in fields:  # the rule as read, so the same rule sent again compares equal to it

@@ -3,11 +3,13 @@
  * names both dates and Claude's reason, and has one button for each.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { qk } from "@/api/hooks";
 import type { Item } from "@/api/types";
 import { makeTestQueryClient, renderWithProviders } from "@/test/render";
+import { Toaster } from "@/components/ui/Toast";
+import { ItemsList } from "./ItemsList";
 import { VerdictCard } from "./VerdictCard";
 import { DocumentWarnings } from "./Warnings";
 import { makeDetail, makeDoc, makeItem, makeReceipt } from "./fixtures";
@@ -40,12 +42,14 @@ function doubted(over: Partial<Item> = {}, second: Partial<NonNullable<Item["evi
 }
 
 let saved: { call: string; body: unknown }[] = [];
+let source: Item["due_date_source"]; // of the date as the server saved it
 beforeEach(() => {
   saved = [];
+  source = "computed";
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     if (init?.method && init.method !== "GET")
       saved.push({ call: `${init.method} ${new URL(String(input), "http://localhost").pathname}`, body: init.body ? JSON.parse(String(init.body)) : null });
-    return new Response(JSON.stringify({}), { status: 200, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ due_date_source: source }), { status: 200, headers: { "Content-Type": "application/json" } });
   });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -83,6 +87,36 @@ describe("a to-do with two dates", () => {
     render(doubted());
     await userEvent.setup().click(screen.getByRole("button", { name: "Wed 21 Oct 2026 is right" }));
     await waitFor(() => expect(saved).toEqual([{ call: "PATCH /api/items/itm_objection", body: { due_date: OURS } }]));
+  });
+
+  it.each(["computed", "manual"] as const)("says whether the date taken stays Ordnung's (%s)", async (as) => {
+    source = as;
+    renderWithProviders(
+      <>
+        <DocumentWarnings detail={makeDetail({ document: makeDoc({ status: "needs_review" }), items: [doubted()] })} />
+        <Toaster />
+      </>,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Wed 21 Oct 2026 is right" }));
+    expect(await screen.findByText(as === "manual" ? /^You set this date yourself/ : /^It stays Ordnung's date/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull(); // the question wouldn't come back
+  });
+
+  it("can undo a later change of a date the person had settled", async () => {
+    source = "manual";
+    renderWithProviders(
+      <>
+        <ItemsList items={[doubted({ grounding: "user", due_date_source: "manual" })]} docId="doc_1" />
+        <Toaster />
+      </>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /More actions for/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Change date" }));
+    fireEvent.change(screen.getByLabelText(/New date for/), { target: { value: OURS } });
+    await user.click(screen.getByRole("button", { name: "Save date" }));
+    expect(await screen.findByText(/^You set this date yourself/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
   });
 
   it("offers no two dates once a new fact gave it a third", () => {

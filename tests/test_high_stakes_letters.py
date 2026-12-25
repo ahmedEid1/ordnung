@@ -1269,10 +1269,11 @@ async def test_a_date_the_person_set_stays_when_the_laws_date_moves(data_dir: Pa
     async with api_for(data_dir, router=_router()) as api:
         doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
         [action] = _by_origin(api, doc_id)["extracted"]
-        await api.client.patch(f"/api/items/{action.id}", json={"due_date": "2026-10-09"})
-        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
-        [action] = _by_origin(api, doc_id)["extracted"]
-        assert (action.due_date, action.due_date_source) == ("2026-10-09", "manual")
+        for mine in ("2026-10-09", "2026-10-20"):
+            await api.client.patch(f"/api/items/{action.id}", json={"due_date": mine})
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+            [action] = _by_origin(api, doc_id)["extracted"]
+            assert (action.due_date, action.due_date_source) == (mine, "manual")
 
 
 async def test_a_dismissal_s_end_read_outside_the_change_dates_its_one_registration_to_do(

@@ -2336,11 +2336,14 @@ class OwnDate(NamedTuple):
 def own_date(item: Item, deadlines: Collection[str] = (), before: Item | None = None) -> OwnDate:
     """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
     action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
-    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept (not where the person picked that):
-    the law's date is weighed against the letter's own wording. ``before``: the to-do before a recompute counted it
+    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept or was picked (a later one the person
+    picked never hides the law's): the law's date is weighed against the letter's own wording. ``before``: the to-do before a recompute counted it
     from its own wording; the rules its receipt cited among ``deadlines`` are the ones it stood for."""
     stood_for = before.computation.rule_ids if before is not None and before.computation is not None else []
-    second = item.evidence[0].second if item.evidence and item.due_date_source != "manual" else None
+    manual = item.due_date_source == "manual"
+    second = item.evidence[0].second if item.evidence else None
+    if second is not None and manual and (second.ours or "") < second.date:
+        second = None
     due = second.ours if second is not None and item.due_date == second.date else item.due_date
     return OwnDate(
         item.date_spec or DateSpec(type="none"),
@@ -2348,7 +2351,7 @@ def own_date(item: Item, deadlines: Collection[str] = (), before: Item | None = 
         due,
         item.title,
         _untouched(item),
-        frozenset(deadlines) & frozenset(stood_for),
+        frozenset(deadlines) & frozenset(() if manual else stood_for),
     )
 
 

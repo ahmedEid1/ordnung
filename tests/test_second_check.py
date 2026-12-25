@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Iterator, Sequence
 from datetime import date
 from pathlib import Path
@@ -34,7 +35,7 @@ from ordnung.models import (
 )
 from ordnung.rules import RuleContext, compute_due
 from ordnung.tick import DailyTick
-from test_api_support import ApiRouter, api_for
+from test_api_support import FINE_LETTER, ApiRouter, api_for
 from test_high_stakes_letters import LETTERS, PUBLIC_DISMISSAL_LATER, RENT_INCREASE, _read
 from test_pipeline import UNDATED_DECISION
 from test_weekday_slips import RECITAL
@@ -125,6 +126,14 @@ def objection(ctx: AppContext, doc_id: str) -> Item:
     return item
 
 
+def dismissal(ctx: AppContext, doc_id: str) -> Item:
+    """The dismissal's own to-do for the court action, asserting that the law's isn't filed beside it."""
+    items = ctx.store.list_items(doc_id=doc_id)
+    assert "rule:kschg_4" not in {item.slot_key for item in items}
+    [item] = [item for item in items if item.origin == "extracted"]
+    return item
+
+
 def steps(item: Item) -> str:
     assert item.computation is not None
     return "\n".join(step.label for step in item.computation.steps)
@@ -209,6 +218,28 @@ async def test_the_day_claude_s_date_is_over_the_to_do_moves_to_ordnung_s(data_d
             shown.append(item.due_date)
             assert needs_check(item)
     assert shown == [EARLIER, OURS, OURS]
+
+
+async def test_with_both_dates_over_the_to_do_was_due_on_ordnung_s(data_dir: Path) -> None:
+    """The computer was off while both days passed."""
+    async with api_for(data_dir, router=CheckingRouter({"Einspruch": (EARLIER, "")})) as api:
+        document = await read_letter(api.ctx)
+        clock.set_today("2026-10-22")
+        await DailyTick(api.ctx).check()
+        assert objection(api.ctx, document.id).due_date == OURS
+
+
+@pytest.mark.parametrize("act", [{"status": "snoozed", "snoozed_until": "2026-10-11"}, {"title": "Klagen"}])
+async def test_the_law_s_date_is_the_one_it_moves_to(data_dir: Path, act: dict[str, str]) -> None:
+    """Never the later one the letter's own wording gave (19 Oct), also for a to-do snoozed or renamed since."""
+    router = LetterRouter(LETTERS, {"Kündigungsschutz": ("2026-10-09", "")})
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        await api.client.patch(f"/api/items/{dismissal(api.ctx, doc_id).id}", json=act)
+        clock.set_today("2026-10-10")
+        await DailyTick(api.ctx).check()
+        item = dismissal(api.ctx, doc_id)
+        assert (item.due_date, item.send_by) == ("2026-10-12", "2026-10-10") and needs_check(item)
 
 
 async def test_too_late_to_post_is_said_for_the_date_kept(ctx: AppContext, router: CheckingRouter) -> None:
@@ -364,6 +395,34 @@ async def test_the_person_picks_a_date(data_dir: Path) -> None:
             assert item.due_date == ("2026-10-22" if picked == OURS else picked) and not needs_check(item)
 
 
+async def test_a_date_kept_early_by_a_doubt_stays_once_the_person_says_it_is_right(data_dir: Path) -> None:
+    """The reading took "innerhalb eines Monats" for a period ending on a 31st, which the sentence doesn't say: the
+    earlier 14 Oct was kept for that. Said to be right, it doesn't jump to 2 Nov with the next change."""
+    payload = copy.deepcopy(FINE_LETTER.payload)
+    quote = "Bitte zahlen Sie das Entgelt innerhalb eines Monats."
+    payload["items"][0] |= {"title": "Pay the bill", "quote": quote}
+    payload["items"][0]["date"] = {
+        "type": "relative",
+        "amount": 1,
+        "unit": "months",
+        "anchor": "document_date",
+        "direction": "after",
+        "day_of_month": 31,
+        "nature": "payment",
+        "text": "innerhalb eines Monats",
+    }
+    letter = Letter("Entgeltsache", (("Musterstadt, 14.09.2026", "Entgeltsache", quote),), payload)
+    async with api_for(data_dir, router=LetterRouter((letter,), {"bill": ("2026-10-07", "")})) as api:
+        doc_id = await _read(api, letter)
+        [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.origin == "extracted"]
+        second = item.evidence[0].second
+        assert second is not None and (item.due_date, second.ours) == ("2026-10-07", "2026-10-14")
+        await api.client.patch(f"/api/items/{item.id}", json={"due_date": "2026-10-14"})
+        await api.client.put("/api/profile", json={"postal_buffer_days": 5})
+        after = api.ctx.store.get_item(item.id)
+        assert after is not None and after.due_date == "2026-10-14" and not needs_check(after)
+
+
 async def test_a_new_fact_keeps_the_doubt_until_both_agree(data_dir: Path) -> None:
     """The letter's date is corrected: Claude's date was worked out without it, so Ordnung's new one is shown —
     still "Please check", and settled once Ordnung gets Claude's date."""
@@ -431,6 +490,20 @@ async def test_a_later_date_the_person_picked_leaves_the_law_s_deadline_beside_i
         await api.read_all()
         dates = {(i.origin, i.due_date) for i in api.ctx.store.list_items(doc_id=doc_id)}
     assert dates >= {("extracted", "2026-10-19"), ("rule", "2026-10-12")}
+
+
+async def test_an_earlier_date_the_person_picked_is_still_the_one_to_do_for_the_law_s_deadline(
+    data_dir: Path,
+) -> None:
+    router = LetterRouter(LETTERS, {"Kündigungsschutz": ("2026-10-09", "")})
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        await api.client.post(f"/api/items/{dismissal(api.ctx, doc_id).id}/confirm")
+        await api.client.patch(f"/api/items/{dismissal(api.ctx, doc_id).id}", json={"due_date": "2026-10-09"})
+        reprocess(api.ctx, doc_id)
+        await api.read_all()
+        item = dismissal(api.ctx, doc_id)
+        assert (item.due_date, item.due_date_source) == ("2026-10-09", "manual")
 
 
 async def test_a_rent_increase_keeps_the_date_it_says_it_keeps(data_dir: Path) -> None:

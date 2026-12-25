@@ -251,8 +251,8 @@ def recompute_document_items(
 
 
 def settle_over_second_dates(store: Store, today: date) -> None:
-    """The day's tick for a to-do that stands at Claude's earlier date (ADR 0026): once that day is over and
-    Ordnung's isn't, it moves to Ordnung's, as if the letter were read today — still "Please check"."""
+    """The day's tick for a to-do that stands at Claude's earlier date (ADR 0026): once that day is over it moves to
+    Ordnung's, as if the letter were read today — still "Please check"."""
     over = store.list_items(status=ROLLING_STATUSES, to_date=today - timedelta(days=1), include_undated=False)
     letters = {
         item.doc_id
@@ -260,7 +260,6 @@ def settle_over_second_dates(store: Store, today: date) -> None:
         if two_dates(item)
         and (second := item.evidence[0].second) is not None
         and second.date == item.due_date
-        and (second.ours or "") >= today.isoformat()
     }
     for doc_id in letters:
         document = store.get_document(doc_id) if doc_id else None
