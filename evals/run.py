@@ -17,7 +17,7 @@ from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from ordnung.claude import EFFORT, FALLBACK, MODEL, client, cost, readable_errors
+from ordnung.claude import EFFORT, FALLBACK, MODEL, ClaudeError, client, cost, readable_errors
 from ordnung.documents import for_claude, to_pdf
 from ordnung.law import compute
 from ordnung.reader import read
@@ -104,7 +104,11 @@ async def main() -> None:
     async def score(label: Label) -> Score:
         async with at_once:
             start = time.monotonic()
-            answer = await ask(to_pdf([(HERE / "letters" / label.letter).read_bytes()]))
+            try:
+                answer = await ask(to_pdf([(HERE / "letters" / label.letter).read_bytes()]))
+            except ClaudeError as error:
+                print(f"  {label.letter}: {error}")
+                answer = Answer(set(), 0)
             seconds = time.monotonic() - start
         expected = {item.due for item in label.must}
         result = Score(

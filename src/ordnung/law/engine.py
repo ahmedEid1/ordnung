@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .calendar import State, Unit, add, day_off, latest_start, next_working_day
+from .calendar import STATES, State, Unit, add, day_off, latest_start, next_working_day
 from .rules import RULES, CountsFrom, Law, Period, Rule, RuleId, law
 
 
@@ -45,8 +45,9 @@ class Claim(BaseModel):
         "Zugang/Erhalt/Zustellung'. event: the invoice date, the letter's date or another day (give event_date)."
     )
     state: State | None = Field(
-        description="The Land whose holidays count: the authority's or court's; for a payment to a company, the "
-        "reader's. Null if the letter doesn't show it."
+        description="The Land whose holidays count: the one the authority or court is in; for a payment to a company, "
+        "the reader's; for any other letter from an employer, landlord or company, only a Land that both sides are in. "
+        "Null if the letter doesn't show it."
     )
 
 
@@ -89,7 +90,7 @@ _POSTED: dict[CountsFrom, _Posted] = {
 # three, the earlier date.)
 _FOUR_DAYS_FROM = date(2025, 1, 1)
 _FOUR_DAYS_LATER: dict[State, date] = {"BW": date(2025, 2, 7), "HH": date(2025, 5, 14)}
-_THREE_DAYS: set[State] = {"HE", "SL"}
+_THREE_DAYS: set[State | None] = {"HE", "SL", None}  # None: the state isn't known
 
 _LONGEST: dict[Unit, int] = {
     "days": 1100,
@@ -140,6 +141,7 @@ class _Calculation:
             "event": lambda: self._step("The period starts", self._event()),
         }[counts_from]
         self.counts_from = counts_from
+        self._period()  # complains now, not only once the day of arrival is known
         day = start()
         return None if day is None else self._forwards(day)
 
@@ -150,10 +152,10 @@ class _Calculation:
             raise LawError(f"{self.claim.rule} needs event_date.")
         return self.claim.event_date
 
-    def _deemed_delivery(self) -> date:
+    def _deemed_delivery(self) -> date | None:
         """An authority's letter counts as delivered some days after posting, whenever it really arrived."""
         if self.claim.event_date:
-            return self._step("Formally delivered, as written on the letter", self.claim.event_date)
+            return self._delivery(self.claim.event_date)
         posted, state = self.claim.letter_date, self.claim.state
         if posted is None:
             raise LawError(f"{self.claim.rule} needs letter_date, the day the letter was posted.")
@@ -165,8 +167,8 @@ class _Calculation:
         self._step(f"Counts as delivered on day {days} after posting", day, _POSTED[self.counts_from].delivery)
         if self.counts_from == "posted_tax":  # only tax law moves the day of delivery (BFH IX R 68/98)
             day = self._moved(day)
-        elif general and state is None and days == 4:
-            self.notes.append("If this authority is in Hesse or Saarland, act one day earlier.")
+        elif general and state is None and posted >= _FOUR_DAYS_FROM:
+            self.notes.append("The state isn't known, so this counts three days, as in Hesse. Mostly it is four.")
         if self.arrived_on and self.arrived_on > day:
             self.notes.append(
                 "It arrived later than the law assumes. That can give you more time only if you can prove it, so "
@@ -177,6 +179,12 @@ class _Calculation:
     def _delivery(self, written: date | None) -> date | None:
         """The day a letter reached the reader: written on it, told by the reader, or at the earliest its own date."""
         if written:
+            sent = self.claim.letter_date
+            if sent and written > add(sent, 14, "days", None):
+                raise LawError(
+                    "event_date is long after letter_date. If the letter says it was delivered that day, call again "
+                    "with letter_date null; if event_date is another day, call again with event_date null."
+                )
             return self._step("Delivered, as written on the letter", written)
         self.depends_on_arrival = True
         if self.arrived_on:
@@ -207,7 +215,8 @@ class _Calculation:
         event, period = self._event(), self._period()
         limit = add(event, -1, "days", None) if starts else event
         self._step("The event is on" if starts else "It ends on", event)
-        day = latest_start(limit, *period, self.claim.state)
+        states = [self.claim.state] if self.claim.state else STATES
+        day = min(latest_start(limit, *period, state) for state in states)
         text = f"At least {_words(period)} before" if period.amount else "The last day before"
         return self._step(text, day, self.rule.law)
 

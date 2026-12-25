@@ -59,8 +59,26 @@ def test_unknown_state_is_pointed_out():
     assert not any("Hesse" in note for note in receipt("authority_objection", "2026-09-04", state="BE").notes)
 
 
+def test_unknown_state_never_gives_a_later_date_than_the_real_one():
+    for offset in range(0, 1100, 3):
+        posted = str(date(2024, 12, 1) + timedelta(offset))
+        unknown = receipt("authority_objection", posted).due
+        assert all(unknown <= receipt("authority_objection", posted, state=state).due for state in STATES)
+        back = {"event": posted, "period": (5, "business_days")}
+        unknown = receipt("letter_period_before", **back).due
+        assert all(unknown <= receipt("letter_period_before", state=state, **back).due for state in STATES)
+
+
 def test_formal_service_counts_from_the_envelope():
     assert due("authority_objection", "2026-09-04", "2026-09-05", state="NW") == "2026-10-05"
+
+
+def test_another_day_is_not_taken_for_the_delivery():
+    with pytest.raises(LawError, match="letter_date null"):
+        receipt("dismissal_court_action", "2026-12-10", "2027-03-31")  # the job's last day
+    with pytest.raises(LawError, match="letter_date null"):
+        receipt("authority_objection", "2026-12-10", "2027-03-31")
+    assert due("enforcement_order_objection", event="2026-12-14") == "2026-12-28"  # served long after its date
 
 
 def test_a_late_arrival_does_not_change_an_authoritys_deadline():
@@ -173,6 +191,7 @@ def test_period_in_the_letter(period, start, expected):
         ("fixed_term_court_action", {}),
         ("letter_period", {"letter": "2026-09-01", "period": (2, "weeks")}),
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered"}),
+        ("letter_period", {"counts_from": "delivered"}),  # not only once the day of arrival is known
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (9000, "days")}),
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (-3, "days")}),
         ("contract_notice", {"event": "2026-12-31"}),
@@ -187,7 +206,7 @@ def test_missing_facts_are_an_error(rule, facts):
 def test_a_later_arrival_never_gives_an_earlier_date(rule):
     """And a claim that once gave a date never fails later, whatever arrival day the reader enters."""
     facts = {"letter": "2026-09-01", "event": "2027-03-31", "period": (3, "weeks"), "counts_from": "delivered"}
-    if RULES[rule].counts_from == "delivered" or rule == "letter_period":
+    if RULES[rule].counts_from not in ("event", "back_from_event", "back_from_end") and rule != "printed_date":
         facts["event"] = None
     days = [date(2026, 8, 20) + timedelta(days) for days in range(0, 400, 7)]
     dates = [receipt(rule, arrived=str(day), **facts).due for day in days]

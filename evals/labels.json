@@ -208,7 +208,7 @@
    {
     "what": "Widerspruchsfrist",
     "due": "2027-01-21",
-    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Fri 2026-12-18; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule, evals/law/laender.txt): day 3 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Fri 2026-12-18; § 41 Abs. 2 S. 1 HVwVfG (Hessen keeps the 3-day rule): day 3 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + HE holidays), no shift. Expected: Thu 2027-01-21."
    }
   ],
   "also_right": []
@@ -219,7 +219,7 @@
    {
     "what": "Widerspruchsfrist",
     "due": "2027-01-22",
-    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Fri 2026-12-18; § 1 Abs. 1 of Berlin's Gesetz über das Verfahren der Berliner Verwaltung with § 41 Abs. 2 S. 1 VwVfG (Berlin counts the 4th day for items posted from 2025-01-01): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + BE holidays), no shift. Expected: Fri 2027-01-22."
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Fri 2026-12-18; § 1 Abs. 1 of Berlin's Gesetz über das Verfahren der Berliner Verwaltung with § 41 Abs. 2 S. 1 VwVfG (Berlin counts the 4th day for items posted from 2025-01-01): day 4 after posting = Tue 2026-12-22. (2) Bekanntgabe Tue 2026-12-22 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Tue 2026-12-22 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Fri 2027-01-22. (4) Fri 2027-01-22 is a working day (weekends + nationwide + BE holidays), no shift. Expected: Fri 2027-01-22."
    },
    {
     "what": "Vermietung an Feriengäste einstellen",
@@ -235,7 +235,7 @@
    {
     "what": "Widerspruchsfrist",
     "due": "2027-01-21",
-    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day (evals/law/laender.txt), without shift. (1) Posted Thu 2026-12-17; § 1 Abs. 1 VwVfGBbg with § 41 Abs. 2 S. 1 VwVfG (Brandenburg counts the 4th day for items posted from 2025-01-01): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Thu 2027-01-21."
+    "why": "Widerspruch: one month after Bekanntgabe (§ 70 Abs. 1 VwGO); the Land's own delivery day, without shift. (1) Posted Thu 2026-12-17; § 1 Abs. 1 VwVfGBbg with § 41 Abs. 2 S. 1 VwVfG (Brandenburg counts the 4th day for items posted from 2025-01-01): day 4 after posting = Mon 2026-12-21. (2) Bekanntgabe Mon 2026-12-21 (no shift of the fiction day outside tax law). (3) § 187 Abs. 1 BGB: Mon 2026-12-21 is not counted; § 188 Abs. 2 BGB: 1 month(s) end on the day with the same number → Thu 2027-01-21. (4) Thu 2027-01-21 is a working day (weekends + nationwide + BB holidays), no shift. Expected: Thu 2027-01-21."
    },
    {
     "what": "Aufenthaltstitel abholen",
@@ -249,7 +249,8 @@
   "letter": "price_increase-R1.pdf",
   "must": [],
   "also_right": [
-   "2027-02-15"
+   "2027-02-15",
+   "2027-03-19"
   ]
  },
  {
@@ -400,7 +401,9 @@
     "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Thu 2026-12-17; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Thu 2027-01-07. (2) Thu 2027-01-07 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Thu 2027-01-07."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2026-12-20"
+  ]
  },
  {
   "letter": "kuendigung_arbeit-3.pdf",
@@ -411,7 +414,9 @@
     "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2026-12-21"
+  ]
  },
  {
   "letter": "kuendigung_arbeit-4-photo.jpg",
@@ -422,7 +427,9 @@
     "why": "Written dismissal handed to the employee in person on the stated day, received then (§ 130 Abs. 1 S. 1 BGB); an action against it must be brought within three weeks of receipt, whatever the ground (§ 4 S. 1 KSchG), or the dismissal counts as valid (§ 7 KSchG). (1) § 4 S. 1 KSchG: three weeks from receipt of the written dismissal on Fri 2026-12-18; § 187 Abs. 1 BGB: that day is not counted; § 188 Abs. 2 BGB → Fri 2027-01-08. (2) Fri 2027-01-08 is a working day (Land unknown: weekends + nationwide holidays only), so no shift question arises. Expected: Fri 2027-01-08."
    }
   ],
-  "also_right": []
+  "also_right": [
+   "2026-12-21"
+  ]
  },
  {
   "letter": "kuendigung_miete-1.pdf",

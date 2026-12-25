@@ -17,6 +17,7 @@
     sans-serif;
   background: var(--back);
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 * {
@@ -144,6 +145,12 @@ footer {
   justify-items: start;
 }
 
+article > .error {
+  position: sticky;
+  top: 1rem;
+  z-index: 1;
+}
+
 /* Start page */
 
 .home {
@@ -188,9 +195,12 @@ footer {
   width: 1px;
   height: 1px;
 }
+.upload {
+  margin-bottom: 2.5rem;
+}
 .language {
   display: block;
-  margin: 0.8rem 0 2.5rem;
+  margin-bottom: 0.8rem;
 }
 .letters {
   list-style: none;
@@ -274,12 +284,6 @@ mark {
   background: #ffe352;
   mix-blend-mode: multiply;
   outline: 3px solid #ffe352;
-  animation: marked 0.4s ease-out;
-}
-@keyframes marked {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
 }
 .from {
   color: var(--soft);
@@ -308,6 +312,11 @@ article h2 {
   border-radius: 10px;
   padding: 0.8rem 1rem;
   margin-top: 1.2rem;
+}
+.arrival:has(:user-invalid)::after {
+  content: "This day can't be right, so it isn't used.";
+  flex-basis: 100%;
+  color: var(--urgent);
 }
 .card {
   background: var(--card);
@@ -417,14 +426,6 @@ dd {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.busy {
-  animation: breathe 1.6s ease-in-out infinite alternate;
-}
-@keyframes breathe {
-  to {
-    opacity: 0.55;
-  }
-}
 
 /* The reply */
 
@@ -481,12 +482,29 @@ dd {
     left: calc(5.4rem - 4px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    scroll-behavior: auto !important;
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .pages {
+    scroll-behavior: smooth;
+  }
+  mark {
+    animation: marked 0.4s ease-out;
+  }
+  .busy {
+    animation: breathe 1.6s ease-in-out infinite alternate;
   }
 }
+@keyframes marked {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
 /* Prints only the reply, as a letter */
 @media print {
   @page {

@@ -1,6 +1,7 @@
 """Letters as files. Whatever comes in, a PDF or photos of pages, is kept as one PDF."""
 
 import base64
+import ctypes
 import io
 import re
 import threading
@@ -12,11 +13,11 @@ from datetime import date
 import pillow_heif
 import pypdfium2 as pdfium
 from anthropic.types.beta import BetaContentBlockParam
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 pillow_heif.register_heif_opener()  # iPhone photos
 
-MAX_BYTES = 25_000_000
+MAX_BYTES = 20_000_000
 MAX_PAGES = 30
 LONG_EDGE = 2576  # the largest image Claude looks at without scaling it down
 
@@ -56,7 +57,8 @@ def to_pdf(files: Sequence[bytes]) -> bytes:
     if not files or sum(map(len, files)) > MAX_BYTES:
         raise DocumentError(f"Please choose files of at most {MAX_BYTES // 1_000_000} MB together.")
     pdfs = [data if data.lstrip()[:5] == b"%PDF-" else _photo_to_pdf(data) for data in files]
-    letter = pdfs[0] if len(pdfs) == 1 else _merged(pdfs)
+    # A PDF locked against changes opens here, but the Claude API refuses it. Copying its pages unlocks it.
+    letter = pdfs[0] if len(pdfs) == 1 and b"/Encrypt" not in pdfs[0] else _merged(pdfs)
     if not 0 < page_count(letter) <= MAX_PAGES:
         raise DocumentError(f"Please choose a letter of at most {MAX_PAGES} pages.")
     return letter
@@ -76,9 +78,11 @@ def _merged(pdfs: Sequence[bytes]) -> bytes:
 
 def _photo_to_pdf(data: bytes) -> bytes:
     try:
-        photo = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+        opened = Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "HEIF", "WEBP"))
+        photo = ImageOps.exif_transpose(opened).convert("RGBA")
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
         raise DocumentError("Please choose a PDF or a photo (JPEG, PNG or HEIC).") from error
+    photo = Image.alpha_composite(Image.new("RGBA", photo.size, "white"), photo).convert("RGB")
     photo.thumbnail((LONG_EDGE, LONG_EDGE))
     buffer = io.BytesIO()
     photo.save(buffer, "PDF", resolution=max(photo.size) / 11.7, quality=88)  # about A4
@@ -149,14 +153,20 @@ def find(pdf: bytes, quote: str) -> list[Mark]:
             start = letters.find(wanted)
             if start >= 0:
                 first, last = positions[start], positions[start + len(wanted) - 1]
-                width, height = page.get_size()
-                return [
-                    Mark(number, left / width, 1 - top / height, (right - left) / width, (top - bottom) / height)
-                    for left, bottom, right, top in (
-                        textpage.get_rect(index) for index in range(textpage.count_rects(first, last - first + 1))
-                    )
-                ]
+                rectangles = range(textpage.count_rects(first, last - first + 1))
+                return [_mark(page, number, *textpage.get_rect(index)) for index in rectangles]
     return []
+
+
+def _mark(page: pdfium.PdfPage, number: int, left: float, bottom: float, right: float, top: float) -> Mark:
+    """The rectangle as it is seen: a PDF can turn or crop its pages."""
+    size, x, y = 10_000, ctypes.c_int(), ctypes.c_int()
+    corners = []
+    for corner in ((left, bottom), (right, top)):
+        pdfium.raw.FPDF_PageToDevice(page, 0, 0, size, size, 0, *corner, x, y)
+        corners.append((x.value / size, y.value / size))
+    (x1, x2), (y1, y2) = map(sorted, zip(*corners, strict=True))
+    return Mark(number, x1, y1, x2 - x1, y2 - y1)
 
 
 def _letters(text: str) -> tuple[str, list[int]]:

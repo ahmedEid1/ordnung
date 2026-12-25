@@ -9,6 +9,7 @@ from typing import Any, Final, Literal, cast
 
 import anthropic
 from anthropic.types.beta import BetaTextBlockParam, BetaUsage
+from pydantic import ValidationError
 
 MODEL: Final = os.environ.get("ORDNUNG_MODEL", "claude-opus-5-6")
 EFFORT: Final = cast(Literal["low", "medium", "high", "xhigh", "max"], os.environ.get("ORDNUNG_EFFORT", "medium"))
@@ -27,7 +28,10 @@ class ClaudeError(RuntimeError):
 @cache
 def client() -> anthropic.AsyncAnthropic:
     # Finds the sign-in itself: ANTHROPIC_API_KEY, or the profile that `ant auth login` leaves.
-    return anthropic.AsyncAnthropic()
+    found = anthropic.AsyncAnthropic()
+    if not (found.api_key or found.auth_token or found.credentials):
+        raise ClaudeError("Sign in to the Claude API first: run `ant auth login`, or set ANTHROPIC_API_KEY.")
+    return found
 
 
 def system_prompt(name: str) -> list[BetaTextBlockParam]:
@@ -54,12 +58,23 @@ def readable_errors() -> Iterator[None]:
     try:
         yield
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
-        raise ClaudeError("The Claude API didn't accept your sign-in. Check your API key.") from error
+        raise ClaudeError(
+            "The Claude API didn't accept your sign-in. Run `ant auth login` or check your key."
+        ) from error
     except anthropic.RateLimitError as error:
         raise ClaudeError("Too many requests to the Claude API just now. Try again in a minute.") from error
-    except anthropic.BadRequestError as error:
+    except (
+        anthropic.BadRequestError,
+        anthropic.PaymentRequiredError,
+        anthropic.NotFoundError,
+        anthropic.ContentTooLargeError,
+    ) as error:
         raise ClaudeError(f"The Claude API refused this request: {error.message}") from error
     except anthropic.APIStatusError as error:
         raise ClaudeError("The Claude API has a problem right now. Try again in a few minutes.") from error
     except anthropic.APIConnectionError as error:
         raise ClaudeError("No connection to the Claude API. Check your internet connection.") from error
+    except anthropic.AnthropicError as error:
+        raise ClaudeError(f"Your sign-in to the Claude API doesn't work: {error}") from error
+    except ValidationError as error:  # the answer broke off in the middle
+        raise ClaudeError("Claude couldn't finish its answer. Please try again.") from error

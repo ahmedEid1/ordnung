@@ -31,7 +31,7 @@ class FakeClaude:
     def answers_with(self, reading: dict[str, Any]) -> None:
         self.says({"type": "text", "text": json.dumps(reading)})
 
-    def writes(self, *parts: str) -> None:
+    def writes(self, *parts: str, stop_reason: str = "end_turn") -> None:
         """Plans a streamed text."""
         start = _message([], None)
         events: list[dict[str, Any]] = [
@@ -44,7 +44,7 @@ class FakeClaude:
             {"type": "content_block_stop", "index": 0},
             {
                 "type": "message_delta",
-                "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+                "delta": {"stop_reason": stop_reason, "stop_sequence": None},
                 "usage": {"output_tokens": 9},
             },
             {"type": "message_stop"},

@@ -2,9 +2,8 @@
 
 import asyncio
 import json
-from collections.abc import Awaitable, Callable
 from datetime import date
-from typing import Any, Literal
+from typing import Any
 
 from anthropic import beta_async_tool
 from anthropic.lib.tools import ToolError
@@ -13,9 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .claude import EFFORT, FALLBACK, MODEL, ClaudeError, client, cost, readable_errors, system_prompt
 from .documents import for_claude, has_date, page_texts
-from .law import RULES, Claim, LawError, Receipt, compute
-
-OnDeadline = Callable[[Receipt], Awaitable[None]]
+from .law import RULES, Claim, LawError, compute
 
 
 class _Strict(BaseModel):
@@ -25,7 +22,6 @@ class _Strict(BaseModel):
 class Action(_Strict):
     title: str = Field(description="What to do, as a short command: 'Pay the back tax'.")
     detail: str = Field(description="One or two sentences: how, and what happens otherwise.")
-    kind: Literal["pay", "object", "reply", "send_documents", "attend", "cancel", "other"]
     optional: bool
     deadline: str | None = Field(description="The id the deadline tool returned, or null if there is no deadline.")
     quote: str
@@ -65,8 +61,8 @@ _TOOL = "Works out one deadline under German law and returns its date, the steps
 )
 
 
-async def read(pdf: bytes, *, language: str = "English", on_deadline: OnDeadline | None = None) -> Result:
-    """What the letter says and wants, explained in ``language``. ``on_deadline`` hears of each date as it is found."""
+async def read(pdf: bytes, language: str = "English") -> Result:
+    """What the letter says and wants, explained in ``language``."""
     texts = await asyncio.to_thread(page_texts, pdf)
     claims: dict[str, Claim] = {}
 
@@ -80,13 +76,11 @@ async def read(pdf: bytes, *, language: str = "English", on_deadline: OnDeadline
             raise ToolError(str(error)) from error
         name = f"d{len(claims) + 1}"
         claims[name] = claim
-        steps = [f"{step.day}: {step.text}" for step in receipt.steps]
+        steps = [f"{step.day:%A %Y-%m-%d}: {step.text}" for step in receipt.steps]
         answer = {"id": name, "due": receipt.due and str(receipt.due), "steps": steps, "notes": receipt.notes}
         printed = claim.event_date
         if any(texts) and printed and not has_date(texts, printed):
             answer["check"] = f"{printed} isn't printed in the letter. Make sure it follows from what is."
-        if on_deadline:
-            await on_deadline(receipt)
         return json.dumps(answer, ensure_ascii=False)
 
     question: list[BetaContentBlockParam] = [

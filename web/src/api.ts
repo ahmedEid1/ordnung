@@ -34,7 +34,6 @@ export type Letter = {
   id: number
   status: Status
   error: string | null
-  language: string
   arrived_on: Day | null
   pages: number
   sender: string
@@ -94,17 +93,6 @@ export const deleteLetter = (id: number) => send(`/${id}`, { method: "DELETE" })
 
 export const pageUrl = (id: number, page: number) => `/api/letters/${id}/pages/${page}`
 
-/** Calls `onDeadline` for each deadline as it is found, then `onDone`. Returns how to stop. */
-export function followReading(id: number, onDeadline: (receipt: Receipt) => void, onDone: () => void) {
-  const events = new EventSource(`/api/letters/${id}/progress`)
-  events.addEventListener("deadline", (event) => onDeadline(JSON.parse(event.data)))
-  events.addEventListener("done", () => {
-    events.close()
-    onDone()
-  })
-  return () => events.close()
-}
-
 /** Writes a reply and calls `onText` with everything written so far. */
 export async function writeReply(
   id: number,
@@ -115,8 +103,13 @@ export async function writeReply(
   const response = await send(`/${id}/reply`, { ...json("POST", { text: wish }), signal })
   let text = ""
   if (!response.body) return
-  for await (const part of response.body.pipeThrough(new TextDecoderStream())) {
-    text += part
-    onText(text)
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  try {
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      text += part.value
+      onText(text)
+    }
+  } catch {
+    throw new Error("The letter broke off before its end. Please try again.")
   }
 }

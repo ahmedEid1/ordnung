@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from ordnung.claude import ClaudeError
+from ordnung.claude import ClaudeError, client
 from ordnung.law import RULES, compute
 from ordnung.reader import read
 from ordnung.reply import write_reply
@@ -20,7 +20,6 @@ READING = {
         {
             "title": "Object if something is wrong",
             "detail": "Write to the tax office.",
-            "kind": "object",
             "optional": True,
             "deadline": "d1",
             "quote": "Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Beispieldiabasbach eingehen",
@@ -43,17 +42,12 @@ def tool_results(request):
 def test_the_date_comes_from_the_calculator(fake_claude, tax_letter):
     fake_claude.uses_deadline(rule="tax_objection", letter_date="2026-12-17", state="HE")
     fake_claude.answers_with(READING)
-    found = []
-
-    async def note(receipt):
-        found.append(receipt.due)
-
-    result = asyncio.run(read(tax_letter, language="Türkçe", on_deadline=note))
+    result = asyncio.run(read(tax_letter, "Türkçe"))
 
     ((_, failed, content),) = tool_results(fake_claude.requests[1])
     assert not failed
     assert json.loads(content)["due"] == "2027-01-21"
-    assert found == [date(2027, 1, 21)]
+    assert "Thursday 2027-01-21: 1 month later" in json.loads(content)["steps"]
     assert compute(result.claims["d1"]).due == date(2027, 1, 21)
     assert result.reading.actions[0].deadline == "d1"
     assert result.cost > 0
@@ -96,8 +90,10 @@ def test_a_deadline_claude_made_up_is_dropped(fake_claude, tax_letter):
 @pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens", "schema_enforcement_failed"])
 def test_an_unfinished_answer_is_not_used(fake_claude, tax_letter, stop_reason):
     fake_claude.says(stop_reason=stop_reason)
-    with pytest.raises(ClaudeError, match=stop_reason):
-        asyncio.run(read(tax_letter))
+    fake_claude.says({"type": "text", "text": '{"sender": "Finanz'}, stop_reason=stop_reason)
+    for _ in range(2):
+        with pytest.raises(ClaudeError, match="couldn't finish"):
+            asyncio.run(read(tax_letter))
 
 
 @pytest.mark.parametrize(
@@ -107,11 +103,21 @@ def test_an_unfinished_answer_is_not_used(fake_claude, tax_letter, stop_reason):
         (429, "rate_limit_error", "minute"),
         (529, "overloaded_error", "few minutes"),
         (400, "invalid_request_error", "refused"),
+        (404, "not_found_error", "refused"),
     ],
 )
 def test_errors_are_readable(fake_claude, tax_letter, status, kind, message):
     fake_claude.fails(status, kind)
     with pytest.raises(ClaudeError, match=message):
+        asyncio.run(read(tax_letter))
+
+
+def test_without_a_sign_in_the_message_says_so(monkeypatch, tmp_path, tax_letter):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    client.cache_clear()
+    with pytest.raises(ClaudeError, match="Sign in"):
         asyncio.run(read(tax_letter))
 
 

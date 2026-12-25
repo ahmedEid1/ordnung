@@ -1,6 +1,6 @@
 """What the page shows. Deadlines are worked out here, every time, from the stored facts and the day of arrival."""
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel
 
@@ -27,7 +27,6 @@ class LetterView(BaseModel):
     id: int
     status: str
     error: str | None
-    language: str
     arrived_on: date | None
     pages: int
     sender: str = ""
@@ -117,8 +116,8 @@ def calendar(letters: list[Letter]) -> str:
             title = _escaped(f"{todo.action.title} ({letter.result.reading.sender})")
             lines += [
                 "BEGIN:VEVENT",
-                f"UID:letter-{letter.id}-{number}@ordnung",
-                f"DTSTAMP:{letter.added_on:%Y%m%d}T000000Z",
+                f"UID:{letter.added_on}-{letter.id}-{number}@ordnung",
+                f"DTSTAMP:{datetime.now(UTC):%Y%m%dT%H%M%SZ}",
                 f"DTSTART;VALUE=DATE:{due:%Y%m%d}",
                 f"DTEND;VALUE=DATE:{due + timedelta(days=1):%Y%m%d}",
                 f"SUMMARY:{title}",
@@ -137,5 +136,6 @@ def _escaped(text: str) -> str:
 
 
 def _folded(line: str) -> str:
-    """A long line goes on after a line break and a space."""
-    return "\r\n ".join(line[start : start + 60] for start in range(0, len(line), 60))
+    """A line has at most 75 bytes, a character up to four. It goes on after a line break and a space."""
+    width = 74 if line.isascii() else 18
+    return "\r\n ".join(line[start : start + width] for start in range(0, len(line), width))

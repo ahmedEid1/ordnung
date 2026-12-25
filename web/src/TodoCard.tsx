@@ -39,7 +39,7 @@ export function TodoCard({
 }
 
 /** The date, and under it how it came about: a step, the day it leads to, and the law that says so. */
-export function ReceiptView({ receipt }: { receipt: Receipt }) {
+function ReceiptView({ receipt }: { receipt: Receipt }) {
   const { due, steps, notes } = receipt
   return (
     <>

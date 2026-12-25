@@ -11,21 +11,21 @@ A language model is good at reading a letter. It is not reliable at counting day
 ```mermaid
 flowchart LR
     L["Letter<br/>PDF or photos"] --> C["<b>Claude</b> reads<br/>which rule applies,<br/>which facts are printed"]
-    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>22 rules as data,<br/>16 state calendars"]
+    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>27 rules as data,<br/>16 state calendars"]
     K -- "date, steps, law" --> C
     C --> P["<b>Page</b><br/>what to do, by when,<br/>the quote behind it"]
     P -- "it arrived on Tuesday" --> K
     P -- "ask for instalments" --> R["<b>Claude</b> writes<br/>the German reply"]
 ```
 
-- **Every date can be checked.** The page shows each step, the law behind it with a link, and the sentence of the letter marked on the page.
+- **Every date can be checked.** The page shows each step, the law behind it with a link, and the sentence of the letter it rests on, marked in the letter itself if it is a PDF with text.
 - **When it is unclear, the earlier date wins.** Too early costs nothing; too late can cost the case.
 - **Facts are stored, dates aren't.** Enter the day a letter arrived and every date is worked out again at once, without asking Claude.
 - **A letter can't give orders.** While reading, Claude has a single tool, and all it can do is calculate.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) and a [Claude Console](https://platform.claude.com) account.
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) 22.12 or newer, and a [Claude Console](https://platform.claude.com) account.
 
 ```bash
 git clone --branch v2 https://github.com/ahmedEid1/ordnung
@@ -42,7 +42,7 @@ Letters are kept in one file on your computer (`~/.ordnung/letters.db`) and sent
 
 | | |
 |---|---|
-| [`law/rules.py`](src/ordnung/law/rules.py) | The law as a table. A new rule is a new entry, nothing else. |
+| [`law/rules.py`](src/ordnung/law/rules.py) | The law as a table. A new rule is a new entry. |
 | [`law/engine.py`](src/ordnung/law/engine.py) | From a rule and its facts to a date with its steps. No AI, no I/O. |
 | [`reader.py`](src/ordnung/reader.py) | One conversation with Claude: the letter, the calculator as a tool, a typed answer. |
 | [`reply.py`](src/ordnung/reply.py) | The German answer, streamed. |

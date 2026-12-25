@@ -3,18 +3,16 @@ import {
   changeLetter,
   type Day,
   deleteLetter,
-  followReading,
   getLetter,
   type Letter,
   type Mark,
   type Payment,
   pageUrl,
-  type Receipt,
   readAgain,
 } from "./api"
 import { longDate, today } from "./dates"
 import { Reply } from "./Reply"
-import { ReceiptView, TodoCard } from "./TodoCard"
+import { TodoCard } from "./TodoCard"
 
 export function LetterPage({ id }: { id: number }) {
   const [letter, setLetter] = useState<Letter>()
@@ -29,6 +27,13 @@ export function LetterPage({ id }: { id: number }) {
   const load = useCallback(() => update(getLetter(id)), [id, update])
   useEffect(() => void load(), [load])
 
+  const reading = letter?.status === "reading"
+  useEffect(() => {
+    if (!reading) return
+    const timer = setInterval(load, 2000)
+    return () => clearInterval(timer)
+  }, [reading, load])
+
   if (!letter) return <main>{error && <Problem text={error} />}</main>
 
   const toggle = (index: number) => {
@@ -42,7 +47,14 @@ export function LetterPage({ id }: { id: number }) {
       <Pages letter={letter} shown={shown} />
       <article>
         {error && <Problem text={error} />}
-        {letter.status === "reading" && <Reading id={id} onDone={load} />}
+        {letter.status === "reading" && (
+          <div role="status">
+            <h1 className="busy">Reading your letter…</h1>
+            <p className="summary">
+              This can take a minute. You can leave this page; the letter is read anyway.
+            </p>
+          </div>
+        )}
         {letter.status === "failed" && (
           <Problem text={letter.error ?? ""}>
             <button type="button" onClick={() => update(readAgain(id).then(() => getLetter(id)))}>
@@ -72,7 +84,6 @@ export function LetterPage({ id }: { id: number }) {
             {letter.todos.some((todo) => todo.receipt?.depends_on_arrival) && (
               <Arrival
                 day={letter.arrived_on}
-                earliest={letter.letter_date}
                 onChange={(arrived_on) => update(changeLetter(id, { arrived_on }))}
               />
             )}
@@ -123,9 +134,8 @@ function Problem({ text, children }: { text: string; children?: React.ReactNode 
 
 /** The letter's pages; the words an action rests on are marked in yellow. */
 function Pages({ letter, shown }: { letter: Letter; shown: Mark[] }) {
-  const first = useCallback((mark: HTMLElement | null) => {
-    mark?.scrollIntoView({ behavior: "smooth", block: "center" })
-  }, [])
+  // A new `shown` is a new click, also when it is on the same quote.
+  const first = useCallback((mark: HTMLElement | null) => mark?.scrollIntoView({ block: "center" }), [shown])
   return (
     <div className="pages">
       {Array.from({ length: letter.pages }, (_, index) => index + 1).map((page) => (
@@ -152,31 +162,7 @@ function Pages({ letter, shown }: { letter: Letter; shown: Mark[] }) {
   )
 }
 
-/** What is known while Claude is still reading: each deadline appears as soon as it is worked out. */
-function Reading({ id, onDone }: { id: number; onDone: () => void }) {
-  const [receipts, setReceipts] = useState<Receipt[]>([])
-  useEffect(() => {
-    setReceipts([])
-    return followReading(id, (receipt) => setReceipts((found) => [...found, receipt]), onDone)
-  }, [id, onDone])
-  return (
-    <div aria-live="polite">
-      <h1 className="busy">Reading your letter…</h1>
-      <p className="summary">
-        This can take a minute. Each deadline shows up here as soon as it is worked out.
-      </p>
-      {receipts.map((receipt, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the list only grows
-        <section className="card" key={index}>
-          <h3>{receipt.title}</h3>
-          <ReceiptView receipt={receipt} />
-        </section>
-      ))}
-    </div>
-  )
-}
-
-function Arrival(props: { day: Day | null; earliest: Day | null; onChange: (day: Day | null) => void }) {
+function Arrival(props: { day: Day | null; onChange: (day: Day | null) => void }) {
   return (
     <label className="arrival">
       <span>
@@ -211,9 +197,15 @@ function PaymentCard({ payment }: { payment: Payment }) {
               <div key={name}>
                 <dt>{name}</dt>
                 <dd>{value}</dd>
-                <button type="button" className="quiet" onClick={() => navigator.clipboard.writeText(value)}>
-                  Copy
-                </button>
+                {name !== "Amount" && (
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => navigator.clipboard.writeText(value)}
+                  >
+                    Copy
+                  </button>
+                )}
               </div>
             ),
         )}

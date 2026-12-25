@@ -1,17 +1,19 @@
 """The whole way of a letter: from the upload to the calendar, over the web API."""
 
-import json
+import asyncio
+import time
 from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from ordnung.app import create_app
+from ordnung.claude import ClaudeError
 from ordnung.store import Store
 
 
 def action(**changes):
-    base = {"title": "Go", "detail": "Do it.", "kind": "other", "optional": False, "deadline": None, "quote": "x"}
+    base = {"title": "Go", "detail": "Do it.", "optional": False, "deadline": None, "quote": "x"}
     return base | changes
 
 
@@ -34,13 +36,20 @@ def web(tmp_path):
         yield client
 
 
+def when_read(web, id):
+    """The letter, once it has been read."""
+    for _ in range(200):
+        letter = web.get(f"/api/letters/{id}").json()
+        if letter["status"] != "reading":
+            return letter
+        time.sleep(0.02)
+    raise TimeoutError
+
+
 def upload(web, file, **form):
     response = web.post("/api/letters", files={"files": ("letter.pdf", file)}, data=form)
     assert response.status_code == 201, response.text
-    id = response.json()
-    events = web.get(f"/api/letters/{id}/progress").text  # ends when the letter is read
-    assert events.endswith("event: done\ndata:\n\n")
-    return id, events
+    return when_read(web, response.json())
 
 
 def dismissal(fake_claude):
@@ -50,8 +59,8 @@ def dismissal(fake_claude):
 
 def test_a_letter_from_upload_to_calendar(web, fake_claude, tax_letter):
     dismissal(fake_claude)
-    id, _ = upload(web, tax_letter, language="Polski")
-    letter = web.get(f"/api/letters/{id}").json()
+    letter = upload(web, tax_letter, language="Polski")
+    id = letter["id"]
     assert (letter["status"], letter["sender"], letter["pages"]) == ("read", "Muster GmbH", 1)
     court, rest = letter["todos"]
     assert court["receipt"]["due"] == "2026-12-22"
@@ -78,48 +87,79 @@ def test_a_letter_from_upload_to_calendar(web, fake_claude, tax_letter):
     assert web.get("/api/letters").json() == []
 
 
-def test_deadlines_show_up_while_the_letter_is_read(web, fake_claude, tax_letter):
-    dismissal(fake_claude)
-    response = web.post("/api/letters", files={"files": ("letter.pdf", tax_letter)})
-    events = web.get(f"/api/letters/{response.json()}/progress").text
-    if "event: deadline" in events:  # unless it was read before the page could watch
-        assert json.loads(events.split("data: ")[1].split("\n")[0])["due"] == "2026-12-22"
-
-
 def test_the_quote_is_marked_on_the_page(web, fake_claude, tax_letter):
     fake_claude.answers_with(reading(action(quote="Einkommensteuerbescheid 2025"), action(quote="Not in there")))
-    id, _ = upload(web, tax_letter)
-    found, missing = web.get(f"/api/letters/{id}").json()["todos"]
+    letter = upload(web, tax_letter)
+    found, missing = letter["todos"]
     assert [mark["page"] for mark in found["marks"]] == [1]
     assert missing["marks"] == []
-    page = web.get(f"/api/letters/{id}/pages/1")
+    page = web.get(f"/api/letters/{letter['id']}/pages/1")
     assert page.headers["content-type"] == "image/jpeg"
-    assert web.get(f"/api/letters/{id}/pages/2").status_code == 422
+    assert page.headers["cache-control"] == "no-store"
+    assert web.get(f"/api/letters/{letter['id']}/pages/2").status_code == 422
 
 
 def test_a_failed_reading_can_be_repeated(web, fake_claude, photo):
     fake_claude.fails(529, "overloaded_error")
-    id, _ = upload(web, photo)
-    letter = web.get(f"/api/letters/{id}").json()
+    letter = upload(web, photo)
+    id = letter["id"]
     assert letter["status"] == "failed"
     assert "Try again" in letter["error"]
     assert web.post(f"/api/letters/{id}/reply", json={"text": "hello"}).status_code == 409
 
     fake_claude.answers_with(reading())
     web.post(f"/api/letters/{id}/read")
-    web.get(f"/api/letters/{id}/progress")
-    assert web.get(f"/api/letters/{id}").json()["status"] == "read"
+    assert when_read(web, id)["status"] == "read"
 
 
 def test_a_reply(web, fake_claude, tax_letter):
     fake_claude.answers_with(reading())
-    id, _ = upload(web, tax_letter)
+    id = upload(web, tax_letter)["id"]
     fake_claude.writes("Sehr geehrte Frau Ochs", ",")
     assert web.post(f"/api/letters/{id}/reply", json={"text": "more time"}).text == "Sehr geehrte Frau Ochs,"
     fake_claude.fails(429, "rate_limit_error")
     refused = web.post(f"/api/letters/{id}/reply", json={"text": "more time"})
     assert refused.status_code == 502
     assert "minute" in refused.json()["detail"]
+
+
+def test_a_reply_that_breaks_off_does_not_look_finished(web, fake_claude, tax_letter):
+    fake_claude.answers_with(reading())
+    id = upload(web, tax_letter)["id"]
+    fake_claude.writes("Sehr geehrte Frau", stop_reason="max_tokens")
+    sent = []
+
+    async def ask():
+        async def receive():
+            return {"type": "http.request", "body": b'{"text": "more time"}'}
+
+        async def send(message):
+            sent.append(message)
+
+        path = f"/api/letters/{id}/reply"
+        headers = [(b"host", b"127.0.0.1"), (b"content-type", b"application/json")]
+        scope = {
+            "type": "http",
+            "asgi": {"spec_version": "2.4"},
+            "method": "POST",
+            "path": path,
+            "query_string": b"",
+            "headers": headers,
+        }
+        await web.app(scope, receive, send)
+
+    with pytest.raises(ClaudeError):
+        asyncio.run(ask())
+    assert sent[-1]["body"] == b"Sehr geehrte Frau"
+    assert sent[-1]["more_body"]  # the browser is never told that this was the end
+
+
+def test_a_claim_without_its_facts_never_gets_stored(web, fake_claude, tax_letter):
+    fake_claude.uses_deadline(rule="letter_period", counts_from="delivered")  # no period, no date
+    fake_claude.answers_with(reading(action(deadline="d1")))
+    id = upload(web, tax_letter)["id"]
+    assert web.patch(f"/api/letters/{id}", json={"arrived_on": "2026-12-04"}).status_code == 200
+    assert web.get("/api/letters").status_code == 200
 
 
 def test_wrong_input_is_refused(web):

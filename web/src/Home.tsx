@@ -82,6 +82,20 @@ function Upload({ onError }: { onError: (message: string) => void }) {
 
   return (
     <div className="upload">
+      <label className="language">
+        Explain it in{" "}
+        <select
+          value={language}
+          onChange={(event) => {
+            setLanguage(event.target.value)
+            localStorage.setItem("language", event.target.value)
+          }}
+        >
+          {LANGUAGES.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
       <label
         className={over ? "drop over" : "drop"}
         onDragOver={(event) => {
@@ -105,20 +119,6 @@ function Upload({ onError }: { onError: (message: string) => void }) {
         <strong>{sending ? "Opening your letter…" : "Drop a letter here, or choose it"}</strong>
         <span>A PDF, or photos of its pages. Files you choose together are one letter.</span>
       </label>
-      <label className="language">
-        Explain it in{" "}
-        <select
-          value={language}
-          onChange={(event) => {
-            setLanguage(event.target.value)
-            localStorage.setItem("language", event.target.value)
-          }}
-        >
-          {LANGUAGES.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
     </div>
   )
 }
@@ -132,7 +132,9 @@ function Row({ letter }: { letter: LetterRow }) {
           <b>{dayOfMonth(due)}</b> {monthAndYear(due)}
         </time>
       ) : (
-        <span className="tile none">{status === "reading" ? "…" : status === "failed" ? "!" : "✓"}</span>
+        <span className="tile none">
+          {status === "reading" ? "…" : status === "failed" ? "!" : letter.next_step ? "→" : "✓"}
+        </span>
       )}
       <span className="what">
         <strong dir="auto">

@@ -45,7 +45,7 @@ class NotFound(LookupError):
 class Store:
     def __init__(self, path: Path) -> None:
         self._path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)  # for this account only
         with self._open() as db:
             db.execute(_SCHEMA)
             # A letter that was being read when the app stopped can be read again.

@@ -16,8 +16,6 @@ export function Reply({ letter }: { letter: Letter }) {
     request.current = new AbortController()
     setWriting(true)
     setError("")
-    setText("")
-    setExplanation("")
     try {
       await writeReply(
         letter.id,
@@ -84,7 +82,8 @@ export function Reply({ letter }: { letter: Letter }) {
               {explanation}
             </p>
           )}
-          {!writing && (
+          {/* A letter that broke off has no explanation: it must not look ready to send. */}
+          {!writing && (explanation || !error) && (
             <div className="ideas">
               <button type="button" onClick={() => navigator.clipboard.writeText(text)}>
                 Copy

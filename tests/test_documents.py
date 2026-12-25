@@ -1,6 +1,7 @@
 import io
 from datetime import date
 
+import pypdfium2 as pdfium
 import pytest
 from PIL import Image
 
@@ -33,7 +34,22 @@ def test_a_sideways_photo_is_turned_upright():
     assert page.height > page.width
 
 
-@pytest.mark.parametrize("files", [[], [b""], [b"hello"], [b"%PDF-1.7 broken"]])
+def drawing(format, background, **options):
+    file = io.BytesIO()
+    Image.new("RGBA" if format == "PNG" else "RGB", (300, 400), background).save(file, format, **options)
+    return file.getvalue()
+
+
+def test_a_transparent_picture_gets_white_paper():
+    page = Image.open(io.BytesIO(page_image(to_pdf([drawing("PNG", (0, 0, 0, 0))]), 1)))
+    assert page.convert("L").getextrema()[0] > 250
+
+
+def test_a_photo_from_an_iphone():
+    assert page_count(to_pdf([drawing("HEIF", "white")])) == 1
+
+
+@pytest.mark.parametrize("files", [[], [b""], [b"hello"], [b"%PDF-1.7 broken"], [drawing("TIFF", "white")]])
 def test_other_files_are_refused(files):
     with pytest.raises(DocumentError):
         to_pdf(files)
@@ -44,6 +60,19 @@ def test_a_quote_is_found_across_a_line_break(tax_letter):
     assert len(marks) == 2  # the sentence stands on two lines
     assert all(mark.page == 1 and 0 < mark.left < 1 and 0 < mark.top < 1 and mark.height < 0.03 for mark in marks)
     assert marks[0].top < marks[1].top
+
+
+@pytest.mark.parametrize("turn", [90, 180, 270])
+def test_a_quote_is_marked_where_it_is_seen_on_a_turned_page(tax_letter, turn):
+    document = pdfium.PdfDocument(tax_letter)
+    document[0].set_rotation(turn)
+    turned = io.BytesIO()
+    document.save(turned)
+    page = Image.open(io.BytesIO(page_image(turned.getvalue(), 1))).convert("L")
+    for mark in find(turned.getvalue(), QUOTE):
+        left, top = mark.left * page.width, mark.top * page.height
+        box = page.crop((left, top, left + mark.width * page.width, top + mark.height * page.height))
+        assert box.getextrema()[0] < 100  # there are letters under the mark
 
 
 def test_a_quote_that_is_not_in_the_letter_is_not_found(tax_letter):

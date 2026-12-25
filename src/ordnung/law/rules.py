@@ -1,4 +1,4 @@
-"""The deadlines German law sets, as data. Adding a rule is adding an entry here; nothing else changes.
+"""The deadlines German law sets, as data. A new rule is a new entry here, with its name in ``RuleId``.
 
 Checked against the statutes on gesetze-im-internet.de on 23 December 2026.
 """
@@ -10,9 +10,9 @@ from typing import Literal, NamedTuple, get_args
 from .calendar import Unit
 
 _BOOKS = {
-    "AO": "ao_1977", "BGB": "bgb", "EnWG": "enwg_2005", "KSchG": "kschg", "OWiG": "owig_1968", "SGB III": "sgb_3",
-    "SGB X": "sgb_10", "SGG": "sgg", "StPO": "stpo", "TKG": "tkg_2021", "TzBfG": "tzbfg", "VVG": "vvg_2008",
-    "VwGO": "vwgo", "VwVfG": "vwvfg", "ZPO": "zpo",
+    "AO": "ao_1977", "BGB": "bgb", "EnWG": "enwg_2005", "FGO": "fgo", "KSchG": "kschg", "OWiG": "owig_1968",
+    "SGB III": "sgb_3", "SGB X": "sgb_10", "SGG": "sgg", "StPO": "stpo", "TKG": "tkg_2021", "TzBfG": "tzbfg",
+    "VVG": "vvg_2008", "VwGO": "vwgo", "VwVfG": "vwvfg", "ZPO": "zpo",
 }  # fmt: skip
 
 
@@ -52,7 +52,8 @@ CountsFrom = Literal[
 ]
 
 RuleId = Literal[
-    "tax_objection", "authority_objection", "social_objection", "fine_objection", "penal_order_objection",
+    "tax_objection", "tax_court_action", "town_tax_objection", "social_objection", "social_court_action",
+    "benefit_objection", "authority_objection", "authority_court_action", "fine_objection", "penal_order_objection",
     "payment_order_objection", "enforcement_order_objection", "dismissal_court_action", "fixed_term_court_action",
     "register_as_job_seeking", "rent_increase_consent", "landlord_notice_objection", "service_charges_objection",
     "withdrawal", "inheritance_renunciation", "energy_price_exit", "phone_price_exit", "insurance_price_exit",
@@ -77,27 +78,64 @@ RULES: dict[RuleId, Rule] = {
     # Decisions of authorities: one month from the day the letter counts as delivered
     "tax_objection": Rule(
         "Objection to a tax decision",
-        "Einspruch against a decision under tax law: Finanzamt, Hauptzollamt, Familienkasse for Kindergeld, a "
-        "municipal Grundsteuer or Gewerbesteuer notice (also when its remedy is called Widerspruch).",
+        "Einspruch against a decision under tax law: Finanzamt, Hauptzollamt, Familienkasse for Kindergeld.",
         law("§ 355 (1) AO"),
+        "posted_tax",
+        Period(1, "months"),
+    ),
+    "tax_court_action": Rule(
+        "Court action in a tax matter",
+        "Klage to the Finanzgericht, after an Einspruchsentscheidung.",
+        law("§ 47 (1) FGO"),
+        "posted_tax",
+        Period(1, "months"),
+        advice=_COURT,
+    ),
+    "town_tax_objection": Rule(
+        "Objection to property or trade tax",
+        "Widerspruch against a town's Grundsteuerbescheid or Gewerbesteuerbescheid that decides nothing else.",
+        law("§ 70 (1) VwGO"),
         "posted_tax",
         Period(1, "months"),
     ),
     "social_objection": Rule(
         "Objection to a social-law decision",
-        "Widerspruch or Klage against a Krankenkasse, Jobcenter, Agentur für Arbeit, pension, care or accident "
-        "insurance, Sozialamt, BAföG, Wohngeld or Elterngeld office, or any decision naming the Sozialgericht.",
+        "Widerspruch against a Krankenkasse, Jobcenter, Agentur für Arbeit, pension, care or accident insurance, "
+        "Sozialamt, Versorgungsamt, Elterngeldstelle, or the Familienkasse for Kinderzuschlag.",
         law("§ 84 (1) SGG"),
+        "posted_social",
+        Period(1, "months"),
+    ),
+    "social_court_action": Rule(
+        "Court action in a social-law matter",
+        "Klage to the Sozialgericht, usually after a Widerspruchsbescheid.",
+        law("§ 87 (1) SGG"),
+        "posted_social",
+        Period(1, "months"),
+        advice=_COURT,
+    ),
+    "benefit_objection": Rule(
+        "Objection to a decision on BAföG or housing benefit",
+        "Widerspruch against a decision on BAföG, Wohngeld or Unterhaltsvorschuss, or of a Jugendamt.",
+        law("§ 70 (1) VwGO"),
         "posted_social",
         Period(1, "months"),
     ),
     "authority_objection": Rule(
         "Objection to an authority's decision",
-        "Widerspruch or Klage against any other authority: city, district, immigration office, university, "
-        "broadcasting fee (Rundfunkbeitrag), municipal fees.",
+        "Widerspruch against any other authority: city, district, immigration office, university, broadcasting fee "
+        "(Rundfunkbeitrag), municipal fees and other local taxes.",
         law("§ 70 (1) VwGO"),
         "posted_authority",
         Period(1, "months"),
+    ),
+    "authority_court_action": Rule(
+        "Court action against an authority",
+        "Klage to the Verwaltungsgericht, with or without a Widerspruchsbescheid before.",
+        law("§ 74 (1) VwGO"),
+        "posted_authority",
+        Period(1, "months"),
+        advice=_COURT,
     ),
     # Formally served papers: from the date on the yellow envelope
     "fine_objection": Rule(
