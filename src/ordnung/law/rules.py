@@ -73,8 +73,7 @@ class Rule:
 
 
 _ARRIVED = "It must have arrived by this day; the postmark doesn't count."
-_ON_PAPER = _ARRIVED + " A plain email isn't enough."
-_COURT = "This is a court deadline: if you miss it, you usually lose the right. Get legal advice in time. " + _ON_PAPER
+_COURT = "This is a court deadline: if you miss it, you usually lose the right. Get legal advice in time. " + _ARRIVED
 
 RULES: dict[RuleId, Rule] = {
     # Decisions of authorities: one month from the day the letter counts as delivered
@@ -101,7 +100,7 @@ RULES: dict[RuleId, Rule] = {
         "posted_social",
         Period(1, "months"),
         moves=law("§ 26 (3) SGB X"),
-        advice=_ON_PAPER,
+        advice=_ARRIVED,
     ),
     "social_court_action": Rule(
         "Klage to the Sozialgericht, usually after a Widerspruchsbescheid.",
@@ -119,7 +118,7 @@ RULES: dict[RuleId, Rule] = {
         law("§ 70 (1) VwGO"),
         period=Period(1, "months"),
         moves=law("§ 222 (2) ZPO"),
-        advice=_ON_PAPER,
+        advice=_ARRIVED,
     ),
     "authority_court_action": Rule(
         "Klage to the Verwaltungsgericht. counts_from: delivered if the letter is a Widerspruchsbescheid, which is "
@@ -152,7 +151,8 @@ RULES: dict[RuleId, Rule] = {
         "delivered",
         Period(2, "weeks"),
         moves=law("§ 222 (2) ZPO"),
-        advice="Even a claim you don't owe becomes enforceable if nobody objects. The form came with the letter.",
+        advice="Even a claim you don't owe becomes enforceable if nobody objects. The form came with the letter. "
+        + _ARRIVED,
     ),
     "enforcement_order_objection": Rule(
         "Einspruch against a Vollstreckungsbescheid from an Amtsgericht (a labour court's: letter_period, one week).",
@@ -211,6 +211,7 @@ RULES: dict[RuleId, Rule] = {
         law("§ 556 (3) BGB"),
         "delivered",
         Period(12, "months"),
+        advice=_ARRIVED,
     ),
     # Money, contracts and family
     "account_seized": Rule(
@@ -238,8 +239,8 @@ RULES: dict[RuleId, Rule] = {
         law("§ 1944 (1) BGB"),
         "delivered",
         Period(6, "weeks"),
-        advice="The six weeks may have begun earlier: on the day you learned that you inherit. You must declare it in "
-        "person at the court or have your signature certified by a notary; a letter or an email isn't enough.",
+        advice="The six weeks may have begun earlier: on the day you learned that you inherit. The court must have "
+        "your declaration by this day.",
     ),
     "energy_price_exit": Rule(
         "An electricity or gas supplier raises its price (optional for the reader). event_date: the first day of "
@@ -248,6 +249,7 @@ RULES: dict[RuleId, Rule] = {
         "back_from_event",
         Period(0, "days"),
         moves=None,
+        advice=_ARRIVED,
     ),
     "phone_price_exit": Rule(
         "A phone, mobile or internet provider raises its price or changes the contract (optional for the reader).",
@@ -255,6 +257,7 @@ RULES: dict[RuleId, Rule] = {
         "delivered",
         Period(3, "months"),
         moves=None,
+        advice=_ARRIVED,
     ),
     "insurance_price_exit": Rule(
         "A private insurer raises the premium without more cover (optional for the reader).",
@@ -262,12 +265,12 @@ RULES: dict[RuleId, Rule] = {
         "delivered",
         Period(1, "months"),
         moves=None,
+        advice=_ARRIVED,
     ),
     "other_law": Rule(
         "A period set by a law that no rule above covers. Give law, period and counts_from.",
         advice="Ordnung has no rule for this one: Claude named the law and the period, and only the counting is "
-        "checked. Read the law or ask for advice before you rely on the date. If it was moved on from a weekend or "
-        "holiday, be ready before that: a few laws don't allow it.",
+        "checked. Read the law or ask for advice before you rely on the date.",
     ),
     # What the letter itself says
     "printed_date": Rule(
@@ -293,6 +296,7 @@ RULES: dict[RuleId, Rule] = {
         law("§ 130 (1) BGB"),
         "back_from_end",
         moves=None,
+        advice=_ARRIVED,
     ),
 }
 

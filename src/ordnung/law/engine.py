@@ -82,7 +82,7 @@ def compute(claim: Claim, arrived_on: date | None = None) -> Receipt:
 _POSTED: dict[CountsFrom, Law] = {
     "posted_tax": law("§ 122 (2) AO"),
     "posted_social": law("§ 37 (2) SGB X"),
-    "posted_authority": law("§ 41 (2) VwVfG"),
+    "posted_authority": law("§ 41 (2) VwVfG or the state's own law"),
 }
 
 # How many days after posting an authority's letter counts as delivered: three until the end of 2024, then four.
@@ -218,7 +218,10 @@ class _Calculation:
         if self.rule.lead:
             day = self._before(add(end, 1, "days", None), self.rule.lead)
             return self._step(f"{_words(self.rule.lead)} earlier, as it can take that long", day, self.rule.lead_law)
-        return self._moved(end, self.rule.moves) if self.rule.moves else end
+        due = self._moved(end, self.rule.moves) if self.rule.moves else end
+        if due != end and self.claim.rule == "other_law":
+            self.notes.append("Be ready before the weekend or holiday: a few laws don't move the last day.")
+        return due
 
     def _backwards(self, *, starts: bool) -> date:
         event, period = self._event(), self._period()

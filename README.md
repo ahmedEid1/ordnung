@@ -38,7 +38,7 @@ Tried once on 30 letters that played no part in building it, with 37 dates to fi
 
 So the calculator doesn't make Claude more accurate. It makes the date something you can check, correct and rely on to stay the same. The one miss was two days early: for a bill that mixes property tax with another local tax, Ordnung takes the earlier of two possible days.
 
-<sub>The letters are made up, and the right dates come from two separate Claude sessions that had to agree, not from a lawyer. An earlier set of 24 new letters went 25 of 29 against 27 of 29; the rules were improved after that, and the explanations again after this one. All 103 letters and the reasoning behind each required date are in [`evals/`](evals).</sub>
+<sub>The letters are made up, and the right dates come from two separate Claude sessions that had to agree, not from a lawyer. An earlier set of 24 new letters went 25 of 29 against 27 of 29; the rules were improved after that, and again after this one. All 103 letters and the reasoning behind each required date are in [`evals/`](evals).</sub>
 
 ## Run it
 

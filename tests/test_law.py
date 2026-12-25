@@ -106,8 +106,8 @@ def test_delivery_depends_on_the_kind_of_decision():
         ("tax_court_action", ["§ 122 (2) AO", "§ 47 (1) FGO", "§ 222 (2) ZPO"]),
         ("social_objection", ["§ 37 (2) SGB X", "§ 84 (1) SGG", "§ 26 (3) SGB X"]),
         ("social_court_action", ["§ 37 (2) SGB X", "§ 87 (1) SGG", "§ 64 (3) SGG"]),
-        ("authority_objection", ["§ 41 (2) VwVfG", "§ 70 (1) VwGO", "§ 222 (2) ZPO"]),
-        ("authority_court_action", ["§ 41 (2) VwVfG", "§ 74 (1) VwGO", "§ 222 (2) ZPO"]),
+        ("authority_objection", ["§ 41 (2) VwVfG or the state's own law", "§ 70 (1) VwGO", "§ 222 (2) ZPO"]),
+        ("authority_court_action", ["§ 41 (2) VwVfG or the state's own law", "§ 74 (1) VwGO", "§ 222 (2) ZPO"]),
     ],
 )
 def test_the_law_shown_fits_the_remedy(rule, laws):
@@ -265,6 +265,12 @@ def test_a_law_that_claude_names(cited, url):
     assert str(found.due) == "2028-01-18"
     assert (found.steps[-1].law.name, found.steps[-1].law.url) == (cited, url)
     assert "Claude named the law" in found.notes[-1]
+
+
+def test_a_law_that_may_not_move_the_last_day():
+    facts = {"law": "§ 45 WEG", "counts_from": "event", "period": (1, "months")}
+    assert "Be ready before the weekend" in receipt("other_law", event="2027-03-18", **facts).notes[0]
+    assert len(receipt("other_law", event="2027-03-19", **facts).notes) == 1
 
 
 def test_every_rule_links_its_law():
