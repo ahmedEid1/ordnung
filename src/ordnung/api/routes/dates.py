@@ -242,9 +242,7 @@ def recompute_document_items(
         contracts = [item.contract_id for item in store.list_items(doc_id=document.id)]
         settle_rents(store, today, contexts, contract_ids=contracts)  # point 9, in the new context
         changed.extend(
-            _refresh_rule_items(
-                store, document, ctx, today, buffer, create=refile_rules, pages=pages, stored=started
-            )
+            _refresh_rule_items(store, document, ctx, today, buffer, create=refile_rules, pages=pages)
         )
         final = store.list_items(doc_id=document.id)
     return _changed_since(started, final, changed)
@@ -295,10 +293,9 @@ def _refresh_rule_items(
     *,
     create: bool,
     pages: Sequence[Page],
-    stored: dict[str, Item],
 ) -> list[Item]:
     """Recompute the deadlines the law adds to the letter's (possibly corrected) kind, filing missing
-    ones only with ``create`` (``stored``: the letter's to-dos as they were before the recompute); returns the rule to-dos that are new or whose dates changed."""
+    ones only with ``create``; returns the rule to-dos that are new or whose dates changed."""
     before = {item.id: item for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
     extraction = store.get_extraction(document.id)
     derived = law_deadlines(
@@ -318,7 +315,6 @@ def _refresh_rule_items(
         postal_buffer_days=buffer,
         create=create,
         end_evidence=ground_evidence(document.id, end.quote, pages) if end and end.quote else None,
-        before=stored,
     )
     dates = ("due_date", "send_by")
     return [
