@@ -1,0 +1,23 @@
+name: Evals
+on:
+  workflow_dispatch:
+    inputs:
+      arguments:
+        description: "Such as: --alone, or --only tax"
+        default: ""
+  push:
+    branches: [v2]
+    paths: [.github/workflows/evals.yml]
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - run: uv run --locked evals/run.py $ARGUMENTS
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ARGUMENTS: ${{ github.event_name == 'push' && '--only tax_assessment' || inputs.arguments }}
