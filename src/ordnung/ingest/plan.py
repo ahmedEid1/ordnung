@@ -2391,7 +2391,7 @@ def _recounted(
             if item.status not in ROLLING_STATUSES:
                 ranks[rule_id] = 3
             else:
-                ranks[rule_id] = 0 if later and rule_id in cited else 1 if counted.open else 2
+                ranks[rule_id] = 0 if later else 1 if counted.open else 2
         own.append(counted._replace(ranks=ranks))
     return own
 

@@ -36,7 +36,13 @@ from ordnung.models import (
 from ordnung.rules import RuleContext, compute_due
 from ordnung.tick import DailyTick
 from test_api_support import FINE_LETTER, ApiRouter, api_for
-from test_high_stakes_letters import LETTERS, PUBLIC_DISMISSAL_LATER, RENT_INCREASE, _read
+from test_high_stakes_letters import (
+    LETTERS,
+    PUBLIC_DISMISSAL_LATER,
+    RENT_INCREASE,
+    _dated_19_october,
+    _read,
+)
 from test_pipeline import UNDATED_DECISION
 from test_weekday_slips import RECITAL
 
@@ -500,10 +506,31 @@ async def test_an_earlier_date_the_person_picked_is_still_the_one_to_do_for_the_
         doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
         await api.client.post(f"/api/items/{dismissal(api.ctx, doc_id).id}/confirm")
         await api.client.patch(f"/api/items/{dismissal(api.ctx, doc_id).id}", json={"due_date": "2026-10-09"})
-        reprocess(api.ctx, doc_id)
-        await api.read_all()
-        item = dismissal(api.ctx, doc_id)
-        assert (item.due_date, item.due_date_source) == ("2026-10-09", "manual")
+        for received in (None, "2026-09-22"):  # the law's date moves; the one they picked is still before it
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            reprocess(api.ctx, doc_id)
+            await api.read_all()
+            item = dismissal(api.ctx, doc_id)
+            assert (item.due_date, item.due_date_source) == ("2026-10-09", "manual")
+
+
+async def test_the_law_s_date_said_to_be_right_stays_ordnung_s_with_another_to_do_beside_it(
+    data_dir: Path,
+) -> None:
+    """Of two to-dos for one deadline, the one asked about keeps the law's date and goes on following it."""
+    letter = _dated_19_october("Kündigungsschutzklage erheben", "Klage: Anwalt beauftragen")
+    async with api_for(
+        data_dir, router=LetterRouter((letter,), {"Kündigungsschutz": ("2026-10-09", "")})
+    ) as api:
+        doc_id = await _read(api, letter)
+        [asked] = [i for i in api.ctx.store.list_items(doc_id=doc_id) if i.title.startswith("Kündigungs")]
+        await api.client.patch(f"/api/items/{asked.id}", json={"due_date": "2026-10-12"})
+        shown = []
+        for received in (None, "2026-09-22"):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [item] = [i for i in api.ctx.store.list_items(doc_id=doc_id) if i.id == asked.id]
+            shown.append((item.due_date, item.due_date_source))
+        assert shown == [("2026-10-12", "computed"), ("2026-10-13", "computed")]
 
 
 async def test_a_rent_increase_keeps_the_date_it_says_it_keeps(data_dir: Path) -> None:
