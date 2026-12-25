@@ -127,7 +127,8 @@ is published).
                                                                                           ◄──► the person's other computers
 ```
 
-Trust boundaries: documents are **untrusted**; the extraction model has **no tools** and its output
+Trust boundaries: documents are **untrusted**; the extraction model has **no tools** (the second check
+only the rules engine's, which read nothing) and its output
 is schema-validated, verified against the page text and fed to deterministic code; the Ask agent can
 only call Ordnung's **read-only** MCP tools; the UI never renders model output as HTML. The network is
 a boundary only when the person turns on phone access (§12b): a second listener in the same process
@@ -668,7 +669,8 @@ Stages (jobs table is the queue of record; CPU work in `asyncio.to_thread`):
    one more call (`purpose="check"`) with the letter, the numbered titles and quotes of its dated to-dos (not
    recurring, incoming or milestones), the sender's Land and the arrival day where the person gave them, and the
    rules-only MCP server — never Ordnung's dates. Its date is kept in the to-do's evidence (`second`) with
-   Ordnung's (`ours`), and `second_date.compare` keeps the earlier of two (`second_check`, `low`, "Please check"). Off
+   Ordnung's (`ours`), and `second_date.compare` keeps the earlier of two (`second_check`, `low`, "Please check") —
+   Ordnung's for an appointment, and where Claude's is before the letter's own or already over. Off
    with `AppSettings.second_check` and in the demo; any model error leaves the to-dos as they are.
 5. **verify** — for each quote: normalise (with offset map) → `partial_ratio_alignment` against each
    page; score ≥ 90 **and** every digit token of the quote present verbatim on that page →
@@ -1813,7 +1815,7 @@ outside the database, Delete everything leaves first, a restored backup starts w
   settings row that doesn't name it (Ordnung 0.3.0 drops the fields it doesn't know when it rewrites the
   settings) leaves this computer's value as it was (`KEPT_WHEN_ABSENT`). A computer updated from 0.3.0 whose row
   doesn't name it reads the default (on) until its next pull, and its push leaves the field out too, so it never
-  turns the switch back on elsewhere.
+  turns the switch back on elsewhere. The same holds for `second_check` (*Check every date twice*), which 0.5.0 drops.
 - **Versions** (`sync/lineage.py`, `sync/decide.py`). A version records which *person changes* it holds:
   ranges of per-computer person numbers, plus ranges a choice dropped. `Store` bumps meta `sync_person`
   inside the transaction of every write made under `PERSON_WRITE` (set by the gate for writes that aren't
@@ -2830,7 +2832,7 @@ page, `model_read` on a transcript), and no reason is raised. No such day, anoth
 ones, or a quote naming another day keep the reason (`plan.day_evidence`). UI never says "verified"; it says
 "Found in the letter (p. 2)" / "Read by AI from the photo" / "Couldn't find this — please check".
 
-**Injection defences.** Extraction has no tools (content blocks via stdin). All document-derived
+**Injection defences.** Extraction has no tools (content blocks via stdin); the second check only the rules engine's. All document-derived
 text in any prompt (including earlier summaries) is wrapped in `<untrusted_document>` tags. Hidden-
 text detector (pdfplumber colour/size/position, text render mode, and PDFium renders with and without
 the text: text that leaves no ink of its own, or only a sliver, `ingest/text.py`): hidden text it

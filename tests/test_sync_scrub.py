@@ -458,27 +458,26 @@ def _pull_settings(tmp_path: Path, theirs: str, mine: AppSettings) -> AppSetting
         here.close()
 
 
-def test_a_settings_row_without_the_switch_keeps_this_computer_s_choice(tmp_path: Path) -> None:
-    """A computer still on 0.3.x drops ``read_picture_text`` when it rewrites the settings (it doesn't know the
-    field). Pulling that copy keeps this computer's own choice, so *Text in pictures* turned off here is never
-    turned back on by a round trip; the other synced settings are theirs as usual. A copy that names the switch
-    brings its value, off or on."""
+@pytest.mark.parametrize("switch", ["read_picture_text", "second_check"])
+def test_a_settings_row_without_the_switch_keeps_this_computer_s_choice(tmp_path: Path, switch: str) -> None:
+    """A computer on an older Ordnung drops a field it doesn't know when it rewrites the settings (0.3.x *Text in
+    pictures*, 0.5.0 *Check every date twice*). Pulling that copy keeps this computer's own choice, so a switch turned
+    off here is never turned back on by a round trip; the other synced settings are theirs as usual. A copy that names
+    the switch brings its value, off or on."""
     from ordnung.sync import KEPT_WHEN_ABSENT
 
-    assert KEPT_WHEN_ABSENT == ("read_picture_text",)
+    assert KEPT_WHEN_ABSENT == ("read_picture_text", "second_check")
     old = AppSettings(model="opus").model_dump(mode="json")
-    del old["read_picture_text"]  # as Ordnung 0.3.x writes it
-    pulled = _pull_settings(
-        tmp_path / "a", json.dumps(old), AppSettings(model="sonnet", read_picture_text=False)
-    )
-    assert (pulled.read_picture_text, pulled.model) == (False, "opus")
-    pulled = _pull_settings(tmp_path / "b", json.dumps(old), AppSettings(read_picture_text=True))
-    assert pulled.read_picture_text is True
+    del old[switch]
+    here_off = AppSettings.model_validate({"model": "sonnet", switch: False})
+    here_on = AppSettings.model_validate({switch: True})
+    pulled = _pull_settings(tmp_path / "a", json.dumps(old), here_off)
+    assert (getattr(pulled, switch), pulled.model) == (False, "opus")
+    pulled = _pull_settings(tmp_path / "b", json.dumps(old), here_on)
+    assert getattr(pulled, switch) is True
     # a copy that names it brings its value (the switch travels)
-    on = AppSettings(read_picture_text=True).model_dump_json()
-    assert _pull_settings(tmp_path / "c", on, AppSettings(read_picture_text=False)).read_picture_text is True
-    off = AppSettings(read_picture_text=False).model_dump_json()
-    assert _pull_settings(tmp_path / "d", off, AppSettings(read_picture_text=True)).read_picture_text is False
+    assert getattr(_pull_settings(tmp_path / "c", here_on.model_dump_json(), here_off), switch) is True
+    assert getattr(_pull_settings(tmp_path / "d", here_off.model_dump_json(), here_on), switch) is False
 
 
 def test_an_updated_0_3_computer_s_push_never_turns_the_switch_back_on(tmp_path: Path) -> None:

@@ -1097,10 +1097,9 @@ def compute_item(verified: VerifiedItem, ctx: RuleContext, *, postal_buffer_days
     receipt, second, doubted = compare(
         computed.receipt,
         second,
-        verified.item.date,
+        "appointment" if verified.item.kind == "appointment" else verified.item.date.nature,
         ctx,
         postal_buffer_days=postal_buffer_days,
-        confirmed=verified.evidence.grounding == "user",
     )
     source = computed.source if receipt.due_date == computed.due_date else "computed"
     return replace(
@@ -1243,6 +1242,7 @@ def settle_over_slips(store: Store, today: date, context: ItemContext) -> int:
             send_by=computed.send_by,
             computation=computed.receipt,
             due_date_source=computed.source,
+            evidence=[checked_evidence(verified, computed), *item.evidence[1:]],
         )
         moved += 1
     return moved
@@ -2330,11 +2330,14 @@ class OwnDate(NamedTuple):
 def own_date(item: Item) -> OwnDate:
     """A stored to-do of the letter's own as :func:`law_dates` weighs it: its title (never its quote or its
     action, whose sentences may name another duty beside its own), open for the law's date while the person hasn't
-    acted on it."""
+    acted on it. Its date is Ordnung's, also where Claude's earlier one is kept: the law's date is weighed against
+    the letter's own wording."""
+    second = item.evidence[0].second if item.evidence else None
+    due = second.ours if second is not None and item.due_date == second.date else item.due_date
     return OwnDate(
         item.date_spec or DateSpec(type="none"),
         item.computation.rule_ids if item.computation is not None else [],
-        item.due_date,
+        due,
         item.title,
         item.status == "open" and not item.user_modified,
     )
@@ -2350,7 +2353,8 @@ def _answer_for_the_law(
     receipt and priority when it takes the law's date (``redated``), its action and consequence where it has none,
     and "Please check" exactly when the law's own to-do would be (its first evidence then doesn't state the date), or
     when Claude, working the date out on its own, got another one than the law's
-    (:func:`~ordnung.ingest.second_date.compare`); else only the law's date in its receipt when its own is earlier. A to-do the person acted on is left as it is."""
+    (:func:`~ordnung.ingest.second_date.compare`); else only the law's date in its receipt when its own is earlier.
+    A to-do the person acted on is left as it is."""
     if item.user_modified or item.status != "open":
         return
     receipt = law.own_receipt(item.computation)
@@ -2363,9 +2367,13 @@ def _answer_for_the_law(
     first = item.evidence[0] if item.evidence else None
     doubted = False
     if first is not None and first.second is not None:
-        second = first.second.model_copy(update={"ours": None})  # Ordnung's date is now the law's
+        second = first.second
+        if (
+            second.ours == law.own_due
+        ):  # just compared with the letter's own wording: Ordnung's date is the law's
+            second = second.model_copy(update={"ours": None})
         receipt, second, doubted = compare(
-            receipt, second, entry.spec, ctx, postal_buffer_days=postal_buffer_days
+            receipt, second, entry.spec.nature, ctx, postal_buffer_days=postal_buffer_days
         )
         first = first.model_copy(update={"second": second})
     fields: dict[str, Any] = {

@@ -299,10 +299,10 @@ SYNCED_SETTINGS: tuple[str, ...] = (
     "second_check",
     "read_picture_text",
 )
-#: Travelling settings a pulled copy may lack because Ordnung 0.3.x wrote it (it drops a field it doesn't know
+#: Travelling settings a pulled copy may lack because an older Ordnung wrote it (it drops a field it doesn't know
 #: when it rewrites the settings): this computer keeps its own value for them then, so a choice to turn
-#: *Text in pictures* off is never lost in a round trip.
-KEPT_WHEN_ABSENT: tuple[str, ...] = ("read_picture_text",)
+#: *Text in pictures* or *Check every date twice* off is never lost in a round trip.
+KEPT_WHEN_ABSENT: tuple[str, ...] = ("read_picture_text", "second_check")
 
 #: Privacy-log rows that stay on the computer that wrote them (scrubbed from pushes, left out of the
 #: digest, carried over from the live database on pull): a backup made or restored here (what Settings

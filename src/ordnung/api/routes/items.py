@@ -26,6 +26,7 @@ from ordnung.calendar.ics import TooFarAhead, build_ics
 from ordnung.clock import now_iso
 from ordnung.db.store import Store
 from ordnung.ingest.plan import item_context, item_contexts
+from ordnung.ingest.second_date import differs
 from ordnung.models import (
     Area,
     ComputationReceipt,
@@ -467,8 +468,12 @@ async def update_item(
     return item
 
 
-def _confirm(store: Store, item_id: str) -> Item:
-    require(store.get_item(item_id), NOT_FOUND)
+def _confirm(store: Store, item_id: str, today: date) -> Item:
+    item = require(store.get_item(item_id), NOT_FOUND)
+    if item.due_date is not None and item.evidence and differs(item.evidence[0].second):
+        # Ordnung and Claude got two dates (ADR 0026): the one shown is the person's now, like the other when they
+        # pick that — never computed away from it later
+        return _update(store, item_id, ItemPatch(due_date=item.due_date), today)
     with store.tx():
         item = store.update_item(item_id, grounding="user", user_modified=True)
         refresh_review_status(store, item.doc_id)
@@ -476,9 +481,9 @@ def _confirm(store: Store, item_id: str) -> Item:
 
 
 @router.post("/items/{item_id}/confirm", response_model=Item)
-async def confirm_item(item_id: str, ctx: CtxDep) -> Item:
+async def confirm_item(item_id: str, ctx: CtxDep, today: TodayDep) -> Item:
     """ "Yes, that's right": the person checked this to-do against the letter."""
-    item = await asyncio.to_thread(_confirm, ctx.store, item_id)
+    item = await asyncio.to_thread(_confirm, ctx.store, item_id, today)
     await ledger_changed(ctx, item_id=item.id)
     return item
 

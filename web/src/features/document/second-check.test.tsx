@@ -8,8 +8,9 @@ import userEvent from "@testing-library/user-event";
 import { qk } from "@/api/hooks";
 import type { Item } from "@/api/types";
 import { makeTestQueryClient, renderWithProviders } from "@/test/render";
+import { VerdictCard } from "./VerdictCard";
 import { DocumentWarnings } from "./Warnings";
-import { makeDetail, makeDoc, makeItem } from "./fixtures";
+import { makeDetail, makeDoc, makeItem, makeReceipt } from "./fixtures";
 import { secondOpinion } from "./verdict";
 import { spanCopy, spanDetails } from "./trace/copy";
 import type { TraceSpan } from "@/api/types";
@@ -94,6 +95,26 @@ describe("a to-do with two dates", () => {
   it("says that Ordnung's counts when Claude's earlier one can't be right", () => {
     render(doubted({ due_date: OURS }, { date: "2025-10-14", why: "" }));
     expect(screen.getByText(/got Tue 14 Oct 2025\. Until you say which is right, Ordnung's date counts\.$/)).toBeInTheDocument();
+  });
+
+  it("says too that the amount isn't the sentence's", () => {
+    const note = "The amount doesn't appear in the sentence it was taken from — please check it.";
+    render(doubted({ computation: makeReceipt({ warnings: [note] }) }));
+    expect(screen.getByText(/^The amount doesn't appear in the sentence it was taken from — please check it\. Ordnung counted Wed 21 Oct 2026\./)).toBeInTheDocument();
+  });
+
+  it("names both for a deadline Ordnung added itself", () => {
+    render(doubted({ slot_key: "check:reading", kind: "deadline" }));
+    expect(screen.getByText(/^Ordnung worked this date out from the letter's own instructions.*Ordnung counted Wed 21 Oct 2026\. Claude worked it out on its own and got Wed 14 Oct 2026\./)).toBeInTheDocument();
+  });
+
+  it("isn't called a date missing from the letter in the card above", () => {
+    const item = doubted();
+    const client = makeTestQueryClient();
+    client.setQueryData(qk.rules, []);
+    renderWithProviders(<VerdictCard detail={makeDetail({ document: makeDoc({ status: "needs_review" }), items: [item] })} primary={item} onAskArrival={() => {}} />, { client });
+    expect(screen.getByText("Ordnung and Claude got different dates — please say below which is right.")).toBeInTheDocument();
+    expect(screen.queryByText(/couldn't find this date/)).toBeNull();
   });
 });
 

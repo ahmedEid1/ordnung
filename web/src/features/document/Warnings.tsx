@@ -637,15 +637,20 @@ function checkReason(item: Item, scam: boolean, notFound: boolean): string {
         ? "Ordnung's first reading of this letter came back blank, so it asked Claude once more and used the second answer. Check the letter for a deadline Claude may have missed; if it gives one, give this to-do that date with “Set a date”."
         : "Claude's reading of this letter came back almost blank. Read the letter yourself; if it asks you to do something by a date, give this to-do that date with “Set a date”.";
     return item.due_date
-      ? "Ordnung worked this date out from the letter's own instructions on how to object, because Claude's reading left it out."
+      ? withTwoDates(item, "Ordnung worked this date out from the letter's own instructions on how to object, because Claude's reading left it out.")
       : "Ordnung found the letter's instructions on how to object but couldn't work out the date from them — enter the deadline with “Set a date”.";
   }
   if (isDeadlineCheck(item))
-    return "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.";
-  const twoDates = secondOpinionReason(item);
-  if (notFound) return [GROUNDING_COPY.unverified.label + ".", twoDates].filter(Boolean).join(" ");
-  return twoDates ?? "The date or amount doesn't match the sentence it came from.";
+    return withTwoDates(item, "Ordnung took this date from the letter's own words, because Claude's reading left it out — check it against the letter.");
+  if (notFound) return withTwoDates(item, GROUNDING_COPY.unverified.label + ".");
+  // two dates, and the sentence states another amount as well: both are the person's to check
+  const amount = item.computation?.warnings.find((warning) => warning.startsWith("The amount doesn't appear"));
+  if (secondOpinion(item)) return withTwoDates(item, amount ?? "");
+  return "The date or amount doesn't match the sentence it came from.";
 }
+
+/** What is said of a to-do, and of its two dates where Claude got another one than Ordnung. */
+const withTwoDates = (item: Item, said: string) => [said, secondOpinionReason(item)].filter(Boolean).join(" ");
 
 const fullDate = (date: string) => formatDate(date, { style: "short", withYear: "always" });
 

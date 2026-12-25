@@ -3,20 +3,22 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from fixtures_llm import TAX_LETTER, TODAY, Router, fake_backend
+from fixtures_llm import APPOINTMENT_LETTER, TAX_LETTER, TODAY, Letter, Router, fake_backend
 from ordnung import clock
 from ordnung.app_context import AppContext, build_context
+from ordnung.assistant.channels import TWO_DATES
+from ordnung.assistant.mcp_server import _explain_item
 from ordnung.ingest.pipeline import add_file, reprocess
 from ordnung.ingest.plan import VerifiedItem, compute_item, needs_check
 from ordnung.ingest.second_check import CheckInput, check_request, wanted
-from ordnung.ingest.second_date import SECOND_CHECK, compare
+from ordnung.ingest.second_date import SECOND_CHECK, compare, two_dates
 from ordnung.llm.base import ClaudeRateLimited, ClaudeTimeout, LLMRequest, ReplayMiss
 from ordnung.llm.fake import FakeBackend
 from ordnung.models import (
@@ -31,7 +33,11 @@ from ordnung.models import (
     SecondDate,
 )
 from ordnung.rules import RuleContext, compute_due
+from ordnung.tick import DailyTick
 from test_api_support import ApiRouter, api_for
+from test_high_stakes_letters import LETTERS, PUBLIC_DISMISSAL_LATER, RENT_INCREASE, _read
+from test_pipeline import UNDATED_DECISION
+from test_weekday_slips import RECITAL
 
 pytestmark = pytest.mark.second_check
 
@@ -59,6 +65,14 @@ class CheckingRouter(ApiRouter):
                 if word in title
             ]
         }
+
+
+class LetterRouter(CheckingRouter):
+    """The same for other letters than the usual ones."""
+
+    def __init__(self, letters: Sequence[Letter], dates: dict[str, tuple[str | None, str]]) -> None:
+        super().__init__(dates)
+        Router.__init__(self, letters=letters)
 
 
 @pytest.fixture(autouse=True)
@@ -89,6 +103,20 @@ async def read_letter(ctx: AppContext, **fields: Any) -> Document:
     document = await add_file(ctx, TAX_LETTER.pdf(), "bescheid.pdf", **fields)
     await ctx.worker.run_until_idle()
     return ctx.store.get_document(document.id) or document
+
+
+async def while_it_is_read(ctx: AppContext, router: CheckingRouter, **fields: Any) -> None:
+    """The tax letter, with ``fields`` changed while Claude reads it."""
+    document = await add_file(ctx, TAX_LETTER.pdf(), "bescheid.pdf")
+    answer = router.payloads[TAX_LETTER.marker]
+
+    class Changing(dict[str, Any]):
+        def __deepcopy__(self, _memo: object) -> dict[str, Any]:
+            ctx.store.update_document(document.id, **fields)
+            return dict(answer)
+
+    router.payloads[TAX_LETTER.marker] = Changing(answer)
+    await ctx.worker.run_until_idle()
 
 
 def objection(ctx: AppContext, doc_id: str) -> Item:
@@ -135,7 +163,9 @@ async def test_an_earlier_date_of_claude_s_is_kept_and_the_person_is_asked(
     assert receipt.confidence == "low" and SECOND_CHECK in receipt.rule_ids
     assert receipt.due_date == EARLIER and receipt.send_by == item.send_by
     [warning] = [text for text in receipt.warnings if "on its own" in text]
-    assert "Wed 21 Oct 2026" in warning and "Wed 14 Oct 2026" in warning and "envelope" in warning
+    assert "Wed 21 Oct 2026" in warning and "Wed 14 Oct 2026" in warning
+    # Claude's reason may repeat the letter: never in the receipt, which Ask takes as Ordnung's own record
+    assert "envelope" not in receipt.model_dump_json()
     # one send-by day, the kept date's
     assert steps(item).count("Send by") == 1
 
@@ -154,6 +184,51 @@ async def test_a_date_before_the_letter_is_no_day_to_act_by(ctx: AppContext, rou
     item = objection(ctx, (await read_letter(ctx)).id)
     assert item.due_date == OURS and needs_check(item)
     assert "before the letter was written" in steps(item)
+
+
+async def test_a_day_already_over_never_hides_a_deadline_still_ahead(
+    ctx: AppContext, router: CheckingRouter
+) -> None:
+    clock.set_today("2026-10-13")
+    router.dates = {"Einspruch": ("2026-09-25", "")}
+    item = objection(ctx, (await read_letter(ctx)).id)
+    assert item.due_date == OURS and needs_check(item)
+    assert "Claude's is already over" in steps(item)
+
+
+async def test_too_late_to_post_is_said_for_the_date_kept(ctx: AppContext, router: CheckingRouter) -> None:
+    clock.set_today("2026-10-10")
+    router.dates = {"Einspruch": ("2026-10-13", "")}
+    item = objection(ctx, (await read_letter(ctx)).id)
+    assert item.due_date == "2026-10-13" and item.computation is not None
+    assert any("The usual sending time has passed" in text for text in item.computation.warnings)
+
+
+@pytest.mark.parametrize("day", ["2026-10-02", "2026-10-14"])
+async def test_an_appointment_stays_on_ordnung_s_day(
+    ctx: AppContext, router: CheckingRouter, day: str
+) -> None:
+    """It is on one day: moved to another, nothing would name it on its own."""
+    router.dates = {"ppointment": (day, "")}
+    document = await add_file(ctx, APPOINTMENT_LETTER.pdf(), "termin.pdf")
+    await ctx.worker.run_until_idle()
+    [item] = ctx.store.list_items(doc_id=document.id)
+    assert item.due_date == "2026-10-12" and needs_check(item)
+    assert "ask the sender which day it is" in steps(item)
+
+
+async def test_a_letter_made_private_while_it_was_read_is_not_sent_again(
+    ctx: AppContext, router: CheckingRouter
+) -> None:
+    await while_it_is_read(ctx, router, ai_private=True)
+    assert [call.purpose for call in calls(ctx)] == ["extract"]
+
+
+async def test_an_arrival_day_given_while_the_letter_is_read_is_told(
+    ctx: AppContext, router: CheckingRouter
+) -> None:
+    await while_it_is_read(ctx, router, received_date="2026-09-19")
+    assert "The person says the letter arrived on 2026-09-19." in calls(ctx)[1].prompt
 
 
 @pytest.mark.parametrize("day", [None, "soon", "2026-02-30"])
@@ -230,16 +305,7 @@ async def test_a_private_letter_is_never_sent(ctx: AppContext) -> None:
 async def test_a_letter_trashed_while_it_was_read_is_not_sent_again(
     ctx: AppContext, router: CheckingRouter
 ) -> None:
-    document = await add_file(ctx, TAX_LETTER.pdf(), "bescheid.pdf")
-    answer = router.payloads[TAX_LETTER.marker]
-
-    class Trashing(dict[str, Any]):
-        def __deepcopy__(self, _memo: object) -> dict[str, Any]:
-            ctx.store.update_document(document.id, deleted_at="2026-09-20T10:00:00Z")
-            return dict(answer)
-
-    router.payloads[TAX_LETTER.marker] = Trashing(answer)
-    await ctx.worker.run_until_idle()
+    await while_it_is_read(ctx, router, deleted_at="2026-09-20T10:00:00Z")
     assert [call.purpose for call in calls(ctx)] == ["extract"]
 
 
@@ -274,12 +340,14 @@ async def test_the_person_picks_a_date(data_dir: Path) -> None:
             assert answer.json()["evidence"][0]["second"]["ours"] == OURS
             item = objection(api.ctx, document.id)
             assert item.due_date == picked and not needs_check(item)
-            # a fact learned later doesn't ask again
+            # the date is theirs now, and nothing still says that they have to choose
+            assert item.due_date_source == "manual" and item.computation is not None
+            assert "until you say" not in item.computation.model_dump_json()
+            # a fact learned later neither moves it nor asks again
             changed = await api.client.patch(f"/api/documents/{document.id}", json={"doc_date": "2026-09-16"})
             assert changed.status_code == 200
             item = objection(api.ctx, document.id)
-            assert not needs_check(item)
-            assert picked == EARLIER or item.due_date == picked
+            assert item.due_date == picked and not needs_check(item)
 
 
 async def test_a_new_fact_keeps_the_doubt_until_both_agree(data_dir: Path) -> None:
@@ -298,6 +366,103 @@ async def test_a_new_fact_keeps_the_doubt_until_both_agree(data_dir: Path) -> No
     assert moved[2] is not None and "has changed since" in moved[2].warnings[-1]
     assert agreed[0] == LATER and not agreed[1]
     assert not back[1]  # it was settled: no doubt comes back
+
+
+async def test_a_date_ordnung_gets_only_later_is_not_weighed_against_a_guess(data_dir: Path) -> None:
+    """The letter had no date, so Ordnung had none to compare with: Claude never knew the one entered since."""
+    router = LetterRouter((UNDATED_DECISION,), {"object": ("2026-10-10", "About a month.")})
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, UNDATED_DECISION)
+        [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.kind == "deadline"]
+        assert item.due_date is None and item.evidence[0].second is not None
+        await api.client.patch(f"/api/documents/{doc_id}", json={"doc_date": "2026-09-23"})
+        [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.kind == "deadline"]
+    assert item.due_date == "2026-10-27" and item.evidence[0].second is None
+
+
+@pytest.mark.parametrize(
+    ("claude", "kept", "asked"),
+    [
+        ("2026-10-12", "2026-10-12", False),
+        ("2026-10-09", "2026-10-09", True),
+        ("2026-10-19", "2026-10-12", True),
+    ],
+)
+async def test_a_deadline_the_law_adds_is_weighed_against_claude_s_date(
+    data_dir: Path, claude: str, kept: str, asked: bool
+) -> None:
+    """The dismissal's to-do was read with Mon 19 Oct; by law (§ 4 KSchG) it is Mon 12 Oct."""
+    router = LetterRouter(LETTERS, {"Kündigungsschutz": (claude, "")})
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, PUBLIC_DISMISSAL_LATER)
+        [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.origin == "extracted"]
+        assert (item.due_date, needs_check(item), item.priority) == (kept, asked, "critical")
+        second = item.evidence[0].second
+        assert second is not None and second.ours == "2026-10-12"  # the law's, never the later one as read
+        # new arrival days: once the two agree, no doubt comes back
+        for received, due in (("2026-09-24", "2026-10-15"), ("2026-09-25", "2026-10-16")):
+            await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": received})
+            [item] = [item for item in api.ctx.store.list_items(doc_id=doc_id) if item.origin == "extracted"]
+            assert (item.due_date, needs_check(item)) == (due, asked)
+
+
+async def test_a_rent_increase_keeps_the_date_it_says_it_keeps(data_dir: Path) -> None:
+    """By law the person has until 30 November to agree; Claude takes the printed 31 October."""
+    quote = "Bitte stimmen Sie der Mieterhöhung bis zum 31.10.2026 zu."
+    lines = RENT_INCREASE.pages[0]
+    todo = {
+        "kind": "deadline",
+        "title": "Agree to the rent increase",
+        "date": {
+            "type": "fixed",
+            "date": "2026-10-31",
+            "nature": "declaration",
+            "text": "bis zum 31.10.2026",
+        },
+        "quote": quote,
+    }
+    letter = Letter(
+        marker="Mieterhoehung Zustimmung",
+        pages=((*lines[:2], "Mieterhoehung Zustimmung", *lines[3:], quote),),
+        payload={**RENT_INCREASE.payload, "items": [todo]},
+    )
+    router = LetterRouter((letter,), {"Agree": ("2026-10-31", "")})
+    async with api_for(data_dir, router=router) as api:
+        [item] = [
+            item
+            for item in api.ctx.store.list_items(doc_id=await _read(api, letter))
+            if item.origin == "extracted"
+        ]
+    assert item.evidence[0].second is not None and item.evidence[0].second.ours == "2026-11-30"
+    assert item.due_date == "2026-10-31" and item.send_by is not None and item.send_by < "2026-10-31"
+
+
+async def test_what_else_reads_the_to_do_says_that_there_are_two_dates(data_dir: Path) -> None:
+    """Ask, the calendar file and the weekly review: neither a settled date nor one missing from the letter."""
+    router = CheckingRouter({"Einspruch": (EARLIER, "Pay 9.999,00 EUR first.")})
+    async with api_for(data_dir, router=router) as api:
+        document = await read_letter(api.ctx)
+        item = objection(api.ctx, document.id)
+        assert two_dates(item)
+        answer = _explain_item(item, today=date.fromisoformat(TODAY))
+        assert answer.record["please_check"] == TWO_DATES
+        assert answer.record["how"].startswith("Claude's own date")
+        assert "9.999" not in str(answer.record)
+        calendar = (await api.client.get(f"/api/items/{item.id}.ics")).text.replace("\r\n ", "")
+        assert "Ordnung and Claude got different dates" in calendar
+
+
+async def test_a_weekday_slip_moves_with_its_day(data_dir: Path) -> None:
+    """ "Mittwoch, den 21.05.2026" is a Thursday: shown on the 20th, then, with that day over, on the 21st, the
+    day Claude got — which the evidence then says as well."""
+    clock.set_today("2026-05-06")
+    async with api_for(data_dir, router=LetterRouter((RECITAL,), {"recital": ("2026-05-21", "")})) as api:
+        doc_id = await _read(api, RECITAL)
+        clock.set_today("2026-05-21")
+        await DailyTick(api.ctx).check()
+        [item] = api.ctx.store.list_items(doc_id=doc_id)
+    assert item.due_date == "2026-05-21" and needs_check(item)
+    assert item.evidence[0].second is not None and item.evidence[0].second.ours == "2026-05-21"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -333,7 +498,7 @@ def test_the_list_is_untrusted_text_like_the_letter() -> None:
     assert "Bayern" in request.prompt and "Sunday, 2026-09-20" in request.prompt
 
 
-@pytest.mark.parametrize("nature", ["payment", "objection", "appointment", "notice", "other"])
+@pytest.mark.parametrize("nature", ["payment", "objection", "notice", "other"])
 @pytest.mark.parametrize("days", [-9, -1, 1, 9])
 def test_the_earlier_date_is_always_the_one_kept(nature: Any, days: int) -> None:
     ctx = RuleContext(today=date(2026, 9, 1), document_date=date(2026, 9, 1))
@@ -342,12 +507,12 @@ def test_the_earlier_date_is_always_the_one_kept(nature: Any, days: int) -> None
     spec = DateSpec(type="fixed", date=ours.isoformat(), nature=nature)
     receipt = compute_due(spec, ctx, postal_buffer_days=3)
     second = SecondDate(date=theirs.isoformat())
-    compared = compare(receipt, second, spec, ctx, postal_buffer_days=3)
+    compared = compare(receipt, second, nature, ctx, postal_buffer_days=3)
     assert compared.doubted and compared.receipt.due_date == min(ours, theirs).isoformat()
     assert compared.receipt.send_by is None or compared.receipt.send_by <= min(ours, theirs).isoformat()
     assert (compared.receipt.send_by is None) == (receipt.send_by is None)
     # comparing again (a recompute with the same facts) gives the same
-    assert compare(receipt, compared.second, spec, ctx, postal_buffer_days=3) == compared
+    assert compare(receipt, compared.second, nature, ctx, postal_buffer_days=3) == compared
 
 
 def test_an_undated_to_do_stays_undated() -> None:

@@ -94,6 +94,7 @@ from ordnung.clock import now_iso
 from ordnung.days import parse_day, parse_timestamp
 from ordnung.db.store import Store
 from ordnung.drafts.proof import RecordedProof, missing
+from ordnung.ingest.second_date import SAY_WHICH, two_dates
 from ordnung.models import (
     Contract,
     Document,
@@ -598,7 +599,8 @@ def _to_check(ledger: Ledger) -> WeekStep:
         ):
             continue
         covered.add(item.doc_id or "")
-        rows.append(_item_entry(ledger, item, note=_CHECK_NOTES[reason], tone="warn"))
+        note = SAY_WHICH if two_dates(item) else _CHECK_NOTES[reason]
+        rows.append(_item_entry(ledger, item, note=note, tone="warn"))
     for doc in sorted(ledger.documents.values(), key=lambda d: (d.created_at, d.id), reverse=True):
         if doc.status == "needs_review" and doc.id not in covered and not ledger.shows_scam_signs(doc):
             rows.append(

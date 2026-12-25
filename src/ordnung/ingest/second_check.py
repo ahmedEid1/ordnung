@@ -41,6 +41,8 @@ from ordnung.trace.spans import NO_SPAN, Span
 
 #: The most one check may cost (the CLI stops there): a letter's costs a few cents.
 BUDGET_USD = 0.5
+#: How long one try may take: the letter waits for it, though its dates are already counted.
+TIMEOUT_S = 90.0
 #: How much of Claude's reason is kept.
 MAX_WHY = 300
 
@@ -114,6 +116,7 @@ def check_request(data: CheckInput, todos: Sequence[VerifiedItem], *, model: str
         mcp_config=rules_tools.rules_server_config(today=data.today),
         allowed_tools=[f"mcp__{rules_tools.SERVER_NAME}__*"],
         max_budget_usd=BUDGET_USD,
+        timeout_s=TIMEOUT_S,
         cache_key=canonical_json(
             {
                 "doc": data.sha256,

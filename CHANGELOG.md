@@ -7,9 +7,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Added
 
-- **Every date is checked twice.** After Ordnung has worked out a letter's dates, Claude works each one out again on
-  its own, without seeing Ordnung's. When it gets another one, the to-do keeps the earlier date and says "Please
-  check": it names both dates and Claude's reason, and one tap says which is right. This costs 2 to 5 cents more per
+- **The dates of a letter's one-off to-dos are checked twice.** After Ordnung has worked them out, Claude works each one
+  out again on its own, without seeing Ordnung's. When it gets another one, the to-do keeps the earlier date (an
+  appointment Ordnung's) and says "Please check": it names both dates and Claude's reason, and one tap says which is right. This costs 2 to 5 cents more per
   letter (API-equivalent) and some seconds; *Settings → AI & models → Check every date twice* turns it off (ADR 0026).
 - **An operating-cost statement gets a to-do for its objection period.** The twelve months a tenant has to
   object to a Betriebskostenabrechnung (§ 556 Abs. 3 S. 5 BGB: later objections are excluded) were only a

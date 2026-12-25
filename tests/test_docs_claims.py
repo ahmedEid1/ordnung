@@ -3840,7 +3840,10 @@ def test_the_docs_describe_the_switch_and_the_info_rows() -> None:
     from ordnung import doctor, models
     from ordnung.sync import KEPT_WHEN_ABSENT, SYNCED_SETTINGS
 
-    assert "read_picture_text" in SYNCED_SETTINGS and KEPT_WHEN_ABSENT == ("read_picture_text",)
+    assert "read_picture_text" in SYNCED_SETTINGS and KEPT_WHEN_ABSENT == (
+        "read_picture_text",
+        "second_check",
+    )
     assert set(get_args(models.PictureTextState)) == {
         "reading",
         "off",

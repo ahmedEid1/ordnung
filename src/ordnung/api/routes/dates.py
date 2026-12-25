@@ -129,6 +129,9 @@ def _verified(
             slip = find_slip(extracted, pages, scan.days)
     grounding = "user" if item.grounding == "user" else (evidence.grounding if evidence else "unverified")
     graded = (evidence or _placeholder_evidence(item)).model_copy(update={"grounding": grounding})
+    if graded.second is not None and graded.second.ours is None:
+        # Ordnung had no date to compare Claude's with: one it gets now rests on a fact Claude never knew
+        graded = graded.model_copy(update={"second": None})
     return VerifiedItem(
         item=extracted,
         evidence=graded,

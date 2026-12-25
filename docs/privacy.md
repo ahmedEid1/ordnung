@@ -135,7 +135,7 @@ privacy settings before processing sensitive documents.
 |---|---|
 | **Read a letter** — text PDFs | the page text of that document, today's date, your country and region, your name, and the names and kinds of organisations you already have (no numbers from other letters) |
 | **Read a letter** — photos/scans | each page image (JPEG, ≤ 1600 px) for transcription, then the transcribed text as above |
-| **Check every date twice** (on; can be switched off in Settings) | the same letter's text again, the titles and sentences of its to-dos, today's date, and the sender's state and the day the letter arrived if you gave them. Claude can use Ordnung's date calculator while it answers, nothing else |
+| **Read a letter** — once more, to check every date twice (can be switched off in Settings) | the same letter's text again, the titles and sentences of its to-dos, today's date, and the sender's state and the day the letter arrived if you gave them. Claude can use Ordnung's date calculator while it answers, nothing else |
 | **Weekly Ideas** (weekly; can be switched off in Settings) | a compact summary of open to-dos, contracts, recent letter summaries and warnings, the organisations involved, and your language, region and whether you are on a student visa |
 | **Secretary's note** (optional) | today's agenda (titles, dates, amounts, organisations) and your first name |
 | **Ask** | your question and the last few messages of the conversation; the assistant then reads what it needs through Ordnung's **read-only** tools (search results, document excerpts) |
@@ -881,7 +881,8 @@ you set up before: a copy kept somewhere else, and an encrypted disk.
 ## Hardening built into every model call
 
 - The document is passed to the CLI over **stdin** (never the command line, so it doesn't appear in
-  `ps`), and **no tools** are enabled while reading documents — the model can only answer.
+  `ps`), and **no tools** are enabled while reading documents — the model can only answer. The second check of the
+  dates has one: Ordnung's date calculator, which knows nothing of your letters.
 - `--setting-sources ""` and `--strict-mcp-config` keep your own Claude Code hooks, settings and MCP
   servers out of Ordnung's calls; `--no-session-persistence` keeps them out of your Claude history.
 - Ordnung runs your own Claude Code CLI, so Claude Code's own telemetry and error reporting apply to its

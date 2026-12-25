@@ -945,14 +945,15 @@ def _refuse_trashed(store: Store, doc_id: str) -> None:
         raise IntakeError(TRASHED_ERROR)
 
 
-def _refuse_gone(store: Store, doc_id: str) -> None:
+def _refuse_gone(store: Store, doc_id: str) -> Document:
     """Before a further call sends the letter again (the repair, the completeness re-ask): never once it was
-    deleted for good or put in the trash while the call before it ran."""
+    deleted for good or put in the trash while the call before it ran. Returns the letter as it is now."""
     current = store.get_document(doc_id)
     if current is None:
         raise NotFoundError(f"documents: no row with id {doc_id!r}")
     if current.deleted_at is not None:
         raise IntakeError(TRASHED_AGAIN_ERROR)
+    return current
 
 
 def _extraction_input(ctx: AppContext, document: Document, pages: Sequence[Page]) -> ExtractionInput:
@@ -1135,8 +1136,10 @@ async def _run_stages(
         cross_check=reading.cross_check,
     )
     profile = store.get_profile()
-    if ctx.settings.second_check and not ctx.settings.demo:  # the demo's answers are recorded
-        _refuse_gone(store, document.id)  # sent again: never once it was trashed or deleted meanwhile
+    checks = ctx.settings.second_check and not ctx.settings.demo  # the demo's answers are recorded
+    # sent again: never once it was trashed, deleted or made private meanwhile, and with the arrival day as said now
+    current = _refuse_gone(store, document.id) if checks else None
+    if current is not None and not current.ai_private:
         sender = known_party(store, extraction)
         checked = await second_check(
             ctx.llm,
@@ -1147,7 +1150,7 @@ async def _run_stages(
                 today=person_today(store).isoformat(),
                 language=profile.language,
                 region=sender.region if sender else None,
-                received=document.received_date,
+                received=current.received_date,
             ),
             verification.items,
             model=models.extract,

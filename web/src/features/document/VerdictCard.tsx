@@ -61,6 +61,7 @@ import {
   notOwedReason,
   otherLawDeadlines,
   scamSuggestion,
+  secondOpinion,
   usesLaw,
   statedDelivery,
   verdictWords,
@@ -657,7 +658,9 @@ function DateBox({
           <p className="mt-2.5 flex items-start gap-1.5 text-[13px] leading-5 text-warn-ink">
             <TriangleAlert className="mt-[3px] size-3.5 shrink-0" aria-hidden />
             <span>
-              {item.slot_key === READING_CHECK_SLOT || isDeadlineCheck(item)
+              {secondOpinion(item)
+                ? "Ordnung and Claude got different dates — please say below which is right."
+                : item.slot_key === READING_CHECK_SLOT || isDeadlineCheck(item)
                 ? "Ordnung took this date from the letter itself — please check it below."
                 : "We couldn't find this date in the letter — please check it below."}
             </span>
