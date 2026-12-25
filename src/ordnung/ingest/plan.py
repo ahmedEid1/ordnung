@@ -2326,7 +2326,7 @@ class OwnDate(NamedTuple):
     :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
     acted on it — edited, done, dismissed or snoozed it). ``picked``: its date is Claude's, which the person said is
     right. ``ranks``: in a recompute, the deadlines it may take the date of although they acted on it, by rule: the
-    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`)."""
+    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`); of two, an open one."""
 
     spec: DateSpec
     rule_ids: Sequence[str]
@@ -2573,7 +2573,12 @@ def law_dates(
                 if (own[index].open or entry.rule_id in own[index].ranks)
                 and _later_than_the_law(own[index].due, receipt.due_date)
             ),
-            key=lambda index: (own[index].ranks.get(entry.rule_id, 1), matches[index] != "rule", index),
+            key=lambda index: (
+                own[index].ranks.get(entry.rule_id, 1),
+                not own[index].open,
+                matches[index] != "rule",
+                index,
+            ),
         )
         keeps = bool(redatable) and own[redatable[0]].ranks.get(entry.rule_id) == 0
         if covering and not keeps:
