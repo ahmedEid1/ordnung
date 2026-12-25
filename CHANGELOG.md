@@ -237,6 +237,9 @@ What changed in each version of Ordnung, newest first. `ordnung --version` shows
 
 ### Fixed
 
+- **A deadline set by law stays with a to-do you snoozed or confirmed.** Entering the day a dismissal arrived moved such
+  a to-do back to the letter's own, later date, a week after the last day to go to court (§ 4 KSchG) in one case. It now
+  follows the law's date like any other, also once you edited, finished or dismissed it; a date you set yourself stays.
 - **An answer never sends you to post on a day that is over or too late.** Where Ask names the day a letter should have
   arrived by, Ordnung adds the earlier day to post it; once that day is here or has passed, it now says to send it today
   by the fastest way allowed. An answer that says to post on the last day itself gets the same note, and one that has
