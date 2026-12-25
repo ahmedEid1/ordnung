@@ -1314,6 +1314,43 @@ async def test_the_laws_date_goes_to_the_open_to_do_not_to_one_dismissed(
         assert after is not None and after.due_date == "2026-10-13"
 
 
+@pytest.mark.parametrize("titles", [(0, 1), (1, 0)])
+async def test_the_laws_date_stays_with_the_to_do_that_showed_it(
+    data_dir: Path, titles: tuple[int, int]
+) -> None:
+    """Of two for the same deadline, the confirmed one keeps the law's date, whichever the letter names first."""
+    names = ("Kündigungsschutzklage erheben", "Klage beim Arbeitsgericht: Anwalt beauftragen")
+    letter = _dated_19_october(*(names[index] for index in titles))
+    async with api_for(data_dir, router=_router_for(letter)) as api:
+        doc_id = await _read(api, letter)
+        [shows] = [item for item in _by_origin(api, doc_id)["extracted"] if item.due_date == "2026-10-12"]
+        await api.client.post(f"/api/items/{shows.id}/confirm")
+        await api.client.put("/api/profile", json={"postal_buffer_days": 6})
+        dates = {item.id: item.due_date for item in _by_origin(api, doc_id)["extracted"]}
+        assert dates.pop(shows.id) == "2026-10-12" and list(dates.values()) == ["2026-10-19"]
+
+
+@pytest.mark.parametrize("title", ["Decide whether to sue against the dismissal", "Zur Anwältin gehen"])
+async def test_the_laws_date_stays_when_a_new_reading_calls_the_to_do_something_else(
+    data_dir: Path, title: str
+) -> None:
+    """Read again, Claude words the title without naming the duty: the edited to-do still stands for the deadline."""
+    letter = _dated_19_october("Decide whether to sue against the dismissal")
+    router = _router_for(letter)
+    async with api_for(data_dir, router=router) as api:
+        doc_id = await _read(api, letter)
+        [action] = _by_origin(api, doc_id)["extracted"]
+        await api.client.patch(f"/api/items/{action.id}", json={"title": title, "priority": "high"})
+        router.payloads[letter.marker]["items"][0]["title"] = (
+            "Decide whether to challenge the dismissal in court"
+        )
+        await api.client.post(f"/api/documents/{doc_id}/reprocess")
+        await api.read_all()
+        await api.client.patch(f"/api/documents/{doc_id}", json={"received_date": "2026-09-22"})
+        [action] = _by_origin(api, doc_id)["extracted"]
+        assert (action.due_date, action.title) == ("2026-10-13", title)
+
+
 async def test_a_letter_said_to_be_a_dismissal_later_gets_the_laws_to_do_beside_one_acted_on(
     data_dir: Path,
 ) -> None:
