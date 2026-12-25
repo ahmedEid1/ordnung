@@ -55,10 +55,12 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
               <time dateTime={step.day}>{shortDate(step.day)}</time>
               <span>
                 {step.text}{" "}
-                {step.law && (
+                {step.law?.url ? (
                   <a className="law" href={step.law.url} target="_blank" rel="noreferrer">
                     {step.law.name}
                   </a>
+                ) : (
+                  step.law?.name
                 )}
               </span>
             </li>

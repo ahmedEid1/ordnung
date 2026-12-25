@@ -4,7 +4,7 @@ export type Day = string // "2026-12-31"
 
 export type Receipt = {
   due: Day | null
-  steps: { text: string; day: Day; law: { name: string; url: string } | null }[]
+  steps: { text: string; day: Day; law: { name: string; url: string | null } | null }[]
   notes: string[]
   depends_on_arrival: boolean
 }

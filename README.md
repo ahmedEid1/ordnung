@@ -11,7 +11,7 @@ A language model is good at reading a letter. It is not reliable at counting day
 ```mermaid
 flowchart LR
     L["Letter<br/>PDF or photos"] --> C["<b>Claude</b> reads<br/>which rule applies,<br/>which facts are printed"]
-    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>25 rules as data,<br/>16 state calendars"]
+    C -- "deadline(rule, facts)" --> K["<b>Calculator</b><br/>27 rules as data,<br/>16 state calendars"]
     K -- "date, steps, law" --> C
     C --> P["<b>Page</b><br/>what to do, by when,<br/>the quote behind it"]
     P -- "it arrived on Tuesday" --> K

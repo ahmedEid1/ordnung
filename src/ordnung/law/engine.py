@@ -9,7 +9,7 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, Field
 
 from .calendar import STATES, State, Unit, add, day_off, latest_start, next_working_day
-from .rules import RULES, CountsFrom, Law, Period, Rule, RuleId, law
+from .rules import RULES, CountsFrom, Law, Period, Rule, RuleId, cited, law
 
 
 class LawError(ValueError):
@@ -38,11 +38,15 @@ class Claim(BaseModel):
         description="The other day the rule counts from, where the rule asks for one. For a letter that was formally "
         "served or handed over: the delivery day written on it or its envelope. Otherwise null."
     )
-    period: ClaimPeriod | None = Field(description="Only for letter_period, letter_period_before, contract_notice.")
+    period: ClaimPeriod | None = Field(
+        description="Only for letter_period, letter_period_before, contract_notice and other_law."
+    )
+    law: str | None = Field(description="Only for other_law: the provision, such as '§ 66 (2) SGG'.")
     counts_from: CountsFrom | None = Field(
-        description="For letter_period, authority_objection and authority_court_action; for other rules only "
+        description="For letter_period, other_law, authority_objection and authority_court_action; else only "
         "delivered, if an authority's decision was formally served. posted_*: 'nach Bekanntgabe'. delivered: 'nach "
-        "Zugang/Erhalt/Zustellung'. event: the invoice date, the letter's date or another day (give event_date)."
+        "Zugang/Erhalt/Zustellung'. event: the invoice date, the letter's date or another day (give event_date). "
+        "back_from: counted backwards from event_date."
     )
     state: State | None = Field(
         description="The Land whose holidays count: the one the authority or court is in; for a payment to a company, "
@@ -102,6 +106,7 @@ class _Calculation:
     def __init__(self, claim: Claim, arrived_on: date | None) -> None:
         self.claim, self.arrived_on = claim, arrived_on
         self.rule: Rule = RULES[claim.rule]
+        self.law = self.rule.law
         self.steps: list[Step] = []
         self.notes: list[str] = []
         self.depends_on_arrival = False
@@ -127,8 +132,13 @@ class _Calculation:
             counts_from = self.claim.counts_from
         if counts_from is None:
             raise LawError(f"{self.claim.rule} needs counts_from: what does the period count from?")
-        if counts_from in ("back_from_event", "back_from_end"):
-            return self._backwards(starts=counts_from == "back_from_event")
+        if self.claim.rule == "other_law":
+            try:
+                self.law = cited(self.claim.law or "")
+            except ValueError as error:
+                raise LawError("other_law needs law: the provision that sets the period.") from error
+        if counts_from == "back_from":
+            return self._backwards()
         start: Callable[[], date | None] = {
             "posted_tax": self._deemed_delivery,
             "posted_social": self._deemed_delivery,
@@ -204,29 +214,27 @@ class _Calculation:
     def _forwards(self, start: date) -> date:
         period = self._period()
         end = add(start, *period, self.claim.state)
-        self._step(f"{_words(period)} later", end, self.rule.law)
+        self._step(f"{_words(period)} later", end, self.law)
         return self._moved(end, self.rule.moves) if self.rule.moves else end
 
-    def _backwards(self, *, starts: bool) -> date:
-        event, period = self._event(), self._period()
-        limit = add(event, -1, "days", None) if starts else event
-        self._step("The event is on" if starts else "It ends on", event)
+    def _backwards(self) -> date:
+        event = self._step("Counted back from", self._event())
+        period = self._period()
         states = [self.claim.state] if self.claim.state else STATES
-        day = min(latest_start(limit, *period, state) for state in states)
-        text = f"At least {_words(period)} before" if period.amount else "The last day before"
-        return self._step(text, day, self.rule.law)
+        day = min(latest_start(event, *period, state) for state in states)
+        return self._step(f"{_words(period)} before", day, self.law)
 
     def _register_as_job_seeking(self) -> date | None:
         """Three months before the job ends; where that day had passed when the letter came, within three days."""
         self.depends_on_arrival = True
         learned = self.arrived_on or self.claim.letter_date
         if self.claim.event_date:
-            by = self._backwards(starts=False)
+            by = self._backwards()
             if learned is None or learned <= by:
                 return by
             self.steps.clear()
         arrival = self._delivery(None)
-        return arrival and self._step("Within 3 days", add(arrival, 3, "days", None), self.rule.law)
+        return arrival and self._step("Within 3 days", add(arrival, 3, "days", None), self.law)
 
     def _moved(self, day: date, source: Law) -> date:
         """A day on a weekend or public holiday moves to the next working day."""

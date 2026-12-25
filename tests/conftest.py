@@ -23,8 +23,16 @@ class FakeClaude:
         """Plans an answer. Several plans are given in their order."""
         self.answers.append(httpx2.Response(200, json=_message(list(content), stop_reason)))
 
-    def uses_deadline(self, **facts: Any) -> None:
-        facts = {"letter_date": None, "event_date": None, "period": None, "counts_from": None, "state": None} | facts
+    def uses_deadline(self, **given: Any) -> None:
+        facts = {
+            "letter_date": None,
+            "event_date": None,
+            "period": None,
+            "law": None,
+            "counts_from": None,
+            "state": None,
+        }
+        facts |= given
         call = {"type": "tool_use", "id": f"call{len(self.answers)}", "name": "deadline", "input": facts}
         self.says(call, stop_reason="tool_use")
 

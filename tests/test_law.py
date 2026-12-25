@@ -9,9 +9,17 @@ from ordnung.law.calendar import add, latest_start
 
 
 def receipt(
-    rule: str, letter: str | None = None, event: str | None = None, arrived: str | None = None, **facts
+    rule: str, letter: str | None = None, event: str | None = None, arrived: str | None = None, **given
 ) -> Receipt:
-    facts = {"letter_date": letter, "event_date": event, "period": None, "counts_from": None, "state": None} | facts
+    facts = {
+        "letter_date": letter,
+        "event_date": event,
+        "period": None,
+        "law": None,
+        "counts_from": None,
+        "state": None,
+    }
+    facts |= given
     if isinstance(facts["period"], tuple):
         facts["period"] = dict(zip(("amount", "unit"), facts["period"], strict=True))
     return compute(Claim.model_validate({"rule": rule, **facts}), date.fromisoformat(arrived) if arrived else None)
@@ -187,8 +195,10 @@ def test_contract_notice(ends, expected):
 
 
 def test_counting_back_from_an_event():
-    assert due("letter_period_before", event="2027-01-14", period=(2, "weeks")) == "2026-12-30"
-    assert due("letter_period_before", event="2026-10-06", period=(1, "months")) == "2026-09-05"
+    assert due("letter_period_before", event="2027-01-14", period=(2, "weeks")) == "2026-12-31"
+    assert due("letter_period_before", event="2026-10-06", period=(1, "months")) == "2026-09-06"
+    assert due("letter_period_before", event="2026-10-06", period=(1, "days")) == "2026-10-05"
+    assert due("letter_period_before", event="2027-02-23", period=(3, "werktage"), state="NW") == "2027-02-19"
     assert due("energy_price_exit", event="2027-01-01") == "2026-12-31"
 
 
@@ -215,6 +225,28 @@ def test_period_in_the_letter(period, start, expected):
     assert due("letter_period", event=start, period=period, counts_from="event") == expected
 
 
+def test_a_seized_account():
+    # Served on the bank on Thu 14 Jan; a Sunday, and it doesn't move: the bank would pay out on Monday
+    assert due("account_seized", "2027-01-15", "2027-01-14") == "2027-02-14"
+
+
+@pytest.mark.parametrize(
+    ("cited", "url"),
+    [
+        ("§ 66 (2) SGG", "https://www.gesetze-im-internet.de/sgg/__66.html"),
+        ("§ 12 SächsKAG", None),
+        ("§§ 58, 70 VwGO", None),
+    ],
+)
+def test_a_law_that_claude_names(cited, url):
+    # Thu 14 Jan + 4 = Mon 18 Jan 2027; a year later is a Tuesday
+    facts = {"law": cited, "period": (1, "years"), "counts_from": "posted_social"}
+    found = receipt("other_law", "2027-01-14", **facts)
+    assert str(found.due) == "2028-01-18"
+    assert (found.steps[-1].law.name, found.steps[-1].law.url) == (cited, url)
+    assert "Claude named the law" in found.notes[-1]
+
+
 # What can go wrong
 
 
@@ -231,6 +263,9 @@ def test_period_in_the_letter(period, start, expected):
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (9000, "days")}),
         ("letter_period", {"letter": "2026-09-01", "counts_from": "delivered", "period": (-3, "days")}),
         ("contract_notice", {"event": "2026-12-31"}),
+        ("account_seized", {"letter": "2026-09-01"}),
+        ("other_law", {"letter": "2026-09-01", "counts_from": "delivered", "period": (1, "months")}),
+        ("other_law", {"letter": "2026-09-01", "counts_from": "delivered", "period": (1, "months"), "law": "maybe"}),
     ],
 )
 def test_missing_facts_are_an_error(rule, facts):
@@ -242,7 +277,8 @@ def test_missing_facts_are_an_error(rule, facts):
 def test_a_later_arrival_never_gives_an_earlier_date(rule):
     """And a claim that once gave a date never fails later, whatever arrival day the reader enters."""
     facts = {"letter": "2026-09-01", "event": "2027-03-31", "period": (3, "weeks"), "counts_from": "delivered"}
-    if RULES[rule].counts_from not in ("event", "back_from_event", "back_from_end") and rule != "printed_date":
+    facts |= {"law": "§ 517 ZPO"}
+    if RULES[rule].counts_from not in ("event", "back_from") and rule != "printed_date":
         facts["event"] = None
     days = [date(2026, 8, 20) + timedelta(days) for days in range(0, 400, 7)]
     dates = [receipt(rule, arrived=str(day), **facts).due for day in days]

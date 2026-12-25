@@ -21,7 +21,7 @@ class Law:
     """A section of a statute, and where to read it."""
 
     name: str
-    url: str
+    url: str | None
 
 
 def law(name: str) -> Law:
@@ -31,6 +31,16 @@ def law(name: str) -> Law:
         raise ValueError(f"not a citation: {name}")
     section, book = found.groups()
     return Law(name, f"https://www.gesetze-im-internet.de/{_BOOKS[book]}/__{section}.html")
+
+
+def cited(name: str) -> Law:
+    """A citation that isn't in the table below, with a link if its statute is known."""
+    if not re.match(r"(§§?|Art\.) ?\d", name):
+        raise ValueError(f"not a citation: {name}")
+    try:
+        return law(name)
+    except (KeyError, ValueError):
+        return Law(name, None)
 
 
 _WEEKEND = law("§ 193 BGB")
@@ -47,8 +57,7 @@ CountsFrom = Literal[
     "posted_authority",  # … any other authority
     "delivered",  # the day it was formally served or reached the mailbox
     "event",  # another day the letter names
-    "back_from_event",  # counted backwards: before an event starts
-    "back_from_end",  # counted backwards: before the end of a contract's last day
+    "back_from",  # counted backwards from an event or a contract's last day
 ]
 
 RuleId = Literal[
@@ -56,8 +65,8 @@ RuleId = Literal[
     "authority_court_action", "fine_objection", "penal_order_objection",
     "payment_order_objection", "enforcement_order_objection", "dismissal_court_action", "fixed_term_court_action",
     "register_as_job_seeking", "rent_increase_consent", "landlord_notice_objection", "service_charges_objection",
-    "withdrawal", "inheritance_renunciation", "energy_price_exit", "phone_price_exit", "insurance_price_exit",
-    "printed_date", "letter_period", "letter_period_before", "contract_notice",
+    "account_seized", "withdrawal", "inheritance_renunciation", "energy_price_exit", "phone_price_exit",
+    "insurance_price_exit", "other_law", "printed_date", "letter_period", "letter_period_before", "contract_notice",
 ]  # fmt: skip
 
 
@@ -176,7 +185,7 @@ RULES: dict[RuleId, Rule] = {
         "Every dismissal and every fixed-term job that ends: registering with the Agentur für Arbeit, even if the "
         "letter doesn't mention it. event_date: the job's last day.",
         law("§ 38 (1) SGB III"),
-        "back_from_end",
+        "back_from",
         Period(3, "months"),
         moves=None,
         advice="Registering late can cost a week of unemployment benefit. Online or by phone is enough.",
@@ -194,7 +203,7 @@ RULES: dict[RuleId, Rule] = {
         "The landlord gives the tenant ordinary notice (Kündigung), even if the letter doesn't mention an objection. "
         "event_date: the tenancy's last day.",
         law("§ 574b (2) BGB"),
-        "back_from_end",
+        "back_from",
         Period(2, "months"),
         moves=None,
         advice="Your objection must have arrived by this day, in writing. A tenants' association can help.",
@@ -205,7 +214,16 @@ RULES: dict[RuleId, Rule] = {
         "delivered",
         Period(12, "months"),
     ),
-    # Contracts and family
+    # Money, contracts and family
+    "account_seized": Rule(
+        "A bank says the reader's account is seized (Pfändung), even if the letter names no deadline: until then, "
+        "turning it into a P-Konto also protects the money already on it. event_date: the day the bank was served.",
+        law("§ 899 (1) ZPO"),
+        "event",
+        Period(1, "months"),
+        moves=None,
+        advice="Ask the bank at once: it can take until the fourth working day to change the account.",
+    ),
     "withdrawal": Rule(
         "Widerruf of a contract made online, by phone or at the door. event_date: the day of the contract, or the "
         "day the goods arrived.",
@@ -225,8 +243,8 @@ RULES: dict[RuleId, Rule] = {
         "An electricity or gas supplier raises its price (optional for the reader). event_date: the first day of "
         "the new price.",
         law("§ 41 (5) EnWG"),
-        "back_from_event",
-        Period(0, "days"),
+        "back_from",
+        Period(1, "days"),
         moves=None,
     ),
     "phone_price_exit": Rule(
@@ -243,6 +261,11 @@ RULES: dict[RuleId, Rule] = {
         Period(1, "months"),
         moves=None,
     ),
+    "other_law": Rule(
+        "A period set by a law that no rule above covers. Give law, period and counts_from.",
+        advice="Ordnung has no rule for this one: Claude named the law and the period, and only the counting is "
+        "checked. Read the law or ask for advice before you rely on the date.",
+    ),
     # What the letter itself says
     "printed_date": Rule(
         "The letter prints the calendar date itself: a payment date, an appointment, a reply date. event_date: "
@@ -255,17 +278,17 @@ RULES: dict[RuleId, Rule] = {
         law("§ 188 BGB"),
     ),
     "letter_period_before": Rule(
-        "The letter counts back from an event ('at least two weeks before the course starts'). Give period; "
-        "'a day before at the latest' means the day before, so 0 days. event_date: the day of the event.",
+        "The letter counts back from an event ('at least two weeks before the course starts'). Give period. "
+        "event_date: the day of the event.",
         law("§ 188 BGB"),
-        "back_from_event",
+        "back_from",
         moves=None,
     ),
     "contract_notice": Rule(
         "The last day a cancellation must arrive to end a contract at the end of its term (optional for the "
         "reader). Give the notice period as period; event_date: the term's last day.",
         law("§ 130 (1) BGB"),
-        "back_from_end",
+        "back_from",
         moves=None,
     ),
 }
