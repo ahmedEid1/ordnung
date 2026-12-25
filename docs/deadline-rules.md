@@ -1077,10 +1077,13 @@ the fixed-term action or the renunciation (`routing.UNSHORTENED`, whose period a
 law's to-do filed next to it. When the letter names no date for it or a later one, its to-do — the one counted
 under the rule first — takes the law's date, with the letter's wording, the higher priority of the two and a
 receipt that names the letter's own date ("we show the earlier"). A to-do the person changed, finished or
-dismissed keeps its date, and the law's is filed next to it when it is later or missing. The law's to-do has no quote to check, so it never makes a letter "Please check". Rule to-dos are filed when the letter is read and when the person chooses its
+dismissed keeps its date, and the law's is filed next to it when it is later or missing; there it stays, also when
+a new arrival day puts its date after that one's. The law's to-do has no quote to check, so it never makes a
+letter "Please check". Rule to-dos are filed when the letter is read and when the person chooses its
 kind; a changed region, postal buffer or arrival day only recomputes the ones that are left, so one the
-person deleted stays deleted. With no to-do of the law's own left, the letter's to-do that showed the law's date
-goes on following it then, also when the person snoozed, confirmed or edited it; a date set by hand never moves. Court deadlines — and every date on a court order, fixed or relative — are
+person deleted stays deleted. One the person edited or confirmed keeps their text, note, priority and status and
+follows the law's date then, unless they set or removed the date themselves; reading the letter again leaves it alone. With no to-do of the law's own left, the letter's
+to-do that showed the law's date goes on following it then, also when the person snoozed, confirmed or edited it; a date set by hand never moves. Court deadlines — and every date on a court order, fixed or relative — are
 **never `high`** confidence: each carries a "get advice" note, and without the envelope date also the
 "when was it delivered?" question (`low`).
 

@@ -442,7 +442,8 @@ Semantics (final text follows the verified research in `docs/deadline-rules.md`)
   own period the letter counts from its own date (§ 221 ZPO), which the envelope date never moves (unless
   the letter's date is missing: then it is the latest start). Rule to-dos are filed on read and when the person chooses the kind; a
   changed region, postal buffer or arrival day only recomputes those left, so a deleted one stays
-  deleted. An operating-cost statement is recognised on read only (from its words, or the model's
+  deleted; one the person edited or confirmed keeps what they wrote and follows the law's date, unless they set the
+  date themselves, and one filed beside a to-do they acted on stays beside it. An operating-cost statement is recognised on read only (from its words, or the model's
   `operating_costs`), never from a reminder about one, and counts from the statement's own date when a
   later letter dates it ("Abrechnung 2023 vom 15.11.2024": after
   the billing period, of that period's year — never another year's statement's date); a date without its

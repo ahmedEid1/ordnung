@@ -26,7 +26,7 @@ import calendar
 import hashlib
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from types import MappingProxyType
@@ -2229,7 +2229,7 @@ def sync_rule_items(
     none), and says which date its own wording gave (:meth:`LawDate.own_receipt`) — never hidden behind a later one
     (the earliest plausible date, SPEC § 21). One the person acted on (edited, done, dismissed, snoozed) is never
     changed: the law's own to-do is then filed next to it when its date is later or missing, as it is next to an
-    earlier one that doesn't stand in for it — but for a recompute, which files none: it takes the law's date then
+    earlier one that doesn't stand in for it, and stays there (:attr:`OwnDate.beside`) — but for a recompute, which files none: it takes the law's date then
     (:func:`_recounted`, ``before``: the to-dos until then), and nothing else of it changes. Dates come straight from the rules engine: there is no quote
     to grade — except the end a termination announces, which the model read: a to-do that
     counts from an end the letter doesn't write (the engine cites ``termination_end``, ``low``) gets the
@@ -2240,7 +2240,8 @@ def sync_rule_items(
     names both, ``low``); its evidence is the letter's other date, not stating its value, so it is "Please
     check" too. So is one that counts from a day the letter writes with another day's weekday
     (:func:`~ordnung.ingest.weekdays.settle_start`). Rule to-dos the letter no longer has (its kind was
-    corrected) are deleted unless the person acted on them; those the person edited are kept as they are. With ``create``
+    corrected) are deleted unless the person acted on them; one the person edited is kept, and in a recompute follows
+    the law's date (:func:`_follow_the_law`). With ``create``
     false (a recompute after the region, buffer or arrival day changed) only the rule to-dos that still
     exist are updated: one the person deleted stays deleted — only reading the letter or choosing its
     kind files it again. Returns the letter's rule to-dos.
@@ -2248,16 +2249,20 @@ def sync_rule_items(
     ``trace`` gets one ``rules`` step per deadline the law adds (:func:`ordnung.trace.facts.law_deadline`:
     filed, or why not) and the number of rule to-dos removed.
     """
-    mine = [
-        item
-        for item in store.list_items(doc_id=document.id)
-        if item.origin == "extracted" and item.date_spec is not None
-    ]
+    items = store.list_items(doc_id=document.id)
+    mine = [item for item in items if item.origin == "extracted" and item.date_spec is not None]
+    filed_rules = {
+        (item.slot_key or "").removeprefix(RULE_SLOT_PREFIX)
+        for item in items
+        if item.origin == "rule" and item.status != "dismissed"
+    }
     own = (
         [own_date(item) for item in mine]
         if create
-        else _recounted(store, document, mine, derived, before or {})
+        else _recounted(store, document, mine, derived, filed_rules, before or {})
     )
+    # the law's own to-do stays beside one the person acted on, whichever of the two dates is earlier now
+    own = [entry if entry.open else entry._replace(beside=filed_rules) for entry in own]
     pages = store.list_pages(document.id) if derived else []
     laws = law_dates(derived, own, ctx, pages, postal_buffer_days=postal_buffer_days)
     for law in laws:
@@ -2280,29 +2285,34 @@ def sync_rule_items(
     wanted = [law.entry for law in laws if law.wanted]
     answered = {law.entry.rule_id for law in laws if law.redated}
     slots = {RULE_SLOT_PREFIX + entry.rule_id for entry in wanted}
-    existing: set[str | None] = set()
+    on_file: dict[str | None, Item] = {}
     removed = 0
-    for item in store.list_items(doc_id=document.id):
+    for item in items:
         if item.origin != "rule":
             continue
-        existing.add(item.slot_key)
-        if item.slot_key not in slots and item.status == "open" and not item.user_modified:
+        if item.slot_key not in slots and _untouched(item):
             store.delete_item(item.id)
             removed += 1
+        else:
+            on_file[item.slot_key] = item
     filed = []
     for entry in derived:
         slot = RULE_SLOT_PREFIX + entry.rule_id
         receipt = receipts[entry.rule_id]
         with trace.span("rules", "Deadline the law adds", key=f"law:{entry.rule_id}") as step:
-            if entry not in wanted or (not create and slot not in existing):
-                reason = (
-                    "deleted_by_you"
-                    if entry in wanted
-                    else "answered"
-                    if entry.rule_id in answered
-                    else "covered"
-                )
-                step.set(**facts.law_deadline(entry.rule_id, receipt, filed=False, reason=reason))
+            kept = on_file.get(slot)
+            files = entry in wanted and (create or kept is not None)
+            reason = (
+                "filed"
+                if files
+                else "deleted_by_you"
+                if entry in wanted
+                else "answered"
+                if entry.rule_id in answered
+                else "covered"
+            )
+            step.set(**facts.law_deadline(entry.rule_id, receipt, filed=files, reason=reason))
+            if not files and kept is None:
                 continue
             evidence = []
             if END_NOT_WRITTEN in receipt.rule_ids:
@@ -2310,14 +2320,29 @@ def sync_rule_items(
                 evidence = [quote.model_copy(update={"value_consistent": False})]
             evidence += two_dates.get(entry.rule_id, [])
             fields = _rule_item_fields(entry, receipt, document=document, today=today, evidence=evidence)
-            item = store.upsert_item_by_slot(document.id, slot, **fields)
-            step.set(
-                **facts.law_deadline(entry.rule_id, receipt, filed=True, reason="filed"), item_id=item.id
-            )
-        filed.append(item)
+            if before is not None and kept is not None and kept.user_modified:
+                item = _follow_the_law(store, kept, fields)
+            else:
+                item = store.upsert_item_by_slot(document.id, slot, **fields)
+            if files:
+                step.set(item_id=item.id)
+                filed.append(item)
     if removed:
         trace.set(rule_removed=removed)
     return filed
+
+
+def _follow_the_law(store: Store, item: Item, fields: Mapping[str, Any]) -> Item:
+    """The law's own to-do in a recompute, after the person edited or confirmed it: their title, note, priority and
+    status stay, its date is the law's (``fields``) — not when they set or removed the date themselves, made it repeat,
+    or the law gives none now. What they confirmed stays confirmed."""
+    own = item.due_date_source == "manual" or item.computation is None or item.recurrence is not None
+    if own or fields["due_date"] is None:
+        return item
+    evidence = () if item.grounding == "user" else ("evidence",)
+    names = (*SCHEDULE_FIELDS, "date_spec", "action", "consequence", *evidence)
+    changed = {name: fields[name] for name in names if getattr(item, name) != fields[name]}
+    return store.update_item(item.id, **changed) if changed else item
 
 
 class OwnDate(NamedTuple):
@@ -2326,7 +2351,8 @@ class OwnDate(NamedTuple):
     :func:`~ordnung.rules.routing.duty_match`) and whether it may take the law's date (``open``: the person hasn't
     acted on it — edited, done, dismissed or snoozed it). ``picked``: its date is Claude's, which the person said is
     right. ``ranks``: in a recompute, the deadlines it may take the date of although they acted on it, by rule: the
-    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`); of two, an open one."""
+    lowest first, 0 when it showed that date until now and keeps it (:func:`_recounted`); of two, an open one.
+    ``beside``: the deadlines it never answers for, by rule: they have a to-do of the law's own next to it."""
 
     spec: DateSpec
     rule_ids: Sequence[str]
@@ -2335,6 +2361,7 @@ class OwnDate(NamedTuple):
     open: bool = True
     picked: bool = False
     ranks: Mapping[str, int] = MappingProxyType({})
+    beside: Collection[str] = ()
 
 
 def own_date(item: Item) -> OwnDate:
@@ -2365,6 +2392,7 @@ def _recounted(
     document: Document,
     mine: Sequence[Item],
     derived: Sequence[DerivedDeadline],
+    filed_rules: Collection[str],
     before: Mapping[str, Item],
 ) -> list[OwnDate]:
     """The letter's own to-dos (``mine``) for a recompute, which has just counted them from their own wording
@@ -2372,8 +2400,7 @@ def _recounted(
     the law's own isn't lost, one the person acted on may take its date too when it asks for it by its title or the
     title it was read with. The one that showed the law's date until now comes first (:attr:`OwnDate.ranks`), then an
     untouched one, one they acted on, and last a closed one. Never one whose date they set."""
-    filed = {item.slot_key for item in store.list_items(doc_id=document.id) if item.origin == "rule"}
-    unfiled = [entry for entry in derived if RULE_SLOT_PREFIX + entry.rule_id not in filed]
+    unfiled = [entry for entry in derived if entry.rule_id not in filed_rules]
     extraction = store.get_extraction(document.id) if unfiled else None
     read = extraction.items if extraction is not None else []
     titles = dict(zip(slot_keys(read), (item.title for item in read), strict=True))
@@ -2555,10 +2582,10 @@ def law_dates(
                 slipped.append(slip)
         matches: dict[int, DutyMatch] = {}
         for index, mine in enumerate(own):
-            how = (
-                None if index in taken else duty_match(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
-            )
-            if how is None and index not in taken and entry.rule_id in mine.ranks:
+            if index in taken or entry.rule_id in mine.beside:
+                continue
+            how = duty_match(mine.spec, mine.rule_ids, mine.wording, entry.rule_id)
+            if how is None and entry.rule_id in mine.ranks:
                 how = "words"
             if how is not None:
                 matches[index] = how
