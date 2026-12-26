@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"5e15436add14c93a7e10e4a19bf846b486353d3c7245c8573f24c8091e1ccfa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:20:39+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Kleingärtnerverein Musternadelöhr e.V.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Warteliste\",\"value\":\"WL-063\"},{\"label\":\"Parzelle\",\"value\":\"47\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Return signed allotment-garden sublease contract\",\"quote\":\"Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.\",\"computation\":\"The letter itself defines the counting rule: 'Werktage sind für uns alle Tage von Montag bis einschließlich Samstag, Sonntage und Feiertage ausgenommen' (Mon-Sat, Sundays and public holidays excluded). The period runs 'nach dem Briefdatum', so the anchor is the letter's own date, 2026-12-18 (Friday); that start day itself is not counted. Counting forward 9 such Werktage from 2026-12-18 in NRW: skip Sun 2026-12-20 (Sunday), skip Fri 2026-12-25 (Erster Weihnachtstag, holiday), skip Sat 2026-12-26 (Zweiter Weihnachtstag, holiday), skip Sun 2026-12-27 (Sunday); the 9th valid Werktag lands on Thursday 2026-12-31.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"If the signed contract copy does not reach the board (Vorstand) or the clubhouse mailbox by the deadline, the association says it will offer the garden parcel to the next person on the waiting list instead ('Kommt der Vertrag nicht rechtzeitig zurück, fragen wir den Nächsten auf der Liste.').\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Kleingärtnerverein Musternadelöhr e.V.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Warteliste",
+          "value": "WL-063"
+        },
+        {
+          "label": "Parzelle",
+          "value": "47"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Return signed allotment-garden sublease contract",
+          "quote": "Bitte geben Sie ein unterschriebenes Exemplar innerhalb von 9 Werktagen nach dem Briefdatum beim Vorstand ab oder werfen Sie es in den Briefkasten am Vereinsheim.",
+          "computation": "The letter itself defines the counting rule: 'Werktage sind für uns alle Tage von Montag bis einschließlich Samstag, Sonntage und Feiertage ausgenommen' (Mon-Sat, Sundays and public holidays excluded). The period runs 'nach dem Briefdatum', so the anchor is the letter's own date, 2026-12-18 (Friday); that start day itself is not counted. Counting forward 9 such Werktage from 2026-12-18 in NRW: skip Sun 2026-12-20 (Sunday), skip Fri 2026-12-25 (Erster Weihnachtstag, holiday), skip Sat 2026-12-26 (Zweiter Weihnachtstag, holiday), skip Sun 2026-12-27 (Sunday); the 9th valid Werktag lands on Thursday 2026-12-31.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "If the signed contract copy does not reach the board (Vorstand) or the clubhouse mailbox by the deadline, the association says it will offer the garden parcel to the next person on the waiting list instead ('Kommt der Vertrag nicht rechtzeitig zurück, fragen wir den Nächsten auf der Liste.')."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2359,
+      "cache_read_tokens": 16229,
+      "cache_creation_tokens": 2916,
+      "cost_usd": 0.0385078,
+      "duration_ms": 22865,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-18",
+          "days": 9,
+          "day_type": "werktage",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-12-18\",\"days\":9,\"day_type\":\"werktage\",\"date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"skipped\":[{\"date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Werktage: Monday to Saturday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      }
+    ]
+  }
+}

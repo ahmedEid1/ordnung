@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"acc7898709951577a2c45a51ee64c8ab1b941c54b77923c328ca6001cf0e1324\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-social_decision-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:09:58+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Musterkiesland\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"39412//0051877\"},{\"label\":\"Kundennummer\",\"value\":\"412D774031\"}],\"amounts\":[486.2],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Aufhebungs-/Erstattungsbescheid\",\"quote\":\"Gegen diesen Bescheid kann jede betroffene Person innerhalb eines Monats nach Bekanntgabe Widerspruch erheben, schriftlich, zur Niederschrift oder elektronisch beim Jobcenter Musterkiesland, Am Kieswerk 5, 39340 Musterkiesstadt.\",\"computation\":\"Letter dated Tue 15.12.2026; no other posting date is given, so the posting day is the letter's date. Sender is a Jobcenter (social law, § 37 Abs. 2 SGB X): the letter is deemed delivered on the 4th day after posting, and this day is NOT moved for weekends/holidays (BSG B 14 AS 12/09 R). 15.12.2026 + 4 days = 19.12.2026 (a Saturday) → deemed Bekanntgabe on Sat 19.12.2026. The one-month Widerspruchsfrist (§ 84 SGG / § 37 SGB X) then runs from that day under §§ 187, 188 BGB: it ends on the day in the following month bearing the same number, i.e. 19.01.2027. 19.01.2027 is a Tuesday (31 days after Sat 19.12.2026; 31 mod 7 = 3; Sat+3 = Tue), so no weekend/holiday shift under § 26 Abs. 3 SGB X is needed. Final deadline: 19.01.2027.\",\"due_date\":\"2027-01-19\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Repay the 486,20 € overpayment (amount/date to be fixed by separate letter)\",\"quote\":\"Wie Sie den Betrag zurückzahlen, teilt Ihnen der Inkasso-Service der Bundesagentur für Arbeit in einem eigenen Schreiben mit; dort lässt sich auch eine Ratenzahlung vereinbaren.\",\"computation\":\"The letter fixes the amount to be refunded (486,20 €) but explicitly states that how and when to repay it (including any instalment plan) will be communicated in a separate letter from the Bundesagentur für Arbeit's Inkasso-Service, and instructs the recipient not to transfer any money beforehand ('Überweisen Sie bitte vorher nichts'). No payment date or deadline is stated or determinable from this letter, so no due_date can be set until that separate letter arrives.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":486.2}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter prints an IBAN in its footer, but it explicitly instructs the recipient not to transfer the repayment yet ('Überweisen Sie bitte vorher nichts'); wait for the separate letter from the Bundesagentur für Arbeit's Inkasso-Service for the correct payment details before sending any money to any account.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Musterkiesland",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "39412//0051877"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "412D774031"
+        }
+      ],
+      "amounts": [
+        486.2
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Aufhebungs-/Erstattungsbescheid",
+          "quote": "Gegen diesen Bescheid kann jede betroffene Person innerhalb eines Monats nach Bekanntgabe Widerspruch erheben, schriftlich, zur Niederschrift oder elektronisch beim Jobcenter Musterkiesland, Am Kieswerk 5, 39340 Musterkiesstadt.",
+          "computation": "Letter dated Tue 15.12.2026; no other posting date is given, so the posting day is the letter's date. Sender is a Jobcenter (social law, § 37 Abs. 2 SGB X): the letter is deemed delivered on the 4th day after posting, and this day is NOT moved for weekends/holidays (BSG B 14 AS 12/09 R). 15.12.2026 + 4 days = 19.12.2026 (a Saturday) → deemed Bekanntgabe on Sat 19.12.2026. The one-month Widerspruchsfrist (§ 84 SGG / § 37 SGB X) then runs from that day under §§ 187, 188 BGB: it ends on the day in the following month bearing the same number, i.e. 19.01.2027. 19.01.2027 is a Tuesday (31 days after Sat 19.12.2026; 31 mod 7 = 3; Sat+3 = Tue), so no weekend/holiday shift under § 26 Abs. 3 SGB X is needed. Final deadline: 19.01.2027.",
+          "due_date": "2027-01-19",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Repay the 486,20 € overpayment (amount/date to be fixed by separate letter)",
+          "quote": "Wie Sie den Betrag zurückzahlen, teilt Ihnen der Inkasso-Service der Bundesagentur für Arbeit in einem eigenen Schreiben mit; dort lässt sich auch eine Ratenzahlung vereinbaren.",
+          "computation": "The letter fixes the amount to be refunded (486,20 €) but explicitly states that how and when to repay it (including any instalment plan) will be communicated in a separate letter from the Bundesagentur für Arbeit's Inkasso-Service, and instructs the recipient not to transfer any money beforehand ('Überweisen Sie bitte vorher nichts'). No payment date or deadline is stated or determinable from this letter, so no due_date can be set until that separate letter arrives.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 486.2
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter prints an IBAN in its footer, but it explicitly instructs the recipient not to transfer the repayment yet ('Überweisen Sie bitte vorher nichts'); wait for the separate letter from the Bundesagentur für Arbeit's Inkasso-Service for the correct payment details before sending any money to any account."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4590,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 2206,
+      "cost_usd": 0.057595,
+      "duration_ms": 45099,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

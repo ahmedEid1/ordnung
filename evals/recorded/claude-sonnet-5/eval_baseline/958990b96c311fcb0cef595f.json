@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"17a907660e8851410a0f803bc7847313314722f7229af074d3854cb85a7b1126\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T05:48:50+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ZwVb 41-0877/26\"}],\"amounts\":[2500,125,3.5,2628.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.\",\"computation\":\"The attached Postzustellungsurkunde scan shows \\\"zugestellt am 22.12.2026\\\" (Tuesday). For formal delivery by yellow envelope (Postzustellungsurkunde), the date written on the envelope is the delivery day itself; no deemed-delivery days (e.g. the 3rd/4th-day rule) are added. A Bußgeldbescheid's Einspruch period is two weeks from service (§ 67 OWiG), counted under the BGB-type rule applied via § 43 StPO: the day of service (22.12.2026) is not counted, and the two-week period ends on the same weekday two weeks later, i.e. Tuesday 05.01.2027. That day is not a Saturday, Sunday or public holiday (nationwide or Berlin), so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine once the Bescheid is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.\",\"computation\":\"The letter makes payment conditional on the Bescheid becoming rechtskräftig (final). That happens only if no timely Einspruch is filed by the deadline computed above (05.01.2027); on the assumption that no Einspruch is lodged, the Bescheid becomes final the next calendar day, 06.01.2027 (Wednesday). From that day (not counted), the stated two-week payment period ends on the same weekday two weeks later: Wednesday 20.01.2027. That day is not a weekend or public holiday, so no further shift applies. This date is only a conditional earliest estimate: if an Einspruch is filed by 05.01.2027, the payment obligation and this two-week clock do not start on this basis.\",\"due_date\":\"2027-01-20\",\"confidence\":\"low\",\"amount\":2628.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment deadline (2027-01-20) is conditional on the Bescheid becoming final, i.e. on no Einspruch being filed by 2027-01-05; if an Einspruch is lodged in time, this payment obligation and its two-week clock do not begin as computed here.\",\"The formal-delivery date on the Postzustellungsurkunde scan (22.12.2026) was used directly as the delivery day, overriding the general 3-/4-day deemed-delivery presumption for postal letters from authorities; please verify this is genuinely the date stamped by the delivering postal officer.\",\"The 'Erlassen am 21.12.2026' date is the decision's issuance date, not a posting or delivery date, and was therefore not used to start any deadline.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ZwVb 41-0877/26"
+        }
+      ],
+      "amounts": [
+        2500,
+        125,
+        3.5,
+        2628.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.",
+          "computation": "The attached Postzustellungsurkunde scan shows \"zugestellt am 22.12.2026\" (Tuesday). For formal delivery by yellow envelope (Postzustellungsurkunde), the date written on the envelope is the delivery day itself; no deemed-delivery days (e.g. the 3rd/4th-day rule) are added. A Bußgeldbescheid's Einspruch period is two weeks from service (§ 67 OWiG), counted under the BGB-type rule applied via § 43 StPO: the day of service (22.12.2026) is not counted, and the two-week period ends on the same weekday two weeks later, i.e. Tuesday 05.01.2027. That day is not a Saturday, Sunday or public holiday (nationwide or Berlin), so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine once the Bescheid is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.",
+          "computation": "The letter makes payment conditional on the Bescheid becoming rechtskräftig (final). That happens only if no timely Einspruch is filed by the deadline computed above (05.01.2027); on the assumption that no Einspruch is lodged, the Bescheid becomes final the next calendar day, 06.01.2027 (Wednesday). From that day (not counted), the stated two-week payment period ends on the same weekday two weeks later: Wednesday 20.01.2027. That day is not a weekend or public holiday, so no further shift applies. This date is only a conditional earliest estimate: if an Einspruch is filed by 05.01.2027, the payment obligation and this two-week clock do not start on this basis.",
+          "due_date": "2027-01-20",
+          "confidence": "low",
+          "amount": 2628.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment deadline (2027-01-20) is conditional on the Bescheid becoming final, i.e. on no Einspruch being filed by 2027-01-05; if an Einspruch is lodged in time, this payment obligation and its two-week clock do not begin as computed here.",
+        "The formal-delivery date on the Postzustellungsurkunde scan (22.12.2026) was used directly as the delivery day, overriding the general 3-/4-day deemed-delivery presumption for postal letters from authorities; please verify this is genuinely the date stamped by the delivering postal officer.",
+        "The 'Erlassen am 21.12.2026' date is the decision's issuance date, not a posting or delivery date, and was therefore not used to start any deadline."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5323,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2433,
+      "cost_usd": 0.06611979999999999,
+      "duration_ms": 52578,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

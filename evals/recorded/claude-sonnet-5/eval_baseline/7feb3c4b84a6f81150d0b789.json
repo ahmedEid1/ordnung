@@ -1,0 +1,120 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a4957514c9f4c4462f846daee6595ca33dabff5ec1e9f02a4dd657fbfd1e717c\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:03:31+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Fluorit Labs GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Personal-ID\",\"value\":\"FL-0193\"}],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Employment ends (end of probation-period notice)\",\"quote\":\"Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.\",\"computation\":\"The letter was handed over personally on 17.12.2026 (Thursday), receipt confirmed by reception, so delivery/receipt date = 17.12.2026 (no deemed-delivery rule needed, no postal fiction applies to a hand-delivered private letter). During the agreed probation period the statutory notice period is two weeks and need not end on a fixed calendar date (§622 Abs. 3 BGB). Counting starts the day after delivery (§187 Abs. 1 BGB): 18.12.2026 is day 1; two weeks (14 days) later is 31.12.2026 (Thursday) — verified with the deadline tool. This matches the date the letter itself states ('zum 31.12.2026'), so both readings agree.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit\",\"quote\":\"Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.\",\"computation\":\"Under §38 Abs. 1 SGB III, an employee must register as job-seeking as soon as the end date of the employment is known; if the job ends less than three months after that knowledge is gained (here it ends roughly two weeks after the 17.12.2026 meeting, well under three months), registration is owed within three days of learning the end date. Knowledge date = 17.12.2026 (the termination meeting/letter). Three days later is 20.12.2026, which is a Sunday. A deadline under social-law statutes that ends on a Sunday moves to the next working day (§26 Abs. 3 SGB X), i.e. Monday 21.12.2026. Missing this deadline can shorten unemployment-benefit entitlement (Sperrzeit risk), so the safer reading is to treat 21.12.2026 as the last day, while registering as early as possible (online, any day) is advisable regardless.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The statutory three-day Agentur-für-Arbeit registration deadline is not stated in the letter itself; it follows from §38 Abs. 1 SGB III and its exact shift for a Sunday end-date is not fully certain — register as soon as possible rather than relying on the last possible day.\",\"No specific date is given for sending the qualifiziertes Arbeitszeugnis ('mit der letzten Gehaltsabrechnung') — worth following up if it does not arrive together with the final payslip.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Fluorit Labs GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Personal-ID",
+          "value": "FL-0193"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Employment ends (end of probation-period notice)",
+          "quote": "Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.",
+          "computation": "The letter was handed over personally on 17.12.2026 (Thursday), receipt confirmed by reception, so delivery/receipt date = 17.12.2026 (no deemed-delivery rule needed, no postal fiction applies to a hand-delivered private letter). During the agreed probation period the statutory notice period is two weeks and need not end on a fixed calendar date (§622 Abs. 3 BGB). Counting starts the day after delivery (§187 Abs. 1 BGB): 18.12.2026 is day 1; two weeks (14 days) later is 31.12.2026 (Thursday) — verified with the deadline tool. This matches the date the letter itself states ('zum 31.12.2026'), so both readings agree.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit",
+          "quote": "Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.",
+          "computation": "Under §38 Abs. 1 SGB III, an employee must register as job-seeking as soon as the end date of the employment is known; if the job ends less than three months after that knowledge is gained (here it ends roughly two weeks after the 17.12.2026 meeting, well under three months), registration is owed within three days of learning the end date. Knowledge date = 17.12.2026 (the termination meeting/letter). Three days later is 20.12.2026, which is a Sunday. A deadline under social-law statutes that ends on a Sunday moves to the next working day (§26 Abs. 3 SGB X), i.e. Monday 21.12.2026. Missing this deadline can shorten unemployment-benefit entitlement (Sperrzeit risk), so the safer reading is to treat 21.12.2026 as the last day, while registering as early as possible (online, any day) is advisable regardless.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The statutory three-day Agentur-für-Arbeit registration deadline is not stated in the letter itself; it follows from §38 Abs. 1 SGB III and its exact shift for a Sunday end-date is not fully certain — register as soon as possible rather than relying on the last possible day.",
+        "No specific date is given for sending the qualifiziertes Arbeitszeugnis ('mit der letzten Gehaltsabrechnung') — worth following up if it does not arrive together with the final payslip."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 7626,
+      "cache_read_tokens": 30624,
+      "cache_creation_tokens": 10647,
+      "cost_usd": 0.1249848,
+      "duration_ms": 71394,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 3,
+            "unit": "days",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§38 Abs. 1 Satz 2 SGB III",
+            "text": "Arbeitsuchendmeldung innerhalb von drei Tagen nach Kenntnis des Beendigungszeitpunkts, wenn das Beschäftigungsverhältnis vor Ablauf von drei Monaten endet"
+          },
+          "sender_kind": "employer",
+          "sender_name": "Fluorit Labs GmbH",
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "recipient_region": "BE",
+          "region": "BE"
+        },
+        "result": "{\"due_date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"summary\":\"Register as job-seeking by Sun 20 Dec 2026: three days after you learned the end date (Thu 17 Dec 2026).\",\"confidence\":\"medium\",\"warnings\":[\"We don't know when the job ends. If it ends more than three months after you learned of it, you have until three months before the end — we show the earlier date.\",\"Sun 20 Dec 2026 is not a working day. The deadline may run to the next working day (§ 26 Abs. 3 SGB X), but registering online works on any day — do it in time.\"],\"steps\":[{\"label\":\"Delivery on Thu 17 Dec 2026 (as stated on the letter)\",\"date\":\"2026-12-17\"},{\"label\":\"You learned when the job ends on Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"},{\"label\":\"As we don't know when the job ends, register within three days: by Sun 20 Dec 2026\",\"date\":\"2026-12-20\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"},{\"label\":\"Register online, by phone or in person — it counts the day you do it\",\"date\":\"2026-12-20\",\"rule_id\":\"sgb3_38\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\"}],\"rules\":[{\"id\":\"sgb3_38\",\"title\":\"Register as job-seeking (arbeitsuchend)\",\"citation\":\"§ 38 Abs. 1 SGB III; § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III\",\"url\":\"https://www.gesetze-im-internet.de/sgb_3/__38.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "§622 Abs. 3 BGB (Probezeit)",
+            "text": "Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026"
+          },
+          "sender_kind": "employer",
+          "sender_name": "Fluorit Labs GmbH",
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "recipient_region": "BE",
+          "region": "BE"
+        },
+        "result": "{\"due_date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"send_by\":\"2026-12-24\",\"safe_date\":\"2026-12-31\",\"summary\":\"Two weeks after delivery on Thu 17 Dec 2026 (as stated on the letter) is Thu 31 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Thu 31 Dec 2026\",\"date\":\"2026-12-31\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Thu 24 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

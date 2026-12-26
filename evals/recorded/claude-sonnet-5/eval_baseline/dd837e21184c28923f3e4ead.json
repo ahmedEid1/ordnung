@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a45a24143c98cecb7eae7aef4b66bf31e9bb3e9da9bfdf35adae5afe758c1ccd\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2024-12-30\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-C1"
+    ],
+    "prompt_head": "Today is Monday, 2024-12-30 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T00:18:51+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[186],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Hauptzollamt Musterhafen\",\"document_date\":\"2024-12-27\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"K 4710 0815 22\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against vehicle tax assessment\",\"quote\":\"Er ist innerhalb eines Monats nach Bekanntgabe\\nbei der erlassenden Behörde schriftlich oder elektronisch einzulegen.\",\"computation\":\"The notice is dated Friday, 27.12.2024, and sent by ordinary post. Under §122 Abs. 2 Nr. 1 AO a notice sent by post is deemed delivered (bekanntgegeben) on the third day after it was handed to the post, unless it actually arrived later (none indicated here). Taking the posting date as the document date, the third day after 27.12.2024 is 30.12.2024 (Monday) — this falls on a normal business day in NRW (not a Saturday, Sunday or holiday), so no shift of the Bekanntgabe date is needed; Bekanntgabe = 30.12.2024. The Einspruchsfrist is one month, running under §108 Abs. 1 AO in conjunction with §187 Abs. 1 and §188 Abs. 2 BGB: the day of the triggering event (30.12.2024) is not counted, and the period ends on the day of the following month bearing the same number as the day of the event, i.e. 30.01.2025 (Thursday). 30.01.2025 is not a Saturday, Sunday or public holiday in NRW, so the deadline stands without further shift.\",\"due_date\":\"2025-01-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Annual vehicle tax collected by direct debit\",\"quote\":\"Die Steuer wird jährlich im Voraus durch Lastschrift eingezogen.\",\"computation\":\"The assessment fixes an annual Kraftfahrzeugsteuer of 186,00 € effective from 01.01.2025, to be collected once per year in advance via SEPA direct debit (Lastschrift). The letter does not state the exact calendar day on which the first direct debit will be executed, only that collection is 'jährlich im Voraus' starting with the 2025 tax year, so the precise due date of the first debit cannot be determined from this letter alone.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":186}],\"warnings\":[\"The exact date of the first direct-debit collection for the 186,00 € annual vehicle tax is not stated in the letter, so its due date could not be determined — the person should check their account for the actual debit date or confirm their SEPA mandate details with the Hauptzollamt directly (not via any link or address other than the official one printed on this letter).\",\"The Bekanntgabe (deemed-delivery) date was calculated assuming the postal dispatch date equals the printed document date (27.12.2024); if the envelope's actual postmark differs, the one-month Einspruch deadline would shift accordingly.\"]}",
+    "data": {
+      "amounts": [
+        186
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Hauptzollamt Musterhafen",
+      "document_date": "2024-12-27",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "K 4710 0815 22"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against vehicle tax assessment",
+          "quote": "Er ist innerhalb eines Monats nach Bekanntgabe\nbei der erlassenden Behörde schriftlich oder elektronisch einzulegen.",
+          "computation": "The notice is dated Friday, 27.12.2024, and sent by ordinary post. Under §122 Abs. 2 Nr. 1 AO a notice sent by post is deemed delivered (bekanntgegeben) on the third day after it was handed to the post, unless it actually arrived later (none indicated here). Taking the posting date as the document date, the third day after 27.12.2024 is 30.12.2024 (Monday) — this falls on a normal business day in NRW (not a Saturday, Sunday or holiday), so no shift of the Bekanntgabe date is needed; Bekanntgabe = 30.12.2024. The Einspruchsfrist is one month, running under §108 Abs. 1 AO in conjunction with §187 Abs. 1 and §188 Abs. 2 BGB: the day of the triggering event (30.12.2024) is not counted, and the period ends on the day of the following month bearing the same number as the day of the event, i.e. 30.01.2025 (Thursday). 30.01.2025 is not a Saturday, Sunday or public holiday in NRW, so the deadline stands without further shift.",
+          "due_date": "2025-01-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Annual vehicle tax collected by direct debit",
+          "quote": "Die Steuer wird jährlich im Voraus durch Lastschrift eingezogen.",
+          "computation": "The assessment fixes an annual Kraftfahrzeugsteuer of 186,00 € effective from 01.01.2025, to be collected once per year in advance via SEPA direct debit (Lastschrift). The letter does not state the exact calendar day on which the first direct debit will be executed, only that collection is 'jährlich im Voraus' starting with the 2025 tax year, so the precise due date of the first debit cannot be determined from this letter alone.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 186
+        }
+      ],
+      "warnings": [
+        "The exact date of the first direct-debit collection for the 186,00 € annual vehicle tax is not stated in the letter, so its due date could not be determined — the person should check their account for the actual debit date or confirm their SEPA mandate details with the Hauptzollamt directly (not via any link or address other than the official one printed on this letter).",
+        "The Bekanntgabe (deemed-delivery) date was calculated assuming the postal dispatch date equals the printed document date (27.12.2024); if the envelope's actual postmark differs, the one-month Einspruch deadline would shift accordingly."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3949,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1821,
+      "cost_usd": 0.0475236,
+      "duration_ms": 39490,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

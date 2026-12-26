@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a0df26d113d2e2bb8a9dcc45f3bbf74371a066cd68766645291d3a3e28af7211\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T05:43:04+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[180,25,3.5,208.5],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Zentralen Bußgeldstelle Beispielzirkonach eingelegt werden.\",\"computation\":\"The attached Zustellungsurkunde (page 2) shows the formal delivery date actually recorded as 'zugestellt am 23.12.2026' (Wednesday). For a Bußgeldbescheid delivered by Postzustellungsurkunde, the documented delivery date governs (no 3-day fiction needed since actual date is on record). Per §43 StPO/§187 Abs.1 BGB the day of delivery itself is not counted; the 2-week Einspruchsfrist starts 24.12.2026. Per §188 Abs.2 BGB the period ends on the day of the second week that bears the same name as the day of the triggering event, i.e. Wednesday 06.01.2027 (23.12.2026 + 14 days = 06.01.2027). 06.01.2027 (Heilige Drei Könige) is a statutory public holiday in Bayern, so per §193 BGB the deadline moves to the next business day: Thursday 07.01.2027.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine (only once the decision is final)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE35 7205 0000 0008 6150 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which — assuming no Einspruch is filed — occurs the day after the Einspruchsfrist ends, i.e. 08.01.2027 (the day after 07.01.2027 computed above). Treating 08.01.2027 as the triggering day, per §187 Abs.1 BGB that day is not counted; the two-week payment period starts 09.01.2027 and, per §188 Abs.2 BGB, ends on the same weekday two weeks later: Friday 22.01.2027, which is not a weekend day or Bavarian public holiday, so it stands. This date is only valid if no Einspruch is lodged; if an Einspruch is filed, the fine is not yet due and this date is void.\",\"due_date\":\"2027-01-22\",\"confidence\":\"low\",\"amount\":208.5}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ZBS-26.4471.093\"},{\"label\":\"Kennzeichen\",\"value\":\"A-FD 2718\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Zentrale Bußgeldstelle Beispielzirkonach\",\"warnings\":[\"The payment due date (22.01.2027) is only valid if no Einspruch is filed by 07.01.2027; if an objection is lodged, the fine becomes legally non-final and no payment deadline currently applies — double-check the actual Rechtskraft status before paying.\",\"The letter's own date (17.12.2026) differs from the documented delivery date on the enclosed Zustellungsurkunde (23.12.2026); the deadline computation uses the recorded delivery date as required by law.\"]}",
+    "data": {
+      "amounts": [
+        180,
+        25,
+        3.5,
+        208.5
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Zentralen Bußgeldstelle Beispielzirkonach eingelegt werden.",
+          "computation": "The attached Zustellungsurkunde (page 2) shows the formal delivery date actually recorded as 'zugestellt am 23.12.2026' (Wednesday). For a Bußgeldbescheid delivered by Postzustellungsurkunde, the documented delivery date governs (no 3-day fiction needed since actual date is on record). Per §43 StPO/§187 Abs.1 BGB the day of delivery itself is not counted; the 2-week Einspruchsfrist starts 24.12.2026. Per §188 Abs.2 BGB the period ends on the day of the second week that bears the same name as the day of the triggering event, i.e. Wednesday 06.01.2027 (23.12.2026 + 14 days = 06.01.2027). 06.01.2027 (Heilige Drei Könige) is a statutory public holiday in Bayern, so per §193 BGB the deadline moves to the next business day: Thursday 07.01.2027.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine (only once the decision is final)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE35 7205 0000 0008 6150 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly conditional on the Bescheid becoming rechtskräftig (final), which — assuming no Einspruch is filed — occurs the day after the Einspruchsfrist ends, i.e. 08.01.2027 (the day after 07.01.2027 computed above). Treating 08.01.2027 as the triggering day, per §187 Abs.1 BGB that day is not counted; the two-week payment period starts 09.01.2027 and, per §188 Abs.2 BGB, ends on the same weekday two weeks later: Friday 22.01.2027, which is not a weekend day or Bavarian public holiday, so it stands. This date is only valid if no Einspruch is lodged; if an Einspruch is filed, the fine is not yet due and this date is void.",
+          "due_date": "2027-01-22",
+          "confidence": "low",
+          "amount": 208.5
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ZBS-26.4471.093"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "A-FD 2718"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Zentrale Bußgeldstelle Beispielzirkonach",
+      "warnings": [
+        "The payment due date (22.01.2027) is only valid if no Einspruch is filed by 07.01.2027; if an objection is lodged, the fine becomes legally non-final and no payment deadline currently applies — double-check the actual Rechtskraft status before paying.",
+        "The letter's own date (17.12.2026) differs from the documented delivery date on the enclosed Zustellungsurkunde (23.12.2026); the deadline computation uses the recorded delivery date as required by law."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3842,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2571,
+      "cost_usd": 0.04945359999999999,
+      "duration_ms": 37779,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

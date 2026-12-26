@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"8dcbefb8410e88825c8be84764391d4ef557b01cadc79662fad501ec931bd89f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-03-18\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-conflicting_dates-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-03-18 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-22T11:12:06+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Muster BKK\",\"document_date\":\"2026-03-12\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit Widerspruch against rejection of Haushaltshilfe\",\"quote\":\"Die Frist dafür beträgt einen Monat ab Bekanntgabe; der Widerspruch ist schriftlich, elektronisch oder zur Niederschrift bei der Muster BKK, Beispielweg 1, 34117 Neu-Musterdorf, zu erheben.\",\"computation\":\"Sender is a statutory Krankenkasse (Muster BKK), so social law applies (§ 37 Abs. 2 SGB X): deemed delivery is the 4th day after posting, not moved for weekends/holidays. No valid posting-day trigger phrase (e.g. 'zur Post gegeben am', 'Tag der Aufgabe zur Post') appears in the letter - the phrase 'mit Bescheid vom 16.03.2026' only describes the decision's own date, not a later posting date, so the posting day is the letter's own date, Thu 12.03.2026. Counting: 12.03 (day 0, not counted) -> 13.03 (+1) -> 14.03 (+2) -> 15.03 (+3) -> 16.03.2026 (+4, Mon) = deemed delivery (Bekanntgabe). The Widerspruchsfrist is one month after Bekanntgabe (§ 84 SGG); the delivery day itself is not counted, and the period ends on the day with the same number in the following month: 16.04.2026 (Thursday), which is not a public holiday in NW, so no further shift is needed.\",\"due_date\":\"2026-04-16\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter is dated 12.03.2026 but refers to 'mit Bescheid vom 16.03.2026' - a decision date that lies after the letter's own date; this is an internal inconsistency the recipient should double-check with the Krankenkasse, as it could mean the actual decision/posting date differs from the letter's printed date, which would shift the one-month Widerspruchsfrist.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Muster BKK",
+      "document_date": "2026-03-12",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit Widerspruch against rejection of Haushaltshilfe",
+          "quote": "Die Frist dafür beträgt einen Monat ab Bekanntgabe; der Widerspruch ist schriftlich, elektronisch oder zur Niederschrift bei der Muster BKK, Beispielweg 1, 34117 Neu-Musterdorf, zu erheben.",
+          "computation": "Sender is a statutory Krankenkasse (Muster BKK), so social law applies (§ 37 Abs. 2 SGB X): deemed delivery is the 4th day after posting, not moved for weekends/holidays. No valid posting-day trigger phrase (e.g. 'zur Post gegeben am', 'Tag der Aufgabe zur Post') appears in the letter - the phrase 'mit Bescheid vom 16.03.2026' only describes the decision's own date, not a later posting date, so the posting day is the letter's own date, Thu 12.03.2026. Counting: 12.03 (day 0, not counted) -> 13.03 (+1) -> 14.03 (+2) -> 15.03 (+3) -> 16.03.2026 (+4, Mon) = deemed delivery (Bekanntgabe). The Widerspruchsfrist is one month after Bekanntgabe (§ 84 SGG); the delivery day itself is not counted, and the period ends on the day with the same number in the following month: 16.04.2026 (Thursday), which is not a public holiday in NW, so no further shift is needed.",
+          "due_date": "2026-04-16",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter is dated 12.03.2026 but refers to 'mit Bescheid vom 16.03.2026' - a decision date that lies after the letter's own date; this is an internal inconsistency the recipient should double-check with the Krankenkasse, as it could mean the actual decision/posting date differs from the letter's printed date, which would shift the one-month Widerspruchsfrist."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6112,
+      "cache_read_tokens": 30540,
+      "cache_creation_tokens": 7000,
+      "cost_usd": 0.095236,
+      "duration_ms": 58528,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

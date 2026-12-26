@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1fc7b68dc324ba733cc547c8d69d374b1a0803b77939b07817b3abcb29b49337\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T02:26:32+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Dr. Konrad Flussspat\",\"document_date\":\"2026-12-17\",\"references\":[],\"amounts\":[390,438],\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to rent increase (§558b BGB)\",\"quote\":\"Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.\",\"computation\":\"Letter personally handed over on 17.12.2026 ('Persönlich übergeben am 17.12.2026'), so it arrived in December 2026. Under §558b Abs. 2 BGB, the tenant's consent to a rent increase under §558 BGB is due by the end of the second calendar month after the month the increase request arrived: December + 2 = end of February 2027, i.e. 28.02.2027. Checking the weekday: 2026-12-23 is Wednesday (given); Dec 31, 2026 falls 8 days later = Thursday; Jan 1, 2027 = Friday; counting forward, Jan 31, 2027 = Sunday, so Feb 1, 2027 = Monday, and Feb 28, 2027 (27 days after Feb 1) = Sunday. Since a Sunday is not a working day, the deadline moves to the next working day under §193 BGB: Monday, 01.03.2027. The landlord's own date of 28.02.2027 is earlier than the statutory, non-shortenable deadline for this type of consent, so the legal date (01.03.2027) governs rather than the printed one.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The landlord's letter states the consent deadline as 'spätestens 28.02.2027', but 28.02.2027 is a Sunday; under §558b Abs. 2 BGB combined with §193 BGB the deadline actually falls on Monday, 01.03.2027. The period for consenting to a rent increase under §558 BGB cannot be shortened by the landlord's letter, so the statutory date (01.03.2027) was used instead of the earlier printed date.\",\"The new rent takes effect from 01.03.2027 as stated in the letter ('mit Wirkung vom 01.03.2027 an'), which matches the legally required start of the third calendar month after the month the increase request arrived (December 2026), so no discrepancy there.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Dr. Konrad Flussspat",
+      "document_date": "2026-12-17",
+      "references": [],
+      "amounts": [
+        390,
+        438
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to rent increase (§558b BGB)",
+          "quote": "Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.",
+          "computation": "Letter personally handed over on 17.12.2026 ('Persönlich übergeben am 17.12.2026'), so it arrived in December 2026. Under §558b Abs. 2 BGB, the tenant's consent to a rent increase under §558 BGB is due by the end of the second calendar month after the month the increase request arrived: December + 2 = end of February 2027, i.e. 28.02.2027. Checking the weekday: 2026-12-23 is Wednesday (given); Dec 31, 2026 falls 8 days later = Thursday; Jan 1, 2027 = Friday; counting forward, Jan 31, 2027 = Sunday, so Feb 1, 2027 = Monday, and Feb 28, 2027 (27 days after Feb 1) = Sunday. Since a Sunday is not a working day, the deadline moves to the next working day under §193 BGB: Monday, 01.03.2027. The landlord's own date of 28.02.2027 is earlier than the statutory, non-shortenable deadline for this type of consent, so the legal date (01.03.2027) governs rather than the printed one.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The landlord's letter states the consent deadline as 'spätestens 28.02.2027', but 28.02.2027 is a Sunday; under §558b Abs. 2 BGB combined with §193 BGB the deadline actually falls on Monday, 01.03.2027. The period for consenting to a rent increase under §558 BGB cannot be shortened by the landlord's letter, so the statutory date (01.03.2027) was used instead of the earlier printed date.",
+        "The new rent takes effect from 01.03.2027 as stated in the letter ('mit Wirkung vom 01.03.2027 an'), which matches the legally required start of the third calendar month after the month the increase request arrived (December 2026), so no discrepancy there."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4466,
+      "cache_read_tokens": 33486,
+      "cache_creation_tokens": 5582,
+      "cost_usd": 0.0736932,
+      "duration_ms": 40708,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

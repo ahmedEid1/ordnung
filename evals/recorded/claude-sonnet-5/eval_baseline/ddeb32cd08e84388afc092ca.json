@@ -1,0 +1,100 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"2c5d3abc0ed6c93aa33189de02e6aca72a0c1746bd0c92ba8b4fd6614886a09f\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T02:50:33+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Schornsteinfegermeister Holger Graphitz\",\"document_date\":null,\"references\":[{\"label\":\"Liegenschaft\",\"value\":\"KB II-0712\"},{\"label\":\"Kehrbezirk\",\"value\":\"Fluoritz II\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Feuerstättenschau (chimney/heating-system inspection) visit\",\"quote\":\"Mittwoch, 13.01.2027, um 10:15 Uhr\",\"computation\":\"The letter states a fixed calendar date and time for the inspection visit: Wednesday, 13.01.2027 at 10:15. This is a stated appointment, not a period to be counted, so the due date is simply that printed date.\",\"due_date\":\"2027-01-13\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Send in the flue-gas-path inspection form (Abgaswegeüberprüfung) for the gas boiler\",\"quote\":\"Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu\",\"computation\":\"The letter sets a 14-day period running from 'Erhalt dieses Schreibens' (receipt of this letter), not from a printed document date. The letter itself carries no date (no 'Fluoritz, den ...' or similar), and no actual delivery/receipt date is known. Checked with the deadline engine: without a document date or a known receipt date, the start of the 14-day period cannot be fixed, so the last day cannot be computed. If the person notes the exact day the letter arrived, the due date would be that day + 14 calendar days (§ 187 Abs. 1, § 188 Abs. 2 BGB), shifted to the next business day only if that fell on a Saturday, Sunday or Thuringian public holiday and the recipient treats it as such out of caution (the sender is a private tradesperson, not a public authority with statutory deemed-delivery rules, so no +3/+4-day fiction applies here).\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter itself has no printed date (no 'Ort, den ...'), so the 14-day deadline for returning the Abgaswegeüberprüfung form cannot be computed exactly — note the actual day the letter arrived and count 14 calendar days from it.\",\"The Formblatt is said to come from the Schornsteinfegerbetrieb that carried out the Abgaswegeüberprüfung, not from this sender, so you may need to request it from that other company first and allow time for it to arrive before the 14 days are up.\"]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Schornsteinfegermeister Holger Graphitz",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Liegenschaft",
+          "value": "KB II-0712"
+        },
+        {
+          "label": "Kehrbezirk",
+          "value": "Fluoritz II"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Feuerstättenschau (chimney/heating-system inspection) visit",
+          "quote": "Mittwoch, 13.01.2027, um 10:15 Uhr",
+          "computation": "The letter states a fixed calendar date and time for the inspection visit: Wednesday, 13.01.2027 at 10:15. This is a stated appointment, not a period to be counted, so the due date is simply that printed date.",
+          "due_date": "2027-01-13",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Send in the flue-gas-path inspection form (Abgaswegeüberprüfung) for the gas boiler",
+          "quote": "Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu",
+          "computation": "The letter sets a 14-day period running from 'Erhalt dieses Schreibens' (receipt of this letter), not from a printed document date. The letter itself carries no date (no 'Fluoritz, den ...' or similar), and no actual delivery/receipt date is known. Checked with the deadline engine: without a document date or a known receipt date, the start of the 14-day period cannot be fixed, so the last day cannot be computed. If the person notes the exact day the letter arrived, the due date would be that day + 14 calendar days (§ 187 Abs. 1, § 188 Abs. 2 BGB), shifted to the next business day only if that fell on a Saturday, Sunday or Thuringian public holiday and the recipient treats it as such out of caution (the sender is a private tradesperson, not a public authority with statutory deemed-delivery rules, so no +3/+4-day fiction applies here).",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter itself has no printed date (no 'Ort, den ...'), so the 14-day deadline for returning the Abgaswegeüberprüfung form cannot be computed exactly — note the actual day the letter arrived and count 14 calendar days from it.",
+        "The Formblatt is said to come from the Schornsteinfegerbetrieb that carried out the Abgaswegeüberprüfung, not from this sender, so you may need to request it from that other company first and allow time for it to arrive before the 14 days are up."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4430,
+      "cache_read_tokens": 16267,
+      "cache_creation_tokens": 4903,
+      "cost_usd": 0.0671734,
+      "duration_ms": 46012,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "receipt",
+            "anchor_date": null,
+            "delivery_rule": "none",
+            "nature": "other",
+            "shift_rule": "auto",
+            "text": "Senden Sie es mir bitte innerhalb von 14 Tagen nach Erhalt dieses Schreibens zu"
+          },
+          "document_date": null,
+          "sender_kind": "other",
+          "sender_name": "Schornsteinfegermeister Holger Graphitz",
+          "region": "TH",
+          "recipient_region": "TH"
+        },
+        "result": "{\"due_date\":null,\"summary\":\"No date could be computed: the start date is missing.\",\"confidence\":\"low\",\"warnings\":[\"The period runs from the day the letter arrived, and neither that day nor the letter's date was given.\"],\"steps\":[],\"rules\":[],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Thüringen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"Pass document_date: the date printed on the letter, which the period counts from.\",\"Pass received_date if you know the day the letter arrived; until then the letter's date is used (the earliest plausible start).\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"1fc7b68dc324ba733cc547c8d69d374b1a0803b77939b07817b3abcb29b49337\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T04:53:53+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Dr. Konrad Flussspat\",\"document_date\":\"2026-12-17\",\"references\":[],\"amounts\":[390,438,48],\"remedy_type\":\"none\",\"contract\":null,\"items\":[{\"kind\":\"task\",\"title\":\"Give consent to the rent increase\",\"quote\":\"Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.\",\"computation\":\"The letter was personally handed to the tenant on 17.12.2026 (document date and delivery date coincide: 'Persönlich übergeben am 17.12.2026.'). Under §558b(2) BGB the tenant's consent to a rent increase to the comparative rent must reach the landlord by the end of the second calendar month following receipt of the request: receipt in December 2026 → the two following full calendar months are January and February 2027 → statutory deadline = 28.02.2027, exactly as the landlord states. The printed calendar date is therefore used as the due date. Note: 28.02.2027 falls on a Sunday; under §193 BGB a declaration due on a Sunday would ordinarily be timely if it reaches the landlord on the next business day (Monday, 01.03.2027), but since the landlord fixed the cut-off expressly as 28.02.2027 in writing, that printed date is reported as the due date, with the possible one-day statutory extension flagged in warnings.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Increased net cold rent (438.00 €) takes effect\",\"quote\":\"Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.\",\"computation\":\"The letter states the new rent of 438,00 € is to apply 'mit Wirkung vom 01.03.2027 an' (from 1 March 2027), contingent on the tenant's consent being given by the deadline above. Date taken directly as printed.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":438}],\"warnings\":[\"The statutory consent deadline of 28.02.2027 falls on a Sunday; under §193 BGB a declaration arriving on the next business day (Monday, 01.03.2027) might still count as timely, but the landlord's letter fixes the cut-off expressly at 28.02.2027, so do not rely on the extra day without separate confirmation.\",\"This is a private landlord's rent-increase request under §558 BGB, not a decision by an authority: there is no Rechtsbehelfsbelehrung and no statutory appeal; if consent is withheld, the landlord's only recourse is to sue for consent (Zustimmungsklage), as the letter itself notes.\",\"Check the enclosed Gutachten (expert report) by Dipl.-Ing. Gerold Erzmann dated 27.11.2026 to verify the claimed comparative-rent range of 7,30–7,60 €/m² before deciding whether to consent.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Dr. Konrad Flussspat",
+      "document_date": "2026-12-17",
+      "references": [],
+      "amounts": [
+        390,
+        438,
+        48
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "items": [
+        {
+          "kind": "task",
+          "title": "Give consent to the rent increase",
+          "quote": "Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.",
+          "computation": "The letter was personally handed to the tenant on 17.12.2026 (document date and delivery date coincide: 'Persönlich übergeben am 17.12.2026.'). Under §558b(2) BGB the tenant's consent to a rent increase to the comparative rent must reach the landlord by the end of the second calendar month following receipt of the request: receipt in December 2026 → the two following full calendar months are January and February 2027 → statutory deadline = 28.02.2027, exactly as the landlord states. The printed calendar date is therefore used as the due date. Note: 28.02.2027 falls on a Sunday; under §193 BGB a declaration due on a Sunday would ordinarily be timely if it reaches the landlord on the next business day (Monday, 01.03.2027), but since the landlord fixed the cut-off expressly as 28.02.2027 in writing, that printed date is reported as the due date, with the possible one-day statutory extension flagged in warnings.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Increased net cold rent (438.00 €) takes effect",
+          "quote": "Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.",
+          "computation": "The letter states the new rent of 438,00 € is to apply 'mit Wirkung vom 01.03.2027 an' (from 1 March 2027), contingent on the tenant's consent being given by the deadline above. Date taken directly as printed.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 438
+        }
+      ],
+      "warnings": [
+        "The statutory consent deadline of 28.02.2027 falls on a Sunday; under §193 BGB a declaration arriving on the next business day (Monday, 01.03.2027) might still count as timely, but the landlord's letter fixes the cut-off expressly at 28.02.2027, so do not rely on the extra day without separate confirmation.",
+        "This is a private landlord's rent-increase request under §558 BGB, not a decision by an authority: there is no Rechtsbehelfsbelehrung and no statutory appeal; if consent is withheld, the landlord's only recourse is to sue for consent (Zustimmungsklage), as the letter itself notes.",
+        "Check the enclosed Gutachten (expert report) by Dipl.-Ing. Gerold Erzmann dated 27.11.2026 to verify the claimed comparative-rent range of 7,30–7,60 €/m² before deciding whether to consent."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5088,
+      "cache_read_tokens": 16277,
+      "cache_creation_tokens": 6652,
+      "cost_usd": 0.0807514,
+      "duration_ms": 53545,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "SN"
+        },
+        "result": "{\"year\":2027,\"region\":\"SN\",\"calendar\":\"Sachsen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-11-17\",\"weekday\":\"Wednesday\",\"name\":\"Buß- und Bettag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"note\":\"Only holidays of the whole Land are counted. Left out because they hold only in parts of it: Corpus Christi in some communities of the Sorbian area. Where one of them applies, a date counted forward can only come out earlier than the real one, but a date counted backwards (a send-by date, negative working days) can come out a day late.\",\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

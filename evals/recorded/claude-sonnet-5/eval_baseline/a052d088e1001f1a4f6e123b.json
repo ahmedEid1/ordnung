@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1895a27dcb843ad404a99d9481342356db1067e2e095978f5474db0c8f52934b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-11\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-11 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T13:13:08+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"insurance\",\"sender_name\":\"Example Student Health Plan, Inc.\",\"document_date\":\"2026-09-08\",\"remedy_type\":\"none\",\"references\":[{\"label\":\"Member ID\",\"value\":\"ESHP-88120-04\"},{\"label\":\"Claim no.\",\"value\":\"CLM-2026-55181\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit itemized bill and proof of payment for claim\",\"quote\":\"Your claim documents must be received by September 30, 2026.\",\"computation\":\"The letter is from a private US-based insurer, not a German authority, so no deemed-delivery or statutory period rules apply. The letter states an explicit calendar date by which the documents must be received: September 30, 2026. This date is used as written (it falls on a Wednesday, not a weekend or German holiday, so no §193 BGB adjustment is relevant, and that rule wouldn't apply to a US sender anyway).\",\"due_date\":\"2026-09-30\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The sender is a US-based private company (not a German authority or statutory health insurer), so none of the German deemed-delivery rules apply; the September 30, 2026 deadline is taken exactly as printed in the letter.\",\"If the required itemized bill and proof of payment are not received by the stated deadline, the letter states the claim will be closed, so timely submission (e.g. by trackable mail or email to claims@eshp.example) is advisable.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "insurance",
+      "sender_name": "Example Student Health Plan, Inc.",
+      "document_date": "2026-09-08",
+      "remedy_type": "none",
+      "references": [
+        {
+          "label": "Member ID",
+          "value": "ESHP-88120-04"
+        },
+        {
+          "label": "Claim no.",
+          "value": "CLM-2026-55181"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit itemized bill and proof of payment for claim",
+          "quote": "Your claim documents must be received by September 30, 2026.",
+          "computation": "The letter is from a private US-based insurer, not a German authority, so no deemed-delivery or statutory period rules apply. The letter states an explicit calendar date by which the documents must be received: September 30, 2026. This date is used as written (it falls on a Wednesday, not a weekend or German holiday, so no §193 BGB adjustment is relevant, and that rule wouldn't apply to a US sender anyway).",
+          "due_date": "2026-09-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The sender is a US-based private company (not a German authority or statutory health insurer), so none of the German deemed-delivery rules apply; the September 30, 2026 deadline is taken exactly as printed in the letter.",
+        "If the required itemized bill and proof of payment are not received by the stated deadline, the letter states the claim will be closed, so timely submission (e.g. by trackable mail or email to claims@eshp.example) is advisable."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1424,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1576,
+      "cost_usd": 0.0234954,
+      "duration_ms": 13908,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

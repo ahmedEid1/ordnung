@@ -1,0 +1,183 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"b07708b5d90f328b37534fdbe75e2b36492582b1421fdc5550b9ee3f23ecedab\",\"language\":\"en\",\"pages\":[[1,\"text\"],[2,\"text\"]],\"region\":\"RP\",\"today\":\"2026-11-24\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout4-social_decision-L2"
+    ],
+    "prompt_head": "Today is 2026-11-24. The person lives in region RP (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-22T09:03:53+00:00",
+    "repeat": 1,
+    "commit": "c21a1a2b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"family\",\"case_title\":\"Advance maintenance payment (Unterhaltsvorschuss) for daughter Marie\",\"kind\":\"social_insurance\",\"language\":\"de\",\"document_date\":\"2026-11-19\",\"recipient_name\":\"Annika Beispielsteiner\",\"sender\":{\"name\":\"Kreisverwaltung Musterhunsrück – Jugendamt, Unterhaltsvorschusskasse\",\"kind\":\"authority\",\"address\":\"Schlossplatz 7, 55469 Musterbach im Hunsrück\",\"phone\":\"06761 555 82-0\",\"email\":\"uvg@kv-musterhunsrueck.example\",\"website\":null,\"identifiers\":[]},\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"UV 51-2207/26\"}],\"payment\":null,\"contract\":null,\"change\":null,\"remedy\":{\"type\":\"widerspruch\",\"addressee\":\"Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück\",\"period_text\":\"innerhalb eines Monats nach Bekanntgabe des Bescheids\",\"form_text\":\"Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären.\",\"quote\":\"Er muss innerhalb eines Monats nach Bekanntgabe des Bescheids bei uns eingehen (Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück); Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären.\"},\"key_facts\":[{\"label\":\"Monthly benefit amount (Unterhaltsvorschuss monatlich)\",\"value\":\"293,00 €\",\"quote\":\"für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich.\"},{\"label\":\"Benefit start date\",\"value\":\"01.11.2026\",\"quote\":\"für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich.\"},{\"label\":\"Deemed delivery rule (Bekanntgabefiktion)\",\"value\":\"4th day after posting\",\"quote\":\"Ein Bescheid, den wir per Post versenden, gilt am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben.\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"Decide whether to object (Widerspruch)\",\"action\":\"If you disagree with the decision, file an objection (Widerspruch) with the Kreisverwaltung Musterhunsrück by the deadline shown, either in writing or recorded in person at their office.\",\"consequence\":\"If no objection is filed in time, the decision becomes final.\",\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"critical\",\"quote\":\"Er muss innerhalb eines Monats nach Bekanntgabe des Bescheids bei uns eingehen (Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück); Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären.\",\"date\":{\"type\":\"relative\",\"nature\":\"objection\",\"anchor\":\"deemed_delivery\",\"anchor_date\":null,\"amount\":1,\"unit\":\"months\",\"day_of_month\":null,\"delivery_rule\":\"de_admin_post\",\"shift_rule\":\"auto\",\"text\":\"innerhalb eines Monats nach Bekanntgabe des Bescheids\",\"date\":null,\"time\":null,\"legal_basis\":null},\"recurrence\":null},{\"kind\":\"payment\",\"title\":\"Advance maintenance payment (Unterhaltsvorschuss) for Marie\",\"action\":null,\"consequence\":null,\"amount\":293,\"currency\":\"EUR\",\"direction\":\"in\",\"location\":null,\"priority\":\"normal\",\"quote\":\"für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich.\",\"date\":{\"type\":\"none\",\"nature\":\"payment\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\",\"text\":\"\",\"date\":null,\"time\":null,\"legal_basis\":null},\"recurrence\":{\"interval\":1,\"unit\":\"months\",\"day_of_month\":null,\"working_day\":null}},{\"kind\":\"task\",\"title\":\"Report maintenance payments or a house move\",\"action\":\"Tell the Unterhaltsvorschusskasse immediately if the father starts paying maintenance directly to you, or if you move.\",\"consequence\":null,\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"normal\",\"quote\":\"Teilen Sie uns bitte sofort mit, wenn er Unterhalt an Sie zahlt oder Sie umziehen.\",\"date\":{\"type\":\"none\",\"nature\":\"declaration\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"delivery_rule\":\"none\",\"shift_rule\":\"auto\",\"text\":\"\",\"date\":null,\"time\":null,\"legal_basis\":null},\"recurrence\":null}],\"warnings\":[],\"high_stakes_kind\":null,\"urgency\":\"critical\",\"tax_relevant\":false,\"tax_note\":null,\"title\":\"Unterhaltsvorschuss granted for daughter Marie – €293.00/month\",\"summary\":\"The Jugendamt – Unterhaltsvorschusskasse of Kreisverwaltung Musterhunsrück has granted advance maintenance payments (Unterhaltsvorschuss) of €293.00 per month for the daughter Marie, starting 1 November 2026, while the authority itself pursues the claim against the father. An objection (Widerspruch) against this decision is possible within the deadline shown.\",\"explanation\":\"This letter confirms that the Jugendamt will pay €293.00 a month for Marie starting November 2026, and that they will pursue the father for maintenance directly. You must tell them right away if the father pays maintenance himself or if you move. If you think the amount is wrong, you may file an objection (Widerspruch); the app shows until when you can still decide and submit it. If you do nothing, the decision stands as issued. Given how soon the deadline falls, review it promptly; a social or family-law advice centre can help if you're unsure whether to object.\"}",
+    "data": {
+      "area": "family",
+      "case_title": "Advance maintenance payment (Unterhaltsvorschuss) for daughter Marie",
+      "kind": "social_insurance",
+      "language": "de",
+      "document_date": "2026-11-19",
+      "recipient_name": "Annika Beispielsteiner",
+      "sender": {
+        "name": "Kreisverwaltung Musterhunsrück – Jugendamt, Unterhaltsvorschusskasse",
+        "kind": "authority",
+        "address": "Schlossplatz 7, 55469 Musterbach im Hunsrück",
+        "phone": "06761 555 82-0",
+        "email": "uvg@kv-musterhunsrueck.example",
+        "website": null,
+        "identifiers": []
+      },
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "UV 51-2207/26"
+        }
+      ],
+      "payment": null,
+      "contract": null,
+      "change": null,
+      "remedy": {
+        "type": "widerspruch",
+        "addressee": "Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück",
+        "period_text": "innerhalb eines Monats nach Bekanntgabe des Bescheids",
+        "form_text": "Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären.",
+        "quote": "Er muss innerhalb eines Monats nach Bekanntgabe des Bescheids bei uns eingehen (Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück); Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären."
+      },
+      "key_facts": [
+        {
+          "label": "Monthly benefit amount (Unterhaltsvorschuss monatlich)",
+          "value": "293,00 €",
+          "quote": "für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich."
+        },
+        {
+          "label": "Benefit start date",
+          "value": "01.11.2026",
+          "quote": "für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich."
+        },
+        {
+          "label": "Deemed delivery rule (Bekanntgabefiktion)",
+          "value": "4th day after posting",
+          "quote": "Ein Bescheid, den wir per Post versenden, gilt am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben."
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Decide whether to object (Widerspruch)",
+          "action": "If you disagree with the decision, file an objection (Widerspruch) with the Kreisverwaltung Musterhunsrück by the deadline shown, either in writing or recorded in person at their office.",
+          "consequence": "If no objection is filed in time, the decision becomes final.",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "critical",
+          "quote": "Er muss innerhalb eines Monats nach Bekanntgabe des Bescheids bei uns eingehen (Kreisverwaltung Musterhunsrück, Schlossplatz 7, 55469 Musterbach im Hunsrück); Sie können ihn schriftlich einreichen oder bei uns zur Niederschrift erklären.",
+          "date": {
+            "type": "relative",
+            "nature": "objection",
+            "anchor": "deemed_delivery",
+            "anchor_date": null,
+            "amount": 1,
+            "unit": "months",
+            "day_of_month": null,
+            "delivery_rule": "de_admin_post",
+            "shift_rule": "auto",
+            "text": "innerhalb eines Monats nach Bekanntgabe des Bescheids",
+            "date": null,
+            "time": null,
+            "legal_basis": null
+          },
+          "recurrence": null
+        },
+        {
+          "kind": "payment",
+          "title": "Advance maintenance payment (Unterhaltsvorschuss) for Marie",
+          "action": null,
+          "consequence": null,
+          "amount": 293,
+          "currency": "EUR",
+          "direction": "in",
+          "location": null,
+          "priority": "normal",
+          "quote": "für Ihre Tochter Marie zahlen wir ab dem 01.11.2026 Unterhaltsvorschuss nach dem Unterhaltsvorschussgesetz in Höhe von 293,00 € monatlich.",
+          "date": {
+            "type": "none",
+            "nature": "payment",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto",
+            "text": "",
+            "date": null,
+            "time": null,
+            "legal_basis": null
+          },
+          "recurrence": {
+            "interval": 1,
+            "unit": "months",
+            "day_of_month": null,
+            "working_day": null
+          }
+        },
+        {
+          "kind": "task",
+          "title": "Report maintenance payments or a house move",
+          "action": "Tell the Unterhaltsvorschusskasse immediately if the father starts paying maintenance directly to you, or if you move.",
+          "consequence": null,
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "normal",
+          "quote": "Teilen Sie uns bitte sofort mit, wenn er Unterhalt an Sie zahlt oder Sie umziehen.",
+          "date": {
+            "type": "none",
+            "nature": "declaration",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "delivery_rule": "none",
+            "shift_rule": "auto",
+            "text": "",
+            "date": null,
+            "time": null,
+            "legal_basis": null
+          },
+          "recurrence": null
+        }
+      ],
+      "warnings": [],
+      "high_stakes_kind": null,
+      "urgency": "critical",
+      "tax_relevant": false,
+      "tax_note": null,
+      "title": "Unterhaltsvorschuss granted for daughter Marie – €293.00/month",
+      "summary": "The Jugendamt – Unterhaltsvorschusskasse of Kreisverwaltung Musterhunsrück has granted advance maintenance payments (Unterhaltsvorschuss) of €293.00 per month for the daughter Marie, starting 1 November 2026, while the authority itself pursues the claim against the father. An objection (Widerspruch) against this decision is possible within the deadline shown.",
+      "explanation": "This letter confirms that the Jugendamt will pay €293.00 a month for Marie starting November 2026, and that they will pursue the father for maintenance directly. You must tell them right away if the father pays maintenance himself or if you move. If you think the amount is wrong, you may file an objection (Widerspruch); the app shows until when you can still decide and submit it. If you do nothing, the decision stands as issued. Given how soon the deadline falls, review it promptly; a social or family-law advice centre can help if you're unsure whether to object."
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 11825,
+      "cache_read_tokens": 23263,
+      "cache_creation_tokens": 11451,
+      "cost_usd": 0.16871460000000002,
+      "duration_ms": 100520,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

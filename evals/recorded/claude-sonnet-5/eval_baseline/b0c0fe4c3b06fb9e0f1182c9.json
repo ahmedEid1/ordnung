@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"faca90f49a0b260db35ffe32819391aa4fbd146c78b0f5b77f5b93066ee2d7b8\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-price_increase-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:40:07+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[10.48,11.92,12.9,14.4,96,109],\"contract\":null,\"document_date\":\"2026-12-17\",\"kind\":\"price_increase\",\"sender_name\":\"Erdgas Beispielsenke GmbH\",\"remedy_type\":\"none\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"EB-30 118 274\"},{\"label\":\"Zählernummer\",\"value\":\"1 ESY 1160 4471 22\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation to avoid new gas price\",\"quote\":\"Damit die Kündigung zu diesem Tag wirkt, muss sie uns vorher in Textform zugehen.\",\"computation\":\"The letter grants a special right to terminate without notice period effective 01.02.2027, but requires the cancellation in text form to arrive 'vorher' (before) that date. The day before 01.02.2027 is 31.01.2027, which is a Sunday. Since this is a contractual notice requirement to the provider (not a statutory period governed by §193 BGB extension rules for submissions to authorities), and the letter only requires the notice to arrive before the effective date, the practical last day it can still arrive before 01.02.2027 is Saturday 31.01.2027 (mail is not normally delivered Sunday 01.02.2027 itself before that date begins). To be safe, the cancellation should reach the provider by Friday 29.01.2027 or at the latest Saturday 31.01.2027.\",\"due_date\":\"2027-01-31\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New gas prices take effect\",\"quote\":\"Die neuen Preise gelten ab dem 01.02.2027.\",\"computation\":\"Date stated explicitly in the letter.\",\"due_date\":\"2027-02-01\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        10.48,
+        11.92,
+        12.9,
+        14.4,
+        96,
+        109
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "kind": "price_increase",
+      "sender_name": "Erdgas Beispielsenke GmbH",
+      "remedy_type": "none",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "EB-30 118 274"
+        },
+        {
+          "label": "Zählernummer",
+          "value": "1 ESY 1160 4471 22"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation to avoid new gas price",
+          "quote": "Damit die Kündigung zu diesem Tag wirkt, muss sie uns vorher in Textform zugehen.",
+          "computation": "The letter grants a special right to terminate without notice period effective 01.02.2027, but requires the cancellation in text form to arrive 'vorher' (before) that date. The day before 01.02.2027 is 31.01.2027, which is a Sunday. Since this is a contractual notice requirement to the provider (not a statutory period governed by §193 BGB extension rules for submissions to authorities), and the letter only requires the notice to arrive before the effective date, the practical last day it can still arrive before 01.02.2027 is Saturday 31.01.2027 (mail is not normally delivered Sunday 01.02.2027 itself before that date begins). To be safe, the cancellation should reach the provider by Friday 29.01.2027 or at the latest Saturday 31.01.2027.",
+          "due_date": "2027-01-31",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New gas prices take effect",
+          "quote": "Die neuen Preise gelten ab dem 01.02.2027.",
+          "computation": "Date stated explicitly in the letter.",
+          "due_date": "2027-02-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1889,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2049,
+      "cost_usd": 0.027835600000000002,
+      "duration_ms": 18795,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

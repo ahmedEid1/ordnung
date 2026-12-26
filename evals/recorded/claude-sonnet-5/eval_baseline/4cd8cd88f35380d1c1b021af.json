@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2912b71e9b0b4c4cd4b583d1f1bc4147fc44363fb93648fd0123b33e9b82d9ac\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T04:02:46+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielgranitz\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"227/261/40915\"}],\"amounts\":[6291,533],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax and solidarity surcharge\",\"quote\":\"Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.\",\"computation\":\"The letter states an explicit calendar due date: 21.01.2027. Checking the weekday: 2026-12-23 is a Wednesday (given); counting forward, 2027-01-21 falls on a Thursday, which is neither a Saturday, Sunday nor a public holiday in Sachsen, so no shift under §108 Abs. 3 AO / §193 BGB is needed. Due date stays 21.01.2027.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":533},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the 2025 income tax assessment\",\"quote\":\"Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen;\",\"computation\":\"This is a Finanzamt notice, so § 122 Abs. 2 Nr. 1 AO applies: Bekanntgabe (deemed delivery) is the 4th day after the letter was handed to the post. No separate 'zur Post gegeben am' date is stated, so the posting day is the letter's own date, 17.12.2026 (Thursday). Counting the 4th day after: 18.12. (day1, Fri), 19.12. (day2, Sat), 20.12. (day3, Sun), 21.12. (day4, Mon) → Bekanntgabe = 21.12.2026 (Monday), not a Saturday/Sunday/holiday, so no § 108 Abs. 3 AO shift applies to the delivery day itself. The one-month Einspruch period (§ 355 Abs. 1 AO, counted per § 108 Abs. 1 AO / § 187 Abs. 1, § 188 Abs. 2 BGB) then runs from 21.12.2026 (not counted as day 1) and ends on the day with the same date number one month later: 21.01.2027 (Thursday). This day is not a Saturday, Sunday or public holiday in Sachsen, so § 108 Abs. 3 AO does not move it further. Final deadline: 21.01.2027.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielgranitz",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "227/261/40915"
+        }
+      ],
+      "amounts": [
+        6291,
+        533
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax and solidarity surcharge",
+          "quote": "Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.",
+          "computation": "The letter states an explicit calendar due date: 21.01.2027. Checking the weekday: 2026-12-23 is a Wednesday (given); counting forward, 2027-01-21 falls on a Thursday, which is neither a Saturday, Sunday nor a public holiday in Sachsen, so no shift under §108 Abs. 3 AO / §193 BGB is needed. Due date stays 21.01.2027.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 533
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the 2025 income tax assessment",
+          "quote": "Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen;",
+          "computation": "This is a Finanzamt notice, so § 122 Abs. 2 Nr. 1 AO applies: Bekanntgabe (deemed delivery) is the 4th day after the letter was handed to the post. No separate 'zur Post gegeben am' date is stated, so the posting day is the letter's own date, 17.12.2026 (Thursday). Counting the 4th day after: 18.12. (day1, Fri), 19.12. (day2, Sat), 20.12. (day3, Sun), 21.12. (day4, Mon) → Bekanntgabe = 21.12.2026 (Monday), not a Saturday/Sunday/holiday, so no § 108 Abs. 3 AO shift applies to the delivery day itself. The one-month Einspruch period (§ 355 Abs. 1 AO, counted per § 108 Abs. 1 AO / § 187 Abs. 1, § 188 Abs. 2 BGB) then runs from 21.12.2026 (not counted as day 1) and ends on the day with the same date number one month later: 21.01.2027 (Thursday). This day is not a Saturday, Sunday or public holiday in Sachsen, so § 108 Abs. 3 AO does not move it further. Final deadline: 21.01.2027.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3809,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2692,
+      "cost_usd": 0.052015799999999994,
+      "duration_ms": 34447,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

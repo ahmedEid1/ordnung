@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1b11a714b7a86b1ad7c8543043317733f83b6ab3a12a991f02b43d2aed0b12e8\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-D2"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T00:04:55+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[480],\"contract\":null,\"document_date\":\"2025-12-23\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Remove green-waste deposits from municipal land\",\"quote\":\"Ich fordere Sie gemäß § 14 OBG NRW auf, die Ablagerungen bis zum 20.01.2026 vollständig zu beseitigen.\",\"computation\":\"The letter states a fixed calendar date for compliance: 20.01.2026 (a Tuesday, not a weekend/holiday). Used as written.\",\"due_date\":\"2026-01-20\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File court action (Klage) against the Ordnungsverfügung\",\"quote\":\"Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.\",\"computation\":\"Sender is a municipal authority in NRW (not tax, not social-law). Posting day = letter's date 23.12.2025 (Tuesday). NRW is among the Länder applying the 4th-day deemed-delivery rule from 1 Jan 2025, and for non-tax authorities the delivery day is NOT moved off a weekend/holiday. Counting 4 calendar days from 23.12.2025: 24.12 (1), 25.12 (2), 26.12 (3), 27.12.2025 (4, Saturday) = deemed delivery (Bekanntgabe). The one-month Klage period (§ 74 VwGO) starts the next day (§187 Abs.1 BGB) and ends one month later on the same day-number (§188 Abs.2 BGB): 27.01.2026 (Tuesday), which is not a weekend/holiday, so no further shift under §222 ZPO/§57 Abs.2 VwGO is needed.\",\"due_date\":\"2026-01-27\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.3-AB-2025-1187\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Stadt Musterstadt \\\\u00b7 Ordnungsamt\",\"warnings\":[\"The letter threatens substitute performance (Ersatzvornahme) costing an estimated €480.00 if the 20.01.2026 cleanup deadline is missed; this amount is only a contingent future cost, not currently due.\",\"The Klage deadline was computed assuming delivery on the deemed 4th day (27.12.2025) since the letter gives no separate posting date or envelope evidence; if the letter actually arrived later, the true deadline could be correspondingly later, but 27.01.2026 is the earliest plausible and legally safest date to rely on.\"]}",
+    "data": {
+      "amounts": [
+        480
+      ],
+      "contract": null,
+      "document_date": "2025-12-23",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Remove green-waste deposits from municipal land",
+          "quote": "Ich fordere Sie gemäß § 14 OBG NRW auf, die Ablagerungen bis zum 20.01.2026 vollständig zu beseitigen.",
+          "computation": "The letter states a fixed calendar date for compliance: 20.01.2026 (a Tuesday, not a weekend/holiday). Used as written.",
+          "due_date": "2026-01-20",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File court action (Klage) against the Ordnungsverfügung",
+          "quote": "Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.",
+          "computation": "Sender is a municipal authority in NRW (not tax, not social-law). Posting day = letter's date 23.12.2025 (Tuesday). NRW is among the Länder applying the 4th-day deemed-delivery rule from 1 Jan 2025, and for non-tax authorities the delivery day is NOT moved off a weekend/holiday. Counting 4 calendar days from 23.12.2025: 24.12 (1), 25.12 (2), 26.12 (3), 27.12.2025 (4, Saturday) = deemed delivery (Bekanntgabe). The one-month Klage period (§ 74 VwGO) starts the next day (§187 Abs.1 BGB) and ends one month later on the same day-number (§188 Abs.2 BGB): 27.01.2026 (Tuesday), which is not a weekend/holiday, so no further shift under §222 ZPO/§57 Abs.2 VwGO is needed.",
+          "due_date": "2026-01-27",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.3-AB-2025-1187"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Stadt Musterstadt \\u00b7 Ordnungsamt",
+      "warnings": [
+        "The letter threatens substitute performance (Ersatzvornahme) costing an estimated €480.00 if the 20.01.2026 cleanup deadline is missed; this amount is only a contingent future cost, not currently due.",
+        "The Klage deadline was computed assuming delivery on the deemed 4th day (27.12.2025) since the letter gives no separate posting date or envelope evidence; if the letter actually arrived later, the true deadline could be correspondingly later, but 27.01.2026 is the earliest plausible and legally safest date to rely on."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4768,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2050,
+      "cost_usd": 0.05858699999999999,
+      "duration_ms": 47387,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

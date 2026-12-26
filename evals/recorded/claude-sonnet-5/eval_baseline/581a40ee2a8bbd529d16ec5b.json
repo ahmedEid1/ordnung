@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b508953e93af9bfd4cefd57549bbb4239dd27ca2ff5e4e9a9d1ea17dc05b9b98\",\"mode\":\"text\",\"region\":\"ST\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen-Anhalt (ST), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-23T07:00:28+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Physiotherapie Mergelsee (Annegret Mergelsee)\",\"document_date\":\"2026-12-18\",\"references\":[],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage (unfair dismissal suit) with Labour Court\",\"quote\":\"Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.\",\"computation\":\"The letter was personally handed to the employee on 18.12.2026 (Friday) after the afternoon appointments, so this is the date of receipt (Zugang) under § 4 KSchG. Per § 187 Abs. 1 BGB the day of receipt itself is not counted; the 3-week period begins on 19.12.2026. Per § 188 Abs. 2 BGB, a period measured in weeks ends on the day of the last week whose name corresponds to the day on which the triggering event (receipt, 18.12.2026, a Friday) occurred. Three weeks after Friday 18.12.2026 is Friday 25.12.2026 (+1 week), Friday 01.01.2027 (+2 weeks), Friday 08.01.2027 (+3 weeks). 08.01.2027 is a regular working Friday in Sachsen-Anhalt (no public holiday), so no shift under § 193 BGB is needed. The suit must be received by the Arbeitsgericht by this date.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"expiry\",\"title\":\"Employment contract ends (ordentliche Kündigung)\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"The employer states an explicit termination date of 15.01.2027, resulting from the statutory basic notice period of four weeks (§ 622 Abs. 1 BGB, to the 15th or end of a month) counted from the handover date 18.12.2026 (28 days later = 15.01.2027). No further calculation needed; the date is given explicitly in the letter.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Take remaining paid vacation days\",\"quote\":\"die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen\",\"computation\":\"The letter only gives a vague reference to 'the first days of January' without a specific calendar date or deadline, and the employment ends 15.01.2027. No exact day can be derived from the text, so no firm due date can be set; the employee should clarify the exact days with the employer.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The employer states the practice employs only six people; this is below the threshold (more than 10 employees) for the general Kündigungsschutzgesetz to apply, which weakens the chances of a successful Kündigungsschutzklage — worth confirming with a lawyer or the Arbeitsgericht's free consultation hour before deciding whether to sue.\",\"The instruction to take remaining vacation days 'in den ersten Januartagen' is vague and not a fixed date; the employee should ask the employer in writing to specify the exact days.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Physiotherapie Mergelsee (Annegret Mergelsee)",
+      "document_date": "2026-12-18",
+      "references": [],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage (unfair dismissal suit) with Labour Court",
+          "quote": "Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.",
+          "computation": "The letter was personally handed to the employee on 18.12.2026 (Friday) after the afternoon appointments, so this is the date of receipt (Zugang) under § 4 KSchG. Per § 187 Abs. 1 BGB the day of receipt itself is not counted; the 3-week period begins on 19.12.2026. Per § 188 Abs. 2 BGB, a period measured in weeks ends on the day of the last week whose name corresponds to the day on which the triggering event (receipt, 18.12.2026, a Friday) occurred. Three weeks after Friday 18.12.2026 is Friday 25.12.2026 (+1 week), Friday 01.01.2027 (+2 weeks), Friday 08.01.2027 (+3 weeks). 08.01.2027 is a regular working Friday in Sachsen-Anhalt (no public holiday), so no shift under § 193 BGB is needed. The suit must be received by the Arbeitsgericht by this date.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "expiry",
+          "title": "Employment contract ends (ordentliche Kündigung)",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "The employer states an explicit termination date of 15.01.2027, resulting from the statutory basic notice period of four weeks (§ 622 Abs. 1 BGB, to the 15th or end of a month) counted from the handover date 18.12.2026 (28 days later = 15.01.2027). No further calculation needed; the date is given explicitly in the letter.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Take remaining paid vacation days",
+          "quote": "die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen",
+          "computation": "The letter only gives a vague reference to 'the first days of January' without a specific calendar date or deadline, and the employment ends 15.01.2027. No exact day can be derived from the text, so no firm due date can be set; the employee should clarify the exact days with the employer.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The employer states the practice employs only six people; this is below the threshold (more than 10 employees) for the general Kündigungsschutzgesetz to apply, which weakens the chances of a successful Kündigungsschutzklage — worth confirming with a lawyer or the Arbeitsgericht's free consultation hour before deciding whether to sue.",
+        "The instruction to take remaining vacation days 'in den ersten Januartagen' is vague and not a fixed date; the employee should ask the employer in writing to specify the exact days."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6257,
+      "cache_read_tokens": 9478,
+      "cache_creation_tokens": 6945,
+      "cost_usd": 0.09225359999999999,
+      "duration_ms": 57919,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

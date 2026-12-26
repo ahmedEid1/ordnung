@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f5732c43599482b146428e3d9e797ead95c499c54539db25afff0fe7683095ad\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T07:06:51+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Edeltraud Zinnober\",\"document_date\":\"2026-12-19\",\"references\":[],\"amounts\":[],\"items\":[{\"kind\":\"expiry\",\"title\":\"End of tenancy (landlord's ordinary termination)\",\"quote\":\"kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.\",\"computation\":\"The landlord's ordinary termination of the lease (running since 01.08.2023) states explicitly that it takes effect not at the earliest possible date but only on 31.08.2027. A notice states the end as the letter's own sentence names it; here it is an explicit calendar date, used as written.\",\"due_date\":\"2027-08-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Hardship objection (Sozialklausel) must reach landlord\",\"quote\":\"der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.\",\"computation\":\"Statutory rule (§ 574b Abs. 2 BGB): a tenant's hardship objection to an ordinary termination must reach the landlord at the latest two months before the tenancy ends, counted backwards and never moved to a later day. Tenancy ends 31.08.2027 → two months back → 30.06.2027. The letter's own stated deadline (30.06.2027) matches this statutory date exactly, so the due date is 30.06.2027.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Edeltraud Zinnober",
+      "document_date": "2026-12-19",
+      "references": [],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "End of tenancy (landlord's ordinary termination)",
+          "quote": "kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.",
+          "computation": "The landlord's ordinary termination of the lease (running since 01.08.2023) states explicitly that it takes effect not at the earliest possible date but only on 31.08.2027. A notice states the end as the letter's own sentence names it; here it is an explicit calendar date, used as written.",
+          "due_date": "2027-08-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Hardship objection (Sozialklausel) must reach landlord",
+          "quote": "der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.",
+          "computation": "Statutory rule (§ 574b Abs. 2 BGB): a tenant's hardship objection to an ordinary termination must reach the landlord at the latest two months before the tenancy ends, counted backwards and never moved to a later day. Tenancy ends 31.08.2027 → two months back → 30.06.2027. The letter's own stated deadline (30.06.2027) matches this statutory date exactly, so the due date is 30.06.2027.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4123,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1969,
+      "cost_usd": 0.0522638,
+      "duration_ms": 41294,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

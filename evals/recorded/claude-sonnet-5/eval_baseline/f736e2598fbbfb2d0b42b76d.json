@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b66a8dcd337e8970c721bba24c3e9f6592c990e35d42a96cbb4fe9f0b2caafac\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-D1"
+    ],
+    "prompt_head": "Today is Monday, 2026-02-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T16:57:15+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Muster BKK\",\"document_date\":\"2026-01-27\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Krankengeld refusal\",\"quote\":\"Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Muster BKK erhoben werden.\",\"computation\":\"Sender is a statutory health insurer (Betriebskrankenkasse), so § 37 Abs. 2 SGB X applies: deemed delivery = 4th day after posting, not moved off weekends/holidays. No separate posting date is stated, so posting day = letter's own date, Tue 27.01.2026 (day 0). Counting 4 days: 28.01 (1), 29.01 (2), 30.01 (3), 31.01 (4) -> deemed delivered Sat 31.01.2026 (not shifted, per social-law rule). The one-month Widerspruch period (§ 84 SGG) then runs from the day after delivery; under §§ 187 Abs.1, 188 Abs.2 BGB it ends on the day of the following month with the same number as the delivery day. February 2026 has only 28 days, so the corresponding day (31) doesn't exist and the period ends on the month's last day: Sat 28.02.2026. Since this is an objection deadline, § 193 BGB moves a weekend/holiday end to the next working day: Sat 28.02 -> Sun 01.03 -> Mon 02.03.2026.\",\"due_date\":\"2026-03-02\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"No specific Krankengeld amount is stated in the letter, so no payment amount could be extracted.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Muster BKK",
+      "document_date": "2026-01-27",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Krankengeld refusal",
+          "quote": "Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Muster BKK erhoben werden.",
+          "computation": "Sender is a statutory health insurer (Betriebskrankenkasse), so § 37 Abs. 2 SGB X applies: deemed delivery = 4th day after posting, not moved off weekends/holidays. No separate posting date is stated, so posting day = letter's own date, Tue 27.01.2026 (day 0). Counting 4 days: 28.01 (1), 29.01 (2), 30.01 (3), 31.01 (4) -> deemed delivered Sat 31.01.2026 (not shifted, per social-law rule). The one-month Widerspruch period (§ 84 SGG) then runs from the day after delivery; under §§ 187 Abs.1, 188 Abs.2 BGB it ends on the day of the following month with the same number as the delivery day. February 2026 has only 28 days, so the corresponding day (31) doesn't exist and the period ends on the month's last day: Sat 28.02.2026. Since this is an objection deadline, § 193 BGB moves a weekend/holiday end to the next working day: Sat 28.02 -> Sun 01.03 -> Mon 02.03.2026.",
+          "due_date": "2026-03-02",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "No specific Krankengeld amount is stated in the letter, so no payment amount could be extracted."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2844,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1820,
+      "cost_usd": 0.0388336,
+      "duration_ms": 27583,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

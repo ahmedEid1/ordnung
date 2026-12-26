@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e927e97776633d26506490f4901e55a96bd9cf802368e3365ad2cb29b0798124\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T06:09:38+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Musterapatitstede – Straßenverkehrsamt – Fahrerlaubnisbehörde\",\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File legal action (Klage) against the licence withdrawal\",\"quote\":\"Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.\",\"computation\":\"No separate posting day is stated, so the posting day is the letter's own date, Mon 21.12.2026. The sender is a general (non-tax, non-social) Land Niedersachsen authority, so § 41 Abs. 2 VwVfG via § 1 Abs. 1 NVwVfG applies: delivery is deemed on the 4th day after posting, counting calendar days and NOT shifted off a weekend/holiday for this step. 21.12.2026 + 4 days = Fri 25.12.2026 (Christmas Day) — this stays as the deemed delivery (Bekanntgabe) day. The one-month Klage period then runs under § 57 Abs. 2 VwGO i.V.m. § 222 ZPO/§ 188 Abs. 2 BGB from that day: same day-number next month = 25.01.2027 (Monday), which is not a weekend day or public holiday, so no further shift applies. Final deadline: 25.01.2027.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Hand in driving licence card to the authority\",\"quote\":\"Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.\",\"computation\":\"The letter requires surrender 'unverzüglich' (without undue delay), which under German legal usage is not a fixed calendar deadline but 'as soon as reasonably possible' after becoming aware of the order. Since immediate enforcement (sofortige Vollziehung) was ordered, this obligation effectively starts immediately upon receipt of the letter, independent of the one-month Klage period. No exact calendar due date can be derived from the wording.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FE-36.2-8812/26\"}],\"amounts\":[],\"contract\":null,\"warnings\":[\"Immediate enforcement (sofortige Vollziehung) was ordered, so filing the Klage by 25.01.2027 does NOT by itself suspend the licence withdrawal or the duty to surrender the licence immediately; driving without a valid licence from now on would be a criminal offence regardless of the pending deadline — a separate urgent motion under § 80 Abs. 5 VwGO would be needed to restore suspensive effect, and the person should consult a lawyer quickly given the short one-month window.\",\"The deemed delivery date under the 4-day posting rule falls on 25.12.2026 (Christmas Day); per the stated rule for general Land authorities this deemed-delivery day is not shifted for weekends/holidays, but it is worth double-checking the actual envelope/postmark date if available, since an earlier real arrival could shorten the period while a later proven arrival could extend it.\",\"The letter also refers to an earlier requirement to submit a medical-psychological report (Gutachten) by 30.11.2026, which has already passed and is given only as the reason for the licence withdrawal — no separate current action is needed for that past date.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt – Fahrerlaubnisbehörde",
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File legal action (Klage) against the licence withdrawal",
+          "quote": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle; ein Widerspruch ist hier nicht vorgesehen.",
+          "computation": "No separate posting day is stated, so the posting day is the letter's own date, Mon 21.12.2026. The sender is a general (non-tax, non-social) Land Niedersachsen authority, so § 41 Abs. 2 VwVfG via § 1 Abs. 1 NVwVfG applies: delivery is deemed on the 4th day after posting, counting calendar days and NOT shifted off a weekend/holiday for this step. 21.12.2026 + 4 days = Fri 25.12.2026 (Christmas Day) — this stays as the deemed delivery (Bekanntgabe) day. The one-month Klage period then runs under § 57 Abs. 2 VwGO i.V.m. § 222 ZPO/§ 188 Abs. 2 BGB from that day: same day-number next month = 25.01.2027 (Monday), which is not a weekend day or public holiday, so no further shift applies. Final deadline: 25.01.2027.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Hand in driving licence card to the authority",
+          "quote": "Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.",
+          "computation": "The letter requires surrender 'unverzüglich' (without undue delay), which under German legal usage is not a fixed calendar deadline but 'as soon as reasonably possible' after becoming aware of the order. Since immediate enforcement (sofortige Vollziehung) was ordered, this obligation effectively starts immediately upon receipt of the letter, independent of the one-month Klage period. No exact calendar due date can be derived from the wording.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FE-36.2-8812/26"
+        }
+      ],
+      "amounts": [],
+      "contract": null,
+      "warnings": [
+        "Immediate enforcement (sofortige Vollziehung) was ordered, so filing the Klage by 25.01.2027 does NOT by itself suspend the licence withdrawal or the duty to surrender the licence immediately; driving without a valid licence from now on would be a criminal offence regardless of the pending deadline — a separate urgent motion under § 80 Abs. 5 VwGO would be needed to restore suspensive effect, and the person should consult a lawyer quickly given the short one-month window.",
+        "The deemed delivery date under the 4-day posting rule falls on 25.12.2026 (Christmas Day); per the stated rule for general Land authorities this deemed-delivery day is not shifted for weekends/holidays, but it is worth double-checking the actual envelope/postmark date if available, since an earlier real arrival could shorten the period while a later proven arrival could extend it.",
+        "The letter also refers to an earlier requirement to submit a medical-psychological report (Gutachten) by 30.11.2026, which has already passed and is given only as the reason for the licence withdrawal — no separate current action is needed for that past date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5503,
+      "cache_read_tokens": 33850,
+      "cache_creation_tokens": 6623,
+      "cost_usd": 0.08829999999999999,
+      "duration_ms": 51836,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

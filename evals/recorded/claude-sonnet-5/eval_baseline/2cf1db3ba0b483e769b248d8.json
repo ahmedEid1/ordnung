@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a1522b149e33b993216c4f618e1ac4aed19618fbd7691c5d4f83fa061e478943\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-05-19\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-municipal_decision-A1"
+    ],
+    "prompt_head": "Today is Monday, 2025-05-19 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:01:41+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Musterstadt\",\"document_date\":\"2025-05-15\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-HU-2025-0417\"}],\"amounts\":[250],\"items\":[{\"kind\":\"deadline\",\"title\":\"File legal action (Klage) against the leash order\",\"quote\":\"Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Verwaltungsgericht Musterstadt, Justizzentrum, Gerichtsstraße 5, 44135 Musterstadt, erhoben werden.\",\"computation\":\"Letter is dated Thu 15.05.2025 and no later posting day is stated, so posting day = 15.05.2025. The issuing office is a municipal authority in NRW (Ordnungsamt of Stadt Musterstadt); NRW applies the 4th-day delivery rule for authority letters from 1 Jan 2025 and this delivery day is not shifted off a weekend/holiday for non-tax authorities. 15.05.2025 + 4 days = Mon 19.05.2025 (deemed Bekanntgabe/delivery). The one-month Klage period (§ 74 VwGO, counted under §§ 187 Abs.1, 188 Abs.2 BGB) runs from the day after delivery and ends on the day of the following month with the same number: 19.06.2025. That day is Fronleichnam (Corpus Christi), a public holiday in NRW, where the Verwaltungsgericht Musterstadt sits; as a court-action deadline it moves to the next working day (§ 57 Abs.2 VwGO i.V.m. § 222 Abs.2 ZPO): Fri 20.06.2025.\",\"due_date\":\"2025-06-20\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Keep dog on a leash of at most 2 metres outside own property\",\"quote\":\"ordne ich hiermit gemäß § 14 Abs. 1 OBG NRW an, dass Ihr Hund außerhalb Ihres befriedeten Besitztums ab sofort an einer höchstens zwei Meter langen Leine zu führen ist.\",\"computation\":\"The order is stated to take effect 'ab sofort' (immediately) upon notification of the Ordnungsverfügung. Using the same delivery computation as the Klage deadline (posting day 15.05.2025 + 4 days, § 41 Abs.2 VwVfG NRW), the order is deemed notified and thus binding from Mon 19.05.2025 onward; this is an ongoing obligation, not a one-off deadline.\",\"due_date\":\"2025-05-19\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The €250 Zwangsgeld named in the letter ('wird ein Zwangsgeld in Höhe von 250,00 € angedroht') is only a threatened coercive fine for future non-compliance with the leash order, not a sum currently payable.\",\"The calculated one-month Klage deadline (19.06.2025) falls on Fronleichnam, a public holiday in NRW, so it was shifted to the next working day, 20.06.2025; verify the exact delivery date with the sender if certainty is needed, as court deadlines carry at most medium confidence.\",\"The Ordnungsverfügung states 'Ein Widerspruchsverfahren findet nicht statt' (no objection/Widerspruch procedure), so only direct Klage to the Verwaltungsgericht is available, not an Einspruch or Widerspruch.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Stadt Musterstadt",
+      "document_date": "2025-05-15",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-HU-2025-0417"
+        }
+      ],
+      "amounts": [
+        250
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File legal action (Klage) against the leash order",
+          "quote": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Verwaltungsgericht Musterstadt, Justizzentrum, Gerichtsstraße 5, 44135 Musterstadt, erhoben werden.",
+          "computation": "Letter is dated Thu 15.05.2025 and no later posting day is stated, so posting day = 15.05.2025. The issuing office is a municipal authority in NRW (Ordnungsamt of Stadt Musterstadt); NRW applies the 4th-day delivery rule for authority letters from 1 Jan 2025 and this delivery day is not shifted off a weekend/holiday for non-tax authorities. 15.05.2025 + 4 days = Mon 19.05.2025 (deemed Bekanntgabe/delivery). The one-month Klage period (§ 74 VwGO, counted under §§ 187 Abs.1, 188 Abs.2 BGB) runs from the day after delivery and ends on the day of the following month with the same number: 19.06.2025. That day is Fronleichnam (Corpus Christi), a public holiday in NRW, where the Verwaltungsgericht Musterstadt sits; as a court-action deadline it moves to the next working day (§ 57 Abs.2 VwGO i.V.m. § 222 Abs.2 ZPO): Fri 20.06.2025.",
+          "due_date": "2025-06-20",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Keep dog on a leash of at most 2 metres outside own property",
+          "quote": "ordne ich hiermit gemäß § 14 Abs. 1 OBG NRW an, dass Ihr Hund außerhalb Ihres befriedeten Besitztums ab sofort an einer höchstens zwei Meter langen Leine zu führen ist.",
+          "computation": "The order is stated to take effect 'ab sofort' (immediately) upon notification of the Ordnungsverfügung. Using the same delivery computation as the Klage deadline (posting day 15.05.2025 + 4 days, § 41 Abs.2 VwVfG NRW), the order is deemed notified and thus binding from Mon 19.05.2025 onward; this is an ongoing obligation, not a one-off deadline.",
+          "due_date": "2025-05-19",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The €250 Zwangsgeld named in the letter ('wird ein Zwangsgeld in Höhe von 250,00 € angedroht') is only a threatened coercive fine for future non-compliance with the leash order, not a sum currently payable.",
+        "The calculated one-month Klage deadline (19.06.2025) falls on Fronleichnam, a public holiday in NRW, so it was shifted to the next working day, 20.06.2025; verify the exact delivery date with the sender if certainty is needed, as court deadlines carry at most medium confidence.",
+        "The Ordnungsverfügung states 'Ein Widerspruchsverfahren findet nicht statt' (no objection/Widerspruch procedure), so only direct Klage to the Verwaltungsgericht is available, not an Einspruch or Widerspruch."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7234,
+      "cache_read_tokens": 33192,
+      "cache_creation_tokens": 7885,
+      "cost_usd": 0.1105264,
+      "duration_ms": 67660,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

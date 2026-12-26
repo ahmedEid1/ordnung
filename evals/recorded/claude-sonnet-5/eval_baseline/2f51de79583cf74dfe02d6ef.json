@@ -1,0 +1,106 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"d7bc7ddba84def3ea404add464667760dc757de69ac0586751b0451220f5df5e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:18:51+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Kabelnetz Musternaht GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"KN-551 2093\"}],\"amounts\":[42.9,45.9],\"items\":[{\"kind\":\"milestone\",\"title\":\"New price takes effect\",\"quote\":\"vom 15.02.2027 an berechnen wir für Ihr Paket aus Kabelfernsehen und Internet 250 Mbit/s monatlich 45,90 € (bisher 42,90 €).\",\"computation\":\"The letter states the new price of 45,90 € applies from 15.02.2027 onward (a fixed calendar date printed in the letter). No counting needed.\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":45.9},{\"kind\":\"deadline\",\"title\":\"Special termination right due to price increase\",\"quote\":\"Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.\",\"computation\":\"The period runs from 'Zugang' (actual receipt) of the letter, not from its date, and this is a private company's letter so no statutory deemed-delivery fiction (as for authorities) applies. The letter is dated Saturday 19.12.2026; the exact day it reached the recipient is not stated, so the document date is used as the earliest plausible proxy for Zugang. The day of receipt (19.12.2026) is excluded per § 187 Abs. 1 BGB; a 3-month period beginning 20.12.2026 ends on the same numbered day three months later per § 188 Abs. 2 BGB, i.e. 19.03.2027 (a Friday, not a weekend/public holiday in NW or SH, so no shift needed). If actual receipt was a few days later than the letter's date, the deadline would move correspondingly later by the same number of days.\",\"due_date\":\"2027-03-19\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The three-month special cancellation period runs from the day the letter actually reached the recipient (Zugang), not from its printed date; since the exact delivery date is not stated, 19.12.2026 (the letter's own date, a Saturday) was used as the earliest plausible proxy, which could make the true deadline a few days later than 2027-03-19 if the letter actually arrived after that day.\",\"Even if the contract is cancelled under this special right, the letter states it only ends on the day the new, higher price would start being charged (15.02.2027) at the earliest, not immediately.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Kabelnetz Musternaht GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "KN-551 2093"
+        }
+      ],
+      "amounts": [
+        42.9,
+        45.9
+      ],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "New price takes effect",
+          "quote": "vom 15.02.2027 an berechnen wir für Ihr Paket aus Kabelfernsehen und Internet 250 Mbit/s monatlich 45,90 € (bisher 42,90 €).",
+          "computation": "The letter states the new price of 45,90 € applies from 15.02.2027 onward (a fixed calendar date printed in the letter). No counting needed.",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 45.9
+        },
+        {
+          "kind": "deadline",
+          "title": "Special termination right due to price increase",
+          "quote": "Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.",
+          "computation": "The period runs from 'Zugang' (actual receipt) of the letter, not from its date, and this is a private company's letter so no statutory deemed-delivery fiction (as for authorities) applies. The letter is dated Saturday 19.12.2026; the exact day it reached the recipient is not stated, so the document date is used as the earliest plausible proxy for Zugang. The day of receipt (19.12.2026) is excluded per § 187 Abs. 1 BGB; a 3-month period beginning 20.12.2026 ends on the same numbered day three months later per § 188 Abs. 2 BGB, i.e. 19.03.2027 (a Friday, not a weekend/public holiday in NW or SH, so no shift needed). If actual receipt was a few days later than the letter's date, the deadline would move correspondingly later by the same number of days.",
+          "due_date": "2027-03-19",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The three-month special cancellation period runs from the day the letter actually reached the recipient (Zugang), not from its printed date; since the exact delivery date is not stated, 19.12.2026 (the letter's own date, a Saturday) was used as the earliest plausible proxy, which could make the true deadline a few days later than 2027-03-19 if the letter actually arrived after that day.",
+        "Even if the contract is cancelled under this special right, the letter states it only ends on the day the new, higher price would start being charged (15.02.2027) at the earliest, not immediately."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4441,
+      "cache_read_tokens": 27687,
+      "cache_creation_tokens": 6719,
+      "cost_usd": 0.0768354,
+      "duration_ms": 40724,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 3,
+            "unit": "months",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-19",
+            "nature": "notice",
+            "shift_rule": "auto",
+            "legal_basis": "§ 57 Abs. 3 TKG / Sonderkündigungsrecht bei Preiserhöhung",
+            "text": "Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen"
+          },
+          "document_date": "2026-12-19",
+          "sender_kind": "company",
+          "sender_name": "Kabelnetz Musternaht GmbH",
+          "region": "SH",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-03-19\",\"weekday\":\"Friday\",\"send_by\":\"2027-03-15\",\"safe_date\":\"2027-03-19\",\"summary\":\"Three months after delivery on Sat 19 Dec 2026 (as stated on the letter) is Fri 19 Mar 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Three months later: Fri 19 Mar 2027\",\"date\":\"2027-03-19\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Mon 15 Mar 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-03-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-19\",\"received_date\":\"2026-12-19\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Schleswig-Holstein\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE61 3705 0198 0005 5311 30"
+        },
+        "result": "{\"iban\":\"DE61 3705 0198 0005 5311 30\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005531130\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6ba0bf9cafe6f85a1c5c8a2b88c1857d90d01e5e2ee4a92f051b576fb8ce6698\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T03:38:23+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[5000],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the decision\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.\",\"computation\":\"Letter dated Fri 18 Dec 2026, no later posting day stated, so posting day = 18 Dec 2026. Sender is a Berlin Bezirksamt (Land Berlin VwVfG referencing § 41 Abs. 2 S.1 VwVfG), which since 1 Jan 2025 uses the 4th-day deemed-delivery rule and this day is not moved off weekends/holidays for ordinary authorities. 18 Dec + 4 days = 22 Dec 2026 (Tue) = deemed Bekanntgabe. One month after that (§ 31 Abs. 3 VwVfG / §188 Abs.2 BGB) = 22 Jan 2027 (Fri), which is not a Saturday, Sunday or public holiday, so no shift applies.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Stop short-term holiday letting and restore residential use\",\"quote\":\"Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.\",\"computation\":\"The letter states an explicit calendar date, 26.02.2027. Checking the weekday: this falls on a Friday, which is neither a weekend day nor a public holiday, so the date is used exactly as written without any shift.\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Threatened Zwangsgeld (forced-payment penalty) of €5,000 if order is not obeyed\",\"quote\":\"Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.\",\"computation\":\"The €5,000 Zwangsgeld is not an independent due date but becomes payable only if the order above is not complied with by its stated deadline; its trigger date therefore equals the task deadline of 26.02.2027 (a Friday, not moved).\",\"due_date\":\"2027-02-26\",\"confidence\":\"high\",\"amount\":5000}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WoA 21-ZwE-3307/26\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Bezirksamt Beispielchalcedon von Berlin – Abteilung Stadtentwicklung, Wohnungsamt\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        5000
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the decision",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Bezirksamt Beispielchalcedon von Berlin, Chalcedonplatz 1, 10407 Berlin.",
+          "computation": "Letter dated Fri 18 Dec 2026, no later posting day stated, so posting day = 18 Dec 2026. Sender is a Berlin Bezirksamt (Land Berlin VwVfG referencing § 41 Abs. 2 S.1 VwVfG), which since 1 Jan 2025 uses the 4th-day deemed-delivery rule and this day is not moved off weekends/holidays for ordinary authorities. 18 Dec + 4 days = 22 Dec 2026 (Tue) = deemed Bekanntgabe. One month after that (§ 31 Abs. 3 VwVfG / §188 Abs.2 BGB) = 22 Jan 2027 (Fri), which is not a Saturday, Sunday or public holiday, so no shift applies.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Stop short-term holiday letting and restore residential use",
+          "quote": "Zugleich ordne ich an, dass Sie die Vermietung an Feriengäste bis zum 26.02.2027 einstellen und die Wohnung wieder zu Wohnzwecken nutzen oder vermieten.",
+          "computation": "The letter states an explicit calendar date, 26.02.2027. Checking the weekday: this falls on a Friday, which is neither a weekend day nor a public holiday, so the date is used exactly as written without any shift.",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Threatened Zwangsgeld (forced-payment penalty) of €5,000 if order is not obeyed",
+          "quote": "Kommen Sie dem nicht nach, wird ein Zwangsgeld von 5.000 € fällig; dieses Zwangsgeld drohe ich hiermit an.",
+          "computation": "The €5,000 Zwangsgeld is not an independent due date but becomes payable only if the order above is not complied with by its stated deadline; its trigger date therefore equals the task deadline of 26.02.2027 (a Friday, not moved).",
+          "due_date": "2027-02-26",
+          "confidence": "high",
+          "amount": 5000
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WoA 21-ZwE-3307/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Bezirksamt Beispielchalcedon von Berlin – Abteilung Stadtentwicklung, Wohnungsamt",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4241,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2526,
+      "cost_usd": 0.0556718,
+      "duration_ms": 40913,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

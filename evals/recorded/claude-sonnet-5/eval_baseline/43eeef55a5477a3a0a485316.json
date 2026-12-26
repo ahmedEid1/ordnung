@@ -1,0 +1,110 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"8a24ff841fe829bc8dd429066fe068aad517579f0f9383d36839664337352107\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:52:39+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Onyx Carsharing GmbH\",\"document_date\":null,\"references\":[{\"label\":\"Claim\",\"value\":\"DMG-77104\"},{\"label\":\"Customer no.\",\"value\":\"C-30-551871\"}],\"amounts\":[389],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay deductible and handling fee for car damage\",\"quote\":\"Please pay €389.00 within 14 days after you receive this letter, or send us your comments within the same time if you think the damage did not happen during your trip.\",\"computation\":\"The letter sets the deadline as 14 days after the day the customer receives the letter, not 14 days after a printed letter date. The letter itself carries no printed date anywhere (only the trip date, 2026-12-11, is given), and the actual delivery/receipt date is not stated or known. Onyx Carsharing is a private company, not a German authority, so none of the statutory 'deemed delivery' rules (e.g. the 3/4-day rule for authorities' post) apply to fix a start date from a posting date - and here there isn't even a stated posting date to apply such a rule to. Without either the letter's own date or the day it actually arrived, the start of the 14-day period cannot be fixed, so the end of the period cannot be computed. If the person can confirm the date the letter/email arrived, the due date would be that date + 14 days (adjusted to the next business day if day 14 fell on a weekend or Berlin public holiday under § 193 BGB).\",\"due_date\":null,\"confidence\":\"low\",\"amount\":389},{\"kind\":\"task\",\"title\":\"Send comments if disputing the damage claim\",\"quote\":\"Please pay €389.00 within 14 days after you receive this letter, or send us your comments within the same time if you think the damage did not happen during your trip.\",\"computation\":\"Same 14-day period as the payment, running from receipt of the letter (not from a printed document date, since none is printed) - alternative to paying, for anyone disputing the claim. As with the payment, the receipt date (and any posting date) is unknown, so the exact last day cannot be computed; see the payment item's computation for the reasoning.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter carries no printed date anywhere (it only states the trip date, 2026-12-11), so the 14-day deadline - which runs from the day the letter is received, not from a letter date - cannot be computed exactly; confirm the day this letter (or an email with it) actually arrived to fix the real due date.\",\"This is a damage claim from a private car-sharing company, not an authority, so it carries no formal legal-remedy instructions (Rechtsbehelfsbelehrung); 'sending comments' is simply the company's own offer to dispute the claim, not a statutory appeal.\",\"The IBAN DE54 1005 0033 0006 6990 01 is a well-formed German IBAN at a bank code matching 'Glaukonitbank Berlin', consistent with the sender being based in Berlin; still confirm the payee name matches Onyx Carsharing GmbH before paying.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Onyx Carsharing GmbH",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Claim",
+          "value": "DMG-77104"
+        },
+        {
+          "label": "Customer no.",
+          "value": "C-30-551871"
+        }
+      ],
+      "amounts": [
+        389
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay deductible and handling fee for car damage",
+          "quote": "Please pay €389.00 within 14 days after you receive this letter, or send us your comments within the same time if you think the damage did not happen during your trip.",
+          "computation": "The letter sets the deadline as 14 days after the day the customer receives the letter, not 14 days after a printed letter date. The letter itself carries no printed date anywhere (only the trip date, 2026-12-11, is given), and the actual delivery/receipt date is not stated or known. Onyx Carsharing is a private company, not a German authority, so none of the statutory 'deemed delivery' rules (e.g. the 3/4-day rule for authorities' post) apply to fix a start date from a posting date - and here there isn't even a stated posting date to apply such a rule to. Without either the letter's own date or the day it actually arrived, the start of the 14-day period cannot be fixed, so the end of the period cannot be computed. If the person can confirm the date the letter/email arrived, the due date would be that date + 14 days (adjusted to the next business day if day 14 fell on a weekend or Berlin public holiday under § 193 BGB).",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 389
+        },
+        {
+          "kind": "task",
+          "title": "Send comments if disputing the damage claim",
+          "quote": "Please pay €389.00 within 14 days after you receive this letter, or send us your comments within the same time if you think the damage did not happen during your trip.",
+          "computation": "Same 14-day period as the payment, running from receipt of the letter (not from a printed document date, since none is printed) - alternative to paying, for anyone disputing the claim. As with the payment, the receipt date (and any posting date) is unknown, so the exact last day cannot be computed; see the payment item's computation for the reasoning.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter carries no printed date anywhere (it only states the trip date, 2026-12-11), so the 14-day deadline - which runs from the day the letter is received, not from a letter date - cannot be computed exactly; confirm the day this letter (or an email with it) actually arrived to fix the real due date.",
+        "This is a damage claim from a private car-sharing company, not an authority, so it carries no formal legal-remedy instructions (Rechtsbehelfsbelehrung); 'sending comments' is simply the company's own offer to dispute the claim, not a statutory appeal.",
+        "The IBAN DE54 1005 0033 0006 6990 01 is a well-formed German IBAN at a bank code matching 'Glaukonitbank Berlin', consistent with the sender being based in Berlin; still confirm the payee name matches Onyx Carsharing GmbH before paying."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 4516,
+      "cache_read_tokens": 37290,
+      "cache_creation_tokens": 6166,
+      "cost_usd": 0.077298,
+      "duration_ms": 42489,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE54 1005 0033 0006 6990 01"
+        },
+        "result": "{\"iban\":\"DE54 1005 0033 0006 6990 01\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"10050033\"},\"account_number\":\"0006699001\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "receipt",
+            "anchor_date": null,
+            "nature": "payment",
+            "shift_rule": "auto",
+            "legal_basis": "Rental terms / AGB",
+            "text": "Please pay €389.00 within 14 days after you receive this letter"
+          },
+          "document_date": null,
+          "sender_kind": "company",
+          "sender_name": "Onyx Carsharing GmbH",
+          "recipient_region": "BE",
+          "region": "BE"
+        },
+        "result": "{\"due_date\":null,\"summary\":\"No date could be computed: the start date is missing.\",\"confidence\":\"low\",\"warnings\":[\"The period runs from the day the letter arrived, and neither that day nor the letter's date was given.\"],\"steps\":[],\"rules\":[],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"recipient_region: a payment to a company or person is made where the payer lives (§§ 269, 270 Abs. 4 BGB), so that Land's holidays apply\"},\"hints\":[\"Pass document_date: the date printed on the letter, which the period counts from.\",\"Pass received_date if you know the day the letter arrived; until then the letter's date is used (the earliest plausible start).\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

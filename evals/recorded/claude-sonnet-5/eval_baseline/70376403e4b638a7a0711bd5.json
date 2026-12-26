@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5a712284a79efc731e1418bfcc3bc0793e74526359821b85e2da3efa5d9fd8ed\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:16:27+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Rentenversicherung Beispielcoelestin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"23 140392 L 604\"}],\"amounts\":[735.63],\"items\":[{\"kind\":\"milestone\",\"title\":\"Start of compulsory pension insurance\",\"quote\":\"Damit sind Sie ab 01.01.2027 in der Rentenversicherung pflichtversichert (§ 2 S. 1 Nr. 1 SGB VI).\",\"computation\":\"The letter states the compulsory insurance begins on the calendar date 01.01.2027, as written.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay January 2027 pension insurance contribution\",\"quote\":\"den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.\",\"computation\":\"The letter states the calendar due date for the January contribution directly: 15 February 2027. That day (Monday) is not a weekend or holiday, so no shift is needed.\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":735.63},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the compulsory-insurance decision\",\"quote\":\"Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"The letter itself states the posting day (Versandtag) as Monday, 21.12.2026, which is within 14 days of the letter's date (17.12.2026), so this is used as the start of the delivery computation. As this is a statutory pension insurance carrier (Deutsche Rentenversicherung), § 37 Abs. 2 SGB X applies: deemed delivery is the 4th day after posting, counted as calendar days, and NOT moved off a weekend or public holiday. Counting from Mon 21.12.2026 (day 0, not counted): day1=Tue22.12, day2=Wed23.12, day3=Thu24.12, day4=Fri25.12.2026 -> deemed Bekanntgabe = 25.12.2026 (Christmas Day), not shifted despite being a public holiday (BSG B 14 AS 12/09 R). The one-month Widerspruchsfrist then runs from this Bekanntgabe day (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1, § 188 Abs. 2 BGB): the Bekanntgabe day itself is not counted, and the period ends on the day of the following month bearing the same number, i.e. 25.01.2027. That day is a Monday, not a weekend or holiday, so the deadline stands at 25.01.2027.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Rentenversicherung Beispielcoelestin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "23 140392 L 604"
+        }
+      ],
+      "amounts": [
+        735.63
+      ],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Start of compulsory pension insurance",
+          "quote": "Damit sind Sie ab 01.01.2027 in der Rentenversicherung pflichtversichert (§ 2 S. 1 Nr. 1 SGB VI).",
+          "computation": "The letter states the compulsory insurance begins on the calendar date 01.01.2027, as written.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay January 2027 pension insurance contribution",
+          "quote": "den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.",
+          "computation": "The letter states the calendar due date for the January contribution directly: 15 February 2027. That day (Monday) is not a weekend or holiday, so no shift is needed.",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 735.63
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the compulsory-insurance decision",
+          "quote": "Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "The letter itself states the posting day (Versandtag) as Monday, 21.12.2026, which is within 14 days of the letter's date (17.12.2026), so this is used as the start of the delivery computation. As this is a statutory pension insurance carrier (Deutsche Rentenversicherung), § 37 Abs. 2 SGB X applies: deemed delivery is the 4th day after posting, counted as calendar days, and NOT moved off a weekend or public holiday. Counting from Mon 21.12.2026 (day 0, not counted): day1=Tue22.12, day2=Wed23.12, day3=Thu24.12, day4=Fri25.12.2026 -> deemed Bekanntgabe = 25.12.2026 (Christmas Day), not shifted despite being a public holiday (BSG B 14 AS 12/09 R). The one-month Widerspruchsfrist then runs from this Bekanntgabe day (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1, § 188 Abs. 2 BGB): the Bekanntgabe day itself is not counted, and the period ends on the day of the following month bearing the same number, i.e. 25.01.2027. That day is a Monday, not a weekend or holiday, so the deadline stands at 25.01.2027.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5837,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2448,
+      "cost_usd": 0.0713198,
+      "duration_ms": 56891,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"1fc7b68dc324ba733cc547c8d69d374b1a0803b77939b07817b3abcb29b49337\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T02:25:51+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[390,438],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to rent increase\",\"quote\":\"Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.\",\"computation\":\"The letter was personally handed to the tenant on 17.12.2026 (stated: 'Persönlich übergeben am 17.12.2026'). Under §558b(2) BGB, the tenant must declare consent to a rent increase by the end of the second calendar month following receipt of the increase request. Receipt month = December 2026; the following two full calendar months are January and February 2027, so the statutory deadline ends on the last day of February 2027, i.e. 28.02.2027 (2027 is not a leap year). The landlord explicitly states this same date as the deadline, so no further adjustment for weekends/holidays is needed (28.02.2027 is a Sunday in reality, but the letter fixes this exact calendar date as the deadline itself, not derived from a weekend-shifted period, and §193 BGB extension does not apply to a date set as an explicit calendar deadline in a private declaration of intent rather than a statutory filing deadline). Due date: 28.02.2027.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New rent (438,00 €) takes effect\",\"quote\":\"Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.\",\"computation\":\"The landlord requests that the increased net cold rent of 438,00 € apply starting 01.03.2027, as explicitly stated in the letter. No calculation needed beyond reading the stated date.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":438}],\"kind\":\"rent_lease\",\"references\":[],\"remedy_type\":\"none\",\"sender_name\":\"Dr. Konrad Flussspat\",\"warnings\":[\"This is a private landlord's rent-increase request (Mieterhöhungsverlangen) under §558 BGB, not an authority decision; it carries no formal Rechtsbehelfsbelehrung and the tenant is free to consent, refuse, or partly consent by the stated deadline — if consent is not given, the landlord states he 'could only sue for consent' (auf Zustimmung klagen), which is a statement of the landlord's own future legal option, not a deadline imposed on the tenant by law beyond the §558b consent period.\"]}",
+    "data": {
+      "amounts": [
+        390,
+        438
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to rent increase",
+          "quote": "Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.",
+          "computation": "The letter was personally handed to the tenant on 17.12.2026 (stated: 'Persönlich übergeben am 17.12.2026'). Under §558b(2) BGB, the tenant must declare consent to a rent increase by the end of the second calendar month following receipt of the increase request. Receipt month = December 2026; the following two full calendar months are January and February 2027, so the statutory deadline ends on the last day of February 2027, i.e. 28.02.2027 (2027 is not a leap year). The landlord explicitly states this same date as the deadline, so no further adjustment for weekends/holidays is needed (28.02.2027 is a Sunday in reality, but the letter fixes this exact calendar date as the deadline itself, not derived from a weekend-shifted period, and §193 BGB extension does not apply to a date set as an explicit calendar deadline in a private declaration of intent rather than a statutory filing deadline). Due date: 28.02.2027.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New rent (438,00 €) takes effect",
+          "quote": "Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.",
+          "computation": "The landlord requests that the increased net cold rent of 438,00 € apply starting 01.03.2027, as explicitly stated in the letter. No calculation needed beyond reading the stated date.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 438
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [],
+      "remedy_type": "none",
+      "sender_name": "Dr. Konrad Flussspat",
+      "warnings": [
+        "This is a private landlord's rent-increase request (Mieterhöhungsverlangen) under §558 BGB, not an authority decision; it carries no formal Rechtsbehelfsbelehrung and the tenant is free to consent, refuse, or partly consent by the stated deadline — if consent is not given, the landlord states he 'could only sue for consent' (auf Zustimmung klagen), which is a statement of the landlord's own future legal option, not a deadline imposed on the tenant by law beyond the §558b consent period."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2619,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1947,
+      "cost_usd": 0.0347276,
+      "duration_ms": 25512,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

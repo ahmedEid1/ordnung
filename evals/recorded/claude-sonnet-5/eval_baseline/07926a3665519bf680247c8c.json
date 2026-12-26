@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"3f88c252223d531be871e22ba73d745b33802a4cfedfbe06de9940d0789a96e7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:12:54+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"bank_letter\",\"sender_name\":\"Example Loom Securities LLC\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Account\",\"value\":\"ELS-7730-2291\"}],\"amounts\":[],\"items\":[{\"kind\":\"expiry\",\"title\":\"Current Form W-8BEN expires\",\"quote\":\"The Form W-8BEN that certifies your foreign status for U.S. tax purposes expires on December 31, 2026.\",\"computation\":\"The letter states the explicit expiry date of the currently valid Form W-8BEN as December 31, 2026. No calculation needed, the date is taken as written.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Submit new Form W-8BEN\",\"quote\":\"Please complete, sign and upload a new Form W-8BEN through the client portal by January 15, 2027.\",\"computation\":\"The letter gives an explicit calendar deadline of January 15, 2027 for uploading (or mailing, if received by that date) the new signed Form W-8BEN. This is a US company deadline, not governed by German delivery-fiction rules (SS 187, 188, 193 BGB do not apply to a US brokerage's internal deadline), so the printed date is used directly as the due date.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a letter from a US brokerage, not a German authority, so the German delivery and period-counting rules (SS 187, 188, 193 BGB) were not applied; the calendar dates printed in the letter were used as given.\",\"Before uploading any signed tax form, verify the sender and the client portal independently (e.g. by logging in directly at the broker's known website) rather than via any link in this letter, since W-8BEN renewal requests are a known phishing pattern.\"]}",
+    "data": {
+      "kind": "bank_letter",
+      "sender_name": "Example Loom Securities LLC",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Account",
+          "value": "ELS-7730-2291"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Current Form W-8BEN expires",
+          "quote": "The Form W-8BEN that certifies your foreign status for U.S. tax purposes expires on December 31, 2026.",
+          "computation": "The letter states the explicit expiry date of the currently valid Form W-8BEN as December 31, 2026. No calculation needed, the date is taken as written.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Submit new Form W-8BEN",
+          "quote": "Please complete, sign and upload a new Form W-8BEN through the client portal by January 15, 2027.",
+          "computation": "The letter gives an explicit calendar deadline of January 15, 2027 for uploading (or mailing, if received by that date) the new signed Form W-8BEN. This is a US company deadline, not governed by German delivery-fiction rules (SS 187, 188, 193 BGB do not apply to a US brokerage's internal deadline), so the printed date is used directly as the due date.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a letter from a US brokerage, not a German authority, so the German delivery and period-counting rules (SS 187, 188, 193 BGB) were not applied; the calendar dates printed in the letter were used as given.",
+        "Before uploading any signed tax form, verify the sender and the client portal independently (e.g. by logging in directly at the broker's known website) rather than via any link in this letter, since W-8BEN renewal requests are a known phishing pattern."
+      ]
+    },
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 5311,
+      "cache_read_tokens": 33250,
+      "cache_creation_tokens": 6220,
+      "cost_usd": 0.08466,
+      "duration_ms": 54300,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

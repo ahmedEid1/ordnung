@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6ba53d0d1a1145046ac16981647d7117fa742706d64e87af410adf38c3e17b66\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-D2"
+    ],
+    "prompt_head": "Today is Monday, 2025-12-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T00:13:56+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Muster-Rentenversicherung Bund\",\"document_date\":\"2025-11-27\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"12 150388 B 512\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Kontenklärung decision\",\"quote\":\"Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.\",\"computation\":\"Letter dated 27.11.2025 (Thursday). Bekanntgabe fiction per § 37 Abs. 2 SGB X: deemed delivered on the third day after posting, i.e. 27.11.2025 + 3 days = 30.11.2025 (Sunday). Since that falls on a Sunday, § 37 Abs. 2 S. 3 SGB X shifts Bekanntgabe to the next Werktag = Monday 01.12.2025. The one-month Widerspruch period (§ 84 SGG) runs from the day after Bekanntgabe (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1 BGB), so it starts 02.12.2025, and per § 188 Abs. 2 BGB ends on the day of the following month bearing the same number as the Bekanntgabe day (01.12.) -> 01.01.2026. 01.01.2026 (Thursday) is Neujahr, a public holiday nationwide including NW, so per § 26 Abs. 3 SGB X (analogous to § 193 BGB) the deadline moves to the next Werktag, Friday 02.01.2026.\",\"due_date\":\"2026-01-02\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Muster-Rentenversicherung Bund",
+      "document_date": "2025-11-27",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "12 150388 B 512"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Kontenklärung decision",
+          "quote": "Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.",
+          "computation": "Letter dated 27.11.2025 (Thursday). Bekanntgabe fiction per § 37 Abs. 2 SGB X: deemed delivered on the third day after posting, i.e. 27.11.2025 + 3 days = 30.11.2025 (Sunday). Since that falls on a Sunday, § 37 Abs. 2 S. 3 SGB X shifts Bekanntgabe to the next Werktag = Monday 01.12.2025. The one-month Widerspruch period (§ 84 SGG) runs from the day after Bekanntgabe (§ 26 Abs. 1 SGB X i.V.m. § 187 Abs. 1 BGB), so it starts 02.12.2025, and per § 188 Abs. 2 BGB ends on the day of the following month bearing the same number as the Bekanntgabe day (01.12.) -> 01.01.2026. 01.01.2026 (Thursday) is Neujahr, a public holiday nationwide including NW, so per § 26 Abs. 3 SGB X (analogous to § 193 BGB) the deadline moves to the next Werktag, Friday 02.01.2026.",
+          "due_date": "2026-01-02",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4616,
+      "cache_read_tokens": 9357,
+      "cache_creation_tokens": 5514,
+      "cost_usd": 0.0700954,
+      "duration_ms": 44063,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

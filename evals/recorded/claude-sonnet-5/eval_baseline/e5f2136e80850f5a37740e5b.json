@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"be0ece5642d19258ee4d9bbaf8365773ce7c7ead6cd297f317099213a322f6b6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T02:20:56+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Tonsteinbach - Zentrales Mahngericht\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-2290385-0-9\"}],\"amounts\":[2265,28.4,57.5,219.7,2570.6],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed total amount (if claim accepted)\",\"quote\":\"Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.\",\"computation\":\"This is a Mahnbescheid (court payment order); § 692 Abs. 1 Nr. 3, § 694 ZPO give two weeks from service. Service was by Ersatzzustellung (substitute delivery) on Monday, 21.12.2026, handed to the adult family member (husband) at the home. The letter itself states the period begins on the day of this handover, not when it later reaches the addressee ('beginnt die Frist an dem Tag dieser Übergabe und nicht erst, wenn das Schreiben Sie erreicht'). Under §§ 187 Abs. 1, 188 Abs. 2 BGB, the day of the event (21.12.2026, a Monday) is not counted; a two-week period ends on the same weekday two weeks later: Monday, 04.01.2027. This day is a normal working day in NRW (no holiday), so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":2570.6},{\"kind\":\"deadline\",\"title\":\"File Widerspruch with the court if the claim is contested\",\"quote\":\"Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.\",\"computation\":\"Same two-week period as the payment obligation above, running from the Ersatzzustellung on Monday, 21.12.2026 (the letter expressly states the period starts on the day of handover to the family member). Not counting that day (§ 187 Abs. 1 BGB), the two weeks end on the corresponding weekday, Monday, 04.01.2027 (§ 188 Abs. 2 BGB), which is a normal working day in NRW, so § 193 BGB causes no shift.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Tonsteinbach - Zentrales Mahngericht",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-2290385-0-9"
+        }
+      ],
+      "amounts": [
+        2265,
+        28.4,
+        57.5,
+        219.7,
+        2570.6
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed total amount (if claim accepted)",
+          "quote": "Zahlen Sie in den zwei Wochen, die auf die Zustellung folgen, den Gesamtbetrag nebst weiterer Zinsen an die Hausverwaltung, soweit Sie die Forderung für berechtigt halten.",
+          "computation": "This is a Mahnbescheid (court payment order); § 692 Abs. 1 Nr. 3, § 694 ZPO give two weeks from service. Service was by Ersatzzustellung (substitute delivery) on Monday, 21.12.2026, handed to the adult family member (husband) at the home. The letter itself states the period begins on the day of this handover, not when it later reaches the addressee ('beginnt die Frist an dem Tag dieser Übergabe und nicht erst, wenn das Schreiben Sie erreicht'). Under §§ 187 Abs. 1, 188 Abs. 2 BGB, the day of the event (21.12.2026, a Monday) is not counted; a two-week period ends on the same weekday two weeks later: Monday, 04.01.2027. This day is a normal working day in NRW (no holiday), so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 2570.6
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch with the court if the claim is contested",
+          "quote": "Soweit Sie sie für unberechtigt halten, erklären Sie in derselben Zeit gegenüber diesem Gericht Ihren Widerspruch und dessen Umfang.",
+          "computation": "Same two-week period as the payment obligation above, running from the Ersatzzustellung on Monday, 21.12.2026 (the letter expressly states the period starts on the day of handover to the family member). Not counting that day (§ 187 Abs. 1 BGB), the two weeks end on the corresponding weekday, Monday, 04.01.2027 (§ 188 Abs. 2 BGB), which is a normal working day in NRW, so § 193 BGB causes no shift.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4782,
+      "cache_read_tokens": 33815,
+      "cache_creation_tokens": 5866,
+      "cost_usd": 0.078055,
+      "duration_ms": 43765,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

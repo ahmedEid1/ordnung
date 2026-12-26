@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"245156991d75bc89a4161cf454b74b048de476e3b4b21a5142c457b66edd5b5a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-tax_assessment-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T18:07:02+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[9846,412,9434],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterkarsthausen\",\"document_date\":\"2026-12-16\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"31/218/40966\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the amended 2024 income tax assessment\",\"quote\":\"Der Einspruch ist binnen eines Monats ab der Bekanntgabe beim Finanzamt Musterkarsthausen einzureichen, schriftlich, elektronisch oder zur Niederschrift.\",\"computation\":\"The letter is dated 16.12.2026 but states a 'Tag der Aufgabe zur Post' (posting day) of 18.12.2026, which is at most 14 days after the document date, so that later stated day governs. This is a Finanzamt notice (tax law, § 122 Abs. 2 Nr. 1 AO): deemed delivery (Bekanntgabe) is the 4th day after posting, moved to the next working day only if the 4th day itself is a Saturday, Sunday or public holiday (§ 108 Abs. 3 AO). Posting day 18.12.2026 (Friday) + 4 days = 22.12.2026 (Tuesday), which is a normal working day, so Bekanntgabe = 22.12.2026. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from that day of month-to-month to the same day number in the following month: 22.01.2027 (Friday), which is not a weekend or public holiday, so no further shift under § 108 Abs. 3 AO is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Tax office pays out refund of overpaid income tax\",\"quote\":\"Den Unterschied von 412,00 € überweisen wir in den nächsten Tagen auf Ihr bekanntes Konto.\",\"computation\":\"The letter promises the refund 'in den nächsten Tagen' (in the next few days) without giving an exact date, and explicitly states the recipient need not do anything ('Sie müssen dafür nichts weiter tun.'). No reliable exact due date can be derived from this vague wording, so due_date is left open.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":412}],\"warnings\":[\"The refund payment date is only described as 'in den nächsten Tagen' (in the next few days) with no exact date, so no due date could be computed for it; the letter itself says no action is required from the recipient for this payment.\"]}",
+    "data": {
+      "amounts": [
+        9846,
+        412,
+        9434
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterkarsthausen",
+      "document_date": "2026-12-16",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "31/218/40966"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the amended 2024 income tax assessment",
+          "quote": "Der Einspruch ist binnen eines Monats ab der Bekanntgabe beim Finanzamt Musterkarsthausen einzureichen, schriftlich, elektronisch oder zur Niederschrift.",
+          "computation": "The letter is dated 16.12.2026 but states a 'Tag der Aufgabe zur Post' (posting day) of 18.12.2026, which is at most 14 days after the document date, so that later stated day governs. This is a Finanzamt notice (tax law, § 122 Abs. 2 Nr. 1 AO): deemed delivery (Bekanntgabe) is the 4th day after posting, moved to the next working day only if the 4th day itself is a Saturday, Sunday or public holiday (§ 108 Abs. 3 AO). Posting day 18.12.2026 (Friday) + 4 days = 22.12.2026 (Tuesday), which is a normal working day, so Bekanntgabe = 22.12.2026. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from that day of month-to-month to the same day number in the following month: 22.01.2027 (Friday), which is not a weekend or public holiday, so no further shift under § 108 Abs. 3 AO is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Tax office pays out refund of overpaid income tax",
+          "quote": "Den Unterschied von 412,00 € überweisen wir in den nächsten Tagen auf Ihr bekanntes Konto.",
+          "computation": "The letter promises the refund 'in den nächsten Tagen' (in the next few days) without giving an exact date, and explicitly states the recipient need not do anything ('Sie müssen dafür nichts weiter tun.'). No reliable exact due date can be derived from this vague wording, so due_date is left open.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 412
+        }
+      ],
+      "warnings": [
+        "The refund payment date is only described as 'in den nächsten Tagen' (in the next few days) with no exact date, so no due date could be computed for it; the letter itself says no action is required from the recipient for this payment."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5548,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2597,
+      "cost_usd": 0.0690258,
+      "duration_ms": 54446,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

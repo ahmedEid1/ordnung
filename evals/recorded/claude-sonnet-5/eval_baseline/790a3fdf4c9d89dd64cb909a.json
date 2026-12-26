@@ -1,0 +1,84 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"56b8588090a822a2d5eaf0a5733d3f8ffdb38011706a810472132a78d82f1f5d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T03:55:01+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1318.4],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit 2025 income tax assessment or profit statement\",\"quote\":\"Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.\",\"computation\":\"The letter states an explicit calendar date for this submission: 12.02.2027. No period calculation needed; the date is used as printed. (Checked: 12.02.2027 is a Friday, no weekend/holiday adjustment required since it is an explicit date, not a computed period.)\",\"due_date\":\"2027-02-12\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the provisional Elterngeld decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist\",\"computation\":\"Document dated Friday 18.12.2026; assumed given to the post that same day. Letter itself states delivery counts as effected on the fourth day after handover to the post (§ 37 Abs. 2 SGB X, current wording with 4-day postal rule): counting calendar days after 18.12 (day of posting) -> 19.12 (Sat, day1), 20.12 (Sun, day2), 21.12 (Mon, day3), 22.12 (Tue, day4) => deemed delivered (bekannt gegeben) on 22.12.2026 (not a weekend/holiday, so no shift needed). The one-month Widerspruchsfrist then runs under §§ 26 SGB X / 187 Abs.1, 188 Abs.2 BGB: period starts the day after the triggering event (23.12.2026) and ends on the day of the following month bearing the same number as the triggering day, i.e. 22.01.2027. 22.01.2027 is a Friday in Bavaria, not a public holiday, so it stands as the deadline.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Possible repayment of overpaid Elterngeld after final decision\",\"quote\":\"Danach entscheiden wir abschließend; zu viel gezahltes Elterngeld wäre zu erstatten.\",\"computation\":\"This is a conditional future obligation that only materializes once the final (non-provisional) decision is issued after the 2025 tax documents are evaluated; the letter gives no concrete date or amount for any resulting repayment, so no due date can be set at this time.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG-26-118604\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Familienamt Musterachatkirchen – Elterngeldstelle\",\"warnings\":[\"This appears to be a template/sample letter (placeholder names such as 'Musterachatkirchen', 'Musterjadeit', and an account labelled 'Staatsoberkasse Bayern (Muster)') — please verify all details, especially the IBAN, against your actual official correspondence before relying on them.\",\"The final benefit decision is provisional and a repayment of overpaid Elterngeld is possible once the 2025 tax assessment is reviewed; no amount or date for this can be given yet and should be monitored once the final decision arrives.\"]}",
+    "data": {
+      "amounts": [
+        1318.4
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit 2025 income tax assessment or profit statement",
+          "quote": "Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.",
+          "computation": "The letter states an explicit calendar date for this submission: 12.02.2027. No period calculation needed; the date is used as printed. (Checked: 12.02.2027 is a Friday, no weekend/holiday adjustment required since it is an explicit date, not a computed period.)",
+          "due_date": "2027-02-12",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the provisional Elterngeld decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist",
+          "computation": "Document dated Friday 18.12.2026; assumed given to the post that same day. Letter itself states delivery counts as effected on the fourth day after handover to the post (§ 37 Abs. 2 SGB X, current wording with 4-day postal rule): counting calendar days after 18.12 (day of posting) -> 19.12 (Sat, day1), 20.12 (Sun, day2), 21.12 (Mon, day3), 22.12 (Tue, day4) => deemed delivered (bekannt gegeben) on 22.12.2026 (not a weekend/holiday, so no shift needed). The one-month Widerspruchsfrist then runs under §§ 26 SGB X / 187 Abs.1, 188 Abs.2 BGB: period starts the day after the triggering event (23.12.2026) and ends on the day of the following month bearing the same number as the triggering day, i.e. 22.01.2027. 22.01.2027 is a Friday in Bavaria, not a public holiday, so it stands as the deadline.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Possible repayment of overpaid Elterngeld after final decision",
+          "quote": "Danach entscheiden wir abschließend; zu viel gezahltes Elterngeld wäre zu erstatten.",
+          "computation": "This is a conditional future obligation that only materializes once the final (non-provisional) decision is issued after the 2025 tax documents are evaluated; the letter gives no concrete date or amount for any resulting repayment, so no due date can be set at this time.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG-26-118604"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Familienamt Musterachatkirchen – Elterngeldstelle",
+      "warnings": [
+        "This appears to be a template/sample letter (placeholder names such as 'Musterachatkirchen', 'Musterjadeit', and an account labelled 'Staatsoberkasse Bayern (Muster)') — please verify all details, especially the IBAN, against your actual official correspondence before relying on them.",
+        "The final benefit decision is provisional and a repayment of overpaid Elterngeld is possible once the 2025 tax assessment is reviewed; no amount or date for this can be given yet and should be monitored once the final decision arrives."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4220,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2157,
+      "cost_usd": 0.0515776,
+      "duration_ms": 43456,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

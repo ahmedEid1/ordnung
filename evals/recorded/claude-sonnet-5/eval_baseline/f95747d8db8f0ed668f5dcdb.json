@@ -1,0 +1,91 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a6d07c2670b0cd34ddce764f809f6fef89e9e67b2636db5d8617971f3fc2a546\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:23:04+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Basaltpark Wohnen GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"BP-17-0773\"}],\"amounts\":[588,651],\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to the rent increase\",\"quote\":\"Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.\",\"computation\":\"The letter was hand-delivered by a messenger directly into the mailbox on Thursday, 17.12.2026 at 8:40 (stated explicitly: 'Durch Boten zugestellt: Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr'), so receipt is this actual date, not a postal deemed-delivery date. Per §558b Abs. 2 BGB the consent period runs until the end of the second calendar month following receipt: month of receipt = December 2026; first following month = January 2027; second following month = February 2027; the period thus ends on the last day of February 2027, i.e. 28.02.2027. Checked with the holidays/weekday tool: 28.02.2027 falls on a Sunday. Under §193 BGB, when the last day of a period for a declaration of intent falls on a Sunday, Saturday or public holiday, the period ends on the next working day instead. The next working day is Monday, 01.03.2027 (not a holiday in Berlin). Hence the final day the landlord must receive the tenant's consent is 01.03.2027.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a landlord's request for the tenant's consent under §558 BGB to raise the net cold rent from 588,00 € to 651,00 € (9,30 €/m²) starting 01.03.2027; it is not an automatic increase — if the tenant does not consent and does not want to agree, the landlord would need to sue for consent, and the tenant may want to check the cited Mietspiegel 2026 field and value themselves before agreeing.\",\"The letter names no Rechtsbehelfsbelehrung (no remedy instructions) because this is a civil-law request, not an administrative decision; disagreement is handled under tenancy law (§§ 558 ff. BGB), not Einspruch/Widerspruch/Klage against an authority.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Basaltpark Wohnen GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "BP-17-0773"
+        }
+      ],
+      "amounts": [
+        588,
+        651
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to the rent increase",
+          "quote": "Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt.",
+          "computation": "The letter was hand-delivered by a messenger directly into the mailbox on Thursday, 17.12.2026 at 8:40 (stated explicitly: 'Durch Boten zugestellt: Einwurf in Ihren Briefkasten am Donnerstag, 17.12.2026, 8:40 Uhr'), so receipt is this actual date, not a postal deemed-delivery date. Per §558b Abs. 2 BGB the consent period runs until the end of the second calendar month following receipt: month of receipt = December 2026; first following month = January 2027; second following month = February 2027; the period thus ends on the last day of February 2027, i.e. 28.02.2027. Checked with the holidays/weekday tool: 28.02.2027 falls on a Sunday. Under §193 BGB, when the last day of a period for a declaration of intent falls on a Sunday, Saturday or public holiday, the period ends on the next working day instead. The next working day is Monday, 01.03.2027 (not a holiday in Berlin). Hence the final day the landlord must receive the tenant's consent is 01.03.2027.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a landlord's request for the tenant's consent under §558 BGB to raise the net cold rent from 588,00 € to 651,00 € (9,30 €/m²) starting 01.03.2027; it is not an automatic increase — if the tenant does not consent and does not want to agree, the landlord would need to sue for consent, and the tenant may want to check the cited Mietspiegel 2026 field and value themselves before agreeing.",
+        "The letter names no Rechtsbehelfsbelehrung (no remedy instructions) because this is a civil-law request, not an administrative decision; disagreement is handled under tenancy law (§§ 558 ff. BGB), not Einspruch/Widerspruch/Klage against an authority."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4795,
+      "cache_read_tokens": 16478,
+      "cache_creation_tokens": 7232,
+      "cost_usd": 0.08018159999999999,
+      "duration_ms": 46846,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BE"
+        },
+        "result": "{\"year\":2027,\"region\":\"BE\",\"calendar\":\"Berlin\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-08\",\"weekday\":\"Monday\",\"name\":\"Frauentag\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-02-28",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§558b Abs. 2, §193 BGB",
+            "text": "Für Ihre Zustimmung haben Sie Zeit bis zum Ende des zweiten Kalendermonats, der auf den Erhalt dieses Schreibens folgt."
+          },
+          "region": "BE"
+        },
+        "result": "{\"due_date\":\"2027-02-28\",\"weekday\":\"Sunday\",\"send_by\":\"2027-02-22\",\"summary\":\"The date given is Sun 28 Feb 2027.\",\"confidence\":\"medium\",\"warnings\":[\"Sun 28 Feb 2027 is not a working day. If this deadline was set by an authority or is a payment or declaration deadline, it may legally move to Mon 1 Mar 2027; we keep the date as written to be safe.\"],\"steps\":[{\"label\":\"The date given is Sun 28 Feb 2027\",\"date\":\"2027-02-28\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"},{\"label\":\"Send by Mon 22 Feb 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-02-22\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

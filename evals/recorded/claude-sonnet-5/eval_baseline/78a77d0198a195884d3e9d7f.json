@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"27734ad0516f56951d358b158c7923abd5647856c59bad59ba18aa13ff70db51\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T03:57:59+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Versorgungsamt Beispieltopasfleth\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"VA-SB 74 0512 6\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against GdB decision\",\"quote\":\"Widerspruch kann binnen eines Monats nach Bekanntgabe erhoben werden – schriftlich oder zur Niederschrift bei: Versorgungsamt Beispieltopasfleth, Topasfleet 12, 22145 Hamburg.\",\"computation\":\"Letter dated Fri 18.12.2026 (document_date), taken as the day of posting (Aufgabe zur Post). Letter states deemed delivery (Bekanntgabe) on the 4th day after posting: 18.12. + 4 days = Tue 22.12.2026, which is a regular business day, so no weekend/holiday shift applies. The one-month Widerspruchsfrist then runs from this Bekanntgabe date. Under §187(1)/§188(2) BGB, a period expressed in months that begins with an event ends on the day in the following month bearing the same calendar number as the day of the triggering event (here: Bekanntgabe on the 22nd), i.e. 22.01.2027. Checking 22.01.2027: it is a Friday, not a Saturday, Sunday or Hamburg public holiday, so the deadline stands without further shift.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The deemed-delivery date relies on the letter's stated posting rule (4th day after Aufgabe zur Post); the actual mailing date was not confirmed, only inferred from the printed Bescheid date of 18.12.2026, so the Widerspruch deadline of 22.01.2027 should be double-checked against the envelope/postmark if available.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Versorgungsamt Beispieltopasfleth",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "VA-SB 74 0512 6"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against GdB decision",
+          "quote": "Widerspruch kann binnen eines Monats nach Bekanntgabe erhoben werden – schriftlich oder zur Niederschrift bei: Versorgungsamt Beispieltopasfleth, Topasfleet 12, 22145 Hamburg.",
+          "computation": "Letter dated Fri 18.12.2026 (document_date), taken as the day of posting (Aufgabe zur Post). Letter states deemed delivery (Bekanntgabe) on the 4th day after posting: 18.12. + 4 days = Tue 22.12.2026, which is a regular business day, so no weekend/holiday shift applies. The one-month Widerspruchsfrist then runs from this Bekanntgabe date. Under §187(1)/§188(2) BGB, a period expressed in months that begins with an event ends on the day in the following month bearing the same calendar number as the day of the triggering event (here: Bekanntgabe on the 22nd), i.e. 22.01.2027. Checking 22.01.2027: it is a Friday, not a Saturday, Sunday or Hamburg public holiday, so the deadline stands without further shift.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The deemed-delivery date relies on the letter's stated posting rule (4th day after Aufgabe zur Post); the actual mailing date was not confirmed, only inferred from the printed Bescheid date of 18.12.2026, so the Widerspruch deadline of 22.01.2027 should be double-checked against the envelope/postmark if available."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2974,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1981,
+      "cost_usd": 0.038413600000000006,
+      "duration_ms": 32610,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

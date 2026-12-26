@@ -1,0 +1,98 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"6a56078730e2b2e6a3dac1e12ad96bdfa1fecc764ee4eb6d9b369339d74cccf0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-22\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-price_increase-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-02-22 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:26:28+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"NetzMuster GmbH\",\"document_date\":\"2026-02-16\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NM-2291044\"}],\"amounts\":[39.99,44.99],\"items\":[{\"kind\":\"milestone\",\"title\":\"New higher monthly price takes effect\",\"quote\":\"erhöht sich der monatliche Grundpreis Ihres Tarifs „Muster DSL 250“ ab dem 01.04.2026 von 39,99 € auf 44,99 €.\",\"computation\":\"Date is printed explicitly in the letter: the new price of 44,99 € applies from 01.04.2026. No counting needed.\",\"due_date\":\"2026-04-01\",\"confidence\":\"high\",\"amount\":44.99},{\"kind\":\"deadline\",\"title\":\"Exercise special right of termination (Sonderkündigungsrecht) due to price increase\",\"quote\":\"Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).\",\"computation\":\"The 3-month period runs from Zugang (actual receipt), not from the printed letter date. No received_date was given, so the earliest plausible start is the letter's own date, Mon 16.02.2026 (first-class post from a company has no statutory deemed-delivery rule like an authority's letter; receipt could be a day or two later, which would push this deadline back by the same amount). Counting under § 187 Abs. 1 BGB: the day of receipt (16.02.2026) is not counted, so counting starts 17.02.2026. Under § 188 Abs. 2 BGB, a period of months ends on the day of the last month bearing the same number as the start day — three months after 16.02.2026 is 16.05.2026, a Saturday. Notice/termination periods are not pushed to the next business day when they fall on a weekend or holiday (BGH III ZR 172/04); the declaration must reach NetzMuster GmbH by Sat 16.05.2026, so in practice it should be sent to arrive by Fri 15.05.2026 at the latest. The termination itself only takes effect at the earliest on 01.04.2026, when the price change becomes effective.\",\"due_date\":\"2026-05-16\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The three-month special-termination period legally runs from the day the letter actually reaches the customer (Zugang), which was not stated; this computation assumes receipt on the printed letter date (16.02.2026) as the earliest plausible start — if the letter arrived later, 16.05.2026 moves later by the same number of days.\",\"Because the computed deadline (16.05.2026) falls on a Saturday and notice periods are not extended to the next business day, the cancellation should be sent early enough to arrive by Friday 15.05.2026 at the latest.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "NetzMuster GmbH",
+      "document_date": "2026-02-16",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NM-2291044"
+        }
+      ],
+      "amounts": [
+        39.99,
+        44.99
+      ],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "New higher monthly price takes effect",
+          "quote": "erhöht sich der monatliche Grundpreis Ihres Tarifs „Muster DSL 250“ ab dem 01.04.2026 von 39,99 € auf 44,99 €.",
+          "computation": "Date is printed explicitly in the letter: the new price of 44,99 € applies from 01.04.2026. No counting needed.",
+          "due_date": "2026-04-01",
+          "confidence": "high",
+          "amount": 44.99
+        },
+        {
+          "kind": "deadline",
+          "title": "Exercise special right of termination (Sonderkündigungsrecht) due to price increase",
+          "quote": "Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).",
+          "computation": "The 3-month period runs from Zugang (actual receipt), not from the printed letter date. No received_date was given, so the earliest plausible start is the letter's own date, Mon 16.02.2026 (first-class post from a company has no statutory deemed-delivery rule like an authority's letter; receipt could be a day or two later, which would push this deadline back by the same amount). Counting under § 187 Abs. 1 BGB: the day of receipt (16.02.2026) is not counted, so counting starts 17.02.2026. Under § 188 Abs. 2 BGB, a period of months ends on the day of the last month bearing the same number as the start day — three months after 16.02.2026 is 16.05.2026, a Saturday. Notice/termination periods are not pushed to the next business day when they fall on a weekend or holiday (BGH III ZR 172/04); the declaration must reach NetzMuster GmbH by Sat 16.05.2026, so in practice it should be sent to arrive by Fri 15.05.2026 at the latest. The termination itself only takes effect at the earliest on 01.04.2026, when the price change becomes effective.",
+          "due_date": "2026-05-16",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The three-month special-termination period legally runs from the day the letter actually reaches the customer (Zugang), which was not stated; this computation assumes receipt on the printed letter date (16.02.2026) as the earliest plausible start — if the letter arrived later, 16.05.2026 moves later by the same number of days.",
+        "Because the computed deadline (16.05.2026) falls on a Saturday and notice periods are not extended to the next business day, the cancellation should be sent early enough to arrive by Friday 15.05.2026 at the latest."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2828,
+      "cache_read_tokens": 16077,
+      "cache_creation_tokens": 4286,
+      "cost_usd": 0.04864740000000001,
+      "duration_ms": 29485,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 3,
+            "unit": "months",
+            "anchor": "document_date",
+            "nature": "notice",
+            "shift_rule": "auto",
+            "legal_basis": "§ 57 TKG",
+            "text": "Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen"
+          },
+          "document_date": "2026-02-16",
+          "sender_kind": "telecom",
+          "sender_name": "NetzMuster GmbH",
+          "recipient_region": "NW",
+          "region": "NW",
+          "remedy_type": "none"
+        },
+        "result": "{\"due_date\":\"2026-05-16\",\"weekday\":\"Saturday\",\"send_by\":\"2026-05-08\",\"safe_date\":\"2026-05-15\",\"summary\":\"Three months after the letter's date (Mon 16 Feb 2026) is Sat 16 May 2026, a Saturday; notice deadlines don't move, so aim for Fri 15 May 2026.\",\"confidence\":\"medium\",\"warnings\":[\"Read as counted from the letter's date, but its words count the period from its delivery. We keep the letter's date, the earliest start — if it arrived later, the deadline is later too. Please check.\"],\"steps\":[{\"label\":\"Counting starts the day after Mon 16 Feb 2026\",\"date\":\"2026-02-16\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Three months later: Sat 16 May 2026\",\"date\":\"2026-05-16\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sat 16 May 2026 is a Saturday, but notice deadlines never move to the next working day\",\"date\":\"2026-05-16\",\"rule_id\":\"notice_no_shift\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\"},{\"label\":\"Safe date: make sure it arrives by Fri 15 May 2026\",\"date\":\"2026-05-15\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Fri 8 May 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-05-08\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"notice_no_shift\",\"title\":\"Notice periods never move to Monday\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-02-22\",\"letter_date\":\"2026-02-16\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

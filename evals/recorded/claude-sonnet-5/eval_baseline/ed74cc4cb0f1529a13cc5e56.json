@@ -1,0 +1,96 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"81b0c70a5d02f0b72bf9d8e2e6e348976bb1cc2569acf234ea4b113c0d7d0102\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-dunning_fixed-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:37:16+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Forderungsmanagement Musterplissee GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FP-26-118 774\"}],\"amounts\":[182.7],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding gym membership debt (collection claim)\",\"quote\":\"Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.\",\"computation\":\"The letter states a fixed calendar date for payment: 12.01.2027 (a Tuesday, not a Sunday/public holiday in NW or nationwide), and specifies that receipt of the money in the agency's account is what counts, not the date the transfer is sent. No statutory deemed-delivery or BGB period-counting rule applies here because this is a private contractual/collection demand, not an authority's decision — the date is taken as written. To meet it in practice, the payer should initiate the transfer about one business day earlier (SEPA transfers generally arrive within 1 business day per § 675s BGB), but the due date as stated by the creditor's agent is 12.01.2027 itself.\",\"due_date\":\"2027-01-12\",\"confidence\":\"high\",\"amount\":182.7}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a collection demand from a private debt-collection agency (Inkassounternehmen) on behalf of a gym, not from a court or authority; it carries no formal legal remedy instructions (Rechtsbehelfsbelehrung) and no deemed-delivery or statutory period rules apply — the date is simply the one the creditor's agent set.\",\"The letter itself invites the recipient, if membership was cancelled in time or the amount already paid, to send proof instead of paying again — check your own records (cancellation confirmation, bank statements) before transferring any money, since part of the claim assumes the membership was not cancelled in time.\",\"Before paying, verify the IBAN and the agency's identity independently (e.g. via the Inkassoregister or by contacting the gym) rather than relying solely on this letter; the account belongs to the debt-collection agency, not the original creditor (Faserkraft Fitness GmbH).\",\"The letter mentions recommending judicial debt collection ('gerichtlich geltend zu machen') if payment is not received, a standard pressure element in dunning letters; this does not itself change the stated due date.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Forderungsmanagement Musterplissee GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FP-26-118 774"
+        }
+      ],
+      "amounts": [
+        182.7
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding gym membership debt (collection claim)",
+          "quote": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto.",
+          "computation": "The letter states a fixed calendar date for payment: 12.01.2027 (a Tuesday, not a Sunday/public holiday in NW or nationwide), and specifies that receipt of the money in the agency's account is what counts, not the date the transfer is sent. No statutory deemed-delivery or BGB period-counting rule applies here because this is a private contractual/collection demand, not an authority's decision — the date is taken as written. To meet it in practice, the payer should initiate the transfer about one business day earlier (SEPA transfers generally arrive within 1 business day per § 675s BGB), but the due date as stated by the creditor's agent is 12.01.2027 itself.",
+          "due_date": "2027-01-12",
+          "confidence": "high",
+          "amount": 182.7
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a collection demand from a private debt-collection agency (Inkassounternehmen) on behalf of a gym, not from a court or authority; it carries no formal legal remedy instructions (Rechtsbehelfsbelehrung) and no deemed-delivery or statutory period rules apply — the date is simply the one the creditor's agent set.",
+        "The letter itself invites the recipient, if membership was cancelled in time or the amount already paid, to send proof instead of paying again — check your own records (cancellation confirmation, bank statements) before transferring any money, since part of the claim assumes the membership was not cancelled in time.",
+        "Before paying, verify the IBAN and the agency's identity independently (e.g. via the Inkassoregister or by contacting the gym) rather than relying solely on this letter; the account belongs to the debt-collection agency, not the original creditor (Faserkraft Fitness GmbH).",
+        "The letter mentions recommending judicial debt collection ('gerichtlich geltend zu machen') if payment is not received, a standard pressure element in dunning letters; this does not itself change the stated due date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3966,
+      "cache_read_tokens": 27974,
+      "cache_creation_tokens": 6335,
+      "cost_usd": 0.07060680000000001,
+      "duration_ms": 40238,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-01-12",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-19",
+            "legal_basis": "vertragliche Zahlungsaufforderung (Inkasso)",
+            "text": "Begleichen Sie die Gesamtforderung bitte bis zum 12.01.2027; maßgeblich ist der Eingang des Geldes auf unserem Konto."
+          },
+          "document_date": "2026-12-19",
+          "sender_kind": "company",
+          "sender_name": "Forderungsmanagement Musterplissee GmbH",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-12\",\"weekday\":\"Tuesday\",\"send_by\":\"2027-01-11\",\"summary\":\"The date given is Tue 12 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The date given is Tue 12 Jan 2027\",\"date\":\"2027-01-12\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"},{\"label\":\"Send by Mon 11 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-11\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-19\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"recipient_region: a payment to a company or person is made where the payer lives (§§ 269, 270 Abs. 4 BGB), so that Land's holidays apply\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE72 3705 0198 0005 5701 20"
+        },
+        "result": "{\"iban\":\"DE72 3705 0198 0005 5701 20\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37050198\"},\"account_number\":\"0005570120\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

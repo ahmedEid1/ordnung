@@ -1,0 +1,91 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a4957514c9f4c4462f846daee6595ca33dabff5ec1e9f02a4dd657fbfd1e717c\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:04:14+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Fluorit Labs GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Personal-ID\",\"value\":\"FL-0193\"}],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Employment ends (probationary termination)\",\"quote\":\"Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.\",\"computation\":\"The letter gives an explicit calendar date for the end of the employment relationship ('zum 31.12.2026'); no period calculation is required, this is simply the stated last day of employment.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit\",\"quote\":\"Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.\",\"computation\":\"Mira gained knowledge of the termination date on 17.12.2026 (Thursday), the day of personal delivery. Because less than three months remain until the employment ends (17.12.2026 → 31.12.2026), §38 Abs. 1 SGB III obliges registration as 'arbeitsuchend' within three days of that knowledge. Per §187 Abs. 1 BGB the day of the triggering event (17.12.) is excluded, so counting starts 18.12. (day 1, Fri), 19.12. (day 2, Sat), 20.12. (day 3, Sun). As the third day falls on a Sunday, §193 BGB moves the deadline to the next business day, Monday 21.12.2026.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage if contesting the dismissal\",\"quote\":\"Persönlich übergeben am 17.12.2026 um 16:10 Uhr im Besprechungsraum „Quarz“; Empfang quittiert.\",\"computation\":\"The termination was validly delivered (Zugang) on 17.12.2026 (Thursday) by personal handover with receipt confirmed. Although this letter contains no Rechtsbehelfsbelehrung, §4 Satz 1 KSchG gives an employee three weeks from Zugang of any dismissal to file a Kündigungsschutzklage if they wish to contest its validity, regardless of whether the general KSchG waiting period (6 months) has been met. Under §188 Abs. 2 BGB (in conjunction with §187 Abs. 1 BGB), a weeks-period triggered by an event ends on the day in the last week that, by name, corresponds to the day of the triggering event (Thursday). Three weeks after Thursday 17.12.2026 is Thursday 07.01.2027, which is not a Saturday, Sunday or Berlin public holiday, so the deadline stands at 07.01.2027.\",\"due_date\":\"2027-01-07\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Receive qualified reference (Arbeitszeugnis) with final payslip\",\"quote\":\"Ein qualifiziertes Arbeitszeugnis schicken wir dir mit der letzten Gehaltsabrechnung.\",\"computation\":\"The letter only promises the reference will accompany the final payslip ('mit der letzten Gehaltsabrechnung') without stating when that payslip will be issued; no concrete calendar date can be derived from the text, so the due date is left undetermined.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter urges immediate 'arbeitsuchend' registration; this is a statutory duty under §38 SGB III with a 3-day deadline after learning of the termination date, which (after the weekend extension) fell on 21.12.2026 — already past as of today (23.12.2026); immediate registration with the Agentur für Arbeit is urgently advised if not yet done.\",\"This letter contains no formal Rechtsbehelfsbelehrung, but under §4 KSchG any challenge to the validity of this termination (Kündigungsschutzklage) must reach the labour court within three weeks of delivery (by 07.01.2027), irrespective of whether the general dismissal-protection law otherwise applies during the probationary period; consult a lawyer promptly if contesting the dismissal is desired.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Fluorit Labs GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Personal-ID",
+          "value": "FL-0193"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Employment ends (probationary termination)",
+          "quote": "Wir kündigen es hiermit innerhalb der vereinbarten Probezeit mit der Frist von zwei Wochen zum 31.12.2026.",
+          "computation": "The letter gives an explicit calendar date for the end of the employment relationship ('zum 31.12.2026'); no period calculation is required, this is simply the stated last day of employment.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking (arbeitsuchend) with the Agentur für Arbeit",
+          "quote": "Bitte denk daran, dich sofort bei der Agentur für Arbeit arbeitsuchend zu melden – das geht auch online.",
+          "computation": "Mira gained knowledge of the termination date on 17.12.2026 (Thursday), the day of personal delivery. Because less than three months remain until the employment ends (17.12.2026 → 31.12.2026), §38 Abs. 1 SGB III obliges registration as 'arbeitsuchend' within three days of that knowledge. Per §187 Abs. 1 BGB the day of the triggering event (17.12.) is excluded, so counting starts 18.12. (day 1, Fri), 19.12. (day 2, Sat), 20.12. (day 3, Sun). As the third day falls on a Sunday, §193 BGB moves the deadline to the next business day, Monday 21.12.2026.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage if contesting the dismissal",
+          "quote": "Persönlich übergeben am 17.12.2026 um 16:10 Uhr im Besprechungsraum „Quarz“; Empfang quittiert.",
+          "computation": "The termination was validly delivered (Zugang) on 17.12.2026 (Thursday) by personal handover with receipt confirmed. Although this letter contains no Rechtsbehelfsbelehrung, §4 Satz 1 KSchG gives an employee three weeks from Zugang of any dismissal to file a Kündigungsschutzklage if they wish to contest its validity, regardless of whether the general KSchG waiting period (6 months) has been met. Under §188 Abs. 2 BGB (in conjunction with §187 Abs. 1 BGB), a weeks-period triggered by an event ends on the day in the last week that, by name, corresponds to the day of the triggering event (Thursday). Three weeks after Thursday 17.12.2026 is Thursday 07.01.2027, which is not a Saturday, Sunday or Berlin public holiday, so the deadline stands at 07.01.2027.",
+          "due_date": "2027-01-07",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Receive qualified reference (Arbeitszeugnis) with final payslip",
+          "quote": "Ein qualifiziertes Arbeitszeugnis schicken wir dir mit der letzten Gehaltsabrechnung.",
+          "computation": "The letter only promises the reference will accompany the final payslip ('mit der letzten Gehaltsabrechnung') without stating when that payslip will be issued; no concrete calendar date can be derived from the text, so the due date is left undetermined.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter urges immediate 'arbeitsuchend' registration; this is a statutory duty under §38 SGB III with a 3-day deadline after learning of the termination date, which (after the weekend extension) fell on 21.12.2026 — already past as of today (23.12.2026); immediate registration with the Agentur für Arbeit is urgently advised if not yet done.",
+        "This letter contains no formal Rechtsbehelfsbelehrung, but under §4 KSchG any challenge to the validity of this termination (Kündigungsschutzklage) must reach the labour court within three weeks of delivery (by 07.01.2027), irrespective of whether the general dismissal-protection law otherwise applies during the probationary period; consult a lawyer promptly if contesting the dismissal is desired."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 14563,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1983,
+      "cost_usd": 0.1543116,
+      "duration_ms": 147090,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

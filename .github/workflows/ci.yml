@@ -1,37 +1,223 @@
+# Checks a change: on every pull request and on main. What can change without one (the newest packages, macOS, the
+# real Claude Code, the rules' age) is checked in weekly.yml.
 name: CI
+
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  # only a pull request's older run is cancelled: release.yml needs the run on main to have passed
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  python:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
-      - run: uv sync --locked
-      - run: uv run ruff check
-      - run: uv run ruff format --check
-      - run: uv run mypy
-      - run: uv run pytest
-  web:
+        with: { python-version: "3.12", activate-environment: true }
+      - run: uv pip install -e ".[dev]" -c constraints.txt
+      - run: .venv/bin/ruff check src tests scripts evals
+      - run: .venv/bin/ruff format --check src tests scripts evals
+      - run: .venv/bin/mypy
+
+  backend:
+    name: Backend (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          # the oldest Python with the lowest version of every direct dependency (openapi.json is the pinned FastAPI's)
+          - python: "3.11"
+            versions: --resolution lowest-direct
+            options: --deselect tests/test_openapi_contract.py::test_web_openapi_json_is_current
+          - { python: "3.12", versions: -c constraints.txt, options: --cov=ordnung }
+          - { python: "3.13", versions: -c constraints.txt }
+          - { python: "3.14", versions: -c constraints.txt }
+    env:
+      # on 3.12 the tests of the real Tesseract must run; the others test it missing
+      ORDNUNG_REQUIRE_TESSERACT: ${{ matrix.python == '3.12' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "${{ matrix.python }}", activate-environment: true }
+      - run: uv pip install -e ".[dev]" ${{ matrix.versions }}
+      - name: Install Tesseract with German
+        if: matrix.python == '3.12'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-deu
+      - name: Tests
+        run: .venv/bin/pytest -m "not slow" -n auto --dist loadfile ${{ matrix.options }}
+      - name: Coverage floors of hand-off sync and phone access
+        if: matrix.python == '3.12'
+        run: |
+          .venv/bin/coverage report --include='*/ordnung/sync/*' --skip-covered --fail-under=85
+          .venv/bin/coverage report --include='*/ordnung/phone/*' --skip-covered --fail-under=89
+      - name: Demo rebuilds identically
+        run: .venv/bin/ordnung demo --check
+
+  slow:
+    name: Slow tests
+    # pinned: the samples regenerate byte for byte only with Ubuntu 24.04's Python 3.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ORDNUNG_REQUIRE_SAMPLES: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "3.12", activate-environment: true }
+      - run: uv pip install -e ".[dev]" -c constraints.txt
+      - run: .venv/bin/pytest -m slow -n auto --dist loadfile --durations=15
+      - name: Rules engine keeps 100 % line and branch coverage
+        run: .venv/bin/pytest tests/test_rules_*.py --cov=ordnung.rules --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=100
+
+  benchmarks:
+    name: Benchmarks replayed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "3.12", activate-environment: true }
+      - run: uv pip install -e ".[dev]" -c constraints.txt
+      - name: Every recorded split keeps its right dates, none dangerously late (no model calls)
+        # regression gates, never published numbers (docs/evals.md). holdout5's 0.991 is all but the letter set aside
+        run: |
+          .venv/bin/ordnung eval --min-accuracy 1.0 --max-dangerous-late 0
+          replay() { .venv/bin/ordnung eval --conditions ordnung --max-dangerous-late 0 --quiet "$@"; }
+          for split in dev dev2 holdout holdout2 holdout3; do replay --split $split --min-accuracy 1.0; done
+          for split in holdout4 newkinds; do replay --split $split --repeat 1 --min-accuracy 1.0; done
+          for read in 1 2 3; do
+            replay --split holdout5 --repeat $read --min-accuracy 0.991
+            replay --split newkinds2 --repeat $read --min-accuracy 1.0
+          done
+      - name: The evaluation's README block, report and chart match the results files
+        run: .venv/bin/python -m evals.summary --check
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with:
-          node-version: 24
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
-      - run: npm run check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: node scripts/source-hash.mjs --check ../src/ordnung/web/dist/build-info.json
       - run: npm run build
+      - name: The committed web build is byte for byte the one its sources make
+        run: |
+          git diff --exit-code --stat -- ../src/ordnung/web/dist
+          test -z "$(git status --porcelain -- ../src/ordnung/web/dist)"
+
+  e2e:
+    name: End-to-end (${{ matrix.group }} ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # the groups of web/e2e/env.ts; the layout guards take 24 minutes, so they run in four parts
+        include:
+          - { group: demo, shard: 1/1 }
+          - { group: sweep, shard: 1/1 }
+          - { group: layout, shard: 1/4 }
+          - { group: layout, shard: 2/4 }
+          - { group: layout, shard: 3/4 }
+          - { group: layout, shard: 4/4 }
+          - { group: real, shard: 1/1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "3.12", activate-environment: true }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: uv pip install -e ".[dev]" -c constraints.txt
+      - run: cd web && npm ci && npx playwright install --only-shell chromium
+      - name: Tests that need Python and Node
+        if: matrix.group == 'real'
+        env:
+          ORDNUNG_REQUIRE_MOCK_CHECK: "1"
+        run: >-
+          .venv/bin/pytest -q tests/test_mock_numbers.py
+          tests/test_repo_hygiene.py::test_a_web_build_ships_the_licence_of_every_package_it_bundles
+          tests/test_ci_workflow.py::test_every_end_to_end_test_runs_in_exactly_one_leg
+      - name: Install Tesseract with German
+        if: matrix.group == 'real'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-deu
+      - name: Playwright
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+          ORDNUNG_E2E_OCR: "on"
+          ORDNUNG_REQUIRE_TESSERACT: "1"
+        run: cd web && npm run e2e -- --shard=${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ strategy.job-index }}
+          path: |
+            web/playwright-report
+            web/test-results
+
+  wheel:
+    name: Wheel installs and runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "3.12" }
+      - name: Build sdist and wheel
+        run: uv build --build-constraints build-constraints.txt --require-hashes
+      - name: The description renders on PyPI
+        run: uvx --from 'twine==7.0.0' twine check --strict dist/*
+      - name: The wheel carries the built web app
+        run: unzip -l dist/ordnung-*.whl | grep -q " ordnung/web/dist/index.html$"
+      - name: Install the wheel into a clean venv and run it (outside the checkout)
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/ordnung/__init__.py)
+          uv venv "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/ordnung-*.whl -c constraints.txt
+          cd "$RUNNER_TEMP"
+          reported=$("$RUNNER_TEMP/wheel/bin/ordnung" --version) && echo "$reported"
+          test "$reported" = "ordnung $version"
+          "$RUNNER_TEMP/wheel/bin/ordnung" demo --check
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with: { python-version: "3.12", activate-environment: true }
+      - run: uv pip install -e ".[dev]" -c constraints.txt
+      - run: python scripts/check_system.py
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: make audit

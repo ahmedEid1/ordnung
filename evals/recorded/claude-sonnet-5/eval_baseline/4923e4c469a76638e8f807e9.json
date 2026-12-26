@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d5fc4acdfb03198101076b1e06b84ef6d05d6c24bfbf9f958692b9610fd328b0\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2025-11-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-tax_assessment-C1"
+    ],
+    "prompt_head": "Today is Saturday, 2025-11-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docum",
+    "recorded_at": "2026-12-22T11:21:38+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[7012,0,767],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielhausen\",\"document_date\":\"2025-10-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"31/217/40955\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the 2024 income tax assessment\",\"quote\":\"Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids beim Finanzamt Beispielhausen, Am Musterwall 7, 31134 Beispielhausen, schriftlich oder elektronisch einzulegen oder dort zur Niederschrift zu erklären.\",\"computation\":\"Letter dated and posted Mon 27.10.2025 (no later posting date stated, so the letter's own date is used as the posting day). § 122 Abs. 2 Nr. 1 AO: a posted tax notice is deemed delivered on the 4th day after posting (posted after 1 Jan 2025). Counting 4 calendar days from 27.10.2025: 28, 29, 30, 31 Oct 2025 -> nominal delivery day Fri 31.10.2025. However 31 October is Reformationstag, a statutory public holiday in Niedersachsen, which holds both where the taxpayer lives (NI) and where the Finanzamt Beispielhausen sits (also NI, Niedersächsische Steuerverwaltung). Per § 108 Abs. 3 AO (BFH IX R 68/98), since the 4th day falls on a holiday, delivery moves to the next working day: Sat 1 Nov and Sun 2 Nov are not working days, so delivery is deemed to occur on Mon 03.11.2025. The one-month Einspruch period of § 355 Abs. 1 AO then runs from 03.11.2025 (not counted itself) to the same day number of the following month: 03.12.2025 (Wednesday), which is not a Saturday, Sunday or holiday in Niedersachsen, so no further shift under § 108 Abs. 3 AO applies.\",\"due_date\":\"2025-12-03\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The nominal 4th-day delivery date (31.10.2025) fell on Reformationstag, a public holiday in Niedersachsen that applies both to the taxpayer's residence and the Finanzamt's seat, so delivery was shifted to the next working day (03.11.2025) under § 108 Abs. 3 AO; please verify the exact posting date if you have independent evidence of a later actual delivery.\"]}",
+    "data": {
+      "amounts": [
+        7012,
+        0,
+        767
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielhausen",
+      "document_date": "2025-10-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "31/217/40955"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the 2024 income tax assessment",
+          "quote": "Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids beim Finanzamt Beispielhausen, Am Musterwall 7, 31134 Beispielhausen, schriftlich oder elektronisch einzulegen oder dort zur Niederschrift zu erklären.",
+          "computation": "Letter dated and posted Mon 27.10.2025 (no later posting date stated, so the letter's own date is used as the posting day). § 122 Abs. 2 Nr. 1 AO: a posted tax notice is deemed delivered on the 4th day after posting (posted after 1 Jan 2025). Counting 4 calendar days from 27.10.2025: 28, 29, 30, 31 Oct 2025 -> nominal delivery day Fri 31.10.2025. However 31 October is Reformationstag, a statutory public holiday in Niedersachsen, which holds both where the taxpayer lives (NI) and where the Finanzamt Beispielhausen sits (also NI, Niedersächsische Steuerverwaltung). Per § 108 Abs. 3 AO (BFH IX R 68/98), since the 4th day falls on a holiday, delivery moves to the next working day: Sat 1 Nov and Sun 2 Nov are not working days, so delivery is deemed to occur on Mon 03.11.2025. The one-month Einspruch period of § 355 Abs. 1 AO then runs from 03.11.2025 (not counted itself) to the same day number of the following month: 03.12.2025 (Wednesday), which is not a Saturday, Sunday or holiday in Niedersachsen, so no further shift under § 108 Abs. 3 AO applies.",
+          "due_date": "2025-12-03",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The nominal 4th-day delivery date (31.10.2025) fell on Reformationstag, a public holiday in Niedersachsen that applies both to the taxpayer's residence and the Finanzamt's seat, so delivery was shifted to the next working day (03.11.2025) under § 108 Abs. 3 AO; please verify the exact posting date if you have independent evidence of a later actual delivery."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3246,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 2245,
+      "cost_usd": 0.044311,
+      "duration_ms": 32543,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"91bb2a4788ae171e932ec45c150b1494d7974393bb5ab0e37838d6ea2456f2c3\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-09-18\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-fine_bussgeld-A1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-18 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T17:55:28+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[98.5],\"contract\":null,\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Dieser Bußgeldbescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach Zustellung schriftlich oder zur Niederschrift bei der oben bezeichneten Verwaltungsbehörde Einspruch einlegen.\",\"computation\":\"Formal delivery (Postzustellungsurkunde) is documented on the scanned envelope: 'zugestellt am 17.09.2026' (Thursday). For formal delivery the date written on the envelope is the delivery day itself, with no days added and the 4-day deemed-delivery rule does not apply. The two-week Einspruch period under § 67 OWiG runs from service; under § 187 Abs. 1 BGB the day of service (17.09.2026) is not counted, so the period starts 18.09.2026 and a two-week period ends on the same weekday two weeks later: Thursday 01.10.2026. 01.10.2026 is not a Saturday, Sunday or public holiday in Bayern, so the date stands (no shift under § 193 BGB needed).\",\"due_date\":\"2026-10-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (Geldbuße, Gebühr, Auslagen)\",\"quote\":\"Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.\",\"computation\":\"Payment is due two weeks after the decision becomes final (Rechtskraft), which only occurs if no Einspruch is filed within the objection period ending 01.10.2026 (see other item). Assuming no objection is lodged, Rechtskraft sets in on the following day, 02.10.2026. Under § 187 Abs. 1 BGB that day is not counted, so the two-week payment period starts 03.10.2026 and ends on the same weekday two weeks later: Friday 16.10.2026. 16.10.2026 is not a weekend day or public holiday in Bayern, so it stands. This date is contingent on no Einspruch being filed and is therefore uncertain.\",\"due_date\":\"2026-10-16\",\"confidence\":\"low\",\"amount\":98.5}],\"kind\":\"fine\",\"sender_name\":\"Stadt Musterau – Bußgeldstelle\",\"document_date\":\"2026-09-14\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BG-2026-114502\"},{\"label\":\"Kennzeichen\",\"value\":\"RO-JM 318\"}],\"remedy_type\":\"einspruch\",\"warnings\":[\"The letter's own date is 14.09.2026, but a scanned copy of the delivery envelope (Postzustellungsurkunde) on page 2 shows 'zugestellt am 17.09.2026'; this formal-delivery date, not the letter's date or any 3rd/4th-day deemed-delivery rule, was used as the start of the two-week Einspruch period, per the rules for yellow-envelope formal service.\",\"The payment deadline ('zwei Wochen nach Rechtskraft') is contingent: it only applies if no Einspruch is filed by 01.10.2026. The computed payment due date of 16.10.2026 assumes no objection is lodged and the decision becomes final the day after the objection period ends; if an Einspruch is filed, this payment obligation does not apply as stated.\",\"The letter asks for payment by bank transfer to the IBAN and account printed in the letterhead (Sparkasse Musterau); verify these bank details independently before paying, as a precaution against payment-redirection fraud.\"]}",
+    "data": {
+      "amounts": [
+        98.5
+      ],
+      "contract": null,
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Dieser Bußgeldbescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach Zustellung schriftlich oder zur Niederschrift bei der oben bezeichneten Verwaltungsbehörde Einspruch einlegen.",
+          "computation": "Formal delivery (Postzustellungsurkunde) is documented on the scanned envelope: 'zugestellt am 17.09.2026' (Thursday). For formal delivery the date written on the envelope is the delivery day itself, with no days added and the 4-day deemed-delivery rule does not apply. The two-week Einspruch period under § 67 OWiG runs from service; under § 187 Abs. 1 BGB the day of service (17.09.2026) is not counted, so the period starts 18.09.2026 and a two-week period ends on the same weekday two weeks later: Thursday 01.10.2026. 01.10.2026 is not a Saturday, Sunday or public holiday in Bayern, so the date stands (no shift under § 193 BGB needed).",
+          "due_date": "2026-10-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (Geldbuße, Gebühr, Auslagen)",
+          "quote": "Bitte zahlen Sie den Gesamtbetrag spätestens zwei Wochen nach Rechtskraft unter Angabe des Aktenzeichens auf das unten genannte Konto.",
+          "computation": "Payment is due two weeks after the decision becomes final (Rechtskraft), which only occurs if no Einspruch is filed within the objection period ending 01.10.2026 (see other item). Assuming no objection is lodged, Rechtskraft sets in on the following day, 02.10.2026. Under § 187 Abs. 1 BGB that day is not counted, so the two-week payment period starts 03.10.2026 and ends on the same weekday two weeks later: Friday 16.10.2026. 16.10.2026 is not a weekend day or public holiday in Bayern, so it stands. This date is contingent on no Einspruch being filed and is therefore uncertain.",
+          "due_date": "2026-10-16",
+          "confidence": "low",
+          "amount": 98.5
+        }
+      ],
+      "kind": "fine",
+      "sender_name": "Stadt Musterau – Bußgeldstelle",
+      "document_date": "2026-09-14",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BG-2026-114502"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "RO-JM 318"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "warnings": [
+        "The letter's own date is 14.09.2026, but a scanned copy of the delivery envelope (Postzustellungsurkunde) on page 2 shows 'zugestellt am 17.09.2026'; this formal-delivery date, not the letter's date or any 3rd/4th-day deemed-delivery rule, was used as the start of the two-week Einspruch period, per the rules for yellow-envelope formal service.",
+        "The payment deadline ('zwei Wochen nach Rechtskraft') is contingent: it only applies if no Einspruch is filed by 01.10.2026. The computed payment due date of 16.10.2026 assumes no objection is lodged and the decision becomes final the day after the objection period ends; if an Einspruch is filed, this payment obligation does not apply as stated.",
+        "The letter asks for payment by bank transfer to the IBAN and account printed in the letterhead (Sparkasse Musterau); verify these bank details independently before paying, as a precaution against payment-redirection fraud."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4111,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2541,
+      "cost_usd": 0.054431799999999995,
+      "duration_ms": 38983,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

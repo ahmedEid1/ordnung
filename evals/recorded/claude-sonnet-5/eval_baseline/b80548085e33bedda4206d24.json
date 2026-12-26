@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"7fa7f07c0bba1218f65e6f105056933a754face75ce37e36279a335b52937f87\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-22T18:01:15+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[149.05],\"contract\":null,\"kind\":\"rent_lease\",\"sender_name\":\"Hausverwaltung Schlehdorn & Partner\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mieterkonto\",\"value\":\"SP-2210-04\"}],\"remedy_type\":\"none\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the operating cost back-payment (Nachzahlung)\",\"quote\":\"Den Nachzahlungsbetrag von 149,05 € überweisen Sie bitte bis zum 29.01.2027 auf das unten genannte Konto; geben Sie dabei Ihr Mieterkonto an.\",\"computation\":\"The letter prints a fixed calendar due date, 'bis zum 29.01.2027', for the back-payment. This is a private landlord/management company's deadline, so it applies as written. 29 January 2027 is a Friday and not a public holiday in Hessen, so no weekend/holiday adjustment under § 193 BGB is needed.\",\"due_date\":\"2027-01-29\",\"confidence\":\"high\",\"amount\":149.05},{\"kind\":\"deadline\",\"title\":\"Object to the 2025 operating cost statement (Betriebskostenabrechnung)\",\"quote\":\"Einwände gegen die Abrechnung teilen Sie uns bitte schriftlich mit; das Gesetz gibt Ihnen dafür Zeit bis zum Ablauf des zwölften Monats, nachdem Ihnen diese Abrechnung zugegangen ist.\",\"computation\":\"The letter itself states the exact delivery/arrival day: 'Durch Botin zugestellt: Einwurf in Ihren Briefkasten am Freitag, 18.12.2026, 9:20 Uhr', which matches the letter's own date, so this is the day of arrival (Zugang) under § 130 BGB. Under § 556 Abs. 3 BGB the tenant must raise objections to an operating cost statement within twelve months after it reached them. The arrival day itself is not counted (§ 187 Abs. 1 BGB); twelve months later on the same day-of-month gives 18.12.2027. Checking the weekday: 18.12.2026 is a Friday (as stated); 2027 is not a leap year, so 365 days later the weekday advances by one, making 18.12.2027 a Saturday. Since this is a declaration/objection deadline, § 193 BGB moves it to the next working day, Monday 20.12.2027, which is not a public holiday in Hessen.\",\"due_date\":\"2027-12-20\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        149.05
+      ],
+      "contract": null,
+      "kind": "rent_lease",
+      "sender_name": "Hausverwaltung Schlehdorn & Partner",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mieterkonto",
+          "value": "SP-2210-04"
+        }
+      ],
+      "remedy_type": "none",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the operating cost back-payment (Nachzahlung)",
+          "quote": "Den Nachzahlungsbetrag von 149,05 € überweisen Sie bitte bis zum 29.01.2027 auf das unten genannte Konto; geben Sie dabei Ihr Mieterkonto an.",
+          "computation": "The letter prints a fixed calendar due date, 'bis zum 29.01.2027', for the back-payment. This is a private landlord/management company's deadline, so it applies as written. 29 January 2027 is a Friday and not a public holiday in Hessen, so no weekend/holiday adjustment under § 193 BGB is needed.",
+          "due_date": "2027-01-29",
+          "confidence": "high",
+          "amount": 149.05
+        },
+        {
+          "kind": "deadline",
+          "title": "Object to the 2025 operating cost statement (Betriebskostenabrechnung)",
+          "quote": "Einwände gegen die Abrechnung teilen Sie uns bitte schriftlich mit; das Gesetz gibt Ihnen dafür Zeit bis zum Ablauf des zwölften Monats, nachdem Ihnen diese Abrechnung zugegangen ist.",
+          "computation": "The letter itself states the exact delivery/arrival day: 'Durch Botin zugestellt: Einwurf in Ihren Briefkasten am Freitag, 18.12.2026, 9:20 Uhr', which matches the letter's own date, so this is the day of arrival (Zugang) under § 130 BGB. Under § 556 Abs. 3 BGB the tenant must raise objections to an operating cost statement within twelve months after it reached them. The arrival day itself is not counted (§ 187 Abs. 1 BGB); twelve months later on the same day-of-month gives 18.12.2027. Checking the weekday: 18.12.2026 is a Friday (as stated); 2027 is not a leap year, so 365 days later the weekday advances by one, making 18.12.2027 a Saturday. Since this is a declaration/objection deadline, § 193 BGB moves it to the next working day, Monday 20.12.2027, which is not a public holiday in Hessen.",
+          "due_date": "2027-12-20",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5359,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2286,
+      "cost_usd": 0.0658918,
+      "duration_ms": 49455,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

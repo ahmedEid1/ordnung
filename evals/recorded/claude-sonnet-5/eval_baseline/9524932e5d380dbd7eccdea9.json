@@ -1,0 +1,109 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a0b9fa6e48baa909eb565a3e308f686d974d0704717b7dd5a87ab48443efae0d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:34:47+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Tanzschule Musterpikee\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"TP-2290\"}],\"amounts\":[39],\"items\":[{\"kind\":\"appointment\",\"title\":\"First evening of the Mittelstufe dance course\",\"quote\":\"Ihr erster Abend ist der 11.01.2027.\",\"computation\":\"The letter states the exact calendar date of the first session: 11.01.2027. No counting or delivery rule is needed; the date is printed directly.\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-07-10\",\"cancel_by\":\"2027-06-10\"},\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Tanzschule Musterpikee",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "TP-2290"
+        }
+      ],
+      "amounts": [
+        39
+      ],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "First evening of the Mittelstufe dance course",
+          "quote": "Ihr erster Abend ist der 11.01.2027.",
+          "computation": "The letter states the exact calendar date of the first session: 11.01.2027. No counting or delivery rule is needed; the date is printed directly.",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-07-10",
+        "cancel_by": "2027-06-10"
+      },
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 6761,
+      "cache_read_tokens": 47010,
+      "cache_creation_tokens": 10671,
+      "cost_usd": 0.119712,
+      "duration_ms": 73545,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-11",
+            "amount": 6,
+            "unit": "months",
+            "nature": "other",
+            "shift_rule": "none",
+            "legal_basis": "§188 Abs. 2 Satz 2, §187 Abs. 2 BGB",
+            "text": "Ihr Vertrag beginnt am 11.01.2027 und hat eine Mindestlaufzeit von sechs Monaten."
+          }
+        },
+        "result": "{\"due_date\":\"2027-07-11\",\"weekday\":\"Sunday\",\"summary\":\"Six months after Mon 11 Jan 2027 is Sun 11 Jul 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 11 Jan 2027\",\"date\":\"2027-01-11\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Six months later: Sun 11 Jul 2027\",\"date\":\"2027-07-11\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "NW"
+        },
+        "result": "{\"year\":2027,\"region\":\"NW\",\"calendar\":\"Nordrhein-Westfalen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-11-01\",\"weekday\":\"Monday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-07-10",
+            "amount": -1,
+            "unit": "months",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "§187 Abs. 1, §188 Abs. 2 BGB (Rückwärtsfristberechnung)",
+            "text": "Sie können ihn mit einer Frist von einem Monat zum Ende der Mindestlaufzeit kündigen."
+          }
+        },
+        "result": "{\"due_date\":\"2027-06-10\",\"weekday\":\"Thursday\",\"send_by\":\"2027-06-04\",\"safe_date\":\"2027-06-10\",\"summary\":\"One month before Sat 10 Jul 2027 is Thu 10 Jun 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Sat 10 Jul 2027: it must arrive by Thu 10 Jun 2027\",\"date\":\"2027-06-10\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Fri 4 Jun 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-06-04\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

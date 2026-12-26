@@ -1,0 +1,119 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"397ace927b5e99981697e38ad9066e1b20bf23c42a713253551300d944033f2d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:51:39+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Autohaus Beispielstrick GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AS-26-7710\"},{\"label\":\"FIN\",\"value\":\"…4471\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Pick up the new car\",\"quote\":\"Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.\",\"computation\":\"The letter is dated Mon 21.12.2026 and the period runs 'ab dem Datum dieses Schreibens', so counting starts the day after per § 187 Abs. 1 BGB, i.e. 22.12.2026 is day 1. Werktage are defined by the letter itself as Monday-Saturday excluding public holidays. Counting 9 such Werktage forward from 21.12.2026, skipping Fri 25.12 (1. Weihnachtstag), Sat 26.12 (2. Weihnachtstag), Sun 27.12, Fri 01.01.2027 (Neujahr) and Sundays: the 9th Werktag lands on Monday 04.01.2027. This was verified with the rules engine and is identical whether NRW's or the (fictional) seat's holiday calendar is used.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Storage fee (Standgeld) starts accruing after pickup deadline\",\"quote\":\"Danach stellen wir für die Unterbringung nach Ihrem Kaufvertrag ein Standgeld in Rechnung.\",\"computation\":\"The letter states that after the 9-Werktage pickup period expires, a storage fee (Standgeld) under the purchase contract's terms will be charged. No amount or separate date is given; the consequence begins the day after the pickup deadline computed above (04.01.2027), i.e. from 05.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The storage fee (Standgeld) amount and rate are not stated in this letter; they are set 'nach Ihrem Kaufvertrag' (per the original purchase contract AS-26-7710), which the person should check.\",\"The sender's printed seat (97076 Musterwürzwirk) is a fictional place name with no identifiable real German Land; the pickup due date was verified identical whether NRW's or a plausible seat-Land holiday calendar is used, so this does not change the result.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Autohaus Beispielstrick GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AS-26-7710"
+        },
+        {
+          "label": "FIN",
+          "value": "…4471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Pick up the new car",
+          "quote": "Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.",
+          "computation": "The letter is dated Mon 21.12.2026 and the period runs 'ab dem Datum dieses Schreibens', so counting starts the day after per § 187 Abs. 1 BGB, i.e. 22.12.2026 is day 1. Werktage are defined by the letter itself as Monday-Saturday excluding public holidays. Counting 9 such Werktage forward from 21.12.2026, skipping Fri 25.12 (1. Weihnachtstag), Sat 26.12 (2. Weihnachtstag), Sun 27.12, Fri 01.01.2027 (Neujahr) and Sundays: the 9th Werktag lands on Monday 04.01.2027. This was verified with the rules engine and is identical whether NRW's or the (fictional) seat's holiday calendar is used.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Storage fee (Standgeld) starts accruing after pickup deadline",
+          "quote": "Danach stellen wir für die Unterbringung nach Ihrem Kaufvertrag ein Standgeld in Rechnung.",
+          "computation": "The letter states that after the 9-Werktage pickup period expires, a storage fee (Standgeld) under the purchase contract's terms will be charged. No amount or separate date is given; the consequence begins the day after the pickup deadline computed above (04.01.2027), i.e. from 05.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The storage fee (Standgeld) amount and rate are not stated in this letter; they are set 'nach Ihrem Kaufvertrag' (per the original purchase contract AS-26-7710), which the person should check.",
+        "The sender's printed seat (97076 Musterwürzwirk) is a fictional place name with no identifiable real German Land; the pickup due date was verified identical whether NRW's or a plausible seat-Land holiday calendar is used, so this does not change the result."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 3561,
+      "cache_read_tokens": 39458,
+      "cache_creation_tokens": 6449,
+      "cost_usd": 0.0693136,
+      "duration_ms": 32824,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 9,
+            "unit": "werktage",
+            "anchor": "document_date",
+            "anchor_date": "2026-12-21",
+            "nature": "other",
+            "text": "Bitte holen Sie den Wagen binnen 9 Werktagen ab dem Datum dieses Schreibens bei uns ab; Werktage sind Montag bis Samstag mit Ausnahme der Feiertage.",
+            "legal_basis": null
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "company",
+          "sender_name": "Autohaus Beispielstrick GmbH",
+          "region": "BY",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"summary\":\"9 working days (Mon–Sat) after the letter's date (Mon 21 Dec 2026) is Mon 4 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"9 working days (Mon–Sat) later: Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"unit_werktage\",\"citation\":\"BGH VIII ZR 206/04\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_werktage\",\"title\":\"Counting working days (Werktage)\",\"citation\":\"BGH VIII ZR 206/04\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=27.04.2005&Aktenzeichen=VIII+ZR+206/04\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"holiday_calendar\":\"Bayern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-21",
+          "days": 9,
+          "day_type": "werktage",
+          "region": "BY"
+        },
+        "result": "{\"start\":\"2026-12-21\",\"days\":9,\"day_type\":\"werktage\",\"date\":\"2027-01-04\",\"weekday\":\"Monday\",\"skipped\":[{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"reason\":\"Neujahr\"},{\"date\":\"2027-01-03\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Werktage: Monday to Saturday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Bayern\",\"note\":\"Only holidays of the whole Land are counted. Left out because they hold only in parts of it: Assumption Day (15 August) in communities with more Catholic than Protestant residents (as the Landesamt für Statistik lists them; Munich among them) and the Augsburg Peace Festival (8 August) in Augsburg. Where one of them applies, a date counted forward can only come out earlier than the real one, but a date counted backwards (a send-by date, negative working days) can come out a day late.\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-21",
+          "days": 9,
+          "day_type": "werktage",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-12-21\",\"days\":9,\"day_type\":\"werktage\",\"date\":\"2027-01-04\",\"weekday\":\"Monday\",\"skipped\":[{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"reason\":\"Neujahr\"},{\"date\":\"2027-01-03\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Werktage: Monday to Saturday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      }
+    ]
+  }
+}

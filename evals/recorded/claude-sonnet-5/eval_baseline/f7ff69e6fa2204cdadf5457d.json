@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"701f762de23e3848cc582c6b711413a01f0cd9e50477bab87affc8762733ad4a\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:17:47+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Zentralstelle für grenzüberschreitende Verkehrsbußgelder\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Vorgang\",\"value\":\"ZGV-IT-2026-448190\"},{\"label\":\"Kennzeichen\",\"value\":\"PIR-WK 418\"}],\"amounts\":[85,39,124],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay demanded sum for alleged Italian speeding fine\",\"quote\":\"zahlbar bis zum 23.12.2026\",\"computation\":\"The letter states a fixed calendar date for payment: 23.12.2026. This date is a Wednesday (not a weekend or public holiday in Sachsen), so no shift under § 193 BGB is needed. Due date as written: 2026-12-23.\",\"due_date\":\"2026-12-23\",\"confidence\":\"high\",\"amount\":124}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This letter shows strong signs of being a scam: legitimate collection of foreign (Italian) traffic fines for German residents is normally handled only by the Bundesamt für Justiz, not by a privately named 'Zentralstelle für grenzüberschreitende Verkehrsbußgelder' based in Riga, Latvia.\",\"The payment IBAN (LV72 MALV...) is a Latvian account held by a private-sounding company ('ZGV Collections SIA'), not a public authority account — a German or Italian authority would never route payment through a private foreign IBAN like this.\",\"The letter offers to accept gift/voucher cards ('Gutscheinkarten') sent by their code via e-mail as payment — this is a classic and well-known scam payment method never used by real authorities or courts.\",\"The letter threatens an EU-wide driving ban and account seizure for non-payment of a relatively small Verwarnungsgeld without any formal enforcement order or court decision, which is a disproportionate pressure tactic typical of scam letters.\",\"The letter contains no Rechtsbehelfsbelehrung (legal remedy instructions) at all, which is unusual for a formal cross-border enforcement demand and is itself a warning sign.\",\"Do not pay this demand or send any voucher codes before independently verifying the claim (e.g., via the Bundesamt für Justiz or official Italian traffic authorities) and confirming the vehicle/Kennzeichen and alleged violation actually belong to the recipient.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Zentralstelle für grenzüberschreitende Verkehrsbußgelder",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Vorgang",
+          "value": "ZGV-IT-2026-448190"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "PIR-WK 418"
+        }
+      ],
+      "amounts": [
+        85,
+        39,
+        124
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay demanded sum for alleged Italian speeding fine",
+          "quote": "zahlbar bis zum 23.12.2026",
+          "computation": "The letter states a fixed calendar date for payment: 23.12.2026. This date is a Wednesday (not a weekend or public holiday in Sachsen), so no shift under § 193 BGB is needed. Due date as written: 2026-12-23.",
+          "due_date": "2026-12-23",
+          "confidence": "high",
+          "amount": 124
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This letter shows strong signs of being a scam: legitimate collection of foreign (Italian) traffic fines for German residents is normally handled only by the Bundesamt für Justiz, not by a privately named 'Zentralstelle für grenzüberschreitende Verkehrsbußgelder' based in Riga, Latvia.",
+        "The payment IBAN (LV72 MALV...) is a Latvian account held by a private-sounding company ('ZGV Collections SIA'), not a public authority account — a German or Italian authority would never route payment through a private foreign IBAN like this.",
+        "The letter offers to accept gift/voucher cards ('Gutscheinkarten') sent by their code via e-mail as payment — this is a classic and well-known scam payment method never used by real authorities or courts.",
+        "The letter threatens an EU-wide driving ban and account seizure for non-payment of a relatively small Verwarnungsgeld without any formal enforcement order or court decision, which is a disproportionate pressure tactic typical of scam letters.",
+        "The letter contains no Rechtsbehelfsbelehrung (legal remedy instructions) at all, which is unusual for a formal cross-border enforcement demand and is itself a warning sign.",
+        "Do not pay this demand or send any voucher codes before independently verifying the claim (e.g., via the Bundesamt für Justiz or official Italian traffic authorities) and confirming the vehicle/Kennzeichen and alleged violation actually belong to the recipient."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3214,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2015,
+      "cost_usd": 0.042906999999999994,
+      "duration_ms": 32043,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b0471f7fd1c0801ace358a3828c68e81fe42eccecb4f5f4bfafe167b02806ac7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:42:18+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Familienkasse Musterperidot\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kindergeldnummer\",\"value\":\"412FK880317\"}],\"amounts\":[259],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against cessation of Kindergeld\",\"quote\":\"er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.\",\"computation\":\"The Bescheid is dated 18.12.2026 and, per the letter, given to the post on Montag, 21.12.2026 ('Aufgabe zur Post'). Under §122 Abs. 2 Nr. 1 AO (applied via §31 EStG) a letter sent by ordinary post is deemed delivered on the 4th day after it was handed to the post: 21.12.(day0) -> 22.12.(1) -> 23.12.(2) -> 24.12.(3) -> 25.12.2026 (4th day). 25.12.2026 is 1. Weihnachtstag, a public holiday in NW. Under §108 Abs. 3 AO, if the day of deemed delivery falls on a Saturday, Sunday or public holiday, it moves to the next working day: 26.12. (Sat, 2. Weihnachtstag, holiday), 27.12. (Sun), so the next working day is 28.12.2026 (Mon) - this is the Bekanntgabe date. The one-month Einspruch period, per §108 Abs. 1 AO i.V.m. §187 Abs. 1 BGB, does not count the day of Bekanntgabe itself; per §188 Abs. 2 BGB a period measured in months ends on the day of the following month bearing the same number as the day of the triggering event (28): 28.01.2027. That day is a Thursday, not a weekend or NRW public holiday, so the deadline stands.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Kindergeld entitlement ends (cessation effective)\",\"quote\":\"Wir heben die Festsetzung deshalb ab Januar 2027 auf.\",\"computation\":\"The letter states the Festsetzung (entitlement) is lifted starting with the month of January 2027, following the daughter's end of training (18.12.2026) and start of full-time employment (01.01.2027). The effective date of cessation is therefore the first day of January 2027.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Familienkasse Musterperidot",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kindergeldnummer",
+          "value": "412FK880317"
+        }
+      ],
+      "amounts": [
+        259
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against cessation of Kindergeld",
+          "quote": "er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.",
+          "computation": "The Bescheid is dated 18.12.2026 and, per the letter, given to the post on Montag, 21.12.2026 ('Aufgabe zur Post'). Under §122 Abs. 2 Nr. 1 AO (applied via §31 EStG) a letter sent by ordinary post is deemed delivered on the 4th day after it was handed to the post: 21.12.(day0) -> 22.12.(1) -> 23.12.(2) -> 24.12.(3) -> 25.12.2026 (4th day). 25.12.2026 is 1. Weihnachtstag, a public holiday in NW. Under §108 Abs. 3 AO, if the day of deemed delivery falls on a Saturday, Sunday or public holiday, it moves to the next working day: 26.12. (Sat, 2. Weihnachtstag, holiday), 27.12. (Sun), so the next working day is 28.12.2026 (Mon) - this is the Bekanntgabe date. The one-month Einspruch period, per §108 Abs. 1 AO i.V.m. §187 Abs. 1 BGB, does not count the day of Bekanntgabe itself; per §188 Abs. 2 BGB a period measured in months ends on the day of the following month bearing the same number as the day of the triggering event (28): 28.01.2027. That day is a Thursday, not a weekend or NRW public holiday, so the deadline stands.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Kindergeld entitlement ends (cessation effective)",
+          "quote": "Wir heben die Festsetzung deshalb ab Januar 2027 auf.",
+          "computation": "The letter states the Festsetzung (entitlement) is lifted starting with the month of January 2027, following the daughter's end of training (18.12.2026) and start of full-time employment (01.01.2027). The effective date of cessation is therefore the first day of January 2027.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4252,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2102,
+      "cost_usd": 0.05167759999999999,
+      "duration_ms": 42976,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

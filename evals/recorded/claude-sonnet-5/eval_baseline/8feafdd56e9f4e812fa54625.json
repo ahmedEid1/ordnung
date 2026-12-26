@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"23de3e6cd27bc548b248070eb8dc804ba2ad867b4e1534b543b7f30fc220f765\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:46:22+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[118,131],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right (reject gas price increase)\",\"quote\":\"Damit die Kündigung wirkt, muss sie vor diesem Datum bei uns eingehen.\",\"computation\":\"The new price takes effect on 2027-03-01 (stated: 'wir passen zum 01.03.2027 die Preise ... an'). Under § 41 Abs. 5 EnWG, a special cancellation right triggered by a price increase runs until the day before the new price applies, i.e. 2027-02-28. The letter's own wording confirms this: the cancellation must reach the provider 'vor diesem Datum' (before 01.03.2027), so the last day it may arrive is 2027-02-28. 2027-02-28 falls on a Sunday, but deadlines to exercise a price-increase cancellation right are never moved to the next working day (unlike objection/payment deadlines), so the date stays 2027-02-28.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New gas price and higher monthly instalment take effect\",\"quote\":\"Statt 118,00 € buchen wir von da an 131,00 € als monatlichen Abschlag ab.\",\"computation\":\"The letter states the price adjustment, and with it the new monthly direct-debit amount, starts 'zum 01.03.2027'. This is simply the stated effective date, taken as written.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":131}],\"kind\":\"price_increase\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"GT-77 140 2209\"}],\"remedy_type\":\"none\",\"sender_name\":\"Gasversorgung Beispielt\\\\u00fcll AG\",\"warnings\":[\"The special cancellation deadline (2027-02-28) falls on a Sunday; price-increase cancellation rights under § 41 EnWG are not extended to the next working day, so the cancellation must actually arrive at the provider by that Sunday (in practice, send it several days earlier to be safe).\"]}",
+    "data": {
+      "amounts": [
+        118,
+        131
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right (reject gas price increase)",
+          "quote": "Damit die Kündigung wirkt, muss sie vor diesem Datum bei uns eingehen.",
+          "computation": "The new price takes effect on 2027-03-01 (stated: 'wir passen zum 01.03.2027 die Preise ... an'). Under § 41 Abs. 5 EnWG, a special cancellation right triggered by a price increase runs until the day before the new price applies, i.e. 2027-02-28. The letter's own wording confirms this: the cancellation must reach the provider 'vor diesem Datum' (before 01.03.2027), so the last day it may arrive is 2027-02-28. 2027-02-28 falls on a Sunday, but deadlines to exercise a price-increase cancellation right are never moved to the next working day (unlike objection/payment deadlines), so the date stays 2027-02-28.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New gas price and higher monthly instalment take effect",
+          "quote": "Statt 118,00 € buchen wir von da an 131,00 € als monatlichen Abschlag ab.",
+          "computation": "The letter states the price adjustment, and with it the new monthly direct-debit amount, starts 'zum 01.03.2027'. This is simply the stated effective date, taken as written.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 131
+        }
+      ],
+      "kind": "price_increase",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "GT-77 140 2209"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Gasversorgung Beispielt\\u00fcll AG",
+      "warnings": [
+        "The special cancellation deadline (2027-02-28) falls on a Sunday; price-increase cancellation rights under § 41 EnWG are not extended to the next working day, so the cancellation must actually arrive at the provider by that Sunday (in practice, send it several days earlier to be safe)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3688,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1915,
+      "cost_usd": 0.04769779999999999,
+      "duration_ms": 36125,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

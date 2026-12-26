@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"3b8575fa588b89208353d066aadeae830dafebbfd1b267017f114435652b4072\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:54:14+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Kreis Beispielanatas\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"50.3-SB 33 918\"}],\"remedy_type\":\"widerspruch\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against reduced GdB decision\",\"quote\":\"Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.\",\"computation\":\"Letter was given to the post office (Versandtag) on Saturday, 19.12.2026. Under the statutory delivery-fiction rule of § 37 Abs. 2 SGB X, a notice sent by post is deemed delivered on the third day after it was handed to the post (not the fourth day as the letter itself incorrectly states), unless that third day is a Saturday, Sunday or public holiday, in which case the next business day applies. 19.12.2026 + 3 days = 22.12.2026 (Tuesday), which is a normal business day in NRW, so Bekanntgabe (deemed delivery) = 22.12.2026. The one-month Widerspruchsfrist (§ 84 Abs. 1 SGG, counted per §§ 187 Abs. 1, 188 Abs. 2 BGB) does not count the Bekanntgabe day itself; the period runs from 23.12.2026 and ends one month later on the day of the following month numerically corresponding to the event day (22.), i.e. 22.01.2027 (a Friday, not a weekend/holiday, so no extension under § 193 BGB is needed).\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Return the Schwerbehindertenausweis once the decision is final\",\"quote\":\"Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.\",\"computation\":\"The decision becomes 'bindend' (final) only if no Widerspruch is filed within the one-month deadline computed above (22.01.2027). If no Widerspruch is lodged, the decision becomes final the following day, 23.01.2027, and the ID card should then be returned. This date is contingent on no objection being raised in time and is therefore uncertain if a Widerspruch is filed.\",\"due_date\":\"2027-01-23\",\"confidence\":\"low\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New, lower degree of disability (GdB 30) takes effect\",\"quote\":\"Ab 01.01.2027 stellen wir bei Ihnen einen Grad der Behinderung von 30 fest (bisher 50).\",\"computation\":\"The letter states the new GdB of 30 (previously 50) applies from a fixed calendar date given directly in the text.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The letter states that a posted notice 'gilt am vierten Tag nach dem... Versandtag als bekannt gegeben' (deemed delivered on the fourth day after posting), but the statutory rule under § 37 Abs. 2 SGB X is the third day after posting; this discrepancy was resolved in favor of the correct statutory rule, which gives an earlier Bekanntgabe date (22.12.2026) and thus an earlier Widerspruchsfrist deadline (22.01.2027) than the letter's own wording would suggest (which would imply 25.01.2027) — you should double-check the exact delivery/receipt date with the Kreis if in doubt.\",\"The obligation to return the Schwerbehindertenausweis only applies once the decision is final (i.e., no Widerspruch filed in time); if you intend to object, this task does not apply by the stated date.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Kreis Beispielanatas",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "50.3-SB 33 918"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against reduced GdB decision",
+          "quote": "Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.",
+          "computation": "Letter was given to the post office (Versandtag) on Saturday, 19.12.2026. Under the statutory delivery-fiction rule of § 37 Abs. 2 SGB X, a notice sent by post is deemed delivered on the third day after it was handed to the post (not the fourth day as the letter itself incorrectly states), unless that third day is a Saturday, Sunday or public holiday, in which case the next business day applies. 19.12.2026 + 3 days = 22.12.2026 (Tuesday), which is a normal business day in NRW, so Bekanntgabe (deemed delivery) = 22.12.2026. The one-month Widerspruchsfrist (§ 84 Abs. 1 SGG, counted per §§ 187 Abs. 1, 188 Abs. 2 BGB) does not count the Bekanntgabe day itself; the period runs from 23.12.2026 and ends one month later on the day of the following month numerically corresponding to the event day (22.), i.e. 22.01.2027 (a Friday, not a weekend/holiday, so no extension under § 193 BGB is needed).",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Return the Schwerbehindertenausweis once the decision is final",
+          "quote": "Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.",
+          "computation": "The decision becomes 'bindend' (final) only if no Widerspruch is filed within the one-month deadline computed above (22.01.2027). If no Widerspruch is lodged, the decision becomes final the following day, 23.01.2027, and the ID card should then be returned. This date is contingent on no objection being raised in time and is therefore uncertain if a Widerspruch is filed.",
+          "due_date": "2027-01-23",
+          "confidence": "low",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New, lower degree of disability (GdB 30) takes effect",
+          "quote": "Ab 01.01.2027 stellen wir bei Ihnen einen Grad der Behinderung von 30 fest (bisher 50).",
+          "computation": "The letter states the new GdB of 30 (previously 50) applies from a fixed calendar date given directly in the text.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The letter states that a posted notice 'gilt am vierten Tag nach dem... Versandtag als bekannt gegeben' (deemed delivered on the fourth day after posting), but the statutory rule under § 37 Abs. 2 SGB X is the third day after posting; this discrepancy was resolved in favor of the correct statutory rule, which gives an earlier Bekanntgabe date (22.12.2026) and thus an earlier Widerspruchsfrist deadline (22.01.2027) than the letter's own wording would suggest (which would imply 25.01.2027) — you should double-check the exact delivery/receipt date with the Kreis if in doubt.",
+        "The obligation to return the Schwerbehindertenausweis only applies once the decision is final (i.e., no Widerspruch filed in time); if you intend to object, this task does not apply by the stated date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6307,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2034,
+      "cost_usd": 0.07195560000000001,
+      "duration_ms": 63690,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

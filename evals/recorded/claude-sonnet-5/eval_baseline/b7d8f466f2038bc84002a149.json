@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f7b4d769f681f13633f78f761db755766dba032de9eedcd2fa176afbfa52c3e7\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T07:24:16+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Kreidenhusen – Mahngericht\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7735290-0-6\"},{\"label\":\"Rechnung\",\"value\":\"TK-58214\"}],\"amounts\":[864.3,18.9,5,39.5,927.7],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.\",\"computation\":\"Zustelltag per envelope note is Saturday, 19.12.2026 ('Datum der Zustellung laut Umschlag: Samstag, 19.12.2026'). For a Zustellung-triggered procedural period under §222 ZPO i.V.m. §§187 Abs.1, 188 Abs.2 BGB, the day of delivery itself is not counted; the two-week period ends on the day of the second following week that bears the same name as the day of delivery, i.e. Saturday, 02.01.2027 (19.12.2026 + 7 days = 26.12.2026, +7 more days = 02.01.2027). Since this calculated end falls on a Saturday, §222 Abs.2 ZPO/§193 BGB shifts the deadline to the next business day. 03.01.2027 is a Sunday, so the deadline moves to Monday, 04.01.2027, which is not a public holiday in Schleswig-Holstein.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the enforceable total claim (or risk enforcement)\",\"quote\":\"Aus diesem Vollstreckungsbescheid, der einem vorläufig vollstreckbaren Versäumnisurteil gleichsteht, kann die Antragstellerin die Zwangsvollstreckung betreiben.\",\"computation\":\"The letter sets no separate future payment date; the underlying claim (vet bill, interest and costs, total EUR 927,70) was already due earlier and this Vollstreckungsbescheid makes it immediately enforceable from the date it was delivered (Samstag, 19.12.2026), so enforcement (Zwangsvollstreckung) may start any day from then on unless Einspruch is filed in time. No fixed grace period is stated.\",\"due_date\":\"2026-12-19\",\"confidence\":\"low\",\"amount\":927.7}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter itself states an unusual Saturday delivery date (19.12.2026) for the Zustellung, which is the trigger for the strict two-week Einspruchsfrist — double-check this date against the actual envelope/Postzustellungsurkunde if available, since it directly determines the last day to file Einspruch (04.01.2027).\",\"The Einspruchsfrist is an unextendable Notfrist; missing it (04.01.2027) means the Vollstreckungsbescheid becomes final and enforcement can proceed without further notice.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Kreidenhusen – Mahngericht",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7735290-0-6"
+        },
+        {
+          "label": "Rechnung",
+          "value": "TK-58214"
+        }
+      ],
+      "amounts": [
+        864.3,
+        18.9,
+        5,
+        39.5,
+        927.7
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.",
+          "computation": "Zustelltag per envelope note is Saturday, 19.12.2026 ('Datum der Zustellung laut Umschlag: Samstag, 19.12.2026'). For a Zustellung-triggered procedural period under §222 ZPO i.V.m. §§187 Abs.1, 188 Abs.2 BGB, the day of delivery itself is not counted; the two-week period ends on the day of the second following week that bears the same name as the day of delivery, i.e. Saturday, 02.01.2027 (19.12.2026 + 7 days = 26.12.2026, +7 more days = 02.01.2027). Since this calculated end falls on a Saturday, §222 Abs.2 ZPO/§193 BGB shifts the deadline to the next business day. 03.01.2027 is a Sunday, so the deadline moves to Monday, 04.01.2027, which is not a public holiday in Schleswig-Holstein.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the enforceable total claim (or risk enforcement)",
+          "quote": "Aus diesem Vollstreckungsbescheid, der einem vorläufig vollstreckbaren Versäumnisurteil gleichsteht, kann die Antragstellerin die Zwangsvollstreckung betreiben.",
+          "computation": "The letter sets no separate future payment date; the underlying claim (vet bill, interest and costs, total EUR 927,70) was already due earlier and this Vollstreckungsbescheid makes it immediately enforceable from the date it was delivered (Samstag, 19.12.2026), so enforcement (Zwangsvollstreckung) may start any day from then on unless Einspruch is filed in time. No fixed grace period is stated.",
+          "due_date": "2026-12-19",
+          "confidence": "low",
+          "amount": 927.7
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter itself states an unusual Saturday delivery date (19.12.2026) for the Zustellung, which is the trigger for the strict two-week Einspruchsfrist — double-check this date against the actual envelope/Postzustellungsurkunde if available, since it directly determines the last day to file Einspruch (04.01.2027).",
+        "The Einspruchsfrist is an unextendable Notfrist; missing it (04.01.2027) means the Vollstreckungsbescheid becomes final and enforcement can proceed without further notice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4453,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2044,
+      "cost_usd": 0.05345559999999999,
+      "duration_ms": 45564,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

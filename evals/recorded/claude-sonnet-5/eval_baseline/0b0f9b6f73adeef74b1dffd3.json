@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"97eba55b32c5334529f75b548cb35b443e3fd750beb8dc48a1e9a531178473a6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:38:36+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Musterwalk Doggy Daycare UG\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Invoice no.\",\"value\":\"MW-2612-118\"}],\"amounts\":[328.44],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay December daycare invoice\",\"quote\":\"Payment is due within 14 days of the invoice date.\",\"computation\":\"Private sender (no deemed-delivery rules apply); period runs from the invoice date itself (18 December 2026), the day of the event not counted (§ 187 Abs. 1 BGB). 14 days after 18 Dec 2026 = 1 Jan 2027. 1 January 2027 is a Friday and a nationwide public holiday (New Year's Day), so under § 193 BGB the deadline moves to the next working day. Saturday counts as a Werktag, and 2 Jan 2027 (Saturday) is neither a Sunday nor a holiday, so the due date shifts to Saturday, 2 January 2027.\",\"due_date\":\"2027-01-02\",\"confidence\":\"high\",\"amount\":328.44}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Musterwalk Doggy Daycare UG",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Invoice no.",
+          "value": "MW-2612-118"
+        }
+      ],
+      "amounts": [
+        328.44
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay December daycare invoice",
+          "quote": "Payment is due within 14 days of the invoice date.",
+          "computation": "Private sender (no deemed-delivery rules apply); period runs from the invoice date itself (18 December 2026), the day of the event not counted (§ 187 Abs. 1 BGB). 14 days after 18 Dec 2026 = 1 Jan 2027. 1 January 2027 is a Friday and a nationwide public holiday (New Year's Day), so under § 193 BGB the deadline moves to the next working day. Saturday counts as a Werktag, and 2 Jan 2027 (Saturday) is neither a Sunday nor a holiday, so the due date shifts to Saturday, 2 January 2027.",
+          "due_date": "2027-01-02",
+          "confidence": "high",
+          "amount": 328.44
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2654,
+      "cache_read_tokens": 33232,
+      "cache_creation_tokens": 3868,
+      "cost_usd": 0.0486664,
+      "duration_ms": 24037,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

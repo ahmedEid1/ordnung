@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"16e1d6ab27b300cedf33b7d69945efd5507e0abfeca120ae7f7b74f5169eaac7\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T04:03:43+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[186000,9300],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musteropalroda – Grunderwerbsteuerstelle\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"GrESt 162/2611/04473\"}],\"remedy_type\":\"einspruch\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay real estate transfer tax (Grunderwerbsteuer)\",\"quote\":\"Die Steuer von 9.300,00 € wird einen Monat nach der Bekanntgabe dieses Bescheids fällig (§ 15 Satz 1 GrEStG).\",\"computation\":\"Letter dated Fri 18.12.2026, sent as simple mail. Under the current § 122 Abs. 2 AO (4-day postal delivery fiction), notice (Bekanntgabe) is deemed given on the 4th day after posting: 19.(Sat),20.(Sun),21.(Mon),22.(Tue) Dec 2026 → Bekanntgabe = Tue 22.12.2026 (not a weekend/holiday, so no shift). The one-month payment period runs from that Bekanntgabe day; under §§187/188 BGB the period ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 22.01.2027. That date (Friday) is not a weekend day or Thuringian holiday, so it stands as the due date.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":9300},{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the tax assessment\",\"quote\":\"Ihr Einspruch muss beim Finanzamt Musteropalroda binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen\",\"computation\":\"Same Bekanntgabe date as above: Tue 22.12.2026 (4th day after posting on Fri 18.12.2026, skipping the intervening weekend, which itself is not a weekend/holiday). The one-month Einspruch period, per §§187/188 BGB analogues in AO, runs from the day after Bekanntgabe and ends on the day of the following month numerically matching the Bekanntgabe day: 22.01.2027. This falls on a Friday, not a weekend day or Thuringian public holiday, so it remains the deadline; the objection must be received (not merely postmarked) by the Finanzamt by this date.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null}],\"warnings\":[\"The computed due dates assume the letter was actually handed to the post on its printed date (18.12.2026, a Friday); if the Finanzamt posted it on a different day, both the Bekanntgabe date and the one-month deadlines shift accordingly.\",\"The payee is named 'Landeshauptkasse Thüringen (Muster)' and the IBAN is labelled '(Muster)' (i.e. a sample/placeholder) — verify the real payee name and IBAN with the Finanzamt before transferring any money.\",\"Current law (as amended) uses a 4-day postal delivery fiction under § 122 Abs. 2 AO, which the letter correctly states ('am vierten Tag'); double-check this matches the version of the law in force when the letter was actually sent.\"]}",
+    "data": {
+      "amounts": [
+        186000,
+        9300
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musteropalroda – Grunderwerbsteuerstelle",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "GrESt 162/2611/04473"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay real estate transfer tax (Grunderwerbsteuer)",
+          "quote": "Die Steuer von 9.300,00 € wird einen Monat nach der Bekanntgabe dieses Bescheids fällig (§ 15 Satz 1 GrEStG).",
+          "computation": "Letter dated Fri 18.12.2026, sent as simple mail. Under the current § 122 Abs. 2 AO (4-day postal delivery fiction), notice (Bekanntgabe) is deemed given on the 4th day after posting: 19.(Sat),20.(Sun),21.(Mon),22.(Tue) Dec 2026 → Bekanntgabe = Tue 22.12.2026 (not a weekend/holiday, so no shift). The one-month payment period runs from that Bekanntgabe day; under §§187/188 BGB the period ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 22.01.2027. That date (Friday) is not a weekend day or Thuringian holiday, so it stands as the due date.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": 9300
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the tax assessment",
+          "quote": "Ihr Einspruch muss beim Finanzamt Musteropalroda binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen",
+          "computation": "Same Bekanntgabe date as above: Tue 22.12.2026 (4th day after posting on Fri 18.12.2026, skipping the intervening weekend, which itself is not a weekend/holiday). The one-month Einspruch period, per §§187/188 BGB analogues in AO, runs from the day after Bekanntgabe and ends on the day of the following month numerically matching the Bekanntgabe day: 22.01.2027. This falls on a Friday, not a weekend day or Thuringian public holiday, so it remains the deadline; the objection must be received (not merely postmarked) by the Finanzamt by this date.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The computed due dates assume the letter was actually handed to the post on its printed date (18.12.2026, a Friday); if the Finanzamt posted it on a different day, both the Bekanntgabe date and the one-month deadlines shift accordingly.",
+        "The payee is named 'Landeshauptkasse Thüringen (Muster)' and the IBAN is labelled '(Muster)' (i.e. a sample/placeholder) — verify the real payee name and IBAN with the Finanzamt before transferring any money.",
+        "Current law (as amended) uses a 4-day postal delivery fiction under § 122 Abs. 2 AO, which the letter correctly states ('am vierten Tag'); double-check this matches the version of the law in force when the letter was actually sent."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4279,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2263,
+      "cost_usd": 0.05259159999999999,
+      "duration_ms": 44530,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

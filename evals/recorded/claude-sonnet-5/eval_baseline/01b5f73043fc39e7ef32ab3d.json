@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"da73e12e427ebca77aac53e05e379fb1c484adcdfbffafe6a280f3ed42bf7b53\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-contract_confirmation-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:23:23+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Musterklamm Kraftfahrt-Versicherung AG\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"Versicherungsschein-Nr.\",\"value\":\"KR-27-118 4402\"},{\"label\":\"Kennzeichen\",\"value\":\"MK-LB 188\"}],\"amounts\":[487.2],\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-12-31\",\"cancel_by\":\"2027-11-30\"},\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Musterklamm Kraftfahrt-Versicherung AG",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "Versicherungsschein-Nr.",
+          "value": "KR-27-118 4402"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "MK-LB 188"
+        }
+      ],
+      "amounts": [
+        487.2
+      ],
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-12-31",
+        "cancel_by": "2027-11-30"
+      },
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2220,
+      "cache_read_tokens": 27684,
+      "cache_creation_tokens": 5010,
+      "cost_usd": 0.047788800000000006,
+      "duration_ms": 22138,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -1,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-12-31",
+            "nature": "notice",
+            "text": "wenn er nicht spätestens einen Monat vor dem Ablauf gekündigt wird",
+            "legal_basis": "Vertragsklausel (Verlängerungsklausel)",
+            "shift_rule": "none"
+          },
+          "sender_kind": "insurer",
+          "sender_name": "Musterklamm Kraftfahrt-Versicherung AG",
+          "document_date": "2026-12-15",
+          "region": "BW",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-11-30\",\"weekday\":\"Tuesday\",\"send_by\":\"2027-11-24\",\"safe_date\":\"2027-11-30\",\"summary\":\"One month before Fri 31 Dec 2027 is Tue 30 Nov 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Fri 31 Dec 2027: it must arrive by Tue 30 Nov 2027\",\"date\":\"2027-11-30\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Wed 24 Nov 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-11-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-15\",\"holiday_calendar\":\"Baden-Württemberg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

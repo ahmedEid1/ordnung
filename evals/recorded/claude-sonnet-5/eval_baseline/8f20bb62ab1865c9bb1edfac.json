@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f9a2e0a8b59358120966b8394b13bd5f7291b5019d47bff62a4a23e25a3ad712\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:41:27+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Mustermohair Car Rental GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Invoice no.\",\"value\":\"MCR-D-26-0733\"},{\"label\":\"Rental agreement\",\"value\":\"RA-118 4402\"}],\"amounts\":[531.93],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay damage invoice\",\"quote\":\"We ask you to settle this invoice within 21 days from the invoice date by bank transfer.\",\"computation\":\"Private sender (car rental company), no deemed-delivery rules apply. Period runs from the stated start, the invoice date 2026-12-18 (§ 187 Abs. 1 BGB: day of the event not counted). 21 days later: 18 Dec + 13 remaining days of December = 31 Dec, + 8 more days = 8 Jan 2027. 2027-01-08 is a Friday, not a Saturday/Sunday/public holiday in NW (6 Jan Epiphany is not a holiday in NW), so no shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":531.93}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Mustermohair Car Rental GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Invoice no.",
+          "value": "MCR-D-26-0733"
+        },
+        {
+          "label": "Rental agreement",
+          "value": "RA-118 4402"
+        }
+      ],
+      "amounts": [
+        531.93
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay damage invoice",
+          "quote": "We ask you to settle this invoice within 21 days from the invoice date by bank transfer.",
+          "computation": "Private sender (car rental company), no deemed-delivery rules apply. Period runs from the stated start, the invoice date 2026-12-18 (§ 187 Abs. 1 BGB: day of the event not counted). 21 days later: 18 Dec + 13 remaining days of December = 31 Dec, + 8 more days = 8 Jan 2027. 2027-01-08 is a Friday, not a Saturday/Sunday/public holiday in NW (6 Jan Epiphany is not a holiday in NW), so no shift under § 193 BGB is needed.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": 531.93
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2205,
+      "cache_read_tokens": 33288,
+      "cache_creation_tokens": 3230,
+      "cost_usd": 0.041635599999999995,
+      "duration_ms": 20155,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

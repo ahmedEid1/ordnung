@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"4c419b7c64e3f7e0a71d6c1dc9e95205de0345bd1b97fbe8a0aa86a8948f0731\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T02:48:49+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Stadt Moränenhusen, Fachbereich Soziales · Wohngeldstelle\",\"document_date\":null,\"references\":[{\"label\":\"Wohngeldnummer\",\"value\":\"WG-0417-26\"}],\"amounts\":[2684],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Wohngeld rejection\",\"quote\":\"Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.\",\"computation\":\"The Widerspruch period is one month from Bekanntgabe (deemed delivery) of this Bescheid. As a Wohngeldstelle notice this follows § 37 Abs. 2 SGB X (delivery on the 4th day after posting, not moved for weekends/holidays). However, the letter itself carries no printed date anywhere (no 'Datum' field, no 'zur Post gegeben am' note), so neither the posting day nor the resulting delivery day can be established. Without a known start, the one-month period cannot be computed; the earliest plausible reading would start from an unknown posting date, so no reliable due_date can be given.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter has no visible document date anywhere on the page, so the start of the one-month Widerspruch period under § 37 Abs. 2 SGB X cannot be determined; the person should check the envelope's postmark or any dated cover note to establish the actual posting/delivery date and count one month from the 4th day after that.\",\"The amount 2.684,00 € is the household's assessed monthly income used to decide the rejection, not a sum owed or to be paid.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Stadt Moränenhusen, Fachbereich Soziales · Wohngeldstelle",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Wohngeldnummer",
+          "value": "WG-0417-26"
+        }
+      ],
+      "amounts": [
+        2684
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Wohngeld rejection",
+          "quote": "Er ist binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben wurde, bei der Stadt Moränenhusen, Wohngeldstelle, schriftlich oder zur Niederschrift einzulegen.",
+          "computation": "The Widerspruch period is one month from Bekanntgabe (deemed delivery) of this Bescheid. As a Wohngeldstelle notice this follows § 37 Abs. 2 SGB X (delivery on the 4th day after posting, not moved for weekends/holidays). However, the letter itself carries no printed date anywhere (no 'Datum' field, no 'zur Post gegeben am' note), so neither the posting day nor the resulting delivery day can be established. Without a known start, the one-month period cannot be computed; the earliest plausible reading would start from an unknown posting date, so no reliable due_date can be given.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter has no visible document date anywhere on the page, so the start of the one-month Widerspruch period under § 37 Abs. 2 SGB X cannot be determined; the person should check the envelope's postmark or any dated cover note to establish the actual posting/delivery date and count one month from the 4th day after that.",
+        "The amount 2.684,00 € is the household's assessed monthly income used to decide the rejection, not a sum owed or to be paid."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2708,
+      "cache_read_tokens": 33497,
+      "cache_creation_tokens": 3902,
+      "cost_usd": 0.049395400000000006,
+      "duration_ms": 25083,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

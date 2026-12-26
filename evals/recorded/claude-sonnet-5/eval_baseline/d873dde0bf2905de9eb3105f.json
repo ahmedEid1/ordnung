@@ -1,0 +1,108 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"dde4fb388e637b9c5e287bff4077e7b262ce781ccac2b5e5614b2a68bbb1e282\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T04:24:10+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Travertin Hausverwaltung GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"TH-0832-05\"}],\"amounts\":[2467.65,2280,187.65],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay Betriebskosten-Nachzahlung 2025\",\"quote\":\"Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.\",\"computation\":\"The letter states a fixed calendar date for payment: 14.01.2027. That day is a Thursday, a normal business day, so no weekend/holiday shift under §193 BGB is needed. Due date = 2027-01-14 as printed.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":187.65},{\"kind\":\"deadline\",\"title\":\"Raise objections to the Betriebskostenabrechnung 2025\",\"quote\":\"Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.\",\"computation\":\"This restates the tenant's statutory objection period under §556 Abs. 3 BGB: 12 months after receipt of the statement. The letter itself states the courier placed it in the tenant's letterbox on Thursday, 17.12.2026 at 9:10 Uhr, so actual receipt = 2026-12-17 (no deemed-delivery fiction applies, since delivery is attested directly). Counting under §187 Abs. 1 BGB starts the day after receipt; under §188 Abs. 2 BGB a 12-month period ends on the day of the final month bearing the same number as the start day, i.e. 17.12.2027 (a Friday). That day is a working day, so §193 BGB causes no shift. Due date = 2027-12-17.\",\"due_date\":\"2027-12-17\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"No Rechtsbehelfsbelehrung (legal-remedy instructions) is given in this letter; the 12-month objection period quoted is the statutory tenant right under §556 Abs. 3 BGB, not a court or administrative remedy.\",\"Before paying, verify the IBAN DE67 6115 0020 0008 6420 17 against a previous, independently-known letter from Travertin Hausverwaltung GmbH, since a well-formed IBAN does not prove who owns the account.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Travertin Hausverwaltung GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "TH-0832-05"
+        }
+      ],
+      "amounts": [
+        2467.65,
+        2280,
+        187.65
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay Betriebskosten-Nachzahlung 2025",
+          "quote": "Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.",
+          "computation": "The letter states a fixed calendar date for payment: 14.01.2027. That day is a Thursday, a normal business day, so no weekend/holiday shift under §193 BGB is needed. Due date = 2027-01-14 as printed.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": 187.65
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise objections to the Betriebskostenabrechnung 2025",
+          "quote": "Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.",
+          "computation": "This restates the tenant's statutory objection period under §556 Abs. 3 BGB: 12 months after receipt of the statement. The letter itself states the courier placed it in the tenant's letterbox on Thursday, 17.12.2026 at 9:10 Uhr, so actual receipt = 2026-12-17 (no deemed-delivery fiction applies, since delivery is attested directly). Counting under §187 Abs. 1 BGB starts the day after receipt; under §188 Abs. 2 BGB a 12-month period ends on the day of the final month bearing the same number as the start day, i.e. 17.12.2027 (a Friday). That day is a working day, so §193 BGB causes no shift. Due date = 2027-12-17.",
+          "due_date": "2027-12-17",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "No Rechtsbehelfsbelehrung (legal-remedy instructions) is given in this letter; the 12-month objection period quoted is the statutory tenant right under §556 Abs. 3 BGB, not a court or administrative remedy.",
+        "Before paying, verify the IBAN DE67 6115 0020 0008 6420 17 against a previous, independently-known letter from Travertin Hausverwaltung GmbH, since a well-formed IBAN does not prove who owns the account."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2393,
+      "cache_read_tokens": 16558,
+      "cache_creation_tokens": 5339,
+      "cost_usd": 0.0486056,
+      "duration_ms": 21870,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 12,
+            "unit": "months",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "§556 Abs. 3 BGB",
+            "text": "Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen."
+          },
+          "sender_kind": "landlord",
+          "sender_name": "Travertin Hausverwaltung GmbH",
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "region": "BW",
+          "recipient_region": "BW"
+        },
+        "result": "{\"due_date\":\"2027-12-17\",\"weekday\":\"Friday\",\"send_by\":\"2027-12-13\",\"summary\":\"12 months after delivery on Thu 17 Dec 2026 (as stated on the letter) is Fri 17 Dec 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"12 months later: Fri 17 Dec 2027\",\"date\":\"2027-12-17\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Fri 17 Dec 2027 is a working day, so it stays\",\"date\":\"2027-12-17\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Mon 13 Dec 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-12-13\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Baden-Württemberg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE67 6115 0020 0008 6420 17"
+        },
+        "result": "{\"iban\":\"DE67 6115 0020 0008 6420 17\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"61150020\"},\"account_number\":\"0008642017\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

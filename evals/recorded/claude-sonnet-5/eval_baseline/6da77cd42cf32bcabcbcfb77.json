@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1a72479362f439481ced445bd67aef042fb728bcd258fa94c8e1a2d192f585ee\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-relative_business_days-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:42:25+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"other\",\"sender_name\":\"Wohnwerk Beispielsander GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Auftrag\",\"value\":\"WS-26-55102\"},{\"label\":\"Reklamation\",\"value\":\"R-8817\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Send photos of damaged sideboard and packaging\",\"quote\":\"Schicken Sie uns die Fotos bitte binnen 10 Arbeitstagen ab dem Datum dieses Schreibens per E-Mail oder über das Reklamationsformular auf unserer Website.\",\"computation\":\"Private sender, no deemed delivery rule applies; period runs from the letter's own date, 18.12.2026 (Friday), since no separate receipt/arrival date is stated. Under §187 Abs.1 BGB the day of the event (18.12.) is not counted; counting starts 19.12.2026. 'Arbeitstage' = Monday-Friday excluding statutory (nationwide, since sender's/recipient's Land not clearly stated as NW is assumed) public holidays. Counting forward: 21.12 Mon(1), 22.12 Tue(2), 23.12 Wed(3), 24.12 Thu(4) [24 Dec counts as a working day, only Bankarbeitstag excludes it], 25.12 Fri = Christmas Day, excluded; 26.12 Sat excluded (weekend); 27.12 Sun excluded; 28.12 Mon(5), 29.12 Tue(6), 30.12 Wed(7), 31.12 Thu(8) [31 Dec counts as working day], 1.1.2027 Fri = New Year's Day, excluded; 2.1 Sat excluded; 3.1 Sun excluded; 4.1 Mon(9), 5.1 Tue(10). The 10th Arbeitstag is Tuesday 05.01.2027. This is a private contractual deadline (not a statutory/court deadline), so no §193 BGB extension is needed as the result already falls on a working day.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The sender's address postcode (21337 Beispielsanderhof) could not be matched to a known German Land, so the 10-Arbeitstage deadline was computed using only the nationwide public holidays (Christmas Day and New Year's Day); if the sender actually sits in a Land with additional regional holidays in this window, the deadline could differ slightly.\",\"This is a company's own contractual request for evidence (not a statutory deadline with weekend/holiday extension rules), so missing this date only risks losing the chance to claim the transport damage from the carrier; the letter itself states statutory warranty rights (Gewährleistungsrechte) remain unaffected.\"]}",
+    "data": {
+      "kind": "other",
+      "sender_name": "Wohnwerk Beispielsander GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "WS-26-55102"
+        },
+        {
+          "label": "Reklamation",
+          "value": "R-8817"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Send photos of damaged sideboard and packaging",
+          "quote": "Schicken Sie uns die Fotos bitte binnen 10 Arbeitstagen ab dem Datum dieses Schreibens per E-Mail oder über das Reklamationsformular auf unserer Website.",
+          "computation": "Private sender, no deemed delivery rule applies; period runs from the letter's own date, 18.12.2026 (Friday), since no separate receipt/arrival date is stated. Under §187 Abs.1 BGB the day of the event (18.12.) is not counted; counting starts 19.12.2026. 'Arbeitstage' = Monday-Friday excluding statutory (nationwide, since sender's/recipient's Land not clearly stated as NW is assumed) public holidays. Counting forward: 21.12 Mon(1), 22.12 Tue(2), 23.12 Wed(3), 24.12 Thu(4) [24 Dec counts as a working day, only Bankarbeitstag excludes it], 25.12 Fri = Christmas Day, excluded; 26.12 Sat excluded (weekend); 27.12 Sun excluded; 28.12 Mon(5), 29.12 Tue(6), 30.12 Wed(7), 31.12 Thu(8) [31 Dec counts as working day], 1.1.2027 Fri = New Year's Day, excluded; 2.1 Sat excluded; 3.1 Sun excluded; 4.1 Mon(9), 5.1 Tue(10). The 10th Arbeitstag is Tuesday 05.01.2027. This is a private contractual deadline (not a statutory/court deadline), so no §193 BGB extension is needed as the result already falls on a working day.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The sender's address postcode (21337 Beispielsanderhof) could not be matched to a known German Land, so the 10-Arbeitstage deadline was computed using only the nationwide public holidays (Christmas Day and New Year's Day); if the sender actually sits in a Land with additional regional holidays in this window, the deadline could differ slightly.",
+        "This is a company's own contractual request for evidence (not a statutory deadline with weekend/holiday extension rules), so missing this date only risks losing the chance to claim the transport damage from the carrier; the letter itself states statutory warranty rights (Gewährleistungsrechte) remain unaffected."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2939,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1950,
+      "cost_usd": 0.04014140000000001,
+      "duration_ms": 26490,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

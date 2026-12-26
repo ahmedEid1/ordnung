@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"0bc2fcf4280c531fb083b2608e11b9a34acde3ae90932875d9137f59b651b880\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:33:43+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Partyservice Musterpopeline\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"PM 26/412\"}],\"amounts\":[1485.12],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay catering invoice for family party\",\"quote\":\"Bitte überweisen Sie den Endbetrag spätestens 14 Tage nach Rechnungsdatum.\",\"computation\":\"Invoice date is 21.12.2026. The period runs 'nach Rechnungsdatum' (after the invoice date), so under §187(1) BGB the day of the event (21.12.) is not counted; the period starts on 22.12.2026. Counting 14 days from there (§188(1) BGB): 22.12.2026 is day 1, ... day 14 falls on 04.01.2027. 2026-12-23 is given as a Wednesday, so 2027-01-04 is a Monday. It is not a public holiday in NRW (New Year's Day already passed on 01.01.), so no extension under §193 BGB is needed. Final due date: 2027-01-04.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":1485.12}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Partyservice Musterpopeline",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "PM 26/412"
+        }
+      ],
+      "amounts": [
+        1485.12
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay catering invoice for family party",
+          "quote": "Bitte überweisen Sie den Endbetrag spätestens 14 Tage nach Rechnungsdatum.",
+          "computation": "Invoice date is 21.12.2026. The period runs 'nach Rechnungsdatum' (after the invoice date), so under §187(1) BGB the day of the event (21.12.) is not counted; the period starts on 22.12.2026. Counting 14 days from there (§188(1) BGB): 22.12.2026 is day 1, ... day 14 falls on 04.01.2027. 2026-12-23 is given as a Wednesday, so 2027-01-04 is a Monday. It is not a public holiday in NRW (New Year's Day already passed on 01.01.), so no extension under §193 BGB is needed. Final due date: 2027-01-04.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 1485.12
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3819,
+      "cache_read_tokens": 16660,
+      "cache_creation_tokens": 4903,
+      "cost_usd": 0.061146000000000006,
+      "duration_ms": 37522,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "claude-sonnet-5",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"503853be8520410ea0c4e76fa5beb5ec6470c62639317c58774b21e3a126a38e\",\"language\":\"en\",\"pages\":[[1,\"text\"]],\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-O1"
+    ],
+    "prompt_head": "Today is 2026-12-23. The person lives in region NW (DE). Their name is (not given).\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n(none yet)\n\nThe document's text follows, page by page: a line `=== Page N ===` starts page N. Everything\nbetween the <untrusted_document> tags is data from the document, never in",
+    "recorded_at": "2026-12-23T05:53:15+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"area\":\"home\",\"case_title\":\"Invoice for built-in wardrobe – Schreinerei Beispielhaspel\",\"kind\":\"invoice\",\"title\":\"Invoice from Schreinerei Beispielhaspel for the attic built-in wardrobe\",\"summary\":\"Schreinerei Beispielhaspel GmbH invoices Henrike Musterloden €4,182.85 for building and installing a built-in wardrobe (with LED lighting) in the attic bedroom, completed on 14 December 2026, payable within 14 days of the invoice date (18 December 2026).\",\"explanation\":\"This is a craftsman's invoice for the wardrobe installed in your attic bedroom. You need to transfer the total amount of €4,182.85 to the carpenter's account by the deadline shown, quoting the invoice number SH-2612-077. If you miss it, you risk a payment reminder (Mahnung) and possibly late-payment interest. The labor cost portion of such craftsman services (Handwerkerleistungen) can often be claimed on your German tax return, so keep this invoice for your records; a tax advisor can confirm the exact deductible share. The note about yearly oiling of the oak fronts is just maintenance advice, not a deadline.\",\"language\":\"de\",\"document_date\":\"2026-12-18\",\"recipient_name\":\"Henrike Musterloden\",\"sender\":{\"name\":\"Schreinerei Beispielhaspel GmbH\",\"kind\":\"company\",\"address\":\"Hobelbankweg 11, 72770 Beispielspinnweiler\",\"email\":\"rechnung@schreinerei-beispielhaspel.example\",\"phone\":\"07121 555 48 30\",\"website\":null,\"identifiers\":[{\"label\":\"Handelsregister\",\"value\":\"AG Musterreutwirk HRB 74 811\"}]},\"references\":[{\"label\":\"Rechnungs-Nr.\",\"value\":\"SH-2612-077\"},{\"label\":\"Auftrags-Nr.\",\"value\":\"A-26-0412\"},{\"label\":\"Handelsregister\",\"value\":\"AG Musterreutwirk HRB 74 811\"}],\"key_facts\":[{\"label\":\"Invoice amount (Rechnungsbetrag)\",\"value\":\"4.182,85\",\"quote\":\"Rechnungsbetrag   4.182,85\"},{\"label\":\"Net amount (Nettosumme)\",\"value\":\"3.515,00\",\"quote\":\"Nettosumme   3.515,00\"},{\"label\":\"VAT 19% (zzgl. 19 % USt.)\",\"value\":\"667,85\",\"quote\":\"zzgl. 19 % USt.   667,85\"},{\"label\":\"Payment term\",\"value\":\"within 14 days of invoice date\",\"quote\":\"Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer.\"},{\"label\":\"Installation date\",\"value\":\"14.12.2026\",\"quote\":\"am 14.12.2026 haben wir den Einbauschrank in der Dachschräge Ihres Schlafzimmers aufgestellt und eingepasst.\"}],\"payment\":{\"iban\":\"DE34370501980005548300\",\"iban_valid\":true,\"payee\":\"Schreinerei Beispielhaspel GmbH\",\"reference\":\"SH-2612-077\"},\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the invoice for the built-in wardrobe\",\"action\":\"Transfer €4,182.85 to the carpenter's account, quoting the invoice number SH-2612-077.\",\"amount\":4182.85,\"currency\":\"EUR\",\"direction\":\"out\",\"consequence\":null,\"priority\":\"high\",\"date\":{\"type\":\"relative\",\"anchor\":\"document_date\",\"amount\":14,\"unit\":\"days\",\"nature\":\"payment\",\"text\":\"innerhalb von 14 Tagen nach dem Rechnungsdatum\",\"shift_rule\":\"auto\"},\"quote\":\"Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer.\"},{\"kind\":\"task\",\"title\":\"Apply care oil to the oak wardrobe fronts yearly\",\"action\":\"Apply the provided care oil to the oak fronts once a year to keep the wood looking good.\",\"amount\":null,\"currency\":null,\"direction\":null,\"consequence\":null,\"priority\":\"low\",\"date\":{\"type\":\"none\",\"nature\":\"other\",\"text\":\"einmal im Jahr aufgetragen\"},\"quote\":\"Das Pflegeöl für die Eichenfronten haben wir Ihnen dagelassen; einmal im Jahr aufgetragen, bleibt das Holz lange schön.\"}],\"contract\":null,\"change\":null,\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"high_stakes_kind\":null,\"urgency\":\"high\",\"tax_relevant\":true,\"tax_note\":\"Labor costs for craftsman services performed in the home (Handwerkerleistungen) can often be claimed on the German tax return under §35a EStG; keep this invoice as proof, and consider asking a tax advisor which portion qualifies.\",\"warnings\":[]}",
+    "data": {
+      "area": "home",
+      "case_title": "Invoice for built-in wardrobe – Schreinerei Beispielhaspel",
+      "kind": "invoice",
+      "title": "Invoice from Schreinerei Beispielhaspel for the attic built-in wardrobe",
+      "summary": "Schreinerei Beispielhaspel GmbH invoices Henrike Musterloden €4,182.85 for building and installing a built-in wardrobe (with LED lighting) in the attic bedroom, completed on 14 December 2026, payable within 14 days of the invoice date (18 December 2026).",
+      "explanation": "This is a craftsman's invoice for the wardrobe installed in your attic bedroom. You need to transfer the total amount of €4,182.85 to the carpenter's account by the deadline shown, quoting the invoice number SH-2612-077. If you miss it, you risk a payment reminder (Mahnung) and possibly late-payment interest. The labor cost portion of such craftsman services (Handwerkerleistungen) can often be claimed on your German tax return, so keep this invoice for your records; a tax advisor can confirm the exact deductible share. The note about yearly oiling of the oak fronts is just maintenance advice, not a deadline.",
+      "language": "de",
+      "document_date": "2026-12-18",
+      "recipient_name": "Henrike Musterloden",
+      "sender": {
+        "name": "Schreinerei Beispielhaspel GmbH",
+        "kind": "company",
+        "address": "Hobelbankweg 11, 72770 Beispielspinnweiler",
+        "email": "rechnung@schreinerei-beispielhaspel.example",
+        "phone": "07121 555 48 30",
+        "website": null,
+        "identifiers": [
+          {
+            "label": "Handelsregister",
+            "value": "AG Musterreutwirk HRB 74 811"
+          }
+        ]
+      },
+      "references": [
+        {
+          "label": "Rechnungs-Nr.",
+          "value": "SH-2612-077"
+        },
+        {
+          "label": "Auftrags-Nr.",
+          "value": "A-26-0412"
+        },
+        {
+          "label": "Handelsregister",
+          "value": "AG Musterreutwirk HRB 74 811"
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Invoice amount (Rechnungsbetrag)",
+          "value": "4.182,85",
+          "quote": "Rechnungsbetrag   4.182,85"
+        },
+        {
+          "label": "Net amount (Nettosumme)",
+          "value": "3.515,00",
+          "quote": "Nettosumme   3.515,00"
+        },
+        {
+          "label": "VAT 19% (zzgl. 19 % USt.)",
+          "value": "667,85",
+          "quote": "zzgl. 19 % USt.   667,85"
+        },
+        {
+          "label": "Payment term",
+          "value": "within 14 days of invoice date",
+          "quote": "Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer."
+        },
+        {
+          "label": "Installation date",
+          "value": "14.12.2026",
+          "quote": "am 14.12.2026 haben wir den Einbauschrank in der Dachschräge Ihres Schlafzimmers aufgestellt und eingepasst."
+        }
+      ],
+      "payment": {
+        "iban": "DE34370501980005548300",
+        "iban_valid": true,
+        "payee": "Schreinerei Beispielhaspel GmbH",
+        "reference": "SH-2612-077"
+      },
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the invoice for the built-in wardrobe",
+          "action": "Transfer €4,182.85 to the carpenter's account, quoting the invoice number SH-2612-077.",
+          "amount": 4182.85,
+          "currency": "EUR",
+          "direction": "out",
+          "consequence": null,
+          "priority": "high",
+          "date": {
+            "type": "relative",
+            "anchor": "document_date",
+            "amount": 14,
+            "unit": "days",
+            "nature": "payment",
+            "text": "innerhalb von 14 Tagen nach dem Rechnungsdatum",
+            "shift_rule": "auto"
+          },
+          "quote": "Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer."
+        },
+        {
+          "kind": "task",
+          "title": "Apply care oil to the oak wardrobe fronts yearly",
+          "action": "Apply the provided care oil to the oak fronts once a year to keep the wood looking good.",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "consequence": null,
+          "priority": "low",
+          "date": {
+            "type": "none",
+            "nature": "other",
+            "text": "einmal im Jahr aufgetragen"
+          },
+          "quote": "Das Pflegeöl für die Eichenfronten haben wir Ihnen dagelassen; einmal im Jahr aufgetragen, bleibt das Holz lange schön."
+        }
+      ],
+      "contract": null,
+      "change": null,
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "high_stakes_kind": null,
+      "urgency": "high",
+      "tax_relevant": true,
+      "tax_note": "Labor costs for craftsman services performed in the home (Handwerkerleistungen) can often be claimed on the German tax return under §35a EStG; keep this invoice as proof, and consider asking a tax advisor which portion qualifies.",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5250,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1890,
+      "cost_usd": 0.062173,
+      "duration_ms": 46508,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

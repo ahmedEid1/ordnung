@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f3cd471b1eaf68281be70b33652650bc34202c62263f8dc694f149367ba3fcfe\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-10-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-10-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-22T16:52:31+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Kreis Beispielförde – Fachdienst Straßenverkehr, Fahrerlaubnisse\",\"document_date\":\"2026-09-29\",\"remedy_type\":\"widerspruch\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FD 3.40-FB-2026-0093\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Fahrtenbuchauflage\",\"quote\":\"Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.\",\"computation\":\"No separate posting-day note is given, so the posting day equals the letter's own date, Tue 29.09.2026. The Kreis Beispielförde is a general (non-tax, non-social) administrative authority located in Schleswig-Holstein, which from 1 Jan 2025 applies the 4-day deemed-delivery rule of § 41 Abs. 2 VwVfG (together with the SH VwVfG). Delivery is therefore 29.09.2026 + 4 calendar days = Sat 03.10.2026; for this category of authority the delivery day is not shifted off a weekend or holiday. The one-month Widerspruch period (§ 70 VwGO, counted under § 31 Abs. 1 VwVfG with §§ 187 Abs. 1, 188 Abs. 2 BGB) excludes the delivery day itself and ends on the day of the following month bearing the same number: 03.11.2026 (Tuesday). 03.11.2026 is not a Saturday, Sunday or public holiday in Schleswig-Holstein, so no shift under § 31 Abs. 3 VwVfG / § 193 BGB is needed.\",\"due_date\":\"2026-11-03\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Fahrtenbuch obligation becomes effective (Bestandskraft) if unchallenged\",\"quote\":\"Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.\",\"computation\":\"The six-month Fahrtenbuch duty starts only once the order becomes final (Bestandskraft). If no Widerspruch is filed, Bestandskraft is reached the day after the one-month objection period computed above expires, i.e. the day after 03.11.2026. If a Widerspruch is filed, Bestandskraft (and thus the start of the duty) is postponed until that remedy is finally decided, so no fixed date can be given in that case; the date below is only the earliest possible start, assuming no appeal is lodged.\",\"due_date\":\"2026-11-04\",\"confidence\":\"low\",\"amount\":null}],\"warnings\":[\"The start (and consequently the end) of the actual six-month Fahrtenbuch duty depends on whether a Widerspruch is filed; 2026-11-04 is only the earliest possible start date if the order is left unchallenged.\",\"The letter names no explicit 'Tag der Aufgabe zur Post', so the deemed-delivery calculation assumes the letter's own date (29.09.2026) as the posting day, which is the earliest plausible reading.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Kreis Beispielförde – Fachdienst Straßenverkehr, Fahrerlaubnisse",
+      "document_date": "2026-09-29",
+      "remedy_type": "widerspruch",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FD 3.40-FB-2026-0093"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Fahrtenbuchauflage",
+          "quote": "Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.",
+          "computation": "No separate posting-day note is given, so the posting day equals the letter's own date, Tue 29.09.2026. The Kreis Beispielförde is a general (non-tax, non-social) administrative authority located in Schleswig-Holstein, which from 1 Jan 2025 applies the 4-day deemed-delivery rule of § 41 Abs. 2 VwVfG (together with the SH VwVfG). Delivery is therefore 29.09.2026 + 4 calendar days = Sat 03.10.2026; for this category of authority the delivery day is not shifted off a weekend or holiday. The one-month Widerspruch period (§ 70 VwGO, counted under § 31 Abs. 1 VwVfG with §§ 187 Abs. 1, 188 Abs. 2 BGB) excludes the delivery day itself and ends on the day of the following month bearing the same number: 03.11.2026 (Tuesday). 03.11.2026 is not a Saturday, Sunday or public holiday in Schleswig-Holstein, so no shift under § 31 Abs. 3 VwVfG / § 193 BGB is needed.",
+          "due_date": "2026-11-03",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Fahrtenbuch obligation becomes effective (Bestandskraft) if unchallenged",
+          "quote": "Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.",
+          "computation": "The six-month Fahrtenbuch duty starts only once the order becomes final (Bestandskraft). If no Widerspruch is filed, Bestandskraft is reached the day after the one-month objection period computed above expires, i.e. the day after 03.11.2026. If a Widerspruch is filed, Bestandskraft (and thus the start of the duty) is postponed until that remedy is finally decided, so no fixed date can be given in that case; the date below is only the earliest possible start, assuming no appeal is lodged.",
+          "due_date": "2026-11-04",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The start (and consequently the end) of the actual six-month Fahrtenbuch duty depends on whether a Widerspruch is filed; 2026-11-04 is only the earliest possible start date if the order is left unchallenged.",
+        "The letter names no explicit 'Tag der Aufgabe zur Post', so the deemed-delivery calculation assumes the letter's own date (29.09.2026) as the posting day, which is the earliest plausible reading."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3847,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1979,
+      "cost_usd": 0.0494996,
+      "duration_ms": 37290,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

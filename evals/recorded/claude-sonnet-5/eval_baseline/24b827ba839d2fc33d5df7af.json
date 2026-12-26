@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"80126615c4a204ecaa4d0fd389d644fb1c0bf07d601acb0fa13324092809a608\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2025-12-04\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-municipal_decision-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-04 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ta",
+    "recorded_at": "2026-12-20T02:24:41+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Beispielkreis\",\"document_date\":\"2025-12-02\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32-1415.3/2025-118\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection\",\"quote\":\"Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.\",\"computation\":\"Letter dated 02.12.2025 (Tuesday), sent by ordinary post. Under § 41 Abs. 2 VwVfG, a letter delivered by post within Germany is deemed received (Bekanntgabe) on the third day after posting, unless shown otherwise. Posting assumed same day as document date (02.12.2025) → 3rd day = 05.12.2025 (Friday, a regular business day, no adjustment needed). Per § 31 VwVfG in conjunction with § 187 Abs. 1 BGB, the day of Bekanntgabe (05.12.2025) is not counted; the one-month period starts 06.12.2025. Under § 188 Abs. 2 BGB, a one-month period ends on the day of the following month bearing the same number as the day of the triggering event (05.12.2025) → 05.01.2026. Checked against § 193 BGB / Bavarian public holidays: 05.01.2026 is a Monday and not a Bavarian public holiday (Epiphany falls on 06.01.2026), so no shift is required.\",\"due_date\":\"2026-01-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The exact date the letter was actually handed to the postal service is not stated; the deadline calculation assumes posting on the document date (02.12.2025), which is the standard assumption but could shift the deadline by a day or two if posting was delayed.\",\"No fee was charged for this decision ('Kosten werden für diesen Bescheid nicht erhoben'), so no payment obligation arises from this letter.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Beispielkreis",
+      "document_date": "2025-12-02",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32-1415.3/2025-118"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection",
+          "quote": "Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.",
+          "computation": "Letter dated 02.12.2025 (Tuesday), sent by ordinary post. Under § 41 Abs. 2 VwVfG, a letter delivered by post within Germany is deemed received (Bekanntgabe) on the third day after posting, unless shown otherwise. Posting assumed same day as document date (02.12.2025) → 3rd day = 05.12.2025 (Friday, a regular business day, no adjustment needed). Per § 31 VwVfG in conjunction with § 187 Abs. 1 BGB, the day of Bekanntgabe (05.12.2025) is not counted; the one-month period starts 06.12.2025. Under § 188 Abs. 2 BGB, a one-month period ends on the day of the following month bearing the same number as the day of the triggering event (05.12.2025) → 05.01.2026. Checked against § 193 BGB / Bavarian public holidays: 05.01.2026 is a Monday and not a Bavarian public holiday (Epiphany falls on 06.01.2026), so no shift is required.",
+          "due_date": "2026-01-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The exact date the letter was actually handed to the postal service is not stated; the deadline calculation assumes posting on the document date (02.12.2025), which is the standard assumption but could shift the deadline by a day or two if posting was delayed.",
+        "No fee was charged for this decision ('Kosten werden für diesen Bescheid nicht erhoben'), so no payment obligation arises from this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4226,
+      "cache_read_tokens": 9567,
+      "cache_creation_tokens": 5385,
+      "cost_usd": 0.06572139999999999,
+      "duration_ms": 40362,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

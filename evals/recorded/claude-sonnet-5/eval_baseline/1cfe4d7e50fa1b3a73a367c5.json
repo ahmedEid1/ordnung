@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b6ed361f4f46059953bb70698e139d3258da09d2689978596b76005d115370e3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:43:56+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Stromversorgung Musterfilz GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"SF-4 019 227\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005550041188000\"}],\"amounts\":[31.48,33.9,11.9,12.9,72,78],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right due to price increase\",\"quote\":\"Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen.\",\"computation\":\"The new prices take effect on 01.02.2027. The letter grants a special right to terminate without notice effective on that same day, but requires the cancellation in text form to reach the provider before that day ('brauchen wir Ihre Kündigung in Textform vor diesem Tag'). 'Vor diesem Tag' (before 01.02.2027) means the cancellation must arrive at the latest on the preceding day, 31.01.2027, which is a Sunday. Since this is a contractual deadline for a declaration to reach the recipient (not a statutory period under §188 BGB counted forward from an event), and the letter sets it as 'before' a fixed calendar date, the deadline itself falls on 31.01.2027; there is no statutory extension rule for a contractual 'arrival' deadline falling on a Sunday unless the contract/terms specify otherwise, so the due date remains 31.01.2027 (practically, to be safe, submission should happen a few days earlier since no postal delivery occurs on a Sunday).\",\"due_date\":\"2027-01-31\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New electricity prices take effect\",\"quote\":\"Berechnet werden die neuen Preise vom 01.02.2027 an.\",\"computation\":\"Date stated explicitly in the letter as the day from which the new Arbeitspreis, Grundpreis and Abschlag apply.\",\"due_date\":\"2027-02-01\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a contractual special-termination deadline, not a statutory legal remedy; the exact handling of the deadline falling on a Sunday (31.01.2027) is not specified in the letter, so sending the cancellation a few days earlier is recommended to be safe.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Stromversorgung Musterfilz GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "SF-4 019 227"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005550041188000"
+        }
+      ],
+      "amounts": [
+        31.48,
+        33.9,
+        11.9,
+        12.9,
+        72,
+        78
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right due to price increase",
+          "quote": "Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen.",
+          "computation": "The new prices take effect on 01.02.2027. The letter grants a special right to terminate without notice effective on that same day, but requires the cancellation in text form to reach the provider before that day ('brauchen wir Ihre Kündigung in Textform vor diesem Tag'). 'Vor diesem Tag' (before 01.02.2027) means the cancellation must arrive at the latest on the preceding day, 31.01.2027, which is a Sunday. Since this is a contractual deadline for a declaration to reach the recipient (not a statutory period under §188 BGB counted forward from an event), and the letter sets it as 'before' a fixed calendar date, the deadline itself falls on 31.01.2027; there is no statutory extension rule for a contractual 'arrival' deadline falling on a Sunday unless the contract/terms specify otherwise, so the due date remains 31.01.2027 (practically, to be safe, submission should happen a few days earlier since no postal delivery occurs on a Sunday).",
+          "due_date": "2027-01-31",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New electricity prices take effect",
+          "quote": "Berechnet werden die neuen Preise vom 01.02.2027 an.",
+          "computation": "Date stated explicitly in the letter as the day from which the new Arbeitspreis, Grundpreis and Abschlag apply.",
+          "due_date": "2027-02-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a contractual special-termination deadline, not a statutory legal remedy; the exact handling of the deadline falling on a Sunday (31.01.2027) is not specified in the letter, so sending the cancellation a few days earlier is recommended to be safe."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2858,
+      "cache_read_tokens": 9421,
+      "cache_creation_tokens": 3823,
+      "cost_usd": 0.045764200000000005,
+      "duration_ms": 26882,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

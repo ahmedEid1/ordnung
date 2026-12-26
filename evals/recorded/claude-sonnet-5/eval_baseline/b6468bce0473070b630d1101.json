@@ -1,0 +1,88 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"ef44b5f00d943d320af4408d50721f979b77df6289409d07f31ee9cb6dfad44b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:31:30+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Beispiellitze Versicherungsverein a.G.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Versicherungsschein-Nr.\",\"value\":\"TH-27-008 412\"}],\"amounts\":[74.8],\"items\":[{\"kind\":\"payment\",\"title\":\"Annual premium direct debit\",\"quote\":\"Die 74,80 € buchen wir jedes Jahr zum Beginn des Versicherungsjahres von Ihrem Konto ab.\",\"computation\":\"The policy states 'Versicherungsbeginn 01.01.2027, 0:00 Uhr' and that the annual premium is debited each year at the start of the insurance year. For the first year this is 01.01.2027. No weekend/holiday shift applies to an automatic bank debit initiated by the company.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":74.8}],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-12-31\",\"cancel_by\":\"2027-09-30\"},\"warnings\":[]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Beispiellitze Versicherungsverein a.G.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Versicherungsschein-Nr.",
+          "value": "TH-27-008 412"
+        }
+      ],
+      "amounts": [
+        74.8
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Annual premium direct debit",
+          "quote": "Die 74,80 € buchen wir jedes Jahr zum Beginn des Versicherungsjahres von Ihrem Konto ab.",
+          "computation": "The policy states 'Versicherungsbeginn 01.01.2027, 0:00 Uhr' and that the annual premium is debited each year at the start of the insurance year. For the first year this is 01.01.2027. No weekend/holiday shift applies to an automatic bank debit initiated by the company.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": 74.8
+        }
+      ],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-12-31",
+        "cancel_by": "2027-09-30"
+      },
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3966,
+      "cache_read_tokens": 28844,
+      "cache_creation_tokens": 6226,
+      "cost_usd": 0.0703448,
+      "duration_ms": 38506,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -3,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-12-31",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Vertragliche Kündigungsfrist",
+            "text": "Der Vertrag verlängert sich jeweils um ein Jahr, wenn er nicht spätestens drei Monate vor dem Ablauf in Textform gekündigt wird."
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "insurer",
+          "sender_name": "Beispiellitze Versicherungsverein a.G.",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-09-30\",\"weekday\":\"Thursday\",\"send_by\":\"2027-09-24\",\"safe_date\":\"2027-09-30\",\"summary\":\"Three months before Fri 31 Dec 2027 is Thu 30 Sep 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Three months before Fri 31 Dec 2027: it must arrive by Thu 30 Sep 2027\",\"date\":\"2027-09-30\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Fri 24 Sep 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-09-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

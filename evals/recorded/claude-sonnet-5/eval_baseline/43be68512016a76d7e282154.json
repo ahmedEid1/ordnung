@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6a56078730e2b2e6a3dac1e12ad96bdfa1fecc764ee4eb6d9b369339d74cccf0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-22\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-price_increase-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-02-22 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:01:56+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[39.99,44.99],\"contract\":null,\"document_date\":\"2026-02-16\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special termination right due to price increase\",\"quote\":\"Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).\",\"computation\":\"Private sender (telecom company), no deemed-delivery rule; letter gives no separate arrival date, so the period is counted from the letter's own date, 16.02.2026 (earliest assumption). Price change takes effect 01.04.2026, i.e. the customer was told about 44 days (about 1.4 months) before the change – within the 'one to two months before the change' window, so the statutory special right under § 57 TKG is three months after being told, not merely 'until the day before the change'. Counting three months from 16.02.2026 under §§ 187 Abs. 1, 188 Abs. 2 BGB (day of receipt not counted, same day-number three months later) gives 16.05.2026. 16.05.2026 is a Saturday, but price-increase cancellation rights are never shifted by § 193 BGB, so the deadline stays on that calendar day.\",\"due_date\":\"2026-05-16\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"price_increase\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NM-2291044\"}],\"remedy_type\":\"none\",\"sender_name\":\"NetzMuster GmbH\",\"warnings\":[\"No date of actual receipt (Zugang) is stated in the letter, so the three-month special-termination deadline was computed from the letter's printed date (16.02.2026) as the earliest plausible start; if the letter actually arrived later, the true deadline would be correspondingly later.\",\"The recipient's address on the letter (34119 Neu-Musterdorf, in Hessen) differs from the Land (NRW) given for this analysis; since this is a private company and the cancellation deadline is never shifted by weekends/holidays, this discrepancy does not affect the computed date, but double-check which Land actually applies to you.\"]}",
+    "data": {
+      "amounts": [
+        39.99,
+        44.99
+      ],
+      "contract": null,
+      "document_date": "2026-02-16",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special termination right due to price increase",
+          "quote": "Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).",
+          "computation": "Private sender (telecom company), no deemed-delivery rule; letter gives no separate arrival date, so the period is counted from the letter's own date, 16.02.2026 (earliest assumption). Price change takes effect 01.04.2026, i.e. the customer was told about 44 days (about 1.4 months) before the change – within the 'one to two months before the change' window, so the statutory special right under § 57 TKG is three months after being told, not merely 'until the day before the change'. Counting three months from 16.02.2026 under §§ 187 Abs. 1, 188 Abs. 2 BGB (day of receipt not counted, same day-number three months later) gives 16.05.2026. 16.05.2026 is a Saturday, but price-increase cancellation rights are never shifted by § 193 BGB, so the deadline stays on that calendar day.",
+          "due_date": "2026-05-16",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "price_increase",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NM-2291044"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "NetzMuster GmbH",
+      "warnings": [
+        "No date of actual receipt (Zugang) is stated in the letter, so the three-month special-termination deadline was computed from the letter's printed date (16.02.2026) as the earliest plausible start; if the letter actually arrived later, the true deadline would be correspondingly later.",
+        "The recipient's address on the letter (34119 Neu-Musterdorf, in Hessen) differs from the Land (NRW) given for this analysis; since this is a private company and the cancellation deadline is never shifted by weekends/holidays, this discrepancy does not affect the computed date, but double-check which Land actually applies to you."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3958,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1751,
+      "cost_usd": 0.049697599999999995,
+      "duration_ms": 39965,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

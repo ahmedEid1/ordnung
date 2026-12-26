@@ -1,0 +1,103 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"00ef839b1e01b41e5c74b9d9758ec563dbef51bf9acaed69143ec34414e6f4ac\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T07:19:21+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Malachit Immobilienverwaltung KG\",\"document_date\":\"2026-12-17\",\"references\":[],\"amounts\":[455,520],\"items\":[{\"kind\":\"deadline\",\"title\":\"Consent to rent increase (§ 558b BGB)\",\"quote\":\"Bitte unterschreiben Sie die beiliegende Zustimmungserklärung und schicken Sie sie im Freiumschlag an uns zurück.\",\"computation\":\"The letter itself names no reply date, so the statutory period of § 558b Abs. 2 BGB applies: consent is due by the end of the second calendar month after the tenant received the increase request. Receipt is certain and documented: the messenger note says the letter was put in the letterbox on Thursday, 17.12.2026 at 9:15, so receipt = 17.12.2026 (no deemed-delivery assumption needed, it is an actual hand delivery, not post). Counting calendar months from December 2026: the first following calendar month is January 2027, the second is February 2027, so the period ends on the last day of February 2027, which is Sunday 28.02.2027. Under § 193 BGB, when the last day of a declaration period falls on a Sunday, it moves to the next business day: Monday 01.03.2027. Verified with the compute_deadline tool, which returned due_date 2027-03-01.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Increased rent takes effect (if consent given)\",\"quote\":\"Die Nettokaltmiete soll ab dem 01.03.2027 auf 520,00 € (8,00 € je m²) steigen.\",\"computation\":\"The letter states the new net cold rent of 520,00 € is to apply from 01.03.2027 onward; this date is printed explicitly in the letter and coincides with the day the statutory consent period ends, so it is taken as given.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":520}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private-law rent increase request under §§ 558, 558a BGB, not an authority letter: there is no legal-remedy instruction (Rechtsbehelfsbelehrung) and no court deadline in the letter itself — the 01.03.2027 date is the statutory consent deadline computed from the hand-delivery date, not a date printed as a deadline in the letter.\",\"If you do not want to consent, you do not have to sign and return anything by this date; simply staying silent means you have not agreed, and the landlord would then need to sue for your consent within the following three months — check the enclosed Zustimmungserklärung and the Vollmacht (power of attorney) for Frau Dr. Ilse Pyritsch before signing anything.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Malachit Immobilienverwaltung KG",
+      "document_date": "2026-12-17",
+      "references": [],
+      "amounts": [
+        455,
+        520
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Consent to rent increase (§ 558b BGB)",
+          "quote": "Bitte unterschreiben Sie die beiliegende Zustimmungserklärung und schicken Sie sie im Freiumschlag an uns zurück.",
+          "computation": "The letter itself names no reply date, so the statutory period of § 558b Abs. 2 BGB applies: consent is due by the end of the second calendar month after the tenant received the increase request. Receipt is certain and documented: the messenger note says the letter was put in the letterbox on Thursday, 17.12.2026 at 9:15, so receipt = 17.12.2026 (no deemed-delivery assumption needed, it is an actual hand delivery, not post). Counting calendar months from December 2026: the first following calendar month is January 2027, the second is February 2027, so the period ends on the last day of February 2027, which is Sunday 28.02.2027. Under § 193 BGB, when the last day of a declaration period falls on a Sunday, it moves to the next business day: Monday 01.03.2027. Verified with the compute_deadline tool, which returned due_date 2027-03-01.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Increased rent takes effect (if consent given)",
+          "quote": "Die Nettokaltmiete soll ab dem 01.03.2027 auf 520,00 € (8,00 € je m²) steigen.",
+          "computation": "The letter states the new net cold rent of 520,00 € is to apply from 01.03.2027 onward; this date is printed explicitly in the letter and coincides with the day the statutory consent period ends, so it is taken as given.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 520
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private-law rent increase request under §§ 558, 558a BGB, not an authority letter: there is no legal-remedy instruction (Rechtsbehelfsbelehrung) and no court deadline in the letter itself — the 01.03.2027 date is the statutory consent deadline computed from the hand-delivery date, not a date printed as a deadline in the letter.",
+        "If you do not want to consent, you do not have to sign and return anything by this date; simply staying silent means you have not agreed, and the landlord would then need to sue for your consent within the following three months — check the enclosed Zustimmungserklärung and the Vollmacht (power of attorney) for Frau Dr. Ilse Pyritsch before signing anything."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5318,
+      "cache_read_tokens": 16459,
+      "cache_creation_tokens": 6168,
+      "cost_usd": 0.0811518,
+      "duration_ms": 55279,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "months",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "nature": "declaration",
+            "legal_basis": "§558b Abs. 2 BGB - Zustimmung bis zum Ablauf des zweiten Kalendermonats nach Empfang",
+            "text": "Die Zustimmung des Mieters gilt als bis zum Ablauf des zweiten Kalendermonats nach Empfang des Erhöhungsverlangens erteilt",
+            "shift_rule": "none"
+          },
+          "document_date": "2026-12-17",
+          "received_date": "2026-12-17",
+          "sender_kind": "landlord",
+          "sender_name": "Malachit Immobilienverwaltung KG",
+          "recipient_region": "NI",
+          "region": "NI"
+        },
+        "result": "{\"due_date\":\"2027-03-01\",\"weekday\":\"Monday\",\"send_by\":\"2027-02-23\",\"summary\":\"You have until Mon 1 Mar 2027 to decide whether to agree; if you agree, the higher rent is owed from Mon 1 Mar 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Delivery on Thu 17 Dec 2026 (as stated on the letter)\",\"date\":\"2026-12-17\"},{\"label\":\"The request arrived on Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"The end of the second calendar month after December: Sun 28 Feb 2027\",\"date\":\"2027-02-28\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"Sun 28 Feb 2027 is a Sunday, so the deadline moves to Mon 1 Mar 2027\",\"date\":\"2027-03-01\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Only if you agree, the higher rent is owed from Mon 1 Mar 2027\",\"date\":\"2027-03-01\",\"rule_id\":\"bgb_558b\",\"citation\":\"§ 558b Abs. 1, 2 BGB\"},{\"label\":\"Send by Tue 23 Feb 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-02-23\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_558b\",\"title\":\"Rent increase request: decide by the end of the second month\",\"citation\":\"§ 558b Abs. 1, 2 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__558b.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "NI"
+        },
+        "result": "{\"year\":2027,\"region\":\"NI\",\"calendar\":\"Niedersachsen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

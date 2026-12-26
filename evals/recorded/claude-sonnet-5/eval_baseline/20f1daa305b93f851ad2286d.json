@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d1458e8efbafb8ccd5553cb0e29d5c6499dd4e94e7f93c8b4cc27d8bcd0265bc\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-30\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-relative_business_days-C1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-04-30 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T00:07:48+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Beispiel Logistik GmbH\",\"document_date\":\"2026-04-28\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"40718\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Return signed mobile-working agreement\",\"quote\":\"Wir bitten Sie, die unterschriebene Zusatzvereinbarung innerhalb von 10 Werktagen (Mo–Sa, ohne Feiertage) nach dem Datum dieses Schreibens an die Personalabteilung zurückzusenden.\",\"computation\":\"Private employer letter; no deemed-delivery rule applies, period runs 'nach dem Datum dieses Schreibens' i.e. from the letter's own date 28.04.2026 (Tue), which is day 0 and not counted (§187 Abs.1 BGB analogy). Counting 10 Werktage (Mon–Sat, holidays excluded): 29.04 Wed=1, 30.04 Thu=2, 01.05 Fri=holiday (Tag der Arbeit, nationwide) skip, 02.05 Sat=3, 03.05 Sun skip, 04.05 Mon=4, 05.05 Tue=5, 06.05 Wed=6, 07.05 Thu=7, 08.05 Fri=8, 09.05 Sat=9, 10.05 Sun skip, 11.05 Mon=10. The 10th Werktag is Monday 11.05.2026, which is itself a normal working day so no further weekend/holiday shift is needed.\",\"due_date\":\"2026-05-11\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Beispiel Logistik GmbH",
+      "document_date": "2026-04-28",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "40718"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Return signed mobile-working agreement",
+          "quote": "Wir bitten Sie, die unterschriebene Zusatzvereinbarung innerhalb von 10 Werktagen (Mo–Sa, ohne Feiertage) nach dem Datum dieses Schreibens an die Personalabteilung zurückzusenden.",
+          "computation": "Private employer letter; no deemed-delivery rule applies, period runs 'nach dem Datum dieses Schreibens' i.e. from the letter's own date 28.04.2026 (Tue), which is day 0 and not counted (§187 Abs.1 BGB analogy). Counting 10 Werktage (Mon–Sat, holidays excluded): 29.04 Wed=1, 30.04 Thu=2, 01.05 Fri=holiday (Tag der Arbeit, nationwide) skip, 02.05 Sat=3, 03.05 Sun skip, 04.05 Mon=4, 05.05 Tue=5, 06.05 Wed=6, 07.05 Thu=7, 08.05 Fri=8, 09.05 Sat=9, 10.05 Sun skip, 11.05 Mon=10. The 10th Werktag is Monday 11.05.2026, which is itself a normal working day so no further weekend/holiday shift is needed.",
+          "due_date": "2026-05-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2806,
+      "cache_read_tokens": 28726,
+      "cache_creation_tokens": 3698,
+      "cost_usd": 0.0486052,
+      "duration_ms": 25741,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d5b56c40b4a60126c89dc39456896cd0c3ebe3458e97e8207d55ef242d7af054\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:05:06+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielmarmorbeck\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"331/5120/4471\"}],\"amounts\":[10614,1162],\"remedy_type\":\"einspruch\",\"contract\":null,\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against the 2025 income tax assessment\",\"quote\":\"Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.\",\"computation\":\"Letter dated Mon 2026-12-21, no separate 'Tag der Aufgabe zur Post' stated, so posting day = letter date (2026-12-21). Per § 122 Abs. 2 Nr. 1 AO, deemed delivery (Bekanntgabe) is the 4th day after posting: Dec 21 + 4 days = Fri 2026-12-25 (Christmas Day, nationwide holiday). Per § 108 Abs. 3 AO / the letter's own explanation, if that day is a Saturday, Sunday or public holiday, delivery moves to the next day that is none of these: Dec 26 = Saturday and 2nd Christmas Day (holiday) - excluded; Dec 27 = Sunday - excluded; Dec 28 = Monday, not a holiday - this is the deemed delivery day. The one-month Einspruchsfrist begins with the end of that day (§ 108 Abs. 1 AO, § 187 Abs. 1 BGB) and ends on the day in the following month with the same number (§ 188 Abs. 2 BGB): Dec 28 + 1 month = Thu 2027-01-28. That day is a Thursday, not a Saturday/Sunday/holiday in NRW, so no further shift under § 108 Abs. 3 AO is needed.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielmarmorbeck",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "331/5120/4471"
+        }
+      ],
+      "amounts": [
+        10614,
+        1162
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against the 2025 income tax assessment",
+          "quote": "Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
+          "computation": "Letter dated Mon 2026-12-21, no separate 'Tag der Aufgabe zur Post' stated, so posting day = letter date (2026-12-21). Per § 122 Abs. 2 Nr. 1 AO, deemed delivery (Bekanntgabe) is the 4th day after posting: Dec 21 + 4 days = Fri 2026-12-25 (Christmas Day, nationwide holiday). Per § 108 Abs. 3 AO / the letter's own explanation, if that day is a Saturday, Sunday or public holiday, delivery moves to the next day that is none of these: Dec 26 = Saturday and 2nd Christmas Day (holiday) - excluded; Dec 27 = Sunday - excluded; Dec 28 = Monday, not a holiday - this is the deemed delivery day. The one-month Einspruchsfrist begins with the end of that day (§ 108 Abs. 1 AO, § 187 Abs. 1 BGB) and ends on the day in the following month with the same number (§ 188 Abs. 2 BGB): Dec 28 + 1 month = Thu 2027-01-28. That day is a Thursday, not a Saturday/Sunday/holiday in NRW, so no further shift under § 108 Abs. 3 AO is needed.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4519,
+      "cache_read_tokens": 34251,
+      "cache_creation_tokens": 6543,
+      "cost_usd": 0.07822019999999999,
+      "duration_ms": 42298,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

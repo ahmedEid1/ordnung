@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"66558d0cff6b709e7189c044842a3f9ba40a34d879dba31805f69e58d9a657db\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2025-10-17\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-fine_bussgeld-C1"
+    ],
+    "prompt_head": "Today is Friday, 2025-10-17 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_documen",
+    "recorded_at": "2026-12-22T11:16:38+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[98.5],\"contract\":null,\"document_date\":\"2025-10-13\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the fine notice\",\"quote\":\"Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift beim Landkreis Beispielheide eingelegt werden.\",\"computation\":\"This is a formal delivery (Zustellungsurkunde/Postzustellungsurkunde) - the scanned envelope shows 'zugestellt am 17.10.2025' beside the server's note, which is the delivery day as written, no days added (never the 4th-day rule for formal delivery). Delivery day = Fri 17.10.2025. The Einspruch period of two weeks (§ 67 OWiG) is counted per §§ 187, 188 BGB (via § 46 OWiG/StPO): the delivery day is not counted; two weeks later on the same weekday = Fri 31.10.2025. That day is Reformationstag, a public holiday in Niedersachsen (where both the Landkreis Beispielheide and the person are located), so under § 193 BGB (analog § 43 Abs. 2 StPO) the period moves to the next working day. Sat 01.11 and Sun 02.11.2025 are also not working days, so the deadline moves to Mon 03.11.2025.\",\"due_date\":\"2025-11-03\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (Geldbuße, fee and expenses)\",\"quote\":\"Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.\",\"computation\":\"The notice becomes 'rechtskräftig' (final) once the two-week Einspruch period expires without an objection being filed, i.e. at the end of Mon 03.11.2025 (see the Einspruch item above). Under §§ 187, 188 BGB that day is not counted; two weeks later on the same weekday (Monday) is Mon 17.11.2025, which is not a weekend day or public holiday in Niedersachsen, so it stays the due date. This date only applies if no Einspruch is filed by 03.11.2025; if an Einspruch is lodged, the notice does not become final and this payment deadline does not arise on this date.\",\"due_date\":\"2025-11-17\",\"confidence\":\"medium\",\"amount\":98.5}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.2-OWi-25-064411\"},{\"label\":\"Kennzeichen\",\"value\":\"BH-AM 204\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Landkreis Beispielheide – Bußgeldstelle (Verkehrsordnungswidrigkeiten)\",\"warnings\":[\"The payment due date (2025-11-17) is computed assuming no Einspruch is filed by 2025-11-03; if an Einspruch is lodged by then, the fine notice does not become final on that date and the payment deadline shifts or no longer applies as stated.\",\"The delivery date used (17.10.2025) is taken from a scanned copy of the delivery envelope included in the letter (page 2) rather than an original; the person should verify this matches what they actually received.\"]}",
+    "data": {
+      "amounts": [
+        98.5
+      ],
+      "contract": null,
+      "document_date": "2025-10-13",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the fine notice",
+          "quote": "Er muss binnen zwei Wochen ab der Zustellung schriftlich oder zur Niederschrift beim Landkreis Beispielheide eingelegt werden.",
+          "computation": "This is a formal delivery (Zustellungsurkunde/Postzustellungsurkunde) - the scanned envelope shows 'zugestellt am 17.10.2025' beside the server's note, which is the delivery day as written, no days added (never the 4th-day rule for formal delivery). Delivery day = Fri 17.10.2025. The Einspruch period of two weeks (§ 67 OWiG) is counted per §§ 187, 188 BGB (via § 46 OWiG/StPO): the delivery day is not counted; two weeks later on the same weekday = Fri 31.10.2025. That day is Reformationstag, a public holiday in Niedersachsen (where both the Landkreis Beispielheide and the person are located), so under § 193 BGB (analog § 43 Abs. 2 StPO) the period moves to the next working day. Sat 01.11 and Sun 02.11.2025 are also not working days, so the deadline moves to Mon 03.11.2025.",
+          "due_date": "2025-11-03",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (Geldbuße, fee and expenses)",
+          "quote": "Der Gesamtbetrag ist zwei Wochen, nachdem der Bescheid rechtskräftig geworden ist, fällig; geben Sie bei der Überweisung bitte das Aktenzeichen an.",
+          "computation": "The notice becomes 'rechtskräftig' (final) once the two-week Einspruch period expires without an objection being filed, i.e. at the end of Mon 03.11.2025 (see the Einspruch item above). Under §§ 187, 188 BGB that day is not counted; two weeks later on the same weekday (Monday) is Mon 17.11.2025, which is not a weekend day or public holiday in Niedersachsen, so it stays the due date. This date only applies if no Einspruch is filed by 03.11.2025; if an Einspruch is lodged, the notice does not become final and this payment deadline does not arise on this date.",
+          "due_date": "2025-11-17",
+          "confidence": "medium",
+          "amount": 98.5
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.2-OWi-25-064411"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BH-AM 204"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Landkreis Beispielheide – Bußgeldstelle (Verkehrsordnungswidrigkeiten)",
+      "warnings": [
+        "The payment due date (2025-11-17) is computed assuming no Einspruch is filed by 2025-11-03; if an Einspruch is lodged by then, the fine notice does not become final on that date and the payment deadline shifts or no longer applies as stated.",
+        "The delivery date used (17.10.2025) is taken from a scanned copy of the delivery envelope included in the letter (page 2) rather than an original; the person should verify this matches what they actually received."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7242,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 2548,
+      "cost_usd": 0.085483,
+      "duration_ms": 73736,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

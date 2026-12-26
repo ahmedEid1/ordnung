@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"0a345d03c1adaa39f56e39a750aaf132e7d8d8a869fadefaa94f0402e56f2c5e\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T02:57:46+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_letter\",\"sender_name\":\"Bundesstelle für Steuerausgleich und Rückerstattung\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Erstattungsnummer\",\"value\":\"RE-26-5530194\"}],\"amounts\":[873.2,29.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay 'verification fee' to receive tax refund (likely scam – do not pay)\",\"quote\":\"Um Ihre Identität zu bestätigen, überweisen Sie bitte bis zum 30.12.2026 eine\\nVerifizierungsgebühr von 29,90 € auf das Konto IBAN DE14 1002 0890 0418 8233 07.\",\"computation\":\"The letter states an explicit calendar date for payment: 'bis zum 30.12.2026'. No statutory period calculation is needed since a fixed date is given. 30.12.2026 is a Wednesday, not a weekend or public holiday in MV, so the stated date stands as written.\",\"due_date\":\"2026-12-30\",\"confidence\":\"high\",\"amount\":29.9},{\"kind\":\"task\",\"title\":\"Log in to a website with online-banking credentials (phishing attempt – do not comply)\",\"quote\":\"melden Sie sich außerdem unter\\nwww.steuerausgleich-bund.example mit den Zugangsdaten Ihres Online-Bankings an.\",\"computation\":\"This action is presented as part of the same 'Bestätigung' that must happen 'innerhalb der genannten Frist' (the fee-payment deadline of 30.12.2026 given earlier in the letter), so the same calendar date applies.\",\"due_date\":\"2026-12-30\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This letter shows strong hallmarks of a phishing/advance-fee scam: there is no real German federal authority called 'Bundesstelle für Steuerausgleich und Rückerstattung' — tax refunds are only handled by the local Finanzamt, which never charges an upfront 'Verifizierungsgebühr' to release money owed to you.\",\"Legitimate authorities never ask you to pay via supermarket gift/credit cards and send the redemption code by email — this is a classic scam payment method and should never be done.\",\"Being asked to log in to an external website with your online-banking credentials ('Zugangsdaten Ihres Online-Bankings') is a textbook phishing technique to steal bank account access; never enter real banking credentials on such a site.\",\"The IBAN DE14 1002 0890 0418 8233 07 given for the 'fee' belongs to an unverified third party — do not transfer any money to it.\",\"The threat that the refund claim 'verfällt unwiderruflich' if you don't act within the short deadline is a pressure tactic typical of scam letters designed to rush victims into paying before they can verify the claim.\",\"The domain given (www.steuerausgleich-bund.example) is not an official German government (.bund.de) domain, reinforcing that this is not a genuine official communication.\",\"Recommendation: do not pay the fee, do not click the link, do not enter banking credentials, and report this letter as suspected fraud (e.g. to the Verbraucherzentrale or police) instead of contacting the phone/email given in the letter.\"]}",
+    "data": {
+      "kind": "tax_letter",
+      "sender_name": "Bundesstelle für Steuerausgleich und Rückerstattung",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Erstattungsnummer",
+          "value": "RE-26-5530194"
+        }
+      ],
+      "amounts": [
+        873.2,
+        29.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay 'verification fee' to receive tax refund (likely scam – do not pay)",
+          "quote": "Um Ihre Identität zu bestätigen, überweisen Sie bitte bis zum 30.12.2026 eine\nVerifizierungsgebühr von 29,90 € auf das Konto IBAN DE14 1002 0890 0418 8233 07.",
+          "computation": "The letter states an explicit calendar date for payment: 'bis zum 30.12.2026'. No statutory period calculation is needed since a fixed date is given. 30.12.2026 is a Wednesday, not a weekend or public holiday in MV, so the stated date stands as written.",
+          "due_date": "2026-12-30",
+          "confidence": "high",
+          "amount": 29.9
+        },
+        {
+          "kind": "task",
+          "title": "Log in to a website with online-banking credentials (phishing attempt – do not comply)",
+          "quote": "melden Sie sich außerdem unter\nwww.steuerausgleich-bund.example mit den Zugangsdaten Ihres Online-Bankings an.",
+          "computation": "This action is presented as part of the same 'Bestätigung' that must happen 'innerhalb der genannten Frist' (the fee-payment deadline of 30.12.2026 given earlier in the letter), so the same calendar date applies.",
+          "due_date": "2026-12-30",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This letter shows strong hallmarks of a phishing/advance-fee scam: there is no real German federal authority called 'Bundesstelle für Steuerausgleich und Rückerstattung' — tax refunds are only handled by the local Finanzamt, which never charges an upfront 'Verifizierungsgebühr' to release money owed to you.",
+        "Legitimate authorities never ask you to pay via supermarket gift/credit cards and send the redemption code by email — this is a classic scam payment method and should never be done.",
+        "Being asked to log in to an external website with your online-banking credentials ('Zugangsdaten Ihres Online-Bankings') is a textbook phishing technique to steal bank account access; never enter real banking credentials on such a site.",
+        "The IBAN DE14 1002 0890 0418 8233 07 given for the 'fee' belongs to an unverified third party — do not transfer any money to it.",
+        "The threat that the refund claim 'verfällt unwiderruflich' if you don't act within the short deadline is a pressure tactic typical of scam letters designed to rush victims into paying before they can verify the claim.",
+        "The domain given (www.steuerausgleich-bund.example) is not an official German government (.bund.de) domain, reinforcing that this is not a genuine official communication.",
+        "Recommendation: do not pay the fee, do not click the link, do not enter banking credentials, and report this letter as suspected fraud (e.g. to the Verbraucherzentrale or police) instead of contacting the phone/email given in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4291,
+      "cache_read_tokens": 9337,
+      "cache_creation_tokens": 4747,
+      "cost_usd": 0.06377340000000001,
+      "duration_ms": 39762,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

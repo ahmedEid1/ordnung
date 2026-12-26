@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"d5b56c40b4a60126c89dc39456896cd0c3ebe3458e97e8207d55ef242d7af054\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:31:00+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[10614,1162],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielmarmorbeck\",\"document_date\":\"2026-12-21\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"331/5120/4471\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the 2025 income tax assessment\",\"quote\":\"Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.\",\"computation\":\"Letter is dated Monday 2026-12-21; absent other evidence, this is taken as the date of posting (Aufgabe zur Post). Per § 122 Abs. 2 Nr. 1 AO (as quoted on page 2), a letter sent by domestic post is deemed delivered (bekannt gegeben) on the 4th day after posting: 2026-12-21 + 4 days = 2026-12-25 (Friday, 1. Weihnachtsfeiertag, a statutory holiday in NRW). Since that day is a holiday, delivery is pushed to the next day that is not a Saturday, Sunday or holiday: 2026-12-26 (Saturday, also 2. Weihnachtsfeiertag/holiday) → 2026-12-27 (Sunday) → 2026-12-28 (Monday, ordinary day). So Bekanntgabe = 2026-12-28. The one-month Einspruchsfrist begins with the end of that day (§ 108 Abs. 1 AO i.V.m. § 187 Abs. 1 BGB) and ends, per § 188 Abs. 2 BGB, on the day of the following month bearing the same number: 2026-12-28 + 1 month = 2027-01-28 (Thursday). This day is not a Saturday, Sunday or NRW public holiday (Epiphany on 6 January is not a holiday in NRW), so no further shift applies. Final deadline: 2027-01-28.\",\"due_date\":\"2027-01-28\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Receive income tax refund (Erstattung) by bank transfer\",\"quote\":\"Die Erstattung von 1.162,00 € überweisen wir in den nächsten Tagen auf Ihr Konto DE34 4305 0000 0045 1182 07.\",\"computation\":\"The letter states the refund will be transferred 'in den nächsten Tagen' (in the next few days) without giving an exact date, so no precise due date can be fixed; this is an informational statement from the tax office, not an obligation on the recipient.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":1162}],\"warnings\":[\"The Einspruchsfrist calculation assumes the letter was actually put in the post on its printed date (21.12.2026); if the actual Aufgabe zur Post was a different day, the deadline of 2027-01-28 would shift accordingly.\",\"The refund arrival date ('in den nächsten Tagen') is not a fixed date and could not be computed exactly.\"]}",
+    "data": {
+      "amounts": [
+        10614,
+        1162
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielmarmorbeck",
+      "document_date": "2026-12-21",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "331/5120/4471"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the 2025 income tax assessment",
+          "quote": "Die Einspruchsfrist dauert einen Monat und beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben worden ist.",
+          "computation": "Letter is dated Monday 2026-12-21; absent other evidence, this is taken as the date of posting (Aufgabe zur Post). Per § 122 Abs. 2 Nr. 1 AO (as quoted on page 2), a letter sent by domestic post is deemed delivered (bekannt gegeben) on the 4th day after posting: 2026-12-21 + 4 days = 2026-12-25 (Friday, 1. Weihnachtsfeiertag, a statutory holiday in NRW). Since that day is a holiday, delivery is pushed to the next day that is not a Saturday, Sunday or holiday: 2026-12-26 (Saturday, also 2. Weihnachtsfeiertag/holiday) → 2026-12-27 (Sunday) → 2026-12-28 (Monday, ordinary day). So Bekanntgabe = 2026-12-28. The one-month Einspruchsfrist begins with the end of that day (§ 108 Abs. 1 AO i.V.m. § 187 Abs. 1 BGB) and ends, per § 188 Abs. 2 BGB, on the day of the following month bearing the same number: 2026-12-28 + 1 month = 2027-01-28 (Thursday). This day is not a Saturday, Sunday or NRW public holiday (Epiphany on 6 January is not a holiday in NRW), so no further shift applies. Final deadline: 2027-01-28.",
+          "due_date": "2027-01-28",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Receive income tax refund (Erstattung) by bank transfer",
+          "quote": "Die Erstattung von 1.162,00 € überweisen wir in den nächsten Tagen auf Ihr Konto DE34 4305 0000 0045 1182 07.",
+          "computation": "The letter states the refund will be transferred 'in den nächsten Tagen' (in the next few days) without giving an exact date, so no precise due date can be fixed; this is an informational statement from the tax office, not an obligation on the recipient.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 1162
+        }
+      ],
+      "warnings": [
+        "The Einspruchsfrist calculation assumes the letter was actually put in the post on its printed date (21.12.2026); if the actual Aufgabe zur Post was a different day, the deadline of 2027-01-28 would shift accordingly.",
+        "The refund arrival date ('in den nächsten Tagen') is not a fixed date and could not be computed exactly."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3717,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2713,
+      "cost_usd": 0.04877159999999999,
+      "duration_ms": 36386,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

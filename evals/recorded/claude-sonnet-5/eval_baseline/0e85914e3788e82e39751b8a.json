@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"590eb6060a0d31e2cbe6c618b24bcc9e9064f4f7fee84fbfbff839a234ff7b9f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-vollstreckungsbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:49:08+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[2148.6,31.84,55.5,12.3,2248.24],\"contract\":null,\"document_date\":\"2026-12-16\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against Vollstreckungsbescheid\",\"quote\":\"Er ist beim Amtsgericht Wacholderkirchen schriftlich einzulegen und muss dort innerhalb von zwei Wochen eingehen. Die Frist beginnt mit dem Tag der Zustellung; sie ist eine Notfrist und kann weder verlängert noch abgekürzt werden.\",\"computation\":\"Service (Zustellung) occurred on 2026-12-17 ('Zugestellt am 17.12.2026 durch Übergabe an den Empfänger persönlich'). The Rechtsbehelfsbelehrung states the two-week Einspruchsfrist (a Notfrist under §339 ZPO) begins with the day of service itself, i.e. it runs from 17.12.2026. Applying §188 II BGB, a period stated in weeks ends on the day of the last week bearing the same name as the day of the triggering event (the delivery day, Thursday 17.12.2026). Counting two weeks forward from Thursday 17.12.2026 gives Thursday 31.12.2026. 31 December is not a Sunday or a statutory public holiday in NRW, so the deadline is not shifted under §193 BGB. The written Einspruch must therefore reach (not merely be postmarked by) the Amtsgericht Wacholderkirchen no later than 31.12.2026.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Total enforceable debt (Gesamtbetrag) already due and immediately enforceable\",\"quote\":\"Die Antragstellerin kann aus ihm sofort die Zwangsvollstreckung betreiben, etwa durch einen Gerichtsvollzieher.\",\"computation\":\"The underlying claim (invoice HB-58817 plus interest and costs) was already due before the Mahnbescheid/Vollstreckungsbescheid proceedings; the letter states no new payment term but confirms the total of EUR 2.248,24 is immediately enforceable from the date the Vollstreckungsbescheid was issued/served (17.12.2026), since the debtor filed no Widerspruch to the earlier Mahnbescheid. There is no explicit grace period given, so the amount is treated as due on the date of this order's service.\",\"due_date\":\"2026-12-17\",\"confidence\":\"medium\",\"amount\":2248.24}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7730518-1-8\"},{\"label\":\"Rechnung\",\"value\":\"HB-58817\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Amtsgericht Wacholderkirchen – Zentrales Mahngericht, Abteilung 52\",\"warnings\":[\"Filing an Einspruch does not automatically stop enforcement ('Die Vollstreckung hält der Einspruch nicht von selbst auf; dazu bedarf es eines eigenen Antrags.') — a separate motion to suspend enforcement would be needed if an objection is filed.\",\"The letter states the person did not object to the earlier Mahnbescheid (delivered 22.10.2026); verify with the recipient whether this is accurate, since the entire enforceability of this order rests on that claim.\"]}",
+    "data": {
+      "amounts": [
+        2148.6,
+        31.84,
+        55.5,
+        12.3,
+        2248.24
+      ],
+      "contract": null,
+      "document_date": "2026-12-16",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against Vollstreckungsbescheid",
+          "quote": "Er ist beim Amtsgericht Wacholderkirchen schriftlich einzulegen und muss dort innerhalb von zwei Wochen eingehen. Die Frist beginnt mit dem Tag der Zustellung; sie ist eine Notfrist und kann weder verlängert noch abgekürzt werden.",
+          "computation": "Service (Zustellung) occurred on 2026-12-17 ('Zugestellt am 17.12.2026 durch Übergabe an den Empfänger persönlich'). The Rechtsbehelfsbelehrung states the two-week Einspruchsfrist (a Notfrist under §339 ZPO) begins with the day of service itself, i.e. it runs from 17.12.2026. Applying §188 II BGB, a period stated in weeks ends on the day of the last week bearing the same name as the day of the triggering event (the delivery day, Thursday 17.12.2026). Counting two weeks forward from Thursday 17.12.2026 gives Thursday 31.12.2026. 31 December is not a Sunday or a statutory public holiday in NRW, so the deadline is not shifted under §193 BGB. The written Einspruch must therefore reach (not merely be postmarked by) the Amtsgericht Wacholderkirchen no later than 31.12.2026.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Total enforceable debt (Gesamtbetrag) already due and immediately enforceable",
+          "quote": "Die Antragstellerin kann aus ihm sofort die Zwangsvollstreckung betreiben, etwa durch einen Gerichtsvollzieher.",
+          "computation": "The underlying claim (invoice HB-58817 plus interest and costs) was already due before the Mahnbescheid/Vollstreckungsbescheid proceedings; the letter states no new payment term but confirms the total of EUR 2.248,24 is immediately enforceable from the date the Vollstreckungsbescheid was issued/served (17.12.2026), since the debtor filed no Widerspruch to the earlier Mahnbescheid. There is no explicit grace period given, so the amount is treated as due on the date of this order's service.",
+          "due_date": "2026-12-17",
+          "confidence": "medium",
+          "amount": 2248.24
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7730518-1-8"
+        },
+        {
+          "label": "Rechnung",
+          "value": "HB-58817"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Amtsgericht Wacholderkirchen – Zentrales Mahngericht, Abteilung 52",
+      "warnings": [
+        "Filing an Einspruch does not automatically stop enforcement ('Die Vollstreckung hält der Einspruch nicht von selbst auf; dazu bedarf es eines eigenen Antrags.') — a separate motion to suspend enforcement would be needed if an objection is filed.",
+        "The letter states the person did not object to the earlier Mahnbescheid (delivered 22.10.2026); verify with the recipient whether this is accurate, since the entire enforceability of this order rests on that claim."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3155,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2282,
+      "cost_usd": 0.041427599999999995,
+      "duration_ms": 30082,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

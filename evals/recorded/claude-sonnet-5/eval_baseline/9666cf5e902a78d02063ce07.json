@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"bf8521f711856f53b02dbcfbd0bf4d5880ad571f81870dbabc57176d5f7bc6cb\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-kuendigung_miete-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_documen",
+    "recorded_at": "2026-12-19T22:32:32+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Object to termination under Sozialklausel (§ 574 BGB)\",\"quote\":\"Der Widerspruch bedarf der Textform und muss uns spätestens am 30.04.2027 zugegangen sein.\",\"computation\":\"The letter states an explicit calendar deadline for the tenant's objection to reach the landlord: 30.04.2027. This date is exactly two months before the stated end of tenancy (30.06.2027), matching the minimum notice period the landlord must give under § 574b(2) BGB. 30.04.2027 falls on a Friday (checking: 2026-01-01 is a Thursday; 2026 has 365 days so 2027-01-01 is a Friday; day 120 of 2027 (=30 April) falls on the same weekday as day 1, i.e. Friday), so no weekend/holiday shift under § 193 BGB is needed. Due date stays 2027-04-30.\",\"due_date\":\"2027-04-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"expiry\",\"title\":\"End of tenancy (ordinary termination takes effect)\",\"quote\":\"Wir kündigen daher das am 01.09.2020 begonnene Mietverhältnis über Ihre Wohnung ordentlich zum 30.06.2027.\",\"computation\":\"The letter gives an explicit calendar end date for the lease: 30.06.2027. The landlord states the extended notice period (three months longer because the tenancy has lasted more than five years) has already been applied in arriving at this date, so no further counting is required.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"rent_lease\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"WG-16-0207\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Wohnbau Ginsterwalde GmbH\",\"warnings\":[\"This is a landlord's ordinary termination notice based on a planned demolition/new-construction (Abbruch, § 573 Abs. 2 Nr. 3 analog / wirtschaftliche Verwertung); the tenant should check the enclosed Gutachten and the cited demolition/building permits before accepting the reasoning, and may want legal advice (e.g. Mieterverein) before the 30.04.2027 objection deadline.\",\"No amount for the promised relocation-cost contribution (Umzugskosten) or for a replacement flat is specified in the letter; get this in writing once Ms. Quendel contacts the tenant.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Object to termination under Sozialklausel (§ 574 BGB)",
+          "quote": "Der Widerspruch bedarf der Textform und muss uns spätestens am 30.04.2027 zugegangen sein.",
+          "computation": "The letter states an explicit calendar deadline for the tenant's objection to reach the landlord: 30.04.2027. This date is exactly two months before the stated end of tenancy (30.06.2027), matching the minimum notice period the landlord must give under § 574b(2) BGB. 30.04.2027 falls on a Friday (checking: 2026-01-01 is a Thursday; 2026 has 365 days so 2027-01-01 is a Friday; day 120 of 2027 (=30 April) falls on the same weekday as day 1, i.e. Friday), so no weekend/holiday shift under § 193 BGB is needed. Due date stays 2027-04-30.",
+          "due_date": "2027-04-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "expiry",
+          "title": "End of tenancy (ordinary termination takes effect)",
+          "quote": "Wir kündigen daher das am 01.09.2020 begonnene Mietverhältnis über Ihre Wohnung ordentlich zum 30.06.2027.",
+          "computation": "The letter gives an explicit calendar end date for the lease: 30.06.2027. The landlord states the extended notice period (three months longer because the tenancy has lasted more than five years) has already been applied in arriving at this date, so no further counting is required.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "WG-16-0207"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Wohnbau Ginsterwalde GmbH",
+      "warnings": [
+        "This is a landlord's ordinary termination notice based on a planned demolition/new-construction (Abbruch, § 573 Abs. 2 Nr. 3 analog / wirtschaftliche Verwertung); the tenant should check the enclosed Gutachten and the cited demolition/building permits before accepting the reasoning, and may want legal advice (e.g. Mieterverein) before the 30.04.2027 objection deadline.",
+        "No amount for the promised relocation-cost contribution (Umzugskosten) or for a replacement flat is specified in the letter; get this in writing once Ms. Quendel contacts the tenant."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3289,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2414,
+      "cost_usd": 0.04329559999999999,
+      "duration_ms": 32983,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

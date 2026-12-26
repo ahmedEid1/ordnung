@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"361b73671c39126e46bd6cabfc665bc544d4aeefbf4da7fa6c847523597e3482\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-02-26\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-appointment-D1"
+    ],
+    "prompt_head": "Today is Thursday, 2026-02-26 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-19T23:39:16+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[37.6],\"contract\":null,\"document_date\":\"2026-02-24\",\"items\":[{\"kind\":\"appointment\",\"title\":\"Vehicle re-registration appointment at Zulassungsstelle\",\"quote\":\"wir bestätigen Ihren Termin im Samstagsservice am 7. März 2026 (Samstag) um 10:00 Uhr, Schalter 2.\",\"computation\":\"The letter states the confirmed appointment date and time directly: Saturday, 7 March 2026, 10:00, counter 2. No period calculation needed; this is a fixed calendar appointment.\",\"due_date\":\"2026-03-07\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"appointment\",\"references\":[{\"label\":\"Buchungsnummer\",\"value\":\"ZUL-26-07731\"}],\"remedy_type\":\"none\",\"sender_name\":\"Kreis Beispielförde – Zulassungsstelle\",\"warnings\":[\"The fee is only an estimate (\\\"Gebühr ca. 37,60 €\\\"); the exact amount due at the counter may differ.\",\"Bring all listed documents (Zulassungsbescheinigung Teil I and II, eVB-Nummer, SEPA-Mandat for Kfz-Steuer, Personalausweis) as missing items could mean the appointment cannot be completed.\"]}",
+    "data": {
+      "amounts": [
+        37.6
+      ],
+      "contract": null,
+      "document_date": "2026-02-24",
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Vehicle re-registration appointment at Zulassungsstelle",
+          "quote": "wir bestätigen Ihren Termin im Samstagsservice am 7. März 2026 (Samstag) um 10:00 Uhr, Schalter 2.",
+          "computation": "The letter states the confirmed appointment date and time directly: Saturday, 7 March 2026, 10:00, counter 2. No period calculation needed; this is a fixed calendar appointment.",
+          "due_date": "2026-03-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "appointment",
+      "references": [
+        {
+          "label": "Buchungsnummer",
+          "value": "ZUL-26-07731"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Kreis Beispielförde – Zulassungsstelle",
+      "warnings": [
+        "The fee is only an estimate (\"Gebühr ca. 37,60 €\"); the exact amount due at the counter may differ.",
+        "Bring all listed documents (Zulassungsbescheinigung Teil I and II, eVB-Nummer, SEPA-Mandat for Kfz-Steuer, Personalausweis) as missing items could mean the appointment cannot be completed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 894,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1701,
+      "cost_usd": 0.0164936,
+      "duration_ms": 7925,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

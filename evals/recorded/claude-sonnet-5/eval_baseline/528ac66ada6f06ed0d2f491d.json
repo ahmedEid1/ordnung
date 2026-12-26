@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1e34f669788662eb6628e8013f6c3dde19dc5e5b0fe14c45124088b55ba8ff78\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-03-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-relative_business_days-A1"
+    ],
+    "prompt_head": "Today is Saturday, 2026-03-28 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T02:26:56+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"insurance\",\"sender_name\":\"Beispiel Versicherung AG\",\"document_date\":\"2026-03-27\",\"references\":[{\"label\":\"Schaden-Nr.\",\"value\":\"HR-26-0331-778\"},{\"label\":\"Versicherungsschein\",\"value\":\"HR-66 204 1177\"}],\"remedy_type\":\"none\",\"items\":[{\"kind\":\"task\",\"title\":\"Submit list of damaged items, purchase receipts and photos\",\"quote\":\"Bitte reichen Sie die fehlenden Unterlagen binnen 10 Werktagen nach dem Datum dieses Schreibens ein (Werktage sind Montag bis Samstag, ausgenommen gesetzliche Feiertage).\",\"computation\":\"Private sender, period runs from the letter's own date, 27.03.2026 (Friday), which is not counted (§187 BGB). Count 10 Werktage (Mon-Sat, excluding statutory nationwide holidays, per the letter's own definition): Sat 28.03 (1), Sun 29.03 skip, Mon 30.03 (2), Tue 31.03 (3), Wed 01.04 (4), Thu 02.04 (5), Fri 03.04 Good Friday - holiday, skip, Sat 04.04 (6), Sun 05.04 skip, Mon 06.04 Easter Monday - holiday, skip, Tue 07.04 (7), Wed 08.04 (8), Thu 09.04 (9), Fri 10.04 (10). The 10th Werktag is Friday, 10.04.2026, which is itself a normal working day, so no further shift is needed.\",\"due_date\":\"2026-04-10\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "insurance",
+      "sender_name": "Beispiel Versicherung AG",
+      "document_date": "2026-03-27",
+      "references": [
+        {
+          "label": "Schaden-Nr.",
+          "value": "HR-26-0331-778"
+        },
+        {
+          "label": "Versicherungsschein",
+          "value": "HR-66 204 1177"
+        }
+      ],
+      "remedy_type": "none",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit list of damaged items, purchase receipts and photos",
+          "quote": "Bitte reichen Sie die fehlenden Unterlagen binnen 10 Werktagen nach dem Datum dieses Schreibens ein (Werktage sind Montag bis Samstag, ausgenommen gesetzliche Feiertage).",
+          "computation": "Private sender, period runs from the letter's own date, 27.03.2026 (Friday), which is not counted (§187 BGB). Count 10 Werktage (Mon-Sat, excluding statutory nationwide holidays, per the letter's own definition): Sat 28.03 (1), Sun 29.03 skip, Mon 30.03 (2), Tue 31.03 (3), Wed 01.04 (4), Thu 02.04 (5), Fri 03.04 Good Friday - holiday, skip, Sat 04.04 (6), Sun 05.04 skip, Mon 06.04 Easter Monday - holiday, skip, Tue 07.04 (7), Wed 08.04 (8), Thu 09.04 (9), Fri 10.04 (10). The 10th Werktag is Friday, 10.04.2026, which is itself a normal working day, so no further shift is needed.",
+          "due_date": "2026-04-10",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2291,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 1753,
+      "cost_usd": 0.032629,
+      "duration_ms": 19553,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

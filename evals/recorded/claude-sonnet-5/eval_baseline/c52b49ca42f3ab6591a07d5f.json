@@ -1,0 +1,85 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"9049e4d7552f74de544969358f0ec22f4858c4f3aa89bab12440a33a33a5945f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T14:40:59+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417092-0-3\"},{\"label\":\"Rechnung (Hauptforderung)\",\"value\":\"U-26-0812\"}],\"amounts\":[1180,23.61,108,41,25,1377.61],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed total amount if the claim is accepted as justified\",\"quote\":\"Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.\",\"computation\":\"This is a Mahnbescheid (court payment order, § 692 Abs. 1 Nr. 3, § 694 ZPO). The envelope itself states the delivery day: 'Dieser Bescheid wurde am Samstag, 19.12.2026 in den Briefkasten der Empfängerin eingelegt; dasselbe Datum hat der Zusteller auf dem Umschlag vermerkt.' A stated delivery/service date on the envelope controls, even if it is a Saturday, with no days added (formal delivery rule). So service date = Sat 19.12.2026. The statutory period is two weeks from service ('Frist: zwei Wochen ab Zustellung'), counted under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of service (19.12.) is not counted; two weeks later, same weekday, falls on Sat 02.01.2027. As this is a court deadline for payment/objection, § 222 ZPO with § 193 BGB applies: a deadline ending on a Saturday moves to the next working day. Checking Hamburg (court's seat) holidays: 01.01.2027 (New Year) is a holiday but falls before 02.01.; 02.01.2027 is a plain Saturday with no holiday involved, so it shifts to Monday 04.01.2027, which is an ordinary working day in Hamburg. Final due date: 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":1377.61},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) with the Mahngericht if the claim is contested\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.\",\"computation\":\"Same two-week statutory period as the payment option, running from the same formally stated service date of Sat 19.12.2026 (date noted on the envelope by the Zusteller). Not counting the day of service, two weeks later lands on Sat 02.01.2027; as a court deadline it is moved under § 222 ZPO / § 193 BGB to the next working day, since 02.01.2027 is a Saturday and no Hamburg holiday falls on the next days. Final due date: Mon 04.01.2027. A form (Vordruck) for the Widerspruch is enclosed and no reasons need to be given.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is an automated court payment order (Mahnbescheid); the court explicitly states it has not checked whether the underlying claim is actually justified ('Ob ihr der Anspruch tatsächlich zusteht, hat das Gericht nicht nachgeprüft.') — verify the claim (invoice U-26-0812) before paying anything.\",\"If payment is made, it goes directly to the claimant (Umzüge Ginsterkamp e. K.), not to the court — double-check the payee's bank details independently before transferring any money, since the claim is being pursued through a debt-collection agency (Mispelhoff Forderungsmanagement GmbH).\",\"If the two-week deadline is missed, the creditor may apply for a Vollstreckungsbescheid (enforcement order), which could lead to account or wage garnishment; however, the letter notes a late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued yet.\",\"The delivery date relied on (Saturday 19.12.2026) comes from a note on the envelope rather than a scanned copy of a formal Postzustellungsurkunde; if the recipient has independent proof of a different (earlier or later) actual delivery date, that should be checked, as it would shift the deadline.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417092-0-3"
+        },
+        {
+          "label": "Rechnung (Hauptforderung)",
+          "value": "U-26-0812"
+        }
+      ],
+      "amounts": [
+        1180,
+        23.61,
+        108,
+        41,
+        25,
+        1377.61
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed total amount if the claim is accepted as justified",
+          "quote": "Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.",
+          "computation": "This is a Mahnbescheid (court payment order, § 692 Abs. 1 Nr. 3, § 694 ZPO). The envelope itself states the delivery day: 'Dieser Bescheid wurde am Samstag, 19.12.2026 in den Briefkasten der Empfängerin eingelegt; dasselbe Datum hat der Zusteller auf dem Umschlag vermerkt.' A stated delivery/service date on the envelope controls, even if it is a Saturday, with no days added (formal delivery rule). So service date = Sat 19.12.2026. The statutory period is two weeks from service ('Frist: zwei Wochen ab Zustellung'), counted under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of service (19.12.) is not counted; two weeks later, same weekday, falls on Sat 02.01.2027. As this is a court deadline for payment/objection, § 222 ZPO with § 193 BGB applies: a deadline ending on a Saturday moves to the next working day. Checking Hamburg (court's seat) holidays: 01.01.2027 (New Year) is a holiday but falls before 02.01.; 02.01.2027 is a plain Saturday with no holiday involved, so it shifts to Monday 04.01.2027, which is an ordinary working day in Hamburg. Final due date: 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": 1377.61
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) with the Mahngericht if the claim is contested",
+          "quote": "Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.",
+          "computation": "Same two-week statutory period as the payment option, running from the same formally stated service date of Sat 19.12.2026 (date noted on the envelope by the Zusteller). Not counting the day of service, two weeks later lands on Sat 02.01.2027; as a court deadline it is moved under § 222 ZPO / § 193 BGB to the next working day, since 02.01.2027 is a Saturday and no Hamburg holiday falls on the next days. Final due date: Mon 04.01.2027. A form (Vordruck) for the Widerspruch is enclosed and no reasons need to be given.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is an automated court payment order (Mahnbescheid); the court explicitly states it has not checked whether the underlying claim is actually justified ('Ob ihr der Anspruch tatsächlich zusteht, hat das Gericht nicht nachgeprüft.') — verify the claim (invoice U-26-0812) before paying anything.",
+        "If payment is made, it goes directly to the claimant (Umzüge Ginsterkamp e. K.), not to the court — double-check the payee's bank details independently before transferring any money, since the claim is being pursued through a debt-collection agency (Mispelhoff Forderungsmanagement GmbH).",
+        "If the two-week deadline is missed, the creditor may apply for a Vollstreckungsbescheid (enforcement order), which could lead to account or wage garnishment; however, the letter notes a late Widerspruch is still considered as long as no Vollstreckungsbescheid has been issued yet.",
+        "The delivery date relied on (Saturday 19.12.2026) comes from a note on the envelope rather than a scanned copy of a formal Postzustellungsurkunde; if the recipient has independent proof of a different (earlier or later) actual delivery date, that should be checked, as it would shift the deadline."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5588,
+      "cache_read_tokens": 31870,
+      "cache_creation_tokens": 6153,
+      "cost_usd": 0.086874,
+      "duration_ms": 49136,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

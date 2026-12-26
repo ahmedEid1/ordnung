@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1895a27dcb843ad404a99d9481342356db1067e2e095978f5474db0c8f52934b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-11\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-11 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T23:44:54+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-09-08\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit itemized bill and proof of payment for ER claim\",\"quote\":\"Your claim documents must be received by September 30, 2026.\",\"computation\":\"The letter states an explicit calendar date by which the claim documents must be received. The sender is a private US-based insurance company, not a German authority, so no statutory deemed-delivery or counting rules apply; the date is used as written. Checking the weekday: September 30, 2026 falls on a Wednesday, a normal business day in both the US and Germany, so no weekend/holiday adjustment is needed.\",\"due_date\":\"2026-09-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"insurance\",\"references\":[{\"label\":\"Member ID\",\"value\":\"ESHP-88120-04\"},{\"label\":\"Claim no.\",\"value\":\"CLM-2026-55181\"}],\"remedy_type\":\"none\",\"sender_name\":\"Example Student Health Plan, Inc.\",\"warnings\":[\"This is a private US-based student health insurer, not a German authority, so none of the German deemed-delivery (Bekanntgabe/Zustellung) rules apply; the stated calendar date (September 30, 2026) is used exactly as written.\",\"The letter states no legal remedy instructions (Rechtsbehelfsbelehrung); if the claim is denied after closure, the policyholder should check the policy terms for any appeal process.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-09-08",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit itemized bill and proof of payment for ER claim",
+          "quote": "Your claim documents must be received by September 30, 2026.",
+          "computation": "The letter states an explicit calendar date by which the claim documents must be received. The sender is a private US-based insurance company, not a German authority, so no statutory deemed-delivery or counting rules apply; the date is used as written. Checking the weekday: September 30, 2026 falls on a Wednesday, a normal business day in both the US and Germany, so no weekend/holiday adjustment is needed.",
+          "due_date": "2026-09-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "insurance",
+      "references": [
+        {
+          "label": "Member ID",
+          "value": "ESHP-88120-04"
+        },
+        {
+          "label": "Claim no.",
+          "value": "CLM-2026-55181"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Example Student Health Plan, Inc.",
+      "warnings": [
+        "This is a private US-based student health insurer, not a German authority, so none of the German deemed-delivery (Bekanntgabe/Zustellung) rules apply; the stated calendar date (September 30, 2026) is used exactly as written.",
+        "The letter states no legal remedy instructions (Rechtsbehelfsbelehrung); if the claim is denied after closure, the policyholder should check the policy terms for any appeal process."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1436,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 1577,
+      "cost_usd": 0.023375,
+      "duration_ms": 14231,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

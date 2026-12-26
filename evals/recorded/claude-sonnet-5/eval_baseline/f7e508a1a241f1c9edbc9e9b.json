@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"152e59cfa2f614d513f2ec1506a033952adec74ad7cd36979301b61284dca9f4\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-dunning_fixed-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:23:36+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Abrechnungszentrum Beispielgeest GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"ZP-26-44718\"},{\"label\":\"Kundenkonto\",\"value\":\"K-77015\"}],\"amounts\":[316.4,5,321.4],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding dental invoice plus reminder fee\",\"quote\":\"Bitte überweisen Sie den offenen Betrag spätestens bis zum 08.01.2027 und geben Sie die Rechnungsnummer als Verwendungszweck an.\",\"computation\":\"The letter states an explicit calendar due date: 08.01.2027. This is a Friday and not a public holiday in Nordrhein-Westfalen, so no weekend/holiday shift under §193 BGB is needed. The due date stands as printed.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":321.4}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is a private collection letter (Abrechnungszentrum acting on an assigned claim), not an official authority document, so there is no formal legal-remedy instruction (Rechtsbehelfsbelehrung); any dispute about the treatment or invoice amount should be raised directly with the dental practice as advised in the letter.\",\"The letter threatens to apply for a court order for payment (gerichtlicher Mahnbescheid) without further notice if payment is not received; the person should verify the underlying dental invoice (02.11.2026) is genuinely unpaid before transferring money, and double-check the IBAN/BIC against any prior correspondence from the practice or billing center.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Abrechnungszentrum Beispielgeest GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "ZP-26-44718"
+        },
+        {
+          "label": "Kundenkonto",
+          "value": "K-77015"
+        }
+      ],
+      "amounts": [
+        316.4,
+        5,
+        321.4
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding dental invoice plus reminder fee",
+          "quote": "Bitte überweisen Sie den offenen Betrag spätestens bis zum 08.01.2027 und geben Sie die Rechnungsnummer als Verwendungszweck an.",
+          "computation": "The letter states an explicit calendar due date: 08.01.2027. This is a Friday and not a public holiday in Nordrhein-Westfalen, so no weekend/holiday shift under §193 BGB is needed. The due date stands as printed.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": 321.4
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is a private collection letter (Abrechnungszentrum acting on an assigned claim), not an official authority document, so there is no formal legal-remedy instruction (Rechtsbehelfsbelehrung); any dispute about the treatment or invoice amount should be raised directly with the dental practice as advised in the letter.",
+        "The letter threatens to apply for a court order for payment (gerichtlicher Mahnbescheid) without further notice if payment is not received; the person should verify the underlying dental invoice (02.11.2026) is genuinely unpaid before transferring money, and double-check the IBAN/BIC against any prior correspondence from the practice or billing center."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2183,
+      "cache_read_tokens": 9470,
+      "cache_creation_tokens": 3511,
+      "cost_usd": 0.037776000000000004,
+      "duration_ms": 19273,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

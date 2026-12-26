@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"2fc1e8a0875bc877413b5f806f4b18d1f576ccc2e77ecb3b01a6cbc69fc952bf\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:53:33+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"BKK Musterspessartin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"S204411873\"}],\"amounts\":[1494.2],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against hearing-aid cost decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.\",\"computation\":\"Letter dated 17.12.2026 (Thursday), sent by post. Per the letter's own rule (current § 37 Abs. 2 SGB X, 4-day fiction): 'Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben.' Assuming handover to post on the document date 17.12.2026, the 4th calendar day after is 21.12.2026 (Monday) — this is the deemed Bekanntgabe date, no weekend adjustment applies to the fiction itself. The one-month Widerspruchsfrist begins the day after Bekanntgabe (§ 187 Abs. 1 BGB), i.e. 22.12.2026, and ends one month later on the day with the same calendar number (§ 188 Abs. 2 BGB): 21.01.2027 (Thursday). This day is not a Saturday, Sunday or NRW public holiday, so it stands as the final day for the Widerspruch to arrive at BKK Musterspessartin.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The exact delivery/Bekanntgabe date depends on the actual day the letter was handed to the postal service, which is assumed here to be the document date (17.12.2026); if posting happened later, the Widerspruchsfrist shifts accordingly.\",\"The letter states the insurer will only cover the Festbetrag (1.494,20 €) for the hearing aids and will not pay the extra cost of the battery/app-controlled devices chosen by the insured; no amount or due date for any out-of-pocket payment is given in the letter.\"]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "BKK Musterspessartin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "S204411873"
+        }
+      ],
+      "amounts": [
+        1494.2
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against hearing-aid cost decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: BKK Musterspessartin, Am Kurpark 5, 61348 Musterspessartin.",
+          "computation": "Letter dated 17.12.2026 (Thursday), sent by post. Per the letter's own rule (current § 37 Abs. 2 SGB X, 4-day fiction): 'Verschicken wir den Bescheid als Brief, ist er am vierten Tag nach der Übergabe an die Post bekannt gegeben.' Assuming handover to post on the document date 17.12.2026, the 4th calendar day after is 21.12.2026 (Monday) — this is the deemed Bekanntgabe date, no weekend adjustment applies to the fiction itself. The one-month Widerspruchsfrist begins the day after Bekanntgabe (§ 187 Abs. 1 BGB), i.e. 22.12.2026, and ends one month later on the day with the same calendar number (§ 188 Abs. 2 BGB): 21.01.2027 (Thursday). This day is not a Saturday, Sunday or NRW public holiday, so it stands as the final day for the Widerspruch to arrive at BKK Musterspessartin.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The exact delivery/Bekanntgabe date depends on the actual day the letter was handed to the postal service, which is assumed here to be the document date (17.12.2026); if posting happened later, the Widerspruchsfrist shifts accordingly.",
+        "The letter states the insurer will only cover the Festbetrag (1.494,20 €) for the hearing aids and will not pay the extra cost of the battery/app-controlled devices chosen by the insured; no amount or due date for any out-of-pocket payment is given in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3982,
+      "cache_read_tokens": 9510,
+      "cache_creation_tokens": 5070,
+      "cost_usd": 0.062009999999999996,
+      "duration_ms": 39514,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

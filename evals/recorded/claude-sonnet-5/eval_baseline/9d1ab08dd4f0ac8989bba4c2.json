@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a76d4f8b1ba11001b90cafcf57df14e45b7be695d0b10b942b4694b2469c5a19\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:32:30+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Pflegekasse bei der Beispielgabbro Ersatzkasse\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"E730264195\"}],\"amounts\":[347],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Pflegegrad decision\",\"quote\":\"Er ist innerhalb eines Monats ab Bekanntgabe bei der Pflegekasse einzulegen, schriftlich oder zur Niederschrift.\",\"computation\":\"Letter is dated 21.12.2026 (Monday); no separate posting day is stated, so the posting day is the letter's own date, 21.12.2026. The sender is a Pflegekasse (statutory care insurance), governed by social law (§ 37 Abs. 2 SGB X), which fixes Bekanntgabe on the 4th day after posting without moving off a weekend or holiday. 21.12.2026 + 4 days = 25.12.2026 (Friday, Christmas Day) = deemed delivery (Bekanntgabe), not shifted under social law. The one-month Widerspruchsfrist (§ 84 SGG) begins the day after Bekanntgabe (26.12.2026) and ends on the day one month later bearing the same number as the Bekanntgabe day: 25.01.2027. That day is a Monday and not a public holiday, so no further adjustment under § 26 Abs. 3 SGB X / § 64 Abs. 3 SGG is needed.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Pflegekasse bei der Beispielgabbro Ersatzkasse",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "E730264195"
+        }
+      ],
+      "amounts": [
+        347
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Pflegegrad decision",
+          "quote": "Er ist innerhalb eines Monats ab Bekanntgabe bei der Pflegekasse einzulegen, schriftlich oder zur Niederschrift.",
+          "computation": "Letter is dated 21.12.2026 (Monday); no separate posting day is stated, so the posting day is the letter's own date, 21.12.2026. The sender is a Pflegekasse (statutory care insurance), governed by social law (§ 37 Abs. 2 SGB X), which fixes Bekanntgabe on the 4th day after posting without moving off a weekend or holiday. 21.12.2026 + 4 days = 25.12.2026 (Friday, Christmas Day) = deemed delivery (Bekanntgabe), not shifted under social law. The one-month Widerspruchsfrist (§ 84 SGG) begins the day after Bekanntgabe (26.12.2026) and ends on the day one month later bearing the same number as the Bekanntgabe day: 25.01.2027. That day is a Monday and not a public holiday, so no further adjustment under § 26 Abs. 3 SGB X / § 64 Abs. 3 SGG is needed.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4480,
+      "cache_read_tokens": 33554,
+      "cache_creation_tokens": 5197,
+      "cost_usd": 0.0723068,
+      "duration_ms": 43260,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

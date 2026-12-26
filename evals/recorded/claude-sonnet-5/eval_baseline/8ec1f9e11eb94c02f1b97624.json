@@ -1,0 +1,104 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"1e2b102bc96b149e2677313442ba5a27cfc6adaf9d76ec3c44fa7ab4d27304b1\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T02:35:43+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Möbelwerk Spinell GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Auftrag\",\"value\":\"SP-2-60418\"},{\"label\":\"Lieferschein\",\"value\":\"LS-3/3\"}],\"amounts\":[2320],\"items\":[{\"kind\":\"deadline\",\"title\":\"Right of withdrawal (Widerruf) expires\",\"quote\":\"Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen. Kommt eine Ware in mehreren Teilsendungen, beginnt die Frist erst an dem Tag, an dem Sie die letzte davon erhalten haben; bei Ihnen ist das die heutige Lieferung.\",\"computation\":\"The goods were delivered in three partial shipments; the 14-day withdrawal period (§ 355 Abs. 2, § 356 Abs. 2 Nr. 1 BGB) runs only from receipt of the last partial delivery. The letter states this last delivery (installation of the interior fittings and assembly) happened on the date of this letter itself, 2026-12-21, and was handed over at acceptance ('bei der Abnahme erhalten'). Under § 187 Abs. 1 BGB the day of receipt (Mon 21 Dec 2026) is not counted; the 14-day period therefore starts 22 Dec 2026 and ends, per § 188 Abs. 2 BGB, 14 days after 21 Dec 2026 on Mon 4 Jan 2027. That day is a normal working day in Brandenburg (no weekend/holiday shift needed under § 193 BGB), so it is the final day the withdrawal must be dispatched ('vor dem Ende der Frist auf den Weg bringen' — dispatch, not receipt, suffices).\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Refund of purchase price if withdrawal is declared\",\"quote\":\"Nach einem Widerruf bauen wir den Schrank ab und holen ihn auf unsere Kosten ab; den Kaufpreis erstatten wir binnen vierzehn Tagen.\",\"computation\":\"This obligation is conditional: it only starts to run if and when Frau Sandsteiner actually declares the withdrawal. The letter gives a 14-day refund period but does not fix a start date now, since no withdrawal has been declared yet. No exact due date can be computed until a withdrawal date is known; it would be 14 days (counted the same way, § 187/188 BGB) after the day the withdrawal reaches the seller, at the latest 14 days after 2027-01-04 if withdrawal were declared on the very last day.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2320}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The refund deadline (14 days) only begins once a withdrawal is actually declared; no due date can be fixed today.\",\"The sender's email address uses the non-existent '.example' domain, which is unusual for a real company letter and worth double-checking before relying on it for contact.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Möbelwerk Spinell GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "SP-2-60418"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-3/3"
+        }
+      ],
+      "amounts": [
+        2320
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Right of withdrawal (Widerruf) expires",
+          "quote": "Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen. Kommt eine Ware in mehreren Teilsendungen, beginnt die Frist erst an dem Tag, an dem Sie die letzte davon erhalten haben; bei Ihnen ist das die heutige Lieferung.",
+          "computation": "The goods were delivered in three partial shipments; the 14-day withdrawal period (§ 355 Abs. 2, § 356 Abs. 2 Nr. 1 BGB) runs only from receipt of the last partial delivery. The letter states this last delivery (installation of the interior fittings and assembly) happened on the date of this letter itself, 2026-12-21, and was handed over at acceptance ('bei der Abnahme erhalten'). Under § 187 Abs. 1 BGB the day of receipt (Mon 21 Dec 2026) is not counted; the 14-day period therefore starts 22 Dec 2026 and ends, per § 188 Abs. 2 BGB, 14 days after 21 Dec 2026 on Mon 4 Jan 2027. That day is a normal working day in Brandenburg (no weekend/holiday shift needed under § 193 BGB), so it is the final day the withdrawal must be dispatched ('vor dem Ende der Frist auf den Weg bringen' — dispatch, not receipt, suffices).",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Refund of purchase price if withdrawal is declared",
+          "quote": "Nach einem Widerruf bauen wir den Schrank ab und holen ihn auf unsere Kosten ab; den Kaufpreis erstatten wir binnen vierzehn Tagen.",
+          "computation": "This obligation is conditional: it only starts to run if and when Frau Sandsteiner actually declares the withdrawal. The letter gives a 14-day refund period but does not fix a start date now, since no withdrawal has been declared yet. No exact due date can be computed until a withdrawal date is known; it would be 14 days (counted the same way, § 187/188 BGB) after the day the withdrawal reaches the seller, at the latest 14 days after 2027-01-04 if withdrawal were declared on the very last day.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2320
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The refund deadline (14 days) only begins once a withdrawal is actually declared; no due date can be fixed today.",
+        "The sender's email address uses the non-existent '.example' domain, which is unusual for a real company letter and worth double-checking before relying on it for contact."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 6020,
+      "cache_read_tokens": 29167,
+      "cache_creation_tokens": 8397,
+      "cost_usd": 0.0996334,
+      "duration_ms": 56018,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 14,
+            "unit": "days",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-21",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 355 Abs. 2, § 356 Abs. 2 Nr. 1 BGB",
+            "text": "Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen. Kommt eine Ware in mehreren Teilsendungen, beginnt die Frist erst an dem Tag, an dem Sie die letzte davon erhalten haben; bei Ihnen ist das die heutige Lieferung."
+          },
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-21",
+          "sender_kind": "company",
+          "sender_name": "Möbelwerk Spinell GmbH",
+          "region": "BB",
+          "recipient_region": "BB",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-28\",\"summary\":\"14 days after delivery on Mon 21 Dec 2026 (as stated on the letter) is Mon 4 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"14 days later: Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Mon 4 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-04\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Mon 28 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-28\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-21\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Brandenburg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

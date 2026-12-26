@@ -1,0 +1,88 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"bfaffbe436c10608948fb5be87fd6fb7b5f7169f66460525658376de869d1920\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T04:27:48+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1749.55,1800,50.45,150,145],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to raise objections to the utility/heating cost statement\",\"quote\":\"Die gesetzliche Frist für Einwendungen beträgt zwölf Monate ab Zugang dieser Abrechnung.\",\"computation\":\"The letter states the statement was personally placed into the tenant's mailbox by the caretaker on Monday, 21.12.2026 at 7:45 (\\\"Durch unseren Hausmeister am Montag, 21.12.2026 um 7:45 Uhr in Ihren Briefkasten eingelegt.\\\"). Because this is a very early morning delivery, well before the usual time a tenant would check the mailbox, it counts as access (Zugang) on the same day, 21.12.2026. The statutory objection period under §556 Abs. 3 BGB is 12 months from access. Per §188 Abs. 2 BGB, a period of months ends on the day of the last month that bears the same number as the day of the triggering event, i.e. 21.12.2027. 21.12.2027 is a Tuesday and not a public holiday in Mecklenburg-Vorpommern, so no shift under §193 BGB is needed.\",\"due_date\":\"2027-12-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Credit from utility statement offset against February rent\",\"quote\":\"Das Guthaben von 50,45 € verrechnen wir mit Ihrer Miete für Februar.\",\"computation\":\"The letter only names the month (\\\"für Februar\\\") without specifying a day. Since the statement is dated December 2026, the next upcoming February is February 2027. No exact day is given, so the first day of that month is used as a low-confidence placeholder for when the offset takes effect (likely at the normal rent due date, commonly the 3rd of the month, but this is not stated in the letter).\",\"due_date\":\"2027-02-01\",\"confidence\":\"low\",\"amount\":50.45},{\"kind\":\"milestone\",\"title\":\"Monthly advance payment reduced to 145,00 € starting March\",\"quote\":\"Weil die Kosten gesunken sind, beträgt Ihre monatliche Vorauszahlung ab März nur noch 145,00 €.\",\"computation\":\"The letter only names the month (\\\"ab März\\\") without a specific day. Following the statement date (December 2026), the next March is March 2027. No exact day of the month is stated, so the first day of March 2027 is used as a low-confidence placeholder for when the reduced advance payment first applies.\",\"due_date\":\"2027-03-01\",\"confidence\":\"low\",\"amount\":145}],\"kind\":\"rent_lease\",\"references\":[{\"label\":\"Mieter-Nr.\",\"value\":\"KF-17-2204\"}],\"remedy_type\":\"none\",\"sender_name\":\"Wohnungsgesellschaft Kreidefels mbH\",\"warnings\":[\"The letter states a general statutory 12-month objection period but does not include a formal legal-remedy instruction (no Einspruch/Widerspruch/Klage advice); any objections to the cost statement should be raised with the landlord directly (Frau Sanne Kreidler) well before the 12-month deadline.\",\"The exact calendar day on which the February credit offset and the reduced March advance payment take effect is not stated in the letter; the dates given for those two items are approximate placeholders (first of the month) and should be confirmed against the actual rent due date in the lease.\"]}",
+    "data": {
+      "amounts": [
+        1749.55,
+        1800,
+        50.45,
+        150,
+        145
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to raise objections to the utility/heating cost statement",
+          "quote": "Die gesetzliche Frist für Einwendungen beträgt zwölf Monate ab Zugang dieser Abrechnung.",
+          "computation": "The letter states the statement was personally placed into the tenant's mailbox by the caretaker on Monday, 21.12.2026 at 7:45 (\"Durch unseren Hausmeister am Montag, 21.12.2026 um 7:45 Uhr in Ihren Briefkasten eingelegt.\"). Because this is a very early morning delivery, well before the usual time a tenant would check the mailbox, it counts as access (Zugang) on the same day, 21.12.2026. The statutory objection period under §556 Abs. 3 BGB is 12 months from access. Per §188 Abs. 2 BGB, a period of months ends on the day of the last month that bears the same number as the day of the triggering event, i.e. 21.12.2027. 21.12.2027 is a Tuesday and not a public holiday in Mecklenburg-Vorpommern, so no shift under §193 BGB is needed.",
+          "due_date": "2027-12-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Credit from utility statement offset against February rent",
+          "quote": "Das Guthaben von 50,45 € verrechnen wir mit Ihrer Miete für Februar.",
+          "computation": "The letter only names the month (\"für Februar\") without specifying a day. Since the statement is dated December 2026, the next upcoming February is February 2027. No exact day is given, so the first day of that month is used as a low-confidence placeholder for when the offset takes effect (likely at the normal rent due date, commonly the 3rd of the month, but this is not stated in the letter).",
+          "due_date": "2027-02-01",
+          "confidence": "low",
+          "amount": 50.45
+        },
+        {
+          "kind": "milestone",
+          "title": "Monthly advance payment reduced to 145,00 € starting March",
+          "quote": "Weil die Kosten gesunken sind, beträgt Ihre monatliche Vorauszahlung ab März nur noch 145,00 €.",
+          "computation": "The letter only names the month (\"ab März\") without a specific day. Following the statement date (December 2026), the next March is March 2027. No exact day of the month is stated, so the first day of March 2027 is used as a low-confidence placeholder for when the reduced advance payment first applies.",
+          "due_date": "2027-03-01",
+          "confidence": "low",
+          "amount": 145
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [
+        {
+          "label": "Mieter-Nr.",
+          "value": "KF-17-2204"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Wohnungsgesellschaft Kreidefels mbH",
+      "warnings": [
+        "The letter states a general statutory 12-month objection period but does not include a formal legal-remedy instruction (no Einspruch/Widerspruch/Klage advice); any objections to the cost statement should be raised with the landlord directly (Frau Sanne Kreidler) well before the 12-month deadline.",
+        "The exact calendar day on which the February credit offset and the reduced March advance payment take effect is not stated in the letter; the dates given for those two items are approximate placeholders (first of the month) and should be confirmed against the actual rent due date in the lease."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5104,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2126,
+      "cost_usd": 0.060293599999999996,
+      "duration_ms": 54138,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"82f5e7efb108cc2e57481508a4a17012a92c5adb32b81858d54078dc5820279a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:50:18+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Weberei Beispielschuss GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"WS-0388\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Reply with preferred shift (early or late)\",\"quote\":\"Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.\",\"computation\":\"The letter is dated Friday 18.12.2026 and sets the period 'ab dem Briefdatum' (from the letter date). Following the general rule for periods triggered by an event (§ 187(1) BGB analogy), the triggering day itself (18.12.) is not counted; counting of the 10 qualifying days begins the next calendar day. The letter defines the unit itself: every weekday Monday-Friday that is not a statutory public holiday (NRW holidays apply: 25.12. Christmas Day, 26.12. Boxing Day, 01.01. New Year's Day; 24.12. and 31.12. are NOT statutory holidays and do count). Enumerating qualifying days from 19.12.2026 onward: Mon 21.12 (1), Tue 22.12 (2), Wed 23.12 (3), Thu 24.12 (4) [Fri 25.12 holiday - skip, Sat/Sun skip], Mon 28.12 (5), Tue 29.12 (6), Wed 30.12 (7), Thu 31.12 (8) [Fri 01.01.2027 holiday - skip, Sat/Sun skip], Mon 04.01.2027 (9), Tue 05.01.2027 (10). The 10th qualifying day, and thus the deadline for the reply to reach the employer, is Tuesday 05.01.2027.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The deadline's starting point is ambiguous: the letter counts the period 'ab dem Briefdatum' (from the letter's own date) rather than from receipt, which is unusual; the computation assumes the issue date itself (18.12.2026) is not counted as day one, per the general civil-law convention for event-triggered periods (§ 187 BGB) — if the employer instead intends the letter date itself to count as the first working day, the deadline would be one working day earlier (04.01.2027).\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Weberei Beispielschuss GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "WS-0388"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Reply with preferred shift (early or late)",
+          "quote": "Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.",
+          "computation": "The letter is dated Friday 18.12.2026 and sets the period 'ab dem Briefdatum' (from the letter date). Following the general rule for periods triggered by an event (§ 187(1) BGB analogy), the triggering day itself (18.12.) is not counted; counting of the 10 qualifying days begins the next calendar day. The letter defines the unit itself: every weekday Monday-Friday that is not a statutory public holiday (NRW holidays apply: 25.12. Christmas Day, 26.12. Boxing Day, 01.01. New Year's Day; 24.12. and 31.12. are NOT statutory holidays and do count). Enumerating qualifying days from 19.12.2026 onward: Mon 21.12 (1), Tue 22.12 (2), Wed 23.12 (3), Thu 24.12 (4) [Fri 25.12 holiday - skip, Sat/Sun skip], Mon 28.12 (5), Tue 29.12 (6), Wed 30.12 (7), Thu 31.12 (8) [Fri 01.01.2027 holiday - skip, Sat/Sun skip], Mon 04.01.2027 (9), Tue 05.01.2027 (10). The 10th qualifying day, and thus the deadline for the reply to reach the employer, is Tuesday 05.01.2027.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The deadline's starting point is ambiguous: the letter counts the period 'ab dem Briefdatum' (from the letter's own date) rather than from receipt, which is unusual; the computation assumes the issue date itself (18.12.2026) is not counted as day one, per the general civil-law convention for event-triggered periods (§ 187 BGB) — if the employer instead intends the letter date itself to count as the first working day, the deadline would be one working day earlier (04.01.2027)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3251,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1840,
+      "cost_usd": 0.04061959999999999,
+      "duration_ms": 31626,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

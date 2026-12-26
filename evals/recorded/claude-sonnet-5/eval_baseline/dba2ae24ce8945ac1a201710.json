@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"7d5baa8ca1e2d856787b5cbff2ece8c42c21cf13ef069c57959ad28d0f3a5c33\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T06:32:41+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterbimsfehn\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"58/214/07719\"}],\"amounts\":[1351,1763,412],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the income tax assessment\",\"quote\":\"Frist: ein Monat ab Bekanntgabe.\",\"computation\":\"The notice is sent by post to an address abroad (Netherlands), so under §122 Abs. 2 Nr. 2 AO it is deemed delivered (Bekanntgabe) one month after posting. Posting (Aufgabe zur Post) is taken to be the document date, 2026-12-21. Under §108 AO i.V.m. §187 Abs. 1, §188 Abs. 2 BGB, since the posting day itself (21st) is the triggering 'Ereignis' day, the one-month fiction period ends on the day in the following month bearing the same number, i.e. 2027-01-21 (Thursday) — this is the fictional Bekanntgabe date (a fiction of fact, not itself a deadline subject to weekend/holiday extension). The one-month Einspruchsfrist under §355 AO then begins the day after Bekanntgabe (§187 Abs. 1 BGB), i.e. 2027-01-22, and, per §188 Abs. 2 BGB, ends on the day in the following month with the same number as the Bekanntgabe day (21), i.e. 2027-02-21. That day, 2027-02-21, is a Sunday; under §193 BGB the deadline is extended to the next business day, Monday 2027-02-22 (no public holiday in Niedersachsen on that date).\",\"due_date\":\"2027-02-22\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The exact date the letter was actually handed to the postal service (Aufgabe zur Post) is not stated separately in the letter; the computation assumes it equals the printed Bescheiddatum of 2026-12-21, which is the standard assumption but could shift the deadline by a day or two if posting was delayed.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterbimsfehn",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "58/214/07719"
+        }
+      ],
+      "amounts": [
+        1351,
+        1763,
+        412
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the income tax assessment",
+          "quote": "Frist: ein Monat ab Bekanntgabe.",
+          "computation": "The notice is sent by post to an address abroad (Netherlands), so under §122 Abs. 2 Nr. 2 AO it is deemed delivered (Bekanntgabe) one month after posting. Posting (Aufgabe zur Post) is taken to be the document date, 2026-12-21. Under §108 AO i.V.m. §187 Abs. 1, §188 Abs. 2 BGB, since the posting day itself (21st) is the triggering 'Ereignis' day, the one-month fiction period ends on the day in the following month bearing the same number, i.e. 2027-01-21 (Thursday) — this is the fictional Bekanntgabe date (a fiction of fact, not itself a deadline subject to weekend/holiday extension). The one-month Einspruchsfrist under §355 AO then begins the day after Bekanntgabe (§187 Abs. 1 BGB), i.e. 2027-01-22, and, per §188 Abs. 2 BGB, ends on the day in the following month with the same number as the Bekanntgabe day (21), i.e. 2027-02-21. That day, 2027-02-21, is a Sunday; under §193 BGB the deadline is extended to the next business day, Monday 2027-02-22 (no public holiday in Niedersachsen on that date).",
+          "due_date": "2027-02-22",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The exact date the letter was actually handed to the postal service (Aufgabe zur Post) is not stated separately in the letter; the computation assumes it equals the printed Bescheiddatum of 2026-12-21, which is the standard assumption but could shift the deadline by a day or two if posting was delayed."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4210,
+      "cache_read_tokens": 9627,
+      "cache_creation_tokens": 5524,
+      "cost_usd": 0.0661294,
+      "duration_ms": 41880,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

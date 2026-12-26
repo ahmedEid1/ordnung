@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"05325ead94c062763f8a35d963458acdcd766f5bd7846a7bd0b103a1af0d3597\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-dunning_fixed-C2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-04-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-22T16:49:11+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"NetzMuster GmbH\",\"document_date\":\"2026-03-26\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NM-3380271\"}],\"amounts\":[49.99],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay overdue invoice plus reminder fee\",\"quote\":\"Wir bitten Sie, den offenen Betrag (Zahlungseingang bis 07.04.2026) auszugleichen.\",\"computation\":\"The letter is a private company's second reminder (2. Mahnung) and states an explicit calendar date by which payment must be received: 07.04.2026. Tuesday 2026-04-07 is not a weekend or public holiday in NW, so no shift under § 193 BGB is needed. Used as written.\",\"due_date\":\"2026-04-07\",\"confidence\":\"high\",\"amount\":49.99}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter threatens to disconnect ('Sperre') the service for further delay in payment; this is a private company's own contractual reminder, not an authority's enforceable deadline, but should be taken seriously to avoid service interruption.\",\"Double-check the IBAN (DE71 3705 0198 0001 2312 31) and recipient name against any earlier bills from this provider before paying, as a precaution against payment-redirection fraud in dunning letters.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "NetzMuster GmbH",
+      "document_date": "2026-03-26",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NM-3380271"
+        }
+      ],
+      "amounts": [
+        49.99
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay overdue invoice plus reminder fee",
+          "quote": "Wir bitten Sie, den offenen Betrag (Zahlungseingang bis 07.04.2026) auszugleichen.",
+          "computation": "The letter is a private company's second reminder (2. Mahnung) and states an explicit calendar date by which payment must be received: 07.04.2026. Tuesday 2026-04-07 is not a weekend or public holiday in NW, so no shift under § 193 BGB is needed. Used as written.",
+          "due_date": "2026-04-07",
+          "confidence": "high",
+          "amount": 49.99
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter threatens to disconnect ('Sperre') the service for further delay in payment; this is a private company's own contractual reminder, not an authority's enforceable deadline, but should be taken seriously to avoid service interruption.",
+        "Double-check the IBAN (DE71 3705 0198 0001 2312 31) and recipient name against any earlier bills from this provider before paying, as a precaution against payment-redirection fraud in dunning letters."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1910,
+      "cache_read_tokens": 32854,
+      "cache_creation_tokens": 3086,
+      "cost_usd": 0.0380228,
+      "duration_ms": 17500,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

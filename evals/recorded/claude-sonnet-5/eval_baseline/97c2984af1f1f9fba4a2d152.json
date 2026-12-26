@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"80126615c4a204ecaa4d0fd389d644fb1c0bf07d601acb0fa13324092809a608\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2025-12-04\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-municipal_decision-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-04 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ta",
+    "recorded_at": "2026-12-22T14:34:18+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Beispielkreis\",\"document_date\":\"2025-12-02\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32-1415.3/2025-118\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of exemption permit\",\"quote\":\"Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.\",\"computation\":\"Letter is dated Tue 02.12.2025; no later posting day is stated, so posting day = 02.12.2025. Sender is a Landratsamt (general administrative authority in Bayern, VwVfG, not tax or social law). Bavaria applies the 4-day deemed-delivery rule for letters posted from 1 Jan 2025 onward; the underlying application (14.10.2025) began after that switch, so no 3-day exception applies. 4th day after 02.12.2025: 03.,04.,05.,06.12.2025 -> delivery deemed on Sat 06.12.2025 (for a general VwVfG authority the delivery day itself is not moved off a weekend). The one-month Widerspruch period (§ 70 VwGO-type objection period, one month after Bekanntgabe) runs from 06.12.2025 and ends on the same-numbered day one month later: 06.01.2026 (Tuesday). 6 January (Epiphany) is a statutory holiday in Bayern, so under § 31 Abs. 3 VwVfG the period end moves to the next working day: Wednesday 07.01.2026.\",\"due_date\":\"2026-01-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Beispielkreis",
+      "document_date": "2025-12-02",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32-1415.3/2025-118"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of exemption permit",
+          "quote": "Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.",
+          "computation": "Letter is dated Tue 02.12.2025; no later posting day is stated, so posting day = 02.12.2025. Sender is a Landratsamt (general administrative authority in Bayern, VwVfG, not tax or social law). Bavaria applies the 4-day deemed-delivery rule for letters posted from 1 Jan 2025 onward; the underlying application (14.10.2025) began after that switch, so no 3-day exception applies. 4th day after 02.12.2025: 03.,04.,05.,06.12.2025 -> delivery deemed on Sat 06.12.2025 (for a general VwVfG authority the delivery day itself is not moved off a weekend). The one-month Widerspruch period (§ 70 VwGO-type objection period, one month after Bekanntgabe) runs from 06.12.2025 and ends on the same-numbered day one month later: 06.01.2026 (Tuesday). 6 January (Epiphany) is a statutory holiday in Bayern, so under § 31 Abs. 3 VwVfG the period end moves to the next working day: Wednesday 07.01.2026.",
+          "due_date": "2026-01-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2986,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 2112,
+      "cost_usd": 0.0412594,
+      "duration_ms": 29475,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a0b9fa6e48baa909eb565a3e308f686d974d0704717b7dd5a87ab48443efae0d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:29:50+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[39],\"contract\":{\"current_term_end\":\"2027-07-10\",\"cancel_by\":\"2027-06-10\"},\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"appointment\",\"title\":\"First dance class (Tanzkreis Mittelstufe)\",\"quote\":\"Ihr erster Abend ist der 11.01.2027.\",\"computation\":\"The letter states the specific calendar date of the first session directly: 11.01.2027 (a Monday at 20:00 Uhr, per the class schedule mentioned earlier). No period calculation needed, the date is explicit.\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"contract\",\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"TP-2290\"}],\"remedy_type\":\"none\",\"sender_name\":\"Tanzschule Musterpikee\",\"warnings\":[\"The minimum term end date (10.07.2027) and the resulting one-month cancellation deadline (10.06.2027) are calculated from the stated 6-month minimum term starting 11.01.2027; the letter itself does not spell out these exact dates, so double-check them against the written contract terms if available.\"]}",
+    "data": {
+      "amounts": [
+        39
+      ],
+      "contract": {
+        "current_term_end": "2027-07-10",
+        "cancel_by": "2027-06-10"
+      },
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "First dance class (Tanzkreis Mittelstufe)",
+          "quote": "Ihr erster Abend ist der 11.01.2027.",
+          "computation": "The letter states the specific calendar date of the first session directly: 11.01.2027 (a Monday at 20:00 Uhr, per the class schedule mentioned earlier). No period calculation needed, the date is explicit.",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "contract",
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "TP-2290"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Tanzschule Musterpikee",
+      "warnings": [
+        "The minimum term end date (10.07.2027) and the resulting one-month cancellation deadline (10.06.2027) are calculated from the stated 6-month minimum term starting 11.01.2027; the letter itself does not spell out these exact dates, so double-check them against the written contract terms if available."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2280,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1883,
+      "cost_usd": 0.0310816,
+      "duration_ms": 23676,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

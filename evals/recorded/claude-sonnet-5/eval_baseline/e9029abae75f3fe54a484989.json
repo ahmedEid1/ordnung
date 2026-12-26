@@ -1,0 +1,71 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"82a4e0faa0922588db7bbbd7c2db49c2d11f9679ee4433ac8c33e676679fe53c\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T04:50:38+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[720,792],\"contract\":null,\"document_date\":\"2026-12-19\",\"items\":[{\"kind\":\"task\",\"title\":\"Consent to rent increase\",\"quote\":\"Mit Ihrer Antwort können Sie sich bis Ende Februar 2027 Zeit lassen.\",\"computation\":\"Private landlord letter, personally handed over at the door on 19.12.2026 (\\\"Am 19.12.2026 persönlich an der Wohnungstür übergeben\\\"), so receipt day = 2026-12-19, no deemed-delivery days added for a private sender. This is a rent-increase request under § 558 BGB (Mietenspiegel comparison given), so the statutory consent deadline of § 558b Abs. 2 BGB applies and cannot be shortened by the landlord: consent is due by the end of the second calendar month after the month of receipt. Month of receipt = December 2026; +2 months = end of February 2027 = 2027-02-28. 2027-02-28 falls on a Sunday (2026-12-23 is a Wednesday; counting forward: 2026-12-31=Thursday, 2027-01-01=Friday, 2027-01-31=Sunday, 2027-02-28=Sunday), so under § 193 BGB the deadline moves to the next working day, Monday 2027-03-01. The landlord's own wording (\\\"bis Ende Februar 2027\\\") names the unmoved calendar day; the statutory, legally controlling date is 2027-03-01.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":792},{\"kind\":\"milestone\",\"title\":\"New (higher) rent takes effect, if consent is given\",\"quote\":\"Ich bitte Sie deshalb, einer neuen Kaltmiete von 792,00 € (13,20 € je m²) ab dem 01.03.2027 zuzustimmen.\",\"computation\":\"The letter names the start of the higher rent as 01.03.2027. Under § 558b Abs. 1 BGB the increased rent is owed from the start of the third calendar month after the month of receipt (receipt month December 2026 + 3 = March 2027), i.e. 2027-03-01, which matches the date the landlord names; this is not a deadline for the tenant but the effective date of the new rent once consent is given.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":792}],\"kind\":\"rent_lease\",\"references\":[],\"remedy_type\":\"none\",\"sender_name\":\"Horst Granatzki\",\"warnings\":[\"This is a request for consent to a rent increase under § 558 BGB, not an authority decision; it carries no Rechtsbehelfsbelehrung, so remedy_type is 'none'.\",\"The landlord's stated deadline ('bis Ende Februar 2027', i.e. 2027-02-28) falls on a Sunday; under § 193 BGB the legally controlling deadline for giving consent moves to the next working day, Monday 2027-03-01 — slightly later than the calendar day the landlord names, though in practice the person should not rely on the extra day and should reply by end of February if possible.\"]}",
+    "data": {
+      "amounts": [
+        720,
+        792
+      ],
+      "contract": null,
+      "document_date": "2026-12-19",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Consent to rent increase",
+          "quote": "Mit Ihrer Antwort können Sie sich bis Ende Februar 2027 Zeit lassen.",
+          "computation": "Private landlord letter, personally handed over at the door on 19.12.2026 (\"Am 19.12.2026 persönlich an der Wohnungstür übergeben\"), so receipt day = 2026-12-19, no deemed-delivery days added for a private sender. This is a rent-increase request under § 558 BGB (Mietenspiegel comparison given), so the statutory consent deadline of § 558b Abs. 2 BGB applies and cannot be shortened by the landlord: consent is due by the end of the second calendar month after the month of receipt. Month of receipt = December 2026; +2 months = end of February 2027 = 2027-02-28. 2027-02-28 falls on a Sunday (2026-12-23 is a Wednesday; counting forward: 2026-12-31=Thursday, 2027-01-01=Friday, 2027-01-31=Sunday, 2027-02-28=Sunday), so under § 193 BGB the deadline moves to the next working day, Monday 2027-03-01. The landlord's own wording (\"bis Ende Februar 2027\") names the unmoved calendar day; the statutory, legally controlling date is 2027-03-01.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 792
+        },
+        {
+          "kind": "milestone",
+          "title": "New (higher) rent takes effect, if consent is given",
+          "quote": "Ich bitte Sie deshalb, einer neuen Kaltmiete von 792,00 € (13,20 € je m²) ab dem 01.03.2027 zuzustimmen.",
+          "computation": "The letter names the start of the higher rent as 01.03.2027. Under § 558b Abs. 1 BGB the increased rent is owed from the start of the third calendar month after the month of receipt (receipt month December 2026 + 3 = March 2027), i.e. 2027-03-01, which matches the date the landlord names; this is not a deadline for the tenant but the effective date of the new rent once consent is given.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 792
+        }
+      ],
+      "kind": "rent_lease",
+      "references": [],
+      "remedy_type": "none",
+      "sender_name": "Horst Granatzki",
+      "warnings": [
+        "This is a request for consent to a rent increase under § 558 BGB, not an authority decision; it carries no Rechtsbehelfsbelehrung, so remedy_type is 'none'.",
+        "The landlord's stated deadline ('bis Ende Februar 2027', i.e. 2027-02-28) falls on a Sunday; under § 193 BGB the legally controlling deadline for giving consent moves to the next working day, Monday 2027-03-01 — slightly later than the calendar day the landlord names, though in practice the person should not rely on the extra day and should reply by end of February if possible."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4834,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2109,
+      "cost_usd": 0.05993379999999999,
+      "duration_ms": 49417,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d85e0b5b3f75cd0903b699a7958efb55e36c3d5ec704a461efb8de6061013854\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-06\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-conflicting_dates-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-05-06 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-22T16:46:04+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Beispiel Bürobedarf GmbH\",\"document_date\":\"2026-04-30\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice BB-4471\",\"quote\":\"Bitte zahlen Sie den Rechnungsbetrag bis zum 13.05.2026 ohne Abzug.\",\"computation\":\"Private sender (a company), so no deemed-delivery rule applies; the invoice itself states a calendar due date, which is used as written (§ 271 BGB, no period to count). The invoice also separately states 'Fälligkeitsdatum: 20.05.2026' for the same payment obligation. Two different dates are given for the same obligation, so the earlier one, 13.05.2026 (a Wednesday, not a weekend day or public holiday in NW), is used as the due date, confidence lowered and both dates noted in warnings.\",\"due_date\":\"2026-05-13\",\"confidence\":\"low\",\"amount\":156.91}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"BB-4471\"},{\"label\":\"Kundennummer\",\"value\":\"31077\"}],\"amounts\":[156.91],\"warnings\":[\"The invoice states two different due dates for the same payment: 'bis zum 13.05.2026' and a separate 'Fälligkeitsdatum: 20.05.2026'; the earlier date (13.05.2026) was used, but the sender may actually intend 20.05.2026 — please double-check with the company if unsure.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Beispiel Bürobedarf GmbH",
+      "document_date": "2026-04-30",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice BB-4471",
+          "quote": "Bitte zahlen Sie den Rechnungsbetrag bis zum 13.05.2026 ohne Abzug.",
+          "computation": "Private sender (a company), so no deemed-delivery rule applies; the invoice itself states a calendar due date, which is used as written (§ 271 BGB, no period to count). The invoice also separately states 'Fälligkeitsdatum: 20.05.2026' for the same payment obligation. Two different dates are given for the same obligation, so the earlier one, 13.05.2026 (a Wednesday, not a weekend day or public holiday in NW), is used as the due date, confidence lowered and both dates noted in warnings.",
+          "due_date": "2026-05-13",
+          "confidence": "low",
+          "amount": 156.91
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "BB-4471"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "31077"
+        }
+      ],
+      "amounts": [
+        156.91
+      ],
+      "warnings": [
+        "The invoice states two different due dates for the same payment: 'bis zum 13.05.2026' and a separate 'Fälligkeitsdatum: 20.05.2026'; the earlier date (13.05.2026) was used, but the sender may actually intend 20.05.2026 — please double-check with the company if unsure."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3222,
+      "cache_read_tokens": 17317,
+      "cache_creation_tokens": 19870,
+      "cost_usd": 0.1151714,
+      "duration_ms": 30365,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

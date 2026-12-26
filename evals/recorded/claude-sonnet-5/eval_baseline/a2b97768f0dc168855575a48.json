@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f5a19d1dff4c82fd1767cac6d4bd495db37c2c075dcdc6e76f0b4d2f9c79a5fb\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-fine_bussgeld-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:27:04+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[160,28.5,3.5,192],\"contract\":null,\"kind\":\"fine\",\"sender_name\":\"Kreis Beispielhalde, Straßenverkehrsamt – Bußgeldstelle\",\"document_date\":\"2026-12-15\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"61.2-OWi-26/118 402\"},{\"label\":\"Kennzeichen\",\"value\":\"BHL-BF 512\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.\",\"computation\":\"The envelope's Postzustellungsurkunde (page 2) shows actual formal delivery ('zugestellt am') on 17.12.2026 (Thursday) – this documented delivery date, not the 3-day-fiction, governs since it is on record. Per § 187 Abs. 1 BGB the day of delivery itself is not counted, so the two-week period begins 18.12.2026. Per § 188 Abs. 2 BGB a period stated in weeks ends with the day of the last week that, by its name, corresponds to the day the triggering event (delivery) occurred, i.e. a Thursday, two weeks later = 31.12.2026. 31.12.2026 (Silvester) is not a statutory public holiday in NRW and is not a Saturday or Sunday, so § 193 BGB does not shift the date. Deadline: 31.12.2026.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the fine, fee and costs (total) once the decision is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly conditional on the Bescheid becoming 'rechtskräftig' (final). Assuming no Einspruch is filed, the decision becomes final with the expiry of the Einspruchsfrist on 31.12.2026, i.e. as of 01.01.2027 (a Friday). Treating that as the triggering event for the subsequent two-week payment period, and applying §§ 187 Abs. 1, 188 Abs. 2 BGB analogously (period begins 02.01.2027, ends on the matching weekday, Friday, two weeks later): 01.01.2027 + 14 days = 15.01.2027, which is a Friday and not a public holiday in NRW, so no shift under § 193 BGB applies. This date only holds if no Einspruch is lodged; filing an Einspruch stops the Bescheid from becoming final and removes this payment obligation for now.\",\"due_date\":\"2027-01-15\",\"confidence\":\"medium\",\"amount\":192}],\"warnings\":[\"The payment due date (2027-01-15) is only valid if no Einspruch is filed by 2026-12-31; filing an objection suspends finality and thus the payment obligation and its deadline.\",\"The notice states a point will be entered in the Fahreignungsregister (Flensburg) for this offence – purely informational, no action required unless contesting the Bescheid.\"]}",
+    "data": {
+      "amounts": [
+        160,
+        28.5,
+        3.5,
+        192
+      ],
+      "contract": null,
+      "kind": "fine",
+      "sender_name": "Kreis Beispielhalde, Straßenverkehrsamt – Bußgeldstelle",
+      "document_date": "2026-12-15",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "61.2-OWi-26/118 402"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BHL-BF 512"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.",
+          "computation": "The envelope's Postzustellungsurkunde (page 2) shows actual formal delivery ('zugestellt am') on 17.12.2026 (Thursday) – this documented delivery date, not the 3-day-fiction, governs since it is on record. Per § 187 Abs. 1 BGB the day of delivery itself is not counted, so the two-week period begins 18.12.2026. Per § 188 Abs. 2 BGB a period stated in weeks ends with the day of the last week that, by its name, corresponds to the day the triggering event (delivery) occurred, i.e. a Thursday, two weeks later = 31.12.2026. 31.12.2026 (Silvester) is not a statutory public holiday in NRW and is not a Saturday or Sunday, so § 193 BGB does not shift the date. Deadline: 31.12.2026.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the fine, fee and costs (total) once the decision is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly conditional on the Bescheid becoming 'rechtskräftig' (final). Assuming no Einspruch is filed, the decision becomes final with the expiry of the Einspruchsfrist on 31.12.2026, i.e. as of 01.01.2027 (a Friday). Treating that as the triggering event for the subsequent two-week payment period, and applying §§ 187 Abs. 1, 188 Abs. 2 BGB analogously (period begins 02.01.2027, ends on the matching weekday, Friday, two weeks later): 01.01.2027 + 14 days = 15.01.2027, which is a Friday and not a public holiday in NRW, so no shift under § 193 BGB applies. This date only holds if no Einspruch is lodged; filing an Einspruch stops the Bescheid from becoming final and removes this payment obligation for now.",
+          "due_date": "2027-01-15",
+          "confidence": "medium",
+          "amount": 192
+        }
+      ],
+      "warnings": [
+        "The payment due date (2027-01-15) is only valid if no Einspruch is filed by 2026-12-31; filing an objection suspends finality and thus the payment obligation and its deadline.",
+        "The notice states a point will be entered in the Fahreignungsregister (Flensburg) for this offence – purely informational, no action required unless contesting the Bescheid."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6257,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2668,
+      "cost_usd": 0.0739916,
+      "duration_ms": 62246,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

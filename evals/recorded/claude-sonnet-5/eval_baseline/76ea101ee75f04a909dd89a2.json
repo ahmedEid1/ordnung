@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"54cb3caa1f6674024c11f195330ed7b5ccd345156e9c2f0b58565ce2b2c7d06c\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-03-06\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-03-06 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-20T00:03:56+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-03-02\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of Bauvoranfrage\",\"quote\":\"Rechtsbehelf: Widerspruch. Frist: ein Monat ab Bekanntgabe dieses Bescheids.\",\"computation\":\"Letter dated Monday 02.03.2026, presumed posted same day. Per § 41 Abs. 2 LVwVfG BW, a mailed administrative act is deemed delivered (Bekanntgabe) on the 3rd calendar day after posting: 02.03.2026 + 3 days = 05.03.2026 (Thursday). The one-month Widerspruchsfrist begins the day after Bekanntgabe (§ 187 Abs. 1 BGB): 06.03.2026. Per § 188 Abs. 2 BGB, a one-month period ends on the day of the following month bearing the same number as the day of the triggering event (Bekanntgabe = 5th): 05.04.2026. That day is a Sunday (and Easter Sunday 2026), and the following day, 06.04.2026, is Ostermontag, a statutory holiday in all German Länder including BW. Per § 193 BGB the deadline moves to the next business day: Tuesday 07.04.2026.\",\"due_date\":\"2026-04-07\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BRA 63-0214/2026\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Stadt Beispielheim – Baurechtsamt\",\"warnings\":[\"The letter states a fee will be set for this decision but no amount is given yet; a separate Gebührenbescheid (fee notice) is announced and should be checked separately when it arrives.\",\"The exact day the letter was handed to the post office is not stated; the Bekanntgabe and deadline calculation assumes it was posted on the same day as the document date (02.03.2026) — if posting was later, the deadline shifts accordingly.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-03-02",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of Bauvoranfrage",
+          "quote": "Rechtsbehelf: Widerspruch. Frist: ein Monat ab Bekanntgabe dieses Bescheids.",
+          "computation": "Letter dated Monday 02.03.2026, presumed posted same day. Per § 41 Abs. 2 LVwVfG BW, a mailed administrative act is deemed delivered (Bekanntgabe) on the 3rd calendar day after posting: 02.03.2026 + 3 days = 05.03.2026 (Thursday). The one-month Widerspruchsfrist begins the day after Bekanntgabe (§ 187 Abs. 1 BGB): 06.03.2026. Per § 188 Abs. 2 BGB, a one-month period ends on the day of the following month bearing the same number as the day of the triggering event (Bekanntgabe = 5th): 05.04.2026. That day is a Sunday (and Easter Sunday 2026), and the following day, 06.04.2026, is Ostermontag, a statutory holiday in all German Länder including BW. Per § 193 BGB the deadline moves to the next business day: Tuesday 07.04.2026.",
+          "due_date": "2026-04-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BRA 63-0214/2026"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Stadt Beispielheim – Baurechtsamt",
+      "warnings": [
+        "The letter states a fee will be set for this decision but no amount is given yet; a separate Gebührenbescheid (fee notice) is announced and should be checked separately when it arrives.",
+        "The exact day the letter was handed to the post office is not stated; the Bekanntgabe and deadline calculation assumes it was posted on the same day as the document date (02.03.2026) — if posting was later, the deadline shifts accordingly."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4170,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1902,
+      "cost_usd": 0.050057599999999994,
+      "duration_ms": 44255,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

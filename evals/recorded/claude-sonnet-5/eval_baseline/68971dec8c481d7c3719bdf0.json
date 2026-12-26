@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"acb04564b59811118697fb6acb283fd6e74f3458bca1567a16e57591b8db7001\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:45:05+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Mobilfunk Musterseide GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"MS-82 004 117\"}],\"amounts\":[19.99,21.99],\"items\":[{\"kind\":\"deadline\",\"title\":\"Exercise special termination right (price increase)\",\"quote\":\"Dieses Recht haben Sie drei Monate lang, gerechnet ab dem Tag, an dem Sie diese Nachricht erhalten.\",\"computation\":\"Private sender (telecom company), so no statutory deemed-delivery rule applies; the letter's own period runs from the day the customer receives it, and since no actual receipt date is stated, the earliest plausible start is the letter's own date, Thursday 2026-12-17. The price change (from 19.99€ to 21.99€, effective 2027-02-01) was announced about 1.5 months before it takes effect, i.e. within the 'one to two months before the change' window of § 57 TKG, so the special right to terminate runs for three months after being informed rather than only until the day before the change. Three months from 2026-12-17 (same day-number rule, §§ 187, 188 BGB) lands on 2027-03-17, a Wednesday, so no weekend/holiday adjustment is needed; in any case such a price-increase cancellation right is never shifted for a holiday/weekend.\",\"due_date\":\"2027-03-17\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The three-month deadline is computed from the letter's printed date (2026-12-17) because the actual day of receipt is not stated; if the letter actually arrived a few days later, the true deadline could be correspondingly later.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Mobilfunk Musterseide GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "MS-82 004 117"
+        }
+      ],
+      "amounts": [
+        19.99,
+        21.99
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Exercise special termination right (price increase)",
+          "quote": "Dieses Recht haben Sie drei Monate lang, gerechnet ab dem Tag, an dem Sie diese Nachricht erhalten.",
+          "computation": "Private sender (telecom company), so no statutory deemed-delivery rule applies; the letter's own period runs from the day the customer receives it, and since no actual receipt date is stated, the earliest plausible start is the letter's own date, Thursday 2026-12-17. The price change (from 19.99€ to 21.99€, effective 2027-02-01) was announced about 1.5 months before it takes effect, i.e. within the 'one to two months before the change' window of § 57 TKG, so the special right to terminate runs for three months after being informed rather than only until the day before the change. Three months from 2026-12-17 (same day-number rule, §§ 187, 188 BGB) lands on 2027-03-17, a Wednesday, so no weekend/holiday adjustment is needed; in any case such a price-increase cancellation right is never shifted for a holiday/weekend.",
+          "due_date": "2027-03-17",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The three-month deadline is computed from the letter's printed date (2026-12-17) because the actual day of receipt is not stated; if the letter actually arrived a few days later, the true deadline could be correspondingly later."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2927,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1858,
+      "cost_usd": 0.0398598,
+      "duration_ms": 31638,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

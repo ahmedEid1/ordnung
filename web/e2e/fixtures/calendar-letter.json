@@ -1,0 +1,59 @@
+{
+  "about": "A made-up letter from fictional public utilities, and the reading the real app's fake Claude gives for it: one deadline, nothing that makes Ordnung doubt the letter. e2e/real-app-letters.spec.ts fills in {{LETTER}}/{{LETTER_DE}} (two days ago) and {{DUE}}/{{DUE_DE}} (a weekday about two weeks ahead), so its date is never history (helpers.ts, datedLetter).",
+  "filename": "Stadtwerke_Musterstadt_Zaehlerstand.txt",
+  "letter": [
+    "Stadtwerke Musterstadt GmbH · Werkstraße 1 · 12345 Musterstadt",
+    "",
+    "Sam Rivera",
+    "Beispielweg 3",
+    "12345 Musterstadt",
+    "",
+    "Musterstadt, {{LETTER_DE}}",
+    "",
+    "Ihr Wasserzähler: Zählerstand für die Jahresabrechnung",
+    "",
+    "Sehr geehrte Damen und Herren,",
+    "",
+    "für Ihre Jahresabrechnung brauchen wir den aktuellen Stand Ihres Wasserzählers.",
+    "Bitte teilen Sie uns den Zählerstand bis zum {{DUE_DE}} mit.",
+    "",
+    "Mit freundlichen Grüßen",
+    "Stadtwerke Musterstadt GmbH"
+  ],
+  "reading": {
+    "kind": "utility_bill",
+    "area": "home",
+    "title": "Your water meter reading for the annual bill",
+    "language": "de",
+    "sender": {
+      "name": "Stadtwerke Musterstadt GmbH",
+      "kind": "utility",
+      "address": "Werkstraße 1, 12345 Musterstadt"
+    },
+    "recipient_name": "Sam Rivera",
+    "document_date": "{{LETTER}}",
+    "references": [],
+    "summary": "Stadtwerke Musterstadt asks for your water meter reading for the annual bill.",
+    "explanation": "The public utilities need the current reading of your water meter to make your annual bill, by the date the letter gives.",
+    "key_facts": [],
+    "items": [
+      {
+        "kind": "deadline",
+        "title": "Send the water meter reading",
+        "action": "Read your water meter and send the reading to Stadtwerke Musterstadt.",
+        "date": {
+          "type": "fixed",
+          "date": "{{DUE}}",
+          "nature": "declaration",
+          "text": "bis zum {{DUE_DE}}"
+        },
+        "priority": "normal",
+        "quote": "Bitte teilen Sie uns den Zählerstand bis zum {{DUE_DE}} mit."
+      }
+    ],
+    "urgency": "normal",
+    "tax_relevant": false,
+    "case_title": "Stadtwerke Musterstadt water",
+    "warnings": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f3cd471b1eaf68281be70b33652650bc34202c62263f8dc694f149367ba3fcfe\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-10-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-municipal_decision-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-10-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_do",
+    "recorded_at": "2026-12-19T23:57:24+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-09-29\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Fahrtenbuchauflage\",\"quote\":\"Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.\",\"computation\":\"Letter dated Tue 29.09.2026, sent by ordinary post. Under §41 Abs.2 VwVfG / §110 LVwG SH, a letter sent by post is deemed delivered (bekannt gegeben) on the third day after it was handed to the post, counting from the date of the letter (29.09.): 30.09 (+1), 01.10 (+2), 02.10.2026 (+3, Friday) = Bekanntgabe. 02.10.2026 is a Friday, not a weekend day or SH public holiday, so no shift applies. The one-month Widerspruchsfrist then runs under §31 VwVfG i.V.m. §§187 Abs.1, 188 Abs.2 BGB: the day of the triggering event (02.10.) is not counted, the period starts 03.10.2026 and ends on the day of the following month bearing the same number as the triggering day, i.e. 02.11.2026 (Monday). 02.11.2026 is not a Saturday, Sunday or SH public holiday (German Unity Day, 03.10., is a Saturday this year and does not affect this calculation), so the deadline stands.\",\"due_date\":\"2026-11-02\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Begin keeping the Fahrtenbuch (starts once the order becomes final)\",\"quote\":\"Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.\",\"computation\":\"The six-month logbook obligation starts only once the order becomes unappealable (Bestandskraft). If no Widerspruch is filed, Bestandskraft enters on the day after the Widerspruchsfrist expires, i.e. the day after 02.11.2026, which is 03.11.2026 (Tuesday, no weekend/holiday issue). If a Widerspruch is filed, Bestandskraft is postponed until that remedy is finally resolved, so this date would then shift and cannot be computed now.\",\"due_date\":\"2026-11-03\",\"confidence\":\"low\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FD 3.40-FB-2026-0093\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Kreis Beispielförde\",\"warnings\":[\"The letter does not state the exact posting date, so the delivery (Bekanntgabe) and Widerspruch deadline were calculated assuming the letter was posted on its printed date (29.09.2026); if it was actually mailed later, the deadline shifts accordingly.\",\"The start date for the six-month Fahrtenbuch obligation depends on the order becoming final (Bestandskraft); if a Widerspruch is filed, the actual start date will be later than estimated and cannot be fixed yet.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-09-29",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Fahrtenbuchauflage",
+          "quote": "Der Widerspruch muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich, elektronisch oder zur Niederschrift beim Kreis Beispielförde, Kreishaus, Förder Straße 3, 24103 Beispielförde, erhoben werden.",
+          "computation": "Letter dated Tue 29.09.2026, sent by ordinary post. Under §41 Abs.2 VwVfG / §110 LVwG SH, a letter sent by post is deemed delivered (bekannt gegeben) on the third day after it was handed to the post, counting from the date of the letter (29.09.): 30.09 (+1), 01.10 (+2), 02.10.2026 (+3, Friday) = Bekanntgabe. 02.10.2026 is a Friday, not a weekend day or SH public holiday, so no shift applies. The one-month Widerspruchsfrist then runs under §31 VwVfG i.V.m. §§187 Abs.1, 188 Abs.2 BGB: the day of the triggering event (02.10.) is not counted, the period starts 03.10.2026 and ends on the day of the following month bearing the same number as the triggering day, i.e. 02.11.2026 (Monday). 02.11.2026 is not a Saturday, Sunday or SH public holiday (German Unity Day, 03.10., is a Saturday this year and does not affect this calculation), so the deadline stands.",
+          "due_date": "2026-11-02",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Begin keeping the Fahrtenbuch (starts once the order becomes final)",
+          "quote": "Die Auflage beginnt mit Eintritt der Bestandskraft dieses Bescheids.",
+          "computation": "The six-month logbook obligation starts only once the order becomes unappealable (Bestandskraft). If no Widerspruch is filed, Bestandskraft enters on the day after the Widerspruchsfrist expires, i.e. the day after 02.11.2026, which is 03.11.2026 (Tuesday, no weekend/holiday issue). If a Widerspruch is filed, Bestandskraft is postponed until that remedy is finally resolved, so this date would then shift and cannot be computed now.",
+          "due_date": "2026-11-03",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FD 3.40-FB-2026-0093"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Kreis Beispielförde",
+      "warnings": [
+        "The letter does not state the exact posting date, so the delivery (Bekanntgabe) and Widerspruch deadline were calculated assuming the letter was posted on its printed date (29.09.2026); if it was actually mailed later, the deadline shifts accordingly.",
+        "The start date for the six-month Fahrtenbuch obligation depends on the order becoming final (Bestandskraft); if a Widerspruch is filed, the actual start date will be later than estimated and cannot be fixed yet."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4789,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1979,
+      "cost_usd": 0.0565556,
+      "duration_ms": 48582,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

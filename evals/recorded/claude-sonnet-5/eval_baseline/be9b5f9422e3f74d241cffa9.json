@@ -1,0 +1,94 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"707709a6726b92fcac8b7b76eb011b18ecb5623691305009617ed2965c31892f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T04:43:15+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Rechtsanwälte Quarzberg & Sandmeier (für Herrn Bernhard Glimmerhaus)\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Unser Zeichen\",\"value\":\"QS-26/1127-M\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"End of tenancy (move-out date under the landlord's termination)\",\"quote\":\"kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich zum 30.09.2027.\",\"computation\":\"The letter states a fixed calendar date on which the tenancy ends: 30.09.2027. No counting needed; this is the last day of the lease as given by the landlord's ordentliche Kündigung.\",\"due_date\":\"2027-09-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Deadline to object (Widerspruch) to the termination under §§ 574-574b BGB\",\"quote\":\"Der Widerspruch bedarf der Textform, ist an unseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein.\",\"computation\":\"Anchor: end of the Mietzeit = 30.09.2027 (a Thursday). The objection must reach the landlord or his lawyers at least two full months before that date. Applying the backward counting used for such periods (mirroring §§ 187, 188 BGB): the day before the Ablauf (29.09.2027) is the reference point, and two full months are counted back from it, landing on 29.07.2027 (also a Thursday) as the last day the Widerspruch may still arrive in time. Verified with Ordnung's compute_deadline tool, which returned due_date 2027-07-29 for 'two months before 30.09.2027'. 29.07.2027 is a weekday (Thursday), so no weekend/holiday shift applies.\",\"due_date\":\"2027-07-29\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is an Eigenbedarfskündigung (termination for the landlord's own/family use); the firm's claim that the nine-month statutory notice period is satisfied, and the stated grounds (daughter's medical specialisation training, father's need for help after a stroke), have not been independently verified here. Given the hardship-objection right (§§ 574-574b BGB) and the long (2027-07-29) but firm deadline, the recipient should have this letter checked promptly by a tenants' association (Mieterverein) or a lawyer well before that date.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Rechtsanwälte Quarzberg & Sandmeier (für Herrn Bernhard Glimmerhaus)",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Unser Zeichen",
+          "value": "QS-26/1127-M"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "End of tenancy (move-out date under the landlord's termination)",
+          "quote": "kündigen wir das mit Ihnen bestehende Mietverhältnis ordentlich zum 30.09.2027.",
+          "computation": "The letter states a fixed calendar date on which the tenancy ends: 30.09.2027. No counting needed; this is the last day of the lease as given by the landlord's ordentliche Kündigung.",
+          "due_date": "2027-09-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Deadline to object (Widerspruch) to the termination under §§ 574-574b BGB",
+          "quote": "Der Widerspruch bedarf der Textform, ist an unseren Mandanten oder an uns zu richten und muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein.",
+          "computation": "Anchor: end of the Mietzeit = 30.09.2027 (a Thursday). The objection must reach the landlord or his lawyers at least two full months before that date. Applying the backward counting used for such periods (mirroring §§ 187, 188 BGB): the day before the Ablauf (29.09.2027) is the reference point, and two full months are counted back from it, landing on 29.07.2027 (also a Thursday) as the last day the Widerspruch may still arrive in time. Verified with Ordnung's compute_deadline tool, which returned due_date 2027-07-29 for 'two months before 30.09.2027'. 29.07.2027 is a weekday (Thursday), so no weekend/holiday shift applies.",
+          "due_date": "2027-07-29",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is an Eigenbedarfskündigung (termination for the landlord's own/family use); the firm's claim that the nine-month statutory notice period is satisfied, and the stated grounds (daughter's medical specialisation training, father's need for help after a stroke), have not been independently verified here. Given the hardship-objection right (§§ 574-574b BGB) and the long (2027-07-29) but firm deadline, the recipient should have this letter checked promptly by a tenants' association (Mieterverein) or a lawyer well before that date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 10662,
+      "cache_read_tokens": 16466,
+      "cache_creation_tokens": 10769,
+      "cost_usd": 0.1529972,
+      "duration_ms": 111652,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -2,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-09-30",
+            "nature": "declaration",
+            "shift_rule": "none",
+            "legal_basis": "§ 574b Abs. 1 BGB",
+            "text": "muss spätestens zwei volle Monate vor Ablauf der Mietzeit zugegangen sein"
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "landlord",
+          "region": "HH",
+          "recipient_region": "HH"
+        },
+        "result": "{\"due_date\":\"2027-07-29\",\"weekday\":\"Thursday\",\"send_by\":\"2027-07-23\",\"summary\":\"Two months before Thu 30 Sep 2027 is Thu 29 Jul 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Two months before Thu 30 Sep 2027: it must arrive by Thu 29 Jul 2027\",\"date\":\"2027-07-29\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Fri 23 Jul 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-07-23\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"holiday_calendar\":\"Hamburg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

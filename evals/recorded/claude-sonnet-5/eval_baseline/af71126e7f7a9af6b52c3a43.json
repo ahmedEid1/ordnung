@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"00ef839b1e01b41e5c74b9d9758ec563dbef51bf9acaed69143ec34414e6f4ac\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T07:18:24+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[455,520],\"contract\":null,\"document_date\":\"2026-12-17\",\"kind\":\"rent_lease\",\"remedy_type\":\"none\",\"sender_name\":\"Malachit Immobilienverwaltung KG (im Auftrag der Eigentümerin Dr. Ilse Pyritsch)\",\"references\":[{\"label\":\"Handelsregister (Verwalterin)\",\"value\":\"AG Bernsteinfeld HRA 49 990\"}],\"items\":[{\"kind\":\"task\",\"title\":\"Sign and return rent-increase consent form\",\"quote\":\"Bitte unterschreiben Sie die beiliegende Zustimmungserklärung und schicken Sie sie im Freiumschlag an uns zurück.\",\"computation\":\"The letter was delivered by hand into the mailbox on Thursday, 17.12.2026 at 9:15, a normal business hour, so under German law on receipt (Zugang) it is deemed received that same day, 17.12.2026. Under § 558b Abs. 2 BGB the tenant's declaration of consent to a rent increase under § 558 BGB must be given 'bis zum Ablauf des zweiten Kalendermonats nach Zugang des Erhöhungsverlangens'. Counting calendar months after the month of receipt (December 2026): first following calendar month = January 2027, second = February 2027. The period therefore ends with the expiry of 28.02.2027 (2027 is not a leap year, so February has 28 days). 28.02.2027 falls on a Sunday; under § 193 BGB, when the last day of a period for a declaration falls on a Sunday, Saturday or public holiday, the period runs instead until the end of the next business day, i.e. Monday, 01.03.2027.\",\"due_date\":\"2027-03-01\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New net cold rent takes effect\",\"quote\":\"Die Nettokaltmiete soll ab dem 01.03.2027 auf 520,00 € (8,00 € je m²) steigen.\",\"computation\":\"The letter states the increased net cold rent of 520,00 € is to apply starting 01.03.2027; this date is given explicitly in the letter and is taken as the effective date of the new rent (assuming timely consent or a court judgment is obtained).\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":520}],\"warnings\":[\"The statutory consent deadline (end of February 2027, moved to 01.03.2027 under § 193 BGB) is not stated explicitly in the letter itself but was computed from § 558b BGB and the stated delivery time; verify the exact delivery/receipt circumstances if in doubt.\",\"The letter asserts the comparative rent data (8,15 €/m² average) from a municipal rent database without enclosing the underlying evidence described in § 558a BGB beyond a reference date; the tenant may want to verify this justification before consenting.\",\"No formal Rechtsbehelfsbelehrung is included, which is normal for a private rent-increase demand (not an administrative act), but note that refusing consent does not by itself stop the landlord from suing for consent within three further months after the § 558b deadline.\"]}",
+    "data": {
+      "amounts": [
+        455,
+        520
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "kind": "rent_lease",
+      "remedy_type": "none",
+      "sender_name": "Malachit Immobilienverwaltung KG (im Auftrag der Eigentümerin Dr. Ilse Pyritsch)",
+      "references": [
+        {
+          "label": "Handelsregister (Verwalterin)",
+          "value": "AG Bernsteinfeld HRA 49 990"
+        }
+      ],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Sign and return rent-increase consent form",
+          "quote": "Bitte unterschreiben Sie die beiliegende Zustimmungserklärung und schicken Sie sie im Freiumschlag an uns zurück.",
+          "computation": "The letter was delivered by hand into the mailbox on Thursday, 17.12.2026 at 9:15, a normal business hour, so under German law on receipt (Zugang) it is deemed received that same day, 17.12.2026. Under § 558b Abs. 2 BGB the tenant's declaration of consent to a rent increase under § 558 BGB must be given 'bis zum Ablauf des zweiten Kalendermonats nach Zugang des Erhöhungsverlangens'. Counting calendar months after the month of receipt (December 2026): first following calendar month = January 2027, second = February 2027. The period therefore ends with the expiry of 28.02.2027 (2027 is not a leap year, so February has 28 days). 28.02.2027 falls on a Sunday; under § 193 BGB, when the last day of a period for a declaration falls on a Sunday, Saturday or public holiday, the period runs instead until the end of the next business day, i.e. Monday, 01.03.2027.",
+          "due_date": "2027-03-01",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New net cold rent takes effect",
+          "quote": "Die Nettokaltmiete soll ab dem 01.03.2027 auf 520,00 € (8,00 € je m²) steigen.",
+          "computation": "The letter states the increased net cold rent of 520,00 € is to apply starting 01.03.2027; this date is given explicitly in the letter and is taken as the effective date of the new rent (assuming timely consent or a court judgment is obtained).",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 520
+        }
+      ],
+      "warnings": [
+        "The statutory consent deadline (end of February 2027, moved to 01.03.2027 under § 193 BGB) is not stated explicitly in the letter itself but was computed from § 558b BGB and the stated delivery time; verify the exact delivery/receipt circumstances if in doubt.",
+        "The letter asserts the comparative rent data (8,15 €/m² average) from a municipal rent database without enclosing the underlying evidence described in § 558a BGB beyond a reference date; the tenant may want to verify this justification before consenting.",
+        "No formal Rechtsbehelfsbelehrung is included, which is normal for a private rent-increase demand (not an administrative act), but note that refusing consent does not by itself stop the landlord from suing for consent within three further months after the § 558b deadline."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5192,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2130,
+      "cost_usd": 0.06118959999999999,
+      "duration_ms": 55424,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

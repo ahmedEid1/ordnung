@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a19a8a739c458779c57bf2eac2b7a7df59f70cb68b1b695d730e601ba3101e6e\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T01:08:02+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Beispieltalkheim, Baurechtsamt\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BRA 2025/0148-VA\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of Bauvoranfrage\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Landratsamt Beispieltalkheim, Kreishausstraße 9, 74388 Beispieltalkheim.\",\"computation\":\"Letter dated Thu 17.12.2026, no separate posting/Absendung day stated, so posting day = letter's date. The letter itself states the deemed-delivery rule applicable: 'gilt er am dritten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 41 Abs. 2 Satz 1 LVwVfG)' and explains that because the Bauvoranfrage procedure began on 21.01.2025, before the BW switch to the 4-day rule on 07.02.2025, § 102b LVwVfG keeps the old 3rd-day rule for this matter. Counting from 17.12.2026 (not counted): day 1 = Fri 18.12.2026, day 2 = Sat 19.12.2026, day 3 = Sun 20.12.2026 -> deemed delivery (Bekanntgabe) on 20.12.2026. For a non-tax authority (Land VwVfG), the delivery day itself is not moved off a weekend. The one-month Widerspruch period (§ 31 Abs. 1 LVwVfG, §§ 187 Abs.1, 188 Abs.2 BGB) then runs from 20.12.2026 (not counted) to the same-numbered day one month later: 20.01.2027 (Wednesday), which is not a Saturday, Sunday or BW public holiday, so no further shift under § 31 Abs. 3 LVwVfG/§ 193 BGB is needed.\",\"due_date\":\"2027-01-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"If instead the standard 4-day deemed-delivery rule now in force in BW (since 07.02.2025) were applied rather than the 3-day rule the letter invokes for this older matter, delivery would be deemed on 21.12.2026 and the Widerspruch would then be due by 21.01.2027 (one day later) — double-check which rule the Landratsamt actually applies if in doubt.\",\"No fee amount is stated in this letter for the rejection decision ('Die Gebühr für diese Entscheidung setzen wir in einem eigenen Bescheid fest.'); a separate fee notice is to follow and is not yet actionable.\",\"The sender's account is labelled 'Landeshauptkasse (Muster)', i.e. a placeholder/sample designation; no payment is currently requested by this letter, but any future payment request referencing this IBAN should be verified against an official notice.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Beispieltalkheim, Baurechtsamt",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BRA 2025/0148-VA"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of Bauvoranfrage",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Landratsamt Beispieltalkheim, Kreishausstraße 9, 74388 Beispieltalkheim.",
+          "computation": "Letter dated Thu 17.12.2026, no separate posting/Absendung day stated, so posting day = letter's date. The letter itself states the deemed-delivery rule applicable: 'gilt er am dritten Tag nach der Aufgabe zur Post als bekannt gegeben (§ 41 Abs. 2 Satz 1 LVwVfG)' and explains that because the Bauvoranfrage procedure began on 21.01.2025, before the BW switch to the 4-day rule on 07.02.2025, § 102b LVwVfG keeps the old 3rd-day rule for this matter. Counting from 17.12.2026 (not counted): day 1 = Fri 18.12.2026, day 2 = Sat 19.12.2026, day 3 = Sun 20.12.2026 -> deemed delivery (Bekanntgabe) on 20.12.2026. For a non-tax authority (Land VwVfG), the delivery day itself is not moved off a weekend. The one-month Widerspruch period (§ 31 Abs. 1 LVwVfG, §§ 187 Abs.1, 188 Abs.2 BGB) then runs from 20.12.2026 (not counted) to the same-numbered day one month later: 20.01.2027 (Wednesday), which is not a Saturday, Sunday or BW public holiday, so no further shift under § 31 Abs. 3 LVwVfG/§ 193 BGB is needed.",
+          "due_date": "2027-01-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "If instead the standard 4-day deemed-delivery rule now in force in BW (since 07.02.2025) were applied rather than the 3-day rule the letter invokes for this older matter, delivery would be deemed on 21.12.2026 and the Widerspruch would then be due by 21.01.2027 (one day later) — double-check which rule the Landratsamt actually applies if in doubt.",
+        "No fee amount is stated in this letter for the rejection decision ('Die Gebühr für diese Entscheidung setzen wir in einem eigenen Bescheid fest.'); a separate fee notice is to follow and is not yet actionable.",
+        "The sender's account is labelled 'Landeshauptkasse (Muster)', i.e. a placeholder/sample designation; no payment is currently requested by this letter, but any future payment request referencing this IBAN should be verified against an official notice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4949,
+      "cache_read_tokens": 34072,
+      "cache_creation_tokens": 6279,
+      "cost_usd": 0.0814284,
+      "duration_ms": 44195,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

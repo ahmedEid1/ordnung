@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f7b4d769f681f13633f78f761db755766dba032de9eedcd2fa176afbfa52c3e7\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T02:30:43+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Kreidenhusen – Mahngericht\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7735290-0-6\"},{\"label\":\"Rechnung\",\"value\":\"TK-58214\"}],\"amounts\":[864.3,18.9,5,39.5,927.7],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.\",\"computation\":\"The letter itself states the proven delivery date (Zustellung laut Umschlag) as Saturday, 19.12.2026. This is an actual documented delivery, so no 3-day administrative delivery fiction applies. The Einspruch period is two weeks (Notfrist) 'nach dem Zustelltag' (§339 Abs.1 ZPO i.V.m. §222 ZPO, §187 Abs.1 BGB): the day of delivery itself is not counted, so the period starts on 20.12.2026. Per §188 Abs.2 BGB a two-week period ends with the day of the second week that bears the same name as the triggering day, i.e. Saturday, 02.01.2027. Since this day is a Saturday, §193 BGB shifts the deadline to the next business day. Sunday 03.01.2027 is also non-business; Monday 04.01.2027 is an ordinary working day in Schleswig-Holstein (not a public holiday), so the deadline falls on 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the enforced debt (or risk forced enforcement)\",\"quote\":\"Aus diesem Vollstreckungsbescheid, der einem vorläufig vollstreckbaren Versäumnisurteil gleichsteht, kann die Antragstellerin die Zwangsvollstreckung betreiben.\",\"computation\":\"The letter does not state an explicit calendar payment deadline; it only confirms that the underlying debt (already due from the unpaid invoice/Mahnbescheid) is now enforceable immediately via Zwangsvollstreckung because no Widerspruch was filed in time against the Mahnbescheid. No specific 'pay by' date is given, so none can be computed with certainty; in practice payment should be made as soon as possible to avoid bailiff action, ideally before or together with any Einspruch.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":927.7}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter notes the envelope's delivery date as Saturday, 19.12.2026, which is unusual for official mail; the recipient should double-check this against their own postmark/records, since the 14-day Einspruch Notfrist is calculated from exactly this date and cannot be extended.\",\"This Notfrist (statutory deadline) cannot be extended under any circumstances per the letter itself ('Als Notfrist kann diese Zeit nicht verlängert werden'), so the Einspruch must physically arrive at the court by 2027-01-04, not merely be postmarked by then.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Kreidenhusen – Mahngericht",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7735290-0-6"
+        },
+        {
+          "label": "Rechnung",
+          "value": "TK-58214"
+        }
+      ],
+      "amounts": [
+        864.3,
+        18.9,
+        5,
+        39.5,
+        927.7
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.",
+          "computation": "The letter itself states the proven delivery date (Zustellung laut Umschlag) as Saturday, 19.12.2026. This is an actual documented delivery, so no 3-day administrative delivery fiction applies. The Einspruch period is two weeks (Notfrist) 'nach dem Zustelltag' (§339 Abs.1 ZPO i.V.m. §222 ZPO, §187 Abs.1 BGB): the day of delivery itself is not counted, so the period starts on 20.12.2026. Per §188 Abs.2 BGB a two-week period ends with the day of the second week that bears the same name as the triggering day, i.e. Saturday, 02.01.2027. Since this day is a Saturday, §193 BGB shifts the deadline to the next business day. Sunday 03.01.2027 is also non-business; Monday 04.01.2027 is an ordinary working day in Schleswig-Holstein (not a public holiday), so the deadline falls on 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the enforced debt (or risk forced enforcement)",
+          "quote": "Aus diesem Vollstreckungsbescheid, der einem vorläufig vollstreckbaren Versäumnisurteil gleichsteht, kann die Antragstellerin die Zwangsvollstreckung betreiben.",
+          "computation": "The letter does not state an explicit calendar payment deadline; it only confirms that the underlying debt (already due from the unpaid invoice/Mahnbescheid) is now enforceable immediately via Zwangsvollstreckung because no Widerspruch was filed in time against the Mahnbescheid. No specific 'pay by' date is given, so none can be computed with certainty; in practice payment should be made as soon as possible to avoid bailiff action, ideally before or together with any Einspruch.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 927.7
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter notes the envelope's delivery date as Saturday, 19.12.2026, which is unusual for official mail; the recipient should double-check this against their own postmark/records, since the 14-day Einspruch Notfrist is calculated from exactly this date and cannot be extended.",
+        "This Notfrist (statutory deadline) cannot be extended under any circumstances per the letter itself ('Als Notfrist kann diese Zeit nicht verlängert werden'), so the Einspruch must physically arrive at the court by 2027-01-04, not merely be postmarked by then."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4734,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2045,
+      "cost_usd": 0.0562696,
+      "duration_ms": 47460,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

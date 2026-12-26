@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b6eb80c811982f34b6db5d6e6ae71d56fdb17c938954cae5c09a21a2a01760a7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-08\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-dunning_fixed-A1"
+    ],
+    "prompt_head": "Today is Friday, 2026-05-08 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T14:31:52+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Beispiel Versand GmbH\",\"document_date\":\"2026-05-04\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"KD 1188204\"},{\"label\":\"Rechnung\",\"value\":\"BV-7790114\"}],\"amounts\":[64.98],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay overdue invoice\",\"quote\":\"Bitte überweisen Sie den Betrag bis zum 15.05.2026 auf das unten genannte Konto.\",\"computation\":\"The letter states an explicit calendar due date of 15.05.2026 for the outstanding amount. 2026-05-15 is a Friday, not a weekend or public holiday in NRW, so no shift under § 193 BGB is needed. Private sender, so no deemed-delivery rules apply; the stated date is used as written.\",\"due_date\":\"2026-05-15\",\"confidence\":\"high\",\"amount\":64.98}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Beispiel Versand GmbH",
+      "document_date": "2026-05-04",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "KD 1188204"
+        },
+        {
+          "label": "Rechnung",
+          "value": "BV-7790114"
+        }
+      ],
+      "amounts": [
+        64.98
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay overdue invoice",
+          "quote": "Bitte überweisen Sie den Betrag bis zum 15.05.2026 auf das unten genannte Konto.",
+          "computation": "The letter states an explicit calendar due date of 15.05.2026 for the outstanding amount. 2026-05-15 is a Friday, not a weekend or public holiday in NRW, so no shift under § 193 BGB is needed. Private sender, so no deemed-delivery rules apply; the stated date is used as written.",
+          "due_date": "2026-05-15",
+          "confidence": "high",
+          "amount": 64.98
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1297,
+      "cache_read_tokens": 31214,
+      "cache_creation_tokens": 2617,
+      "cost_usd": 0.0296888,
+      "duration_ms": 11006,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

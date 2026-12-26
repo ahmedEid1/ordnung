@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"e40f6a7407dab90f5a4e5dcf550de87cec9b98adcd86972fdace910892df7752\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T07:23:30+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Keuperstadt – Zentrales Mahngericht, Mahnabteilung 9\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"26-5106642-0-3\"}],\"amounts\":[356.8,10.12,36,402.92],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the unopposed part of the Vollstreckungsbescheid\",\"quote\":\"Hierfür steht Ihnen eine Notfrist von zwei Wochen zur Verfügung; sie läuft ab der Zustellung, bei einer Ersatzzustellung also ab dem Tag der Übergabe an Ihren Mitbewohner.\",\"computation\":\"The letter itself states the substitute-service (Ersatzzustellung) date: 'Ersatzzustellung am 22.12.2026: ... übergeben an Herrn Malte Spatz, der als erwachsener Mitbewohner ständig in der Wohnung lebt.' For a court's Vollstreckungsbescheid there is no 3rd/4th-day deemed-delivery fiction; the period runs from actual service (§ 700 Abs. 1, § 339 Abs. 1 ZPO), here the date of the substitute delivery to the co-resident, 22.12.2026 (Tuesday). Counting the Notfrist of two weeks under § 222 ZPO/§ 187 Abs. 1 BGB: the day of service itself is not counted, so the period ends two weeks later on the same weekday, i.e. Tuesday 05.01.2027 (§ 188 Abs. 2 BGB). 05.01.2027 is a plain working Tuesday (6 January/Epiphany, a BW holiday, falls the next day and does not affect this date), so no shift under § 222 Abs. 2 ZPO/§ 193 BGB is needed.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the undisputed enforceable amount of the claim\",\"quote\":\"Der Bescheid wird behandelt wie ein Versäumnisurteil mit vorläufiger Vollstreckbarkeit; die Antragstellerin darf aus ihm vollstrecken.\",\"computation\":\"The Vollstreckungsbescheid does not state a separate payment due date; it is declared provisionally enforceable like a default judgment, meaning the claimant may already enforce it from the moment of service. Treating the debt as due from the date of service stated in the letter (the Ersatzzustellung on 22.12.2026), since no later payment date is given.\",\"due_date\":\"2026-12-22\",\"confidence\":\"low\",\"amount\":402.92}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"No explicit payment deadline is stated in the letter; the amount (402.92 €) is simply declared provisionally enforceable from service, so the payment due date given here (date of service) is an inference, not a date printed in the letter.\",\"Court/procedural deadlines are inherently capped at medium confidence per the applicable rules, even though the service date is explicitly stated in the letter.\",\"A separate, already-disputed part of the original Mahnbescheid (83.54 € in Inkassokosten) was referred to Amtsgericht Jaspisheim and is not covered by this Vollstreckungsbescheid or by the deadline above; that amount is not included in the payable total here.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Keuperstadt – Zentrales Mahngericht, Mahnabteilung 9",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "26-5106642-0-3"
+        }
+      ],
+      "amounts": [
+        356.8,
+        10.12,
+        36,
+        402.92
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the unopposed part of the Vollstreckungsbescheid",
+          "quote": "Hierfür steht Ihnen eine Notfrist von zwei Wochen zur Verfügung; sie läuft ab der Zustellung, bei einer Ersatzzustellung also ab dem Tag der Übergabe an Ihren Mitbewohner.",
+          "computation": "The letter itself states the substitute-service (Ersatzzustellung) date: 'Ersatzzustellung am 22.12.2026: ... übergeben an Herrn Malte Spatz, der als erwachsener Mitbewohner ständig in der Wohnung lebt.' For a court's Vollstreckungsbescheid there is no 3rd/4th-day deemed-delivery fiction; the period runs from actual service (§ 700 Abs. 1, § 339 Abs. 1 ZPO), here the date of the substitute delivery to the co-resident, 22.12.2026 (Tuesday). Counting the Notfrist of two weeks under § 222 ZPO/§ 187 Abs. 1 BGB: the day of service itself is not counted, so the period ends two weeks later on the same weekday, i.e. Tuesday 05.01.2027 (§ 188 Abs. 2 BGB). 05.01.2027 is a plain working Tuesday (6 January/Epiphany, a BW holiday, falls the next day and does not affect this date), so no shift under § 222 Abs. 2 ZPO/§ 193 BGB is needed.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the undisputed enforceable amount of the claim",
+          "quote": "Der Bescheid wird behandelt wie ein Versäumnisurteil mit vorläufiger Vollstreckbarkeit; die Antragstellerin darf aus ihm vollstrecken.",
+          "computation": "The Vollstreckungsbescheid does not state a separate payment due date; it is declared provisionally enforceable like a default judgment, meaning the claimant may already enforce it from the moment of service. Treating the debt as due from the date of service stated in the letter (the Ersatzzustellung on 22.12.2026), since no later payment date is given.",
+          "due_date": "2026-12-22",
+          "confidence": "low",
+          "amount": 402.92
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "No explicit payment deadline is stated in the letter; the amount (402.92 €) is simply declared provisionally enforceable from service, so the payment due date given here (date of service) is an inference, not a date printed in the letter.",
+        "Court/procedural deadlines are inherently capped at medium confidence per the applicable rules, even though the service date is explicitly stated in the letter.",
+        "A separate, already-disputed part of the original Mahnbescheid (83.54 € in Inkassokosten) was referred to Amtsgericht Jaspisheim and is not covered by this Vollstreckungsbescheid or by the deadline above; that amount is not included in the payable total here."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5637,
+      "cache_read_tokens": 33648,
+      "cache_creation_tokens": 6581,
+      "cost_usd": 0.0894316,
+      "duration_ms": 52847,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

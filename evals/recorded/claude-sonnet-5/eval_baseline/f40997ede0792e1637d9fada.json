@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"80126615c4a204ecaa4d0fd389d644fb1c0bf07d601acb0fa13324092809a608\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2025-12-04\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-municipal_decision-B1"
+    ],
+    "prompt_head": "Today is Thursday, 2025-12-04 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ta",
+    "recorded_at": "2026-12-22T17:56:32+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Beispielkreis\",\"document_date\":\"2025-12-02\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32-1415.3/2025-118\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of exemption permit\",\"quote\":\"Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.\",\"computation\":\"Sender is the Landratsamt Beispielkreis, a general administrative authority in Bayern (not a tax or social-law body), so delivery is governed by Art. 41 Abs. 2 BayVwVfG. Letter is dated Tue 02.12.2025 and no separate posting day is stated, so the posting day is the letter's date. Bayern switched to the 4-day deemed-delivery rule from 1 Jan 2025; the underlying application here is dated 14.10.2025 (after the switch), so the BW/BY/MV transitional 3-day exception does not apply - the 4-day rule applies. 02.12.2025 + 4 days = Sat 06.12.2025. For this VwVfG delivery rule the day does not move off a weekend (only tax law under §108 Abs.3 AO does that), so Bekanntgabe (deemed delivery) = Sat 06.12.2025. The one-month Widerspruchsfrist (§187 Abs.1, §188 Abs.2 BGB; the delivery day itself is not counted) runs to the day with the same number one month later: 06.01.2026. That day, 6 January (Heilige Drei Könige / Epiphany), is a public holiday in Bayern, where the Landratsamt sits, so under §31 Abs.3 BayVwVfG / §193 BGB the deadline moves to the next working day: Wed 07.01.2026.\",\"due_date\":\"2026-01-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Beispielkreis",
+      "document_date": "2025-12-02",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32-1415.3/2025-118"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of exemption permit",
+          "quote": "Gegen diesen Bescheid können Sie binnen eines Monats nach seiner Bekanntgabe Widerspruch einlegen.",
+          "computation": "Sender is the Landratsamt Beispielkreis, a general administrative authority in Bayern (not a tax or social-law body), so delivery is governed by Art. 41 Abs. 2 BayVwVfG. Letter is dated Tue 02.12.2025 and no separate posting day is stated, so the posting day is the letter's date. Bayern switched to the 4-day deemed-delivery rule from 1 Jan 2025; the underlying application here is dated 14.10.2025 (after the switch), so the BW/BY/MV transitional 3-day exception does not apply - the 4-day rule applies. 02.12.2025 + 4 days = Sat 06.12.2025. For this VwVfG delivery rule the day does not move off a weekend (only tax law under §108 Abs.3 AO does that), so Bekanntgabe (deemed delivery) = Sat 06.12.2025. The one-month Widerspruchsfrist (§187 Abs.1, §188 Abs.2 BGB; the delivery day itself is not counted) runs to the day with the same number one month later: 06.01.2026. That day, 6 January (Heilige Drei Könige / Epiphany), is a public holiday in Bayern, where the Landratsamt sits, so under §31 Abs.3 BayVwVfG / §193 BGB the deadline moves to the next working day: Wed 07.01.2026.",
+          "due_date": "2026-01-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3338,
+      "cache_read_tokens": 33650,
+      "cache_creation_tokens": 4660,
+      "cost_usd": 0.058758,
+      "duration_ms": 30995,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

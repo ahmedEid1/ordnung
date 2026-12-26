@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a43136f76276b554c97ee46216a607f5f931b041c110335b503d5ff1ca579610\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-09-25\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-appointment-C1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-25 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T23:38:09+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"residence_permit\",\"sender_name\":\"Landesamt für Einwanderung Muster\",\"document_date\":\"2026-09-21\",\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"IV B 22 – 4412/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Attend in-person appointment for residence permit extension\",\"quote\":\"zur Bearbeitung Ihres Antrags vom 01.09.2026 laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.\",\"computation\":\"The letter states a fixed calendar date and time for the appointment: Thursday, 15.10.2026, 10:45, Haus B, Wartebereich 2. This is not a period to be counted but an explicit date printed by the authority, so it is taken as given. Checked against the 2026 Berlin public holiday calendar: 15.10.2026 is not a public holiday and not a weekend day, so no shift applies.\",\"due_date\":\"2026-10-15\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Bring passport, employer certificate, lease and biometric photo to the appointment\",\"quote\":\"Bitte bringen Sie Ihren Reisepass, die aktuelle Arbeitgeberbescheinigung, den Mietvertrag sowie ein biometrisches Lichtbild mit.\",\"computation\":\"This obligation is tied to the appointment date itself (the documents must be brought on the day of the Vorsprache), so it shares the same fixed date as the appointment: 15.10.2026.\",\"due_date\":\"2026-10-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "residence_permit",
+      "sender_name": "Landesamt für Einwanderung Muster",
+      "document_date": "2026-09-21",
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "IV B 22 – 4412/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Attend in-person appointment for residence permit extension",
+          "quote": "zur Bearbeitung Ihres Antrags vom 01.09.2026 laden wir Sie zur persönlichen Vorsprache ein am Donnerstag, den 15.10.2026, um 10:45 Uhr, Haus B, Wartebereich 2.",
+          "computation": "The letter states a fixed calendar date and time for the appointment: Thursday, 15.10.2026, 10:45, Haus B, Wartebereich 2. This is not a period to be counted but an explicit date printed by the authority, so it is taken as given. Checked against the 2026 Berlin public holiday calendar: 15.10.2026 is not a public holiday and not a weekend day, so no shift applies.",
+          "due_date": "2026-10-15",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Bring passport, employer certificate, lease and biometric photo to the appointment",
+          "quote": "Bitte bringen Sie Ihren Reisepass, die aktuelle Arbeitgeberbescheinigung, den Mietvertrag sowie ein biometrisches Lichtbild mit.",
+          "computation": "This obligation is tied to the appointment date itself (the documents must be brought on the day of the Vorsprache), so it shares the same fixed date as the appointment: 15.10.2026.",
+          "due_date": "2026-10-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2643,
+      "cache_read_tokens": 26684,
+      "cache_creation_tokens": 4523,
+      "cost_usd": 0.04987080000000001,
+      "duration_ms": 23451,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2026,
+          "region": "BE"
+        },
+        "result": "{\"year\":2026,\"region\":\"BE\",\"calendar\":\"Berlin\",\"holidays\":[{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2026-03-08\",\"weekday\":\"Sunday\",\"name\":\"Frauentag\",\"nationwide\":false},{\"date\":\"2026-04-03\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2026-04-06\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2026-05-01\",\"weekday\":\"Friday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2026-05-25\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2026-10-03\",\"weekday\":\"Saturday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}
