@@ -1,7 +1,0 @@
-{
-  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
-  "files": { "includes": ["src/**", "*.ts", "*.json"] },
-  "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } },
-  "formatter": { "indentStyle": "space", "lineWidth": 110 },
-  "javascript": { "formatter": { "semicolons": "asNeeded" } }
-}

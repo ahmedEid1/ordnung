@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"17a907660e8851410a0f803bc7847313314722f7229af074d3854cb85a7b1126\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T05:47:58+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ZwVb 41-0877/26\"}],\"amounts\":[2500,125,3.5,2628.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File objection (Einspruch) against the Bußgeldbescheid\",\"quote\":\"Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.\",\"computation\":\"The attached Zustellungsurkunde (formal postal service record, § 182 ZPO) shows 'zugestellt am 22.12.2026', so delivery occurred on Tuesday, 2026-12-22. Under § 187 Abs. 1 BGB the day of the triggering event (delivery) is not counted, so the two-week period begins on 2026-12-23. Under § 188 Abs. 2 BGB a period of weeks ends with the expiry of the day of the last week that bears the same name as the day of the triggering event, i.e. the second following Tuesday: 2027-01-05. That day is not a Saturday, Sunday or public holiday in Berlin, so § 193 BGB does not shift it further.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay fine, fee and delivery costs (total)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is only due once the Bescheid becomes rechtskräftig (final), which happens if no Einspruch is filed within the two-week objection period ending 2027-01-05. If no objection is filed, finality sets in on 2027-01-06. Applying the same two-week (14-day) counting method (§§ 187 Abs. 1, 188 Abs. 2 BGB) from that date gives 2027-01-20 (Tuesday), which is not a weekend day or Berlin public holiday. This date is conditional on no Einspruch being filed; if an objection is filed the payment obligation and its deadline no longer apply as stated.\",\"due_date\":\"2027-01-20\",\"confidence\":\"low\",\"amount\":2628.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (2027-01-20) is an estimate assuming no Einspruch is filed; the letter itself does not state a fixed finality date, only that payment is due two weeks after the Bescheid becomes rechtskräftig.\",\"Double-check the payee IBAN (DE25 1005 0000 0001 0247 00, 'Landeshauptkasse (Muster)') against official Berlin district office payment information before transferring money.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ZwVb 41-0877/26"
+        }
+      ],
+      "amounts": [
+        2500,
+        125,
+        3.5,
+        2628.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File objection (Einspruch) against the Bußgeldbescheid",
+          "quote": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.",
+          "computation": "The attached Zustellungsurkunde (formal postal service record, § 182 ZPO) shows 'zugestellt am 22.12.2026', so delivery occurred on Tuesday, 2026-12-22. Under § 187 Abs. 1 BGB the day of the triggering event (delivery) is not counted, so the two-week period begins on 2026-12-23. Under § 188 Abs. 2 BGB a period of weeks ends with the expiry of the day of the last week that bears the same name as the day of the triggering event, i.e. the second following Tuesday: 2027-01-05. That day is not a Saturday, Sunday or public holiday in Berlin, so § 193 BGB does not shift it further.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay fine, fee and delivery costs (total)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is only due once the Bescheid becomes rechtskräftig (final), which happens if no Einspruch is filed within the two-week objection period ending 2027-01-05. If no objection is filed, finality sets in on 2027-01-06. Applying the same two-week (14-day) counting method (§§ 187 Abs. 1, 188 Abs. 2 BGB) from that date gives 2027-01-20 (Tuesday), which is not a weekend day or Berlin public holiday. This date is conditional on no Einspruch being filed; if an objection is filed the payment obligation and its deadline no longer apply as stated.",
+          "due_date": "2027-01-20",
+          "confidence": "low",
+          "amount": 2628.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (2027-01-20) is an estimate assuming no Einspruch is filed; the letter itself does not state a fixed finality date, only that payment is due two weeks after the Bescheid becomes rechtskräftig.",
+        "Double-check the payee IBAN (DE25 1005 0000 0001 0247 00, 'Landeshauptkasse (Muster)') against official Berlin district office payment information before transferring money."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3455,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2435,
+      "cost_usd": 0.0450396,
+      "duration_ms": 32560,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

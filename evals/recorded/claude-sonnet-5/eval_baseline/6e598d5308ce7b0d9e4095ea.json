@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"9c9f76edf5e80dcc771992d014897f763734d6cc562701b5f68996e725375e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:23:04+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Rentenversicherung Musterjaspis-Süd\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"65 110457 B 228\"},{\"label\":\"Rentenzeichen\",\"value\":\"WR-04\"}],\"amounts\":[214.06,902.18,1070.3],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Bescheid\",\"quote\":\"Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.\",\"computation\":\"Letter is dated Friday 18.12.2026, assumed posted the same day. Delivery fiction per letter: notification (Bekanntgabe) is deemed to occur on the 4th day after posting. Counting from the day after posting as day 1: 19.12 (Sat)=1, 20.12 (Sun)=2, 21.12 (Mon)=3, 22.12 (Tue)=4 → Bekanntgabe = 22.12.2026 (a Tuesday, no weekend/holiday adjustment needed). The one-month Widerspruchsfrist is computed under §§187 Abs.1, 188 Abs.2 BGB: the day of Bekanntgabe itself is not counted, the period starts on 23.12.2026, and ends one month later on the day bearing the same number as the triggering day, i.e. 22.01.2027. 22.01.2027 is a Friday and not a public holiday in NRW, so no further shift is required.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Repay the overpaid widow's pension (July–November 2026)\",\"quote\":\"Bitte überweisen Sie den Betrag bis zum 15.02.2027 auf unser Konto IBAN DE31 4605 0000 0006 0004 00 und geben Sie Ihre Versicherungsnummer an.\",\"computation\":\"The letter states an explicit calendar deadline, 15.02.2027. That date (a Monday) is not a weekend day or a public holiday in NRW, so it stands as given.\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":1070.3}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter asks for repayment to IBAN DE31 4605 0000 0006 0004 00; double-check this is the genuine Rentenversicherung account before transferring any money, as this appears to be a sample/template letter with placeholder sender and account details.\",\"The letter uses a non-standard delivery fiction ('am vierten Tag nach der Aufgabe zur Post') instead of the more common three-day rule found in §37 Abs. 2 VwVfG/§122 Abs. 2 AO; the Widerspruch deadline above follows the wording actually printed in the letter.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Rentenversicherung Musterjaspis-Süd",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "65 110457 B 228"
+        },
+        {
+          "label": "Rentenzeichen",
+          "value": "WR-04"
+        }
+      ],
+      "amounts": [
+        214.06,
+        902.18,
+        1070.3
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Bescheid",
+          "quote": "Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.",
+          "computation": "Letter is dated Friday 18.12.2026, assumed posted the same day. Delivery fiction per letter: notification (Bekanntgabe) is deemed to occur on the 4th day after posting. Counting from the day after posting as day 1: 19.12 (Sat)=1, 20.12 (Sun)=2, 21.12 (Mon)=3, 22.12 (Tue)=4 → Bekanntgabe = 22.12.2026 (a Tuesday, no weekend/holiday adjustment needed). The one-month Widerspruchsfrist is computed under §§187 Abs.1, 188 Abs.2 BGB: the day of Bekanntgabe itself is not counted, the period starts on 23.12.2026, and ends one month later on the day bearing the same number as the triggering day, i.e. 22.01.2027. 22.01.2027 is a Friday and not a public holiday in NRW, so no further shift is required.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Repay the overpaid widow's pension (July–November 2026)",
+          "quote": "Bitte überweisen Sie den Betrag bis zum 15.02.2027 auf unser Konto IBAN DE31 4605 0000 0006 0004 00 und geben Sie Ihre Versicherungsnummer an.",
+          "computation": "The letter states an explicit calendar deadline, 15.02.2027. That date (a Monday) is not a weekend day or a public holiday in NRW, so it stands as given.",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 1070.3
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter asks for repayment to IBAN DE31 4605 0000 0006 0004 00; double-check this is the genuine Rentenversicherung account before transferring any money, as this appears to be a sample/template letter with placeholder sender and account details.",
+        "The letter uses a non-standard delivery fiction ('am vierten Tag nach der Aufgabe zur Post') instead of the more common three-day rule found in §37 Abs. 2 VwVfG/§122 Abs. 2 AO; the Widerspruch deadline above follows the wording actually printed in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5328,
+      "cache_read_tokens": 9974,
+      "cache_creation_tokens": 6560,
+      "cost_usd": 0.0815228,
+      "duration_ms": 50518,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

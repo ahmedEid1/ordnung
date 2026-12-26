@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b66a8dcd337e8970c721bba24c3e9f6592c990e35d42a96cbb4fe9f0b2caafac\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-02\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-D1"
+    ],
+    "prompt_head": "Today is Monday, 2026-02-02 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:23:17+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Muster BKK\",\"document_date\":\"2026-01-27\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Krankengeld denial\",\"quote\":\"Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Muster BKK erhoben werden.\",\"computation\":\"Letter dated Tue 27.01.2026, no later posting date stated, so posting day = 27.01.2026. Sender is a statutory health insurer (Betriebskrankenkasse), so social-law deemed delivery applies (§ 37 Abs. 2 SGB X): delivery = 4th day after posting, NOT shifted off a weekend/holiday (BSG B 14 AS 12/09 R). 27.01.2026 + 4 days = 31.01.2026 (Saturday) = deemed delivery day. Widerspruch period is one month after delivery (§ 84 SGG, § 26 Abs. 1 SGB X with §§ 187, 188 BGB): one month after 31.01.2026 would be the 31st of February, which does not exist, so it falls on the last day of February, 28.02.2026. 2026 is not a leap year, so Feb has 28 days; 28.02.2026 is a Saturday. As an objection deadline, a Saturday end shifts to the next working day (§ 64 Abs. 3 SGG): Sat 28.02.2026 -> Sun 01.03.2026 -> Mon 02.03.2026. No NW holiday in between.\",\"due_date\":\"2026-03-02\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"M482915673\"}],\"amounts\":[],\"warnings\":[]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Muster BKK",
+      "document_date": "2026-01-27",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Krankengeld denial",
+          "quote": "Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Muster BKK erhoben werden.",
+          "computation": "Letter dated Tue 27.01.2026, no later posting date stated, so posting day = 27.01.2026. Sender is a statutory health insurer (Betriebskrankenkasse), so social-law deemed delivery applies (§ 37 Abs. 2 SGB X): delivery = 4th day after posting, NOT shifted off a weekend/holiday (BSG B 14 AS 12/09 R). 27.01.2026 + 4 days = 31.01.2026 (Saturday) = deemed delivery day. Widerspruch period is one month after delivery (§ 84 SGG, § 26 Abs. 1 SGB X with §§ 187, 188 BGB): one month after 31.01.2026 would be the 31st of February, which does not exist, so it falls on the last day of February, 28.02.2026. 2026 is not a leap year, so Feb has 28 days; 28.02.2026 is a Saturday. As an objection deadline, a Saturday end shifts to the next working day (§ 64 Abs. 3 SGG): Sat 28.02.2026 -> Sun 01.03.2026 -> Mon 02.03.2026. No NW holiday in between.",
+          "due_date": "2026-03-02",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "M482915673"
+        }
+      ],
+      "amounts": [],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3864,
+      "cache_read_tokens": 30491,
+      "cache_creation_tokens": 5081,
+      "cost_usd": 0.0650702,
+      "duration_ms": 36035,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

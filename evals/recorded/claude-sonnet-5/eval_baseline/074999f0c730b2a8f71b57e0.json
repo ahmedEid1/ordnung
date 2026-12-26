@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"c5fa75a3c407f193098f91584cc7bf2a06e32087d2e8a3e64107558adc495e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:58:21+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Anthrazit Wohnbau GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AW-31-5590\"}],\"amounts\":[1717.1,1860,142.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Refund of operating-cost credit\",\"quote\":\"Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.\",\"computation\":\"The letter was hand-delivered (Botenzustellung) on Friday 2026-12-18 at 10:05. It states the landlord will transfer the 142,90 € credit 'in den nächsten Tagen' (in the next few days) from that date, but gives no exact calendar date or fixed period, so no precise statutory due date can be calculated from the wording alone.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":142.9},{\"kind\":\"deadline\",\"title\":\"Raise objections (Einwendungen) to the statement\",\"quote\":\"Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.\",\"computation\":\"No deadline for the tenant's objections is given in the letter. German tenancy law sets a 12-month deadline only for the landlord to render the statement after the end of the billing period (§556(3) BGB); the statement for 01.10.2024-30.09.2025 was issued on 18.12.2026, within that period, but this rule does not fix a short deadline for the tenant to raise objections. Absent a stated or statutory short period, no exact due date can be derived.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter gives no exact deadline for either the refund payment ('in den nächsten Tagen') or for the tenant to raise objections to the statement; both dates had to be left open because the wording is too vague to compute a firm date.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Anthrazit Wohnbau GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AW-31-5590"
+        }
+      ],
+      "amounts": [
+        1717.1,
+        1860,
+        142.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Refund of operating-cost credit",
+          "quote": "Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.",
+          "computation": "The letter was hand-delivered (Botenzustellung) on Friday 2026-12-18 at 10:05. It states the landlord will transfer the 142,90 € credit 'in den nächsten Tagen' (in the next few days) from that date, but gives no exact calendar date or fixed period, so no precise statutory due date can be calculated from the wording alone.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 142.9
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise objections (Einwendungen) to the statement",
+          "quote": "Fragen zur Abrechnung und Einwendungen richten Sie bitte schriftlich an unser Kundencenter; die Belege können Sie dort nach Absprache einsehen.",
+          "computation": "No deadline for the tenant's objections is given in the letter. German tenancy law sets a 12-month deadline only for the landlord to render the statement after the end of the billing period (§556(3) BGB); the statement for 01.10.2024-30.09.2025 was issued on 18.12.2026, within that period, but this rule does not fix a short deadline for the tenant to raise objections. Absent a stated or statutory short period, no exact due date can be derived.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter gives no exact deadline for either the refund payment ('in den nächsten Tagen') or for the tenant to raise objections to the statement; both dates had to be left open because the wording is too vague to compute a firm date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5263,
+      "cache_read_tokens": 9533,
+      "cache_creation_tokens": 5145,
+      "cost_usd": 0.0751246,
+      "duration_ms": 53482,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

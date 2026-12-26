@@ -1,0 +1,109 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"590eb6060a0d31e2cbe6c618b24bcc9e9064f4f7fee84fbfbff839a234ff7b9f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-vollstreckungsbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:49:48+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Wacholderkirchen, Zentrales Mahngericht · Abteilung 52\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7730518-1-8\"},{\"label\":\"Rechnung\",\"value\":\"HB-58817\"}],\"amounts\":[2148.6,31.84,55.5,12.3,2248.24],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Er ist beim Amtsgericht Wacholderkirchen schriftlich einzulegen und muss dort innerhalb von zwei Wochen eingehen. Die Frist beginnt mit dem Tag der Zustellung; sie ist eine Notfrist und kann weder verlängert noch abgekürzt werden.\",\"computation\":\"The letter itself states formal personal service: 'Zugestellt am 17.12.2026 durch Übergabe an den Empfänger persönlich.' This is an explicit Zustellung (court service), so no deemed-delivery fiction applies — the anchor is the stated receipt date, 2026-12-17. The Einspruchsfrist is a statutory two-week Notfrist under §339 Abs.1 / §700 Abs.1 ZPO, counted per §222 Abs.1 ZPO with §187 Abs.1 BGB: the day of delivery (17 Dec) is not counted, so counting starts 18 Dec 2026. Two weeks later (§188 Abs.2 BGB) lands on Thursday, 31 December 2026. That day is a regular working day in NW (not a public holiday), so no weekend/holiday shift under §222 Abs.2 ZPO applies. The written objection must reach (not just be sent by) the Amtsgericht Wacholderkirchen by that date.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Total enforceable amount (immediately enforceable, no fixed payment date stated)\",\"quote\":\"Die Antragstellerin kann aus ihm sofort die Zwangsvollstreckung betreiben, etwa durch einen Gerichtsvollzieher.\",\"computation\":\"The Vollstreckungsbescheid itself sets no calendar due date for payment of the Gesamtbetrag (2.248,24 EUR); it only states that the creditor may begin enforcement ('sofort') immediately since no Widerspruch was filed against the earlier Mahnbescheid. Because no specific payment deadline is printed, no exact due_date can be derived — the debt is already due and enforceable as of the document/service date, and enforcement can start at any time, independent of any later Einspruch (which the letter says does not itself suspend enforcement).\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2248.24}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"This is a court Notfrist (two-week objection period against the Vollstreckungsbescheid) that cannot be extended or shortened — act well before 2026-12-31 and consider getting legal advice given the amount at stake.\",\"Filing the Einspruch does not by itself stop enforcement; the letter states a separate application is needed to halt the Gerichtsvollzieher action, so this may need to be addressed urgently alongside the objection.\",\"No fixed calendar date is given for payment of the 2.248,24 EUR — the amount is already enforceable immediately per the letter, so the person should not assume there is time before enforcement action can start.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Wacholderkirchen, Zentrales Mahngericht · Abteilung 52",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7730518-1-8"
+        },
+        {
+          "label": "Rechnung",
+          "value": "HB-58817"
+        }
+      ],
+      "amounts": [
+        2148.6,
+        31.84,
+        55.5,
+        12.3,
+        2248.24
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Er ist beim Amtsgericht Wacholderkirchen schriftlich einzulegen und muss dort innerhalb von zwei Wochen eingehen. Die Frist beginnt mit dem Tag der Zustellung; sie ist eine Notfrist und kann weder verlängert noch abgekürzt werden.",
+          "computation": "The letter itself states formal personal service: 'Zugestellt am 17.12.2026 durch Übergabe an den Empfänger persönlich.' This is an explicit Zustellung (court service), so no deemed-delivery fiction applies — the anchor is the stated receipt date, 2026-12-17. The Einspruchsfrist is a statutory two-week Notfrist under §339 Abs.1 / §700 Abs.1 ZPO, counted per §222 Abs.1 ZPO with §187 Abs.1 BGB: the day of delivery (17 Dec) is not counted, so counting starts 18 Dec 2026. Two weeks later (§188 Abs.2 BGB) lands on Thursday, 31 December 2026. That day is a regular working day in NW (not a public holiday), so no weekend/holiday shift under §222 Abs.2 ZPO applies. The written objection must reach (not just be sent by) the Amtsgericht Wacholderkirchen by that date.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Total enforceable amount (immediately enforceable, no fixed payment date stated)",
+          "quote": "Die Antragstellerin kann aus ihm sofort die Zwangsvollstreckung betreiben, etwa durch einen Gerichtsvollzieher.",
+          "computation": "The Vollstreckungsbescheid itself sets no calendar due date for payment of the Gesamtbetrag (2.248,24 EUR); it only states that the creditor may begin enforcement ('sofort') immediately since no Widerspruch was filed against the earlier Mahnbescheid. Because no specific payment deadline is printed, no exact due_date can be derived — the debt is already due and enforceable as of the document/service date, and enforcement can start at any time, independent of any later Einspruch (which the letter says does not itself suspend enforcement).",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2248.24
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "This is a court Notfrist (two-week objection period against the Vollstreckungsbescheid) that cannot be extended or shortened — act well before 2026-12-31 and consider getting legal advice given the amount at stake.",
+        "Filing the Einspruch does not by itself stop enforcement; the letter states a separate application is needed to halt the Gerichtsvollzieher action, so this may need to be addressed urgently alongside the objection.",
+        "No fixed calendar date is given for payment of the 2.248,24 EUR — the amount is already enforceable immediately per the letter, so the person should not assume there is time before enforcement action can start."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4375,
+      "cache_read_tokens": 28296,
+      "cache_creation_tokens": 6898,
+      "cost_usd": 0.0770132,
+      "duration_ms": 37956,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 339 ZPO, § 700 ZPO, § 187 Abs. 1 BGB, § 188 Abs. 2 BGB",
+            "text": "Er ist beim Amtsgericht Wacholderkirchen schriftlich einzulegen und muss dort innerhalb von zwei Wochen eingehen. Die Frist beginnt mit dem Tag der Zustellung."
+          },
+          "document_date": "2026-12-16",
+          "received_date": "2026-12-17",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Wacholderkirchen",
+          "region": "NW",
+          "recipient_region": "NW",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"send_by\":\"2026-12-24\",\"summary\":\"Two weeks after delivery on Thu 17 Dec 2026 (as stated on the letter) is Thu 31 Dec 2026.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline that can't be extended (Notfrist), and the order can be enforced meanwhile. Get advice now (see the card on this letter).\"],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Thu 31 Dec 2026\",\"date\":\"2026-12-31\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Thu 31 Dec 2026 is a working day, so it stays\",\"date\":\"2026-12-31\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Thu 24 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_339\",\"title\":\"Enforcement order (Vollstreckungsbescheid): two weeks to object\",\"citation\":\"§ 700 Abs. 1 ZPO; § 339 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__339.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-16\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3aab54e44dae98997cc4221e9b5de6984ba615062ea2d7e917c76c314097f064\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-invoice_relative-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T18:02:56+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Tierarztpraxis Dr. Ilka Beispielmoräne\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"TP-2612-311\"}],\"amounts\":[294.73],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay veterinary invoice\",\"quote\":\"Bitte überweisen Sie den Rechnungsbetrag innerhalb von drei Wochen ab Rechnungsdatum.\",\"computation\":\"Private sender, no deemed delivery rules apply; period runs from the stated Rechnungsdatum (19.12.2026, a Saturday) under § 187 Abs. 1 BGB (the event day itself is not counted, but for a period given in weeks the end falls on the same weekday, § 188 Abs. 2 BGB). Three weeks after Saturday 19.12.2026 is Saturday 09.01.2027. Since this is a payment deadline and Saturday is not a working day, § 193 BGB moves it to the next working day: Saturday 09.01.2027 → Sunday 10.01.2027 → Monday 11.01.2027. No relevant public holiday falls in between (payer's Land NW).\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":294.73},{\"kind\":\"reminder\",\"title\":\"Call practice if Frida's appetite stays poor\",\"quote\":\"Für die Kontrolle der Wundheilung melden Sie sich bitte telefonisch, wenn Frida nach einer Woche noch schlecht frisst.\",\"computation\":\"This is a conditional request, not a hard deadline: call only if poor appetite persists. One week counted from the treatment/invoice date (19.12.2026, the only date given) under §§ 187, 188 BGB lands on 26.12.2026; this is the point by which to judge whether a call is needed, not a strict due date, so confidence is low.\",\"due_date\":\"2026-12-26\",\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The 'call if appetite is still poor after a week' instruction is conditional and not a firm deadline; it is included only as a reminder with low confidence.\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Tierarztpraxis Dr. Ilka Beispielmoräne",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "TP-2612-311"
+        }
+      ],
+      "amounts": [
+        294.73
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay veterinary invoice",
+          "quote": "Bitte überweisen Sie den Rechnungsbetrag innerhalb von drei Wochen ab Rechnungsdatum.",
+          "computation": "Private sender, no deemed delivery rules apply; period runs from the stated Rechnungsdatum (19.12.2026, a Saturday) under § 187 Abs. 1 BGB (the event day itself is not counted, but for a period given in weeks the end falls on the same weekday, § 188 Abs. 2 BGB). Three weeks after Saturday 19.12.2026 is Saturday 09.01.2027. Since this is a payment deadline and Saturday is not a working day, § 193 BGB moves it to the next working day: Saturday 09.01.2027 → Sunday 10.01.2027 → Monday 11.01.2027. No relevant public holiday falls in between (payer's Land NW).",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": 294.73
+        },
+        {
+          "kind": "reminder",
+          "title": "Call practice if Frida's appetite stays poor",
+          "quote": "Für die Kontrolle der Wundheilung melden Sie sich bitte telefonisch, wenn Frida nach einer Woche noch schlecht frisst.",
+          "computation": "This is a conditional request, not a hard deadline: call only if poor appetite persists. One week counted from the treatment/invoice date (19.12.2026, the only date given) under §§ 187, 188 BGB lands on 26.12.2026; this is the point by which to judge whether a call is needed, not a strict due date, so confidence is low.",
+          "due_date": "2026-12-26",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The 'call if appetite is still poor after a week' instruction is conditional and not a firm deadline; it is included only as a reminder with low confidence."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3528,
+      "cache_read_tokens": 33596,
+      "cache_creation_tokens": 4734,
+      "cost_usd": 0.0609432,
+      "duration_ms": 33286,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

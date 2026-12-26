@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"87d6f4844ad01a54e93c586c6362dc7f9d0498cc0f758db46b9fd7f7ce7516c4\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T06:44:21+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[3120,260],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Objection deadline (Einspruch)\",\"quote\":\"Einspruch ist zulässig binnen eines Monats ab Bekanntgabe, schriftlich, elektronisch oder zur Niederschrift beim Finanzamt Musterkreidenitz.\",\"computation\":\"Letter dated Mon 21.12.2026; no separate 'zur Post gegeben' date is stated, so the letter's own date is the posting day. Tax-law deemed delivery (§ 122 Abs. 2 Nr. 1 AO, as the letter itself states: 'Bekanntgabe bei Versand mit der Post: am vierten Tag nach dem Tag der Aufgabe zur Post'): 4th day after 21.12.2026 = Fri 25.12.2026, which is Christmas Day (nationwide holiday); 26.12. is also a holiday (2nd Christmas Day) and 27.12. is a Sunday. Under § 108 Abs. 3 AO the deemed-delivery day itself moves to the next working day = Mon 28.12.2026. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from 28.12.2026 to the same day number next month = Thu 28.01.2027, which is a normal working day, so no further shift applies.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File income tax return (Einkommensteuererklärung) for 2027\",\"quote\":\"Wer einen Freibetrag eintragen lässt, muss nach Ablauf des Jahres eine Einkommensteuererklärung abgeben.\",\"computation\":\"The letter only states the general statutory duty to file a return after the year (2027) ends, without naming a specific date. The statutory filing deadline for a self-prepared income tax return for the assessment year 2027 under § 149 Abs. 2 AO is 31 July of the following year, i.e. 31.07.2028 (a Monday, no weekend/holiday shift needed). This is a derived statutory date, not one printed in the letter.\",\"due_date\":\"2028-07-31\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"079/233/40418\"},{\"label\":\"Steuer-ID\",\"value\":\"58 204 917 336\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Musterkreidenitz\",\"warnings\":[\"No date on which the letter was handed to the post ('zur Post gegeben') is stated separately, so the letter's own date (21.12.2026) was used as the posting day for the 4-day delivery rule; if it was actually posted later, the objection deadline would be correspondingly later.\",\"The duty to file an Einkommensteuererklärung for 2027 is stated in general terms without a date in the letter; the 31.07.2028 deadline is the statutory default (§ 149 Abs. 2 AO) and could be later if a tax advisor files the return, or could be moved by a future extension law.\"]}",
+    "data": {
+      "amounts": [
+        3120,
+        260
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Objection deadline (Einspruch)",
+          "quote": "Einspruch ist zulässig binnen eines Monats ab Bekanntgabe, schriftlich, elektronisch oder zur Niederschrift beim Finanzamt Musterkreidenitz.",
+          "computation": "Letter dated Mon 21.12.2026; no separate 'zur Post gegeben' date is stated, so the letter's own date is the posting day. Tax-law deemed delivery (§ 122 Abs. 2 Nr. 1 AO, as the letter itself states: 'Bekanntgabe bei Versand mit der Post: am vierten Tag nach dem Tag der Aufgabe zur Post'): 4th day after 21.12.2026 = Fri 25.12.2026, which is Christmas Day (nationwide holiday); 26.12. is also a holiday (2nd Christmas Day) and 27.12. is a Sunday. Under § 108 Abs. 3 AO the deemed-delivery day itself moves to the next working day = Mon 28.12.2026. The one-month Einspruch period (§ 355 Abs. 1 AO) then runs from 28.12.2026 to the same day number next month = Thu 28.01.2027, which is a normal working day, so no further shift applies.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File income tax return (Einkommensteuererklärung) for 2027",
+          "quote": "Wer einen Freibetrag eintragen lässt, muss nach Ablauf des Jahres eine Einkommensteuererklärung abgeben.",
+          "computation": "The letter only states the general statutory duty to file a return after the year (2027) ends, without naming a specific date. The statutory filing deadline for a self-prepared income tax return for the assessment year 2027 under § 149 Abs. 2 AO is 31 July of the following year, i.e. 31.07.2028 (a Monday, no weekend/holiday shift needed). This is a derived statutory date, not one printed in the letter.",
+          "due_date": "2028-07-31",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "079/233/40418"
+        },
+        {
+          "label": "Steuer-ID",
+          "value": "58 204 917 336"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Musterkreidenitz",
+      "warnings": [
+        "No date on which the letter was handed to the post ('zur Post gegeben') is stated separately, so the letter's own date (21.12.2026) was used as the posting day for the 4-day delivery rule; if it was actually posted later, the objection deadline would be correspondingly later.",
+        "The duty to file an Einkommensteuererklärung for 2027 is stated in general terms without a date in the letter; the 31.07.2028 deadline is the statutory default (§ 149 Abs. 2 AO) and could be later if a tax advisor files the return, or could be moved by a future extension law."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3873,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2020,
+      "cost_usd": 0.04996779999999999,
+      "duration_ms": 42213,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

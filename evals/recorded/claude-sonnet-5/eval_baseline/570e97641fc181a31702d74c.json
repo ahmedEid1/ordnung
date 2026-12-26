@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"fb44eab6bcd3241323f9aad189a112083513a74226f9700debc54de49635b6c6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-05-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-tax_assessment-A1"
+    ],
+    "prompt_head": "Today is Friday, 2026-05-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:31:23+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterstadt-Nord\",\"document_date\":\"2026-04-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"315/5118/4072\"},{\"label\":\"Identifikationsnummer\",\"value\":\"58 214 730 915\"}],\"amounts\":[8214,0,9102,888],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the 2025 income tax assessment\",\"quote\":\"Die Frist für die Einlegung des Einspruchs beträgt einen Monat. Sie beginnt mit Ablauf des Tages, an dem Ihnen dieser Bescheid bekannt gegeben worden ist. Bei Zusendung durch einfachen Brief gilt die Bekanntgabe mit dem vierten Tag nach Aufgabe zur Post als bewirkt, es sei denn, dass der Bescheid zu einem späteren Zeitpunkt zugegangen ist.\",\"computation\":\"Assuming Aufgabe zur Post (posting) on the document date Mon 2026-04-27 (no earlier date is given in the letter). The letter itself states the statutory fiction: Bekanntgabe = 4th day after posting. 27.04 + 4 days = 01.05.2026 (Friday), which is 'Tag der Arbeit', a public holiday in NRW. By established case law on §122 Abs.2 AO, if the fictitious delivery day falls on a Saturday, Sunday or public holiday, Bekanntgabe shifts to the next Werktag: 02.05 (Sat) and 03.05 (Sun) are skipped, so Bekanntgabe = Mon 2026-05-04. The one-month Einspruchsfrist begins with the end of that day (§108 Abs.1 AO i.V.m. §187 Abs.1 BGB, i.e. the period itself starts 2026-05-05) and, per §188 Abs.2 BGB, ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 2026-06-04 (Thursday). 2026-06-04 is Fronleichnam, a public holiday in NRW, so per §108 Abs.3 AO the deadline moves to the next Werktag, Friday 2026-06-05, which is not a weekend day or holiday.\",\"due_date\":\"2026-06-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The exact date the letter was actually handed to the post (Aufgabe zur Post) is not stated separately from the document date; the deadline calculation assumes posting on 2026-04-27, the printed document date — if posting actually occurred later, the Einspruch deadline shifts accordingly.\",\"The refund of 888,00 € is stated to be transferred automatically to the IBAN on file (DE21 4405 0199 0123 4567 89); please verify this is your correct, current account, since no action is required from you but any mismatch should be reported to the Finanzamt.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterstadt-Nord",
+      "document_date": "2026-04-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "315/5118/4072"
+        },
+        {
+          "label": "Identifikationsnummer",
+          "value": "58 214 730 915"
+        }
+      ],
+      "amounts": [
+        8214,
+        0,
+        9102,
+        888
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the 2025 income tax assessment",
+          "quote": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat. Sie beginnt mit Ablauf des Tages, an dem Ihnen dieser Bescheid bekannt gegeben worden ist. Bei Zusendung durch einfachen Brief gilt die Bekanntgabe mit dem vierten Tag nach Aufgabe zur Post als bewirkt, es sei denn, dass der Bescheid zu einem späteren Zeitpunkt zugegangen ist.",
+          "computation": "Assuming Aufgabe zur Post (posting) on the document date Mon 2026-04-27 (no earlier date is given in the letter). The letter itself states the statutory fiction: Bekanntgabe = 4th day after posting. 27.04 + 4 days = 01.05.2026 (Friday), which is 'Tag der Arbeit', a public holiday in NRW. By established case law on §122 Abs.2 AO, if the fictitious delivery day falls on a Saturday, Sunday or public holiday, Bekanntgabe shifts to the next Werktag: 02.05 (Sat) and 03.05 (Sun) are skipped, so Bekanntgabe = Mon 2026-05-04. The one-month Einspruchsfrist begins with the end of that day (§108 Abs.1 AO i.V.m. §187 Abs.1 BGB, i.e. the period itself starts 2026-05-05) and, per §188 Abs.2 BGB, ends on the day of the following month bearing the same number as the Bekanntgabe day, i.e. 2026-06-04 (Thursday). 2026-06-04 is Fronleichnam, a public holiday in NRW, so per §108 Abs.3 AO the deadline moves to the next Werktag, Friday 2026-06-05, which is not a weekend day or holiday.",
+          "due_date": "2026-06-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The exact date the letter was actually handed to the post (Aufgabe zur Post) is not stated separately from the document date; the deadline calculation assumes posting on 2026-04-27, the printed document date — if posting actually occurred later, the Einspruch deadline shifts accordingly.",
+        "The refund of 888,00 € is stated to be transferred automatically to the IBAN on file (DE21 4405 0199 0123 4567 89); please verify this is your correct, current account, since no action is required from you but any mismatch should be reported to the Finanzamt."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7088,
+      "cache_read_tokens": 10256,
+      "cache_creation_tokens": 8843,
+      "cost_usd": 0.1083112,
+      "duration_ms": 67470,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

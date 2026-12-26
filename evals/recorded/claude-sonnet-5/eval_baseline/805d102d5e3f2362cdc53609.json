@@ -1,0 +1,133 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"252ef6ca0e3283abbdce577fd6a8c5bf8f7dd535e8c8a6e54df1e10c148f5098\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T02:37:43+00:00",
+    "repeat": 2,
+    "commit": "9d1b4e5b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Findlingsheide · Der Landrat · Ordnungsamt, Sachgebiet Gefahrenabwehr\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-GA-0377/26\"},{\"label\":\"Transpondernummer\",\"value\":\"276098100441772\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Keep dog Brutus on a leash (max. 2 m) outside the fenced property\",\"quote\":\"ordne ich an, dass Sie Ihren Hund „Brutus“ (Rottweiler-Mischling, Transpondernummer 276098100441772) außerhalb Ihres eingefriedeten Grundstücks ständig an einer höchstens zwei Meter langen Leine führen. Die Anordnung gilt ab der Bekanntgabe dieses Bescheids.\",\"computation\":\"The order takes effect on 'Bekanntgabe' (notification/deemed delivery) of the Bescheid, not on a fixed calendar date. The letter itself is contradictory about when the Bescheid was made: the letterhead is dated 21.12.2026, but the body refers to 'diesem Bescheid vom 17.12.2026'. Taking the earlier, more conservative date (17.12.2026, a Thursday) as the posting day: under §41 Abs.2 VwVfG an authority letter posted since 2025 is deemed delivered on the 4th day after posting, i.e. Mon 21.12.2026 (this day does not shift even though close to a weekend, per the fixed-4th-day rule). The leash duty therefore starts being legally binding on 21.12.2026 (the obligation is ongoing from that day, so the 'due date' given here is the first day it applies). If instead the printed header date (21.12.2026) is the true posting day, deemed delivery would be 25.12.2026, a few days later.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Widerspruch against the Leinenpflicht order\",\"quote\":\"Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe beim Landkreis Findlingsheide, Der Landrat, Am Hünengrab 2, 17033 Gneisdorf, schriftlich oder zur Niederschrift erhoben werden.\",\"computation\":\"Same posting-date ambiguity as above. Using the earlier, protective reading (posting day 17.12.2026, a Thursday): under §41 Abs.2 VwVfG the letter counts as delivered on the 4th day after posting = Mon 21.12.2026. Per §187 Abs.1 BGB the day of delivery itself is not counted, so the one-month Widerspruch period (§188 Abs.2 BGB) runs from Tue 22.12.2026 and ends on the same-numbered day one month later: Thu 21.01.2027. That day is a normal working day in MV, so no further shift applies (§31 Abs.3 VwVfG). (If the header date 21.12.2026 were instead the true posting day, deemed delivery would be Fri 25.12.2026 and the deadline would fall on Mon 25.01.2027, four days later — the later, less protective reading.) To be safe, treat Thu 21.01.2027 as the last day the written Widerspruch must arrive at the Landkreis; send it several working days earlier.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter is internally inconsistent about its own date: the letterhead says 'Datum 21.12.2026' but the body refers to 'diesem Bescheid vom 17.12.2026' for the same order. I used the earlier date (17.12.2026) as the more protective basis for the deemed-delivery and Widerspruch deadline (21.01.2027); if the true posting day was 21.12.2026 instead, the deadline would be four days later (25.01.2027) — check the envelope's postmark or any proof of posting to confirm, and do not rely on the later date.\",\"No cost decision or payment is included in this letter; a separate notice ('gesonderter Bescheid') will set the costs of the procedure — treat any such follow-up letter as a new document to be reviewed on its own, especially the IBAN it gives for payment.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Findlingsheide · Der Landrat · Ordnungsamt, Sachgebiet Gefahrenabwehr",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-GA-0377/26"
+        },
+        {
+          "label": "Transpondernummer",
+          "value": "276098100441772"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Keep dog Brutus on a leash (max. 2 m) outside the fenced property",
+          "quote": "ordne ich an, dass Sie Ihren Hund „Brutus“ (Rottweiler-Mischling, Transpondernummer 276098100441772) außerhalb Ihres eingefriedeten Grundstücks ständig an einer höchstens zwei Meter langen Leine führen. Die Anordnung gilt ab der Bekanntgabe dieses Bescheids.",
+          "computation": "The order takes effect on 'Bekanntgabe' (notification/deemed delivery) of the Bescheid, not on a fixed calendar date. The letter itself is contradictory about when the Bescheid was made: the letterhead is dated 21.12.2026, but the body refers to 'diesem Bescheid vom 17.12.2026'. Taking the earlier, more conservative date (17.12.2026, a Thursday) as the posting day: under §41 Abs.2 VwVfG an authority letter posted since 2025 is deemed delivered on the 4th day after posting, i.e. Mon 21.12.2026 (this day does not shift even though close to a weekend, per the fixed-4th-day rule). The leash duty therefore starts being legally binding on 21.12.2026 (the obligation is ongoing from that day, so the 'due date' given here is the first day it applies). If instead the printed header date (21.12.2026) is the true posting day, deemed delivery would be 25.12.2026, a few days later.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Widerspruch against the Leinenpflicht order",
+          "quote": "Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe beim Landkreis Findlingsheide, Der Landrat, Am Hünengrab 2, 17033 Gneisdorf, schriftlich oder zur Niederschrift erhoben werden.",
+          "computation": "Same posting-date ambiguity as above. Using the earlier, protective reading (posting day 17.12.2026, a Thursday): under §41 Abs.2 VwVfG the letter counts as delivered on the 4th day after posting = Mon 21.12.2026. Per §187 Abs.1 BGB the day of delivery itself is not counted, so the one-month Widerspruch period (§188 Abs.2 BGB) runs from Tue 22.12.2026 and ends on the same-numbered day one month later: Thu 21.01.2027. That day is a normal working day in MV, so no further shift applies (§31 Abs.3 VwVfG). (If the header date 21.12.2026 were instead the true posting day, deemed delivery would be Fri 25.12.2026 and the deadline would fall on Mon 25.01.2027, four days later — the later, less protective reading.) To be safe, treat Thu 21.01.2027 as the last day the written Widerspruch must arrive at the Landkreis; send it several working days earlier.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter is internally inconsistent about its own date: the letterhead says 'Datum 21.12.2026' but the body refers to 'diesem Bescheid vom 17.12.2026' for the same order. I used the earlier date (17.12.2026) as the more protective basis for the deemed-delivery and Widerspruch deadline (21.01.2027); if the true posting day was 21.12.2026 instead, the deadline would be four days later (25.01.2027) — check the envelope's postmark or any proof of posting to confirm, and do not rely on the later date.",
+        "No cost decision or payment is included in this letter; a separate notice ('gesonderter Bescheid') will set the costs of the procedure — treat any such follow-up letter as a new document to be reviewed on its own, especially the IBAN it gives for payment."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4763,
+      "cache_read_tokens": 32121,
+      "cache_creation_tokens": 10089,
+      "cost_usd": 0.0944222,
+      "duration_ms": 47622,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "anchor_date": "2026-12-21",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§41 VwVfG M-V; Widerspruch binnen eines Monats nach Bekanntgabe",
+            "text": "Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe ... erhoben werden."
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Findlingsheide - Ordnungsamt",
+          "region": "MV",
+          "recipient_region": "MV",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-25\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-19\",\"summary\":\"Letter dated Mon 21 Dec 2026 counts as delivered on Fri 25 Dec (this day does not move for this kind of letter); one month later is Mon 25 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Mon 21 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-21\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"For general administrative letters this day does not move, even though it is a public holiday, Erster Weihnachtstag\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"Counting starts the day after Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Mon 25 Jan 2027\",\"date\":\"2027-01-25\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Mon 25 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-25\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Tue 19 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-19\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"vwvfg_41_2\",\"title\":\"Authority letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__41.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"delivery_law\":\"general administrative law (§ 41 VwVfG)\",\"holiday_calendar\":\"Mecklenburg-Vorpommern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"If the letter's own heading names only the Grundsteuer or Gewerbesteuer (no fee with it), or the letter names § 122 AO, pass sender_kind tax_office: tax law then counts the 4th day, moved off a weekend or holiday, and the deadline is Thu 28 Jan 2027.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "anchor_date": "2026-12-17",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§41 VwVfG M-V; Widerspruch binnen eines Monats nach Bekanntgabe",
+            "text": "Widerspruch gegen diesen Bescheid kann binnen eines Monats nach seiner Bekanntgabe ... erhoben werden."
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Findlingsheide - Ordnungsamt",
+          "region": "MV",
+          "recipient_region": "MV",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-21\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-15\",\"summary\":\"Letter dated Thu 17 Dec 2026 counts as delivered on Mon 21 Dec; one month later is Thu 21 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"In Mecklenburg-Vorpommern a matter begun before 1 January 2025 keeps the old 3-day rule (§ 120a VwVfG M-V) when an authority of the Land or a municipality there decides it under the Land's own procedure law. If so, and this matter began earlier (you applied or were heard before that day), the letter counts as delivered on Sun 20 Dec 2026 and the deadline is Wed 20 Jan 2027: it must arrive by then, so send it by Thu 14 Jan 2027.\",\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Thu 17 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-17\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Thu 21 Jan 2027\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 21 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-21\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Fri 15 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"vwvfg_41_2\",\"title\":\"Authority letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__41.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"vwvfg_land_old_procedures\",\"title\":\"Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern: the 3rd day for older matters\",\"citation\":\"§ 102b LVwVfG; Art. 98 BayVwVfG; § 120a VwVfG M-V\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"delivery_law\":\"general administrative law (§ 41 VwVfG)\",\"holiday_calendar\":\"Mecklenburg-Vorpommern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"If the letter gives a day before Wed 1 Jan 2025 on which its matter began (the application, the objection, the hearing), the deadline is Wed 20 Jan 2027, the earlier one the warning names.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE86150502000002100377"
+        },
+        "result": "{\"iban\":\"DE86 1505 0200 0002 1003 77\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"15050200\"},\"account_number\":\"0002100377\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

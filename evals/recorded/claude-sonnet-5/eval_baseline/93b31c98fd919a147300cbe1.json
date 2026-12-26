@@ -1,0 +1,91 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"c51a57df24de89e385c4729e2476807c37a8120bdc7d3f31b35cbff83e1200d3\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:56:48+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"employment\",\"sender_name\":\"Hämatit Haustechnik GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"HH-2207\"}],\"remedy_type\":\"klage\",\"items\":[{\"kind\":\"milestone\",\"title\":\"Employment relationship ends\",\"quote\":\"Wir kündigen das zwischen uns seit dem 01.09.2023 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.01.2027.\",\"computation\":\"The letter's own sentence states the termination date of the employment relationship as 31.01.2027. This is the date named for the notice's effect, taken as written, regardless of it being a Sunday (an end date stated for a dismissal is not subject to weekend-shift rules).\",\"due_date\":\"2027-01-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Wir weisen Sie darauf hin, dass Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend melden und selbst aktiv nach einer neuen Beschäftigung suchen müssen.\",\"computation\":\"Statutory rule (§ 38 Abs. 1 SGB III): registration as job-seeking is due at the latest three months before the job ends. The job ends 31.01.2027; three months before that (counted back) is 31.10.2026, a date already in the past when the dismissal was received. Because less than three months remained when the employee learned of the dismissal, the shorter rule applies: registration within three calendar days of learning of the termination, not moved for weekends/holidays. The employee learned of the dismissal on the day of delivery, stated in the letter as 'Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen'. Counting from 21.12.2026 (day of event not counted) three calendar days forward (22., 23., 24.) gives a due date of 24.12.2026. The letter's own instruction ('unverzüglich') gives no specific date, so the statutory deadline is used.\",\"due_date\":\"2026-12-24\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File action (Kündigungsschutzklage) at the Labour Court\",\"quote\":\"Die Klage muss innerhalb von drei Wochen eingereicht werden, nachdem Ihnen dieses Schreiben zugegangen ist.\",\"computation\":\"Dismissals by an employer carry no deemed-delivery rule; the period runs from actual receipt. The letter itself states the delivery/receipt day: 'Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen', so receipt = Monday, 21.12.2026. Under § 4 KSchG the action must be filed within three weeks of receipt. Per §§ 187, 188 BGB the day of receipt (21.12.2026) is not counted; the three-week period ends on the same weekday three weeks later: Monday, 11.01.2027. That day is not a Saturday, Sunday or public holiday in Hessen, so no shift is needed.\",\"due_date\":\"2027-01-11\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Return company vehicle, key and fuel card\",\"quote\":\"Das Firmenfahrzeug geben Sie an Ihrem letzten Arbeitstag mit Schlüssel und Tankkarte im Lager ab.\",\"computation\":\"The letter ties this obligation to 'Ihrem letzten Arbeitstag' (your last working day), not to the calendar end date itself. The employment ends 31.01.2027, which is a Sunday, so the actual last working day falls earlier that week; the exact weekly work schedule (e.g. Monday–Friday or Monday–Saturday for a Handwerk trade) is not stated in the letter, so the precise last working day cannot be determined with certainty. The most plausible last working day, assuming a Monday–Friday schedule, is Friday, 29.01.2027.\",\"due_date\":\"2027-01-29\",\"confidence\":\"low\",\"amount\":null}],\"warnings\":[\"The letter only instructs to register as job-seeking 'unverzüglich' (immediately) without naming a date; the statutory three-month-before-end deadline (31.10.2026) had already passed when the dismissal was received, so the shorter three-day rule from the day of learning of the dismissal (24.12.2026) was applied instead — act on this as soon as possible.\",\"The exact last working day for returning the company vehicle could not be determined because the employment's stated end date (31.01.2027) falls on a Sunday and the letter does not state the employee's weekly work schedule; Friday, 29.01.2027 was used as the most plausible date but should be confirmed with the employer.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "employment",
+      "sender_name": "Hämatit Haustechnik GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "HH-2207"
+        }
+      ],
+      "remedy_type": "klage",
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Employment relationship ends",
+          "quote": "Wir kündigen das zwischen uns seit dem 01.09.2023 bestehende Arbeitsverhältnis ordentlich und fristgerecht zum 31.01.2027.",
+          "computation": "The letter's own sentence states the termination date of the employment relationship as 31.01.2027. This is the date named for the notice's effect, taken as written, regardless of it being a Sunday (an end date stated for a dismissal is not subject to weekend-shift rules).",
+          "due_date": "2027-01-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Wir weisen Sie darauf hin, dass Sie sich unverzüglich bei der Agentur für Arbeit arbeitsuchend melden und selbst aktiv nach einer neuen Beschäftigung suchen müssen.",
+          "computation": "Statutory rule (§ 38 Abs. 1 SGB III): registration as job-seeking is due at the latest three months before the job ends. The job ends 31.01.2027; three months before that (counted back) is 31.10.2026, a date already in the past when the dismissal was received. Because less than three months remained when the employee learned of the dismissal, the shorter rule applies: registration within three calendar days of learning of the termination, not moved for weekends/holidays. The employee learned of the dismissal on the day of delivery, stated in the letter as 'Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen'. Counting from 21.12.2026 (day of event not counted) three calendar days forward (22., 23., 24.) gives a due date of 24.12.2026. The letter's own instruction ('unverzüglich') gives no specific date, so the statutory deadline is used.",
+          "due_date": "2026-12-24",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File action (Kündigungsschutzklage) at the Labour Court",
+          "quote": "Die Klage muss innerhalb von drei Wochen eingereicht werden, nachdem Ihnen dieses Schreiben zugegangen ist.",
+          "computation": "Dismissals by an employer carry no deemed-delivery rule; the period runs from actual receipt. The letter itself states the delivery/receipt day: 'Zustellung durch Boten: am Montag, 21.12.2026 um 7:30 Uhr in Ihren Briefkasten eingeworfen', so receipt = Monday, 21.12.2026. Under § 4 KSchG the action must be filed within three weeks of receipt. Per §§ 187, 188 BGB the day of receipt (21.12.2026) is not counted; the three-week period ends on the same weekday three weeks later: Monday, 11.01.2027. That day is not a Saturday, Sunday or public holiday in Hessen, so no shift is needed.",
+          "due_date": "2027-01-11",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Return company vehicle, key and fuel card",
+          "quote": "Das Firmenfahrzeug geben Sie an Ihrem letzten Arbeitstag mit Schlüssel und Tankkarte im Lager ab.",
+          "computation": "The letter ties this obligation to 'Ihrem letzten Arbeitstag' (your last working day), not to the calendar end date itself. The employment ends 31.01.2027, which is a Sunday, so the actual last working day falls earlier that week; the exact weekly work schedule (e.g. Monday–Friday or Monday–Saturday for a Handwerk trade) is not stated in the letter, so the precise last working day cannot be determined with certainty. The most plausible last working day, assuming a Monday–Friday schedule, is Friday, 29.01.2027.",
+          "due_date": "2027-01-29",
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The letter only instructs to register as job-seeking 'unverzüglich' (immediately) without naming a date; the statutory three-month-before-end deadline (31.10.2026) had already passed when the dismissal was received, so the shorter three-day rule from the day of learning of the dismissal (24.12.2026) was applied instead — act on this as soon as possible.",
+        "The exact last working day for returning the company vehicle could not be determined because the employment's stated end date (31.01.2027) falls on a Sunday and the letter does not state the employee's weekly work schedule; Friday, 29.01.2027 was used as the most plausible date but should be confirmed with the employer."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7164,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2235,
+      "cost_usd": 0.08373780000000001,
+      "duration_ms": 73191,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

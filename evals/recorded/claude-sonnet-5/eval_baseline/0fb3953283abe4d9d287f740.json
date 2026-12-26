@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"d74034734df4f94e33cdb119f388288031659a30e40e196655cf31ea1f3c2601\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T01:41:14+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Musterflintbüll\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"18 290 77314\"}],\"amounts\":[5274.6,1204.6],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against VAT assessment 2024\",\"quote\":\"Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Musterflintbüll eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.\",\"computation\":\"Letter is dated Friday 18.12.2026, and the Rechtsbehelfsbelehrung states a posted notice is deemed delivered on the 4th day after posting (§122 Abs.2 AO). Posting date = document date 18.12.2026. 18.12. + 4 days = 22.12.2026 (Tuesday), a normal working day in SH (no weekend/holiday shift needed). Bekanntgabe (deemed delivery) = 22.12.2026. The one-month Einspruchsfrist runs per §108 Abs.1 AO i.V.m. §§187 Abs.1, 188 Abs.2 BGB: the day of the event (22.12.2026) is not counted as day one; the period ends on the day of the following month bearing the same number as the day of the event, i.e. 22.01.2027. 22.01.2027 is a Friday, not a public holiday in Schleswig-Holstein, so no further shift applies.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Receive VAT refund 2024\",\"quote\":\"Die Erstattung von 1.204,60 € verrechnen wir nicht; sie geht in den nächsten Tagen auf Ihrem Geschäftskonto ein.\",\"computation\":\"The letter only states the refund will arrive 'in den nächsten Tagen' (in the next few days) without giving a calendar date or a countable period, so an exact due date cannot be computed from the letter's wording alone.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":1204.6}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter does not give an exact date for the refund payment ('in den nächsten Tagen'), only that it will follow 'in the next few days' after the 18.12.2026 notice; no due date could be computed for this.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Musterflintbüll",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "18 290 77314"
+        }
+      ],
+      "amounts": [
+        5274.6,
+        1204.6
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against VAT assessment 2024",
+          "quote": "Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Musterflintbüll eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.",
+          "computation": "Letter is dated Friday 18.12.2026, and the Rechtsbehelfsbelehrung states a posted notice is deemed delivered on the 4th day after posting (§122 Abs.2 AO). Posting date = document date 18.12.2026. 18.12. + 4 days = 22.12.2026 (Tuesday), a normal working day in SH (no weekend/holiday shift needed). Bekanntgabe (deemed delivery) = 22.12.2026. The one-month Einspruchsfrist runs per §108 Abs.1 AO i.V.m. §§187 Abs.1, 188 Abs.2 BGB: the day of the event (22.12.2026) is not counted as day one; the period ends on the day of the following month bearing the same number as the day of the event, i.e. 22.01.2027. 22.01.2027 is a Friday, not a public holiday in Schleswig-Holstein, so no further shift applies.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Receive VAT refund 2024",
+          "quote": "Die Erstattung von 1.204,60 € verrechnen wir nicht; sie geht in den nächsten Tagen auf Ihrem Geschäftskonto ein.",
+          "computation": "The letter only states the refund will arrive 'in den nächsten Tagen' (in the next few days) without giving a calendar date or a countable period, so an exact due date cannot be computed from the letter's wording alone.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 1204.6
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter does not give an exact date for the refund payment ('in den nächsten Tagen'), only that it will follow 'in the next few days' after the 18.12.2026 notice; no due date could be computed for this."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4294,
+      "cache_read_tokens": 9531,
+      "cache_creation_tokens": 5314,
+      "cost_usd": 0.06611020000000001,
+      "duration_ms": 39589,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

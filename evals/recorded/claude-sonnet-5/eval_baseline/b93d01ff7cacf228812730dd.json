@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"af5b1e7e17e1705c4fc9db920be8aac020be05c328079bd78f581c3aaa89ddfe\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T05:26:18+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Musterzwickelau\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"3 C 744/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Attend court hearing (Güteverhandlung and mündliche Verhandlung)\",\"quote\":\"Dienstag, 26.01.2027, 10:30 Uhr\\nAmtsgericht Musterzwickelau, Gerichtsstraße 9, Sitzungssaal 2.14\",\"computation\":\"The summons states the hearing date and time explicitly: Dienstag, 26.01.2027, 10:30 Uhr. No calculation of a period is needed; the appointment date is simply taken as printed. The court has also ordered personal appearance (§ 141 ZPO), so Elias Beispielmolton himself must be present at that date and time.\",\"due_date\":\"2027-01-26\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The court has ordered the recipient's personal appearance (§ 141 ZPO); unexcused absence from the hearing can lead to an Ordnungsgeld (fine), so attendance (or securing a valid excuse in advance) is important.\",\"The person should bring this summons (Ladung) and a valid ID card to the hearing as instructed.\",\"No monetary amount (Werklohn claim sum) is stated in this letter itself; the actual claimed amount would be in the underlying statement of claim, not shown here.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Musterzwickelau",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "3 C 744/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Attend court hearing (Güteverhandlung and mündliche Verhandlung)",
+          "quote": "Dienstag, 26.01.2027, 10:30 Uhr\nAmtsgericht Musterzwickelau, Gerichtsstraße 9, Sitzungssaal 2.14",
+          "computation": "The summons states the hearing date and time explicitly: Dienstag, 26.01.2027, 10:30 Uhr. No calculation of a period is needed; the appointment date is simply taken as printed. The court has also ordered personal appearance (§ 141 ZPO), so Elias Beispielmolton himself must be present at that date and time.",
+          "due_date": "2027-01-26",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The court has ordered the recipient's personal appearance (§ 141 ZPO); unexcused absence from the hearing can lead to an Ordnungsgeld (fine), so attendance (or securing a valid excuse in advance) is important.",
+        "The person should bring this summons (Ladung) and a valid ID card to the hearing as instructed.",
+        "No monetary amount (Werklohn claim sum) is stated in this letter itself; the actual claimed amount would be in the underlying statement of claim, not shown here."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1746,
+      "cache_read_tokens": 9452,
+      "cache_creation_tokens": 3113,
+      "cost_usd": 0.0318104,
+      "duration_ms": 15438,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

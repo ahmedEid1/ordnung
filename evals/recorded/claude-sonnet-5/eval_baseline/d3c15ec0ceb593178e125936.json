@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"0bc2fcf4280c531fb083b2608e11b9a34acde3ae90932875d9137f59b651b880\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:00:08+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Partyservice Musterpopeline\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"PM 26/412\"}],\"amounts\":[1485.12],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay catering invoice\",\"quote\":\"Bitte überweisen Sie den Endbetrag spätestens 14 Tage nach Rechnungsdatum.\",\"computation\":\"Invoice date (Rechnungsdatum) is 21.12.2026. This is a private commercial invoice, so the general BGB period rules apply (not statutory delivery-fiction rules for authorities). Under §187(1) BGB the day of the triggering event (21.12.2026) is excluded from the count, so the 14-day period starts on 22.12.2026. Counting 14 days: 22,23,24,25,26,27,28,29,30,31 Dec, then 1,2,3,4 Jan = day 14 is 04.01.2027 (§188(1) BGB: period ends with the expiry of the last day). 04.01.2027 is a Sunday. Under §193 BGB, if the last day of a period for a declaration or performance falls on a Sunday, Saturday, or public holiday, the period ends on the next working day, which is Monday 05.01.2027 (no NRW public holiday falls on that Monday).\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":1485.12}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Partyservice Musterpopeline",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "PM 26/412"
+        }
+      ],
+      "amounts": [
+        1485.12
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay catering invoice",
+          "quote": "Bitte überweisen Sie den Endbetrag spätestens 14 Tage nach Rechnungsdatum.",
+          "computation": "Invoice date (Rechnungsdatum) is 21.12.2026. This is a private commercial invoice, so the general BGB period rules apply (not statutory delivery-fiction rules for authorities). Under §187(1) BGB the day of the triggering event (21.12.2026) is excluded from the count, so the 14-day period starts on 22.12.2026. Counting 14 days: 22,23,24,25,26,27,28,29,30,31 Dec, then 1,2,3,4 Jan = day 14 is 04.01.2027 (§188(1) BGB: period ends with the expiry of the last day). 04.01.2027 is a Sunday. Under §193 BGB, if the last day of a period for a declaration or performance falls on a Sunday, Saturday, or public holiday, the period ends on the next working day, which is Monday 05.01.2027 (no NRW public holiday falls on that Monday).",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": 1485.12
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2277,
+      "cache_read_tokens": 9332,
+      "cache_creation_tokens": 3544,
+      "cost_usd": 0.038820400000000005,
+      "duration_ms": 20502,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

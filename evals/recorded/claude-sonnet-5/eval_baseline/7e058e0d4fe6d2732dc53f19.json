@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5ea05633715f3ed8aa14b5e15cc22ff6b4fa0311500bb485b7b98c03dded67c1\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-tax_assessment-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T18:06:49+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispieltobel\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"222/104/58830\"}],\"amounts\":[7208,648.72,669.26],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax, Soli and church tax\",\"quote\":\"Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster), IBAN DE33 8700 0000 0002 1403 00, mit Ihrer Steuernummer als Verwendungszweck.\",\"computation\":\"The letter prints an explicit calendar due date: 'bis zum 21.01.2027'. 21.01.2027 is a Thursday and not a public holiday in Sachsen, so the date stands as written. The letter itself notes a pending Einspruch does not change this payment date.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":669.26},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the tax assessment\",\"quote\":\"Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.\",\"computation\":\"Letter dated Tue 15.12.2026; no separate 'zur Post gegeben am' is stated, so the posting day is the letter's own date, 15.12.2026. As a Finanzamt notice, § 122 Abs. 2 Nr. 1 AO applies: deemed delivery (Bekanntgabe) is the 4th day after posting = 19.12.2026, which is a Saturday. Under § 108 Abs. 3 AO (BFH IX R 68/98) the deemed-delivery day itself moves to the next working day: Monday 21.12.2026. The one-month Einspruch period of § 355 Abs. 1 AO then runs from that delivery day (day of delivery not counted, § 108 Abs. 1 AO / § 187 BGB) to the same-numbered day of the following month: 21.01.2027 (Thursday), which is not a Saturday, Sunday or Sachsen public holiday, so it stands.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter states that filing an Einspruch does not change the payment deadline ('Ein Einspruch ändert an diesem Zahlungstermin nichts.') — the 669,26 € must be paid by 21.01.2027 regardless of whether an objection is filed by the same date.\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispieltobel",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "222/104/58830"
+        }
+      ],
+      "amounts": [
+        7208,
+        648.72,
+        669.26
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax, Soli and church tax",
+          "quote": "Den Betrag von 669,26 € zahlen Sie bitte bis zum 21.01.2027 an die Hauptkasse des Freistaates Sachsen (Muster), IBAN DE33 8700 0000 0002 1403 00, mit Ihrer Steuernummer als Verwendungszweck.",
+          "computation": "The letter prints an explicit calendar due date: 'bis zum 21.01.2027'. 21.01.2027 is a Thursday and not a public holiday in Sachsen, so the date stands as written. The letter itself notes a pending Einspruch does not change this payment date.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 669.26
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the tax assessment",
+          "quote": "Sie können ihn innerhalb eines Monats nach Bekanntgabe des Bescheids beim Finanzamt Beispieltobel schriftlich einreichen, über ELSTER übermitteln oder dort zur Niederschrift erklären.",
+          "computation": "Letter dated Tue 15.12.2026; no separate 'zur Post gegeben am' is stated, so the posting day is the letter's own date, 15.12.2026. As a Finanzamt notice, § 122 Abs. 2 Nr. 1 AO applies: deemed delivery (Bekanntgabe) is the 4th day after posting = 19.12.2026, which is a Saturday. Under § 108 Abs. 3 AO (BFH IX R 68/98) the deemed-delivery day itself moves to the next working day: Monday 21.12.2026. The one-month Einspruch period of § 355 Abs. 1 AO then runs from that delivery day (day of delivery not counted, § 108 Abs. 1 AO / § 187 BGB) to the same-numbered day of the following month: 21.01.2027 (Thursday), which is not a Saturday, Sunday or Sachsen public holiday, so it stands.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter states that filing an Einspruch does not change the payment deadline ('Ein Einspruch ändert an diesem Zahlungstermin nichts.') — the 669,26 € must be paid by 21.01.2027 regardless of whether an objection is filed by the same date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5110,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2736,
+      "cost_usd": 0.06520179999999999,
+      "duration_ms": 47719,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

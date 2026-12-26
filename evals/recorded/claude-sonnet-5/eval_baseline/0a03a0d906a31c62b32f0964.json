@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1c5e1f51ce969e66df8d0f43a6b477468e325faad4b63baac3189417ccf24a6e\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-missing_date-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T02:53:12+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Freie und Hansestadt Hamburg – Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz\",\"document_date\":null,\"references\":[{\"label\":\"Geschäftszeichen\",\"value\":\"WS 2/1408-26\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Stop short-term/holiday letting of the flat\",\"quote\":\"Ich gebe Ihnen auf, die Vermietung der Wohnung als Ferienwohnung innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung einzustellen und die Wohnung wieder zum Wohnen zu nutzen.\",\"computation\":\"The order runs for four weeks from 'Bekanntgabe' (notification) of this Verfügung. For a Hamburg district office (non-tax, non-social-law authority) notification would normally be deemed to occur on the 4th day after posting (§ 41 Abs. 2 HmbVwVfG, applicable in HH from 14 May 2025), counted from the day the letter was sent/posted. However, the letter itself carries no date and contains no 'zur Post gegeben am' or similar posting note, so there is no day from which to start the count. Without a known posting or Bekanntgabe day, the four-week period cannot be anchored to a concrete calendar date.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) against the order\",\"quote\":\"Er ist innerhalb eines Monats nach ihrer Bekanntgabe beim Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz, Geröllweg 12, 22559 Hamburg, schriftlich oder zur Niederschrift zu erheben.\",\"computation\":\"The one-month Widerspruchsfrist (§ 70 VwGO) runs from Bekanntgabe of the Verfügung, which for this Hamburg authority would be deemed to occur on the 4th day after posting (§ 41 Abs. 2 HmbVwVfG). As the letter bears no date and gives no separate posting ('Absendevermerk') date, the starting point of the notification period cannot be established, so the exact calendar deadline for the one-month objection period cannot be computed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter carries no printed date at all, and no separate posting/dispatch date is stated, so the statutory Bekanntgabe (notification) day and therefore both the four-week compliance deadline and the one-month Widerspruch deadline cannot be reliably calculated; the user should check the envelope postmark or ask the office for the exact send date.\",\"The letter threatens a 'Zwangsgeld' (coercive fine) for non-compliance but states no amount, so no amount could be extracted.\",\"The letter is not formally delivered (no yellow envelope / Postzustellungsurkunde indicated), so the deemed-delivery rule (posting day + a few days) would normally apply once the actual posting date is known.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Freie und Hansestadt Hamburg – Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Geschäftszeichen",
+          "value": "WS 2/1408-26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Stop short-term/holiday letting of the flat",
+          "quote": "Ich gebe Ihnen auf, die Vermietung der Wohnung als Ferienwohnung innerhalb von vier Wochen nach Bekanntgabe dieser Verfügung einzustellen und die Wohnung wieder zum Wohnen zu nutzen.",
+          "computation": "The order runs for four weeks from 'Bekanntgabe' (notification) of this Verfügung. For a Hamburg district office (non-tax, non-social-law authority) notification would normally be deemed to occur on the 4th day after posting (§ 41 Abs. 2 HmbVwVfG, applicable in HH from 14 May 2025), counted from the day the letter was sent/posted. However, the letter itself carries no date and contains no 'zur Post gegeben am' or similar posting note, so there is no day from which to start the count. Without a known posting or Bekanntgabe day, the four-week period cannot be anchored to a concrete calendar date.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) against the order",
+          "quote": "Er ist innerhalb eines Monats nach ihrer Bekanntgabe beim Bezirksamt Kieselkoppel, Fachamt Wohnraumschutz, Geröllweg 12, 22559 Hamburg, schriftlich oder zur Niederschrift zu erheben.",
+          "computation": "The one-month Widerspruchsfrist (§ 70 VwGO) runs from Bekanntgabe of the Verfügung, which for this Hamburg authority would be deemed to occur on the 4th day after posting (§ 41 Abs. 2 HmbVwVfG). As the letter bears no date and gives no separate posting ('Absendevermerk') date, the starting point of the notification period cannot be established, so the exact calendar deadline for the one-month objection period cannot be computed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter carries no printed date at all, and no separate posting/dispatch date is stated, so the statutory Bekanntgabe (notification) day and therefore both the four-week compliance deadline and the one-month Widerspruch deadline cannot be reliably calculated; the user should check the envelope postmark or ask the office for the exact send date.",
+        "The letter threatens a 'Zwangsgeld' (coercive fine) for non-compliance but states no amount, so no amount could be extracted.",
+        "The letter is not formally delivered (no yellow envelope / Postzustellungsurkunde indicated), so the deemed-delivery rule (posting day + a few days) would normally apply once the actual posting date is known."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3801,
+      "cache_read_tokens": 33588,
+      "cache_creation_tokens": 4594,
+      "cost_usd": 0.0631116,
+      "duration_ms": 32990,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

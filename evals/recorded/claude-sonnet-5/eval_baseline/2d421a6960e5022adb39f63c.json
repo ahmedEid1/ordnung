@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"54ce79ab194705de90abba9b3bc8b52bc132c36e598d1c5ff9ab20dfc34f509f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:17:18+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Stadt Musterhämatitsiepen – Ordnungsamt – Bußgeldstelle\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-OW 6610/26\"},{\"label\":\"Chip-Nr.\",\"value\":\"276 0981 4402 117\"}],\"amounts\":[100,25,3.5,128.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.\",\"computation\":\"The attached delivery-document copy records 'zugestellt am 23.12.2026' (Wednesday) under the formal Zustellungsurkunde (§182 ZPO), so the actual proven delivery date governs (no 3-day fiction needed since the real date is documented). The day of delivery itself is not counted (§187 Abs.1 BGB), so the period starts 24.12.2026. A two-week period ends, per §188 Abs.2 BGB, on the day of the second week bearing the same name as the day of the triggering event, i.e. the next Wednesday two weeks out: 06.01.2027. In NRW, 06.01.2027 (Epiphany) is not a public holiday (Heilige Drei Könige is only a holiday in Bayern, Baden-Württemberg and Sachsen-Anhalt), so no further shift applies. Fristende: 06.01.2027.\",\"due_date\":\"2027-01-06\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine (Geldbuße + fees + costs) once the decision becomes final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is only due once the Bußgeldbescheid is rechtskräftig (final), which — if no Einspruch is filed — occurs the day after the Einspruch deadline expires, i.e. 07.01.2027 (Thursday). Per §187 Abs.1 BGB the triggering day itself is not counted, so the 2-week payment period starts 08.01.2027. Per §188 Abs.2 BGB it ends on the day of the second week bearing the same name as the triggering day (Thursday), i.e. 21.01.2027. No NRW holiday falls on that date. This date applies only if no Einspruch is lodged by 06.01.2027; filing an Einspruch would suspend the obligation to pay until the proceeding concludes.\",\"due_date\":\"2027-01-21\",\"confidence\":\"low\",\"amount\":128.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (2027-01-21) is conditional on the fine becoming final, i.e. on no Einspruch being filed by 06.01.2027; if an Einspruch is lodged, this payment deadline does not apply and a new timeline would follow the proceeding's outcome.\",\"Several names in the letter (town 'Musterhämatitsiepen', 'Landeshauptkasse (Muster)') look like placeholder/template text rather than a real authority and bank name — verify the sender, Aktenzeichen and IBAN against an official source before paying anything.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Stadt Musterhämatitsiepen – Ordnungsamt – Bußgeldstelle",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-OW 6610/26"
+        },
+        {
+          "label": "Chip-Nr.",
+          "value": "276 0981 4402 117"
+        }
+      ],
+      "amounts": [
+        100,
+        25,
+        3.5,
+        128.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.",
+          "computation": "The attached delivery-document copy records 'zugestellt am 23.12.2026' (Wednesday) under the formal Zustellungsurkunde (§182 ZPO), so the actual proven delivery date governs (no 3-day fiction needed since the real date is documented). The day of delivery itself is not counted (§187 Abs.1 BGB), so the period starts 24.12.2026. A two-week period ends, per §188 Abs.2 BGB, on the day of the second week bearing the same name as the day of the triggering event, i.e. the next Wednesday two weeks out: 06.01.2027. In NRW, 06.01.2027 (Epiphany) is not a public holiday (Heilige Drei Könige is only a holiday in Bayern, Baden-Württemberg and Sachsen-Anhalt), so no further shift applies. Fristende: 06.01.2027.",
+          "due_date": "2027-01-06",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine (Geldbuße + fees + costs) once the decision becomes final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is only due once the Bußgeldbescheid is rechtskräftig (final), which — if no Einspruch is filed — occurs the day after the Einspruch deadline expires, i.e. 07.01.2027 (Thursday). Per §187 Abs.1 BGB the triggering day itself is not counted, so the 2-week payment period starts 08.01.2027. Per §188 Abs.2 BGB it ends on the day of the second week bearing the same name as the triggering day (Thursday), i.e. 21.01.2027. No NRW holiday falls on that date. This date applies only if no Einspruch is lodged by 06.01.2027; filing an Einspruch would suspend the obligation to pay until the proceeding concludes.",
+          "due_date": "2027-01-21",
+          "confidence": "low",
+          "amount": 128.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (2027-01-21) is conditional on the fine becoming final, i.e. on no Einspruch being filed by 06.01.2027; if an Einspruch is lodged, this payment deadline does not apply and a new timeline would follow the proceeding's outcome.",
+        "Several names in the letter (town 'Musterhämatitsiepen', 'Landeshauptkasse (Muster)') look like placeholder/template text rather than a real authority and bank name — verify the sender, Aktenzeichen and IBAN against an official source before paying anything."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3967,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2509,
+      "cost_usd": 0.05045559999999999,
+      "duration_ms": 38129,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"56b8588090a822a2d5eaf0a5733d3f8ffdb38011706a810472132a78d82f1f5d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:21:54+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Familienamt Musterachatkirchen – Elterngeldstelle\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG-26-118604\"}],\"amounts\":[1318.4],\"items\":[{\"kind\":\"task\",\"title\":\"Submit 2025 tax assessment or income statement\",\"quote\":\"Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.\",\"computation\":\"The letter gives a fixed calendar date, 12.02.2027. Checking the weekday: today (2026-12-23) is Wednesday; counting forward in weekly steps (Dec 30 Wed, Jan 6 Wed, ... Jan 28 Thu, Feb 4 Thu, Feb 11 Thu) shows 12.02.2027 falls on a Friday, which is a normal working day in Bayern (no holiday). As it is a declaration deadline it would move only if it fell on a weekend/holiday (§ 31 Abs. 3 VwVfG/§ 26 SGB X), which is not the case here, so the stated date stands unchanged.\",\"due_date\":\"2027-02-12\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the provisional Elterngeld decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.\",\"computation\":\"Letter dated and presumably posted Fri 18.12.2026 (no later posting date stated). This is a social-law body (Elterngeldstelle, remedy Widerspruch), so § 37 Abs. 2 SGB X applies as the letter itself confirms ('bekannt gegeben am vierten Tag nach der Übergabe an die Post'): delivery = posting day + 4 calendar days = 18.12.2026 + 4 = 22.12.2026 (Tuesday); under social law this deemed-delivery day is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R). The one-month Widerspruch period (§ 84 SGG/§ 26 SGB X, §§ 187 Abs.1, 188 Abs.2 BGB) starts the day after delivery and ends on the day of the following month bearing the same number as the delivery day: 22.12.2026 + 1 month = 22.01.2027. Checking the weekday (Dec23=Wed → ... → Jan21 Thu → Jan22 Fri): 22.01.2027 is a Friday, a normal working day in Bayern, so no further shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is a provisional (vorläufige) approval: once the 2025 tax assessment or EÜR is received, the office will make a final decision and any Elterngeld overpayment must be repaid ('zu viel gezahltes Elterngeld wäre zu erstatten') — keep the 2027-02-12 deadline in mind to avoid complications with the final determination.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Familienamt Musterachatkirchen – Elterngeldstelle",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG-26-118604"
+        }
+      ],
+      "amounts": [
+        1318.4
+      ],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit 2025 tax assessment or income statement",
+          "quote": "Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.",
+          "computation": "The letter gives a fixed calendar date, 12.02.2027. Checking the weekday: today (2026-12-23) is Wednesday; counting forward in weekly steps (Dec 30 Wed, Jan 6 Wed, ... Jan 28 Thu, Feb 4 Thu, Feb 11 Thu) shows 12.02.2027 falls on a Friday, which is a normal working day in Bayern (no holiday). As it is a declaration deadline it would move only if it fell on a weekend/holiday (§ 31 Abs. 3 VwVfG/§ 26 SGB X), which is not the case here, so the stated date stands unchanged.",
+          "due_date": "2027-02-12",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the provisional Elterngeld decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.",
+          "computation": "Letter dated and presumably posted Fri 18.12.2026 (no later posting date stated). This is a social-law body (Elterngeldstelle, remedy Widerspruch), so § 37 Abs. 2 SGB X applies as the letter itself confirms ('bekannt gegeben am vierten Tag nach der Übergabe an die Post'): delivery = posting day + 4 calendar days = 18.12.2026 + 4 = 22.12.2026 (Tuesday); under social law this deemed-delivery day is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R). The one-month Widerspruch period (§ 84 SGG/§ 26 SGB X, §§ 187 Abs.1, 188 Abs.2 BGB) starts the day after delivery and ends on the day of the following month bearing the same number as the delivery day: 22.12.2026 + 1 month = 22.01.2027. Checking the weekday (Dec23=Wed → ... → Jan21 Thu → Jan22 Fri): 22.01.2027 is a Friday, a normal working day in Bayern, so no further shift under § 193 BGB is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is a provisional (vorläufige) approval: once the 2025 tax assessment or EÜR is received, the office will make a final decision and any Elterngeld overpayment must be repaid ('zu viel gezahltes Elterngeld wäre zu erstatten') — keep the 2027-02-12 deadline in mind to avoid complications with the final determination."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4466,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2154,
+      "cost_usd": 0.0564338,
+      "duration_ms": 44035,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

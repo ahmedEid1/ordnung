@@ -1,0 +1,76 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"277de4e17b895556ecbd287dc3708b228b777701b19eee81ec016e00ad194dfe\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T01:12:41+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Beispielbernsteinhagen – Untere Bauaufsichtsbehörde\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"63-BA-2024/1189\"}],\"amounts\":[1500],\"items\":[{\"kind\":\"deadline\",\"title\":\"Remove boat dock and its roof\",\"quote\":\"Sie haben den Bootssteg einschließlich der Überdachung bis zum 30.04.2027 vollständig zurückzubauen und die Bauteile vom Grundstück zu entfernen.\",\"computation\":\"The order gives a fixed calendar date, 30.04.2027, as the deadline for completing the removal. Checking the weekday: using Jan 1, 2027 = Friday, 30 April 2027 falls on day 120 of the year, (120-1) mod 7 = 0, so it is also a Friday — a normal working day, not a Saturday, Sunday or public holiday in Mecklenburg-Vorpommern, so no shift under §193 BGB is needed. The stated date stands as the due date.\",\"due_date\":\"2027-04-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the removal order\",\"quote\":\"Widerspruch: innerhalb eines Monats nach Bekanntgabe, schriftlich oder zur Niederschrift beim Landkreis Beispielbernsteinhagen, Am Bollwerk 4, 17489 Beispielbernsteinhagen.\",\"computation\":\"The letter explains that because this procedure was opened before 1 January 2025, the earlier version of § 41 Abs. 2 VwVfG M-V still applies (§ 120a VwVfG M-V); that earlier version is the one quoted: a letter sent by ordinary post is deemed received on the third day after being handed to the post. No separate mailing date is given, so the Bescheiddatum (17.12.2026, a Thursday) is taken as the day of posting. Counting the third day after that (18.,19.,20.12.) gives a fictional notification (Bekanntgabe) on 20.12.2026 (a Sunday); case law treats this fiction as a simple calendar count that is not itself shifted for falling on a weekend. The one-month objection period then begins the day after Bekanntgabe under § 31 VwVfG i.V.m. § 187 Abs. 1 BGB, i.e. 21.12.2026, and ends under § 188 Abs. 2 BGB on the day of the following month bearing the same number as the Bekanntgabe day (the 20th), i.e. 20.01.2027. That day is a Wednesday, not a weekend or holiday in MV, so no further shift is needed. Final day for the Widerspruch to arrive: 20.01.2027.\",\"due_date\":\"2027-01-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The exact posting (Aufgabe zur Post) date is not stated separately; the Bekanntgabe and Widerspruch deadlines assume the letter was handed to the post on the Bescheiddatum (17.12.2026) — if it was actually posted later, both the fictional notification date and the 20.01.2027 Widerspruch deadline shift accordingly.\",\"The letter invokes an 'earlier version' of § 41 Abs. 2 VwVfG M-V (via § 120a VwVfG M-V) without fully reproducing that earlier wording; we relied on the three-day rule as quoted in the letter, which should be verified against the actual statute text in force for this 2024-opened procedure.\",\"A Zwangsgeld of 1.500 € is only threatened (festgesetzt as a conditional measure) if the removal is not completed by 30.04.2027; it is not currently due and has no separate payment date.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Beispielbernsteinhagen – Untere Bauaufsichtsbehörde",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "63-BA-2024/1189"
+        }
+      ],
+      "amounts": [
+        1500
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Remove boat dock and its roof",
+          "quote": "Sie haben den Bootssteg einschließlich der Überdachung bis zum 30.04.2027 vollständig zurückzubauen und die Bauteile vom Grundstück zu entfernen.",
+          "computation": "The order gives a fixed calendar date, 30.04.2027, as the deadline for completing the removal. Checking the weekday: using Jan 1, 2027 = Friday, 30 April 2027 falls on day 120 of the year, (120-1) mod 7 = 0, so it is also a Friday — a normal working day, not a Saturday, Sunday or public holiday in Mecklenburg-Vorpommern, so no shift under §193 BGB is needed. The stated date stands as the due date.",
+          "due_date": "2027-04-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the removal order",
+          "quote": "Widerspruch: innerhalb eines Monats nach Bekanntgabe, schriftlich oder zur Niederschrift beim Landkreis Beispielbernsteinhagen, Am Bollwerk 4, 17489 Beispielbernsteinhagen.",
+          "computation": "The letter explains that because this procedure was opened before 1 January 2025, the earlier version of § 41 Abs. 2 VwVfG M-V still applies (§ 120a VwVfG M-V); that earlier version is the one quoted: a letter sent by ordinary post is deemed received on the third day after being handed to the post. No separate mailing date is given, so the Bescheiddatum (17.12.2026, a Thursday) is taken as the day of posting. Counting the third day after that (18.,19.,20.12.) gives a fictional notification (Bekanntgabe) on 20.12.2026 (a Sunday); case law treats this fiction as a simple calendar count that is not itself shifted for falling on a weekend. The one-month objection period then begins the day after Bekanntgabe under § 31 VwVfG i.V.m. § 187 Abs. 1 BGB, i.e. 21.12.2026, and ends under § 188 Abs. 2 BGB on the day of the following month bearing the same number as the Bekanntgabe day (the 20th), i.e. 20.01.2027. That day is a Wednesday, not a weekend or holiday in MV, so no further shift is needed. Final day for the Widerspruch to arrive: 20.01.2027.",
+          "due_date": "2027-01-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The exact posting (Aufgabe zur Post) date is not stated separately; the Bekanntgabe and Widerspruch deadlines assume the letter was handed to the post on the Bescheiddatum (17.12.2026) — if it was actually posted later, both the fictional notification date and the 20.01.2027 Widerspruch deadline shift accordingly.",
+        "The letter invokes an 'earlier version' of § 41 Abs. 2 VwVfG M-V (via § 120a VwVfG M-V) without fully reproducing that earlier wording; we relied on the three-day rule as quoted in the letter, which should be verified against the actual statute text in force for this 2024-opened procedure.",
+        "A Zwangsgeld of 1.500 € is only threatened (festgesetzt as a conditional measure) if the removal is not completed by 30.04.2027; it is not currently due and has no separate payment date."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 10362,
+      "cache_read_tokens": 9749,
+      "cache_creation_tokens": 11122,
+      "cost_usd": 0.1500658,
+      "duration_ms": 101972,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

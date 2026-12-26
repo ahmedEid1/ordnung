@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"1e2b102bc96b149e2677313442ba5a27cfc6adaf9d76ec3c44fa7ab4d27304b1\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-widerruf-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T05:02:25+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Möbelwerk Spinell GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Auftrag\",\"value\":\"SP-2-60418\"},{\"label\":\"Lieferschein\",\"value\":\"LS-3/3\"}],\"amounts\":[2320],\"items\":[{\"kind\":\"deadline\",\"title\":\"Deadline to withdraw from the purchase contract\",\"quote\":\"Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen.\",\"computation\":\"The goods were delivered in three partial shipments (10.12.2026, 15.12.2026, 21.12.2026). Per the letter, the 14-day withdrawal period only begins on the day the last partial delivery is received, which was 21.12.2026 (the date of this letter, received at Abnahme). Under section 187 Abs. 1 BGB, since the period starts upon an event (receipt of goods), the day of receipt itself is not counted; counting starts the next day, 22.12.2026, as day 1. Day 14 of the period therefore falls on 04.01.2027. 04.01.2027 is a Monday and not a public holiday in Brandenburg, so no extension under section 193 BGB is needed. Final day to dispatch the withdrawal notice: 2027-01-04.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Möbelwerk Spinell GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "SP-2-60418"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-3/3"
+        }
+      ],
+      "amounts": [
+        2320
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Deadline to withdraw from the purchase contract",
+          "quote": "Sie können Ihren Vertrag innerhalb von vierzehn Tagen ohne Angabe von Gründen widerrufen.",
+          "computation": "The goods were delivered in three partial shipments (10.12.2026, 15.12.2026, 21.12.2026). Per the letter, the 14-day withdrawal period only begins on the day the last partial delivery is received, which was 21.12.2026 (the date of this letter, received at Abnahme). Under section 187 Abs. 1 BGB, since the period starts upon an event (receipt of goods), the day of receipt itself is not counted; counting starts the next day, 22.12.2026, as day 1. Day 14 of the period therefore falls on 04.01.2027. 04.01.2027 is a Monday and not a public holiday in Brandenburg, so no extension under section 193 BGB is needed. Final day to dispatch the withdrawal notice: 2027-01-04.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 4501,
+      "cache_read_tokens": 18164,
+      "cache_creation_tokens": 5833,
+      "cost_usd": 0.07198679999999999,
+      "duration_ms": 42859,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

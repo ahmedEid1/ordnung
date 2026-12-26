@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b6ed361f4f46059953bb70698e139d3258da09d2689978596b76005d115370e3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:10:37+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[31.48,33.9,11.9,12.9,72,78],\"contract\":null,\"kind\":\"price_increase\",\"sender_name\":\"Stromversorgung Musterfilz GmbH\",\"document_date\":\"2026-12-18\",\"remedy_type\":\"none\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"SF-4 019 227\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005550041188000\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right due to price increase\",\"quote\":\"Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.\",\"computation\":\"The letter grants a special right to terminate without notice, effective on the day the new prices start (01.02.2027), provided the provider receives the cancellation in text form 'vor diesem Tag' (before that day). 'Vor diesem Tag' means before 01.02.2027, i.e. the cancellation must arrive by the preceding day at the latest. 31.01.2027 falls on a Sunday, but since this is a contractual (not statutory authority) deadline and the clause only requires receipt before 01.02.2027, no automatic shift to the next business day applies under §193 BGB in the customer's favor for a deadline that benefits them (the day before 01.02.2027 is simply 31.01.2027). To be safe, the cancellation should reach the provider by 31.01.2027.\",\"due_date\":\"2027-01-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New electricity prices take effect\",\"quote\":\"Berechnet werden die neuen Preise vom 01.02.2027 an.\",\"computation\":\"The letter states the new prices (Arbeitspreis, Grundpreis, Abschlag) are billed from 01.02.2027 onward. This is simply the stated effective date, not something requiring an action by a deadline but a milestone to note for budgeting purposes.\",\"due_date\":\"2027-02-01\",\"confidence\":\"high\",\"amount\":78}],\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        31.48,
+        33.9,
+        11.9,
+        12.9,
+        72,
+        78
+      ],
+      "contract": null,
+      "kind": "price_increase",
+      "sender_name": "Stromversorgung Musterfilz GmbH",
+      "document_date": "2026-12-18",
+      "remedy_type": "none",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "SF-4 019 227"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005550041188000"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right due to price increase",
+          "quote": "Damit das wirkt, brauchen wir Ihre Kündigung in Textform vor diesem Tag; Kosten berechnen wir dafür nicht.",
+          "computation": "The letter grants a special right to terminate without notice, effective on the day the new prices start (01.02.2027), provided the provider receives the cancellation in text form 'vor diesem Tag' (before that day). 'Vor diesem Tag' means before 01.02.2027, i.e. the cancellation must arrive by the preceding day at the latest. 31.01.2027 falls on a Sunday, but since this is a contractual (not statutory authority) deadline and the clause only requires receipt before 01.02.2027, no automatic shift to the next business day applies under §193 BGB in the customer's favor for a deadline that benefits them (the day before 01.02.2027 is simply 31.01.2027). To be safe, the cancellation should reach the provider by 31.01.2027.",
+          "due_date": "2027-01-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New electricity prices take effect",
+          "quote": "Berechnet werden die neuen Preise vom 01.02.2027 an.",
+          "computation": "The letter states the new prices (Arbeitspreis, Grundpreis, Abschlag) are billed from 01.02.2027 onward. This is simply the stated effective date, not something requiring an action by a deadline but a milestone to note for budgeting purposes.",
+          "due_date": "2027-02-01",
+          "confidence": "high",
+          "amount": 78
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1878,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1963,
+      "cost_usd": 0.0273816,
+      "duration_ms": 16740,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2767e23abe4918fb0aa8d6feb21a67b39969e150a40ed4d8f96d0ba6ae73ee1e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:43:31+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Agentur für Arbeit Musterchrysolith\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"441D730295\"}],\"amounts\":[58.31],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against benefit withdrawal\",\"quote\":\"Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"Letter dated Friday 18.12.2026 and no later posting day is stated, so posting day = 18.12.2026. The letter itself confirms the statutory rule: 'Ist der Bescheid mit der Post gekommen, gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben.' This is a Bundesagentur für Arbeit (social-law, SGB X/SGG) notice, so the 4th-day rule applies and is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R): 19.,20.,21.,22.12.2026 → delivery (Bekanntgabe) = Tue 22.12.2026. The one-month Widerspruch period (§ 84 SGG) runs from delivery, not counting that day, ending on the same-numbered day one month later: 22.01.2027 (Friday) – not a Saturday/Sunday/holiday in NW, so no shift under § 26 Abs. 3 SGB X is needed. Due date = 22.01.2027.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Last day of unemployment benefit payment\",\"quote\":\"Bis einschließlich zum Vortag zahlen wir Ihnen weiter 58,31 € täglich.\",\"computation\":\"Employment starts Monday 04.01.2027, which is the day unemployment and benefit entitlement end. 'Bis einschließlich zum Vortag' means up to and including the day before that start date, i.e. Sunday 03.01.2027. This is a factual cut-off stated by the authority, not an obligation subject to the weekend-shift rule, so it stays as written.\",\"due_date\":\"2027-01-03\",\"confidence\":\"high\",\"amount\":58.31}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Agentur für Arbeit Musterchrysolith",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "441D730295"
+        }
+      ],
+      "amounts": [
+        58.31
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against benefit withdrawal",
+          "quote": "Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "Letter dated Friday 18.12.2026 and no later posting day is stated, so posting day = 18.12.2026. The letter itself confirms the statutory rule: 'Ist der Bescheid mit der Post gekommen, gilt er am vierten Tag nach seiner Aufgabe zur Post als bekannt gegeben.' This is a Bundesagentur für Arbeit (social-law, SGB X/SGG) notice, so the 4th-day rule applies and is NOT shifted for weekends/holidays (BSG B 14 AS 12/09 R): 19.,20.,21.,22.12.2026 → delivery (Bekanntgabe) = Tue 22.12.2026. The one-month Widerspruch period (§ 84 SGG) runs from delivery, not counting that day, ending on the same-numbered day one month later: 22.01.2027 (Friday) – not a Saturday/Sunday/holiday in NW, so no shift under § 26 Abs. 3 SGB X is needed. Due date = 22.01.2027.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Last day of unemployment benefit payment",
+          "quote": "Bis einschließlich zum Vortag zahlen wir Ihnen weiter 58,31 € täglich.",
+          "computation": "Employment starts Monday 04.01.2027, which is the day unemployment and benefit entitlement end. 'Bis einschließlich zum Vortag' means up to and including the day before that start date, i.e. Sunday 03.01.2027. This is a factual cut-off stated by the authority, not an obligation subject to the weekend-shift rule, so it stays as written.",
+          "due_date": "2027-01-03",
+          "confidence": "high",
+          "amount": 58.31
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4186,
+      "cache_read_tokens": 33831,
+      "cache_creation_tokens": 5629,
+      "cost_usd": 0.0711502,
+      "duration_ms": 38451,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

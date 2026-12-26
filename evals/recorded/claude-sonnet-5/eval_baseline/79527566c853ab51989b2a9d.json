@@ -1,0 +1,135 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"f5a19d1dff4c82fd1767cac6d4bd495db37c2c075dcdc6e76f0b4d2f9c79a5fb\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-fine_bussgeld-S1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:27:39+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Kreis Beispielhalde – Straßenverkehrsamt – Bußgeldstelle\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"61.2-OWi-26/118 402\"},{\"label\":\"Kennzeichen\",\"value\":\"BHL-BF 512\"}],\"amounts\":[160,28.5,3.5,192],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.\",\"computation\":\"The letter was formally served (Postzustellungsurkunde, § 182 ZPO) and the delivery slip shows 'zugestellt am 17.12.2026' — this printed date is the actual day of service, overriding the usual deemed-delivery-by-post rule. Counting starts the day after service (§ 187 Abs. 1 BGB): 18.12.2026. Two weeks (§ 188 Abs. 2 BGB) later is 31.12.2026 (Thursday), which is a normal working day in NW (not a holiday), so no shift is needed. Confirmed with the compute_deadline tool using anchor=receipt, anchor_date=2026-12-17.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine, fee and costs (192,00 €) once the decision is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is due only once the Bußgeldbescheid becomes rechtskräftig (final), i.e. if no Einspruch is filed by the deadline above (31.12.2026). Assuming no objection is filed, the decision becomes final the next day, 01.01.2027. The letter then gives two further weeks to pay. Counting starts the day after 01.01.2027 (§ 187 Abs. 1 BGB) and ends two weeks later, on 15.01.2027 (Friday, a normal working day in NW, confirmed with compute_deadline). This date only applies if no Einspruch is filed; filing an Einspruch would suspend the payment obligation until the case is otherwise concluded.\",\"due_date\":\"2027-01-15\",\"confidence\":\"medium\",\"amount\":192}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (15.01.2027) assumes no Einspruch is filed; if an Einspruch is lodged by 31.12.2026, the fine is not yet payable and this date no longer applies.\",\"The letter's amounts (160,00 € Geldbuße + 28,50 € Gebühr + 3,50 € Auslagen = 192,00 €) are the fine's own components, not invoice line items; verify the total before paying.\",\"The IBAN printed (DE05 4165 0001 0003 6004 00) is a valid German IBAN format, but its ownership was not independently verified — confirm the payee name matches 'Kreis Beispielhalde' before transferring money.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Kreis Beispielhalde – Straßenverkehrsamt – Bußgeldstelle",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "61.2-OWi-26/118 402"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "BHL-BF 512"
+        }
+      ],
+      "amounts": [
+        160,
+        28.5,
+        3.5,
+        192
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Dieser Bescheid wird rechtskräftig und vollstreckbar, wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen.",
+          "computation": "The letter was formally served (Postzustellungsurkunde, § 182 ZPO) and the delivery slip shows 'zugestellt am 17.12.2026' — this printed date is the actual day of service, overriding the usual deemed-delivery-by-post rule. Counting starts the day after service (§ 187 Abs. 1 BGB): 18.12.2026. Two weeks (§ 188 Abs. 2 BGB) later is 31.12.2026 (Thursday), which is a normal working day in NW (not a holiday), so no shift is needed. Confirmed with the compute_deadline tool using anchor=receipt, anchor_date=2026-12-17.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine, fee and costs (192,00 €) once the decision is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens.",
+          "computation": "Payment is due only once the Bußgeldbescheid becomes rechtskräftig (final), i.e. if no Einspruch is filed by the deadline above (31.12.2026). Assuming no objection is filed, the decision becomes final the next day, 01.01.2027. The letter then gives two further weeks to pay. Counting starts the day after 01.01.2027 (§ 187 Abs. 1 BGB) and ends two weeks later, on 15.01.2027 (Friday, a normal working day in NW, confirmed with compute_deadline). This date only applies if no Einspruch is filed; filing an Einspruch would suspend the payment obligation until the case is otherwise concluded.",
+          "due_date": "2027-01-15",
+          "confidence": "medium",
+          "amount": 192
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (15.01.2027) assumes no Einspruch is filed; if an Einspruch is lodged by 31.12.2026, the fine is not yet payable and this date no longer applies.",
+        "The letter's amounts (160,00 € Geldbuße + 28,50 € Gebühr + 3,50 € Auslagen = 192,00 €) are the fine's own components, not invoice line items; verify the total before paying.",
+        "The IBAN printed (DE05 4165 0001 0003 6004 00) is a valid German IBAN format, but its ownership was not independently verified — confirm the payee name matches 'Kreis Beispielhalde' before transferring money."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 4334,
+      "cache_read_tokens": 43277,
+      "cache_creation_tokens": 7768,
+      "cost_usd": 0.0830834,
+      "duration_ms": 41581,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-17",
+            "nature": "objection",
+            "delivery_rule": "none",
+            "legal_basis": "§ 182 ZPO; Zustellungsurkunde",
+            "text": "wenn Sie nicht innerhalb von zwei Wochen nach seiner Zustellung Einspruch einlegen"
+          },
+          "document_date": "2026-12-15",
+          "received_date": "2026-12-17",
+          "sender_kind": "authority",
+          "sender_name": "Kreis Beispielhalde – Straßenverkehrsamt – Bußgeldstelle",
+          "region": "NW",
+          "recipient_region": "NW",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"send_by\":\"2026-12-24\",\"summary\":\"Two weeks after delivery on Thu 17 Dec 2026 (as stated on the letter) is Thu 31 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Thu 31 Dec 2026\",\"date\":\"2026-12-31\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 31 Dec 2026 is a working day, so it stays\",\"date\":\"2026-12-31\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Thu 24 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-15\",\"received_date\":\"2026-12-17\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-01",
+            "nature": "payment",
+            "delivery_rule": "none",
+            "legal_basis": "Zahlungsaufforderung im Bußgeldbescheid",
+            "text": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen unter Angabe des Aktenzeichens."
+          },
+          "document_date": "2026-12-15",
+          "sender_kind": "authority",
+          "sender_name": "Kreis Beispielhalde",
+          "region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-15\",\"weekday\":\"Friday\",\"send_by\":\"2027-01-14\",\"summary\":\"Two weeks after Fri 1 Jan 2027 is Fri 15 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Fri 1 Jan 2027\",\"date\":\"2027-01-01\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Fri 15 Jan 2027\",\"date\":\"2027-01-15\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Fri 15 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-15\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Thu 14 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-14\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-15\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE05416500010003600400"
+        },
+        "result": "{\"iban\":\"DE05 4165 0001 0003 6004 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"41650001\"},\"account_number\":\"0003600400\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

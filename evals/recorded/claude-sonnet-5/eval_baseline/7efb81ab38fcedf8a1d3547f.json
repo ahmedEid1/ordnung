@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6ba53d0d1a1145046ac16981647d7117fa742706d64e87af410adf38c3e17b66\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-D2"
+    ],
+    "prompt_head": "Today is Monday, 2025-12-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:21:35+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2025-11-27\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the Kontenklärung decision\",\"quote\":\"Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.\",\"computation\":\"Letter's own date (Datum) is 27.11.2025 (Thursday); no separate posting date is stated, so posting day = 27.11.2025. As a statutory pension insurer (Deutsche Rentenversicherung Bund), §37 Abs. 2 SGB X applies: delivery is deemed on the 4th day after posting, and this deemed-delivery day is NOT shifted even if it falls on a weekend/holiday. Counting from 27.11.2025 (day 0, not counted): 28.11 (day1, Fri), 29.11 (day2, Sat), 30.11 (day3, Sun), 01.12.2025 (day4, Mon) = deemed delivery (Bekanntgabe) on 01.12.2025. The one-month Widerspruch period (§84 SGG) then runs under §187 Abs.1/§188 Abs.2 BGB from the day after delivery, ending on the day of the following month bearing the same number: 01.12.2025 + 1 month = 01.01.2026. 01.01.2026 (New Year's Day) is a nationwide public holiday, so under §26 Abs.3 SGB X/§193 BGB the deadline shifts to the next working day: Friday 02.01.2026.\",\"due_date\":\"2026-01-02\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"12 150388 B 512\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Muster-Rentenversicherung Bund\",\"warnings\":[\"The letter's address block shows postcode 10709, which is a real Berlin postcode, but the city is given as the fictional placeholder \\\"Musterstadt\\\", so the sender's actual Land could not be confirmed; nationwide holidays were used for the deadline shift, which does not change the result here since 01.01.2026 is a nationwide holiday.\",\"The decision states the 2008–2011 study period cannot be recognized as Anrechnungszeit because proof of the degree was not provided; if the person has that proof, submitting it alongside or instead of a Widerspruch should be considered, though no separate deadline for this submission is stated in the letter.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2025-11-27",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the Kontenklärung decision",
+          "quote": "Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.",
+          "computation": "Letter's own date (Datum) is 27.11.2025 (Thursday); no separate posting date is stated, so posting day = 27.11.2025. As a statutory pension insurer (Deutsche Rentenversicherung Bund), §37 Abs. 2 SGB X applies: delivery is deemed on the 4th day after posting, and this deemed-delivery day is NOT shifted even if it falls on a weekend/holiday. Counting from 27.11.2025 (day 0, not counted): 28.11 (day1, Fri), 29.11 (day2, Sat), 30.11 (day3, Sun), 01.12.2025 (day4, Mon) = deemed delivery (Bekanntgabe) on 01.12.2025. The one-month Widerspruch period (§84 SGG) then runs under §187 Abs.1/§188 Abs.2 BGB from the day after delivery, ending on the day of the following month bearing the same number: 01.12.2025 + 1 month = 01.01.2026. 01.01.2026 (New Year's Day) is a nationwide public holiday, so under §26 Abs.3 SGB X/§193 BGB the deadline shifts to the next working day: Friday 02.01.2026.",
+          "due_date": "2026-01-02",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "12 150388 B 512"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Muster-Rentenversicherung Bund",
+      "warnings": [
+        "The letter's address block shows postcode 10709, which is a real Berlin postcode, but the city is given as the fictional placeholder \"Musterstadt\", so the sender's actual Land could not be confirmed; nationwide holidays were used for the deadline shift, which does not change the result here since 01.01.2026 is a nationwide holiday.",
+        "The decision states the 2008–2011 study period cannot be recognized as Anrechnungszeit because proof of the degree was not provided; if the person has that proof, submitting it alongside or instead of a Widerspruch should be considered, though no separate deadline for this submission is stated in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4148,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 1902,
+      "cost_usd": 0.05195899999999999,
+      "duration_ms": 41525,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"f7b4d769f681f13633f78f761db755766dba032de9eedcd2fa176afbfa52c3e7\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T07:24:16+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[864.3,18.9,5,39.5,927.7],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.\",\"computation\":\"Formal delivery (Postzustellungsurkunde-style): the letter states the delivery date as shown on the envelope, 'Datum der Zustellung laut Umschlag: Samstag, 19.12.2026 (Einlegen in den Briefkasten)'. Per the rule for formal delivery, this envelope date is the delivery day itself, even though it is a Saturday, and no days are added. Under § 187 Abs. 1 BGB the delivery day (Sat 19.12.2026) is not counted; the two-week period (§ 700 Abs. 1, § 339 Abs. 1 ZPO) ends on the same weekday two weeks later (§ 188 Abs. 2 BGB): Sat 02.01.2027. This is a Notfrist under the ZPO, so § 222 ZPO / § 193 BGB apply to move the end off a weekend: Sat 02.01.2027 falls on a Saturday, and Sun 03.01.2027 is also non-working, so the deadline moves to the next working day, Mon 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7735290-0-6\"},{\"label\":\"Rechnung\",\"value\":\"TK-58214\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Amtsgericht Kreidenhusen – Mahngericht\",\"warnings\":[\"The letter states formal service occurred on a Saturday (19.12.2026) via letterbox insertion ('Einlegen in den Briefkasten'); this is consistent with the rules for a documented formal delivery (the envelope date counts even on a Saturday), but the person should check the actual envelope/Zustellungsurkunde to confirm this exact date, since the whole two-week Einspruch deadline depends on it and it is a Notfrist that cannot be extended.\"]}",
+    "data": {
+      "amounts": [
+        864.3,
+        18.9,
+        5,
+        39.5,
+        927.7
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.",
+          "computation": "Formal delivery (Postzustellungsurkunde-style): the letter states the delivery date as shown on the envelope, 'Datum der Zustellung laut Umschlag: Samstag, 19.12.2026 (Einlegen in den Briefkasten)'. Per the rule for formal delivery, this envelope date is the delivery day itself, even though it is a Saturday, and no days are added. Under § 187 Abs. 1 BGB the delivery day (Sat 19.12.2026) is not counted; the two-week period (§ 700 Abs. 1, § 339 Abs. 1 ZPO) ends on the same weekday two weeks later (§ 188 Abs. 2 BGB): Sat 02.01.2027. This is a Notfrist under the ZPO, so § 222 ZPO / § 193 BGB apply to move the end off a weekend: Sat 02.01.2027 falls on a Saturday, and Sun 03.01.2027 is also non-working, so the deadline moves to the next working day, Mon 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7735290-0-6"
+        },
+        {
+          "label": "Rechnung",
+          "value": "TK-58214"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Amtsgericht Kreidenhusen – Mahngericht",
+      "warnings": [
+        "The letter states formal service occurred on a Saturday (19.12.2026) via letterbox insertion ('Einlegen in den Briefkasten'); this is consistent with the rules for a documented formal delivery (the envelope date counts even on a Saturday), but the person should check the actual envelope/Zustellungsurkunde to confirm this exact date, since the whole two-week Einspruch deadline depends on it and it is a Notfrist that cannot be extended."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3753,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2044,
+      "cost_usd": 0.0488638,
+      "duration_ms": 37051,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

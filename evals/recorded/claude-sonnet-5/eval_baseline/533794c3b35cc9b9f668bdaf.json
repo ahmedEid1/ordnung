@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"dde4fb388e637b9c5e287bff4077e7b262ce781ccac2b5e5614b2a68bbb1e282\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T01:55:14+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Travertin Hausverwaltung GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Mieternummer\",\"value\":\"TH-0832-05\"}],\"amounts\":[187.65,2467.65,2280],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay operating cost statement balance (Nachzahlung)\",\"quote\":\"Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.\",\"computation\":\"The letter states an explicit due date of 14.01.2027. Checking the calendar: 2026-12-17 is confirmed a Thursday (per the courier's delivery note). 2027-01-14 is 28 days later, and 28 is a multiple of 7, so it falls on the same weekday, Thursday. Thursday 2027-01-14 is not a Saturday, Sunday, or a public holiday in Baden-Württemberg, so no shift under §193 BGB is needed. Due date remains 2027-01-14.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":187.65},{\"kind\":\"deadline\",\"title\":\"Raise written objections to the 2025 operating cost statement\",\"quote\":\"Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.\",\"computation\":\"The letter documents actual delivery: 'Unser Bote hat dieses Schreiben am Donnerstag, 17.12.2026 um 9:10 Uhr in Ihren Hausbriefkasten gelegt.' Since physical delivery into the tenant's mailbox is proven for that day, receipt occurred on 2026-12-17 (no need for the statutory 3-day-access fiction, as actual delivery is documented). The objection period is 12 months from receipt. Under §188(2) BGB, a period stated in months ends on the day of the last month that bears the same number as the day of the triggering event, i.e. 17.12.2027. 2026-12-17 to 2027-12-17 spans 365 days (2027 is not a leap year); 365 mod 7 = 1, so the weekday shifts by one from Thursday to Friday. Friday 2027-12-17 is not a Saturday, Sunday, or a Baden-Württemberg public holiday, so no adjustment under §193 BGB is required. Final day for the objection: 2027-12-17.\",\"due_date\":\"2027-12-17\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Travertin Hausverwaltung GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Mieternummer",
+          "value": "TH-0832-05"
+        }
+      ],
+      "amounts": [
+        187.65,
+        2467.65,
+        2280
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay operating cost statement balance (Nachzahlung)",
+          "quote": "Bitte überweisen Sie den Nachzahlungsbetrag von 187,65 € bis zum 14.01.2027 auf unser unten angegebenes Konto und geben Sie dabei Ihre Mieternummer an.",
+          "computation": "The letter states an explicit due date of 14.01.2027. Checking the calendar: 2026-12-17 is confirmed a Thursday (per the courier's delivery note). 2027-01-14 is 28 days later, and 28 is a multiple of 7, so it falls on the same weekday, Thursday. Thursday 2027-01-14 is not a Saturday, Sunday, or a public holiday in Baden-Württemberg, so no shift under §193 BGB is needed. Due date remains 2027-01-14.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": 187.65
+        },
+        {
+          "kind": "deadline",
+          "title": "Raise written objections to the 2025 operating cost statement",
+          "quote": "Einwände gegen die Abrechnung können Sie innerhalb von zwölf Monaten, nachdem Sie die Abrechnung erhalten haben, schriftlich bei uns geltend machen.",
+          "computation": "The letter documents actual delivery: 'Unser Bote hat dieses Schreiben am Donnerstag, 17.12.2026 um 9:10 Uhr in Ihren Hausbriefkasten gelegt.' Since physical delivery into the tenant's mailbox is proven for that day, receipt occurred on 2026-12-17 (no need for the statutory 3-day-access fiction, as actual delivery is documented). The objection period is 12 months from receipt. Under §188(2) BGB, a period stated in months ends on the day of the last month that bears the same number as the day of the triggering event, i.e. 17.12.2027. 2026-12-17 to 2027-12-17 spans 365 days (2027 is not a leap year); 365 mod 7 = 1, so the weekday shifts by one from Thursday to Friday. Friday 2027-12-17 is not a Saturday, Sunday, or a Baden-Württemberg public holiday, so no adjustment under §193 BGB is required. Final day for the objection: 2027-12-17.",
+          "due_date": "2027-12-17",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2969,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2231,
+      "cost_usd": 0.0393636,
+      "duration_ms": 26880,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

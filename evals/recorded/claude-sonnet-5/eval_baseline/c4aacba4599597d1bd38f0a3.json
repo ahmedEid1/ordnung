@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"5af156686898245263dda5b97f53a5f93515314cabb4f49d25afaac15ab4aba3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-09-06\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-invoice_relative-B1"
+    ],
+    "prompt_head": "Today is Saturday, 2025-09-06 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T10:59:05+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Zahnarztpraxis Dr. Beispiel\",\"document_date\":\"2025-09-04\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"PL-25-0913\"},{\"label\":\"Kundennummer\",\"value\":\"Pat. 4471\"}],\"amounts\":[197.93],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay dental invoice\",\"quote\":\"Bitte begleichen Sie den Rechnungsbetrag spätestens 30 Tage nach dem Rechnungsdatum auf das unten angegebene Konto.\",\"computation\":\"The invoice date 2025-09-04 (Thursday) is the event that starts the 30-day payment period. Under §187 Abs. 1 BGB the day of the triggering event is not counted, so the period begins on 2025-09-05. Counting 30 calendar days forward from that start gives 2025-10-05 (Sunday) as the 30th day after the invoice date. This is a private payment deadline, so §193 BGB applies: since the last day falls on a Sunday, the deadline moves to the next working day, Monday 2025-10-06.\",\"due_date\":\"2025-10-06\",\"confidence\":\"high\",\"amount\":197.93}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Zahnarztpraxis Dr. Beispiel",
+      "document_date": "2025-09-04",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "PL-25-0913"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "Pat. 4471"
+        }
+      ],
+      "amounts": [
+        197.93
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay dental invoice",
+          "quote": "Bitte begleichen Sie den Rechnungsbetrag spätestens 30 Tage nach dem Rechnungsdatum auf das unten angegebene Konto.",
+          "computation": "The invoice date 2025-09-04 (Thursday) is the event that starts the 30-day payment period. Under §187 Abs. 1 BGB the day of the triggering event is not counted, so the period begins on 2025-09-05. Counting 30 calendar days forward from that start gives 2025-10-05 (Sunday) as the 30th day after the invoice date. This is a private payment deadline, so §193 BGB applies: since the last day falls on a Sunday, the deadline moves to the next working day, Monday 2025-10-06.",
+          "due_date": "2025-10-06",
+          "confidence": "high",
+          "amount": 197.93
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2138,
+      "cache_read_tokens": 30508,
+      "cache_creation_tokens": 3361,
+      "cost_usd": 0.0409336,
+      "duration_ms": 18731,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

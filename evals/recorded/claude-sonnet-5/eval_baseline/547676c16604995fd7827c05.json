@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"463442c943317258fb24546a3c500b7dc86ec0f313367d184b1775919ccb71d7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:15:17+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"task\",\"title\":\"Submit itemized bill from clinic\",\"quote\":\"Please send the itemized bill by 01/19/2027.\",\"computation\":\"The letter states the deadline as an explicit calendar date in US MM/DD/YYYY format: 01/19/2027. No period calculation is needed; this date is simply taken as given. The sender is a US company (Hartford, CT, USA), so German delivery-fiction rules (e.g. Zugangsfiktion for German authorities) do not apply. 2027-01-19 falls on a Tuesday, not a weekend or German holiday, so no shift is required.\",\"due_date\":\"2027-01-19\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"expiry\",\"title\":\"Deadline to reopen claim if not resolved in time\",\"quote\":\"If it has not reached us by then, we will close the claim; you can reopen it within twelve months of the date of service.\",\"computation\":\"The 'date of service' is given earlier in the letter as 11/28/2026 (treatment in Boston). Twelve months from 2026-11-28 is 2027-11-28. This is a contractual/company-set period, not a German statutory period, so BGB counting rules do not apply; the twelve-month period runs from the service date to the same calendar date the following year.\",\"due_date\":\"2027-11-28\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"insurance\",\"references\":[{\"label\":\"Claim no.\",\"value\":\"PHP-26-55810\"},{\"label\":\"Member ID\",\"value\":\"TM-0098 4417\"}],\"remedy_type\":\"none\",\"sender_name\":\"Example Patchwork Health Plans Inc.\",\"warnings\":[\"This is a US-based travel medical insurer (Hartford, CT, USA), not a German company, so standard German delivery and deadline-counting rules do not apply; the deadlines above are taken literally from the letter's own dates.\",\"The 'reopen within twelve months' deadline depends on the date of service (11/28/2026) rather than a clearly stated rule for what happens after the claim is closed, so double-check the insurer's actual policy terms for reopening a closed claim.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit itemized bill from clinic",
+          "quote": "Please send the itemized bill by 01/19/2027.",
+          "computation": "The letter states the deadline as an explicit calendar date in US MM/DD/YYYY format: 01/19/2027. No period calculation is needed; this date is simply taken as given. The sender is a US company (Hartford, CT, USA), so German delivery-fiction rules (e.g. Zugangsfiktion for German authorities) do not apply. 2027-01-19 falls on a Tuesday, not a weekend or German holiday, so no shift is required.",
+          "due_date": "2027-01-19",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "expiry",
+          "title": "Deadline to reopen claim if not resolved in time",
+          "quote": "If it has not reached us by then, we will close the claim; you can reopen it within twelve months of the date of service.",
+          "computation": "The 'date of service' is given earlier in the letter as 11/28/2026 (treatment in Boston). Twelve months from 2026-11-28 is 2027-11-28. This is a contractual/company-set period, not a German statutory period, so BGB counting rules do not apply; the twelve-month period runs from the service date to the same calendar date the following year.",
+          "due_date": "2027-11-28",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "insurance",
+      "references": [
+        {
+          "label": "Claim no.",
+          "value": "PHP-26-55810"
+        },
+        {
+          "label": "Member ID",
+          "value": "TM-0098 4417"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Example Patchwork Health Plans Inc.",
+      "warnings": [
+        "This is a US-based travel medical insurer (Hartford, CT, USA), not a German company, so standard German delivery and deadline-counting rules do not apply; the deadlines above are taken literally from the letter's own dates.",
+        "The 'reopen within twelve months' deadline depends on the date of service (11/28/2026) rather than a clearly stated rule for what happens after the claim is closed, so double-check the insurer's actual policy terms for reopening a closed claim."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1789,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1623,
+      "cost_usd": 0.0251316,
+      "duration_ms": 17515,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

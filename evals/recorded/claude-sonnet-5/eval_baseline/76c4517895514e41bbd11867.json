@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6135c7903759fd21ce93f19f402bafee82d2f6f55349f88748fcc92ac7448a97\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:00:32+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"appointment\",\"sender_name\":\"Autowerkstatt Beispieltweed\",\"document_date\":\"2026-12-19\",\"remedy_type\":\"none\",\"items\":[{\"kind\":\"appointment\",\"title\":\"HU and oil change appointment\",\"quote\":\"wie am Telefon besprochen, haben wir Ihren Wagen für die Hauptuntersuchung und den Ölwechsel eingeplant: Samstag, 09.01.2027, 08:15 Uhr.\",\"computation\":\"The letter states the appointment date and time directly: Saturday, 09.01.2027, 08:15. No calculation needed, date is taken as printed.\",\"due_date\":\"2027-01-09\",\"confidence\":\"high\",\"amount\":null}],\"references\":[{\"label\":\"Auftrag\",\"value\":\"W-26-3318\"},{\"label\":\"Kennzeichen\",\"value\":\"SB-JM 411\"}],\"warnings\":[]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "appointment",
+      "sender_name": "Autowerkstatt Beispieltweed",
+      "document_date": "2026-12-19",
+      "remedy_type": "none",
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "HU and oil change appointment",
+          "quote": "wie am Telefon besprochen, haben wir Ihren Wagen für die Hauptuntersuchung und den Ölwechsel eingeplant: Samstag, 09.01.2027, 08:15 Uhr.",
+          "computation": "The letter states the appointment date and time directly: Saturday, 09.01.2027, 08:15. No calculation needed, date is taken as printed.",
+          "due_date": "2027-01-09",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "references": [
+        {
+          "label": "Auftrag",
+          "value": "W-26-3318"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "SB-JM 411"
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 484,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1752,
+      "cost_usd": 0.0125976,
+      "duration_ms": 4267,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

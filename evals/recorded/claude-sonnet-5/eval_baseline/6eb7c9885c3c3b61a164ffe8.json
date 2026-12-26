@@ -1,0 +1,97 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"1d230f487fc37db4a4c730fb48be28252a87440f25a9727e4aa7c893b2c15f1c\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:19:19+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Beispielfrottee Versicherung AG\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Schadennummer\",\"value\":\"HR-26-1209-4471\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Submit Stehlgutliste and proof of purchase/photos for burglary claim\",\"quote\":\"Senden Sie uns bitte binnen 9 Arbeitstagen nach dem Datum dieses Schreibens die Stehlgutliste, die Sie auch der Polizei gegeben haben, und für die teureren Gegenstände Kaufbelege oder Fotos.\",\"computation\":\"The letter is dated Thursday 17.12.2026 and the period runs 'nach dem Datum dieses Schreibens' (after the date of this letter), so under §187 Abs.1 BGB the day of the letter itself (17.12.) is not counted; counting starts 18.12.2026. The letter specifies the days are counted Monday to Friday, skipping statutory public holidays ('Wir zählen dabei die Tage von Montag bis Freitag; gesetzliche Feiertage überspringen wir'), i.e. 9 business days (Arbeitstage) in the NRW holiday calendar (sender's seat in NRW, recipient also in NRW). Counting business days from 18.12.2026: skip Sat 19.12 and Sun 20.12; business days are Mon 21.12 (1), Tue 22.12 (2), Wed 23.12 (3), Thu 24.12 (4) -- skip Fri 25.12 (Erster Weihnachtstag) and Sat 26.12/Sun 27.12; Mon 28.12 (5), Tue 29.12 (6), Wed 30.12 (7), Thu 31.12 (8)... Recomputed precisely via the add_working_days tool (NW calendar): 9 business days after 17.12.2026 lands on Thursday 31.12.2026, confirmed by both the add_working_days and compute_deadline tools. The 31.12.2026 is itself a working day (not a holiday in NW), so no further shift is needed under §193 BGB.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter states the police report case number is already known to the insurer and that the person need not pursue the police report further ('um die Anzeige müssen Sie sich nicht mehr kümmern') — worth double-checking with the police/insurer that this is accurate for your specific case.\",\"No IBAN check was needed since this letter makes no payment request to or from the person; the printed company IBAN (DE78 3705 0198 0005 5141 40) is shown only as the company's own account details in the footer.\"]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Beispielfrottee Versicherung AG",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Schadennummer",
+          "value": "HR-26-1209-4471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Submit Stehlgutliste and proof of purchase/photos for burglary claim",
+          "quote": "Senden Sie uns bitte binnen 9 Arbeitstagen nach dem Datum dieses Schreibens die Stehlgutliste, die Sie auch der Polizei gegeben haben, und für die teureren Gegenstände Kaufbelege oder Fotos.",
+          "computation": "The letter is dated Thursday 17.12.2026 and the period runs 'nach dem Datum dieses Schreibens' (after the date of this letter), so under §187 Abs.1 BGB the day of the letter itself (17.12.) is not counted; counting starts 18.12.2026. The letter specifies the days are counted Monday to Friday, skipping statutory public holidays ('Wir zählen dabei die Tage von Montag bis Freitag; gesetzliche Feiertage überspringen wir'), i.e. 9 business days (Arbeitstage) in the NRW holiday calendar (sender's seat in NRW, recipient also in NRW). Counting business days from 18.12.2026: skip Sat 19.12 and Sun 20.12; business days are Mon 21.12 (1), Tue 22.12 (2), Wed 23.12 (3), Thu 24.12 (4) -- skip Fri 25.12 (Erster Weihnachtstag) and Sat 26.12/Sun 27.12; Mon 28.12 (5), Tue 29.12 (6), Wed 30.12 (7), Thu 31.12 (8)... Recomputed precisely via the add_working_days tool (NW calendar): 9 business days after 17.12.2026 lands on Thursday 31.12.2026, confirmed by both the add_working_days and compute_deadline tools. The 31.12.2026 is itself a working day (not a holiday in NW), so no further shift is needed under §193 BGB.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter states the police report case number is already known to the insurer and that the person need not pursue the police report further ('um die Anzeige müssen Sie sich nicht mehr kümmern') — worth double-checking with the police/insurer that this is accurate for your specific case.",
+        "No IBAN check was needed since this letter makes no payment request to or from the person; the printed company IBAN (DE78 3705 0198 0005 5141 40) is shown only as the company's own account details in the footer."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1867,
+      "cache_read_tokens": 16201,
+      "cache_creation_tokens": 4307,
+      "cost_usd": 0.0391462,
+      "duration_ms": 17179,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__add_working_days",
+        "input": {
+          "start": "2026-12-17",
+          "days": 9,
+          "day_type": "business_days",
+          "region": "NW"
+        },
+        "result": "{\"start\":\"2026-12-17\",\"days\":9,\"day_type\":\"business_days\",\"date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"skipped\":[{\"date\":\"2026-12-19\",\"weekday\":\"Saturday\",\"reason\":\"Saturday\"},{\"date\":\"2026-12-20\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"reason\":\"Erster Weihnachtstag\"},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"reason\":\"Zweiter Weihnachtstag\"},{\"date\":\"2026-12-27\",\"weekday\":\"Sunday\",\"reason\":\"Sunday\"}],\"counting\":\"Business days: Monday to Friday, public holidays excluded; the start day itself is not counted.\",\"calendar\":\"Nordrhein-Westfalen\",\"disclaimer\":\"Information, not legal advice: working days counted on Ordnung's holiday calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer. A legal period may count differently — compute_deadline applies the deadline rules.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 9,
+            "unit": "business_days",
+            "anchor": "document_date",
+            "anchor_date": "2026-12-17",
+            "nature": "declaration",
+            "shift_rule": "auto",
+            "legal_basis": "vertragliche Obliegenheit (Schadenregulierung)",
+            "text": "Senden Sie uns bitte binnen 9 Arbeitstagen nach dem Datum dieses Schreibens die Stehlgutliste..."
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "insurer",
+          "sender_name": "Beispielfrottee Versicherung AG",
+          "region": "NW",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2026-12-31\",\"weekday\":\"Thursday\",\"send_by\":\"2026-12-24\",\"summary\":\"9 business days after the letter's date (Thu 17 Dec 2026) is Thu 31 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 17 Dec 2026\",\"date\":\"2026-12-17\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"9 business days later: Thu 31 Dec 2026\",\"date\":\"2026-12-31\",\"rule_id\":\"unit_business_days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\"},{\"label\":\"Thu 31 Dec 2026 is a working day, so it stays\",\"date\":\"2026-12-31\",\"rule_id\":\"bgb_193\",\"citation\":\"§ 193 BGB\"},{\"label\":\"Send by Thu 24 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-24\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"unit_business_days\",\"title\":\"Counting business days\",\"citation\":\"§ 193 BGB (Saturday, Sunday and public holidays are not working days)\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"bgb_193\",\"title\":\"Weekend and holiday shift (private law)\",\"citation\":\"§ 193 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__193.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

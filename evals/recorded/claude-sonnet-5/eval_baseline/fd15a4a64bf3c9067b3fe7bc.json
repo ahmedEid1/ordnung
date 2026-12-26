@@ -1,0 +1,84 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"cdcdc0a434ae55e38111edd0ac451b723f37d1006a09e2445f7076d8ff42e92e\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T04:43:46+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Basaltkiez\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-3318462-0-4\"},{\"label\":\"Rechnung\",\"value\":\"FB-7713\"},{\"label\":\"Rechnung\",\"value\":\"FB-7790\"}],\"amounts\":[1540.04],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the total claimed amount to the creditor\",\"quote\":\"Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.\",\"computation\":\"Service was by Ersatzzustellung; the letter states the postal server noted the delivery date on the envelope: 'Ersatzzustellung am Dienstag, 22.12.2026 ... der Zusteller hat das Datum auf dem Umschlag vermerkt.' Under the formal-delivery rule, the date noted on the envelope is the deemed delivery day itself, with no days added (not the 4-day rule, since formal service applies). So service date = Tuesday, 22.12.2026. The two-week period to pay or object under § 692 Abs. 1 Nr. 3, § 694 ZPO runs from this service date, not counting the day of service itself (§ 187 Abs. 1 BGB, § 222 Abs. 1 ZPO): two weeks on the same weekday (Tuesday) later = Tuesday, 05.01.2027. Checking Berlin public holidays and weekends for that date: 5 January 2027 is a Tuesday and not a Berlin public holiday, so the deadline does not shift under § 222 ZPO/§ 193 BGB.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":1540.04},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) against the payment order with the court\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.\",\"computation\":\"Same statutory two-week period as the payment obligation (§ 692 Abs. 1 Nr. 3, § 694 ZPO), running from the formal service date noted on the envelope (Tuesday, 22.12.2026, per the Ersatzzustellung rule — the envelope date counts directly, no days added). Day of service not counted (§ 187 Abs. 1 BGB); two weeks later, same weekday, is Tuesday, 05.01.2027. That day is not a weekend or Berlin public holiday, so no shift under § 222 ZPO/§ 193 BGB applies.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The two-week deadline (05.01.2027) is a court deadline computed from the delivery date noted on the envelope by the postal server during substitute service (Ersatzzustellung); confidence is capped at medium per the rules for court deadlines.\",\"The order was issued solely on the creditor's own assertions and the court has not examined whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.') — the recipient should verify the underlying invoices FB-7713 and FB-7790 before deciding whether to pay or object.\",\"If neither payment nor objection is made in time, the creditor may apply for a Vollstreckungsbescheid (enforcement order), which could lead to seizure of the business account or cash takings — act before the 05.01.2027 deadline.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Basaltkiez",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-3318462-0-4"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7713"
+        },
+        {
+          "label": "Rechnung",
+          "value": "FB-7790"
+        }
+      ],
+      "amounts": [
+        1540.04
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the total claimed amount to the creditor",
+          "quote": "Halten Sie die Forderung für begründet, zahlen Sie in dieser Zeit den Gesamtbetrag und die weiter anfallenden Zinsen unmittelbar an die Antragstellerin.",
+          "computation": "Service was by Ersatzzustellung; the letter states the postal server noted the delivery date on the envelope: 'Ersatzzustellung am Dienstag, 22.12.2026 ... der Zusteller hat das Datum auf dem Umschlag vermerkt.' Under the formal-delivery rule, the date noted on the envelope is the deemed delivery day itself, with no days added (not the 4-day rule, since formal service applies). So service date = Tuesday, 22.12.2026. The two-week period to pay or object under § 692 Abs. 1 Nr. 3, § 694 ZPO runs from this service date, not counting the day of service itself (§ 187 Abs. 1 BGB, § 222 Abs. 1 ZPO): two weeks on the same weekday (Tuesday) later = Tuesday, 05.01.2027. Checking Berlin public holidays and weekends for that date: 5 January 2027 is a Tuesday and not a Berlin public holiday, so the deadline does not shift under § 222 ZPO/§ 193 BGB.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": 1540.04
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) against the payment order with the court",
+          "quote": "Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.",
+          "computation": "Same statutory two-week period as the payment obligation (§ 692 Abs. 1 Nr. 3, § 694 ZPO), running from the formal service date noted on the envelope (Tuesday, 22.12.2026, per the Ersatzzustellung rule — the envelope date counts directly, no days added). Day of service not counted (§ 187 Abs. 1 BGB); two weeks later, same weekday, is Tuesday, 05.01.2027. That day is not a weekend or Berlin public holiday, so no shift under § 222 ZPO/§ 193 BGB applies.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The two-week deadline (05.01.2027) is a court deadline computed from the delivery date noted on the envelope by the postal server during substitute service (Ersatzzustellung); confidence is capped at medium per the rules for court deadlines.",
+        "The order was issued solely on the creditor's own assertions and the court has not examined whether the claim is actually justified ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.') — the recipient should verify the underlying invoices FB-7713 and FB-7790 before deciding whether to pay or object.",
+        "If neither payment nor objection is made in time, the creditor may apply for a Vollstreckungsbescheid (enforcement order), which could lead to seizure of the business account or cash takings — act before the 05.01.2027 deadline."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6021,
+      "cache_read_tokens": 33974,
+      "cache_creation_tokens": 7070,
+      "cost_usd": 0.0952928,
+      "duration_ms": 52530,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"0b61646ac28280c6e0332ca43dfec19a275af239ac49c46211f557f3fa1bbb14\",\"language\":\"en\",\"pages\":[[1,\"transcript\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_1dgp8tp2ga0c"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- Ausländerbehörde Musterstadt (immigration_office)\n- Beitragsservice Musterstadt (public_broadcaster)\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (tel"
+  },
+  "response": {
+    "text": "{\"area\":\"other\",\"case_title\":\"Examplian Passport – Sam Rivera\",\"kind\":\"identity_document\",\"language\":\"en\",\"document_date\":\"2017-02-11\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"Ministry of Interior\",\"kind\":\"authority\",\"address\":null,\"email\":null,\"phone\":null,\"website\":null,\"identifiers\":[]},\"references\":[{\"label\":\"Passport No. (N° du passeport)\",\"value\":\"X1234567\"}],\"key_facts\":[{\"label\":\"Passport number (N° du passeport)\",\"value\":\"X1234567\",\"quote\":\"X1234567\"},{\"label\":\"Nationality (Nationalité)\",\"value\":\"EXAMPLIAN\",\"quote\":\"EXAMPLIAN\"},{\"label\":\"Date of birth (Date de naissance)\",\"value\":\"14 MAR 2000\",\"quote\":\"14 MAR / MARS 2000\"},{\"label\":\"Place of birth (Lieu de naissance)\",\"value\":\"EXAMPLIA CITY\",\"quote\":\"EXAMPLIA CITY\"},{\"label\":\"Date of issue (Date de délivrance)\",\"value\":\"11 FEB 2017\",\"quote\":\"11 FEB / FÉV 2017\"},{\"label\":\"Date of expiry (Date d'expiration)\",\"value\":\"10 FEB 2027\",\"quote\":\"10 FEB / FÉV 2027\"}],\"items\":[{\"kind\":\"expiry\",\"title\":\"Passport expiry\",\"action\":\"Renew the passport before it expires\",\"consequence\":\"The passport will no longer be valid for travel or as an identity document after this date\",\"amount\":null,\"currency\":null,\"direction\":null,\"location\":null,\"priority\":\"normal\",\"quote\":\"10 FEB / FÉV 2027\",\"date\":{\"type\":\"fixed\",\"date\":\"2027-02-10\",\"text\":\"10 FEB / FÉV 2027\",\"nature\":\"other\",\"shift_rule\":\"none\",\"anchor\":null,\"anchor_date\":null,\"amount\":null,\"unit\":null,\"day_of_month\":null,\"time\":null,\"delivery_rule\":\"none\",\"legal_basis\":null},\"recurrence\":null}],\"contract\":null,\"change\":null,\"payment\":null,\"remedy\":{\"type\":\"none\",\"addressee\":null,\"period_text\":null,\"form_text\":null,\"quote\":null},\"high_stakes_kind\":null,\"urgency\":\"low\",\"tax_relevant\":false,\"tax_note\":null,\"warnings\":[],\"title\":\"Examplian Passport\",\"summary\":\"This is Sam Rivera's passport (No. X1234567), issued by the Republic of Examplia's Ministry of Interior on 11 February 2017 and valid until 10 February 2027.\",\"explanation\":\"This is a scan of your own passport, used as proof of identity and nationality. No action is needed right now, but keep in mind it expires on 10 February 2027 — plan to renew it with your country's authorities well before that date so you are not left without a valid travel document or ID, which could also affect residence or visa matters in Germany. Keep the document safe and make copies for your records.\"}",
+    "data": {
+      "area": "other",
+      "case_title": "Examplian Passport – Sam Rivera",
+      "kind": "identity_document",
+      "language": "en",
+      "document_date": "2017-02-11",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "Ministry of Interior",
+        "kind": "authority",
+        "address": null,
+        "email": null,
+        "phone": null,
+        "website": null,
+        "identifiers": []
+      },
+      "references": [
+        {
+          "label": "Passport No. (N° du passeport)",
+          "value": "X1234567"
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Passport number (N° du passeport)",
+          "value": "X1234567",
+          "quote": "X1234567"
+        },
+        {
+          "label": "Nationality (Nationalité)",
+          "value": "EXAMPLIAN",
+          "quote": "EXAMPLIAN"
+        },
+        {
+          "label": "Date of birth (Date de naissance)",
+          "value": "14 MAR 2000",
+          "quote": "14 MAR / MARS 2000"
+        },
+        {
+          "label": "Place of birth (Lieu de naissance)",
+          "value": "EXAMPLIA CITY",
+          "quote": "EXAMPLIA CITY"
+        },
+        {
+          "label": "Date of issue (Date de délivrance)",
+          "value": "11 FEB 2017",
+          "quote": "11 FEB / FÉV 2017"
+        },
+        {
+          "label": "Date of expiry (Date d'expiration)",
+          "value": "10 FEB 2027",
+          "quote": "10 FEB / FÉV 2027"
+        }
+      ],
+      "items": [
+        {
+          "kind": "expiry",
+          "title": "Passport expiry",
+          "action": "Renew the passport before it expires",
+          "consequence": "The passport will no longer be valid for travel or as an identity document after this date",
+          "amount": null,
+          "currency": null,
+          "direction": null,
+          "location": null,
+          "priority": "normal",
+          "quote": "10 FEB / FÉV 2027",
+          "date": {
+            "type": "fixed",
+            "date": "2027-02-10",
+            "text": "10 FEB / FÉV 2027",
+            "nature": "other",
+            "shift_rule": "none",
+            "anchor": null,
+            "anchor_date": null,
+            "amount": null,
+            "unit": null,
+            "day_of_month": null,
+            "time": null,
+            "delivery_rule": "none",
+            "legal_basis": null
+          },
+          "recurrence": null
+        }
+      ],
+      "contract": null,
+      "change": null,
+      "payment": null,
+      "remedy": {
+        "type": "none",
+        "addressee": null,
+        "period_text": null,
+        "form_text": null,
+        "quote": null
+      },
+      "high_stakes_kind": null,
+      "urgency": "low",
+      "tax_relevant": false,
+      "tax_note": null,
+      "warnings": [],
+      "title": "Examplian Passport",
+      "summary": "This is Sam Rivera's passport (No. X1234567), issued by the Republic of Examplia's Ministry of Interior on 11 February 2017 and valid until 10 February 2027.",
+      "explanation": "This is a scan of your own passport, used as proof of identity and nationality. No action is needed right now, but keep in mind it expires on 10 February 2027 — plan to renew it with your country's authorities well before that date so you are not left without a valid travel document or ID, which could also affect residence or visa matters in Germany. Keep the document safe and make copies for your records."
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2791,
+      "cache_read_tokens": 10545,
+      "cache_creation_tokens": 1795,
+      "cost_usd": 0.037203,
+      "duration_ms": 26024,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

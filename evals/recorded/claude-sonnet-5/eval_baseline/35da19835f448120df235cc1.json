@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"ce1cc4f7e1682cf6ee3fa12fa3ec769d54570d2bce2c3d5944dd89862de11c05\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-conflicting_dates-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T05:03:57+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"insurance\",\"sender_name\":\"Turmalin Versicherung AG\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"TV-HH 44 718 302\"}],\"amounts\":[312.84],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay annual insurance premium\",\"quote\":\"Bitte überweisen Sie den Jahresbeitrag bis zum 15. Januar 2027.\",\"computation\":\"The letter states two different dates for the same payment: the body text asks for payment 'bis zum 15. Januar 2027', while the 'Zahlungsinformation' box below states 'fällig am 01.02.2027'. These two statements are contradictory. Following the rule to use the earliest plausible date when a letter contradicts itself, the due date is set to 2027-01-15 (a Friday, no weekend/holiday adjustment needed since it is a calendar date fixed by the sender, not a statutory period).\",\"due_date\":\"2027-01-15\",\"confidence\":\"medium\",\"amount\":312.84}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter gives two different dates for the same annual-premium payment: the body text says 'bis zum 15. Januar 2027' while the Zahlungsinformation box says 'fällig am 01.02.2027'; the earlier date (2027-01-15) was used to be safe, but you should contact Turmalin Versicherung AG to confirm which date actually applies.\",\"The IBAN DE57 3704 0044 0008 6001 21 is a structurally valid German IBAN, but this only confirms its format — verify the payee name matches 'Turmalin Versicherung AG' before paying (Empfängerüberprüfung).\"]}",
+    "data": {
+      "kind": "insurance",
+      "sender_name": "Turmalin Versicherung AG",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "TV-HH 44 718 302"
+        }
+      ],
+      "amounts": [
+        312.84
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay annual insurance premium",
+          "quote": "Bitte überweisen Sie den Jahresbeitrag bis zum 15. Januar 2027.",
+          "computation": "The letter states two different dates for the same payment: the body text asks for payment 'bis zum 15. Januar 2027', while the 'Zahlungsinformation' box below states 'fällig am 01.02.2027'. These two statements are contradictory. Following the rule to use the earliest plausible date when a letter contradicts itself, the due date is set to 2027-01-15 (a Friday, no weekend/holiday adjustment needed since it is a calendar date fixed by the sender, not a statutory period).",
+          "due_date": "2027-01-15",
+          "confidence": "medium",
+          "amount": 312.84
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter gives two different dates for the same annual-premium payment: the body text says 'bis zum 15. Januar 2027' while the Zahlungsinformation box says 'fällig am 01.02.2027'; the earlier date (2027-01-15) was used to be safe, but you should contact Turmalin Versicherung AG to confirm which date actually applies.",
+        "The IBAN DE57 3704 0044 0008 6001 21 is a structurally valid German IBAN, but this only confirms its format — verify the payee name matches 'Turmalin Versicherung AG' before paying (Empfängerüberprüfung)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1838,
+      "cache_read_tokens": 16187,
+      "cache_creation_tokens": 2807,
+      "cost_usd": 0.0328534,
+      "duration_ms": 17336,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE57 3704 0044 0008 6001 21"
+        },
+        "result": "{\"iban\":\"DE57 3704 0044 0008 6001 21\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"37040044\"},\"account_number\":\"0008600121\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

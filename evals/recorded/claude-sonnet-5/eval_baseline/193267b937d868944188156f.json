@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a2e2c8f2c430e18ff42b9cec40eb8bf82181c17b3caf28fe592b856b93be96ce\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:40:43+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Musterspindel Robotics GmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Employee ID\",\"value\":\"MR-1471\"}],\"amounts\":[],\"items\":[{\"kind\":\"milestone\",\"title\":\"Start of employment\",\"quote\":\"We are delighted that you will join our controls team on 4 January 2027.\",\"computation\":\"The letter states the start date directly as a calendar date; no counting needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Upload payroll documents (tax ID, social insurance number, health insurer confirmation, bank details)\",\"quote\":\"Please upload your tax identification number, your social insurance number, a confirmation from your health insurer and your bank details to the onboarding portal within 10 days of the date of this letter.\",\"computation\":\"Private sender (employer); period counted from the letter's own date under §187 Abs. 1 BGB (day of the triggering event, 21 Dec 2026, not counted). Counting 10 calendar days: 22,23,24,25,26,27,28,29,30,31 Dec 2026 → day 10 = 31 Dec 2026. 31 Dec 2026 is a Thursday, not a Saturday/Sunday/public holiday in NW, so no shift under §193 BGB is required.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Musterspindel Robotics GmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Employee ID",
+          "value": "MR-1471"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Start of employment",
+          "quote": "We are delighted that you will join our controls team on 4 January 2027.",
+          "computation": "The letter states the start date directly as a calendar date; no counting needed.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Upload payroll documents (tax ID, social insurance number, health insurer confirmation, bank details)",
+          "quote": "Please upload your tax identification number, your social insurance number, a confirmation from your health insurer and your bank details to the onboarding portal within 10 days of the date of this letter.",
+          "computation": "Private sender (employer); period counted from the letter's own date under §187 Abs. 1 BGB (day of the triggering event, 21 Dec 2026, not counted). Counting 10 calendar days: 22,23,24,25,26,27,28,29,30,31 Dec 2026 → day 10 = 31 Dec 2026. 31 Dec 2026 is a Thursday, not a Saturday/Sunday/public holiday in NW, so no shift under §193 BGB is required.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2560,
+      "cache_read_tokens": 33165,
+      "cache_creation_tokens": 3586,
+      "cost_usd": 0.046585,
+      "duration_ms": 22438,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a668f06eb6a12f970a7cbc7a9db45dc8ce40f4376512324aa50a0608d9e654f0\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:45:19+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Berlin Beispielnephrit\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"96402//0120558\"}],\"amounts\":[1487.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against benefit decision\",\"quote\":\"Widerspruch ist zulässig binnen eines Monats ab Bekanntgabe, schriftlich oder zur Niederschrift beim Jobcenter Berlin Beispielnephrit.\",\"computation\":\"Letter dated (and assumed posted) 18.12.2026 (Friday). 'Bekanntgabe bei Versand mit der Post: am vierten Tag nach dem Tag der Aufgabe zur Post' (current §37 Abs.2 SGB X, 4-day fiction). Counting from 18.12.: +1=19.12 (Sat), +2=20.12 (Sun), +3=21.12 (Mon), +4=22.12.2026 (Tue) → this is a working day, so no further shift; Bekanntgabe = 22.12.2026. One-month Widerspruchsfrist: per §187 Abs.1 BGB the day of the triggering event (22.12.) is not counted, period runs from 23.12.2026; per §188 Abs.2 BGB a month-period ends on the day of the following month bearing the same number as the day of the event (22) → 22.01.2027. 22.01.2027 is a Friday, not a Berlin public holiday, so it stands as the deadline.\",\"due_date\":\"2027-01-22\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The exact date on which the letter was handed to the post (Aufgabe zur Post) is not separately stated; it was assumed equal to the Bescheid date (18.12.2026), which slightly lowers confidence in the computed Widerspruch deadline.\",\"This is a favourable continuation decision (Weiterbewilligung) with no payment action required from the recipient; the only deadline found is the standard Widerspruchsfrist.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Berlin Beispielnephrit",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "96402//0120558"
+        }
+      ],
+      "amounts": [
+        1487.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against benefit decision",
+          "quote": "Widerspruch ist zulässig binnen eines Monats ab Bekanntgabe, schriftlich oder zur Niederschrift beim Jobcenter Berlin Beispielnephrit.",
+          "computation": "Letter dated (and assumed posted) 18.12.2026 (Friday). 'Bekanntgabe bei Versand mit der Post: am vierten Tag nach dem Tag der Aufgabe zur Post' (current §37 Abs.2 SGB X, 4-day fiction). Counting from 18.12.: +1=19.12 (Sat), +2=20.12 (Sun), +3=21.12 (Mon), +4=22.12.2026 (Tue) → this is a working day, so no further shift; Bekanntgabe = 22.12.2026. One-month Widerspruchsfrist: per §187 Abs.1 BGB the day of the triggering event (22.12.) is not counted, period runs from 23.12.2026; per §188 Abs.2 BGB a month-period ends on the day of the following month bearing the same number as the day of the event (22) → 22.01.2027. 22.01.2027 is a Friday, not a Berlin public holiday, so it stands as the deadline.",
+          "due_date": "2027-01-22",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The exact date on which the letter was handed to the post (Aufgabe zur Post) is not separately stated; it was assumed equal to the Bescheid date (18.12.2026), which slightly lowers confidence in the computed Widerspruch deadline.",
+        "This is a favourable continuation decision (Weiterbewilligung) with no payment action required from the recipient; the only deadline found is the standard Widerspruchsfrist."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3591,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1919,
+      "cost_usd": 0.044335599999999996,
+      "duration_ms": 36281,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

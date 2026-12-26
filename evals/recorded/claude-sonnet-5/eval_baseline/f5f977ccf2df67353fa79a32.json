@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6a56078730e2b2e6a3dac1e12ad96bdfa1fecc764ee4eb6d9b369339d74cccf0\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-22\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-price_increase-B1"
+    ],
+    "prompt_head": "Today is Sunday, 2026-02-22 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T02:26:36+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"NetzMuster GmbH\",\"document_date\":\"2026-02-16\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NM-2291044\"}],\"amounts\":[39.99,44.99],\"items\":[{\"kind\":\"deadline\",\"title\":\"Special right to cancel due to price increase\",\"quote\":\"Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).\",\"computation\":\"Private sender (telecom company), no deemed-delivery rule applies; the letter states no actual delivery/receipt date, so per the fallback rule the period runs from the letter's own date, 16.02.2026 (Monday), treated as the earliest possible Zugang. Under § 188 Abs. 2 BGB, a 3-month period from an event excludes the event day and ends on the day with the same calendar number three months later: 16.02.2026 + 3 months = 16.05.2026. 16.05.2026 is a Saturday; the cancellation is a declaration that must reach the provider, so § 193 BGB applies and the deadline shifts to the next working day: Monday, 18.05.2026. Note that § 57 TKG also independently grants a 3-month right to cancel after being informed of a price increase, giving the same result here, so only one item is listed. The earliest the termination can take legal effect is 01.04.2026 (when the new price starts), which is only a floor on effectiveness, not the declaration deadline.\",\"due_date\":\"2026-05-18\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter does not state the actual date the notice was received (Zugang); the 3-month cancellation period was calculated from the letter's printed date (16.02.2026) as the earliest plausible start, which could understate the true deadline if the letter arrived later.\",\"16.05.2026, the unadjusted end of the 3-month period, falls on a Saturday; it was moved to the next working day (18.05.2026) under § 193 BGB, though this shift is not expressly addressed by the letter's wording.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "NetzMuster GmbH",
+      "document_date": "2026-02-16",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NM-2291044"
+        }
+      ],
+      "amounts": [
+        39.99,
+        44.99
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special right to cancel due to price increase",
+          "quote": "Sie können Ihren Vertrag innerhalb von drei Monaten nach Zugang dieser Mitteilung ohne Einhaltung einer Frist und ohne Kosten kündigen, frühestens zum Zeitpunkt des Wirksamwerdens der Änderung (§ 57 TKG).",
+          "computation": "Private sender (telecom company), no deemed-delivery rule applies; the letter states no actual delivery/receipt date, so per the fallback rule the period runs from the letter's own date, 16.02.2026 (Monday), treated as the earliest possible Zugang. Under § 188 Abs. 2 BGB, a 3-month period from an event excludes the event day and ends on the day with the same calendar number three months later: 16.02.2026 + 3 months = 16.05.2026. 16.05.2026 is a Saturday; the cancellation is a declaration that must reach the provider, so § 193 BGB applies and the deadline shifts to the next working day: Monday, 18.05.2026. Note that § 57 TKG also independently grants a 3-month right to cancel after being informed of a price increase, giving the same result here, so only one item is listed. The earliest the termination can take legal effect is 01.04.2026 (when the new price starts), which is only a floor on effectiveness, not the declaration deadline.",
+          "due_date": "2026-05-18",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter does not state the actual date the notice was received (Zugang); the 3-month cancellation period was calculated from the letter's printed date (16.02.2026) as the earliest plausible start, which could understate the true deadline if the letter arrived later.",
+        "16.05.2026, the unadjusted end of the 3-month period, falls on a Saturday; it was moved to the next working day (18.05.2026) under § 193 BGB, though this shift is not expressly addressed by the letter's wording."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4492,
+      "cache_read_tokens": 28781,
+      "cache_creation_tokens": 5187,
+      "cost_usd": 0.07143219999999999,
+      "duration_ms": 43196,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

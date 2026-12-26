@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"1895a27dcb843ad404a99d9481342356db1067e2e095978f5474db0c8f52934b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-09-11\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-english_letter-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-09-11 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T11:15:23+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-09-08\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit itemized bill and proof of payment for ER claim\",\"quote\":\"Your claim documents must be received by September 30, 2026.\",\"computation\":\"The letter is from a private US-based company (not a German authority or court), so no statutory deemed-delivery or period-counting rules apply. It states a fixed calendar date by which the documents must arrive at the insurer. Used as written.\",\"due_date\":\"2026-09-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"insurance\",\"references\":[{\"label\":\"Member ID\",\"value\":\"ESHP-88120-04\"},{\"label\":\"Claim no.\",\"value\":\"CLM-2026-55181\"}],\"remedy_type\":\"none\",\"sender_name\":\"Example Student Health Plan, Inc.\",\"warnings\":[\"Today's date is 2026-12-22, which is already about three months after the letter's stated deadline of September 30, 2026 — the letter warns the claim will be closed if documents aren't received by then, so the person should check with the insurer whether the claim is still open or already closed.\",\"This is a private US-based insurer with no German deemed-delivery rules applying; the deadline is the date documents must actually be received by the insurer in the US, so mailing time from Germany should be accounted for if sending by post.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-09-08",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit itemized bill and proof of payment for ER claim",
+          "quote": "Your claim documents must be received by September 30, 2026.",
+          "computation": "The letter is from a private US-based company (not a German authority or court), so no statutory deemed-delivery or period-counting rules apply. It states a fixed calendar date by which the documents must arrive at the insurer. Used as written.",
+          "due_date": "2026-09-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "insurance",
+      "references": [
+        {
+          "label": "Member ID",
+          "value": "ESHP-88120-04"
+        },
+        {
+          "label": "Claim no.",
+          "value": "CLM-2026-55181"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Example Student Health Plan, Inc.",
+      "warnings": [
+        "Today's date is 2026-12-22, which is already about three months after the letter's stated deadline of September 30, 2026 — the letter warns the claim will be closed if documents aren't received by then, so the person should check with the insurer whether the claim is still open or already closed.",
+        "This is a private US-based insurer with no German deemed-delivery rules applying; the deadline is the date documents must actually be received by the insurer in the US, so mailing time from Germany should be accounted for if sending by post."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1310,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 1577,
+      "cost_usd": 0.022279000000000004,
+      "duration_ms": 12495,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

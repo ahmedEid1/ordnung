@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e885b62b7c7eaed7c3b3419d918570427d1ba031d41992c301cc79623ed6596b\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:16:45+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"bank_letter\",\"sender_name\":\"Beispielgarn Bank AG\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Darlehensnummer\",\"value\":\"BG 4401 7730 02\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit land register extract and builder's invoice for first construction phase\",\"quote\":\"Bitte reichen Sie beides binnen 7 Bankarbeitstagen nach dem Datum dieses Schreibens ein, gern über das Upload-Portal.\",\"computation\":\"The letter defines its own counting unit 'Bankarbeitstag': Monday to Friday, excluding statutory public holidays AND the bank's special closure days 24 and 31 December. The period runs 'nach dem Datum dieses Schreibens' (18.12.2026), so counting of qualifying days starts the next calendar day, 19.12.2026 (a Saturday, excluded). Walking forward and counting only qualifying Bankarbeitstage (bank's seat is Musterstuttwirk, postal code 70173 = Stuttgart, i.e. Baden-Württemberg, so BW holidays apply): 21.12 Mon=1, 22.12 Tue=2, 23.12 Wed=3, 24.12 Thu=excluded (bank closed by letter's own rule), 25.12 Fri=excluded (1. Weihnachtstag, holiday), 26.12 Sat=excluded (weekend, also 2. Weihnachtstag), 27.12 Sun=excluded, 28.12 Mon=4, 29.12 Tue=5, 30.12 Wed=6, 31.12 Thu=excluded (bank closed by letter's own rule), 01.01.2027 Fri=excluded (Neujahr, holiday), 02.01 Sat=excluded, 03.01 Sun=excluded, 04.01.2027 Mon=7th qualifying Bankarbeitstag. So the documents must arrive by 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter states that if the documents arrive later, the payout simply shifts to the following month rather than imposing a penalty, so the deadline is a practical one for disbursement timing rather than a legal cut-off.\"]}",
+    "data": {
+      "kind": "bank_letter",
+      "sender_name": "Beispielgarn Bank AG",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Darlehensnummer",
+          "value": "BG 4401 7730 02"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit land register extract and builder's invoice for first construction phase",
+          "quote": "Bitte reichen Sie beides binnen 7 Bankarbeitstagen nach dem Datum dieses Schreibens ein, gern über das Upload-Portal.",
+          "computation": "The letter defines its own counting unit 'Bankarbeitstag': Monday to Friday, excluding statutory public holidays AND the bank's special closure days 24 and 31 December. The period runs 'nach dem Datum dieses Schreibens' (18.12.2026), so counting of qualifying days starts the next calendar day, 19.12.2026 (a Saturday, excluded). Walking forward and counting only qualifying Bankarbeitstage (bank's seat is Musterstuttwirk, postal code 70173 = Stuttgart, i.e. Baden-Württemberg, so BW holidays apply): 21.12 Mon=1, 22.12 Tue=2, 23.12 Wed=3, 24.12 Thu=excluded (bank closed by letter's own rule), 25.12 Fri=excluded (1. Weihnachtstag, holiday), 26.12 Sat=excluded (weekend, also 2. Weihnachtstag), 27.12 Sun=excluded, 28.12 Mon=4, 29.12 Tue=5, 30.12 Wed=6, 31.12 Thu=excluded (bank closed by letter's own rule), 01.01.2027 Fri=excluded (Neujahr, holiday), 02.01 Sat=excluded, 03.01 Sun=excluded, 04.01.2027 Mon=7th qualifying Bankarbeitstag. So the documents must arrive by 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter states that if the documents arrive later, the payout simply shifts to the following month rather than imposing a penalty, so the deadline is a practical one for disbursement timing rather than a legal cut-off."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3784,
+      "cache_read_tokens": 28415,
+      "cache_creation_tokens": 6370,
+      "cost_usd": 0.069015,
+      "duration_ms": 34143,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2026,
+          "region": "BW"
+        },
+        "result": "{\"year\":2026,\"region\":\"BW\",\"calendar\":\"Baden-Württemberg\",\"holidays\":[{\"date\":\"2026-01-01\",\"weekday\":\"Thursday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2026-01-06\",\"weekday\":\"Tuesday\",\"name\":\"Heilige Drei Könige\",\"nationwide\":false},{\"date\":\"2026-04-03\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2026-04-06\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2026-05-01\",\"weekday\":\"Friday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2026-05-14\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2026-05-25\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2026-06-04\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2026-10-03\",\"weekday\":\"Saturday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2026-11-01\",\"weekday\":\"Sunday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2026-12-25\",\"weekday\":\"Friday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2026-12-26\",\"weekday\":\"Saturday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BW"
+        },
+        "result": "{\"year\":2027,\"region\":\"BW\",\"calendar\":\"Baden-Württemberg\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-01-06\",\"weekday\":\"Wednesday\",\"name\":\"Heilige Drei Könige\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-11-01\",\"weekday\":\"Monday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

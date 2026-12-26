@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a19a8a739c458779c57bf2eac2b7a7df59f70cb68b1b695d730e601ba3101e6e\",\"mode\":\"text\",\"region\":\"BW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Baden-Württemberg (BW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-23T03:37:27+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landratsamt Beispieltalkheim – Baurechtsamt\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"BRA 2025/0148-VA\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of Bauvoranfrage\",\"quote\":\"Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Landratsamt Beispieltalkheim, Kreishausstraße 9, 74388 Beispieltalkheim.\",\"computation\":\"The letter is dated Thursday 17.12.2026; assuming it was handed to the post on that same day, § 41 Abs. 2 Satz 1 LVwVfG deems it delivered on the 3rd day after posting, i.e. Sunday 20.12.2026. Since that day is a Sunday, under the settled rule applied to this fiction (analogous to § 108 Abs. 3 AO / § 193 BGB, as consistently applied to the postal-delivery fiction), the deemed delivery (Bekanntgabe) shifts to the next working day, Monday 21.12.2026. The one-month Widerspruchsfrist (§ 70 VwGO) then runs under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of Bekanntgabe itself is not counted when the period starts, and a one-month period ends on the day of the following month bearing the same number as the day of the triggering event, i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Baden-Württemberg, so no further shift is needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The letter cites '§ 102b LVwVfG' as the basis for applying the older version of the delivery/notification rules to this procedure (because it began before 7 February 2025); no such provision could be verified in the (Landes-)VwVfG, so this reference may be inaccurate, outdated, or invented — worth double-checking with the authority or a lawyer before relying on it.\",\"The due date for the Widerspruch assumes the letter was posted on the same day as its printed date (17.12.2026) and that a Sunday 3rd-day fiction shifts to the next working day; if the actual posting date differs or this weekend-shift assumption does not apply, the deadline could instead fall on 2027-01-20.\",\"A separate fee notice (Gebührenbescheid) for this decision will be issued later; it carries its own, not-yet-known payment deadline once received.\",\"No payment is requested by this particular letter; the printed IBAN appears to be the office's standard account information only — verify independently before paying anything related to this matter.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landratsamt Beispieltalkheim – Baurechtsamt",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "BRA 2025/0148-VA"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of Bauvoranfrage",
+          "quote": "Erheben Sie ihn bitte binnen eines Monats ab Bekanntgabe schriftlich oder zur Niederschrift beim Landratsamt Beispieltalkheim, Kreishausstraße 9, 74388 Beispieltalkheim.",
+          "computation": "The letter is dated Thursday 17.12.2026; assuming it was handed to the post on that same day, § 41 Abs. 2 Satz 1 LVwVfG deems it delivered on the 3rd day after posting, i.e. Sunday 20.12.2026. Since that day is a Sunday, under the settled rule applied to this fiction (analogous to § 108 Abs. 3 AO / § 193 BGB, as consistently applied to the postal-delivery fiction), the deemed delivery (Bekanntgabe) shifts to the next working day, Monday 21.12.2026. The one-month Widerspruchsfrist (§ 70 VwGO) then runs under §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of Bekanntgabe itself is not counted when the period starts, and a one-month period ends on the day of the following month bearing the same number as the day of the triggering event, i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in Baden-Württemberg, so no further shift is needed.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The letter cites '§ 102b LVwVfG' as the basis for applying the older version of the delivery/notification rules to this procedure (because it began before 7 February 2025); no such provision could be verified in the (Landes-)VwVfG, so this reference may be inaccurate, outdated, or invented — worth double-checking with the authority or a lawyer before relying on it.",
+        "The due date for the Widerspruch assumes the letter was posted on the same day as its printed date (17.12.2026) and that a Sunday 3rd-day fiction shifts to the next working day; if the actual posting date differs or this weekend-shift assumption does not apply, the deadline could instead fall on 2027-01-20.",
+        "A separate fee notice (Gebührenbescheid) for this decision will be issued later; it carries its own, not-yet-known payment deadline once received.",
+        "No payment is requested by this particular letter; the printed IBAN appears to be the office's standard account information only — verify independently before paying anything related to this matter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9088,
+      "cache_read_tokens": 9988,
+      "cache_creation_tokens": 10562,
+      "cost_usd": 0.13513360000000002,
+      "duration_ms": 94724,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

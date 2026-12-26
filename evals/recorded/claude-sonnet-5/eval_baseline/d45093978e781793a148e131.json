@@ -1,0 +1,137 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"54ce79ab194705de90abba9b3bc8b52bc132c36e598d1c5ff9ab20dfc34f509f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:18:03+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Stadt Musterhämatitsiepen – Ordnungsamt, Bußgeldstelle\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-OW 6610/26\"},{\"label\":\"Chip-Nr.\",\"value\":\"276 0981 4402 117\"}],\"amounts\":[100,25,3.5,128.5],\"remedy_type\":\"einspruch\",\"contract\":null,\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.\",\"computation\":\"The letter was formally served (Zustellungsurkunde, § 182 ZPO); the returned envelope copy is marked 'zugestellt am 23.12.2026', so the actual service date (23.12.2026), not a deemed-delivery fiction, is the anchor. Under § 187 Abs. 1 BGB the day of service itself is not counted, so counting starts 24.12.2026. A two-week period (§ 67 Abs. 1 OWiG, § 43 StPO) run from a Wednesday ends on the Wednesday two weeks later: 06.01.2027. That day is a normal working day in NRW (not a Saturday, Sunday or public holiday), so no shift is needed. Last day to have the Einspruch received by the Stadt: 06.01.2027.\",\"due_date\":\"2027-01-06\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine once the Bescheid is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is due only once the Bescheid is rechtskräftig (final), which happens if no Einspruch is filed by the deadline computed above (06.01.2027); finality would then occur the next day, 07.01.2027. Counting the two-week payment period from there under § 187 Abs. 1 BGB (day of the event not counted) gives a two-week period starting 08.01.2027 and ending, by § 188 Abs. 1/2 BGB, on Thursday 21.01.2027 — a normal working day in NRW, so no weekend/holiday shift applies. This date holds only if no Einspruch is lodged; filing an Einspruch by 06.01.2027 would prevent the Bescheid from becoming final and this payment obligation (and its 2-week clock) would not arise as computed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":128.5}],\"warnings\":[\"The 21.01.2027 payment date assumes no Einspruch is filed; if an Einspruch is lodged by 06.01.2027, the Bescheid does not become rechtskräftig on the assumed date and the 2-week payment clock would start later or not at all.\",\"The IBAN DE05 4505 0001 0005 8095 00 is a formally valid German IBAN (Bankleitzahl 45050001) and matches the one printed in the letterhead as 'Landeshauptkasse (Muster)', but ownership cannot be verified from the IBAN alone — confirm it via the city's official contact channel before paying, especially given the unusually large printed fee for a first-time dog-off-leash violation.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Stadt Musterhämatitsiepen – Ordnungsamt, Bußgeldstelle",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-OW 6610/26"
+        },
+        {
+          "label": "Chip-Nr.",
+          "value": "276 0981 4402 117"
+        }
+      ],
+      "amounts": [
+        100,
+        25,
+        3.5,
+        128.5
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.",
+          "computation": "The letter was formally served (Zustellungsurkunde, § 182 ZPO); the returned envelope copy is marked 'zugestellt am 23.12.2026', so the actual service date (23.12.2026), not a deemed-delivery fiction, is the anchor. Under § 187 Abs. 1 BGB the day of service itself is not counted, so counting starts 24.12.2026. A two-week period (§ 67 Abs. 1 OWiG, § 43 StPO) run from a Wednesday ends on the Wednesday two weeks later: 06.01.2027. That day is a normal working day in NRW (not a Saturday, Sunday or public holiday), so no shift is needed. Last day to have the Einspruch received by the Stadt: 06.01.2027.",
+          "due_date": "2027-01-06",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine once the Bescheid is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is due only once the Bescheid is rechtskräftig (final), which happens if no Einspruch is filed by the deadline computed above (06.01.2027); finality would then occur the next day, 07.01.2027. Counting the two-week payment period from there under § 187 Abs. 1 BGB (day of the event not counted) gives a two-week period starting 08.01.2027 and ending, by § 188 Abs. 1/2 BGB, on Thursday 21.01.2027 — a normal working day in NRW, so no weekend/holiday shift applies. This date holds only if no Einspruch is lodged; filing an Einspruch by 06.01.2027 would prevent the Bescheid from becoming final and this payment obligation (and its 2-week clock) would not arise as computed.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": 128.5
+        }
+      ],
+      "warnings": [
+        "The 21.01.2027 payment date assumes no Einspruch is filed; if an Einspruch is lodged by 06.01.2027, the Bescheid does not become rechtskräftig on the assumed date and the 2-week payment clock would start later or not at all.",
+        "The IBAN DE05 4505 0001 0005 8095 00 is a formally valid German IBAN (Bankleitzahl 45050001) and matches the one printed in the letterhead as 'Landeshauptkasse (Muster)', but ownership cannot be verified from the IBAN alone — confirm it via the city's official contact channel before paying, especially given the unusually large printed fee for a first-time dog-off-leash violation."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 4447,
+      "cache_read_tokens": 42724,
+      "cache_creation_tokens": 7340,
+      "cost_usd": 0.08239079999999999,
+      "duration_ms": 42532,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-23",
+          "recipient_region": "NW",
+          "region": "NW",
+          "remedy_type": "einspruch",
+          "sender_kind": "authority",
+          "sender_name": "Stadt Musterhämatitsiepen – Ordnungsamt Bußgeldstelle",
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-23",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "delivery_rule": "none",
+            "legal_basis": "§ 67 OWiG, § 182 ZPO (förmliche Zustellung)",
+            "text": "Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden."
+          }
+        },
+        "result": "{\"due_date\":\"2027-01-06\",\"weekday\":\"Wednesday\",\"send_by\":\"2026-12-30\",\"summary\":\"Two weeks after delivery on Wed 23 Dec 2026 (as stated on the letter) is Wed 6 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Wed 23 Dec 2026\",\"date\":\"2026-12-23\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Wed 6 Jan 2027\",\"date\":\"2027-01-06\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Wed 6 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-06\",\"rule_id\":\"stpo_43\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\"},{\"label\":\"Send by Wed 30 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-30\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"owig_67\",\"title\":\"Objection to a fine (Einspruch gegen Bußgeldbescheid): two weeks\",\"citation\":\"§ 67 Abs. 1 OWiG; § 43 StPO\",\"url\":\"https://www.gesetze-im-internet.de/owig_1968/__67.html\"},{\"id\":\"stpo_43\",\"title\":\"Week periods in fine and criminal proceedings\",\"citation\":\"§ 43 StPO (with § 46 Abs. 1 OWiG)\",\"url\":\"https://www.gesetze-im-internet.de/stpo/__43.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-23\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "recipient_region": "NW",
+          "region": "NW",
+          "sender_kind": "authority",
+          "sender_name": "Stadt Musterhämatitsiepen – Ordnungsamt Bußgeldstelle",
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-01-07",
+            "nature": "payment",
+            "shift_rule": "auto",
+            "delivery_rule": "none",
+            "legal_basis": "Bescheid, Zahlungsaufforderung",
+            "text": "innerhalb von zwei Wochen auf das Konto ... unter Angabe des Aktenzeichens, ab Rechtskraft"
+          }
+        },
+        "result": "{\"due_date\":\"2027-01-21\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-20\",\"summary\":\"Two weeks after Thu 7 Jan 2027 is Thu 21 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Thu 7 Jan 2027\",\"date\":\"2027-01-07\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Two weeks later: Thu 21 Jan 2027\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 21 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-21\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Wed 20 Jan 2027 to allow 1 business day for a bank transfer to arrive\",\"date\":\"2027-01-20\",\"rule_id\":\"bgb_675s\",\"citation\":\"§ 675s Abs. 1 BGB\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"bgb_675s\",\"title\":\"Bank transfers take up to one business day\",\"citation\":\"§ 675s Abs. 1 BGB\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__675s.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE05 4505 0001 0005 8095 00"
+        },
+        "result": "{\"iban\":\"DE05 4505 0001 0005 8095 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"45050001\"},\"account_number\":\"0005809500\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

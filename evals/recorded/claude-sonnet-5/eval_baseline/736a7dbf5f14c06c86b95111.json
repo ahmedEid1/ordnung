@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2e7b4b5ef89ac20b6ec2c03ef80e726e5e4a9ecd458493ac445e72a508198e48\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T04:46:23+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Zirkonfelde\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschaeftszeichen\",\"value\":\"26-6604117-0-2\"}],\"amounts\":[412.66,70.2,9.88,36,13,541.74],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the claimed total if you accept the claim\",\"quote\":\"Sie haben dafuer zwei Wochen ab der Zustellung dieses Bescheids Zeit.\",\"computation\":\"The envelope carries the delivery day: Zugestellt am 21.12.2026 durch Einlegen in den Briefkasten; der Zusteller hat das Datum auf dem Umschlag eingetragen. This is a formal delivery with the date written on the envelope, so that date is itself the delivery day (no 3rd/4th-day rule). A Mahnbescheid gives two weeks from service to pay or object (Section 692 Abs. 1 Nr. 3, Section 694 ZPO). Under Sections 187 Abs. 1, 188 Abs. 2 BGB the day of delivery (21.12.2026, a Monday) is not counted; the two-week period ends on the same weekday two weeks later: Monday 04.01.2027. That day is not a Saturday, Sunday or public holiday at the court's seat in Niedersachsen, so no shift is needed.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":541.74},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) if you dispute the claim\",\"quote\":\"Wenn Sie sie nicht oder nicht in voller Hoehe anerkennen, legen Sie beim Gericht Widerspruch ein und geben an, gegen welchen Teil er sich richtet.\",\"computation\":\"Same two-week period as the payment obligation, running from the stated delivery day 21.12.2026 (date written on the envelope by the postal carrier, a formal delivery). Day of delivery not counted (Section 187 Abs. 1 BGB); the two-week period ends on the corresponding weekday 14 days later: Monday 04.01.2027 (Section 692 Abs. 1 Nr. 3, Section 694 ZPO), which is not a weekend or holiday so no shift applies.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is a court order (Mahnbescheid) based solely on the creditor's own claim, not checked by the court for correctness - the recipient should verify the underlying electricity bill and collection fees before paying or deciding whether to object.\",\"If the person has any doubt about the claim's validity it may be safer to file a partial or full Widerspruch within the deadline, since missing it allows the creditor to obtain a Vollstreckungsbescheid and enforce without further court review of the merits.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Zirkonfelde",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschaeftszeichen",
+          "value": "26-6604117-0-2"
+        }
+      ],
+      "amounts": [
+        412.66,
+        70.2,
+        9.88,
+        36,
+        13,
+        541.74
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the claimed total if you accept the claim",
+          "quote": "Sie haben dafuer zwei Wochen ab der Zustellung dieses Bescheids Zeit.",
+          "computation": "The envelope carries the delivery day: Zugestellt am 21.12.2026 durch Einlegen in den Briefkasten; der Zusteller hat das Datum auf dem Umschlag eingetragen. This is a formal delivery with the date written on the envelope, so that date is itself the delivery day (no 3rd/4th-day rule). A Mahnbescheid gives two weeks from service to pay or object (Section 692 Abs. 1 Nr. 3, Section 694 ZPO). Under Sections 187 Abs. 1, 188 Abs. 2 BGB the day of delivery (21.12.2026, a Monday) is not counted; the two-week period ends on the same weekday two weeks later: Monday 04.01.2027. That day is not a Saturday, Sunday or public holiday at the court's seat in Niedersachsen, so no shift is needed.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": 541.74
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) if you dispute the claim",
+          "quote": "Wenn Sie sie nicht oder nicht in voller Hoehe anerkennen, legen Sie beim Gericht Widerspruch ein und geben an, gegen welchen Teil er sich richtet.",
+          "computation": "Same two-week period as the payment obligation, running from the stated delivery day 21.12.2026 (date written on the envelope by the postal carrier, a formal delivery). Day of delivery not counted (Section 187 Abs. 1 BGB); the two-week period ends on the corresponding weekday 14 days later: Monday 04.01.2027 (Section 692 Abs. 1 Nr. 3, Section 694 ZPO), which is not a weekend or holiday so no shift applies.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is a court order (Mahnbescheid) based solely on the creditor's own claim, not checked by the court for correctness - the recipient should verify the underlying electricity bill and collection fees before paying or deciding whether to object.",
+        "If the person has any doubt about the claim's validity it may be safer to file a partial or full Widerspruch within the deadline, since missing it allows the creditor to obtain a Vollstreckungsbescheid and enforce without further court review of the merits."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 7474,
+      "cache_read_tokens": 77020,
+      "cache_creation_tokens": 8169,
+      "cost_usd": 0.122836,
+      "duration_ms": 66097,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

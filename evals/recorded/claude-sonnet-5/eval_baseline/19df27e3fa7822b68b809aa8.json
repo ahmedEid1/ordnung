@@ -1,0 +1,117 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"277de4e17b895556ecbd287dc3708b228b777701b19eee81ec016e00ad194dfe\",\"mode\":\"text\",\"region\":\"MV\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Mecklenburg-Vorpommern (MV), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untru",
+    "recorded_at": "2026-12-23T01:13:32+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Beispielbernsteinhagen – Untere Bauaufsichtsbehörde\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"63-BA-2024/1189\"}],\"amounts\":[1500],\"items\":[{\"kind\":\"task\",\"title\":\"Remove the boat jetty and its roof\",\"quote\":\"Sie haben den Bootssteg einschließlich der Überdachung bis zum 30.04.2027 vollständig zurückzubauen und die Bauteile vom Grundstück zu entfernen.\",\"computation\":\"The letter prints a fixed calendar date for the removal obligation: 30.04.2027. No further counting is required; the date is taken as written.\",\"due_date\":\"2027-04-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Zwangsgeld (1.500 €) if the removal deadline is missed\",\"quote\":\"Erfüllen Sie diese Pflicht nicht rechtzeitig, wird ein Zwangsgeld von 1.500 € festgesetzt.\",\"computation\":\"This is a conditional coercive fine (Zwangsgeld) that becomes payable only if the removal duty above (due 30.04.2027) is not fulfilled in time; it is not an independent deadline with its own due date, so it is tied to the same date.\",\"due_date\":\"2027-04-30\",\"confidence\":\"medium\",\"amount\":1500},{\"kind\":\"deadline\",\"title\":\"Widerspruch against the removal order\",\"quote\":\"Widerspruch: innerhalb eines Monats nach Bekanntgabe, schriftlich oder zur Niederschrift beim Landkreis Beispielbernsteinhagen, Am Bollwerk 4, 17489 Beispielbernsteinhagen.\",\"computation\":\"Letter dated Thu 17.12.2026, sent by ordinary post. The letter itself states that because this procedure (Anhörungsschreiben 12.11.2024) began before 1 January 2025, the earlier version of § 41 Abs. 2 Satz 1 VwVfG M-V (§ 120a VwVfG M-V) still applies: deemed delivery on the 3rd day after posting, with no weekend/holiday shift of that fiction day (that shift rule was only added with the 2025 reform to the 4-day rule). 17.12.2026 + 3 calendar days = Sun 20.12.2026 → deemed Bekanntgabe. Per § 187 Abs. 1 BGB the day of the event (20.12.) is not counted; per § 188 Abs. 2 BGB a one-month period that starts this way ends on the day of the following month bearing the same number as the event day, i.e. 20.01.2027. 20.01.2027 is a Wednesday and not a public holiday in MV, so no further shift. Widerspruch must reach the authority by this date.\",\"due_date\":\"2027-01-20\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"Deemed-delivery date assumes the letter was actually posted on its printed date (17.12.2026); if it was posted later, every date built on it shifts accordingly.\",\"An automated deadline tool defaults to the post-2025 4-day deemed-delivery rule (giving 21.01.2027), but the letter explicitly states the older 3-day rule under § 120a VwVfG M-V applies because this procedure began before 1 January 2025; the 3-day rule (giving 20.01.2027) was used as the earlier, more conservative date.\",\"The 1.500 € Zwangsgeld only becomes due if the removal is not completed by 30.04.2027; it is not an amount owed now.\",\"The sender's IBAN (DE64 1505 0500 0008 7006 00) is structurally valid and belongs to a German bank, but this only matters if the Zwangsgeld is later actually imposed and payable; no payment is currently requested by this letter.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Beispielbernsteinhagen – Untere Bauaufsichtsbehörde",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "63-BA-2024/1189"
+        }
+      ],
+      "amounts": [
+        1500
+      ],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Remove the boat jetty and its roof",
+          "quote": "Sie haben den Bootssteg einschließlich der Überdachung bis zum 30.04.2027 vollständig zurückzubauen und die Bauteile vom Grundstück zu entfernen.",
+          "computation": "The letter prints a fixed calendar date for the removal obligation: 30.04.2027. No further counting is required; the date is taken as written.",
+          "due_date": "2027-04-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Zwangsgeld (1.500 €) if the removal deadline is missed",
+          "quote": "Erfüllen Sie diese Pflicht nicht rechtzeitig, wird ein Zwangsgeld von 1.500 € festgesetzt.",
+          "computation": "This is a conditional coercive fine (Zwangsgeld) that becomes payable only if the removal duty above (due 30.04.2027) is not fulfilled in time; it is not an independent deadline with its own due date, so it is tied to the same date.",
+          "due_date": "2027-04-30",
+          "confidence": "medium",
+          "amount": 1500
+        },
+        {
+          "kind": "deadline",
+          "title": "Widerspruch against the removal order",
+          "quote": "Widerspruch: innerhalb eines Monats nach Bekanntgabe, schriftlich oder zur Niederschrift beim Landkreis Beispielbernsteinhagen, Am Bollwerk 4, 17489 Beispielbernsteinhagen.",
+          "computation": "Letter dated Thu 17.12.2026, sent by ordinary post. The letter itself states that because this procedure (Anhörungsschreiben 12.11.2024) began before 1 January 2025, the earlier version of § 41 Abs. 2 Satz 1 VwVfG M-V (§ 120a VwVfG M-V) still applies: deemed delivery on the 3rd day after posting, with no weekend/holiday shift of that fiction day (that shift rule was only added with the 2025 reform to the 4-day rule). 17.12.2026 + 3 calendar days = Sun 20.12.2026 → deemed Bekanntgabe. Per § 187 Abs. 1 BGB the day of the event (20.12.) is not counted; per § 188 Abs. 2 BGB a one-month period that starts this way ends on the day of the following month bearing the same number as the event day, i.e. 20.01.2027. 20.01.2027 is a Wednesday and not a public holiday in MV, so no further shift. Widerspruch must reach the authority by this date.",
+          "due_date": "2027-01-20",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "Deemed-delivery date assumes the letter was actually posted on its printed date (17.12.2026); if it was posted later, every date built on it shifts accordingly.",
+        "An automated deadline tool defaults to the post-2025 4-day deemed-delivery rule (giving 21.01.2027), but the letter explicitly states the older 3-day rule under § 120a VwVfG M-V applies because this procedure began before 1 January 2025; the 3-day rule (giving 20.01.2027) was used as the earlier, more conservative date.",
+        "The 1.500 € Zwangsgeld only becomes due if the removal is not completed by 30.04.2027; it is not an amount owed now.",
+        "The sender's IBAN (DE64 1505 0500 0008 7006 00) is structurally valid and belongs to a German bank, but this only matters if the Zwangsgeld is later actually imposed and payable; no payment is currently requested by this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 8012,
+      "cache_read_tokens": 30450,
+      "cache_creation_tokens": 11671,
+      "cost_usd": 0.13290600000000002,
+      "duration_ms": 78038,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "anchor_date": "2026-12-17",
+            "nature": "objection",
+            "legal_basis": "§ 41 Abs. 2 Satz 1 VwVfG M-V (frühere Fassung, § 120a VwVfG M-V)",
+            "text": "Wird der Bescheid mit einfachem Brief übersandt, gilt er am dritten Tag nach der Aufgabe zur Post als bekannt gegeben."
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Beispielbernsteinhagen - Untere Bauaufsichtsbehörde",
+          "region": "MV",
+          "recipient_region": "MV",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-21\",\"weekday\":\"Thursday\",\"send_by\":\"2027-01-15\",\"summary\":\"Letter dated Thu 17 Dec 2026 counts as delivered on Mon 21 Dec; one month later is Thu 21 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"In Mecklenburg-Vorpommern a matter begun before 1 January 2025 keeps the old 3-day rule (§ 120a VwVfG M-V) when an authority of the Land or a municipality there decides it under the Land's own procedure law. If so, and this matter began earlier (you applied or were heard before that day), the letter counts as delivered on Sun 20 Dec 2026 and the deadline is Wed 20 Jan 2027: it must arrive by then, so send it by Thu 14 Jan 2027.\",\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Thu 17 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-17\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Thu 21 Jan 2027\",\"date\":\"2027-01-21\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Thu 21 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-21\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Fri 15 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-15\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"vwvfg_41_2\",\"title\":\"Authority letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__41.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"vwvfg_land_old_procedures\",\"title\":\"Baden-Württemberg, Bavaria and Mecklenburg-Vorpommern: the 3rd day for older matters\",\"citation\":\"§ 102b LVwVfG; Art. 98 BayVwVfG; § 120a VwVfG M-V\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"delivery_law\":\"general administrative law (§ 41 VwVfG)\",\"holiday_calendar\":\"Mecklenburg-Vorpommern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"If the letter gives a day before Wed 1 Jan 2025 on which its matter began (the application, the objection, the hearing), the deadline is Wed 20 Jan 2027, the earlier one the warning names.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE64 1505 0500 0008 7006 00"
+        },
+        "result": "{\"iban\":\"DE64 1505 0500 0008 7006 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"15050500\"},\"account_number\":\"0008700600\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

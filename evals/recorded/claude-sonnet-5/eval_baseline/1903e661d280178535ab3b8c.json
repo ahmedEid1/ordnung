@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"76fdd7108eece8b35d50e150d7a34f8471546302ed66fa7c81d81fe903a0498c\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document",
+    "recorded_at": "2026-12-23T02:05:33+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"milestone\",\"title\":\"Employment ends immediately (fristlose Kündigung)\",\"quote\":\"Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.\",\"computation\":\"The letter was personally handed over on 18.12.2026 at 13:45 ('Übergeben am 18.12.2026 um 13:45 Uhr im Büro der Einrichtungsleitung'), which is the actual Zugang. The fristlose Kündigung takes effect 'mit sofortiger Wirkung', i.e. on the day of Zugang itself. Appointments/effective dates are not moved for weekends or holidays. Due date = day of delivery = 2026-12-18.\",\"due_date\":\"2026-12-18\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Kündigungsschutzklage at the Arbeitsgericht\",\"quote\":\"Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.\",\"computation\":\"Private sender (employer), no deemed-delivery rule applies. The letter states the actual Zugang: personally handed over 18.12.2026 (Friday) at 13:45. Under § 187 Abs. 1 BGB the day of Zugang is not counted; the 3-week period under § 4 KSchG ends on the same weekday 3 weeks later: 18.12.2026 + 21 days = 08.01.2027 (Friday). 08.01.2027 is a normal working day in Thüringen (no holiday), so under § 193 BGB no shift is needed. Due date = 2027-01-08.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Register as job-seeking with the Agentur für Arbeit\",\"quote\":\"Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.\",\"computation\":\"The fristlose Kündigung ends the employment immediately upon Zugang (18.12.2026, 13:45, personal handover). Under § 38 Abs. 1 Satz 2 SGB III, when less than three months remain before the employment ends at the moment notice is given/received, the employee must register as job-seeking within three calendar days of learning of the end; this period is not moved for weekends/holidays. Day of Zugang (18.12.2026) is not counted (§ 187 Abs. 1 BGB); counting 3 calendar days: 19.12., 20.12., 21.12.2026 (Monday). Due date = 2026-12-21.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PB-0416\"}],\"remedy_type\":\"klage\",\"sender_name\":\"Seniorenresidenz Am Bimssteinhang gGmbH\",\"warnings\":[\"The 3-day deadline to register as job-seeking with the Agentur für Arbeit (computed as 2026-12-21) has already passed as of today (2026-12-23); if it was missed, registration should be done as soon as possible and the reason for the delay explained to the Agentur für Arbeit.\",\"The letter also names a fallback ordinary dismissal ('hilfsweise ordentlich zum 30.06.2027') in case the immediate (fristlose) dismissal is found invalid; if that date ends up governing instead, the statutory three-month job-seeking registration deadline would instead fall around 2027-03-30 (three months before 30.06.2027), not the 2026-12-21 date used here.\",\"The job-seeking registration item (and its date) is not explicitly stated in the letter but is a statutory obligation (§ 38 SGB III) triggered by the stated immediate termination; confidence is medium because it depends on whether the fristlose dismissal is ultimately treated as effective.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Employment ends immediately (fristlose Kündigung)",
+          "quote": "Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.",
+          "computation": "The letter was personally handed over on 18.12.2026 at 13:45 ('Übergeben am 18.12.2026 um 13:45 Uhr im Büro der Einrichtungsleitung'), which is the actual Zugang. The fristlose Kündigung takes effect 'mit sofortiger Wirkung', i.e. on the day of Zugang itself. Appointments/effective dates are not moved for weekends or holidays. Due date = day of delivery = 2026-12-18.",
+          "due_date": "2026-12-18",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Kündigungsschutzklage at the Arbeitsgericht",
+          "quote": "Wenn Sie die fristlose oder die hilfsweise ordentliche Kündigung für unwirksam halten, müssen Sie binnen drei Wochen nach Zugang dieses Schreibens beim Arbeitsgericht Klage erheben.",
+          "computation": "Private sender (employer), no deemed-delivery rule applies. The letter states the actual Zugang: personally handed over 18.12.2026 (Friday) at 13:45. Under § 187 Abs. 1 BGB the day of Zugang is not counted; the 3-week period under § 4 KSchG ends on the same weekday 3 weeks later: 18.12.2026 + 21 days = 08.01.2027 (Friday). 08.01.2027 is a normal working day in Thüringen (no holiday), so under § 193 BGB no shift is needed. Due date = 2027-01-08.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Register as job-seeking with the Agentur für Arbeit",
+          "quote": "Wir kündigen das seit dem 01.04.2010 bestehende Arbeitsverhältnis daher außerordentlich und fristlos mit sofortiger Wirkung.",
+          "computation": "The fristlose Kündigung ends the employment immediately upon Zugang (18.12.2026, 13:45, personal handover). Under § 38 Abs. 1 Satz 2 SGB III, when less than three months remain before the employment ends at the moment notice is given/received, the employee must register as job-seeking within three calendar days of learning of the end; this period is not moved for weekends/holidays. Day of Zugang (18.12.2026) is not counted (§ 187 Abs. 1 BGB); counting 3 calendar days: 19.12., 20.12., 21.12.2026 (Monday). Due date = 2026-12-21.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PB-0416"
+        }
+      ],
+      "remedy_type": "klage",
+      "sender_name": "Seniorenresidenz Am Bimssteinhang gGmbH",
+      "warnings": [
+        "The 3-day deadline to register as job-seeking with the Agentur für Arbeit (computed as 2026-12-21) has already passed as of today (2026-12-23); if it was missed, registration should be done as soon as possible and the reason for the delay explained to the Agentur für Arbeit.",
+        "The letter also names a fallback ordinary dismissal ('hilfsweise ordentlich zum 30.06.2027') in case the immediate (fristlose) dismissal is found invalid; if that date ends up governing instead, the statutory three-month job-seeking registration deadline would instead fall around 2027-03-30 (three months before 30.06.2027), not the 2026-12-21 date used here.",
+        "The job-seeking registration item (and its date) is not explicitly stated in the letter but is a statutory obligation (§ 38 SGB III) triggered by the stated immediate termination; confidence is medium because it depends on whether the fristlose dismissal is ultimately treated as effective."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 8856,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2151,
+      "cost_usd": 0.1003218,
+      "duration_ms": 85291,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"a7430a6bfef28e9d8e0dbca12a63f6817747231298ecab63fd4aa785498b23e8\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-14\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-contract_confirmation-A1"
+    ],
+    "prompt_head": "Today is Saturday, 2026-02-14 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-20T02:14:29+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"MusterFit Studios GmbH\",\"document_date\":\"2026-02-10\",\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2027-02-28\",\"cancel_by\":\"2027-01-31\"},\"references\":[{\"label\":\"Mitgliedsnummer\",\"value\":\"MF-51230\"},{\"label\":\"Vertragsnummer\",\"value\":\"V-2026-0877\"}],\"amounts\":[34.9],\"warnings\":[\"This is a routine membership-confirmation letter from a fitness company; it sets no action-by date for Mara, only the ongoing contract terms (minimum term and notice period), which are recorded in the `contract` field rather than as items.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "MusterFit Studios GmbH",
+      "document_date": "2026-02-10",
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2027-02-28",
+        "cancel_by": "2027-01-31"
+      },
+      "references": [
+        {
+          "label": "Mitgliedsnummer",
+          "value": "MF-51230"
+        },
+        {
+          "label": "Vertragsnummer",
+          "value": "V-2026-0877"
+        }
+      ],
+      "amounts": [
+        34.9
+      ],
+      "warnings": [
+        "This is a routine membership-confirmation letter from a fitness company; it sets no action-by date for Mara, only the ongoing contract terms (minimum term and notice period), which are recorded in the `contract` field rather than as items."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1947,
+      "cache_read_tokens": 16112,
+      "cache_creation_tokens": 4230,
+      "cost_usd": 0.0396204,
+      "duration_ms": 20475,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": -1,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2027-02-28",
+            "nature": "notice",
+            "shift_rule": "none",
+            "legal_basis": "Vertragliche Kündigungsfrist",
+            "text": "Kündigungsfrist 1 Monat zum Ende der Mindestlaufzeit"
+          },
+          "sender_kind": "company",
+          "sender_name": "MusterFit Studios GmbH",
+          "document_date": "2026-02-10",
+          "recipient_region": "NW"
+        },
+        "result": "{\"due_date\":\"2027-01-31\",\"weekday\":\"Sunday\",\"send_by\":\"2027-01-25\",\"safe_date\":\"2027-01-29\",\"summary\":\"One month before Sun 28 Feb 2027 is Sun 31 Jan 2027, a Sunday; notice deadlines don't move, so aim for Fri 29 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"One month before Sun 28 Feb 2027: it must arrive by Sun 31 Jan 2027\",\"date\":\"2027-01-31\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Sun 31 Jan 2027 is a Sunday, but notice deadlines never move to the next working day\",\"date\":\"2027-01-31\",\"rule_id\":\"notice_no_shift\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\"},{\"label\":\"Safe date: make sure it arrives by Fri 29 Jan 2027\",\"date\":\"2027-01-29\",\"rule_id\":\"safe_date\",\"citation\":\"Ordnung safety policy\"},{\"label\":\"Send by Mon 25 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-25\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"notice_no_shift\",\"title\":\"Notice periods never move to Monday\",\"citation\":\"BGH III ZR 172/04 (NJW 2005, 1354)\",\"url\":\"https://dejure.org/dienste/vernetzung/rechtsprechung?Gericht=BGH&Datum=17.02.2005&Aktenzeichen=III+ZR+172/04\"},{\"id\":\"safe_date\",\"title\":\"Safe date\",\"citation\":\"Ordnung safety policy\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-02-14\",\"letter_date\":\"2026-02-10\",\"holiday_calendar\":\"Germany (nationwide holidays only)\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

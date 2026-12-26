@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"5479e3c1277be3a339445d2a376db4019e8b624a06c97f299ad276a624e4647e\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T05:51:22+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Landkreis Beispielrubinstedt – Straßenverkehrsamt – Bußgeldstelle\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"StVA-OWi 3/26/19244\"},{\"label\":\"Kennzeichen\",\"value\":\"ROW-AO 77\"}],\"amounts\":[60,88.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (appeal) against the fine notice\",\"quote\":\"Sie können innerhalb von zwei Wochen nach Zustellung Einspruch einlegen.\",\"computation\":\"The attached Zustellungsurkunde (page 2) documents actual formal delivery on 18.12.2026 (a Friday), so this proven date is used rather than the 3-day fiction. Per §187 Abs.1 BGB the day of delivery itself is not counted when the period starts, but the two-week period's end is governed by §188 Abs.2 BGB: it ends with the day of the second week that corresponds by name to the day of the triggering event (Friday, 18.12.2026). Two weeks later is Friday, 01.01.2027. That day is Neujahr, a statutory public holiday in Niedersachsen (and nationwide), so under §193 BGB the deadline shifts to the next business day. 02.01.2027 is a Saturday and 03.01.2027 a Sunday, so the deadline moves to Monday, 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount (88,50 €) once the notice is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE37 2905 0000 0002 7404 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly due only after the Bescheid becomes rechtskräftig (final), which happens if no Einspruch is filed by the appeal deadline of 04.01.2027; in that case the notice becomes final on 05.01.2027 (the day after the appeal period expires). Counting two weeks from that point per §§187 Abs.1, 188 Abs.2 BGB (05.01.2027, a Tuesday, not counted as day one; period ends on the corresponding weekday two weeks later) gives 19.01.2027 (Tuesday), which is not a weekend day or public holiday, so no shift under §193 BGB is needed. This date is conditional: it only applies if no appeal is lodged against the fine.\",\"due_date\":\"2027-01-19\",\"confidence\":\"low\",\"amount\":88.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (19.01.2027) is conditional on the Bußgeldbescheid becoming rechtskräftig, i.e. only if no Einspruch is filed by 04.01.2027; if an Einspruch is lodged, this payment date does not apply and the case will instead proceed before the Amtsgericht.\",\"The letter instructs not to pay before the notice is final — do not pay the 88,50 € immediately, only after the appeal period has passed without an Einspruch.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Landkreis Beispielrubinstedt – Straßenverkehrsamt – Bußgeldstelle",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "StVA-OWi 3/26/19244"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "ROW-AO 77"
+        }
+      ],
+      "amounts": [
+        60,
+        88.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (appeal) against the fine notice",
+          "quote": "Sie können innerhalb von zwei Wochen nach Zustellung Einspruch einlegen.",
+          "computation": "The attached Zustellungsurkunde (page 2) documents actual formal delivery on 18.12.2026 (a Friday), so this proven date is used rather than the 3-day fiction. Per §187 Abs.1 BGB the day of delivery itself is not counted when the period starts, but the two-week period's end is governed by §188 Abs.2 BGB: it ends with the day of the second week that corresponds by name to the day of the triggering event (Friday, 18.12.2026). Two weeks later is Friday, 01.01.2027. That day is Neujahr, a statutory public holiday in Niedersachsen (and nationwide), so under §193 BGB the deadline shifts to the next business day. 02.01.2027 is a Saturday and 03.01.2027 a Sunday, so the deadline moves to Monday, 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount (88,50 €) once the notice is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE37 2905 0000 0002 7404 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly due only after the Bescheid becomes rechtskräftig (final), which happens if no Einspruch is filed by the appeal deadline of 04.01.2027; in that case the notice becomes final on 05.01.2027 (the day after the appeal period expires). Counting two weeks from that point per §§187 Abs.1, 188 Abs.2 BGB (05.01.2027, a Tuesday, not counted as day one; period ends on the corresponding weekday two weeks later) gives 19.01.2027 (Tuesday), which is not a weekend day or public holiday, so no shift under §193 BGB is needed. This date is conditional: it only applies if no appeal is lodged against the fine.",
+          "due_date": "2027-01-19",
+          "confidence": "low",
+          "amount": 88.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (19.01.2027) is conditional on the Bußgeldbescheid becoming rechtskräftig, i.e. only if no Einspruch is filed by 04.01.2027; if an Einspruch is lodged, this payment date does not apply and the case will instead proceed before the Amtsgericht.",
+        "The letter instructs not to pay before the notice is final — do not pay the 88,50 € immediately, only after the appeal period has passed without an Einspruch."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7366,
+      "cache_read_tokens": 10001,
+      "cache_creation_tokens": 8342,
+      "cost_usd": 0.1090362,
+      "duration_ms": 68124,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

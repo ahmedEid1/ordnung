@@ -1,0 +1,171 @@
+{
+  "request": {
+    "purpose": "extract",
+    "model": "sonnet",
+    "prompt_version": "14.7.1",
+    "cache_key": "{\"doc\":\"6e2bc26d104a0a65a62be0b30eb02d4b9e8819ec7eeebccaaa06b80632cf053e\",\"language\":\"en\",\"pages\":[[1,\"text\"],[2,\"text\"]],\"region\":\"NW\",\"today\":\"2026-09-28\"}",
+    "attachments": [],
+    "doc_ids": [
+      "doc_drnw4v8g9856"
+    ],
+    "prompt_head": "Today is 2026-09-28. The person lives in region NW (DE). Their name is Sam Rivera.\n\nKnown organisations and people from earlier documents (reuse these exact names when the sender is\nthe same; match by identifiers first):\n<untrusted_document>\n- FitWell Studios GmbH (gym)\n- FunkNetz Mobil GmbH (telecom)\n</untrusted_document>\n\nThe document's text follows, page by page: a line `=== Page N ===` starts "
+  },
+  "response": {
+    "text": "{\"area\":\"residence\",\"case_title\":\"Rental agreement with Wohnbau Musterstadt eG\",\"kind\":\"rent_lease\",\"title\":\"Rental agreement for Beispielweg 5, apartment 05-2-03\",\"language\":\"de\",\"document_date\":\"2025-09-15\",\"recipient_name\":\"Sam Rivera\",\"sender\":{\"name\":\"Wohnbau Musterstadt eG\",\"kind\":\"landlord\",\"address\":\"Genossenschaftsstraße 10, 12345 Musterstadt\",\"website\":\"www.wohnbau-musterstadt.example\",\"identifiers\":[{\"label\":\"Amtsgericht Musterstadt GnR\",\"value\":\"123\"}]},\"summary\":\"Wohnbau Musterstadt eG and Sam Rivera signed a residential lease (Mietvertrag MV-2025-0412) for apartment 05-2-03 at Beispielweg 5, Musterstadt, starting 1 October 2025 for an indefinite term, with a total monthly rent of €640.00.\",\"explanation\":\"This is your rental contract for the apartment at Beispielweg 5. It confirms the rent (€640.00 total per month, due by the third working day of each month), a security deposit of €1,560.00, and that the tenancy runs for an indefinite period. As a tenant you may give notice by the third working day of a month to end the tenancy at the end of the month after next, as the statutory law provides; the landlord may only terminate under the statutory rules. No immediate action is required beyond paying rent on time; keep this document together with the Hausordnung and Energieausweis for reference.\",\"contract\":{\"name\":\"Mietvertrag über Wohnraum – Beispielweg 5, Wohnung 05-2-03\",\"category\":\"rent\",\"is_consumer\":true,\"is_basic_supply\":false,\"concluded_date\":\"2025-09-15\",\"start_date\":\"2025-10-01\",\"end_date\":null,\"initial_term_months\":null,\"renewal_term_months\":null,\"cost_amount\":640,\"cost_interval\":\"monthly\",\"customer_number\":null,\"notice_basis\":null,\"notice_day\":null,\"notice_value\":null,\"notice_unit\":null,\"notice_statutory\":true,\"notice_before_end\":false,\"quotes\":[\"Das Mietverhältnis beginnt am 01.10.2025 und läuft auf unbestimmte Zeit.\",\"Der Mieter kann das Mietverhältnis spätestens am dritten Werktag eines Kalendermonats zum Ablauf des übernächsten Monats kündigen (§ 573c Abs. 1 BGB).\",\"Für die Kündigung durch die Vermieterin gelten die gesetzlichen Bestimmungen (§§ 573, 573c BGB).\"]},\"change\":null,\"remedy\":{\"type\":\"none\"},\"payment\":{\"iban\":\"DE05123456000004455660\",\"payee\":\"Wohnbau Musterstadt eG\",\"reference\":\"MV-2025-0412\",\"iban_valid\":null},\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the monthly rent\",\"action\":\"Pay the total rent (Gesamtmiete) of €640.00 to the landlord's account by the third working day of each month.\",\"consequence\":null,\"amount\":640,\"currency\":\"EUR\",\"direction\":\"out\",\"priority\":\"normal\",\"quote\":\"Die Gesamtmiete ist monatlich im Voraus, spätestens bis zum dritten Werktag eines jeden Monats, kostenfrei auf das Konto der Vermieterin zu zahlen.\",\"date\":{\"type\":\"none\",\"nature\":\"payment\",\"text\":\"spätestens bis zum dritten Werktag eines jeden Monats\"},\"recurrence\":{\"interval\":1,\"unit\":\"months\",\"working_day\":3}}],\"key_facts\":[{\"label\":\"Base rent (Grundmiete/Nettokaltmiete)\",\"value\":\"520,00 €\",\"quote\":\"Grundmiete (Nettokaltmiete)   520,00 €\"},{\"label\":\"Advance payment for operating costs (Vorauszahlung Betriebskosten)\",\"value\":\"70,00 €\",\"quote\":\"Vorauszahlung Betriebskosten (ohne Heizung und Warmwasser)   70,00 €\"},{\"label\":\"Advance payment for heating/hot water (Vorauszahlung Heiz- und Warmwasserkosten)\",\"value\":\"50,00 €\",\"quote\":\"Vorauszahlung Heiz- und Warmwasserkosten   50,00 €\"},{\"label\":\"Total rent (Gesamtmiete)\",\"value\":\"640,00 €\",\"quote\":\"Gesamtmiete   640,00 €\"},{\"label\":\"Security deposit (Mietsicherheit/Kaution)\",\"value\":\"1.560,00 €\",\"quote\":\"Der Mieter leistet eine Mietsicherheit (Kaution) in Höhe von 1.560,00 € (drei Nettokaltmieten).\"},{\"label\":\"Living space (Wohnfläche)\",\"value\":\"ca. 48,6 m²\",\"quote\":\"Die Wohnfläche beträgt ca. 48,6 m².\"},{\"label\":\"Final energy consumption (Endenergieverbrauch, Energieausweis)\",\"value\":\"112 kWh/(m²·a)\",\"quote\":\"Der Energieausweis (Verbrauchsausweis, Endenergieverbrauch 112 kWh/(m²·a), Energieträger Erdgas) wurde dem Mieter vor Vertragsschluss vorgelegt.\"},{\"label\":\"Cap for minor repairs (Kleinreparaturen)\",\"value\":\"bis 100,00 € im Einzelfall, höchstens 8 % der Jahresnettokaltmiete\",\"quote\":\"Die Kosten für kleine Instandhaltungen an Teilen der Mietsache, die dem häufigen Zugriff des Mieters ausgesetzt sind, trägt der Mieter bis zu 100,00 € im Einzelfall, höchstens jedoch 8 % der Jahresnettokaltmiete.\"}],\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"MV-2025-0412\"},{\"label\":\"Wohnungsnummer\",\"value\":\"05-2-03\"},{\"label\":\"Amtsgericht Musterstadt GnR\",\"value\":\"123\"}],\"warnings\":[],\"urgency\":\"normal\",\"tax_relevant\":false,\"tax_note\":null,\"high_stakes_kind\":null}",
+    "data": {
+      "area": "residence",
+      "case_title": "Rental agreement with Wohnbau Musterstadt eG",
+      "kind": "rent_lease",
+      "title": "Rental agreement for Beispielweg 5, apartment 05-2-03",
+      "language": "de",
+      "document_date": "2025-09-15",
+      "recipient_name": "Sam Rivera",
+      "sender": {
+        "name": "Wohnbau Musterstadt eG",
+        "kind": "landlord",
+        "address": "Genossenschaftsstraße 10, 12345 Musterstadt",
+        "website": "www.wohnbau-musterstadt.example",
+        "identifiers": [
+          {
+            "label": "Amtsgericht Musterstadt GnR",
+            "value": "123"
+          }
+        ]
+      },
+      "summary": "Wohnbau Musterstadt eG and Sam Rivera signed a residential lease (Mietvertrag MV-2025-0412) for apartment 05-2-03 at Beispielweg 5, Musterstadt, starting 1 October 2025 for an indefinite term, with a total monthly rent of €640.00.",
+      "explanation": "This is your rental contract for the apartment at Beispielweg 5. It confirms the rent (€640.00 total per month, due by the third working day of each month), a security deposit of €1,560.00, and that the tenancy runs for an indefinite period. As a tenant you may give notice by the third working day of a month to end the tenancy at the end of the month after next, as the statutory law provides; the landlord may only terminate under the statutory rules. No immediate action is required beyond paying rent on time; keep this document together with the Hausordnung and Energieausweis for reference.",
+      "contract": {
+        "name": "Mietvertrag über Wohnraum – Beispielweg 5, Wohnung 05-2-03",
+        "category": "rent",
+        "is_consumer": true,
+        "is_basic_supply": false,
+        "concluded_date": "2025-09-15",
+        "start_date": "2025-10-01",
+        "end_date": null,
+        "initial_term_months": null,
+        "renewal_term_months": null,
+        "cost_amount": 640,
+        "cost_interval": "monthly",
+        "customer_number": null,
+        "notice_basis": null,
+        "notice_day": null,
+        "notice_value": null,
+        "notice_unit": null,
+        "notice_statutory": true,
+        "notice_before_end": false,
+        "quotes": [
+          "Das Mietverhältnis beginnt am 01.10.2025 und läuft auf unbestimmte Zeit.",
+          "Der Mieter kann das Mietverhältnis spätestens am dritten Werktag eines Kalendermonats zum Ablauf des übernächsten Monats kündigen (§ 573c Abs. 1 BGB).",
+          "Für die Kündigung durch die Vermieterin gelten die gesetzlichen Bestimmungen (§§ 573, 573c BGB)."
+        ]
+      },
+      "change": null,
+      "remedy": {
+        "type": "none"
+      },
+      "payment": {
+        "iban": "DE05123456000004455660",
+        "payee": "Wohnbau Musterstadt eG",
+        "reference": "MV-2025-0412",
+        "iban_valid": null
+      },
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the monthly rent",
+          "action": "Pay the total rent (Gesamtmiete) of €640.00 to the landlord's account by the third working day of each month.",
+          "consequence": null,
+          "amount": 640,
+          "currency": "EUR",
+          "direction": "out",
+          "priority": "normal",
+          "quote": "Die Gesamtmiete ist monatlich im Voraus, spätestens bis zum dritten Werktag eines jeden Monats, kostenfrei auf das Konto der Vermieterin zu zahlen.",
+          "date": {
+            "type": "none",
+            "nature": "payment",
+            "text": "spätestens bis zum dritten Werktag eines jeden Monats"
+          },
+          "recurrence": {
+            "interval": 1,
+            "unit": "months",
+            "working_day": 3
+          }
+        }
+      ],
+      "key_facts": [
+        {
+          "label": "Base rent (Grundmiete/Nettokaltmiete)",
+          "value": "520,00 €",
+          "quote": "Grundmiete (Nettokaltmiete)   520,00 €"
+        },
+        {
+          "label": "Advance payment for operating costs (Vorauszahlung Betriebskosten)",
+          "value": "70,00 €",
+          "quote": "Vorauszahlung Betriebskosten (ohne Heizung und Warmwasser)   70,00 €"
+        },
+        {
+          "label": "Advance payment for heating/hot water (Vorauszahlung Heiz- und Warmwasserkosten)",
+          "value": "50,00 €",
+          "quote": "Vorauszahlung Heiz- und Warmwasserkosten   50,00 €"
+        },
+        {
+          "label": "Total rent (Gesamtmiete)",
+          "value": "640,00 €",
+          "quote": "Gesamtmiete   640,00 €"
+        },
+        {
+          "label": "Security deposit (Mietsicherheit/Kaution)",
+          "value": "1.560,00 €",
+          "quote": "Der Mieter leistet eine Mietsicherheit (Kaution) in Höhe von 1.560,00 € (drei Nettokaltmieten)."
+        },
+        {
+          "label": "Living space (Wohnfläche)",
+          "value": "ca. 48,6 m²",
+          "quote": "Die Wohnfläche beträgt ca. 48,6 m²."
+        },
+        {
+          "label": "Final energy consumption (Endenergieverbrauch, Energieausweis)",
+          "value": "112 kWh/(m²·a)",
+          "quote": "Der Energieausweis (Verbrauchsausweis, Endenergieverbrauch 112 kWh/(m²·a), Energieträger Erdgas) wurde dem Mieter vor Vertragsschluss vorgelegt."
+        },
+        {
+          "label": "Cap for minor repairs (Kleinreparaturen)",
+          "value": "bis 100,00 € im Einzelfall, höchstens 8 % der Jahresnettokaltmiete",
+          "quote": "Die Kosten für kleine Instandhaltungen an Teilen der Mietsache, die dem häufigen Zugriff des Mieters ausgesetzt sind, trägt der Mieter bis zu 100,00 € im Einzelfall, höchstens jedoch 8 % der Jahresnettokaltmiete."
+        }
+      ],
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "MV-2025-0412"
+        },
+        {
+          "label": "Wohnungsnummer",
+          "value": "05-2-03"
+        },
+        {
+          "label": "Amtsgericht Musterstadt GnR",
+          "value": "123"
+        }
+      ],
+      "warnings": [],
+      "urgency": "normal",
+      "tax_relevant": false,
+      "tax_note": null,
+      "high_stakes_kind": null
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 10914,
+      "cache_read_tokens": 25492,
+      "cache_creation_tokens": 12870,
+      "cost_usd": 0.1657264,
+      "duration_ms": 93665,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

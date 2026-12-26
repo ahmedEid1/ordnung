@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"21a5df1dc58bdf9cc96f01669617ee760d9da0173345e9007b9c9a7fe9b5c049\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-04-14\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-D1"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-04-14 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-22T17:50:34+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Jobcenter Beispielkreis\",\"document_date\":\"2026-04-10\",\"references\":[{\"label\":\"BG-Nummer\",\"value\":\"06433//0215771\"},{\"label\":\"Kundennummer\",\"value\":\"605C221908\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against rejection of Erstausstattung benefits\",\"quote\":\"Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.\",\"computation\":\"Letter dated Fri 10.04.2026, no later posting date stated, so posting day = 10.04.2026. Jobcenter notice under SGB II/SGB X (social law): delivery deemed on the 4th day after posting, not moved for weekend/holiday (§ 37 Abs. 2 SGB X, BSG B 14 AS 12/09 R): 11.04 (Sat, day1), 12.04 (Sun, day2), 13.04 (Mon, day3), 14.04 (Tue, day4) → deemed delivered Tue 14.04.2026. Widerspruch period = one month after Bekanntgabe (§ 84 SGG), not counting the delivery day (§ 26 Abs. 1 SGB X, §§ 187, 188 BGB): one month later, same day number → 14.05.2026 (Thursday). That day is Christi Himmelfahrt (Ascension Day), a nationwide public holiday, so the period end moves to the next working day (§ 26 Abs. 3 SGB X, § 193 BGB) → Friday 15.05.2026.\",\"due_date\":\"2026-05-15\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Jobcenter Beispielkreis",
+      "document_date": "2026-04-10",
+      "references": [
+        {
+          "label": "BG-Nummer",
+          "value": "06433//0215771"
+        },
+        {
+          "label": "Kundennummer",
+          "value": "605C221908"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against rejection of Erstausstattung benefits",
+          "quote": "Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.",
+          "computation": "Letter dated Fri 10.04.2026, no later posting date stated, so posting day = 10.04.2026. Jobcenter notice under SGB II/SGB X (social law): delivery deemed on the 4th day after posting, not moved for weekend/holiday (§ 37 Abs. 2 SGB X, BSG B 14 AS 12/09 R): 11.04 (Sat, day1), 12.04 (Sun, day2), 13.04 (Mon, day3), 14.04 (Tue, day4) → deemed delivered Tue 14.04.2026. Widerspruch period = one month after Bekanntgabe (§ 84 SGG), not counting the delivery day (§ 26 Abs. 1 SGB X, §§ 187, 188 BGB): one month later, same day number → 14.05.2026 (Thursday). That day is Christi Himmelfahrt (Ascension Day), a nationwide public holiday, so the period end moves to the next working day (§ 26 Abs. 3 SGB X, § 193 BGB) → Friday 15.05.2026.",
+          "due_date": "2026-05-15",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3369,
+      "cache_read_tokens": 33469,
+      "cache_creation_tokens": 4589,
+      "cost_usd": 0.0587478,
+      "duration_ms": 30382,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

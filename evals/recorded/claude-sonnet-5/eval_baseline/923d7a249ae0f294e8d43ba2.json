@@ -1,0 +1,65 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a45a24143c98cecb7eae7aef4b66bf31e9bb3e9da9bfdf35adae5afe758c1ccd\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2024-12-30\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-C1"
+    ],
+    "prompt_head": "Today is Monday, 2024-12-30 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T16:56:46+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[186],\"contract\":null,\"document_date\":\"2024-12-27\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against Kfz tax assessment\",\"quote\":\"Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.\",\"computation\":\"Letter dated Fri 27.12.2024; no separate stated posting day, so posting day = letter date (27.12.2024). Posted before 1 Jan 2025, so the old 3-day deemed-delivery rule for tax authorities applies (consistent with the letter's own Rechtsbehelfsbelehrung: 'am dritten Tag nach Aufgabe zur Post'). Counting from 27.12.2024 (day of posting not counted): day 1 = Sat 28.12.2024, day 2 = Sun 29.12.2024, day 3 = Mon 30.12.2024. Monday is a working day in NRW (no holiday), so delivery (Bekanntgabe) stands at Mon 30.12.2024 (§108 Abs.3 AO adjustment not needed). One-month Einspruch period under §355 Abs.1 AO runs from the day after Bekanntgabe, ending on the day of the following month with the same number as the Bekanntgabe day (§188 Abs.2 BGB / §108 Abs.1 AO): 30.01.2025. That date is a Thursday, not a holiday, so no further shift under §108 Abs.3 AO.\",\"due_date\":\"2025-01-30\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"K 4710 0815 22\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Hauptzollamt Musterhafen\",\"warnings\":[\"The letter's own Rechtsbehelfsbelehrung states the pre-2025 '3rd day after posting' deemed-delivery rule rather than the 4th-day rule that applies to letters posted from 1 Jan 2025; since this letter was posted on 27.12.2024 (before the cutoff), the 3rd-day rule correctly applies here, but double-check the posting date if the envelope shows a later postmark.\",\"No specific due date is given for the annual direct-debit collection of the €186.00 tax (it states only that it is collected automatically by Lastschrift each year in advance from 01.01.2025); make sure sufficient funds are available in the account on file around the start of each tax year.\"]}",
+    "data": {
+      "amounts": [
+        186
+      ],
+      "contract": null,
+      "document_date": "2024-12-27",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against Kfz tax assessment",
+          "quote": "Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.",
+          "computation": "Letter dated Fri 27.12.2024; no separate stated posting day, so posting day = letter date (27.12.2024). Posted before 1 Jan 2025, so the old 3-day deemed-delivery rule for tax authorities applies (consistent with the letter's own Rechtsbehelfsbelehrung: 'am dritten Tag nach Aufgabe zur Post'). Counting from 27.12.2024 (day of posting not counted): day 1 = Sat 28.12.2024, day 2 = Sun 29.12.2024, day 3 = Mon 30.12.2024. Monday is a working day in NRW (no holiday), so delivery (Bekanntgabe) stands at Mon 30.12.2024 (§108 Abs.3 AO adjustment not needed). One-month Einspruch period under §355 Abs.1 AO runs from the day after Bekanntgabe, ending on the day of the following month with the same number as the Bekanntgabe day (§188 Abs.2 BGB / §108 Abs.1 AO): 30.01.2025. That date is a Thursday, not a holiday, so no further shift under §108 Abs.3 AO.",
+          "due_date": "2025-01-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "K 4710 0815 22"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Hauptzollamt Musterhafen",
+      "warnings": [
+        "The letter's own Rechtsbehelfsbelehrung states the pre-2025 '3rd day after posting' deemed-delivery rule rather than the 4th-day rule that applies to letters posted from 1 Jan 2025; since this letter was posted on 27.12.2024 (before the cutoff), the 3rd-day rule correctly applies here, but double-check the posting date if the envelope shows a later postmark.",
+        "No specific due date is given for the annual direct-debit collection of the €186.00 tax (it states only that it is collected automatically by Lastschrift each year in advance from 01.01.2025); make sure sufficient funds are available in the account on file around the start of each tax year."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3927,
+      "cache_read_tokens": 15548,
+      "cache_creation_tokens": 1821,
+      "cost_usd": 0.04966759999999999,
+      "duration_ms": 41540,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

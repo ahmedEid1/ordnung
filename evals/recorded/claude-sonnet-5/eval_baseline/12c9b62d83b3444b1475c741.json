@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"67f7a257f2423fe89eb89d6cd93119e1ea7e2ec219f640a4bc548ee31650f066\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-missing_date-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-19T22:16:47+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[2318.44,1906.07,412.37],\"contract\":null,\"document_date\":null,\"items\":[{\"kind\":\"payment\",\"title\":\"Repay salary overpayment\",\"quote\":\"Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.\",\"computation\":\"The 14-day period starts on the day the letter is received (Erhalt), per §187 BGB the day of receipt itself is not counted, so counting starts the following day; the 14th day would be the due date (extended to the next business day under §193 BGB if it fell on a Saturday, Sunday or NW public holiday). However, this is a private employer letter, not an authority letter, so no statutory delivery fiction (e.g. §122 AO) applies, and the letter itself bears no document date. Without knowing the actual date Mr. Salbeier received the letter, the start of the 14-day period cannot be fixed, so an exact due date cannot be computed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":412.37}],\"kind\":\"employment\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"PN-20418\"}],\"remedy_type\":\"none\",\"sender_name\":\"Gärtnerei Lavendelhof GmbH\",\"warnings\":[\"The letter carries no document date, and the 14-day repayment period runs from the (unknown) date of receipt, so the exact due date could not be calculated — please check the envelope postmark or recall when you actually received this letter and count 14 days from that day (extending to the next business day if day 14 is a Saturday, Sunday or NRW public holiday).\",\"Double-check the IBAN given (DE61 4006 9266 0006 1102 00) against a known, trusted company document before transferring money, as this letter is the only source for that account number.\"]}",
+    "data": {
+      "amounts": [
+        2318.44,
+        1906.07,
+        412.37
+      ],
+      "contract": null,
+      "document_date": null,
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Repay salary overpayment",
+          "quote": "Bitte überweisen Sie den zu viel gezahlten Betrag innerhalb von 14 Tagen nach Erhalt dieses Schreibens auf unser unten genanntes Konto, Verwendungszweck „Rückzahlung PN-20418“.",
+          "computation": "The 14-day period starts on the day the letter is received (Erhalt), per §187 BGB the day of receipt itself is not counted, so counting starts the following day; the 14th day would be the due date (extended to the next business day under §193 BGB if it fell on a Saturday, Sunday or NW public holiday). However, this is a private employer letter, not an authority letter, so no statutory delivery fiction (e.g. §122 AO) applies, and the letter itself bears no document date. Without knowing the actual date Mr. Salbeier received the letter, the start of the 14-day period cannot be fixed, so an exact due date cannot be computed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 412.37
+        }
+      ],
+      "kind": "employment",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "PN-20418"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Gärtnerei Lavendelhof GmbH",
+      "warnings": [
+        "The letter carries no document date, and the 14-day repayment period runs from the (unknown) date of receipt, so the exact due date could not be calculated — please check the envelope postmark or recall when you actually received this letter and count 14 days from that day (extending to the next business day if day 14 is a Saturday, Sunday or NRW public holiday).",
+        "Double-check the IBAN given (DE61 4006 9266 0006 1102 00) against a known, trusted company document before transferring money, as this letter is the only source for that account number."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2025,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1949,
+      "cost_usd": 0.028795599999999998,
+      "duration_ms": 21244,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

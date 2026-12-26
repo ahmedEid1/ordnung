@@ -1,0 +1,84 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"6bcefc49771fae412dafa1a59e11e00738ae21f24485c70b9dd0cfa9919a3cbe\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:52:28+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[312.84],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against contribution decision\",\"quote\":\"Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift bei der Künstlersozialkasse Beispielrutil.\",\"computation\":\"Bescheid dated 2026-12-21 (Monday); assuming dispatch (Versand) on the same day. Letter states: 'gilt am vierten Tag nach dem Versand als bekannt gegeben.' Counting from day after dispatch: Day1=12-22, Day2=12-23, Day3=12-24, Day4=12-25 (Friday). 2026-12-25 is 1. Weihnachtstag, a public holiday in NW, and 12-26 (2. Weihnachtstag) is also a holiday, 12-27 is a Sunday, so under the rule that a fictitious delivery falling on a non-business day moves to the next business day, Bekanntgabe = 2026-12-28 (Monday). The one-month Widerspruchsfrist then runs per §187 Abs.1, §188 Abs.2 BGB: it starts the day after Bekanntgabe (2026-12-29) and ends on the day of the following month whose number corresponds to the Bekanntgabe day (the 28th), i.e. 2027-01-28 (Thursday, not a holiday), so the deadline stands as calculated.\",\"due_date\":\"2027-01-28\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay January 2027 KSK contribution share\",\"quote\":\"den Anteil für Januar überweisen Sie also bis zum 05.02.2027.\",\"computation\":\"The letter explicitly states the due date for the January 2027 contribution instalment as 05.02.2027; no further calculation needed. Subsequent months follow the same 'bis zum Fünften des Folgemonats' rule stated generally in the letter.\",\"due_date\":\"2027-02-05\",\"confidence\":\"high\",\"amount\":312.84},{\"kind\":\"reminder\",\"title\":\"Report significant income change during the year\",\"quote\":\"Ändert sich Ihr Einkommen im Laufe des Jahres deutlich, teilen Sie uns das bitte mit.\",\"computation\":\"This is a conditional, ongoing obligation (only if income changes significantly during 2027) with no fixed calendar date or period given in the letter, so no exact due date can be computed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"KS-31 2207 4418\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Künstlersozialkasse Beispielrutil\",\"warnings\":[\"The Bekanntgabe (deemed delivery) date was computed assuming the letter was dispatched by post on the same day as its printed Bescheiddatum (2026-12-21); if actual dispatch was later, the Widerspruch deadline of 2027-01-28 would shift accordingly.\",\"The letter's stated delivery-fiction rule ('vierten Tag nach dem Versand') is non-standard (the usual statutory rule for social-insurance notices is the third day); this was applied as written in the letter.\"]}",
+    "data": {
+      "amounts": [
+        312.84
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against contribution decision",
+          "quote": "Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift bei der Künstlersozialkasse Beispielrutil.",
+          "computation": "Bescheid dated 2026-12-21 (Monday); assuming dispatch (Versand) on the same day. Letter states: 'gilt am vierten Tag nach dem Versand als bekannt gegeben.' Counting from day after dispatch: Day1=12-22, Day2=12-23, Day3=12-24, Day4=12-25 (Friday). 2026-12-25 is 1. Weihnachtstag, a public holiday in NW, and 12-26 (2. Weihnachtstag) is also a holiday, 12-27 is a Sunday, so under the rule that a fictitious delivery falling on a non-business day moves to the next business day, Bekanntgabe = 2026-12-28 (Monday). The one-month Widerspruchsfrist then runs per §187 Abs.1, §188 Abs.2 BGB: it starts the day after Bekanntgabe (2026-12-29) and ends on the day of the following month whose number corresponds to the Bekanntgabe day (the 28th), i.e. 2027-01-28 (Thursday, not a holiday), so the deadline stands as calculated.",
+          "due_date": "2027-01-28",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay January 2027 KSK contribution share",
+          "quote": "den Anteil für Januar überweisen Sie also bis zum 05.02.2027.",
+          "computation": "The letter explicitly states the due date for the January 2027 contribution instalment as 05.02.2027; no further calculation needed. Subsequent months follow the same 'bis zum Fünften des Folgemonats' rule stated generally in the letter.",
+          "due_date": "2027-02-05",
+          "confidence": "high",
+          "amount": 312.84
+        },
+        {
+          "kind": "reminder",
+          "title": "Report significant income change during the year",
+          "quote": "Ändert sich Ihr Einkommen im Laufe des Jahres deutlich, teilen Sie uns das bitte mit.",
+          "computation": "This is a conditional, ongoing obligation (only if income changes significantly during 2027) with no fixed calendar date or period given in the letter, so no exact due date can be computed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "KS-31 2207 4418"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Künstlersozialkasse Beispielrutil",
+      "warnings": [
+        "The Bekanntgabe (deemed delivery) date was computed assuming the letter was dispatched by post on the same day as its printed Bescheiddatum (2026-12-21); if actual dispatch was later, the Widerspruch deadline of 2027-01-28 would shift accordingly.",
+        "The letter's stated delivery-fiction rule ('vierten Tag nach dem Versand') is non-standard (the usual statutory rule for social-insurance notices is the third day); this was applied as written in the letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4412,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1966,
+      "cost_usd": 0.05273359999999999,
+      "duration_ms": 42936,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

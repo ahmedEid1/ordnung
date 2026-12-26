@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"4fbfed962277190f6b9c44ca56d07cccda56e3d59c46fc2da8a5671b69d9a9a5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-06-18\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-dunning_fixed-B1"
+    ],
+    "prompt_head": "Today is Wednesday, 2025-06-18 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-22T14:32:18+00:00",
+    "repeat": 1,
+    "commit": "479e4281",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Muster Verlag GmbH\",\"document_date\":\"2025-06-13\",\"references\":[{\"label\":\"Abo-Nummer\",\"value\":\"AB-5541078\"}],\"amounts\":[59.4,2.5,61.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay overdue subscription fee plus reminder charge\",\"quote\":\"Bitte überweisen Sie den Betrag bis spätestens 30. Juni 2025 auf das unten genannte\\nKonto.\",\"computation\":\"Private sender (Muster Verlag GmbH), no statutory deemed-delivery rule applies. The letter states an explicit calendar due date: 30 June 2025. That date is a Monday, so no weekend/holiday shift under § 193 BGB is needed. Payer's Land (NW) has no relevant holiday on this date either. Due date stands as written: 2025-06-30.\",\"due_date\":\"2025-06-30\",\"confidence\":\"high\",\"amount\":61.9}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Muster Verlag GmbH",
+      "document_date": "2025-06-13",
+      "references": [
+        {
+          "label": "Abo-Nummer",
+          "value": "AB-5541078"
+        }
+      ],
+      "amounts": [
+        59.4,
+        2.5,
+        61.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay overdue subscription fee plus reminder charge",
+          "quote": "Bitte überweisen Sie den Betrag bis spätestens 30. Juni 2025 auf das unten genannte\nKonto.",
+          "computation": "Private sender (Muster Verlag GmbH), no statutory deemed-delivery rule applies. The letter states an explicit calendar due date: 30 June 2025. That date is a Monday, so no weekend/holiday shift under § 193 BGB is needed. Payer's Land (NW) has no relevant holiday on this date either. Due date stands as written: 2025-06-30.",
+          "due_date": "2025-06-30",
+          "confidence": "high",
+          "amount": 61.9
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2627,
+      "cache_read_tokens": 31223,
+      "cache_creation_tokens": 3602,
+      "cost_usd": 0.0469306,
+      "duration_ms": 25304,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

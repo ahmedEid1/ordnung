@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"fcae03dbab8f33e5e05d7e3eced9cb89af90b8619265e69cd989bed5a9f730e2\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:39:13+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Beispielwolle School of Management gGmbH\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Applicant no.\",\"value\":\"BWS-27-0158\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Sign and return study agreement to accept MBA place\",\"quote\":\"To accept, please sign the enclosed study agreement and return it to us no later than 11 January 2027.\",\"computation\":\"The letter states an explicit calendar deadline: 'no later than 11 January 2027'. No period calculation is needed; this is the final day the signed agreement must be received by the school.\",\"due_date\":\"2027-01-11\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"No amount for the first tuition instalment is given yet; the letter states an invoice will follow separately once the signed agreement arrives, so no payment amount or due date can be set from this letter.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Beispielwolle School of Management gGmbH",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Applicant no.",
+          "value": "BWS-27-0158"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Sign and return study agreement to accept MBA place",
+          "quote": "To accept, please sign the enclosed study agreement and return it to us no later than 11 January 2027.",
+          "computation": "The letter states an explicit calendar deadline: 'no later than 11 January 2027'. No period calculation is needed; this is the final day the signed agreement must be received by the school.",
+          "due_date": "2027-01-11",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "No amount for the first tuition instalment is given yet; the letter states an invoice will follow separately once the signed agreement arrives, so no payment amount or due date can be set from this letter."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1238,
+      "cache_read_tokens": 9088,
+      "cache_creation_tokens": 2490,
+      "cost_usd": 0.0241656,
+      "duration_ms": 10975,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

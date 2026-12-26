@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"1579c1f89b22759754a5afe474d8a079b551938294be49efd0bf262adc645719\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T02:27:21+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Porphyrstadt – Zentrales Mahngericht\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417730-0-8\"}],\"amounts\":[479.4,12.35,36,3.5,531.25],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against Vollstreckungsbescheid\",\"quote\":\"Der Einspruch muss dort spätestens mit Ablauf von zwei Wochen nach der Zustellung eingegangen sein.\",\"computation\":\"Zustellung (delivery) per Zustellvermerk occurred on Tuesday 22.12.2026 (Ersatzzustellung durch Einlegen in den Briefkasten). Under §187 Abs.1 BGB the day of the event itself is not counted when the period starts; under §188 Abs.2 BGB a 'Wochenfrist' ends with the day of the final week that corresponds by name to the day on which the triggering event (Zustellung) fell, i.e. a Tuesday. Two weeks from Tuesday 22.12.2026 is Tuesday 05.01.2027. This is not a Saturday, Sunday or Bavarian public holiday (Jan 1 and Jan 6 are holidays, Jan 5 is not), so no extension under §193 BGB applies. The written Einspruch must reach the Amtsgericht Porphyrstadt by that date.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Total debt now immediately enforceable\",\"quote\":\"Die Antragstellerin kann sofort vollstrecken lassen, auch wenn Sie sich noch dagegen wehren.\",\"computation\":\"The Vollstreckungsbescheid has the effect of a provisionally enforceable default judgment from the date of issuance/delivery (22.12.2026). No separate future payment date is set in the letter; the creditor may enforce immediately for the full amount of EUR 531,25, independent of whether Einspruch is later filed (Einspruch does not by itself stop enforcement). Due date is therefore effectively the delivery date already passed.\",\"due_date\":\"2026-12-22\",\"confidence\":\"medium\",\"amount\":531.25}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"Enforcement (Vollstreckung) can proceed immediately even if an Einspruch is filed; filing Einspruch alone does not stop collection measures, so separate action (e.g. requesting a stay) may be needed if the debt is disputed.\",\"The letter references an earlier Mahnbescheid (06.11.2026, delivered 10.11.2026) to which no Widerspruch was filed within its own deadline — verify this is accurate and that no response was in fact sent, since this underlies the current order.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Porphyrstadt – Zentrales Mahngericht",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417730-0-8"
+        }
+      ],
+      "amounts": [
+        479.4,
+        12.35,
+        36,
+        3.5,
+        531.25
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against Vollstreckungsbescheid",
+          "quote": "Der Einspruch muss dort spätestens mit Ablauf von zwei Wochen nach der Zustellung eingegangen sein.",
+          "computation": "Zustellung (delivery) per Zustellvermerk occurred on Tuesday 22.12.2026 (Ersatzzustellung durch Einlegen in den Briefkasten). Under §187 Abs.1 BGB the day of the event itself is not counted when the period starts; under §188 Abs.2 BGB a 'Wochenfrist' ends with the day of the final week that corresponds by name to the day on which the triggering event (Zustellung) fell, i.e. a Tuesday. Two weeks from Tuesday 22.12.2026 is Tuesday 05.01.2027. This is not a Saturday, Sunday or Bavarian public holiday (Jan 1 and Jan 6 are holidays, Jan 5 is not), so no extension under §193 BGB applies. The written Einspruch must reach the Amtsgericht Porphyrstadt by that date.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Total debt now immediately enforceable",
+          "quote": "Die Antragstellerin kann sofort vollstrecken lassen, auch wenn Sie sich noch dagegen wehren.",
+          "computation": "The Vollstreckungsbescheid has the effect of a provisionally enforceable default judgment from the date of issuance/delivery (22.12.2026). No separate future payment date is set in the letter; the creditor may enforce immediately for the full amount of EUR 531,25, independent of whether Einspruch is later filed (Einspruch does not by itself stop enforcement). Due date is therefore effectively the delivery date already passed.",
+          "due_date": "2026-12-22",
+          "confidence": "medium",
+          "amount": 531.25
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "Enforcement (Vollstreckung) can proceed immediately even if an Einspruch is filed; filing Einspruch alone does not stop collection measures, so separate action (e.g. requesting a stay) may be needed if the debt is disputed.",
+        "The letter references an earlier Mahnbescheid (06.11.2026, delivered 10.11.2026) to which no Widerspruch was filed within its own deadline — verify this is accurate and that no response was in fact sent, since this underlies the current order."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4945,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2182,
+      "cost_usd": 0.05892759999999999,
+      "duration_ms": 48821,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

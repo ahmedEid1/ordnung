@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"2912b71e9b0b4c4cd4b583d1f1bc4147fc44363fb93648fd0123b33e9b82d9ac\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T01:34:19+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[533],\"contract\":null,\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Beispielgranitz\",\"document_date\":\"2026-12-17\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"227/261/40915\"}],\"warnings\":[],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay remaining income tax and solidarity surcharge\",\"quote\":\"Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.\",\"computation\":\"The letter states a fixed calendar due date of 21.01.2027 for the remaining payment of 533,00 €. 21.01.2027 is a Thursday, not a weekend day or a public holiday in Sachsen or nationwide, so no shift under §193 BGB/§108 Abs.3 AO is needed. Due date stays 21.01.2027.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":533},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the 2025 income tax assessment\",\"quote\":\"Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen; Sie können ihn schriftlich, elektronisch über ELSTER oder mündlich zur Niederschrift einlegen.\",\"computation\":\"This is a Finanzamt notice under § 122 Abs. 2 Nr. 1 AO. No separate posting date ('Tag der Aufgabe zur Post') is stated, so the posting day is the letter's own date, Thursday 17.12.2026. Deemed delivery (Bekanntgabe) is the 4th day after posting: 18.,19.,20.,21.12.2026 → Monday 21.12.2026, which is not a Saturday, Sunday or holiday in Sachsen, so no shift under §108 Abs.3 AO is needed. The one-month Einspruch period (§ 355 Abs. 1 AO) runs from that delivery day (§§187 Abs.1, 188 Abs.2 BGB): one month later, same day number, is Thursday 21.01.2027, which is a working day (not a weekend or public holiday in Sachsen), so no shift under §193 BGB is needed. Due date: 21.01.2027.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}]}",
+    "data": {
+      "amounts": [
+        533
+      ],
+      "contract": null,
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Beispielgranitz",
+      "document_date": "2026-12-17",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "227/261/40915"
+        }
+      ],
+      "warnings": [],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay remaining income tax and solidarity surcharge",
+          "quote": "Den verbleibenden Betrag von 533,00 € überweisen Sie bitte bis zum 21.01.2027 an die Landeshauptkasse Sachsen (Muster), IBAN DE13 8700 0000 0006 1002 00; als Verwendungszweck genügt Ihre Steuernummer.",
+          "computation": "The letter states a fixed calendar due date of 21.01.2027 for the remaining payment of 533,00 €. 21.01.2027 is a Thursday, not a weekend day or a public holiday in Sachsen or nationwide, so no shift under §193 BGB/§108 Abs.3 AO is needed. Due date stays 21.01.2027.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": 533
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the 2025 income tax assessment",
+          "quote": "Ihr Einspruch muss beim Finanzamt Beispielgranitz binnen eines Monats nach der Bekanntgabe dieses Bescheids vorliegen; Sie können ihn schriftlich, elektronisch über ELSTER oder mündlich zur Niederschrift einlegen.",
+          "computation": "This is a Finanzamt notice under § 122 Abs. 2 Nr. 1 AO. No separate posting date ('Tag der Aufgabe zur Post') is stated, so the posting day is the letter's own date, Thursday 17.12.2026. Deemed delivery (Bekanntgabe) is the 4th day after posting: 18.,19.,20.,21.12.2026 → Monday 21.12.2026, which is not a Saturday, Sunday or holiday in Sachsen, so no shift under §108 Abs.3 AO is needed. The one-month Einspruch period (§ 355 Abs. 1 AO) runs from that delivery day (§§187 Abs.1, 188 Abs.2 BGB): one month later, same day number, is Thursday 21.01.2027, which is a working day (not a weekend or public holiday in Sachsen), so no shift under §193 BGB is needed. Due date: 21.01.2027.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3524,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2692,
+      "cost_usd": 0.049165799999999996,
+      "duration_ms": 33818,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

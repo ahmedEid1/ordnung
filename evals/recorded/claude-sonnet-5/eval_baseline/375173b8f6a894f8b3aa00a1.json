@@ -1,0 +1,92 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"90ca9df100d69a27ea08ba38038e262e3aaaf385d15a985b7861e63e20b55c09\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T07:21:44+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Granitwall – Gemeinsames Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-8823016-1-1\"},{\"label\":\"Lieferschein\",\"value\":\"4471\"}],\"amounts\":[1962.4,44.15,57.5,13.2,2077.25],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against Vollstreckungsbescheid\",\"quote\":\"Reichen Sie ihn beim Amtsgericht Granitwall ein; er muss dort binnen einer Notfrist von zwei Wochen eingehen, die mit dem Tag der Zustellung zu laufen beginnt.\",\"computation\":\"Zustellung (personal service at the door) occurred on Tuesday, 22.12.2026, as stated under 'Zustellung'. The Notfrist (§339 ZPO i.V.m. §222 ZPO, §§187 ff. BGB) begins with the day following the day of the triggering event (§187 Abs. 1 BGB), so counting starts on 23.12.2026. For a period stated in weeks that begins under §187 Abs. 1, §188 Abs. 2 BGB provides it ends with the day of the last week whose name corresponds to the day of the triggering event (Tuesday). One week from Tuesday 22.12.2026 is Tuesday 29.12.2026; two weeks is Tuesday 05.01.2027. 05.01.2027 is a Tuesday and not a public holiday in Hamburg (New Year's Day, 01.01.2027, falls within the running period but is not the final day, so §193 BGB does not shift the deadline). The Einspruch must therefore reach the Amtsgericht Granitwall by 05.01.2027.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Separately request suspension of enforcement (einstweilige Einstellung), if desired\",\"quote\":\"Der Einspruch hält eine Vollstreckung nicht von allein auf; die einstweilige Einstellung müssen Sie gesondert beantragen.\",\"computation\":\"The letter states the Einspruch alone does not halt enforcement; a separate application for temporary suspension must be filed. No independent deadline is given, but to be effective before enforcement measures are taken it should be filed together with, and no later than, the Einspruch deadline of 05.01.2027.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the enforceable debt (principal, interest, costs and expenses)\",\"quote\":\"Zusammen   2.077,25\",\"computation\":\"The Vollstreckungsbescheid declares the total of EUR 2.077,25 (principal EUR 1.962,40, interest EUR 44,15, Mahnverfahren costs EUR 57,50 and Auslagen EUR 13,20) enforceable, equivalent to a default judgment that may be provisionally enforced immediately. No specific future payment date is stated in the letter; the sum is already due and subject to immediate enforcement unless suspended.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2077.25}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"No explicit payment deadline is stated for the EUR 2.077,25 debt; because the Vollstreckungsbescheid is already enforceable, enforcement measures could start at any time unless an Einspruch is filed and enforcement is separately suspended — consider acting before 2027-01-05 regardless of whether payment itself has a fixed date.\",\"This is a court enforcement order (Vollstreckungsbescheid) following an unanswered Mahnbescheid; verify the underlying claim (Lieferschein 4471) is genuinely owed before paying, and only use payment details/IBAN confirmed directly with the court or claimant, not any third-party instructions.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Granitwall – Gemeinsames Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-8823016-1-1"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "4471"
+        }
+      ],
+      "amounts": [
+        1962.4,
+        44.15,
+        57.5,
+        13.2,
+        2077.25
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against Vollstreckungsbescheid",
+          "quote": "Reichen Sie ihn beim Amtsgericht Granitwall ein; er muss dort binnen einer Notfrist von zwei Wochen eingehen, die mit dem Tag der Zustellung zu laufen beginnt.",
+          "computation": "Zustellung (personal service at the door) occurred on Tuesday, 22.12.2026, as stated under 'Zustellung'. The Notfrist (§339 ZPO i.V.m. §222 ZPO, §§187 ff. BGB) begins with the day following the day of the triggering event (§187 Abs. 1 BGB), so counting starts on 23.12.2026. For a period stated in weeks that begins under §187 Abs. 1, §188 Abs. 2 BGB provides it ends with the day of the last week whose name corresponds to the day of the triggering event (Tuesday). One week from Tuesday 22.12.2026 is Tuesday 29.12.2026; two weeks is Tuesday 05.01.2027. 05.01.2027 is a Tuesday and not a public holiday in Hamburg (New Year's Day, 01.01.2027, falls within the running period but is not the final day, so §193 BGB does not shift the deadline). The Einspruch must therefore reach the Amtsgericht Granitwall by 05.01.2027.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Separately request suspension of enforcement (einstweilige Einstellung), if desired",
+          "quote": "Der Einspruch hält eine Vollstreckung nicht von allein auf; die einstweilige Einstellung müssen Sie gesondert beantragen.",
+          "computation": "The letter states the Einspruch alone does not halt enforcement; a separate application for temporary suspension must be filed. No independent deadline is given, but to be effective before enforcement measures are taken it should be filed together with, and no later than, the Einspruch deadline of 05.01.2027.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the enforceable debt (principal, interest, costs and expenses)",
+          "quote": "Zusammen   2.077,25",
+          "computation": "The Vollstreckungsbescheid declares the total of EUR 2.077,25 (principal EUR 1.962,40, interest EUR 44,15, Mahnverfahren costs EUR 57,50 and Auslagen EUR 13,20) enforceable, equivalent to a default judgment that may be provisionally enforced immediately. No specific future payment date is stated in the letter; the sum is already due and subject to immediate enforcement unless suspended.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2077.25
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "No explicit payment deadline is stated for the EUR 2.077,25 debt; because the Vollstreckungsbescheid is already enforceable, enforcement measures could start at any time unless an Einspruch is filed and enforcement is separately suspended — consider acting before 2027-01-05 regardless of whether payment itself has a fixed date.",
+        "This is a court enforcement order (Vollstreckungsbescheid) following an unanswered Mahnbescheid; verify the underlying claim (Lieferschein 4471) is genuinely owed before paying, and only use payment details/IBAN confirmed directly with the court or claimant, not any third-party instructions."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 5761,
+      "cache_read_tokens": 9563,
+      "cache_creation_tokens": 6201,
+      "cost_usd": 0.08433460000000001,
+      "duration_ms": 54080,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,1 @@
+import{f as e,m as t,p as n}from"./Toast-juvtCg4Z.js";import{d as r,u as i}from"./index-CizUdWRC.js";var a=r(i(),1);function o(){!n.current&&e();let[r]=(0,a.useState)(t.current);return r}export{o as t};

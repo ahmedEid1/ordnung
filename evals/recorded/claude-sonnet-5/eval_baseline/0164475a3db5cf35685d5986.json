@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"869f92c32f79fa98e94b9179549b9fe3ab957a24e48aa93651c1436ddafde790\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:58:54+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1499.4],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice for tree felling\",\"quote\":\"Den Rechnungsbetrag zahlen Sie bitte binnen vier Wochen ab Rechnungsdatum.\",\"computation\":\"Invoice date is Friday, 2026-12-18. The period runs 'ab Rechnungsdatum' (from an event, the issuing of the invoice), so under §187(1) BGB the day of the event itself is not counted; the period begins on 2026-12-19 (Saturday). A four-week period ends, per §188(2) BGB, on the day in the fourth following week bearing the same name as the starting day, i.e. Saturday 2026-12-19 + 4 weeks = Saturday, 2027-01-16. Since this falls on a Saturday, §193 BGB shifts the deadline to the next business day. 2027-01-17 is a Sunday, so the next business day is Monday, 2027-01-18 (no public holiday in NRW falls on that date).\",\"due_date\":\"2027-01-18\",\"confidence\":\"high\",\"amount\":1499.4}],\"kind\":\"invoice\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"GM-26-1180\"}],\"remedy_type\":\"none\",\"sender_name\":\"Garten- und Landschaftsbau Musterflachs GmbH\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        1499.4
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice for tree felling",
+          "quote": "Den Rechnungsbetrag zahlen Sie bitte binnen vier Wochen ab Rechnungsdatum.",
+          "computation": "Invoice date is Friday, 2026-12-18. The period runs 'ab Rechnungsdatum' (from an event, the issuing of the invoice), so under §187(1) BGB the day of the event itself is not counted; the period begins on 2026-12-19 (Saturday). A four-week period ends, per §188(2) BGB, on the day in the fourth following week bearing the same name as the starting day, i.e. Saturday 2026-12-19 + 4 weeks = Saturday, 2027-01-16. Since this falls on a Saturday, §193 BGB shifts the deadline to the next business day. 2027-01-17 is a Sunday, so the next business day is Monday, 2027-01-18 (no public holiday in NRW falls on that date).",
+          "due_date": "2027-01-18",
+          "confidence": "high",
+          "amount": 1499.4
+        }
+      ],
+      "kind": "invoice",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "GM-26-1180"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Garten- und Landschaftsbau Musterflachs GmbH",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3056,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1899,
+      "cost_usd": 0.0389056,
+      "duration_ms": 29987,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

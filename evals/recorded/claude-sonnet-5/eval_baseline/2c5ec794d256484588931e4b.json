@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"5a712284a79efc731e1418bfcc3bc0793e74526359821b85e2da3efa5d9fd8ed\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:16:54+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Rentenversicherung Beispielcoelestin\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"23 140392 L 604\"}],\"amounts\":[735.63],\"remedy_type\":\"widerspruch\",\"contract\":null,\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the pension-insurance decision\",\"quote\":\"Sie können gegen diesen Bescheid Widerspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.\",\"computation\":\"Versandtag (date of posting) is Monday 21.12.2026. The letter's own remedy instructions state the notice 'gilt er am vierten Tag nach dem Versandtag ... als bekannt gegeben', i.e. deemed delivered on 25.12.2026 (1. Weihnachtstag, a NRW holiday); moving to the next business day (26.12 Sat/2. Weihnachtstag, 27.12 Sun) gives 28.12.2026, and one month later (§188 Abs.2 BGB) gives 28.01.2027 (Thursday). However, the statutory delivery fiction for notices sent by a German social-insurance carrier is actually the THIRD day after posting (§37 Abs.2 SGB X), not the fourth as the letter states: 21.12.2026 + 3 days = 24.12.2026 (a normal business day in NRW, Heiligabend is not a statutory holiday), so deemed delivery is 24.12.2026. One month later (§188 Abs.2 BGB) is 24.01.2027, which is a Sunday, so under §193 BGB the deadline moves to the next business day, Monday 25.01.2027. Since the letter's stated delivery rule contradicts the actual statutory rule and yields a later date, the earlier, legally correct date is used to protect the recipient.\",\"due_date\":\"2027-01-25\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the January 2027 pension-insurance contribution\",\"quote\":\"den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.\",\"computation\":\"The letter directly states the due date for the January 2027 contribution as 15 February 2027; that date is a Monday, so no weekend/holiday adjustment is needed.\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":735.63},{\"kind\":\"milestone\",\"title\":\"Start of compulsory pension insurance as self-employed teacher\",\"quote\":\"Damit sind Sie ab 01.01.2027 in der Rentenversicherung pflichtversichert (§ 2 S. 1 Nr. 1 SGB VI).\",\"computation\":\"The letter explicitly states the compulsory-insurance obligation begins on 01.01.2027; no further calculation needed.\",\"due_date\":\"2027-01-01\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"The letter's own Rechtsbehelfsbelehrung claims the notice counts as delivered on the 'vierten Tag' (4th day) after the Versandtag, but the actual statutory delivery fiction for social-insurance notices sent by post is the THIRD day after posting (§37 Abs.2 SGB X); this discrepancy shifts the one-month Widerspruch deadline by several days, so the earlier (legally correct) deadline of 2027-01-25 was used and confidence was lowered to medium — please verify the exact delivery date if possible.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Rentenversicherung Beispielcoelestin",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "23 140392 L 604"
+        }
+      ],
+      "amounts": [
+        735.63
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the pension-insurance decision",
+          "quote": "Sie können gegen diesen Bescheid Widerspruch erheben. Dafür haben Sie einen Monat Zeit, gerechnet ab der Bekanntgabe des Bescheids.",
+          "computation": "Versandtag (date of posting) is Monday 21.12.2026. The letter's own remedy instructions state the notice 'gilt er am vierten Tag nach dem Versandtag ... als bekannt gegeben', i.e. deemed delivered on 25.12.2026 (1. Weihnachtstag, a NRW holiday); moving to the next business day (26.12 Sat/2. Weihnachtstag, 27.12 Sun) gives 28.12.2026, and one month later (§188 Abs.2 BGB) gives 28.01.2027 (Thursday). However, the statutory delivery fiction for notices sent by a German social-insurance carrier is actually the THIRD day after posting (§37 Abs.2 SGB X), not the fourth as the letter states: 21.12.2026 + 3 days = 24.12.2026 (a normal business day in NRW, Heiligabend is not a statutory holiday), so deemed delivery is 24.12.2026. One month later (§188 Abs.2 BGB) is 24.01.2027, which is a Sunday, so under §193 BGB the deadline moves to the next business day, Monday 25.01.2027. Since the letter's stated delivery rule contradicts the actual statutory rule and yields a later date, the earlier, legally correct date is used to protect the recipient.",
+          "due_date": "2027-01-25",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the January 2027 pension-insurance contribution",
+          "quote": "den Beitrag für Januar zahlen Sie also bis zum 15. Februar 2027.",
+          "computation": "The letter directly states the due date for the January 2027 contribution as 15 February 2027; that date is a Monday, so no weekend/holiday adjustment is needed.",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 735.63
+        },
+        {
+          "kind": "milestone",
+          "title": "Start of compulsory pension insurance as self-employed teacher",
+          "quote": "Damit sind Sie ab 01.01.2027 in der Rentenversicherung pflichtversichert (§ 2 S. 1 Nr. 1 SGB VI).",
+          "computation": "The letter explicitly states the compulsory-insurance obligation begins on 01.01.2027; no further calculation needed.",
+          "due_date": "2027-01-01",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "The letter's own Rechtsbehelfsbelehrung claims the notice counts as delivered on the 'vierten Tag' (4th day) after the Versandtag, but the actual statutory delivery fiction for social-insurance notices sent by post is the THIRD day after posting (§37 Abs.2 SGB X); this discrepancy shifts the one-month Widerspruch deadline by several days, so the earlier (legally correct) deadline of 2027-01-25 was used and confidence was lowered to medium — please verify the exact delivery date if possible."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 8310,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2448,
+      "cost_usd": 0.09364159999999999,
+      "duration_ms": 84791,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

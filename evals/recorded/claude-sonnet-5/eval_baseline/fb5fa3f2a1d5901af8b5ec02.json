@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b4bc9be1e71f0ebb7819577c472a6e4b08fddef749cdcc46bacda4c0db25d3bb\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-02-20\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-dunning_fixed-D1"
+    ],
+    "prompt_head": "Today is Friday, 2026-02-20 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T17:43:46+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"Hausverwaltung Muster & Partner\",\"document_date\":\"2026-02-16\",\"references\":[{\"label\":\"Mieter-Nr.\",\"value\":\"0512-05\"}],\"amounts\":[286.14],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding Betriebskosten balance 2024\",\"quote\":\"Den ausstehenden Betrag erbitten wir bis spätestens Freitag, den 27. Februar 2026 auf das unten genannte Konto.\",\"computation\":\"The letter is a reminder (Zahlungserinnerung) from a private property management company, so no statutory deemed-delivery rules apply. It states an explicit calendar date for payment: Friday, 27 February 2026. Checked: 27 Feb 2026 is indeed a Friday, and this is a payment deadline for a private payee (the landlord/management), so §193 BGB's weekend/holiday shift is irrelevant here as the stated day is a working day. Due date used as written.\",\"due_date\":\"2026-02-27\",\"confidence\":\"high\",\"amount\":286.14}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "Hausverwaltung Muster & Partner",
+      "document_date": "2026-02-16",
+      "references": [
+        {
+          "label": "Mieter-Nr.",
+          "value": "0512-05"
+        }
+      ],
+      "amounts": [
+        286.14
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding Betriebskosten balance 2024",
+          "quote": "Den ausstehenden Betrag erbitten wir bis spätestens Freitag, den 27. Februar 2026 auf das unten genannte Konto.",
+          "computation": "The letter is a reminder (Zahlungserinnerung) from a private property management company, so no statutory deemed-delivery rules apply. It states an explicit calendar date for payment: Friday, 27 February 2026. Checked: 27 Feb 2026 is indeed a Friday, and this is a payment deadline for a private payee (the landlord/management), so §193 BGB's weekend/holiday shift is irrelevant here as the stated day is a working day. Due date used as written.",
+          "due_date": "2026-02-27",
+          "confidence": "high",
+          "amount": 286.14
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1592,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1781,
+      "cost_usd": 0.026201799999999997,
+      "duration_ms": 15712,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

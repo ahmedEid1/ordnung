@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"3b8575fa588b89208353d066aadeae830dafebbfd1b267017f114435652b4072\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-R2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:53:59+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against reduced disability grade\",\"quote\":\"Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.\",\"computation\":\"Letter dated 17.12.2026 (Thu), but it states its own posting day explicitly: 'Zur Post gegeben Samstag, 19.12.2026' (within 14 days of the letter's date), so posting day = Sat 19.12.2026. This is a social-law matter (§ 48 Abs. 1 SGB X cited, Widerspruch governed by SGG) so deemed delivery is the 4th calendar day after posting, NOT moved for weekends/holidays (§ 37 Abs. 2 SGB X), as the letter itself confirms: 'gilt am vierten Tag nach dem oben vermerkten Versandtag als bekannt gegeben'. Counting from Sat 19.12.2026: day1=Sun20, day2=Mon21, day3=Tue22, day4=Wed23.12.2026 -> deemed delivered Wed 23.12.2026. Widerspruch period = one month after delivery (§ 84 SGG), counted per §§ 187 Abs.1, 188 Abs.2 BGB / § 64 SGG: from 23.12.2026, one month later with same day number = 23.01.2027. 23.01.2027 is a Saturday. Under § 64 Abs. 3 SGG a period ending on a Saturday, Sunday or public holiday moves to the next working day: Sunday 24.01.2027 also non-working -> Monday 25.01.2027, which is not a public holiday in NRW (where the Kreis sits). Final deadline: 25.01.2027.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Return severely disabled person's ID card once decision becomes final\",\"quote\":\"Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.\",\"computation\":\"This duty is conditional on the Bescheid becoming 'bindend' (final/unchallenged), which depends on whether a Widerspruch is filed by the deadline computed above (25.01.2027). If no Widerspruch is filed, the decision becomes final the day after that deadline; if a Widerspruch is filed, finality is postponed until that procedure concludes, which cannot be dated from this letter. No fixed calendar date can therefore be set.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"50.3-SB 33 918\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Kreis Beispielanatas\",\"warnings\":[\"The letter itself notes mail is processed centrally and the decision was only posted on Saturday 19.12.2026 (three days after its own date of 17.12.2026); this explicit posting day was used as the basis for the 4-day deemed-delivery calculation.\",\"The follow-up task of returning the Schwerbehindertenausweis has no fixed date because it depends on the outcome/absence of a Widerspruch; the person should track whether they file one by 25.01.2027.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against reduced disability grade",
+          "quote": "Gegen die Entscheidung ist innerhalb eines Monats nach ihrer Bekanntgabe der Widerspruch zulässig, schriftlich oder zur Niederschrift beim Kreis Beispielanatas.",
+          "computation": "Letter dated 17.12.2026 (Thu), but it states its own posting day explicitly: 'Zur Post gegeben Samstag, 19.12.2026' (within 14 days of the letter's date), so posting day = Sat 19.12.2026. This is a social-law matter (§ 48 Abs. 1 SGB X cited, Widerspruch governed by SGG) so deemed delivery is the 4th calendar day after posting, NOT moved for weekends/holidays (§ 37 Abs. 2 SGB X), as the letter itself confirms: 'gilt am vierten Tag nach dem oben vermerkten Versandtag als bekannt gegeben'. Counting from Sat 19.12.2026: day1=Sun20, day2=Mon21, day3=Tue22, day4=Wed23.12.2026 -> deemed delivered Wed 23.12.2026. Widerspruch period = one month after delivery (§ 84 SGG), counted per §§ 187 Abs.1, 188 Abs.2 BGB / § 64 SGG: from 23.12.2026, one month later with same day number = 23.01.2027. 23.01.2027 is a Saturday. Under § 64 Abs. 3 SGG a period ending on a Saturday, Sunday or public holiday moves to the next working day: Sunday 24.01.2027 also non-working -> Monday 25.01.2027, which is not a public holiday in NRW (where the Kreis sits). Final deadline: 25.01.2027.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Return severely disabled person's ID card once decision becomes final",
+          "quote": "Sobald dieser Bescheid bindend ist, senden Sie uns bitte Ihren Schwerbehindertenausweis zurück.",
+          "computation": "This duty is conditional on the Bescheid becoming 'bindend' (final/unchallenged), which depends on whether a Widerspruch is filed by the deadline computed above (25.01.2027). If no Widerspruch is filed, the decision becomes final the day after that deadline; if a Widerspruch is filed, finality is postponed until that procedure concludes, which cannot be dated from this letter. No fixed calendar date can therefore be set.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "50.3-SB 33 918"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Kreis Beispielanatas",
+      "warnings": [
+        "The letter itself notes mail is processed centrally and the decision was only posted on Saturday 19.12.2026 (three days after its own date of 17.12.2026); this explicit posting day was used as the basis for the 4-day deemed-delivery calculation.",
+        "The follow-up task of returning the Schwerbehindertenausweis has no fixed date because it depends on the outcome/absence of a Widerspruch; the person should track whether they file one by 25.01.2027."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4425,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2033,
+      "cost_usd": 0.05553979999999999,
+      "duration_ms": 42127,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

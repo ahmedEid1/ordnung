@@ -1,0 +1,4102 @@
+"""The factual claims of README.md and docs/, checked against the code.
+
+Each test states a documented claim as an assertion, so a change
+that makes the docs untrue fails here.
+"""
+
+from __future__ import annotations
+
+import ast
+import fnmatch
+import functools
+import hashlib
+import importlib
+import inspect
+import json
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tomllib
+import unicodedata
+from collections.abc import Callable, Iterator
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.routing import APIRoute
+from PIL import Image
+
+from helpers_media import mp4_info
+from helpers_secretary import TODAY, seed_ledger
+from helpers_tables import check_rows
+from ordnung import clock, letters_zip, shortcut, sync
+from ordnung.api.deps import require_computer
+from ordnung.api.routes import export
+from ordnung.api.routes.documents import DocumentPatch
+from ordnung.api.routes.profile import ProfilePatch
+from ordnung.app_context import AppContext, build_context
+from ordnung.assistant import mcp_server
+from ordnung.assistant.rules_tools import build_rules_server
+from ordnung.backup import MAX_PASSPHRASE_CHARS, MIN_PASSPHRASE_CHARS
+from ordnung.backup.archive import FOLDERS
+from ordnung.backup.container import DEFAULT_KDF, MAX_SCRYPT_BYTES
+from ordnung.db import scan_text
+from ordnung.db.store import Store
+from ordnung.drafts.compose import compose
+from ordnung.drafts.template_letters import TEMPLATES
+from ordnung.ingest import pipeline, worker
+from ordnung.ingest.extract import ExtractionInput, extraction_request
+from ordnung.ingest.plan import VerifiedItem, own_context
+from ordnung.llm.base import LLMRequest
+from ordnung.llm.claude_cli import MIN_CLAUDE_VERSION, version_text
+from ordnung.llm.fake import FakeBackend
+from ordnung.llm.runtime import LLMService
+from ordnung.models import (
+    BackupCopy,
+    ComputationReceipt,
+    DateSpec,
+    Document,
+    Evidence,
+    ExtractedItem,
+    Identifier,
+    Page,
+    Party,
+    Profile,
+)
+from ordnung.phone import scope as phone_scope
+from ordnung.rules.deadlines import RuleContext
+from ordnung.rules.delivery import FOURTH_DAY_COUNTED
+from ordnung.rules.due import compute_due
+from ordnung.rules.postcodes import Home, suggest_land_why
+from ordnung.secretary import moving, triggers
+from ordnung.secretary.triggers import Ledger, letter_day, tax_documents
+from ordnung.tick import DailyTick
+from test_api_support import api_for, api_schema
+
+ROOT = Path(__file__).resolve().parents[1]
+
+NOW = "2026-09-25T10:00:00Z"
+
+
+# --------------------------------------------------------------------------------------------------
+# README.md
+# --------------------------------------------------------------------------------------------------
+
+
+def test_readme_has_no_unrendered_placeholders() -> None:
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert re.findall(r"\{\{[A-Z_]+\}\}", text) == []
+
+
+def test_a_git_install_contains_the_built_web_app() -> None:
+    tracked = subprocess.run(
+        ["git", "ls-files", "src/ordnung/web/dist/index.html"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert tracked == "src/ordnung/web/dist/index.html"
+
+
+def _photo_read_item() -> VerifiedItem:
+    """A photo-read deadline whose quote is found in the AI transcript and states its values."""
+    spec = DateSpec(type="fixed", date="2026-10-02", nature="payment", text="bis zum 02.10.2026")
+    item = ExtractedItem(kind="payment", title="Pay the fine", date=spec, quote="Zahlbar bis zum 02.10.2026")
+    evidence = Evidence(doc_id="doc_x", page=1, quote=item.quote, grounding="model_read", score=100.0)
+    return VerifiedItem(item=item, evidence=evidence, reasons=(), slot_key="payment:1")
+
+
+def test_a_date_read_from_a_photo_is_labelled_not_flagged() -> None:
+    """README: a date whose sentence is found (in the text layer or the photo's transcript) and states
+    its numbers is not marked Please check; a photo-read one is labelled as read from the photo."""
+    item = _photo_read_item()
+    assert not item.needs_check and item.evidence is not None and item.evidence.grounding == "model_read"
+
+
+def test_mypy_is_strict_on_the_rules_engine() -> None:
+    """The CI gates row of docs/architecture.md's testing strategy says mypy is strict on the package, the benchmark
+    code and the scripts: pyproject.toml gives the whole package, the rules engine with it, ``evals/`` and
+    ``scripts/`` every check of ``mypy --strict``, no module is let off, and CI's type check runs mypy with
+    pyproject.toml's list (no paths of its own)."""
+    mypy = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
+    assert mypy["strict"] is True and mypy["files"] == ["src/ordnung", "evals", "scripts"]
+    assert "overrides" not in mypy
+    testing = _section((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"), "## Testing strategy")
+    assert (
+        "| CI gates | ruff, mypy (strict, on the package, the benchmark code and the scripts), ESLint,"
+        in _flat(testing)
+    )
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert re.search(r"run: \.venv/bin/mypy\n", ci)
+    assert re.search(
+        r"^typecheck:[^\n]*\n\t\$\(PY\) -m mypy\n", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M
+    )
+
+
+def test_the_ci_gates_row_says_where_each_test_suite_runs() -> None:
+    """docs/architecture.md's *CI gates* row: the backend tests run on each Python of the backend job's matrix, and
+    Vitest once, in the frontend job on its Node version; neither suite is said to run on every Python. The oldest
+    Python runs them with the lowest supported versions, the others with the pinned ones."""
+    import yaml
+
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))["jobs"]
+    legs = jobs["backend"]["strategy"]["matrix"]["include"]
+    versions = [leg["python"] for leg in legs]
+    assert [leg["python"] for leg in legs if "lowest-direct" in leg["versions"]] == versions[:1]
+    frontend = jobs["frontend"]["steps"]
+    (node,) = [step["with"]["node-version"] for step in frontend if "setup-node" in step.get("uses", "")]
+    assert any(step.get("run") == "npm test" for step in frontend)
+    testing = _section((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"), "## Testing strategy")
+    (row,) = [_flat(line) for line in testing.splitlines() if line.startswith("| CI gates |")]
+    tested = ", ".join(versions[:-1]) + f" and {versions[-1]}"
+    assert f"the backend tests on Python {tested} ({versions[0]} with the lowest supported versions," in row
+    assert f"Vitest on Node {node}," in row
+    assert "both test suites" not in row
+
+
+def test_the_spec_s_quality_bar_names_what_mypy_checks() -> None:
+    """SPEC § 18's "`mypy --strict` clean (…)" names what pyproject.toml gives mypy: the package and each other
+    folder, so a folder added to the list (or taken off it) fails here until the SPEC follows."""
+    files = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]["files"]
+    found = re.search(r"`mypy --strict` clean \(([^)]*)\)", _spec_numbered("18"))
+    assert found, "SPEC § 18 no longer says what mypy checks"
+    assert files[0] == "src/ordnung" and found.group(1).startswith("the package"), found.group(1)
+    assert set(re.findall(r"`([\w./-]+)/`", found.group(1))) == set(files[1:]), (found.group(1), files)
+
+
+def test_mypy_finds_the_generators_the_benchmark_code_imports() -> None:
+    """docs/architecture.md's mypy "strict, on … the benchmark code" holds only where mypy finds what evals/ imports
+    (``ignore_missing_imports`` makes a module it can't find Any, silently). evals/generate.py runs with evals/ on
+    sys.path and imports its generators as ``gen``, which mypy, reading evals/ as a package, can't find: for mypy
+    it imports the same names from ``evals.gen`` (17 imports were Any). No other benchmark module
+    imports ``gen``."""
+    tree = ast.parse((ROOT / "evals" / "generate.py").read_text(encoding="utf-8"))
+
+    def imported(nodes: list[ast.stmt], prefix: str = "") -> set[tuple[str, str, str | None]]:
+        return {
+            ((node.module or "").removeprefix(prefix), alias.name, alias.asname)
+            for node in nodes
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+
+    assert not {module for module, _, _ in imported(tree.body) if module.split(".")[0] == "gen"}
+    (guard,) = [
+        node for node in tree.body if isinstance(node, ast.If) and ast.unparse(node.test) == "TYPE_CHECKING"
+    ]
+    for_mypy, when_run = imported(guard.body, "evals."), imported(guard.orelse)
+    assert for_mypy == when_run and len(when_run) > 50
+    assert {module.split(".")[0] for module, _, _ in when_run} == {"gen"}
+    others = [path for path in (ROOT / "evals").rglob("*.py") if path.name != "generate.py"]
+    assert not [
+        path.name for path in others if re.search(r"^\s*(from|import) gen\b", path.read_text("utf-8"), re.M)
+    ]
+
+
+def _readme() -> str:
+    return (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def _guide() -> str:
+    """docs/guide.md, which the README links: the tour, installing and updating, the environment variables and
+    every limitation."""
+    return (ROOT / "docs" / "guide.md").read_text(encoding="utf-8")
+
+
+def _section(text: str, heading: str) -> str:
+    """The part of a Markdown ``text`` from the line ``heading`` (``## Limitations``, ``### Updating``) to the next
+    ``## `` heading."""
+    return text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def _command_row(command: str) -> str:
+    """The bullet of the guide's list of commands (in *Install and start*) that says what ``command`` does,
+    flattened."""
+    (row,) = [
+        part
+        for part in _flat(_install_part("Install and start")).split(" - ")
+        if part.startswith(f"`{command}` — ")
+    ]
+    return row
+
+
+def _install_part(heading: str) -> str:
+    """The guide's Install and run, its ``### heading`` (``Without a terminal``) up to the next ``###`` heading."""
+    install = _section(_guide(), "## Install and run")
+    return install.split(f"\n### {heading}\n", 1)[1].split("\n### ", 1)[0]
+
+
+def _pct(value: float) -> str:
+    """A rate as the README prints it: one decimal, "100" and "0" without one."""
+    text = f"{value * 100:.1f}"
+    return text.removesuffix(".0") if text in ("100.0", "0.0") else text
+
+
+def _benchmark_numbers() -> tuple[set[str], set[tuple[int, int]]]:
+    """Every rate the results files hold, as a page writes it (one decimal and a %), and every k of n of them."""
+    percents: set[str] = set()
+    pairs: set[tuple[int, int]] = set()
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            if (
+                isinstance(value.get("k"), (int, float))
+                and isinstance(value.get("n"), (int, float))
+                and value["n"]
+            ):
+                k, n = int(value["k"]), int(value["n"])
+                pairs.add((k, n))
+                percents.add(f"{k / n * 100:.1f}")
+            for inner in value.values():
+                walk(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                walk(inner)
+
+    for path in (ROOT / "evals" / "results").glob("*.json"):
+        walk(json.loads(path.read_text(encoding="utf-8")))
+    return percents, pairs
+
+
+def test_the_readme_types_no_benchmark_number_by_hand() -> None:
+    """Outside its generated block (``python -m evals.summary``), the README states no benchmark rate or count (they
+    drift: README once said CI requires 95 % while CI gated at 98 %): no percentage with a decimal that a results file
+    holds, no "k of n" of one, and no CI threshold."""
+    from evals.summary import BEGIN, END
+
+    readme = _readme()
+    assert readme.count(BEGIN) == readme.count(END) == 1
+    outside = readme.split(BEGIN, 1)[0] + readme.split(END, 1)[1]
+    percents, pairs = _benchmark_numbers()
+    typed = [value for value in re.findall(r"(\d+\.\d) ?%", outside) if value in percents]
+    assert not typed, typed
+    counts = [
+        (k, n)
+        for k, n in (
+            (int(a), int(b))
+            for a, b in re.findall(r"\b(\d+)(?: [a-z]+){0,3} (?:of|/|in) (\d+)\b", _flat(outside))
+        )
+        if (k, n) in pairs and n >= 20
+    ]
+    assert not counts, counts
+    assert not re.search(r"CI requires[^.]*\d+ ?%", _flat(outside))
+
+
+def _flat(text: str) -> str:
+    """``text`` with every run of whitespace (line breaks, list indents) as one space."""
+    return " ".join(text.split())
+
+
+def test_the_guide_says_how_a_date_without_the_sender_s_land_can_be_off() -> None:
+    """The guide's Limitations lead with what happens until the person sets a sender's Land: the 4th day counts, and a
+    note names the deadline from the 3rd, which Hessen and the Saarland count. A one-month objection period, letter
+    dated Fri 21 Nov 2025, ends Mon 29 Dec without the Land (25 and 26 December are holidays), Wed 24 Dec in Hessen and
+    with a sign of Hessen on the letter. How early the nationwide holidays made dates on the benchmark's letters is
+    0.4.0's measurement: the guide links it through the evaluation's limitations, and deadline-rules.md cites that
+    replay at the commit that keeps it."""
+    limitation = _limitations()
+    objection_spec = DateSpec(
+        type="relative",
+        anchor="deemed_delivery",
+        amount=1,
+        unit="months",
+        delivery_rule="de_admin_post",
+        nature="objection",
+    )
+    posted = date(2025, 11, 21)
+
+    def objection(land: str | None, signs: frozenset[str] = frozenset()) -> ComputationReceipt:
+        context = RuleContext(
+            today=posted, region=land, document_date=posted, delivery_scope="vwvfg", sender_land_signs=signs
+        )
+        return compute_due(objection_spec, context)
+
+    unknown, hessen = objection(None), objection("HE")
+    assert (
+        (unknown.due_date, hessen.due_date)
+        == ("2025-12-29", "2025-12-24")
+        == (
+            objection("BW").due_date,
+            objection(None, frozenset({"HE"})).due_date,
+        )
+    )
+    assert unknown.confidence == "medium" and any(
+        warning.startswith(FOURTH_DAY_COUNTED) and "Wed 24 Dec 2025" in warning
+        for warning in unknown.warnings
+    )
+    # the bullet leads with what happens until the Land is set, then says by how much
+    lead = (
+        "Until you tell Ordnung which state (Land) an authority is in, its dates can come out early, or later with a "
+        "warning that names the earlier date."
+    )
+    assert lead in limitation
+    assert "(1–3 days early on 0.4.0's benchmark letters, none late)" in limitation
+    assert "[the evaluation's limitations](evals.md#limitations) link its numbers without it" in limitation
+    rules = _flat((ROOT / "docs" / "deadline-rules.md").read_text(encoding="utf-8"))
+    assert (
+        "Ordnung scored 85.7 % on the test split, 89.3 % on the holdout split and 85.7 % on the holdout2 split instead "
+        "of 100 %, with no late date"
+    ) in rules
+    assert (
+        "46af6ec8b5684d811309e6f595baa23e667b349b/docs/evals.md#64-the-app-as-it-ships-without-the-senders-land"
+        in rules
+    )
+
+
+def test_the_guide_says_when_ordnung_asks_no_question_about_a_sender_s_state() -> None:
+    """The guide's Limitations: no question for a postcode listed in two states or not at all, for an address that
+    names another country, or against the state the person set for their own town — the lookup's own rules."""
+    limitation = _limitations()
+    assert (
+        "There is no question when the postcode is listed in two states or not at all (many P.O. box and "
+        "large-customer postcodes), when the address names another country, or when it contradicts the state "
+        "you set for your own town."
+    ) in limitation
+    assert suggest_land_why("Am Markt 1, 21039 Musterstadt")[1] == "several_lands"
+    assert suggest_land_why("Am Markt 1, 99999 Musterstadt")[1] == "not_listed"
+    assert suggest_land_why("1 Rue de l'Exemple, 75001 Paris, France")[1] == "foreign"
+    home = Home.of("Am Markt 2, 80331 Musterstadt", "NW")
+    assert suggest_land_why("Am Markt 1, 80331 Musterstadt", home=home)[1] == "home_veto"
+    assert suggest_land_why("Am Markt 1, 80331 Musterstadt")[1] == "suggested"
+
+
+def test_the_doc_map_credits_geonames_for_the_postcode_data() -> None:
+    """CC BY 4.0 asks for credit, the licence and the changes: the credit, in the doc map's *Licences* (which README
+    links), links the licence file the wheel carries (``license-files``)."""
+    licences = _flat(_section((ROOT / "docs" / "README.md").read_text(encoding="utf-8"), "## Licences"))
+    assert (
+        "Postcode data © [GeoNames](https://www.geonames.org/), [CC BY 4.0]"
+        "(https://creativecommons.org/licenses/by/4.0/), reduced to the states of each postcode "
+        "([`LICENSE-GeoNames.txt`](../src/ordnung/rules/data/LICENSE-GeoNames.txt))."
+    ) in licences
+    assert "[Licences](docs/README.md#licences)" in _readme()
+    assert (ROOT / "src" / "ordnung" / "rules" / "data" / "LICENSE-GeoNames.txt").is_file()
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert "src/ordnung/rules/data/LICENSE-GeoNames.txt" in project["license-files"]
+
+
+def test_the_guide_s_limitations_say_the_interface_is_english() -> None:
+    """The guide's Limitations: the app's own words are English (the page is ``lang="en"``, receipts are English on
+    purpose and the web app has no translation library); what Claude writes follows the chosen language."""
+    limitation = _limitations()
+    assert (
+        "The app's own text is in English only: buttons, receipts, the Ideas Ordnung's own rules make, and "
+        "notifications. Ordnung reads German letters, and what Claude writes for you (explanations, translations, "
+        "Ask's answers, Today's note and the weekly review's Ideas) follows the language you choose in Settings; "
+        "letters to German offices stay in German."
+    ) in limitation
+    # the weekly review's Ideas and Today's note are Claude's, in the chosen language
+    for module, prompt in (("secretary/review.py", "review_system"), ("secretary/brief.py", "brief_system")):
+        source = " ".join((ROOT / "src" / "ordnung" / module).read_text(encoding="utf-8").split())
+        assert re.search(rf'"{prompt}",[^)]*language_name=language_name\(', source), module
+    assert '<html lang="en">' in (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert "English on purpose (the UI is English" in (ROOT / "src/ordnung/rules/explain.py").read_text(
+        encoding="utf-8"
+    )
+    dependencies = json.loads((ROOT / "web" / "package.json").read_text(encoding="utf-8"))
+    names = {*dependencies.get("dependencies", {}), *dependencies.get("devDependencies", {})}
+    assert not {name for name in names if re.search(r"i18n|intl|lingui|formatjs|polyglot", name)}
+    hint = (ROOT / "web/src/features/settings/RegionSection.tsx").read_text(encoding="utf-8")
+    assert (
+        "Explanations, translations and answers are written in this language. Letters to German offices stay in "
+        "German."
+    ) in hint
+
+
+def test_the_guide_s_limitations_say_google_and_outlook_get_a_snapshot() -> None:
+    """The guide's Limitations: calendar sync logs in to a CalDAV server with a user name and an app password (HTTP
+    Basic), which Google Calendar and Outlook.com don't take; they get the calendar file, whose new dates the
+    "new dates since your last calendar update" Idea announces."""
+    limitation = _limitations()
+    assert (
+        "Calendar sync keeps your dates current only in a CalDAV calendar that takes a user name and an app "
+        "password (Nextcloud, iCloud, mailbox.org …). Google Calendar and Outlook.com don't offer that, so they get "
+        "the calendar file: a snapshot whose alarms fire, but dates from letters read later reach it only when you "
+        "download and import the file again (Today's Ideas say when there are new ones)."
+    ) in limitation
+    caldav = (ROOT / "src/ordnung/calendar/caldav.py").read_text(encoding="utf-8")
+    assert "httpx.BasicAuth(username, password)" in caldav and "OAuth" not in caldav
+    triggers = (ROOT / "src/ordnung/secretary/triggers.py").read_text(encoding="utf-8")
+    assert "new date{'s' if count != 1 else ''} since your last calendar update" in triggers
+
+
+def _limitations() -> str:
+    """The guide's Limitations, every one of them, flattened (README keeps a few, and links these)."""
+    return _flat(_section(_guide(), "## Limitations"))
+
+
+def test_a_date_you_add_without_a_letter_counts_nationwide_holidays_only(store: Store) -> None:
+    """The guide's Limitations: a date you add yourself, without a letter, counts its working days with the
+    nationwide public holidays only — not your Land's, even once your profile names it (``ingest.plan.own_context``)
+    — and a repeating date is one entry at its next day; its Install says you can add such dates."""
+    store.save_profile(Profile(name="Sam Rivera", language="en", region="BY"))
+    item = store.add_item(kind="task", title="VAT return", origin="manual", due_date="2026-10-05")
+    rules = own_context(store, item, date(2026, 9, 25))
+    assert rules.region is None and rules.recipient_region is None
+    assert (
+        "A date you add without a letter counts working days with the nationwide public holidays only, so where your "
+        "Land has a holiday of its own"
+    ) in _limitations()
+    assert "A repeating date is one entry at its next day" in _limitations()
+    assert (
+        "add your own dates (Timeline → Add a date, or on a letter's page), also ones that repeat"
+        in _flat(_section(_guide(), "## Install and run"))
+    )
+
+
+#: The guide's Limitations: whose a letter for someone of your household is (ADR 0023, ADR 0025).
+GUIDE_WHOSE_LIMIT = (
+    "One person's Ordnung, in use on one computer at a time. A letter addressed to someone else (a partner, a "
+    "child) says so, you can file it for them once they are in your household, and a reply to it can go out in "
+    "their name. Once it is filed, My numbers lists its numbers under them, and Ask, Ordnung's own Ideas, Today "
+    "and the Timeline say whose it is; its dates and reminders are still yours to act on, and the letters the "
+    "weekly Ideas get carry no filing, though the titles of Ordnung's own Ideas name the person."
+)
+
+
+def test_the_guide_says_whose_a_letter_for_someone_else_is() -> None:
+    """The guide's Limitations: a letter addressed to someone else says so, can be filed for them once they are in your
+    household and can be answered in their name; once filed, My numbers, Ask, the rule Ideas, Today and the
+    Timeline say whose it is, but there is one person's Ordnung: its dates stay the person's to act on, the
+    weekly review's letters carry no filing, and My numbers takes a number as someone's by the filing, never by
+    the addressee."""
+    from ordnung.secretary import review
+
+    assert GUIDE_WHOSE_LIMIT in _limitations()
+    assert "recipient_name" not in (ROOT / "src/ordnung/numbers.py").read_text(encoding="utf-8")
+    assert "household" not in inspect.getsource(review._document_row)
+    assert "named(ledger, idea)" in inspect.getsource(triggers.run_triggers)
+
+
+def _churn() -> dict[str, int]:
+    """The measurement, as ``ordnung.sync.push`` records it: the generated library's letters, its
+    database's MiB and slices, and the slices one more reading changed."""
+    from ordnung.sync import push
+
+    doc = _flat(push.__doc__ or "")
+    found = re.search(
+        r"generated library of ([\d,]+) letters .*?an (\d+) MiB database, (\d+) slices\): one more reading changed "
+        r"(\d+) slices",
+        doc,
+    )
+    assert found is not None, "the push module no longer records the churn measurement"
+    letters, mib, slices, changed = found.groups()
+    return {
+        "letters": int(letters.replace(",", "")),
+        "mib": int(mib),
+        "slices": int(slices),
+        "changed": int(changed),
+    }
+
+
+def test_the_guide_s_limitations_say_how_much_one_save_can_upload() -> None:
+    """The guide's Limitations: one save uploads every 1 MiB database slice it changed — measured, one more reading
+    changed 29 of a 1,500-letter library's 80 slices (``ordnung.sync.push``); replaced slices go after a day,
+    and the provider's version history and trash may keep them."""
+    churn = _churn()
+    slice_mib = _whole(sync.DB_SLICE, _MIB)
+    # it said "after a day", but that is only for slices every computer has moved
+    # past, and the grace counts Ordnung's running time too (the engine collects garbage so)
+    assert sync.GC_GRACE_S == sync.GC_GRACE_RUNTIME_S
+    week = {7: "a week"}[_whole(sync.GC_GRACE_RUNTIME_S, _DAY_S)]
+    collect = (ROOT / "src" / "ordnung" / "sync" / "engine.py").read_text(encoding="utf-8")
+    assert "(SUPERSEDED_SLICE_GRACE_S, SUPERSEDED_SLICE_GRACE_S)" in collect
+    assert "if not all(past(head, ref) for head in live)" in collect
+    limitation = _limitations()
+    assert (
+        f"Hand-off sync saves the database in {slice_mib} MiB slices and uploads every slice a save changed, which "
+        f"adds up on a large library: measured on a generated library of {churn['letters']:,} letters and "
+        f"{churn['mib']} MiB of database, reading one more letter changed {churn['changed']} of its {churn['slices']} "
+        f"slices, about {churn['changed'] * slice_mib} MiB to upload. Once every computer has caught up, Ordnung "
+        f"deletes replaced slices after {_SYNC_NUMBERS['slice_grace']()} of its running time (until then, after "
+        f"{week} of it), but your provider's version history and trash may keep them longer: on "
+        "a metered connection or a small quota, turn version history off for the sync folder if your provider lets "
+        "you, and empty its trash now and then."
+    ) in limitation
+    # why replaced slices go after a day, not after the 7 days of other objects
+    assert churn["changed"] * sync.DB_SLICE > sync.SLICE_CHURN_LIMIT_BYTES
+
+
+async def test_the_guide_names_exactly_the_rules_tools() -> None:
+    """The guide: the rules engine as MCP tools — the four it names are the rules-only server's."""
+    paragraph = _install_part("Claude Desktop or Claude Code").split("```", 1)[0]
+    named = set(re.findall(r"`([a-z_]+)`", paragraph))
+    listed = {tool.name for tool in await build_rules_server().list_tools()}
+    assert named == listed
+
+
+CLAUDE_CODE_VERSION_DOCUMENTS = [
+    "README.md",
+    "docs/guide.md",
+    "docs/decisions/0001-claude-cli-as-the-model-runtime.md",
+]
+
+
+def test_the_claude_code_version_needed_is_the_one_ordnung_checks() -> None:
+    """README's and the guide's Install and ADR 0001 name the oldest Claude Code that ``ordnung doctor`` and the
+    app accept."""
+
+    def check(document: str) -> None:
+        assert f"Claude Code {version_text(MIN_CLAUDE_VERSION)} or newer" in _flat(
+            (ROOT / document).read_text(encoding="utf-8")
+        )
+
+    check_rows(CLAUDE_CODE_VERSION_DOCUMENTS, check)
+
+
+def test_the_guide_installs_claude_code_as_anthropic_s_setup_page_does() -> None:
+    """The guide's Install: Anthropic's installer per system (no Node.js), the one ``ordnung doctor`` gives there,
+    and the plans that include Claude Code."""
+    from ordnung.doctor import native_install
+
+    install = _flat(_section(_guide(), "## Install and run").split("```", 1)[0])
+    assert "curl -fsSL https://claude.ai/install.sh | bash" in install
+    assert "irm https://claude.ai/install.ps1 | iex" in install
+    assert native_install("darwin") == native_install("linux")
+    assert f"`{native_install('linux')}` on macOS and Linux" in install
+    assert f"`{native_install('win32')}` in Windows PowerShell" in install
+    assert "Node.js" not in install and "`claude update`" in install
+    assert "the free Claude plan doesn't include Claude Code" in install
+
+
+def test_the_guide_lists_every_template_letter() -> None:
+    """The guide's *template letters* list has one entry per template the composer offers."""
+    listed = _tour().split("**Also:**", 1)[1].split("- *template letters* — ", 1)[1].split("\n- ", 1)[0]
+    entries = [entry.strip() for entry in listed.replace("\n", " ").split(",")]
+    assert len(entries) == len(TEMPLATES) == 8
+
+
+def test_readme_demo_has_25_letters_three_in_new_mail() -> None:
+    """README and the guide's Install and run: the demo is 25 letters, three of them unopened in the New-mail
+    tray."""
+    documents = json.loads((ROOT / "src/ordnung/demo/samples/manifest.json").read_text(encoding="utf-8"))[
+        "documents"
+    ]
+    assert "Musterstadt: 25 letters" in _readme() and len(documents) == 25
+    assert "three unopened letters" in _readme() and sum(1 for d in documents if d.get("tray")) == 3
+    install = _flat(_section(_guide(), "## Install and run"))
+    assert (
+        "Musterstadt: 25 letters, contracts, a residence permit, a scam, and three unopened letters"
+        in install
+    )
+
+
+#: The tour's two pictures that come from the real app, not the demo: the demo never opens itself to a network
+#: and never syncs (``web/e2e/readme-pictures.spec.ts``, run by ``make capture``).
+_REAL_APP_PICTURES = ("pair-phone.png", "your-computers.png")
+
+
+def _images(markdown: str) -> list[tuple[str, str | None]]:
+    """Every ``<img>`` in ``markdown``: its ``src`` and its ``alt`` (``None`` when it has none)."""
+    found = []
+    for tag in re.findall(r"<img\b[^>]*>", markdown):
+        src = re.search(r'\bsrc="([^"]*)"', tag)
+        alt = re.search(r'\balt="([^"]*)"', tag)
+        assert src, tag
+        found.append((src.group(1), alt.group(1) if alt else None))
+    return found
+
+
+def _tour() -> str:
+    """The guide's *What it does* (the tour): its pictures with their captions and footnotes, and the *Also*
+    list."""
+    return _section(_guide(), "## What it does")
+
+
+def test_the_tour_s_pictures_from_the_real_app_are_2880_by_1800_pngs() -> None:
+    """The two pictures from the real app are PNGs of 2880×1800 like the rest of the tour (a 1440×900 window at 2
+    device pixels to the CSS pixel), and small (295 and 327 KB when they were made at that size, so 420 KB is about
+    a quarter more than the larger)."""
+    for name in _REAL_APP_PICTURES:
+        data = (ROOT / "docs" / "assets" / name).read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n", name
+        assert struct.unpack(">II", data[16:24]) == (2880, 1800), name
+        assert len(data) <= 420_000, name
+
+
+def test_readme_hero_shows_the_loop_880_px_wide_and_says_what_the_video_adds() -> None:
+    """The README's first picture is ``demo.webp`` (1280×960) where the browser shows WebP, else ``demo.gif``, shown
+    880 px wide, about as wide as GitHub shows a README (the GIF is made at that width, the WebP scaled down to it);
+    its alt text says what the loop shows and not "live" (every answer in it is a recording). The line under it
+    states the MP4's length and that the court order, a sample letter of the online demo, is only in the video."""
+    assets = ROOT / "docs" / "assets"
+    pictures = [p for p in re.findall(r"<picture>.*?</picture>", _readme(), re.S) if "docs/assets/demo." in p]
+    (picture,) = pictures
+    webp = '<picture><source type="image/webp" srcset="docs/assets/demo.webp"><img '
+    assert picture.startswith(webp), picture
+    assert re.search(r"<p align=\"center\"><picture>", _readme())  # README's first picture
+    with Image.open(assets / "demo.webp") as webp:
+        assert webp.format == "WEBP" and webp.size == (1280, 960)
+    (hero,) = [tag for tag in re.findall(r"<img\b[^>]*>", picture) if 'src="docs/assets/demo.gif"' in tag]
+    width = re.search(r'\bwidth="(\d+)"', hero)
+    assert width and width.group(1) == "880"
+    with Image.open(assets / "demo.gif") as gif:  # the size alone: no frame is decoded
+        assert gif.format == "GIF" and gif.size == (880, 660)
+    alt = re.search(r'\balt="([^"]*)"', hero)
+    assert alt and "arrives as new mail and is read;" in alt.group(1)
+    assert "by when" in alt.group(1) and "court" not in alt.group(1)
+    assert "read live" not in alt.group(1)
+    minutes, seconds = divmod(round(mp4_info(assets / "demo.mp4").seconds), 60)
+    assert (
+        f'<a href="docs/assets/demo.mp4">Watch the whole tour (MP4, {minutes} min {seconds} s)</a>'
+        in _readme()
+    )
+    assert (
+        "<sub>The court order in the video (not in the animation) is a sample letter written for the online demo, "
+        "not one Claude read; its date and advice card come from the rules engine.</sub>" in _readme()
+    )
+
+
+def test_readme_pictures_exist_and_have_alt_text() -> None:
+    """Every picture README shows from ``docs/assets`` is a file in the repo and has alt text (the logo's is empty:
+    it is decorative): the logo, the animation and its four screenshots at least."""
+    images = [(src, alt) for src, alt in _images(_readme()) if src.startswith("docs/assets/")]
+    assert len(images) >= 6
+    for src, alt in images:
+        assert alt is not None, src
+        assert alt.strip() or src == "docs/assets/logo.svg", src
+        assert (ROOT / src).is_file(), src
+
+
+def test_the_guide_s_tour_pictures_exist_and_have_alt_text() -> None:
+    """Every picture of the guide's tour is a file in ``docs/assets`` and has alt text."""
+    images = _images(_tour())
+    assert len(images) >= 18
+    for src, alt in images:
+        assert src.startswith("assets/") and (ROOT / "docs" / src).is_file(), src
+        assert alt and alt.strip(), src
+
+
+def test_the_guide_s_axe_claim_names_its_axe_and_what_is_open() -> None:
+    """The guide's *Light and dark*: "no serious or critical axe violations" holds for the axe-core
+    the e2e suite runs (its version in the lockfile) and its WCAG 2.2 AA rules. From axe 4.14 these include the
+    Label in Name check (WCAG 2.5.3), which 0.3.0's README still listed as open: the Inbox link, the profile row
+    and the sender chips are now named by what they show (issue #37), so nothing is listed as open."""
+    lock = json.loads((ROOT / "web" / "package-lock.json").read_text(encoding="utf-8"))
+    axe = lock["packages"]["node_modules/axe-core"]["version"]
+    version = ".".join(axe.split(".")[:2])
+    (cell,) = [line for line in _guide().splitlines() if "<b>Light and dark.</b>" in line]
+    assert f"no serious or critical violations of axe {version}'s WCAG 2.2 AA rules" in cell
+    assert "Still open" not in cell
+    assert "axe" not in _readme()
+    assert tuple(int(part) for part in axe.split(".")[:2]) >= (4, 14), (
+        "the Label in Name check runs from axe 4.14 on"
+    )
+
+
+# --------------------------------------------------------------------------------------------------
+# docs/privacy.md — what each feature sends
+# --------------------------------------------------------------------------------------------------
+
+
+def _page(text: str) -> Page:
+    return Page.model_validate(
+        {
+            "doc_id": "doc_x",
+            "page": 1,
+            "width": 10,
+            "height": 10,
+            "image_path": "p.jpg",
+            "text": text,
+            "text_source": "text",
+        }
+    )
+
+
+def _party(name: str, **fields: Any) -> Party:
+    return Party.model_validate(
+        {
+            "id": f"pty_{hashlib.sha1(name.encode()).hexdigest()[:12]}",
+            "name": name,
+            "created_at": NOW,
+            "updated_at": NOW,
+            **fields,
+        }
+    )
+
+
+def test_reading_a_letter_sends_only_the_names_of_known_organisations() -> None:
+    """docs/privacy.md: reading a letter sends the names and kinds of known organisations, no numbers
+    read from other letters (they used to include passport and staff numbers)."""
+    passport_office = _party(
+        "Ministry of Interior", kind="authority", identifiers=[{"label": "Passport No.", "value": "X1234567"}]
+    )
+    employer = _party(
+        "Muster Tech GmbH", kind="employer", identifiers=[{"label": "Personalnummer", "value": "10482"}]
+    )
+    data = ExtractionInput(
+        doc_id="doc_x",
+        sha256="f" * 64,
+        pages=[_page("Rechnung Nr. 1 vom 01.09.2026 über 12,00 EUR.")],
+        today="2026-09-25",
+        language="en",
+        region="NW",
+        country="DE",
+        person_name="Sam Rivera",
+        known_parties=[passport_office, employer],
+    )
+    request = extraction_request(data, model="sonnet")
+    sent = request.prompt + request.system
+    assert "Ministry of Interior" in sent and "Muster Tech GmbH" in sent  # the documented part
+    assert "X1234567" not in sent and "10482" not in sent
+
+
+def _privacy_feature_row(feature: str) -> str:
+    """docs/privacy.md's row for ``feature`` in "What is sent to Claude, per feature"."""
+    text = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    (row,) = [line for line in text.splitlines() if line.startswith(f"| **{feature}** |")]
+    return row
+
+
+@pytest.fixture
+def draft_ctx(data_dir: Path) -> Iterator[tuple[AppContext, FakeBackend]]:
+    answer = {
+        "subject": "",
+        "body": "Vielen Dank.",
+        "body_translation": "Thank you.",
+        "enclosures": [],
+        "notes_for_user": [],
+    }
+    backend = FakeBackend({"draft": answer})
+    clock.set_today(TODAY)
+    context = build_context(data_dir, backend_obj=backend)
+    yield context, backend
+    context.close()
+    clock.set_today(None)
+
+
+def _phone_contract(store: Store) -> str:
+    """Sam Rivera's profile with an address, and a mobile contract to cancel: its id."""
+    store.save_profile(
+        Profile(name="Sam Rivera", address="Beispielweg 5\n12345 Musterstadt", language="en", region="NW")
+    )
+    telecom = store.add_party(
+        name="FunkNetz Mobile",
+        kind="telecom",
+        address="Funkallee 1\n10115 Berlin",
+        identifiers=[Identifier(label="Kundennummer", value="4711-0815")],
+    ).id
+    return store.add_contract(
+        name="FunkNetz Mobil",
+        category="mobile",
+        party_id=telecom,
+        customer_number="4711-0815",
+        concluded_date="2025-01-10",
+        start_date="2025-01-15",
+        initial_term_months=24,
+        notice_value=1,
+        notice_unit="months",
+    ).id
+
+
+def _draft_call(backend: FakeBackend) -> str:
+    """What the one ``draft`` call sent to Claude: its prompt and system prompt."""
+    (request,) = [call for call in backend.calls if isinstance(call, LLMRequest) and call.purpose == "draft"]
+    return request.prompt + request.system
+
+
+async def test_drafting_a_letter_never_sends_your_address(draft_ctx: tuple[AppContext, FakeBackend]) -> None:
+    """docs/privacy.md: your address is never sent, and Ordnung doesn't add your name (the related letter's title and
+    summary, sent as read, may still name you); drafting sends the recipient's name (first line)."""
+    ctx, backend = draft_ctx
+    contract = _phone_contract(ctx.store)
+    draft = await compose(ctx, "cancellation", contract_id=contract, instructions="Bitte bestätigen")
+    assert "Beispielweg 5" in draft.sender_block  # the letter itself has the address
+    sent = _draft_call(backend)
+    assert "Beispielweg 5" not in sent and "12345 Musterstadt" not in sent
+    assert "10115 Berlin" not in sent
+    assert "Sam Rivera" in draft.sender_block and "Rivera" not in sent
+    letters = _privacy_feature_row("Letters")
+    assert "Ordnung doesn't add your name, or the name a letter goes out in, to the request" in letters
+    assert "The related letter's title and summary are sent as they were read" in letters
+
+
+async def test_a_letter_in_someone_else_s_name_never_sends_that_name(
+    draft_ctx: tuple[AppContext, FakeBackend],
+) -> None:
+    """docs/privacy.md: the name a letter goes out in (``sender_name``, offered when the letter it answers was
+    addressed to someone else) heads its sender block, and Claude isn't given it."""
+    ctx, backend = draft_ctx
+    contract = _phone_contract(ctx.store)
+    draft = await compose(ctx, "cancellation", contract_id=contract, sender_name="Alex Rivera")
+    assert draft.sender_block.splitlines()[0] == "Alex Rivera"
+    assert "Rivera" not in _draft_call(backend)
+
+
+async def test_weekly_review_can_be_switched_off(store: Store) -> None:
+    """docs/privacy.md: the weekly Ideas review can be switched off in Settings."""
+    ids = seed_ledger(store)
+    backend = FakeBackend(
+        {
+            "brief": {"text": "Good morning."},
+            "review": {
+                "suggestions": [
+                    {
+                        "kind": "saving",
+                        "title": "Check your ticket",
+                        "body": "You pay for a ticket.",
+                        "rationale": "An active contract.",
+                        "refs": [{"type": "contract", "id": ids["ticket"]}],
+                    }
+                ]
+            },
+        }
+    )
+
+    class Ctx:
+        def __init__(self) -> None:
+            self.store = store
+            self.llm = LLMService(backend, sink=store)
+            self.bus = None
+
+    clock.set_today(TODAY)
+    try:
+        settings = store.get_settings()
+        every_switch_off = {
+            name: False
+            for name, field in type(settings).model_fields.items()
+            if field.annotation is bool and name != "demo"
+        }
+        store.save_settings(settings.model_copy(update=every_switch_off))
+        tick = DailyTick(Ctx())  # type: ignore[arg-type]
+        result = await tick.check()
+        await tick.stop()
+    finally:
+        clock.set_today(None)
+    assert not result.review_started
+
+
+# --------------------------------------------------------------------------------------------------
+# Phone access — README, docs/privacy.md, ADR 0017, docs/architecture.md and SPEC § 12b
+# --------------------------------------------------------------------------------------------------
+
+_ADR_PHONE = ROOT / "docs" / "decisions" / "0017-phone-access-over-the-home-network.md"
+
+
+def _code(name: str) -> Any:
+    """A constant of Ordnung by its dotted name, imported when a test asks for it."""
+    module, _, attribute = name.rpartition(".")
+    return getattr(importlib.import_module(module), attribute)
+
+
+def _whole(value: float, unit: float = 1) -> int:
+    """``value / unit`` when that is a whole number (a constant the docs give in another unit)."""
+    whole, rest = divmod(value, unit)
+    assert rest == 0, (value, unit)
+    return int(whole)
+
+
+def _per_hour(kind: str) -> int:
+    """How many ``kind`` requests (``ask``, ``model``, ``upload``) one phone may make an hour."""
+    limit, window = _code("ordnung.phone.access.DEVICE_LIMITS")[kind]
+    assert window == 3600
+    return int(limit)
+
+
+def _shown_characters() -> int:
+    """How many characters of a number of the person's a phone shows (``•••• 3000``)."""
+    masked = _code("ordnung.phone.mask.mask_value")("DE89 3704 0044 0532 0130 00")
+    mark, shown = masked.split()
+    assert set(mark) == {"•"} and "DE89370400440532013000".endswith(shown)
+    return len(shown)
+
+
+#: Every number the phone-access docs state, by the name the claims below use, from the constant it
+#: names (the modules ``ordnung.phone.{access,pairing,tls,record,mask}``; the rest from the contract).
+_PHONE_NUMBERS: dict[str, Callable[[], object]] = {
+    "port": lambda: _code("ordnung.phone.record.DEFAULT_PORT"),
+    "last_port": lambda: _code("ordnung.phone.access.PORTS")[-1],
+    "connections": lambda: _code("ordnung.phone.access.LIMIT_CONCURRENCY"),
+    "keep_alive_s": lambda: _code("ordnung.phone.access.KEEP_ALIVE_S"),
+    "graceful_s": lambda: _code("ordnung.phone.access.GRACEFUL_STOP_S"),
+    "watch_s": lambda: _whole(_code("ordnung.phone.access.WATCH_INTERVAL_S")),
+    "seen_minutes": lambda: _whole(_code("ordnung.phone.access.SEEN_WRITE_EVERY_S"), 60),
+    "code_length": lambda: _code("ordnung.phone.pairing.CODE_LENGTH"),
+    "code_bits": lambda: (
+        _code("ordnung.phone.pairing.CODE_LENGTH")
+        * (len(_code("ordnung.phone.pairing.CODE_ALPHABET")).bit_length() - 1)
+    ),
+    "code_minutes": lambda: _whole(_code("ordnung.phone.pairing.PAIRING_TTL_S"), 60),
+    "tries_per_device": lambda: _code("ordnung.phone.pairing.PAIRING_TRIES_PER_CLIENT"),
+    "tries_in_all": lambda: _code("ordnung.phone.pairing.PAIRING_TRIES_TOTAL"),
+    "pairs_per_address": lambda: _code("ordnung.phone.pairing.PAIR_POSTS_PER_CLIENT_PER_MINUTE"),
+    "pairs_in_all": lambda: _code("ordnung.phone.pairing.PAIR_POSTS_PER_MINUTE"),
+    "pair_kib": lambda: _whole(_code("ordnung.phone.pairing.PAIR_MAX_BYTES"), 1024),
+    "phones": lambda: _code("ordnung.phone.access.MAX_PHONES"),
+    "idle_days": lambda: _code("ordnung.phone.access.DEVICE_IDLE_DAYS"),
+    "recent_days": lambda: _code("ordnung.phone.access.RECENT_DAYS"),
+    "hourly": lambda: {3600: "an hour"}[_whole(_code("ordnung.phone.access.ROTATE_EVERY_S"))],
+    "grace_s": lambda: _whole(_code("ordnung.phone.access.PREVIOUS_GRACE_S")),
+    "grace_minutes": lambda: _whole(_code("ordnung.phone.access.PREVIOUS_GRACE_S"), 60),
+    "retired": lambda: _code("ordnung.phone.record.RETIRED_KEPT"),
+    "asks": lambda: _per_hour("ask"),
+    "model_actions": lambda: _per_hour("model"),
+    "uploads": lambda: _per_hour("upload"),
+    "leaf_days": lambda: _code("ordnung.phone.tls.LEAF_DAYS"),
+    "renew_days": lambda: _code("ordnung.phone.tls.RENEW_BEFORE_DAYS"),
+    "ca_years": lambda: _whole(_code("ordnung.phone.tls.CA_DAYS"), 365),
+    "shown": _shown_characters,
+    "cookie_max_age": lambda: _code("ordnung.phone.COOKIE_MAX_AGE_S"),
+    "phone_operations": lambda: len(_code("ordnung.phone.scope.PHONE_ROUTES")),
+    "computer_operations": lambda: len(_code("ordnung.phone.scope.COMPUTER_ONLY")),
+}
+
+#: ``(document, sentence)``: each ``{name}`` is filled in from :data:`_PHONE_NUMBERS`, and the sentence
+#: must be in the document (line breaks and indents read as one space).
+_PHONE_CLAIMS: list[tuple[str, str]] = [
+    ("docs/privacy.md", "*My numbers* and your profile's IBAN show only their last {shown} characters"),
+    ("docs/privacy.md", "The code has {code_length} characters, works once, for {code_minutes} minutes"),
+    ("docs/privacy.md", "One device gets {tries_per_device} wrong tries for a code"),
+    ("docs/privacy.md", "{tries_in_all} wrong tries from your network cancel the code"),
+    ("docs/privacy.md", "It lasts {leaf_days} days and is renewed by itself"),
+    ("docs/privacy.md", "changes by itself at most once {hourly}"),
+    ("docs/privacy.md", "A phone not used for {idle_days} days is forgotten"),
+    ("docs/privacy.md", "At most {phones} phones can be paired"),
+    (
+        "docs/privacy.md",
+        "Each phone may ask {asks} questions, start {model_actions} other things that ask Claude and add "
+        "{uploads} letters an hour",
+    ),
+    ("docs/privacy.md", "the Remove dialog counts a phone's changes of the last {recent_days} days"),
+    ("docs/privacy.md", "a pairing request of at most {pair_kib} KiB"),
+    ("docs/privacy.md", "It takes at most {connections} connections at once"),
+    (_ADR_PHONE.name, "a saved port ({port}, or the next free one)"),
+    (_ADR_PHONE.name, "it is limited to {connections} connections"),
+    (_ADR_PHONE.name, "issues a {leaf_days}-day server certificate"),
+    (_ADR_PHONE.name, "a {code_length}-character code ({code_bits} bits)"),
+    (_ADR_PHONE.name, "it works once, for {code_minutes} minutes"),
+    (_ADR_PHONE.name, "One device gets {tries_per_device} wrong tries for a code"),
+    (_ADR_PHONE.name, "{tries_in_all} wrong tries from the whole network cancel the code"),
+    (_ADR_PHONE.name, "It changes at most once {hourly} on a page load"),
+    (_ADR_PHONE.name, "the previous one stays valid for {grace_minutes} minutes"),
+    (_ADR_PHONE.name, "A phone unused for {idle_days} days is forgotten"),
+    (
+        _ADR_PHONE.name,
+        "Each phone may ask Ask {asks} questions, start {model_actions} other things that ask Claude and "
+        "add {uploads} letters an hour",
+    ),
+    (_ADR_PHONE.name, "the Remove dialog counts the changes of the last {recent_days} days"),
+    (_ADR_PHONE.name, "a pairing request of at most {pair_kib} KiB"),
+    (_ADR_PHONE.name, "show only their last {shown} characters"),
+    ("docs/architecture.md", "at most {connections} connections"),
+    ("docs/architecture.md", "a {code_bits}-bit code in the URL fragment, once, for {code_minutes} minutes"),
+    ("docs/architecture.md", "{tries_per_device} wrong tries per device, {tries_in_all} in all"),
+    (
+        "docs/architecture.md",
+        "at most {pairs_per_address} pairing requests a minute per address and {pairs_in_all} in all",
+    ),
+    ("docs/architecture.md", "the pairing request must state a length of at most {pair_kib} KiB"),
+    ("docs/SPEC.md", "a port ({port}, or the first free one up to {last_port}"),
+    (
+        "docs/SPEC.md",
+        "`limit_concurrency` {connections}, keep-alive {keep_alive_s} s, graceful stop {graceful_s} s",
+    ),
+    ("docs/SPEC.md", "A watcher (every {watch_s} s while on)"),
+    ("docs/SPEC.md", "forgets phones unused for {idle_days} days"),
+    ("docs/SPEC.md", "An authority (EC P-256, {ca_years} years)"),
+    ("docs/SPEC.md", "a server certificate for the address ({leaf_days} days"),
+    ("docs/SPEC.md", "renewed {renew_days} days before its end"),
+    (
+        "docs/SPEC.md",
+        "{code_length} characters of Crockford's base 32 ({code_bits} bits), valid {code_minutes} minutes",
+    ),
+    ("docs/SPEC.md", "after {tries_per_device} wrong tries one address is locked out of the code"),
+    ("docs/SPEC.md", "{tries_in_all} wrong tries in all cancel it"),
+    ("docs/SPEC.md", "`too_many_phones` at {phones} phones"),
+    (
+        "docs/SPEC.md",
+        "The gate allows {pairs_per_address} pairing requests a minute per address and {pairs_in_all} in all",
+    ),
+    ("docs/SPEC.md", "Max-Age={cookie_max_age};"),
+    ("docs/SPEC.md", "the previous one and the last {retired} retired ones"),
+    ("docs/SPEC.md", "The gate changes it at most once {hourly}, on a page load"),
+    ("docs/SPEC.md", "stays valid for {grace_s} s after the phone first uses the new one"),
+    (
+        "docs/SPEC.md",
+        "`PHONE_ROUTES` ({phone_operations} operations) and `COMPUTER_ONLY` ({computer_operations})",
+    ),
+    (
+        "docs/SPEC.md",
+        "Per phone and hour: {asks} Ask questions, {model_actions} other model actions (read again, "
+        "translate, a new letter, the daily note) and {uploads} letters added",
+    ),
+    ("docs/SPEC.md", "`PhoneDevice.recent_changes` counts the last {recent_days} days"),
+    ("docs/SPEC.md", "last use is saved at most every {seen_minutes} minutes"),
+    ("docs/SPEC.md", "a pairing POST of at most {pair_kib} KiB"),
+]
+
+_FIELD = re.compile(r"{(\w+)}")
+
+
+def _doc(name: str) -> str:
+    """A document of the claims above, flattened (the ADR by its file name)."""
+    path = _ADR_PHONE if name == _ADR_PHONE.name else ROOT / name
+    return _flat(path.read_text(encoding="utf-8"))
+
+
+def test_the_phone_access_docs_state_the_code_s_numbers() -> None:
+    """Every number the phone-access docs state is the constant it names, as the code has it: the
+    pairing code's length, life and tries, the phones, idle and sign-in times, the hourly limits, the
+    certificates' lives, the port and the listener's limits (SPEC §12b)."""
+
+    def check(document: str, sentence: str) -> None:
+        stated = sentence.format(**{name: _PHONE_NUMBERS[name]() for name in _FIELD.findall(sentence)})
+        assert stated in _doc(document)
+
+    check_rows(_PHONE_CLAIMS, check)
+
+
+def _example_path(template: str) -> str:
+    """An ``/api`` path the template matches (each parameter as ``x1``)."""
+    return re.sub(r"{\w+}", "x1", template)
+
+
+def test_the_iban_mask_on_a_phone_names_the_letters_that_carry_it() -> None:
+    """README and privacy.md said the profile's IBAN shows only its last characters on a
+    phone, while a deposit-return letter written there carries it in full (code writes it into the
+    letter). A letter has to print it, so privacy.md says so, and ADR 0017 lists it as a known limit with why
+    it isn't masked there."""
+    template = (ROOT / "src" / "ordnung" / "drafts" / "template_letters.py").read_text(encoding="utf-8")
+    assert "auf mein Konto mit der IBAN {iban}." in template  # the letter carries it in full
+    privacy = _doc("docs/privacy.md")
+    assert "also a letter you write: one that asks for money back on your account" in privacy
+    assert "carries your IBAN in full, on the phone too" in privacy
+    limits = _flat(_ADR_PHONE.read_text(encoding="utf-8").split("## Consequences and known limits", 1)[1])
+    assert "carries the profile's IBAN in full" in limits
+    assert "would make the phone's editor save the mask into the letter" in limits
+
+
+def test_a_paired_phone_cannot_change_settings_back_up_or_delete() -> None:
+    """The guide's Limitations: a paired phone "can't change settings, back up or delete" — no settings or
+    backup operation, ``DELETE /api/data`` or any other ``DELETE`` (except taking back "answered",
+    which deletes no data) is a phone's (SPEC §12b)."""
+    limitation = _limitations()
+    assert "it can't change settings, back up or delete" in limitation
+    assert "It can't delete anything" in _doc("docs/privacy.md")
+    operations = phone_scope.PHONE_ROUTES | phone_scope.COMPUTER_ONLY
+    answered = ("DELETE", "/api/drafts/{draft_id}/answered")
+    refused = {
+        ("GET", "/api/settings"),
+        ("PUT", "/api/settings"),
+        ("GET", "/api/backup"),
+        ("POST", "/api/backup"),
+    } | {operation for operation in operations if operation[0] == "DELETE" and operation != answered}
+    assert ("DELETE", "/api/data") in refused and refused <= operations
+    for method, path in sorted(refused):
+        assert phone_scope.classify(method, _example_path(path)) != "phone", (method, path)
+    assert phone_scope.classify("DELETE", _example_path(answered[1])) == "phone"
+    assert {"settings", "backups", "deleting"} <= set(phone_scope.NEVER_ON_PHONE.values())
+
+
+def test_phone_access_answers_only_on_the_home_network() -> None:
+    """README: the phone uses Ordnung "over your home Wi-Fi"; privacy.md: phone access answers "only
+    devices on that network — never through a VPN or a tunnel, nor through a container's or a virtual
+    machine's network unless your router is on it". The address must be a home-network one (no public,
+    shared-carrier, link-local or loopback address), a client must be in its subnet, and a tunnel's
+    interface is never offered, a virtual one only on the router's network (SPEC §12b, ADR 0017)."""
+    net = importlib.import_module("ordnung.phone.net")
+    assert "over your home Wi-Fi" in _flat(_readme())
+    assert (
+        "answers only devices on that network — never through a VPN or a tunnel, nor through a container's "
+        "or a virtual machine's network unless your router is on it"
+    ) in _doc("docs/privacy.md")
+    for address in ("8.8.8.8", "100.64.0.1", "169.254.1.1", "127.0.0.1", "::1"):
+        assert not net.usable(address), address
+    assert net.usable("192.168.1.5") and net.usable("10.0.0.2") and net.usable("172.16.4.9")
+    bound, subnet = "192.168.178.23", "192.168.178.0/24"
+    for client in ("172.17.0.2", "10.8.0.6", "192.168.1.5", "8.8.8.8"):
+        assert not net.client_allowed(client, bound, subnet), client
+    assert net.client_allowed("192.168.178.31", bound, subnet)
+    router = "192.168.178.1"
+    for interface in ("utun3", "wg0", "tailscale0"):  # never, even on the router's network
+        found = [net.Interface(interface, "192.168.178.30", 24, "")]
+        assert not net.candidate_addresses(found, default="192.168.178.30", router=router), interface
+    for interface in ("docker0", "vboxnet0", "vEthernet (WSL)"):
+        found = [net.Interface(interface, "172.17.0.1", 16, "")]
+        assert not net.candidate_addresses(found, default="172.17.0.1", router=router), interface
+    for interface in ("en0", "wlan0", "Wi-Fi", "eth0"):
+        found = [net.Interface(interface, "192.168.178.23", 24, "")]
+        offered = net.candidate_addresses(found, default="192.168.178.23", router=router)
+        assert [c.address for c in offered] == ["192.168.178.23"], interface
+    external = net.Interface("vEthernet (External)", "192.168.178.20", 24, "Hyper-V Virtual Ethernet Adapter")
+    docker = net.Interface("docker0", "172.17.0.1", 16, "")
+    offered = net.candidate_addresses([external, docker], default="192.168.178.20", router="192.168.178.1")
+    assert [c.address for c in offered] == ["192.168.178.20"]
+    assert not net.candidate_addresses([external, docker], default="192.168.178.20", router="10.0.0.1")
+
+
+# --------------------------------------------------------------------------------------------------
+# Hand-off sync — README, docs/privacy.md, ADR 0018 (and 0007), docs/architecture.md and SPEC § 12c
+# --------------------------------------------------------------------------------------------------
+
+_ADR_SYNC = ROOT / "docs" / "decisions" / "0018-hand-off-sync-through-a-folder-you-already-sync.md"
+_ADR_POLICIES = ROOT / "docs" / "decisions" / "0007-short-written-policies-over-growing-heuristics.md"
+_MIB = 1024 * 1024
+_GIB = 1024 * _MIB
+_DAY_S = 24 * 3600
+
+
+def _sync_doc(name: str) -> str:
+    """A document of the hand-off sync claims, flattened (the ADRs by their file names)."""
+    path = {_ADR_SYNC.name: _ADR_SYNC, _ADR_POLICIES.name: _ADR_POLICIES}.get(name, ROOT / name)
+    return _flat(path.read_text(encoding="utf-8"))
+
+
+def _sync_operations() -> int:
+    """How many operations hand-off sync has (``/api/sync`` and ``/api/sync/…``)."""
+    operations = phone_scope.schema_operations(api_schema())
+    return len({op for op in operations if op[1].split("/")[:3] == ["", "api", "sync"]})
+
+
+def _superscript(number: int) -> str:
+    return "".join("⁰¹²³⁴⁵⁶⁷⁸⁹"[int(digit)] for digit in str(number))
+
+
+#: Every number the hand-off sync docs state, by the name the claims below use, from the constant it names
+#: (``ordnung.sync``, SPEC §12c).
+_SYNC_NUMBERS: dict[str, Callable[[], object]] = {
+    "log2_n": lambda: sync.SYNC_KDF.log2_n,
+    "log2_n_sup": lambda: _superscript(sync.SYNC_KDF.log2_n),
+    "r": lambda: sync.SYNC_KDF.r,
+    "p": lambda: sync.SYNC_KDF.p,
+    "kdf_mib": lambda: _whole(sync.SYNC_KDF.memory, _MIB),
+    "key_file_bytes": lambda: sync.KEY_FILE_BYTES,
+    "chunk_mib": lambda: _whole(sync.CHUNK, _MIB),
+    "slice_mib": lambda: _whole(sync.DB_SLICE, _MIB),
+    "min_padded": lambda: sync.MIN_PADDED,
+    "min_padded_kib": lambda: _whole(sync.MIN_PADDED, 1024),
+    "seal_header": lambda: sync.SEAL_HEADER_BYTES,
+    "seal_tag": lambda: sync.SEAL_TAG_BYTES,
+    "record_mib": lambda: _whole(sync.MAX_RECORD_BYTES, _MIB),
+    "file_gib": lambda: _whole(sync.MAX_FILE_BYTES, _GIB),
+    "max_files": lambda: f"{sync.MAX_FILES:,}",
+    "computers": lambda: sync.MAX_COMPUTERS,
+    "folder_taken": lambda: f"{sync.FOLDER_TAKEN_MAX:,}",
+    "person_quiet_s": lambda: _whole(sync.PUSH_PERSON_QUIET_S),
+    "quiet_s": lambda: _whole(sync.PUSH_QUIET_S),
+    "max_wait_s": lambda: _whole(sync.PUSH_MAX_WAIT_S),
+    "shutdown_s": lambda: _whole(sync.SHUTDOWN_PUSH_S),
+    "retry_first_s": lambda: _whole(sync.PUSH_RETRY_S[0]),
+    "retry_last_minutes": lambda: _whole(sync.PUSH_RETRY_S[-1], 60),
+    "failing_minutes": lambda: _whole(sync.FAILING_AFTER_S, 60),
+    "scan_s": lambda: _whole(sync.SCAN_S),
+    "damaged_minutes": lambda: _whole(sync.DAMAGED_AFTER_S, 60),
+    "wants": lambda: sync.WANTS_MAX,
+    "folder_timeout_s": lambda: _whole(sync.FOLDER_OP_TIMEOUT_S),
+    "unreachable_minutes": lambda: _whole(sync.UNREACHABLE_SCAN_S, 60),
+    "take_over_minutes": lambda: _whole(sync.TAKE_OVER_WAIT_MAX_S, 60),
+    "fence_s": lambda: _whole(sync.FENCE_WAIT_S),
+    "kept_gib": lambda: _whole(sync.KEPT_WARN_BYTES, _GIB),
+    "gc_days": lambda: _whole(sync.GC_GRACE_S, _DAY_S),
+    "gc_runtime_days": lambda: _whole(sync.GC_GRACE_RUNTIME_S, _DAY_S),
+    "slice_grace": lambda: {1: "a day"}[_whole(sync.SUPERSEDED_SLICE_GRACE_S, _DAY_S)],
+    "bits": lambda: _whole(sync.MIN_PASSPHRASE_BITS),
+    "token_bits": lambda: _whole(sync.TOKEN_BITS_MAX),
+    "words": lambda: sync.SUGGESTED_WORDS,
+    "words_word": lambda: {5: "five"}[sync.SUGGESTED_WORDS],
+    "min_chars": lambda: MIN_PASSPHRASE_CHARS,
+    "max_chars": lambda: MAX_PASSPHRASE_CHARS,
+    "service": lambda: sync.SYNC_SERVICE,
+    "env": lambda: sync.PASSPHRASE_ENV,
+    "operations": _sync_operations,
+}
+
+#: ``(document, sentence)``: each ``{name}`` is filled in from :data:`_SYNC_NUMBERS`, and the sentence must be
+#: in the document (line breaks and indents read as one space).
+_SYNC_CLAIMS: list[tuple[str, str]] = [
+    ("docs/guide.md", "take the suggested {words_word}-word passphrase"),
+    (
+        "CHANGELOG.md",
+        "now wait up to {shutdown_s} seconds for a running sync operation before closing the database",
+    ),
+    (
+        "docs/privacy.md",
+        "saves an encrypted copy into the folder about {person_quiet_s} seconds after a change of yours, "
+        "{quiet_s} seconds after Ordnung's own work",
+    ),
+    ("docs/privacy.md", "at the latest {max_wait_s} seconds after the first change not yet saved"),
+    ("docs/privacy.md", "(scrypt, N = 2^{log2_n}, r = {r}: {kdf_mib} MiB of memory to try one passphrase)"),
+    (
+        "docs/privacy.md",
+        "to at least {min_padded_kib} KiB), and the key file is {key_file_bytes} bytes with nothing readable",
+    ),
+    ("docs/privacy.md", 'service "{service}", an account for this data folder'),
+    (
+        "docs/privacy.md",
+        "must reach about {bits} bits by Ordnung's estimate — {words_word} unrelated words, like the "
+        "{words_word}-word one Settings suggests",
+    ),
+    ("docs/privacy.md", "(and at least {min_chars} characters, as for backups)"),
+    ("docs/privacy.md", "Settings warns once they take more than {kept_gib} GiB"),
+    (
+        "docs/privacy.md",
+        "once nothing refers to them for {gc_days} days (of Ordnung's clock and of its running time)",
+    ),
+    (
+        _ADR_SYNC.name,
+        "scrypt of the passphrase (2^{log2_n}, r {r}, p {p}: {kdf_mib} MiB, the most a backup reader allows)",
+    ),
+    (_ADR_SYNC.name, "AES-256-GCM STREAM in {chunk_mib} MiB chunks"),
+    (
+        _ADR_SYNC.name,
+        "(Padmé, at most 12 %, at least {min_padded_kib} KiB); the {key_file_bytes}-byte key file",
+    ),
+    (
+        _ADR_SYNC.name,
+        "must reach about {bits} bits by a simple, documented estimator (distinct words and digit runs, each "
+        "at most {token_bits} bits;",
+    ),
+    (_ADR_SYNC.name, "in the web app and the CLI — suggests {words_word} random made-up words"),
+    (
+        _ADR_SYNC.name,
+        "for {gc_days} days of its clock and {gc_runtime_days} × 24 hours of its own running time",
+    ),
+    (_ADR_SYNC.name, "goes after {slice_grace}"),
+    (_ADR_SYNC.name, "At most {computers} computers share one folder."),
+    (_ADR_SYNC.name, 'service "{service}", an account per data folder'),
+    ("docs/architecture.md", "(N = 2^{log2_n}, r = {r}: {kdf_mib} MiB) in a {key_file_bytes}-byte key file"),
+    ("docs/SPEC.md", "exactly {key_file_bytes} bytes"),
+    ("docs/SPEC.md", "KEK = scrypt(passphrase, N = 2^{log2_n}, r = {r}, p = {p}; {kdf_mib} MiB)"),
+    ("docs/SPEC.md", "{slice_mib} MiB database slices"),
+    ("docs/SPEC.md", "AES-256-GCM STREAM in {chunk_mib} MiB chunks (the backup container's core)"),
+    (
+        "docs/SPEC.md",
+        "padded with Padmé (at most 12 %) and to at least {min_padded} bytes; `sealed_size(P) = {seal_header} + "
+        "P + {seal_tag} · max(1, ⌈P / CHUNK⌉)`",
+    ),
+    (
+        "docs/SPEC.md",
+        "{record_mib} MiB per head, manifest or bucket, {file_gib} GiB per data file, {max_files} files. At most "
+        "{computers} computers per folder.",
+    ),
+    ("docs/SPEC.md", "at most {folder_taken}, so a folder both computers watch"),
+    (
+        "docs/SPEC.md",
+        "{person_quiet_s} s after the person's last write, {quiet_s} s after background work's, at the latest "
+        "{max_wait_s} s after the first unsaved one, and when Ordnung stops (at most {shutdown_s} s",
+    ),
+    (
+        "docs/SPEC.md",
+        "tried again after {retry_first_s} s, doubling to {retry_last_minutes} minutes; after "
+        "{failing_minutes} minutes it is a problem",
+    ),
+    ("docs/SPEC.md", "every {scan_s} s every head is decrypted"),
+    ("docs/SPEC.md", "keeps failing for {damaged_minutes} minutes is damaged"),
+    ("docs/SPEC.md", "`wants` (at most {wants})"),
+    ("docs/SPEC.md", "Every folder operation gives up after {folder_timeout_s} s"),
+    (
+        "docs/SPEC.md",
+        "while the folder doesn't answer its heads are read every {unreachable_minutes} minutes",
+    ),
+    ("docs/SPEC.md", "a waiting take-over ends after {take_over_minutes} minutes"),
+    ("docs/SPEC.md", "finish within {fence_s} s"),
+    ("docs/SPEC.md", "a warning above {kept_gib} GiB in all"),
+    ("docs/SPEC.md", "{min_chars}–{max_chars} characters and at least {bits} bits by `passphrase_bits`"),
+    ("docs/SPEC.md", "at most {token_bits} bits); setup suggests {words} words"),
+    (
+        "docs/SPEC.md",
+        "an object no head refers to for {gc_days} days of wall clock and {gc_runtime_days} × 24 h of this "
+        "computer's running time",
+    ),
+    ("docs/SPEC.md", "a database slice every live head has moved past goes after {slice_grace}"),
+    ("docs/SPEC.md", '`KeyringSecrets(service="{service}", …)`'),
+    ("docs/SPEC.md", "`{env}` feeds the CLI"),
+    ("docs/SPEC.md", "{operations} operations, every write computer-only"),
+    ("docs/SPEC.md", "**Phone**: the {operations} operations are computer-only"),
+    ("docs/SPEC.md", "(N = 2{log2_n_sup} r = {r} p = {p}, {kdf_mib} MiB, fixed for the format"),
+    ("docs/SPEC.md", "a {key_file_bytes}-byte key file named by its scrypt salt"),
+    ("docs/SPEC.md", "padded with Padmé to at least {min_padded} bytes"),
+]
+
+
+def test_the_hand_off_sync_docs_state_the_code_s_numbers() -> None:
+    """Every number the hand-off sync docs state is the constant it names, as ``ordnung.sync`` has it: the
+    key file's scrypt, the format's sizes and caps, when saves happen, the scan, arrival and fence timings,
+    the garbage collection's grace, kept copies' warning and the new folder's passphrase rule."""
+
+    def check(document: str, sentence: str) -> None:
+        stated = sentence.format(**{name: _SYNC_NUMBERS[name]() for name in _FIELD.findall(sentence)})
+        assert stated in _sync_doc(document)
+
+    check_rows(_SYNC_CLAIMS, check)
+
+
+def test_the_sync_key_file_takes_the_most_scrypt_a_backup_reader_allows() -> None:
+    """ADR 0018: scrypt "256 MiB, the most a backup reader allows" — and no more (a reader refuses beyond); a new
+    backup takes the key costs of a new sync folder."""
+    assert sync.SYNC_KDF.memory == MAX_SCRYPT_BYTES
+    assert DEFAULT_KDF == sync.SYNC_KDF
+
+
+_ADR_BACKUP = ROOT / "docs" / "decisions" / "0013-backups-and-reminders-outside-the-browser.md"
+
+#: Every number the backup docs state about a new backup's passphrase and key (``ordnung.backup``).
+_BACKUP_NUMBERS: dict[str, Callable[[], object]] = {
+    "log2_n_sup": lambda: _superscript(DEFAULT_KDF.log2_n),
+    "r": lambda: DEFAULT_KDF.r,
+    "p": lambda: DEFAULT_KDF.p,
+    "kdf_mib": lambda: _whole(DEFAULT_KDF.memory, _MIB),
+    "bits": lambda: _whole(sync.MIN_PASSPHRASE_BITS),
+    "words_word": lambda: {5: "five"}[sync.SUGGESTED_WORDS],
+    "min_chars": lambda: MIN_PASSPHRASE_CHARS,
+    "max_chars": lambda: MAX_PASSPHRASE_CHARS,
+}
+
+#: ``(document, sentence)`` as :data:`_SYNC_CLAIMS`, filled in from :data:`_BACKUP_NUMBERS`.
+_BACKUP_CLAIMS: list[tuple[str, str]] = [
+    (
+        _ADR_BACKUP.name,
+        "a key from scrypt (N = 2{log2_n_sup}, r = {r}, p = {p}: {kdf_mib} MiB, as for a sync",
+    ),
+    (_ADR_BACKUP.name, "A new backup's passphrase must reach about {bits} bits by the estimator"),
+    (
+        "docs/privacy.md",
+        "passphrase with scrypt (N = 2{log2_n_sup}, r = {r}: {kdf_mib} MiB of memory to try one",
+    ),
+    (
+        "docs/privacy.md",
+        "At least {min_chars} characters and about {bits} bits by Ordnung's estimate — {words_word} unrelated "
+        "words, like the {words_word}-word one Ordnung suggests",
+    ),
+    ("docs/SPEC.md", "scrypt parameters N = 2{log2_n_sup} r = {r} p = {p} when written"),
+    (
+        "docs/SPEC.md",
+        "A new backup's passphrase: {min_chars}–{max_chars} characters and at least {bits} bits",
+    ),
+]
+
+
+def test_the_backup_docs_state_the_code_s_passphrase_rule_and_key_costs() -> None:
+    """A new backup's passphrase meets a new sync folder's rule, and its key takes the same scrypt costs: the
+    docs say so with the numbers ``ordnung.backup`` uses."""
+
+    def check(document: str, sentence: str) -> None:
+        stated = sentence.format(**{name: _BACKUP_NUMBERS[name]() for name in _FIELD.findall(sentence)})
+        path = _ADR_BACKUP if document == _ADR_BACKUP.name else ROOT / document
+        assert stated in _flat(path.read_text(encoding="utf-8"))
+
+    check_rows(_BACKUP_CLAIMS, check)
+
+
+def test_the_first_save_is_not_ten_seconds_after_a_change_any_more() -> None:
+    """An earlier draft saved "about ten seconds after a change"; the person's change is saved after
+    ``PUSH_PERSON_QUIET_S``, so no document may promise ten."""
+    assert sync.PUSH_PERSON_QUIET_S < sync.PUSH_QUIET_S
+    documents = ("README.md", "docs/guide.md", "docs/privacy.md", "docs/SPEC.md", "docs/architecture.md")
+    for document in (*documents, _ADR_SYNC.name):
+        assert "ten seconds after a change" not in _sync_doc(document), document
+
+
+def test_the_passphrase_estimator_is_the_one_the_docs_describe() -> None:
+    """SPEC § 12c: "runs of letters and runs of digits, split where a lower-case letter meets an upper-case
+    one; each distinct token, case-folded, counts its length × log2 26 or × log2 10, at most 14 bits"; the
+    privacy page and ADR 0018: five unrelated words reach about 70 bits."""
+    assert sync.passphrase_tokens("CorrectHorse battery-staple 2024!") == [
+        "Correct",
+        "Horse",
+        "battery",
+        "staple",
+        "2024",
+    ]
+    assert sync.passphrase_bits("ab") == pytest.approx(2 * sync.LETTER_BITS)
+    assert sync.passphrase_bits("2971") == pytest.approx(4 * sync.DIGIT_BITS)
+    assert sync.passphrase_bits("owl") == sync.TOKEN_BITS_MAX  # three letters already count the most
+    # a run (one character again and again, in order, along a keyboard row) about one character, a very
+    # common word 7 bits
+    assert sync.passphrase_bits("1234") == pytest.approx(sync.DIGIT_BITS + 1)
+    assert sync.passphrase_bits("qwertz") == pytest.approx(sync.LETTER_BITS + 1)
+    assert sync.passphrase_bits("zzzz") == pytest.approx(sync.LETTER_BITS + 1)
+    assert sync.passphrase_bits("password") == sync.COMMON_WORD_BITS
+    assert sync.passphrase_bits("verylongword") == sync.TOKEN_BITS_MAX
+    assert sync.passphrase_bits("maple Maple MAPLE") == sync.passphrase_bits("maple")
+    five = "orbit velvet canyon maple thunder"
+    assert sync.passphrase_problem(five) is None
+    assert sync.passphrase_bits(five) >= sync.MIN_PASSPHRASE_BITS
+    assert sync.passphrase_problem("orbit velvet canyon maple") is not None  # four words aren't enough
+    assert sync.passphrase_problem("canyon " * 6) is not None  # one word, again and again
+    # a new folder's passphrase is also a backup's: at least 12 characters
+    assert sync.passphrase_problem("ab cd ef gh") is not None
+    assert unicodedata.normalize("NFC", "Übung") in sync.passphrase_tokens("Übung")
+
+
+def test_what_stays_on_each_computer_is_what_the_privacy_page_lists() -> None:
+    """docs/privacy.md, "What stays on each computer": only the ledger and the letters' files travel; never
+    phone access, the calendar connection, the watched folder and what it remembers (but the fingerprints
+    of what it brought in), Claude's pause, the morning notification's bookkeeping, nor the privacy-log
+    entries of a backup made there, its phone access and its watched folder. The entry a restore writes
+    (``backup.restored``) is local like a backup's, so the backup reminder counts only copies this computer made
+    or came from."""
+    text = _sync_doc("docs/privacy.md")
+    assert "Only your ledger and your letters' files travel." in text
+    assert sync.SYNCED_DIRS == ("files", "derived", "drafts")
+    assert {
+        "phone_access",
+        "calendar_sync",
+        "inbox_seen",
+        "inbox_baseline",
+        "llm_paused_until",
+        "desktop_notified_on",
+        "desktop_notify_failed",
+    } <= sync.LOCAL_META
+    assert {"inbox_dir", "inbox_auto_read", "desktop_notifications", "desktop_notify_time"} <= set(
+        sync.LOCAL_SETTINGS
+    )
+    assert "only a fingerprint of each file it brought in travels" in text
+    assert sync.FOLDER_TAKEN_META_KEY in sync.MERGED_META
+    assert (
+        "the privacy-log entries of a backup made or restored on that computer, of its phone access and of its "
+        "watched folder"
+    ) in text
+    assert "backup.created" in sync.LOCAL_ACTIVITY_KINDS
+    assert {"phone.", "folder."} <= set(sync.LOCAL_ACTIVITY_PREFIXES)
+    assert {"backup.created", "backup.restored"} <= sync.LOCAL_ACTIVITY_KINDS
+
+
+def _privacy_section(heading: str) -> str:
+    """docs/privacy.md's ``## heading`` section, flattened."""
+    text = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    return _flat(text.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0])
+
+
+#: Anthropic's help pages on signing out everywhere and on each device's sessions (their menus change, so the
+#: checklist links them rather than naming menus).
+CLAUDE_SIGN_OUT_PAGES = (
+    "https://support.claude.com/en/articles/10310342-how-do-i-log-out-of-all-active-sessions",
+    "https://support.claude.com/en/articles/13124001-managing-your-active-sessions",
+)
+
+
+def test_the_lost_computer_checklist_says_what_to_do_without_legal_periods() -> None:
+    """docs/privacy.md, "If your computer is lost or stolen": before, a backup kept elsewhere and an encrypted disk
+    (BitLocker or Device encryption on Windows, which Ordnung doesn't check); after, restore the backup, a new sync
+    folder with a new passphrase, sign out of Claude by Anthropic's own help pages, the phones' certificate
+    authority, the calendar's app password, and the bank account. It states no legal periods and no menu of
+    Claude's; README and the hand-off sync section link to it."""
+    section = _privacy_section("If your computer is lost or stolen")
+    for words in (
+        "`ordnung restore FILE`",
+        "set up a new sync folder with a new passphrase",
+        *CLAUDE_SIGN_OUT_PAGES,
+        "certificate authority",
+        "app password",
+        "FileVault",
+        "BitLocker",
+        "Device encryption",
+        "LUKS",
+        "your account for direct debits you didn't agree to and tell your bank — it can take them back",
+    ):
+        assert words in section, words
+    assert "§" not in section and "BGB" not in section
+    assert "Settings → Claude Code" not in section and "Settings → Account" not in section
+    link = "docs/privacy.md#if-your-computer-is-lost-or-stolen"
+    assert link in _readme()
+    assert "(#if-your-computer-is-lost-or-stolen)" in _sync_doc("docs/privacy.md")
+
+
+def test_the_backup_docs_say_when_ordnung_reminds_you() -> None:
+    """The reminder comes once the newest copy kept elsewhere is more than ``BackupCopy.due_after_days`` old, or
+    there is none; Ordnung can't see backups of the whole computer, so they don't count. ``ordnung.backup.reminder``
+    reminds after those days, counting the backups made here and the one a restored copy came from."""
+    from ordnung.backup import reminder
+
+    days = BackupCopy().due_after_days
+    assert days == 30
+    documents = {
+        "docs/privacy.md": _privacy_section("Encrypted backups"),
+        _ADR_BACKUP.name: _flat(_ADR_BACKUP.read_text(encoding="utf-8")),
+    }
+    for name, text in documents.items():
+        assert f"more than {days} days old" in text, name
+        assert "Time Machine" in text and "File History" in text, name
+    limitations = _limitations()
+    assert "Time Machine" in limitations and "BitLocker" in limitations
+    assert reminder.DUE_AFTER_DAYS == BackupCopy().due_after_days
+    assert set(reminder.BACKUP_KINDS) == {"backup.created", "backup.restored"}
+
+
+def test_doctor_checks_the_last_backup_and_disk_encryption_as_the_guide_says(
+    data_dir: Path, store: Store
+) -> None:
+    """The guide: ``ordnung doctor`` checks your last backup and disk encryption — after the disk's row, and only
+    ever as warnings (CI's doctor gate fails only on ``fail``). On Windows Ordnung can't tell: its info row says
+    where to look (BitLocker or Device encryption), as the guide's Limitations and docs/privacy.md say."""
+    from ordnung import doctor
+
+    seed_ledger(store)  # letters, and no backup yet
+    checks = doctor.local_checks(data_dir)
+    ids = [check.id for check in checks]
+    by_id = {check.id: check for check in checks}
+    assert ids.index("disk") < ids.index("backup")
+    assert by_id["backup"].status == "warn" and "ordnung backup" in (by_id["backup"].fix or "")
+    if sys.platform in ("darwin", "linux", "win32"):
+        assert ids.index("backup") < ids.index("disk_encryption")
+        assert by_id["disk_encryption"].status in ("ok", "info", "warn")
+    windows = doctor.disk_encryption_check(data_dir, platform="win32")
+    assert windows is not None
+    assert (windows.status, windows.detail, windows.fix) == ("info", doctor.WINDOWS_ENCRYPTION, None)
+    assert "BitLocker or Device encryption" in windows.detail
+    line = _command_row("ordnung doctor")
+    assert "your last backup" in line and "disk encryption" in line
+    assert (
+        "On Windows it can't check: its row there says where to see that BitLocker or Device encryption is on."
+    ) in _limitations()
+    assert "on Windows it can't check, and its row says where to look." in _flat(
+        (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    )
+
+
+def test_the_docs_say_what_the_folder_reveals_and_how_it_was_tested() -> None:
+    """The folder reveals bursts of new objects — roughly how many letters and pages are
+    added — never their content; and the testing limits: a simulated sync tool and two data
+    folders on one machine, no pass yet on two physical computers."""
+    for document in ("docs/privacy.md", _ADR_SYNC.name):
+        text = _sync_doc(document)
+        assert "roughly how many letters and pages" in text, document
+        assert "two physical computers" in text and "still to be done" in text, document
+        assert "simulated sync tool" in text, document
+    assert "roughly how many letters and pages are added" in _flat(sync.__doc__ or "")
+    assert "simulated sync tool" in _flat(_guide()) and "two physical computers" in _flat(_guide())
+    assert "two data folders on one machine" in _flat(_guide())
+
+
+def test_forgetting_a_computer_is_said_not_to_lock_it_out() -> None:
+    """The button "Forget" removes a lost computer from the folder's list, but it still knows the
+    passphrase — the docs say so, and what does shut it out (a new folder with a new passphrase)."""
+    assert "doesn't lock that computer out" in _sync_doc("docs/privacy.md")
+    assert "set up a new sync folder with a new passphrase" in _sync_doc("docs/privacy.md")
+    assert "does not lock it out" in _sync_doc(_ADR_SYNC.name)
+    assert "it doesn't lock that computer out" in _sync_doc("docs/SPEC.md")
+    assert "Forgetting a lost computer doesn't lock it out" in _limitations()
+
+
+def test_kept_copies_are_where_the_docs_and_the_backup_policy_say() -> None:
+    """Kept copies are backup files inside the data folder (``<data>/sync/kept/``), which the
+    backup policy's "never inside the data folder" now leaves to backups you make; they are lost with the disk
+    and with Delete everything."""
+    from ordnung import backup
+
+    where = f"<data>/{sync.LOCAL_DIR}/{sync.KEPT_DIR}/"
+    policy = _flat(backup.__doc__ or "")
+    assert where in policy and "lost with this computer's disk and with Delete everything" in policy
+    assert "never inside the data folder it backs up" in policy
+    for document in (_ADR_POLICIES.name, _ADR_SYNC.name):
+        assert where in _sync_doc(document), document
+    assert "lost with this computer's disk and with *Delete everything*" in _sync_doc("docs/privacy.md")
+    assert sync.KEPT_RE.match("ordnung-kept-2026-10-07-0912.ordnung-backup")
+    assert sync.KEPT_RE.match("ordnung-kept-2026-10-07-0912-2.ordnung-backup")
+
+
+async def test_sync_demo_never_syncs(data_dir: Path) -> None:
+    """docs/privacy.md, SPEC § 16 and ADR 0018: "The demo never syncs" — the status says so and setting it up
+    is refused before anything is looked at."""
+    assert "The demo never syncs." in _sync_doc(_ADR_SYNC.name)
+    async with api_for(data_dir, demo=True) as api:
+        status = (await api.client.get("/api/sync")).json()
+        assert (status["available"], status["unavailable"], status["connected"]) == (
+            False,
+            sync.DEMO_MESSAGE,
+            False,
+        )
+        body = {"folder": str(data_dir.parent / "sync"), "name": "demo", "passphrase": "x" * 12, "keep": None}
+        refused = await api.client.put("/api/sync", json=body)
+        assert refused.status_code == 409
+        assert refused.json() == {"detail": sync.DEMO_MESSAGE, "code": "unavailable"}
+    assert not (data_dir.parent / "sync").exists()
+
+
+# ---- with the sync engine: what the folder holds ----------------------------------------------------------
+
+
+def _engine() -> Any:
+    """The test harness of the sync engine (``tests/sync_harness.py``, ``tests/fakes.py``)."""
+    pytest.importorskip("ordnung.sync.engine", reason="the sync engine isn't part of this checkout")
+    return importlib.import_module("sync_harness"), importlib.import_module("fakes")
+
+
+def _all_files(root: Path) -> dict[str, bytes]:
+    found: dict[str, bytes] = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            found[path.relative_to(root).as_posix()] = path.read_bytes()
+    return found
+
+
+def _ordnung_name(path: str) -> bool:
+    parts = path.split("/")
+    name = parts[-1]
+    if sync.TEMP_RE.match(name):
+        return len(parts) == 1 or parts[0] in (sync.HEADS_DIR, sync.OBJECTS_DIR)
+    if len(parts) == 1:
+        return bool(sync.KEY_FILE_RE.match(name))
+    if len(parts) == 2:
+        return parts[0] == sync.HEADS_DIR and bool(sync.HEAD_RE.match(name))
+    return (
+        len(parts) == 3
+        and parts[0] == sync.OBJECTS_DIR
+        and bool(sync.SHARD_RE.match(parts[1]))
+        and bool(sync.OBJECT_RE.match(name))
+    )
+
+
+#: A passphrase that passes a new folder's rule, with a letter NFC and NFD spell differently.
+_SYNC_PASSPHRASE = "Übermut velvet canyon maple thunder"
+
+
+@pytest.fixture
+def synced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
+    """A computer with a letter and a note of the person's, connected to a new sync folder and saved."""
+    harness, fakes = _engine()
+    fakes.use_fast_keys(monkeypatch)
+    computer = harness.Computer("anna-laptop", tmp_path / "a", tmp_path / "a-sync")
+    try:
+        computer.db.save_profile({"name": "Sam Rivera", "region": "NW", "onboarded": True})
+        computer.add_letter("Stadtwerke Musterstadt Abschlag 2027")
+        result = computer.connect(unicodedata.normalize("NFD", _SYNC_PASSPHRASE))
+        assert result.connected
+        computer.person_edit("Call Frau Weber about the Abschlag")
+        computer.round()
+        yield computer
+    finally:
+        computer.close()
+
+
+def test_sync_passphrase_is_never_in_the_folder_or_the_data_folder(synced: Any) -> None:
+    """docs/privacy.md: the passphrase is "never in the folder, its database, `sync/state.json`, a log, a
+    backup or an answer" — neither its NFC nor its NFD bytes, in no file and no name of either folder."""
+    needles = {unicodedata.normalize(form, _SYNC_PASSPHRASE).encode() for form in ("NFC", "NFD")} | {
+        _SYNC_PASSPHRASE.split()[1].encode() + b" " + _SYNC_PASSPHRASE.split()[2].encode()
+    }
+    for root in (synced.folder, synced.paths.data_dir):
+        for path, content in _all_files(root).items():
+            for needle in needles:
+                assert needle not in content and needle.decode() not in path, (root, path)
+
+
+def test_sync_folder_holds_no_plaintext(synced: Any) -> None:
+    """docs/privacy.md and ADR 0018: only ciphertext goes into the folder — not the profile's name, a letter's
+    title or text, a note, a file of the data folder, a database or a backup; the key file has 92 bytes."""
+    files = _all_files(synced.folder)
+    assert files
+    originals = [content for content in _all_files(synced.paths.data_dir / "files").values()]
+    needles = [
+        b"Sam Rivera",
+        b"Stadtwerke Musterstadt",
+        b"Sehr geehrte",
+        b"Frau Weber",
+        b"SQLite format 3",
+        b"ORDNUNG-BACKUP",
+        b"%PDF",
+        b"ordnung",
+        b"Ordnung",
+        b"anna-laptop",
+        *(original[100:164] for original in originals),
+    ]
+    for path, content in files.items():
+        for needle in needles:
+            assert needle not in content, (path, needle)
+        if sync.KEY_FILE_RE.match(path):
+            assert len(content) == sync.KEY_FILE_BYTES
+
+
+def test_sync_names_reveal_nothing(synced: Any) -> None:
+    """Every name in the folder is one of Ordnung's meaningless names (SPEC §12c): no ``doc_`` id, date, file
+    extension, or the SHA-256 that names an original in the data folder."""
+    names = list(_all_files(synced.folder))
+    assert names and all(_ordnung_name(name) for name in names), names
+    shas = {
+        hashlib.sha256(content).hexdigest()
+        for content in _all_files(synced.paths.data_dir / "files").values()
+    }
+    for name in names:
+        if sync.TEMP_RE.match(name.rsplit("/", 1)[-1]):
+            continue  # a write in progress: `.<16 hex>.tmp`
+        flat = name.replace("/", "")
+        assert "doc_" not in name and not re.search(r"\d{4}-\d{2}-\d{2}|\.\w{2,4}$", name), name
+        assert not any(sha[:16] in flat for sha in shas), name
+
+
+def test_sync_never_carries_per_computer_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """docs/privacy.md, "What stays on each computer": a computer that joins keeps its own phone access,
+    calendar connection, watched folder and its memory, and local settings; the other computer's phone
+    certificates, inbox files, session file and lock never arrive."""
+    harness, fakes = _engine()
+    fakes.use_fast_keys(monkeypatch)
+    sim = importlib.import_module("sync_sim")
+    a = harness.Computer("anna-laptop", tmp_path / "a", tmp_path / "a-sync")
+    b = harness.Computer("desktop", tmp_path / "b", tmp_path / "b-sync")
+    try:
+        local = {
+            "phone_access": '{{"enabled": false, "who": "{who}"}}',
+            "inbox_seen": '["{who}-seen"]',
+            "inbox_baseline": '["{who}-baseline"]',
+            "llm_paused_until": "2026-10-0{n}T10:00:00+00:00",
+        }
+        for computer, who, n in ((a, "laptop", 1), (b, "desktop", 2)):
+            for key, value in local.items():
+                computer.db.set_meta(key, value.format(who=who, n=n))
+            computer.db.save_settings(
+                computer.db.get_settings().model_copy(
+                    update={"inbox_dir": f"/home/sam/{who}-scans", "inbox_auto_read": who == "laptop"}
+                )
+            )
+        for name, content in (("phone/ca.pem", b"LAPTOP-PHONE-CERT"), ("inbox/scan.pdf", b"LAPTOP-INBOX")):
+            target = a.paths.data_dir / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        (a.paths.data_dir / "server.json").write_text('{"token": "LAPTOP-SESSION-TOKEN"}')
+        a.db.save_profile({"name": "Sam Rivera", "region": "NW", "onboarded": True})
+        a.add_letter("Stadtwerke Abschlag 2027")
+        assert a.connect().connected
+        sim.SyncToolSim(a.folder, b.folder, __import__("random").Random(1)).settle()
+        joined = b.connect()
+        assert joined.connected and b.mode == "in_use"
+        assert b.letters() == a.letters()
+        for key, value in local.items():
+            assert b.db.get_meta(key) == value.format(who="desktop", n=2), key
+        settings = b.db.get_settings()
+        assert (settings.inbox_dir, settings.inbox_auto_read) == ("/home/sam/desktop-scans", False)
+        assert b.db.get_profile().name == "Sam Rivera"  # the person's Ordnung did come over
+        received = _all_files(b.paths.data_dir)
+        for content in (b"LAPTOP-PHONE-CERT", b"LAPTOP-INBOX", b"LAPTOP-SESSION-TOKEN"):
+            assert not any(content in data for data in received.values()), content
+        for content in (b"LAPTOP-PHONE-CERT", b"LAPTOP-INBOX", b"LAPTOP-SESSION-TOKEN"):
+            assert not any(content in data for data in _all_files(a.folder).values()), content
+    finally:
+        a.close()
+        b.close()
+
+
+def test_sync_letters_are_not_uploaded_again(synced: Any) -> None:
+    """README: the computer in use saves "a few seconds after each change" — only what changed: a save without
+    changes writes nothing, and a change of the database alone (a to-do marked done, a note) writes no letter
+    file again."""
+    before = _all_files(synced.folder)
+    again = synced.round()
+    assert _all_files(synced.folder) == before, again
+    synced.person_edit("Marked the Abschlag as paid")
+    outcome = synced.round()
+    assert outcome.pushed is not None and outcome.pushed.outcome == "pushed"
+    assert "f" not in outcome.pushed.kinds_written, outcome.pushed.kinds_written
+
+
+# --------------------------------------------------------------------------------------------------
+# The tax year and letter export, searchable scans and the moving checklist: README, the
+# CHANGELOG, docs/privacy.md, SPEC, docs/architecture.md and ADRs 0020 and 0021
+# --------------------------------------------------------------------------------------------------
+
+_ADR_SCANS = ROOT / "docs" / "decisions" / "0020-a-scanner-s-text-is-for-finding-not-reading.md"
+_ADR_MOVING = ROOT / "docs" / "decisions" / "0021-a-move-is-said-never-guessed.md"
+#: What the app says where a search found a letter only in the text its scanner added (``web/src/lib/copy.ts``).
+SCANNER_TEXT_MATCH = "Found in your scanner's text — not checked"
+#: The letter page's note on a scan's scanner text (``web/src/features/document/DocumentFooter.tsx``).
+SCANNER_TEXT_NOTE = (
+    "Ordnung keeps it only so search can find the letter: it isn't checked, isn't shown as the letter's words "
+    "and is never sent to Claude."
+)
+#: Where the privacy page says a scanner's text lives: with the page images, which backups and hand-off sync
+#: carry — so never "on this computer only".
+SCANNER_TEXT_KEPT = (
+    "kept with the letter's page images (so also in backups and hand-off sync), only for search"
+)
+#: A § citation as the docs write one ("§ 17 Abs. 1 BMG").
+_CITATION = re.compile(r"§+ ?\d+[a-z]?(?: Abs\. \d+)?(?: (?:Satz|S\.|Nr\.) \d+)* [A-Z][A-Za-z]+")
+
+
+def _bullet(flat_list: str, lead: str) -> str:
+    """The bold-led bullet of a flattened list that starts with ``lead``, up to the next bold-led one."""
+    return flat_list.split(f"- {lead}", 1)[1].split(" - **", 1)[0]
+
+
+def _adr(path: Path) -> str:
+    return _flat(path.read_text(encoding="utf-8"))
+
+
+def _decisions_index() -> str:
+    """docs/decisions/README.md: every decision, with its title and status, in the order of their numbers."""
+    return (ROOT / "docs" / "decisions" / "README.md").read_text(encoding="utf-8")
+
+
+def _index_row(adr: Path) -> int:
+    """Where the decisions' index lists ``adr``: the row that starts with its number and link (another row may
+    link it too, as the one it amends)."""
+    return _decisions_index().index(f"\n| [{adr.name[:4]}]({adr.name}) |")
+
+
+def _spec() -> str:
+    return _flat((ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8"))
+
+
+def _moving_limitation() -> str:
+    """The guide's Limitations bullet about the moving checklist."""
+    (bullet,) = [part for part in _limitations().split(" - ") if "moving checklist" in part]
+    return bullet
+
+
+def test_the_guide_s_limitations_say_what_the_tax_year_export_scans_and_moving_checklist_can_t_do() -> None:
+    """The guide's Limitations: the tax year files a letter by its printed date (else its arrival,
+    ``ledger.letter_day``), so its January–May group is a heuristic; Claude marks a letter for taxes and the
+    person's *For taxes* choice changes that (``DocumentPatch.tax_choice``, never Claude's own ``tax_relevant``),
+    and Ask and the weekly review follow it (ADR 0025); the ZIP isn't encrypted; a scanner's text is unchecked; the moving checklist knows
+    only the organisations Ordnung has seen."""
+    dated = Document.model_construct(doc_date="2026-02-03", received_date="2026-02-06")
+    undated = Document.model_construct(doc_date=None, received_date="2026-02-06")
+    assert (letter_day(dated), letter_day(undated)) == (date(2026, 2, 3), date(2026, 2, 6))
+    assert "tax_relevant" not in DocumentPatch.model_fields
+    assert "tax_choice" in DocumentPatch.model_fields
+    limitations = _limitations()
+    for sentence in (
+        "The tax year files a letter by the date printed on it (else the day it arrived), not by the year it is "
+        "for",
+        "which is why a tax year also lists the letters for taxes dated January–May of the next year, for you to "
+        "check — a heuristic",
+        GUIDE_TAX_LIMIT,
+        "The ZIP *Export letters* saves isn't encrypted",
+        'The text a scanner adds to a PDF (a "searchable PDF") is kept for search only and isn\'t checked',
+    ):
+        assert sentence in limitations, sentence
+    assert "you can't mark one yourself yet" not in limitations
+    assert "Only Claude marks a letter for taxes" not in limitations
+    assert _moving_limitation().startswith(
+        "The moving checklist knows only the organisations Ordnung has seen in your contracts and letters"
+    )
+
+
+def test_the_tax_idea_opens_the_tax_year_the_docs_describe(store: Store) -> None:
+    """SPEC § 9: the tax-season Idea counts letters by the letter's date (else the day it arrived) and *See the
+    documents* opens the tax year — ``open``/``tax_year``/the year."""
+    seed_ledger(store)
+    (idea,) = tax_documents(Ledger(store, date(2026, 3, 1)))
+    assert idea.action is not None
+    assert (idea.action.type, idea.action.target_type, idea.action.target_id) == ("open", "tax_year", "2025")
+    assert (
+        "`tax_documents` (Jan–Jul; counted by the letter's date, else the day it arrived; *See the documents* "
+        'opens the tax year, `target_type="tax_year"`)'
+    ) in _spec()
+
+
+def test_the_letters_zip_is_for_the_computer_only_and_leaves_it_only_as_the_zip_you_save() -> None:
+    """docs/privacy.md and SPEC: *Export letters* is computer-only (``NEVER_ON_PHONE``: originals leave the computer,
+    and the route checks again), writes nothing, and leaves the computer only as the ZIP the person saves, not
+    encrypted; a paired phone can't export."""
+    operation = ("GET", "/api/documents.zip")
+    assert phone_scope.classify(*operation) == "computer"
+    assert phone_scope.NEVER_ON_PHONE[operation] == "originals leave the computer"
+    (route,) = [r for r in export.router.routes if isinstance(r, APIRoute) and r.path == "/documents.zip"]
+    assert route.methods == {"GET"}
+    assert any(dependency.dependency is require_computer for dependency in route.dependencies)
+    privacy = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    (row,) = [line for line in privacy.splitlines() if line.startswith("| Exported letters")]
+    assert "Only as the ZIP you save, where you put it — **not encrypted**" in row and "`index.csv`" in row
+    controls = _privacy_section("Your controls")
+    assert (
+        "it leaves the computer only as the ZIP you save: Ordnung writes nothing for it, sends nothing"
+        in controls
+    )
+    assert "a paired phone can't export" in controls
+    assert "export your letters" in _privacy_section("Phone access (optional)")
+    spec = _spec()
+    assert "`documents.zip` (GET: the letters' original files as one streamed ZIP" in spec
+    assert "computer-only, writes nothing)" in spec
+    assert "originals (a letter's file and the letters ZIP)" in spec
+
+
+def test_a_scanner_s_text_is_said_to_travel_with_the_page_images() -> None:
+    """docs/privacy.md: a scan's scanner text lives with its page images under ``derived/``, which backups and
+    hand-off sync carry (``backup.archive.FOLDERS``, ``sync.SYNCED_DIRS``) — so no document says it stays "on this
+    computer only". The same holds for the words Ordnung reads in a picture with Tesseract (ADR 0024), kept
+    beside it."""
+    assert "derived" in FOLDERS and "derived" in sync.SYNCED_DIRS
+    privacy = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    (row,) = [line for line in privacy.splitlines() if line.startswith("| A scanner's text")]
+    assert SCANNER_TEXT_KEPT in row and "`scan-text.json`" in row and "never to Claude" in row
+    keep_private = (
+        _privacy_section("Your controls").split("**Keep private — no AI**", 1)[1].split(" - **", 1)[0]
+    )
+    assert (
+        "the text a scanner added to a scan, kept for search only; a photo by its name, and by the words Ordnung "
+        "reads in it if you installed Tesseract, kept the same way" in keep_private
+    )
+    scanner_words = re.compile(
+        r"scanner's text|scanner text|text a scanner|text your scanner|scan-text\.json|OCR"
+        r"|picture text|picture-text\.json|Tesseract|text Ordnung read|words Ordnung read"
+    )
+    documents = ("README.md", "docs/guide.md", "CHANGELOG.md", "docs/privacy.md", "docs/SPEC.md")
+    for name in (*documents, "docs/architecture.md"):
+        for chunk in re.split(r"\n\s*\n|\n\s*[-*] |\n\|", (ROOT / name).read_text(encoding="utf-8")):
+            if scanner_words.search(chunk):
+                assert "computer only" not in _flat(chunk), (name, _flat(chunk)[:160])
+    assert "computer only" not in _adr(_ADR_SCANS)
+    assert "computer only" not in _adr(_ADR_PICTURES)
+
+
+def test_the_moving_docs_cite_no_law_but_the_duty_to_register() -> None:
+    """The moving checklist states one law, § 17 Abs. 1 BMG (registering within two weeks of moving in): ADR 0021
+    cites no other, and the guide's Limitations bullet none."""
+    adr = _adr(_ADR_MOVING)
+    cited = _CITATION.findall(adr)
+    assert cited and set(cited) == {"§ 17 Abs. 1 BMG"}, cited
+    assert adr.count("§") == len(cited)
+    assert "§" not in _moving_limitation()
+
+
+def test_a_move_is_said_never_guessed_as_the_docs_say() -> None:
+    """ADR 0021 and SPEC § 4: a move is two keys of the profile the person sets (``moved_on``, ``None`` until they
+    say they moved, ``""`` clears it; ``old_address``), so no migration — and a 0.2.0 computer, which ignores keys
+    it doesn't know, drops them when it saves the profile (the Upgrading line)."""
+    profile = Profile()
+    assert profile.moved_on is None and profile.old_address == ""
+    assert {"moved_on", "old_address"} <= set(ProfilePatch.model_fields)
+    assert Profile.model_config.get("extra") == "ignore"
+    adr = _adr(_ADR_MOVING)
+    for words in (
+        "Only the person sets `Profile.moved_on`",
+        "no route, no column and no migration",
+        "Nothing is sent, paid or cancelled",
+    ):
+        assert words in adr, words
+    assert "`Profile.moved_on` (`null`: no move told) and `Profile.old_address`" in _spec()
+
+
+#: The button in Settings → Profile for someone who saved the new address first (``ProfileSection.tsx``).
+LATE_MOVE = "Moved recently? Start the moving checklist"
+
+
+def test_a_move_can_be_told_after_the_new_address_was_saved_as_the_docs_say() -> None:
+    """ADR 0021, SPEC and docs/privacy.md: a move is told with *I moved* next to a changed address, or, once the new
+    address is saved, with the button the web app shows — no doc says ticking *I moved* is the only way.
+    The letter composer's note (``TemplateFields.tsx``) no longer says to change the address and tick it."""
+    web = ROOT / "web" / "src" / "features"
+    assert LATE_MOVE in _flat((web / "settings" / "ProfileSection.tsx").read_text(encoding="utf-8"))
+    for name, text in (("ADR 0021", _adr(_ADR_MOVING)), ("SPEC", _spec())):
+        assert "I moved*" in text and f"*{LATE_MOVE}*" in text, name
+    privacy = _flat((ROOT / "docs" / "privacy.md").read_text(encoding="utf-8"))
+    assert "after you tick *I moved*" not in privacy and "after you tell Ordnung you moved" in privacy
+    note = _flat((web / "letters" / "TemplateFields.tsx").read_text(encoding="utf-8"))
+    assert "tick <em>I moved</em>" not in note and "tell Ordnung you moved" in note
+
+
+def test_the_scanner_text_s_file_marker_and_note_are_the_ones_the_docs_quote() -> None:
+    """ADR 0020, SPEC § 8 and the CHANGELOG: the file is ``derived/<doc>/scan-text.json``, at most 20,000 characters
+    a page; a letter found only by it is marked with the words the web app shows, and its page says what the text
+    is kept for."""
+    assert scan_text.NAME == "scan-text.json"
+    assert scan_text.path(Path("derived"), "doc_x") == Path("derived/doc_x/scan-text.json")
+    assert f"at most {scan_text.MAX_PAGE_CHARS:,} characters a page" in _spec()
+    copy = (ROOT / "web" / "src" / "lib" / "copy.ts").read_text(encoding="utf-8")
+    assert f'SCANNER_TEXT_MATCH = "{SCANNER_TEXT_MATCH}"' in copy
+    footer = _flat(
+        (ROOT / "web" / "src" / "features" / "document" / "DocumentFooter.tsx").read_text(encoding="utf-8")
+    )
+    assert SCANNER_TEXT_NOTE in footer
+    adr = _adr(_ADR_SCANS)
+    assert SCANNER_TEXT_NOTE in adr and f"*{SCANNER_TEXT_MATCH}*" in adr
+
+
+def test_the_spec_says_where_a_failed_reading_may_have_sent_the_letter() -> None:
+    """SPEC § 14's letter page, "where the letter went": a reading that failed before it ever succeeded says the letter *may*
+    have reached Anthropic, as ``DocumentFooter.tsx`` does — the call may have ended before Claude got it."""
+    footer = _flat(
+        (ROOT / "web" / "src" / "features" / "document" / "DocumentFooter.tsx").read_text(encoding="utf-8")
+    )
+    assert 'status === "failed" && !detail.document.ai_processed_at' in footer
+    assert "so its text or image may have reached Anthropic." in footer
+    assert (
+        "else that its text or image was sent to Anthropic (for a reading that failed before it ever succeeded: "
+        "that it may have reached Anthropic, since the call may have ended before Claude got it)"
+    ) in _spec()
+
+
+def test_the_web_app_and_the_guide_know_how_a_letter_says_to_check_claude() -> None:
+    """The letter's page links Settings → Claude connection when the failure ends with ``CHECK_CLAUDE``: its own
+    copy in ``api/sse.ts`` must be the backend's sentence, or the link quietly goes. The guide's doctor line names
+    the flag the sentence asks for, and that it makes a live call."""
+    from ordnung.llm.base import CHECK_CLAUDE
+
+    sse = (ROOT / "web" / "src" / "api" / "sse.ts").read_text(encoding="utf-8")
+    assert f"export const CHECK_CLAUDE = {json.dumps(CHECK_CLAUDE)};" in sse
+    assert "`ordnung doctor --probe`" in CHECK_CLAUDE
+    line = _command_row("ordnung doctor")
+    assert "(--probe: also one tiny live call to Claude)" in line
+
+
+def test_only_the_store_reads_the_scanner_text_as_adr_0020_says() -> None:
+    """ADR 0020: only ``Store`` reads and writes the scanner text — no other module imports ``ordnung.db.scan_text``,
+    so Ask, the reading, the evidence checks and prompts can't reach it; a waiting letter's own text is read at
+    once, and the worker catches up older scans 30 seconds after Ordnung starts."""
+    package = ROOT / "src" / "ordnung"
+    imports = re.compile(
+        r"^\s*(?:from ordnung\.db import .*\bscan_text\b|from ordnung\.db\.scan_text |import ordnung\.db\.scan_text)",
+        re.M,
+    )
+    importers = {
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*.py")
+        if imports.search(path.read_text("utf-8"))
+    }
+    assert importers == {"db/store.py"}, importers
+    assert callable(pipeline.read_text_here) and callable(pipeline.catch_up_scan_text)
+    assert worker.CATCH_UP_DELAY_S == 30
+    adr = _adr(_ADR_SCANS)
+    assert "Only `Store` reads and writes it" in adr and "30 seconds after Ordnung starts" in adr
+
+
+def test_the_export_s_folders_list_and_name_are_the_ones_the_docs_show() -> None:
+    """SPEC § 13 and the CHANGELOG: ``<year>/<sender>/<date> <title>.<ext>`` with ``Undated`` and ``Sender
+    unknown``, ``index.csv`` (a BOM, semicolons) at the root, and the ZIP's name."""
+    assert letters_zip.INDEX_NAME == "index.csv"
+    assert (letters_zip.UNDATED, letters_zip.SENDER_UNKNOWN) == ("Undated", "Sender unknown")
+    choice = letters_zip.Choice(year=2025, tax=True)
+    assert letters_zip.zip_name(choice, date(2026, 10, 9)) == "ordnung-letters-for-taxes-2025.zip"
+    spec = _spec()
+    assert "`<year>/<sender>/<date> <title>.<ext>` (`Undated`, `Sender unknown`)" in spec
+    assert "`index.csv` (UTF-8 with a BOM, semicolons" in spec
+    assert "`ordnung-letters[-for-taxes][-<year>|-<today>].zip`" in spec
+
+
+def test_the_moving_checklist_s_window_and_law_are_the_code_s() -> None:
+    """ADR 0021 and SPEC: a move counts for the last six months or the next three (422 otherwise), the list ends
+    six months after it, and its one law is the one Ask's check knows (``IDEA_LAWS``)."""
+    assert (moving.MOVE_WINDOW_DAYS, moving.MOVE_AHEAD_DAYS) == (180, 90)
+    assert triggers.REGISTRATION_LAW == "§ 17 Abs. 1 BMG" and triggers.REGISTRATION_LAW in triggers.IDEA_LAWS
+    assert "moved_house" in triggers.TRIGGERS
+    adr = _adr(_ADR_MOVING)
+    assert "a move in the last six months or the next three" in adr
+    assert "ends six months after the move" in adr
+    assert moving.MOVE_WINDOW_PROBLEM in _spec()
+
+
+def test_no_moving_row_carries_an_address_as_the_privacy_page_says(store: Store) -> None:
+    """docs/privacy.md: the moving checklist's rows never contain an address — neither the new nor the old one —
+    though their titles reach *Weekly Ideas* and the daily note like every Idea's."""
+    seed_ledger(store)
+    store.save_profile(
+        store.get_profile().model_copy(
+            update={
+                "address": "Neue Straße 7\n12345 Musterstadt",
+                "old_address": "Beispielweg 5\n12345 Musterstadt",
+                "moved_on": "2026-09-24",
+            }
+        )
+    )
+    rows = moving.moving_ideas(Ledger(store, TODAY))
+    assert rows
+    for row in rows:
+        words = f"{row.title} {row.body} {row.rationale}"
+        for line in ("Neue Straße", "Beispielweg", "12345"):
+            assert line not in words, (row.title, line)
+    assert (
+        "Its rows never contain an address: like every Idea's, their titles (an organisation's name, the day to "
+        "register by) are part of what *Weekly Ideas* and the daily note send."
+    ) in _flat((ROOT / "docs" / "privacy.md").read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------------------------------
+# Open Ordnung from the app menu (`ordnung shortcut`) and releases from a version tag: README, the
+# CHANGELOG, docs/privacy.md, SPEC, docs/architecture.md and ADR 0013
+# --------------------------------------------------------------------------------------------------
+
+_ADR_OUTSIDE = ROOT / "docs" / "decisions" / "0013-backups-and-reminders-outside-the-browser.md"
+
+
+def _without_a_terminal() -> str:
+    """The guide's *Without a terminal*, in Install, with its list, flattened."""
+    return _flat(_install_part("Without a terminal"))
+
+
+def _privacy() -> str:
+    return _flat((ROOT / "docs" / "privacy.md").read_text(encoding="utf-8"))
+
+
+def test_serve_points_to_the_shortcut_as_the_spec_says() -> None:
+    """SPEC's app-menu bullet, and the CLI lines it describes: `ordnung serve` in a terminal suggests the shortcut
+    for its data folder while there is none, and `ordnung autostart enable` says the app opens from the app menu
+    too."""
+    assert "`ordnung serve` in a terminal suggests it, for its data folder, while there is none." in _spec()
+    cli = (ROOT / "src" / "ordnung" / "cli.py").read_text(encoding="utf-8")
+    assert "Open it without a terminal next time: {escape(shortcut.command(data_dir))}" in cli
+    assert (
+        "({escape(shortcut.command(folder))} " in cli
+        and 'f"adds it) or with: {escape(serve_command)}"' in cli
+    )
+
+
+def test_the_guide_s_one_minute_privacy_point_is_spec_s_statement() -> None:
+    """SPEC §1's honest privacy statement says "use this wording everywhere", and the guide's *In one minute* states
+    it as the README does, then what else reaches Claude and what stays off, as docs/privacy.md's table says."""
+    spec = _flat((ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8"))
+    statement = spec.split("**Honest privacy statement (use this wording everywhere):** *", 1)[1].split(
+        "*", 1
+    )[0]
+    minute = _guide().split("\n**In one minute**\n", 1)[1].split("\n**Contents**\n", 1)[0]
+    point = re.sub(r"\*\*(.+?)\*\*", r"\1", _flat(minute))
+    assert statement in point
+    assert "send excerpts of your ledger the same way" in point
+    assert (
+        "phone access, calendar sync and sync between your computers stay off until you turn them on" in point
+    )
+    table = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    # every feature of privacy.md's per-feature table that sends more than the letter being read is named, in the
+    # guide's point and in the at-a-glance row: a list that leaves one out reads as the whole list
+    features = table.split("## What is sent to Claude, per feature", 1)[1].split("\n## ", 1)[0]
+    names = [
+        name for name in re.findall(r"^\| \*\*(.+?)\*\*", features, flags=re.M) if name != "Read a letter"
+    ]
+    assert sorted(set(names)) == ["Ask", "Letters", "Secretary's note", "Weekly Ideas"]
+    glance = next(line for line in table.splitlines() if line.startswith("| Your ledger ("))
+    for name in names:
+        said = "the secretary's note" if name == "Secretary's note" else f"*{name}*"
+        assert said in point, name
+        assert said in glance, name
+    for row in (
+        "| Calendar sync (only if you connect a calendar) |",
+        "| Phone access (only if you turn it on) |",
+        "| Hand-off sync between your computers (only if you set it up) |",
+    ):
+        assert row in table, row
+
+
+def test_the_guide_says_how_to_open_ordnung_without_a_terminal() -> None:
+    """The guide's "Also:" names the shortcut, and its Install has `ordnung shortcut` in its table of commands and a
+    paragraph on each system's launcher, what a click does in both states, the recorded PATH, --remove, the Linux
+    terminal, the Mac's first launch and Windows' opt-out, and what CI doesn't test."""
+    also = _flat(_tour().split("**Also:**", 1)[1])
+    assert (
+        "*app-menu shortcut* — open Ordnung from your app menu, Start menu or Applications folder, signed in, "
+        "without a terminal"
+    ) in also
+    commands = _section(_guide(), "## Install and run").split("```bash", 1)[1].split("```", 1)[0]
+    # the comment stands on its own line above its command, so it fits a phone's width
+    assert re.search(r"^# opens your browser, signed in\nordnung serve$", commands, re.M)
+    assert _command_row("ordnung serve").startswith(
+        "`ordnung serve` — the web app: opens your browser, signed in"
+    )
+    assert _command_row("ordnung shortcut").startswith(
+        "`ordnung shortcut` — Ordnung in your app menu: opens it signed in, no terminal needed"
+    )
+    text = _without_a_terminal()
+    for words in (
+        "`ordnung shortcut` puts Ordnung where your computer keeps its apps: an entry in your app menu on Linux, "
+        f"`{shortcut.BUNDLE}` in the Applications folder of your home folder on a Mac (Launchpad, Spotlight and "
+        "the Dock take it), or a shortcut in your Start menu on Windows.",
+        "It prints what it writes, and where, before writing anything, and needs no admin rights; `--dry-run` "
+        "only prints.",
+        "Opening it signs your browser in. When Ordnung isn't running, it starts in a window of its own, and "
+        "closing that window stops Ordnung;",
+        "when it already runs (for example because it starts at login), only the browser opens",
+        "Ordnung is never started without a window you can see.",
+        "On Linux and macOS it records this terminal's `PATH`, as start at login does, so Ordnung finds the "
+        "same `claude` and Tesseract: run `ordnung shortcut` again after moving Claude Code.",
+        "`ordnung shortcut --remove` takes it out again. It never replaces or removes a file it didn't write, "
+        "and it doesn't add the demo, which opens with `ordnung demo`.",
+        "**Linux:** the entry asks your desktop for a terminal window to run in.",
+        "on a desktop without a terminal it knows (some minimal window managers), opening the entry does nothing "
+        "visible: start Ordnung with `ordnung serve` there.",
+        "**macOS:** Launchpad and Spotlight can take a moment to list the new app.",
+        "macOS warns about an unidentified developer only for apps downloaded from the internet.",
+        "Terminal asks before you close that window while Ordnung runs.",
+        "**Windows:** right-click it in the Start menu to pin it to the taskbar.",
+        "A shortcut can't carry `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` or `ORDNUNG_OCR`: when one is set in "
+        "your terminal, `ordnung shortcut` prints the `setx` command that sets it for your account.",
+        "opening it from the desktop's own menu isn't tested on any system.",
+    ):
+        assert words in text, words
+
+
+def test_the_privacy_page_says_the_shortcut_prints_the_sign_in_link_only_in_its_own_window() -> None:
+    """docs/privacy.md, Reminders while Ordnung is closed: one launcher, printed first; PATH and the opt-out as
+    start at login (Windows: `setx`); the link only in its own window, never in a log; the Mac's windowless check
+    throws its output away. Hardening says to set the opt-out before `ordnung shortcut` too."""
+    reminders = _privacy().split("## Reminders while Ordnung is closed", 1)[1].split(" ## ", 1)[0]
+    bullet = reminders.split("- **Open from your app menu** (`ordnung shortcut`)", 1)[1].split(" - **", 1)[0]
+    for words in (
+        "writes one launcher (an app-menu entry, an app in your Applications folder or a Start-menu shortcut) "
+        "that runs `ordnung serve`, and prints it before anything else.",
+        "It records `PATH` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` like start at login",
+        "it prints the `setx` command that sets the opt-out for your account",
+        "When Ordnung isn't running, it starts only in a window of its own, so the sign-in link is printed only "
+        "there, never into a log or the system journal;",
+        "on a Mac the first, windowless check throws its output away.",
+        "`ordnung shortcut --remove` removes the launcher.",
+    ):
+        assert words in bullet, words
+    hardening = _privacy().split("## Hardening built into every model call", 1)[1].split(" ## ", 1)[0]
+    assert (
+        "With start at login or the app-menu shortcut, set it before `ordnung autostart enable` or "
+        "`ordnung shortcut`, or run that again after setting it;"
+    ) in hardening
+
+
+def test_adr_0013_says_the_app_menu_shortcut_never_starts_ordnung_unseen() -> None:
+    """ADR 0013 (as ADR 0007 asks of a feature that changes an earlier policy): the shortcut's paragraph — one
+    launcher of the system's own kind, its mark, `serve --from-shortcut` in a window that is Ordnung, the exit
+    code without one, why — with the policy's module, and the header says when."""
+    adr = _adr(_ADR_OUTSIDE)
+    assert "2026-10-10 (the app-menu shortcut)" in adr.split("## Context", 1)[0]
+    para = adr.split("**The app-menu shortcut writes one launcher and never starts Ordnung unseen.**", 1)[1]
+    para = para.split(" **", 1)[0]
+    for words in (
+        f"`{shortcut.DESKTOP_FILE}`",
+        f"`{shortcut.BUNDLE}`",
+        f"`{shortcut.LNK}`",
+        "whose bytes Ordnung writes itself in the shell link format",
+        "a file at that place without it is never replaced or removed",
+        "The launcher runs `serve --from-shortcut`, which opens a running Ordnung in the browser and otherwise "
+        "starts Ordnung only in a terminal window, which is then Ordnung: closing it stops Ordnung,",
+        f"Without a terminal it exits with {shortcut.NO_WINDOW_EXIT} and starts nothing",
+        "Ordnung has no `stop` command",
+        "Policy: `ordnung/shortcut.py`.",
+    ):
+        assert words in para, words
+
+
+def test_the_launchers_marks_and_exit_code_in_the_spec_are_the_module_s() -> None:
+    """The marks, file names and the exit code SPEC quotes are ``ordnung.shortcut``'s."""
+    spec = _spec()
+    for name in (
+        shortcut.DESKTOP_MARK,
+        shortcut.PLIST_MARK,
+        shortcut.LNK_MARK,
+        shortcut.DESKTOP_FILE,
+        shortcut.LNK,
+    ):
+        assert name in spec, name
+    assert f"without one it exits with {shortcut.NO_WINDOW_EXIT} and starts nothing" in spec
+
+
+def test_the_spec_lists_the_shortcut_module_its_command_and_the_hidden_serve_flag() -> None:
+    """SPEC: `shortcut.py` among the modules, a bullet beside start at login, and the CLI list with a
+    `shortcut` line and `serve`'s hidden `--from-shortcut` (``--help`` lists the other flags)."""
+    raw = (ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8")
+    assert "autostart.py  shortcut.py" in raw.split("notify/desktop.py", 1)[1].split("\n", 1)[0]
+    spec = _spec()
+    bullet = spec.split("- **Open from your app menu** — ", 1)[1].split(" - **", 1)[0]
+    for words in (
+        "`ordnung shortcut [--port N] [--dry-run] [--remove]` (`shortcut.py`, policy in its docstring; ADR 0013)",
+        "`$XDG_DATA_HOME/applications/ordnung.desktop` (`Terminal=true`;",
+        "`~/Applications/Ordnung.app`",
+        "the per-user Start menu's `Ordnung.lnk` (its bytes written in the shell link format, MS-SHLLINK, by "
+        "Ordnung's own code — no COM, no PowerShell",
+        "running `<python> -m ordnung --data-dir D serve --from-shortcut`",
+        "Refused for the demo.",
+        "**Never started unseen:**",
+        "the Mac bundle then opens Terminal with its `Ordnung.command`",
+        "the hang-up, SIGHUP, or on Windows the console's close event, stops the server as Ctrl+C does, so its "
+        "shutdown and clean-up run",
+        "A failed start, also one inside the server (uvicorn's own exit code 3 becomes 1), waits for Enter; a "
+        "second click while the first start is under way waits up to 15 s",
+        "Settings → Reminders shows whether it is there, for which folder, whether it runs this installation "
+        "(`current`; otherwise the command again) and whether a launcher Ordnung didn't write is in its place "
+        "(`foreign`: move it away first) (`GET /api/reminders/desktop` → `shortcut`, read only;",
+        "`ordnung serve` in a terminal suggests it, for its data folder, while there is none.",
+    ):
+        assert words in bullet, words
+    from ordnung.api.routes.reminders import ShortcutInfo
+
+    assert {"current", "foreign"} <= set(ShortcutInfo.model_fields)
+    cli = raw.split("## 15. CLI", 1)[1].split("\n## ", 1)[0]
+    assert re.search(r"^- `shortcut`", cli, re.M)  # its line; every command's is checked below
+    serve = cli.split("- `serve`", 1)[1].split("\n- `", 1)[0]
+    assert "hidden `--from-shortcut`" in _flat(serve)
+
+
+def test_the_spec_lists_every_command_and_names_the_hidden_flags() -> None:
+    """SPEC § 15 has one line per command of ``ordnung`` and leaves the flags to ``ordnung <cmd> --help``,
+    which lists all of them but the hidden ones: SPEC names each of those."""
+    import typer.main
+
+    from ordnung.cli import app
+
+    cli = (
+        (ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8").split("## 15. CLI", 1)[1].split("\n## ", 1)[0]
+    )
+    assert "`ordnung <cmd> --help`" in cli
+    group = typer.main.get_command(app)  # typer's own click: read by attribute
+    commands = sorted(
+        name for name, command in group.commands.items() if not getattr(command, "hidden", False)
+    )
+    assert len(commands) > 10, commands
+    for name in commands:
+        assert re.search(rf"^- `{re.escape(name)}[ `]", cli, re.M), name
+
+    def hidden(command: Any) -> list[str]:
+        found = [opt for param in command.params if getattr(param, "hidden", False) for opt in param.opts]
+        for sub in getattr(command, "commands", {}).values():
+            found += hidden(sub)
+        return found
+
+    flags = hidden(group)
+    assert sorted(flags) == ["--from-shortcut", "--ledger-only"]
+    for flag in flags:
+        assert f"hidden `{flag}`" in _flat(cli), flag
+
+
+def test_the_launchers_the_docs_describe_are_the_ones_ordnung_shortcut_writes(tmp_path: Path) -> None:
+    """The guide, SPEC and ADR 0013 against ``ordnung.shortcut`` (the launcher package): where each launcher
+    goes, that the Linux entry asks for a terminal, what it runs, the Windows link's mark, the command's
+    options, and that CI's macOS and Windows job runs the shortcut's tests (the guide)."""
+    from typer.testing import CliRunner
+
+    from ordnung.cli import app
+
+    folder, home = tmp_path / "data", tmp_path / "home"
+    linux = shortcut.plan(folder, platform="linux", env={"PATH": "/usr/bin"}, home=home, python="/opt/py")
+    assert linux.path == home / ".local" / "share" / "applications" / shortcut.DESKTOP_FILE
+    assert linux.argv[-2:] == ("serve", "--from-shortcut")
+    entry = (linux.files[0].content or b"").decode("utf-8").splitlines()
+    assert "Terminal=true" in entry and f"{shortcut.DESKTOP_MARK}=1" in entry
+    mac = shortcut.plan(folder, platform="darwin", env={"PATH": "/usr/bin"}, home=home, python="/opt/py")
+    assert mac.path == home / "Applications" / shortcut.BUNDLE
+    assert any(file.path.name == "Ordnung.command" for file in mac.files)
+    appdata = {"APPDATA": str(tmp_path / "Roaming"), "LOCALAPPDATA": str(tmp_path / "Local")}
+    windows = shortcut.plan(folder, platform="win32", env=appdata, home=home, python="C:\\py\\python.exe")
+    assert windows.path.parts[-4:] == ("Windows", "Start Menu", "Programs", shortcut.LNK)
+    assert windows.link is not None and windows.link.description.endswith(shortcut.LNK_MARK)
+    help_text = CliRunner().invoke(app, ["shortcut", "--help"], env={"NO_COLOR": "1", "TERM": "dumb"}).output
+    for option in ("--remove", "--dry-run", "--port"):
+        assert option in help_text, option
+    assert '"tests/test_shortcut.py"' in (ROOT / "scripts" / "check_system.py").read_text(encoding="utf-8")
+    assert "autostart entries, app-menu shortcuts, backups and text in pictures" in _flat(_guide())
+
+
+# --------------------------------------------------------------------------------------------------
+# Weekly repeats, the Windows link's target, mypy on evals/, package updates, Ask's key
+# --------------------------------------------------------------------------------------------------
+
+#: Microsoft's own page on Device encryption (it resolved on 2026-10-11, to the reader's language).
+DEVICE_ENCRYPTION_PAGE = (
+    "https://support.microsoft.com/windows/device-encryption-in-windows-cf7e2b6f-3e70-4882-9532-18633605b7df"
+)
+
+
+#: docs/architecture.md, "Asking a question": how Ask keeps its replay key (d1-ask-memo).
+ASK_KEY_KEPT = (
+    "The replay key carries a hash of everything Ask's tools can read (the ledger fingerprint). It is worked out "
+    "once per state of the ledger and kept per store and thread while no letter, page, to-do, contract, sender, "
+    "case, the profile, a *For taxes* choice or the household changed (`Store.ledger_token`): temporary triggers, "
+    "which live only in the open connection and never in the database file, count this connection's writes to "
+    "those tables and rows, and another connection's commit or a schema change counts as a change too. The value "
+    "is the same either way, and the tests work it out again wherever it was kept."
+)
+
+
+async def test_the_guide_says_a_weekly_deadline_or_payment_of_your_own_is_nearly_always_among_the_ideas(
+    data_dir: Path,
+) -> None:
+    """The guide's Limitations: a deadline or a payment you add that repeats every week, or a deadline every 2 weeks, is
+    an Idea nearly all the time, because its default reminder window (Settings → Reminders: 14 and 7 days) reaches
+    the next one wherever the week stands; a payment every 2 weeks isn't, and a reminder, the dialog's first kind,
+    is one only on its day. Added through the API as *Add a date* adds them, starting on every day of the cycle.
+    Marked done before its day, it moves to the one after the day marked, which can be past the window (the
+    line once said "always"): a weekly payment due Thu 1 Oct moves to Thu 8 Oct (send by Wed 7 Oct, 9 days off) and
+    a deadline every 2 weeks due Thu 8 Oct to Thu 22 Oct, neither an Idea then; a weekly deadline stays one."""
+    defaults = Profile().reminder_days
+    deadline, payment = max(defaults["deadline"]), max(defaults["payment"])
+    assert (
+        "A deadline or a payment you add that repeats every week, or a deadline every 2 weeks, is among Today's "
+        f"Ideas nearly all the time: by default Ordnung reminds you from {deadline} days before a deadline and "
+        f"{payment} days before a payment (Settings → Reminders), and the next one is never further off, unless you "
+        "mark one done before its day. Added as a reminder, the dialog's first kind, such a date is an Idea only on "
+        "its day."
+    ) in _limitations()
+    assert (deadline, payment, max(defaults["reminder"])) == (14, 7, 0)
+    dialog = (ROOT / "web/src/features/items/AddDateDialog.tsx").read_text(encoding="utf-8")
+    assert re.search(r'const EMPTY: DateDraft = \{[^}]*kind: "reminder"', dialog)
+    cases = [
+        *(("deadline", 1, offset) for offset in range(7)),
+        *(("payment", 1, offset) for offset in range(7)),
+        *(("reminder", 1, offset) for offset in range(7)),
+        *(("deadline", 2, offset) for offset in range(14)),
+        ("payment", 2, 13),
+    ]
+    #: marked done before their day: (kind, weeks, offset) → still an Idea afterwards
+    early = {
+        ("payment", 1, 3): False,
+        ("deadline", 2, 10): False,
+        ("deadline", 1, 3): True,
+        ("deadline", 1, 6): True,
+    }
+    clock.set_today(TODAY)  # Mon 28 Sep 2026
+    try:
+        async with api_for(data_dir) as api:
+            ids: dict[tuple[str, int, int], str] = {}
+            for kind, weeks, offset in cases:
+                body: dict[str, Any] = {
+                    "kind": kind,
+                    "title": f"Weekly {kind} {weeks} {offset}",
+                    "due_date": date.fromordinal(TODAY.toordinal() + offset).isoformat(),
+                    "recurrence": {"interval": weeks, "unit": "weeks"},
+                }
+                if kind == "payment":
+                    body |= {"amount": 40.0, "direction": "out", "description": "Transfer it."}
+                response = await api.client.post("/api/items", json=body)
+                assert response.status_code == 201, response.text
+                ids[(kind, weeks, offset)] = response.json()["id"]
+            ideas = triggers.deadline_soon(Ledger(api.ctx.store, TODAY))
+            for case in early:
+                response = await api.client.patch(f"/api/items/{ids[case]}", json={"status": "done"})
+                assert response.status_code == 200, response.text
+                assert response.json()["status"] == "open", case  # it moved on to its next day
+            after = triggers.deadline_soon(Ledger(api.ctx.store, TODAY))
+    finally:
+        clock.set_today(None)
+    with_idea = {ref.id for idea in ideas for ref in idea.refs if ref.type == "item"}
+    for (kind, weeks, offset), item_id in ids.items():
+        expected = (kind, weeks) in {("deadline", 1), ("payment", 1), ("deadline", 2)} or (
+            kind == "reminder" and offset == 0
+        )
+        assert (item_id in with_idea) is expected, (kind, weeks, offset)
+    with_idea_after = {ref.id for idea in after for ref in idea.refs if ref.type == "item"}
+    for case, expected in early.items():
+        assert (ids[case] in with_idea_after) is expected, case
+
+
+def test_the_privacy_page_links_microsoft_s_own_page_on_device_encryption(tmp_path: Path) -> None:
+    """docs/privacy.md, before a computer is lost: where Ordnung can't check (Windows: the doctor's info row says
+    where to look), Microsoft's own page on Device encryption, and what its note says when Settings shows no such
+    page; the guide's Limitations say Ordnung can't check there, and it doesn't: no answer and no process on
+    Windows."""
+    from ordnung import encryption
+
+    assert (
+        "on Windows it can't check, and its row says where to look. Microsoft's page [Device encryption in Windows]"
+        f"({DEVICE_ENCRYPTION_PAGE}) shows where to look; if Settings has no Device encryption page, your PC may "
+        "not support it, or you're signed in with a standard account."
+    ) in _privacy()
+
+    def no_process(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("no process on Windows")
+
+    assert encryption.disk_encryption(tmp_path, system="win32", run=no_process) is None
+    assert (
+        "On Windows it can't check: its row there says where to see that BitLocker or Device encryption is on."
+        in _limitations()
+    )
+
+
+def test_contributing_says_how_an_end_to_end_test_waits_and_reads() -> None:
+    """CONTRIBUTING's checks: mypy covers the benchmark code and the scripts too; an e2e test waits for what the
+    person sees, reads with ``READ`` (web/e2e/helpers.ts: a retried read, never a retried change) and runs on
+    Playwright's own Chromium (``make browser``)."""
+    contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    checks = _flat(contributing.split("## Checks", 1)[1].split("\n## ", 1)[0])
+    for words in (
+        "ruff (lint and format) and mypy (strict, over the package, `evals/` and `scripts/`)",
+        "**Writing an end-to-end test.** Before the next key press or click, wait for what the person sees (a "
+        "toast, a status line, a button that is enabled again), not only for focus.",
+        "Read the API with `apiGet`, or pass `READ` to `page.request.get`: it retries a connection the server "
+        "dropped, and a change is never retried.",
+        "Run the tests with Playwright's own Chromium (`make browser` installs it): an older build moves focus off a "
+        "disabled button at once and hides this kind of race.",
+    ):
+        assert words in checks, words
+    helpers = (ROOT / "web" / "e2e" / "helpers.ts").read_text(encoding="utf-8")
+    assert "export const READ = { maxRetries: 2 } as const;" in helpers
+    assert "await page.request.get(path, READ)" in helpers
+    assert re.search(r"^browser: ", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+
+
+def test_ask_keeps_its_replay_key_as_the_architecture_says(store: Store) -> None:
+    """d1-ask-memo against the architecture's paragraph: the token watches exactly the letters, pages, to-dos,
+    contracts, senders and cases (and the profile); Ask's own writes leave it, a sender moves it; and the tests'
+    verify mode works the fingerprint out again wherever it was kept; the architecture's "Asking a question" says
+    the ledger fingerprint is kept per state of the ledger."""
+    from ordnung.assistant import ask
+    from ordnung.db import store as store_module
+
+    assert store_module.LEDGER_TABLES == ("documents", "pages", "items", "contracts", "parties", "cases")
+    token = store.ledger_token()
+    store.save_settings(store.get_settings())
+    assert store.ledger_token() == token
+    store.add_party(name="FunkNetz Mobile", kind="telecom")
+    assert store.ledger_token() != token
+    assert hasattr(ask, "_LEDGER_MEMO")
+    assert "memo.verify = True" in (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+    asking = (
+        (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8").split("## Asking a question", 1)[1]
+    )
+    assert ASK_KEY_KEPT in _flat(asking.split("\n## ", 1)[0])
+
+
+def test_the_docs_say_the_windows_link_names_its_target(tmp_path: Path) -> None:
+    """The Windows link against the guide, SPEC and architecture: a plain drive path gets an ID list right after
+    the header, whose flags say so, and Windows' shell reading the target is tested on Windows; the guide drops
+    "may show no target" and claims nothing about the Properties window."""
+    appdata = {"APPDATA": str(tmp_path / "Roaming"), "LOCALAPPDATA": str(tmp_path / "Local")}
+    windows = shortcut.plan(
+        tmp_path / "data", platform="win32", env=appdata, home=tmp_path, python="C:\\Python312\\python.exe"
+    )
+    assert windows.link is not None
+    id_list = shortcut._id_list(windows.link.target)
+    assert id_list is not None
+    data = shortcut.lnk_bytes(windows.link)
+    (flags,) = struct.unpack_from("<I", data, 20)
+    assert flags & 0x1 and data[76 : 76 + len(id_list)] == id_list
+    assert "def test_the_shell_reads_the_link_back(" in (ROOT / "tests" / "test_shortcut.py").read_text(
+        encoding="utf-8"
+    )
+    text = _without_a_terminal()
+    assert "may show no target" not in text and "Properties" not in text
+    assert (
+        "CI's jobs on Windows and macOS test the files the shortcut writes there, and on Windows that the shell "
+        "reads its target and opens it;"
+    ) in text
+    assert (
+        "no COM, no PowerShell; the target as an ID list (This PC, its drive, each folder and the file) and again as "
+        "a path in its LinkInfo and an EnvironmentVariableDataBlock;"
+    ) in _spec()
+    assert (
+        "its `.lnk` is written byte by byte in the shell link format, with the target as an ID list Windows reads, "
+        "without any Windows API."
+    ) in _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------------------------------
+# Compressed answers, a lighter letter list and Outlook .msg files: README, the CHANGELOG,
+# docs/privacy.md, SPEC, docs/architecture.md and ADR 0022
+# --------------------------------------------------------------------------------------------------
+
+_ADR_COMPRESSED = ROOT / "docs" / "decisions" / "0022-compressed-answers-and-a-lighter-letter-list.md"
+#: The demo's committed database and files (``ordnung demo`` starts from a copy of them).
+_DEMO_DB = ROOT / "src" / "ordnung" / "demo" / "demo_db"
+#: The fictional Outlook e-mail the end-to-end tests add (``scripts/make_msg_fixture.py`` writes it).
+_OUTLOOK_FIXTURE = ROOT / "web" / "e2e" / "fixtures" / "outlook-bill.msg"
+#: The web app's text files, which go out gzipped (``api/compress.py``'s ``FILE_TYPES``).
+_APP_TEXT_FILES = frozenset({".js", ".css", ".svg", ".txt", ".json"})
+
+#: docs/privacy.md, "Hardening built into every model call": what is compressed, and why that is safe.
+PRIVACY_COMPRESSED = (
+    "Answers are compressed (gzip) only when they are a JSON answer to a GET that sets no cookie, or one of the "
+    "web app's own files, such as its scripts and styles, which hold nothing of yours; signing in, "
+    "pairing, downloads, a letter's files and live updates never are, and TLS's own compression is off on the "
+    "phone listener. An attack that reads secrets out of compressed HTTPS needs a website to make your phone send "
+    "Ordnung many requests, and the phone listener refuses requests from other sites "
+    "([ADR 0022](decisions/0022-compressed-answers-and-a-lighter-letter-list.md))."
+)
+#: docs/privacy.md, "Phone access (optional)": what the letter list leaves out.
+PRIVACY_LIST = "The letter list no longer carries bank details or key facts: a letter's page loads them when you open it."
+#: docs/privacy.md, "Your controls": an Outlook e-mail is kept as its .eml copy.
+PRIVACY_OUTLOOK = (
+    "An e-mail saved from Outlook (`.msg`) is opened on this computer and kept as an `.eml` copy; the `.msg` "
+    "itself isn't kept, so keep it yourself if you need the original."
+)
+
+
+def test_the_letter_list_and_the_records_copy_are_what_the_docs_say() -> None:
+    """SPEC § 4, § 12b and § 13: the list's rows are ``DocumentRow`` (``Document`` without ``LEFT_OUT_OF_LIST``,
+    plus ``found_in``), made in the route module; ``models.DocumentListEntry``, its unused twin, is gone (ADR 0022's
+    note); ``documents.json`` is every letter whole and computer-only ("records leave the computer", and the route
+    checks again)."""
+    from ordnung import models
+    from ordnung.api.routes import documents
+
+    left_out = {"key_facts", "explanation", "references", "payment", "sha256"}
+    assert documents.LEFT_OUT_OF_LIST == left_out
+    assert set(documents.DocumentRow.model_fields) == (set(Document.model_fields) - left_out) | {
+        "found_in",
+        "tax_choice",  # the person's own "For taxes" choice (SPEC § 4, checked below)
+    }
+    assert not hasattr(models, "DocumentListEntry") and not hasattr(models, "SearchFoundIn")
+    components = api_schema()["components"]["schemas"]
+    assert "DocumentRow" in components and "DocumentListEntry" not in components
+    operation = ("GET", "/api/documents.json")
+    assert phone_scope.classify(*operation) == "computer"
+    assert phone_scope.NEVER_ON_PHONE[operation] == "records leave the computer"
+    (route,) = [r for r in documents.router.routes if isinstance(r, APIRoute) and r.path == "/documents.json"]
+    assert any(dependency.dependency is require_computer for dependency in route.dependencies)
+    spec = _spec()
+    for words in (
+        "`DocumentRow` (in `api/routes/documents.py`: every `Document` field but `LEFT_OUT_OF_LIST` — `key_facts`, "
+        "`explanation`, `references`, `payment`, `sha256` —, plus `found_in`: `letter`, `scanner_text`, "
+        "`picture_text`, or `null` without a search) is what `GET /api/documents` lists",
+        "`Document` stays what Ask's ledger fingerprint hashes (`models.DocumentListEntry`, an unused twin with "
+        "`found_in`, was removed in 0.4.0: it was in no schema Claude is given, ADR 0022)",
+        "GET list: `DocumentRow` rows (without `key_facts`, `explanation`, `references`, `payment` and `sha256`: "
+        "the letter's detail has them), each with `found_in`",
+        "`documents.json` (GET: every letter whole, as stored, newest first, without trash and proof files — the "
+        "letters of *Download a copy of your records*; computer-only)",
+        "and every letter whole (`documents.json`) are computer-only too",
+    ):
+        assert words in spec, words
+    assert "DocumentListEntry` rows" not in spec and "stays unused" not in spec
+    adr = _adr(_ADR_COMPRESSED)
+    assert (
+        "`models.DocumentListEntry` was removed in 0.4.0 (#36) with no new recording: it was in no schema "
+        "Claude is given, and the benchmark's requests stayed the same."
+    ) in adr
+    assert "stays, unused, until `models.py` next changes" not in adr
+
+
+def test_the_privacy_page_says_what_is_compressed_and_what_the_list_leaves_out() -> None:
+    """docs/privacy.md: what is compressed and why it is safe (with the hardening), the letter list on a phone,
+    and an Outlook e-mail kept as its ``.eml`` copy (with the e-mail attachments, and opened within limits)."""
+    hardening = _privacy_section("Hardening built into every model call")
+    assert PRIVACY_COMPRESSED in hardening
+    assert (
+        "An Outlook file is opened from memory, within limits on its size and structure, and its `.eml` copy then "
+        "passes the same checks."
+    ) in hardening
+    assert PRIVACY_LIST in _privacy_section("Phone access (optional)")
+    assert PRIVACY_OUTLOOK in _bullet(
+        _privacy_section("Your controls"), "**E-mail attachments follow the e-mail**"
+    )
+
+
+async def test_compression_follows_the_rules_the_docs_state(data_dir: Path) -> None:
+    """d2-compression against SPEC § 13, ADR 0022 and docs/architecture.md: JSON only, at least 1 KiB, level 6, a
+    thread from 128 KiB, never with a cookie, a download's or a file's headers; the outermost middleware; the web
+    app's five text types; TLS compression off on the phone listener. SPEC § 13 and docs/architecture.md say what
+    is compressed, on both listeners, that the middleware decides on an answer's start and lets a live stream
+    through at once, and that the web app's files are gzipped once."""
+    from ordnung.api import compress
+    from ordnung.phone import access
+
+    assert (compress.GZIP_LEVEL, compress.MIN_BYTES, compress.THREAD_BYTES) == (6, 1024, 128 * 1024)
+    assert compress.COMPRESSIBLE == frozenset({"application/json"})
+    never = {
+        b"set-cookie",
+        b"content-disposition",
+        b"etag",
+        b"accept-ranges",
+        b"content-range",
+        b"content-encoding",
+    }
+    assert never <= set(compress.NEVER_WITH)
+    assert set(compress.FILE_TYPES) == _APP_TEXT_FILES
+    assert "ssl.OP_NO_COMPRESSION" in inspect.getsource(access.listener_config)
+    async with api_for(data_dir) as api:
+        # the middleware added last is the outermost
+        assert api.app.user_middleware[0].cls is compress.CompressMiddleware
+        zipped = await api.client.get("/api/rules", headers={"Accept-Encoding": "gzip"})
+        plain = await api.client.get("/api/rules", headers={"Accept-Encoding": "identity"})
+    assert zipped.headers.get("content-encoding") == "gzip" and "content-encoding" not in plain.headers
+    assert zipped.json() == plain.json() and "Accept-Encoding" in zipped.headers["vary"]
+    assert (
+        "Compression (`api/compress.py`, ADR 0022): on both listeners, a JSON answer to a `GET` that takes gzip goes "
+        "out gzipped when it is a `200` of at least 1 KiB in one message (level 6; from 128 KiB in a thread)"
+    ) in _spec()
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    concurrency = architecture.split("## Concurrency model", 1)[1].split(" ## ", 1)[0]
+    for words in (
+        "**Compressed answers** (`api/compress.py`, "
+        "[ADR 0022](decisions/0022-compressed-answers-and-a-lighter-letter-list.md)).",
+        "the outermost middleware on both listeners (then the security checks or the phone's gate, then sync's gate)",
+        "anything else, a live stream first of all, passes at once",
+        "The web app's text files are gzipped once and kept in memory, per file and version.",
+    ):
+        assert words in concurrency, words
+
+
+def _stated_bytes(text: str) -> float:
+    """``about 2.9 MB`` → 2.9e6; ``about 91 KB`` → 91e3."""
+    found = re.fullmatch(r"about ([\d.]+) (KB|MB)", text)
+    assert found is not None, text
+    return float(found[1]) * (1e3 if found[2] == "KB" else 1e6)
+
+
+async def test_the_adr_s_measurements_are_the_demo_s(tmp_path: Path) -> None:
+    """ADR 0022's Measured, on a copy of the demo: the letter list whole, as ``DocumentRow``s and gzipped at level 6
+    (the middleware's rules: 1 KiB and up, when it shrinks), the share the five fields took, the JSON answers to the
+    app's GETs without parameters, and the web app's text files gzipped at level 9 (files under 1 KiB as they are).
+    Each "about" is within a tenth."""
+    import gzip
+
+    from fake_caldav import MemorySecrets
+    from ordnung.api.routes import calendar_sync
+    from ordnung.api.routes import sync as sync_routes
+
+    def sent(body: bytes) -> int:
+        packed = gzip.compress(body, compresslevel=6, mtime=0)
+        return len(packed) if len(body) >= 1024 and len(packed) < len(body) else len(body)
+
+    def near(value: float, stated: float) -> bool:
+        return abs(value - stated) <= stated / 10
+
+    data = tmp_path / "demo"
+    shutil.copytree(_DEMO_DB, data)
+    raw = wire = 0
+    try:
+        async with api_for(data, demo=True) as api:
+            # not the real keyring
+            api.app.dependency_overrides[calendar_sync.get_secrets] = lambda: MemorySecrets()
+            api.app.dependency_overrides[sync_routes.get_secrets] = lambda: MemorySecrets()
+            listed = await api.client.get("/api/documents")
+            whole = await api.client.get("/api/documents.json")
+            for path, operations in api_schema()["paths"].items():
+                get = operations.get("get")
+                if get is None or "{" in path or path in {"/api/events", "/api/health"}:
+                    continue
+                if any(parameter.get("required") for parameter in get.get("parameters", [])):
+                    continue
+                answer = await api.client.get(path)
+                is_json = answer.headers["content-type"].startswith("application/json")
+                if answer.status_code == 200 and is_json:
+                    raw, wire = raw + len(answer.content), wire + sent(answer.content)
+    finally:
+        clock.set_today(None)  # the demo's context pins its simulated day; never for the next test
+    assert len(listed.json()) == len(whole.json()) == 22
+    measured = _flat(
+        _ADR_COMPRESSED.read_text(encoding="utf-8").split("## Measured", 1)[1].split("\n## ", 1)[0]
+    )
+    assert "On a copy of the demo (22 letters)" in measured
+    stated = [_stated_bytes(text) for text in re.findall(r"about [\d.]+ [KM]B", measured)]
+    assert len(stated) == 7, stated
+    whole_size, list_size, list_sent, answers_raw, answers_sent, files_raw, files_sent = stated
+    assert near(len(whole.content), whole_size) and near(len(listed.content), list_size)
+    assert near(sent(listed.content), list_sent)
+    assert f"{round(100 * (1 - sent(listed.content) / len(whole.content)))} % less on the wire" in measured
+    assert 0.65 <= 1 - len(listed.content) / len(whole.content) < 0.75  # "nearly three quarters"
+    assert "the five fields left out were nearly three quarters of its bytes" in measured
+    assert near(raw, answers_raw) and near(wire, answers_sent)
+    assert f"about {round(raw / wire)} times less" in measured
+    files = [
+        path.read_bytes()
+        for path in (ROOT / "src" / "ordnung" / "web" / "dist").rglob("*")
+        if path.is_file() and path.suffix.lower() in _APP_TEXT_FILES
+    ]
+    packed = [
+        min(len(gzip.compress(body, compresslevel=9, mtime=0)), len(body))
+        for body in files
+        if len(body) >= 1024
+    ]
+    size = sum(map(len, files))
+    gzipped = sum(packed) + sum(len(body) for body in files if len(body) < 1024)
+    assert near(size, files_raw) and near(gzipped, files_sent)
+    assert f"about {round(size / gzipped)} times less" in measured
+
+
+def test_outlook_files_come_in_where_the_docs_say() -> None:
+    """d2-outlook against README, the CHANGELOG and SPEC § 8: an Outlook file becomes an ``.eml`` copy named like
+    it, the same copy every time, before intake looks at it — at upload and the phone, the watched folder (which
+    watches ``.msg`` as SPEC § 8.1 lists), ``ordnung add`` and proof of a sent letter; the web app's pickers take
+    it; signed or encrypted ones are refused; olefile is a dependency."""
+    from ordnung import cli
+    from ordnung.api.routes import documents
+    from ordnung.drafts import sent
+    from ordnung.ingest import outlook, watcher
+    from ordnung.ingest.intake import sniff_mime
+
+    data = _OUTLOOK_FIXTURE.read_bytes()
+    body, name = outlook.as_email(data, "outlook-bill.msg")
+    assert name == "outlook-bill.eml" and outlook.as_email(data, "outlook-bill.msg") == (body, name)
+    assert sniff_mime(body, name) == "message/rfc822"
+    assert outlook.as_email(b"%PDF-1.7\n", "x.pdf") == (b"%PDF-1.7\n", "x.pdf")
+    assert "signed or encrypted" in outlook.ENCRYPTED
+    for function in (documents._normalised, sent.add_proof, cli._add_in_process, watcher.FolderWatcher._add):
+        source = inspect.getsource(function)  # called directly or in a thread (asyncio.to_thread)
+        assert re.search(r"\bas_email\b", source), function.__qualname__
+    listed = re.search(r"Files directly in the folder with a type Ordnung reads \(`([^`]+)`", _spec())
+    assert listed is not None and set(listed[1].split()) == set(watcher.WATCHED_SUFFIXES)
+    assert "Letters to add (PDF, photos, .txt/.eml/.msg)." in inspect.getsource(cli.add)
+    web = ROOT / "web" / "src"
+    for picker in (web / "components/shell/AddLetters.tsx", web / "features/letters/AddProofDialog.tsx"):
+        assert ".msg" in picker.read_text(encoding="utf-8"), picker.name
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert any(dependency.startswith("olefile>=") for dependency in pyproject["project"]["dependencies"])
+
+
+def test_every_test_and_script_the_architecture_names_exists() -> None:
+    """Every backticked path under ``tests/``, ``web/e2e/``, ``web/src/``, ``scripts/`` or ``web/scripts/`` in
+    docs/architecture.md is a file or folder of the repository (``*`` matches as in a shell)."""
+    text = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    paths = sorted(set(re.findall(r"`((?:tests|web/e2e|web/src|scripts|web/scripts)/[^`\s]+)`", text)))
+    assert len(paths) > 30, paths
+    for name in paths:
+        folder, _, pattern = name.rpartition("/")
+        if "*" in pattern:
+            assert any(fnmatch.fnmatch(entry.name, pattern) for entry in (ROOT / folder).iterdir()), name
+        else:
+            assert (ROOT / name).exists(), name
+
+
+#: SPEC § 9: stopping the daily tick waits for its worker thread.
+SPEC_TICK_STOP = (
+    "Its work runs in worker threads, and stopping it (Ordnung stops, or hand-off sync stands this computer by) "
+    "waits for a running one, at most 10 s (`STOP_WAIT_S`): the ledger lock stays held until the day's work has "
+    "ended, and no thread of the tick still uses the store once it closes."
+)
+#: SPEC § 12c, Versions: two answers given apart, then asked once more.
+SPEC_ANSWERED_AGAIN = (
+    "A choice that keeps changes another answer dropped (two answers given apart, and the person asked once more) "
+    "leaves them out under their old numbers, and the save numbers them anew (`lineage.renumbers`), so the answer "
+    "given then stands; a version with the same content as one another computer kept in a choice counts what that "
+    "choice dropped as answered (`decide._informed`), so it isn't asked again."
+)
+
+
+def test_the_daily_check_and_hand_off_sync_do_what_the_changelog_says() -> None:
+    """d2-races against the CHANGELOG and SPEC: every thread call of the daily tick is waited for on a cancel (at
+    most 10 s); two answers given apart, then answered once more by keeping the same version, leave the other
+    computer seeing that answer as having decided, and the save numbers the kept changes anew; a version with the
+    same content as one kept elsewhere counts that choice's drops as answered. SPEC § 9, § 12c and
+    docs/architecture.md say the daily check's stop waits for its work and an answer given again stands."""
+    import ordnung.tick as tick_module
+    from ordnung.sync import decide, push
+    from ordnung.sync import lineage as lin
+
+    assert tick_module.STOP_WAIT_S == 10  # "at most 10 seconds"
+    assert "asyncio.to_thread(" not in inspect.getsource(DailyTick)
+    assert "STOP_WAIT_S" in inspect.getsource(DailyTick.stop)
+    a, b = "a" * 32, "b" * 32  # two computers' keys
+    this, other = lin.make({a: [(1, 1)]}), lin.make({b: [(1, 1)]})
+    first, second = lin.keep_this(this, [other]), lin.keep_this(other, [this])  # each kept its own
+    assert lin.relation(first, second) == "diverged"  # asked once more, as it should
+    again = lin.keep_this(first, [second])  # the same one kept again
+    assert lin.renumbers(first, again)
+    saved = lin.bump(again, a, 2)  # the save numbers the kept change anew
+    assert lin.relation(second, saved) == "decided" and lin.relation(saved, second) == "behind"
+    assert "renumbers(" in inspect.getsource(push.push)
+    for rule in (decide._in_use, decide._use_here):
+        assert "_informed(" in inspect.getsource(rule), rule.__name__
+    spec = _spec()
+    assert SPEC_TICK_STOP in spec.split("## 9. Secretary", 1)[1].split(" ## ", 1)[0]
+    assert SPEC_ANSWERED_AGAIN in spec.split("- **Versions** (`sync/lineage.py`, `sync/decide.py`).", 1)[1]
+    architecture = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    (row,) = [
+        line
+        for line in architecture.splitlines()
+        if line.startswith("| **Whose content is newer** (lineage)")
+    ]
+    assert (
+        "(two answers given apart are asked about once more, and the answer given then stands: the changes it keeps "
+        "again are numbered anew)"
+    ) in row
+
+
+# --------------------------------------------------------------------------------------------------
+# For taxes on any letter, an Inbox year filter and your household: README, the CHANGELOG,
+# docs/privacy.md, SPEC, docs/architecture.md and ADR 0023
+# --------------------------------------------------------------------------------------------------
+
+_ADR_HOUSEHOLD = ROOT / "docs" / "decisions" / "0023-letters-for-your-household-are-suggested-never-filed.md"
+_ADR_WHOSE = ROOT / "docs" / "decisions" / "0025-ask-and-the-ideas-say-whose-it-is.md"
+
+#: The guide's Limitations: who marks a letter for taxes (it replaced "you can't mark one yourself yet"); Ask and
+#: the weekly Ideas follow the choice since ADR 0025.
+GUIDE_TAX_LIMIT = (
+    "Claude marks a letter for taxes when it reads it; *For taxes* on a letter's page changes that, for private "
+    "letters too, and your choice stays when the letter is read again; Ask and the Ideas Claude suggests each "
+    "week follow it. A letter still waiting under *From your folder — not read yet* can't be marked"
+)
+#: docs/privacy.md, "What is sent to Claude, per feature": what of the choices reaches Claude (ADR 0025); the tax
+#: Idea's title.
+PRIVACY_FOR_TAXES = (
+    "Your *For taxes* choice reaches Claude only for letters Claude may read: Ask and *Weekly Ideas* see whether "
+    "such a letter counts for taxes, Ask is told when you marked or unmarked it, and Ask isn't given Claude's "
+    "tax note on a letter you took off. *Read again* asks Claude exactly what it would ask without your choice, "
+    "which stays. A private letter's choice never reaches Claude."
+)
+PRIVACY_TAX_IDEA = (
+    "Your choices can make the tax-season Idea appear or go away; its title (*{title}*: no letter, no count), like "
+    "every Idea's, is part of what *Weekly Ideas* and the daily note send."
+)
+#: docs/privacy.md, "Your household": when a letter is filed, what reaches Claude (ADR 0025) and what never does,
+#: where names go off the screen, who may change it.
+PRIVACY_HOUSEHOLD = (
+    "Ordnung suggests who a letter is for from the addressee its reading names, on your computer, and files a "
+    "letter for someone only when you press *Yes*, choose them under *Change*, file a set of letters in the "
+    "Inbox, or add them from a letter with *Also file this letter for …* left ticked; nothing is filed by itself, "
+    "by a reading, by the daily check or by sync.",
+    "**What reaches Claude.** When you ask *Ask* a question, its tools can hand over the names as you typed them, "
+    "which letters you filed for whom and whose a number on *My numbers* is; letters you keep private are left "
+    "out.",
+    "A name also stands in the title of an Idea about letters you filed for that person, none of them kept "
+    "private (*Alex Rivera's passport expires …*, *For Alex Rivera: …*), and Ideas' titles are part of what "
+    "*Weekly Ideas* and the daily note send.",
+    "Never sent to Claude: whether someone signs their own letters, the letters you said are yours, or "
+    "Ordnung's suggestions; no prompt or draft request reads the list itself "
+    "([ADR 0025](decisions/0025-ask-and-the-ideas-say-whose-it-is.md)).",
+    "**Off the screen, not to Claude.** The calendar file, calendar sync *With details* and the morning "
+    "notification *With details* put the person's name in front of a to-do of a letter filed for them; "
+    "*Discreet* never names anyone.",
+    "**Who may change it.** Only the computer edits the list, as with your profile; a paired phone can file "
+    'letters, and the privacy log notes each time ("Changed who a letter is for on Anna\'s iPhone").',
+    "Deleting a letter for good removes its filing in the same step; the trash keeps it, as it keeps the "
+    "letter.",
+    # Store.upsert_suggestion renames every Idea that still fires, a dismissed one too
+    "An Idea that no longer applies keeps its last title, a name too, until *Delete everything*.",
+)
+#: The modules that build what Claude is given: Ask (its tools and fingerprint), the prompts and the model
+#: runtime, the weekly review's snapshot, the daily note and a draft request. Ask and the review read the household
+#: and the choices only as ADR 0025 says; the rest never.
+_CLAUDE_FACING = (
+    ROOT / "src" / "ordnung" / "assistant",
+    ROOT / "src" / "ordnung" / "llm",
+    ROOT / "src" / "ordnung" / "secretary" / "review.py",
+    ROOT / "src" / "ordnung" / "secretary" / "brief.py",
+    ROOT / "src" / "ordnung" / "drafts" / "compose.py",
+)
+#: The names of the household and the tax choices in code.
+_CHOICE_AND_HOUSEHOLD_NAMES = frozenset(
+    {
+        "household",
+        "tax_choice",
+        "tax_choices",
+        "for_taxes",
+        "recipient_names",
+        "HOUSEHOLD_META_KEY",
+        "TAX_CHOICES_META_KEY",
+    }
+)
+_CHOICE_AND_HOUSEHOLD_MODULES = (
+    "ordnung.secretary.household",
+    "ordnung.secretary.tax_choice",
+    "ordnung.api.routes.household",
+)
+#: What Ask and the weekly review may import of those modules (ADR 0025).
+_ALLOWED_IN_ASK = {"ordnung.secretary.household": {"ask_view"}, "ordnung.secretary.tax_choice": {"for_taxes"}}
+
+
+def test_the_choices_and_the_household_are_synced_meta_rows_without_a_migration() -> None:
+    """SPEC § 5 against the code: the *For taxes* choices and the household are two synced ``meta`` rows (an older
+    computer's scrub deletes only its own local and demo keys, so they travel through it untouched), backups keep
+    them, and no migration came with them (``user_version`` stays 5)."""
+    from ordnung.backup import archive
+    from ordnung.db import store as store_module
+
+    spec = _spec()
+    assert (
+        "The person's own choices about letters are two `meta` rows, synced like the profile (§ 12c)" in spec
+    )
+    assert "so they need no migration (`user_version` stays 5)" in spec
+    keys = {store_module.TAX_CHOICES_META_KEY, store_module.HOUSEHOLD_META_KEY}
+    assert keys == {"tax_choices", "household"}
+    assert keys <= sync.SYNCED_META
+    assert keys.isdisjoint(sync.LOCAL_META | sync.DEMO_META | sync.MERGED_META)
+    assert keys.isdisjoint(archive._LEFT_OUT_META)
+    migrations = sorted(p.name for p in (ROOT / "src" / "ordnung" / "db" / "migrations").glob("*.sql"))
+    assert len(migrations) == 5 and migrations[-1].startswith("0005_"), migrations
+
+
+def test_the_privacy_page_says_where_the_choices_and_the_household_live(store: Store) -> None:
+    """docs/privacy.md: a row each in "At a glance" (``meta``, in backups and hand-off sync, to Claude only as ADR
+    0025 lets it); what of the choices reaches Claude, and the tax Idea's title, like every Idea's; "Your household"
+    and what of it reaches Claude; a phone files but never edits the list (the privacy log's words); deleting a
+    letter for good removes both."""
+    from ordnung.api import phone_gate
+    from ordnung.secretary import review
+
+    text = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    (taxes,) = [line for line in text.splitlines() if line.startswith("| Your *For taxes* choices")]
+    (people,) = [line for line in text.splitlines() if line.startswith("| Your household")]
+    assert "`tax_choices`" in taxes and "`household`" in people
+    for row in (taxes, people):
+        assert "encrypted backups and hand-off sync's encrypted copy" in row and "to Claude only" in row
+        assert "never sent to Claude" not in row
+    assert "whether a letter Claude may read counts for taxes" in taxes
+    assert "and in *Ask* that you marked or unmarked it yourself" in taxes  # mcp_server.TAX_*_BY_PERSON
+    assert "the names and which letters you filed for whom, through *Ask*" in people
+    assert "a name in the title of an Idea about their letters you don't keep private" in people
+    # calendar sync *With details* sends the calendar file's titles, which name the person (ics._item_summary)
+    assert "with calendar sync *With details*, to your calendar provider in the events' titles" in people
+    (calendar,) = [line for line in text.splitlines() if line.startswith("| Calendar sync (only if")]
+    assert (
+        "the events' titles (after the name of the person of your household a to-do's letter is filed for)"
+    ) in calendar
+    sent = _privacy_section("What is sent to Claude, per feature")
+    seed_ledger(store)
+    (idea,) = tax_documents(Ledger(store, date(2026, 3, 1)))
+    assert PRIVACY_FOR_TAXES in sent
+    assert PRIVACY_TAX_IDEA.format(title=idea.title) in sent
+    # the weekly review is given the choice (else Claude's mark) on the letters it may read, and only the Ideas'
+    # titles; Ask's get_document says the choice and drops Claude's note on a letter taken off
+    assert '"tax_relevant": for_taxes(doc, choices)' in inspect.getsource(review._document_row)
+    assert "(no ``ai_private`` letters" in inspect.getsource(review.build_snapshot)
+    assert '"existing_ideas": {"open": open_titles' in inspect.getsource(review)
+    head = inspect.getsource(mcp_server._document_head)
+    assert "tax_note=None if choice is False else doc.tax_note" in head
+    assert "Your household reaches Claude only as [below](#your-household) says." in sent
+    household = _privacy_section("Your household")
+    for sentence in PRIVACY_HOUSEHOLD:
+        assert sentence in household, sentence
+    assert phone_scope.CHANGE_LABELS[("PATCH", "/api/household")] == "Changed who a letter is for"
+    assert 'f"{label} on {device.name}"' in inspect.getsource(phone_gate)
+    phone = _privacy_section("Phone access (optional)")
+    assert "mark a letter for taxes and file a letter for someone in your household" in phone
+    assert "change settings, your profile, your household's list" in phone
+    controls = _privacy_section("Your controls")
+    assert "your *For taxes* choice for it and whom you filed it for" in _bullet(
+        controls, "**Delete means delete**"
+    )
+    assert "Your household and your *For taxes* choices travel with your ledger." in _privacy_section(
+        "Hand-off sync between your computers (optional)"
+    )
+    assert "your household and your *For taxes* choices" in _privacy_section("Encrypted backups")
+
+
+def test_what_claude_is_given_reads_the_household_and_the_choices_only_as_adr_0025_says() -> None:
+    """docs/privacy.md, ADR 0025 and docs/architecture.md: the prompts, the model runtime, the daily note and a
+    draft request never import or name the household or the tax choices, and no prompt mentions them; Ask and the
+    weekly review take the household only through ``household.ask_view`` and ``Ledger.household_filed``, and the
+    choices only through ``for_taxes`` and ``Ledger.tax_choices`` (Ask's fingerprint reads the row of choices)."""
+    files = [
+        path
+        for root in _CLAUDE_FACING
+        for path in ([root] if root.is_file() else sorted(root.rglob("*")))
+        if path.is_file() and path.suffix in {".py", ".md"}
+    ]
+    assert len(files) > 20 and any(path.suffix == ".md" for path in files)
+    reads_them = {"src/ordnung/assistant", "src/ordnung/secretary/review.py"}
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        name = path.relative_to(ROOT).as_posix()
+        if path.suffix == ".md":
+            assert not re.search(r"household|tax_choice", text, re.IGNORECASE), name
+            continue
+        if any(name == root or name.startswith(f"{root}/") for root in reads_them):
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.ImportFrom) and node.module in _CHOICE_AND_HOUSEHOLD_MODULES:
+                    allowed = _ALLOWED_IN_ASK.get(node.module, set())
+                    assert {alias.name for alias in node.names} <= allowed, name
+                elif isinstance(node, ast.Import):
+                    assert not any(
+                        alias.name.startswith(_CHOICE_AND_HOUSEHOLD_MODULES) for alias in node.names
+                    ), name
+            continue
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.ImportFrom):
+                assert node.module not in _CHOICE_AND_HOUSEHOLD_MODULES, name
+                assert _CHOICE_AND_HOUSEHOLD_NAMES.isdisjoint(alias.name for alias in node.names), name
+            elif isinstance(node, ast.Import):
+                assert not any(
+                    alias.name.startswith(_CHOICE_AND_HOUSEHOLD_MODULES) for alias in node.names
+                ), name
+            elif isinstance(node, ast.Name):
+                assert node.id not in _CHOICE_AND_HOUSEHOLD_NAMES, (name, node.id)
+            elif isinstance(node, ast.Attribute):
+                assert node.attr not in _CHOICE_AND_HOUSEHOLD_NAMES, (name, node.attr)
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                assert node.value not in _CHOICE_AND_HOUSEHOLD_NAMES, name
+
+
+def test_the_choices_and_the_household_move_ask_s_ledger_as_the_docs_say(store: Store) -> None:
+    """ADR 0025 and docs/architecture.md: Ask's fingerprint hashes the choices and the household only when there is
+    one — so a ledger without either hashes as before, and the answers recorded then still replay — and the store's
+    ledger token watches both rows (``LEDGER_META_KEYS``)."""
+    from ordnung.assistant.ask import ledger_fingerprint
+    from ordnung.db.store import HOUSEHOLD_META_KEY, LEDGER_META_KEYS, TAX_CHOICES_META_KEY
+
+    assert {TAX_CHOICES_META_KEY, HOUSEHOLD_META_KEY} < set(LEDGER_META_KEYS)
+    ids = seed_ledger(store)
+    token, fingerprint = store.ledger_token(), ledger_fingerprint(store)
+    assert store.set_tax_choice(ids["doc_phone"], True)
+    assert store.ledger_token() != token
+    chose = ledger_fingerprint(store)
+    assert chose != fingerprint
+    household = {
+        "format": 1,
+        "members": [{"id": "hhm_k3j9x0a1b2c4", "name": "Alex Rivera", "signs": True}],
+        "links": {ids["doc_phone"]: "hhm_k3j9x0a1b2c4"},
+    }
+    store.set_meta(HOUSEHOLD_META_KEY, json.dumps(household))
+    assert ledger_fingerprint(store) not in (fingerprint, chose)
+    assert store.set_tax_choice(ids["doc_phone"], None)
+    store.set_meta(HOUSEHOLD_META_KEY, None)
+    assert ledger_fingerprint(store) == fingerprint
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    assert (
+        "`LEDGER_META_KEYS` (the profile, the *For taxes* choices and the household) are the `meta` rows Ask's "
+        "fingerprint reads and the ledger token watches; a ledger with neither a choice nor a household hashes as "
+        "it did before Ask read them, so the answers recorded then still replay"
+    ) in architecture
+
+
+def test_a_phone_files_letters_but_never_edits_the_household_as_the_docs_say() -> None:
+    """SPEC § 12b and ADR 0023: reading the household and filing letters are a phone's; the list itself is
+    computer-only ("household edits"), like the profile."""
+    assert phone_scope.classify("GET", "/api/household") == "phone"
+    assert phone_scope.classify("PATCH", "/api/household") == "phone"
+    assert phone_scope.classify("PUT", "/api/household") == "computer"
+    assert phone_scope.NEVER_ON_PHONE[("PUT", "/api/household")] == "household edits"
+    assert phone_scope.classify("PATCH", "/api/documents/doc_x") == "phone"  # For taxes, as any correction
+    spec = _spec()
+    assert "says why settings, profile and household edits, phone access" in spec
+    assert (
+        "`GET` and `PATCH /api/household` are a phone's (filing a letter for someone of the household, logged "
+        '"Changed who a letter is for"); `PUT /api/household`, the list itself, is not'
+    ) in spec
+    adr = _adr(_ADR_HOUSEHOLD)
+    assert "A paired phone may file a letter, as it may correct one, but never change the list" in adr
+
+
+def test_adr_0023_says_suggest_never_file_and_the_policy_cites_it() -> None:
+    """ADR 0023 (numbered after 0022): the principle, the policy's points, why a ``meta`` row and what was left
+    out; the policy module cites it, and the limits it states are the module's."""
+    from ordnung import ids
+    from ordnung.secretary import household
+
+    text = _ADR_HOUSEHOLD.read_text(encoding="utf-8")
+    assert text.startswith("# ADR 0023 — Letters for your household are suggested, never filed\n")
+    assert "**Status:** accepted" in text
+    assert sorted(p.name for p in _ADR_HOUSEHOLD.parent.glob("0023-*")) == [_ADR_HOUSEHOLD.name]
+    adr = _flat(text)
+    for words in (
+        "## Principle The addressee suggests, the person decides",
+        "1. **Suggest, never file.**",
+        "9. **What reaches Claude** ([ADR 0025](0025-ask-and-the-ideas-say-whose-it-is.md)).",
+        "## Why a `meta` row",
+        "## Rejected or deferred",
+        "## Consequences and known limits",
+        f"at most {household.MAX_PEOPLE} people",
+        f"at most {household.MAX_NAME_CHARS} characters",
+        "The *For taxes* choices follow the same rule",
+    ):
+        assert words in adr, words
+    assert "ADR 0023" in (household.__doc__ or "")
+    assert "hhm" in ids.PREFIXES
+
+
+def test_the_spec_names_the_route_local_letter_models_and_routes() -> None:
+    """SPEC § 4, § 5, § 12c and § 13 against the code: the route-local models (``DocumentRow``'s
+    ``ROUTE_FIELDS``, ``LetterDetail``, ``LetterRecord``) and what the routes answer; the two ``meta`` rows;
+    ``/api/household``."""
+    from ordnung import models
+    from ordnung.api.routes import documents
+
+    assert documents.ROUTE_FIELDS == {"found_in", "tax_choice"}
+    assert set(documents.LetterDetail.model_fields) == set(models.DocumentDetail.model_fields) | {
+        "tax_choice",
+        "household",
+        "picture_text_pages",  # ADR 0024
+    }
+    assert set(documents.LetterRecord.model_fields) == set(Document.model_fields) | {"tax_choice"}
+    paths = api_schema()["paths"]
+
+    def answer(path: str) -> Any:
+        return paths[path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+
+    assert answer("/api/documents/{doc_id}")["$ref"].endswith("/LetterDetail")
+    assert answer("/api/documents.json")["items"]["$ref"].endswith("/LetterRecord")
+    assert set(paths["/api/household"]) == {"get", "put", "patch"}
+    spec = _spec()
+    for words in (
+        "`DocumentRow` also carries `tax_choice`, the person's own *For taxes* choice",
+        "`ROUTE_FIELDS` (`found_in`, `tax_choice`)",
+        "`LetterDetail` (`models.DocumentDetail` plus `tax_choice` and `household`",
+        "`LetterRecord` (`Document` plus `tax_choice`)",
+        '`tax_choices` (`{"<doc_id>": true|false}`',
+        "need no migration (`user_version` stays 5)",
+        "`delete_document` removes the letter from both in its transaction",
+        "Meta `household` and `tax_choices` (the person's household and *For taxes* choices) travel as they are",
+        "also `tax_choice`: `true` or `false` is the person's own *For taxes* choice, `null` goes back to "
+        "Claude's mark",
+        "`household` (GET: the people with their letters",
+        "as `LetterRecord`s, each with its `tax_choice`",
+    ):
+        assert words in spec, words
+
+
+def _spec_numbered(number: str) -> str:
+    """SPEC's ``## <number>. …`` section, its heading included, with its whitespace flattened."""
+    text = (ROOT / "docs" / "SPEC.md").read_text(encoding="utf-8")
+    return _flat(re.split(r"\n## (?!" + re.escape(number) + r"\. )", text.split(f"\n## {number}. ", 1)[1])[0])
+
+
+def test_the_spec_names_the_module_of_every_type_its_domain_model_names() -> None:
+    """SPEC § 4 lists key fields of types that live in `models.py` and in other modules (the route's own in
+    `api/routes/documents.py`, the model request's in `llm/base.py`): each module a named type is defined in is
+    named there, so a reader looks in the right file."""
+    package = ROOT / "src" / "ordnung"
+    section = _spec_numbered("4")
+    named = set(re.findall(r"\b([A-Z][a-z]+(?:[A-Z][a-z]+)+|LLM[A-Z][a-z]+)\b", section))
+    homes: dict[str, set[str]] = {}
+    for path in sorted(package.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        for name in named:
+            if re.search(rf"^(?:class {name}\b|{name}(?:: \w+)? = )", source, re.M):
+                homes.setdefault(path.relative_to(package).as_posix(), set()).add(name)
+    assert "models.py" in homes and len(homes) > 1, homes
+    unnamed = {module: sorted(names) for module, names in homes.items() if f"`{module}`" not in section}
+    assert unnamed == {}, f"SPEC § 4 names these types but not the module they live in: {unnamed}"
+
+
+def test_the_spec_names_every_module_that_runs_sql_of_its_own() -> None:
+    """SPEC § 5: the Store API is what the app reads and writes the ledger through, and every other module that runs
+    SQL on the database itself is named there, so a change to the schema or to a ``meta`` row checks them too.
+    (store.py and SPEC once called store.py the only module that talks SQL.)"""
+    package = ROOT / "src" / "ordnung"
+    section = _spec_numbered("5")
+    runs_sql = sorted(
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*.py")
+        if re.search(r"\.execute(?:script|many)?\(", path.read_text(encoding="utf-8"))
+    )
+    assert "db/store.py" in runs_sql and len(runs_sql) > 5, runs_sql
+    unnamed = [
+        module
+        for module in runs_sql
+        if f"`{module}`" not in section and not ("/" in module and f"`{module.split('/')[0]}/`" in section)
+    ]
+    assert unnamed == [], f"SPEC § 5 doesn't name these modules, which run SQL of their own: {unnamed}"
+    store_doc = ast.get_docstring(ast.parse((package / "db" / "store.py").read_text(encoding="utf-8"))) or ""
+    for text in (section, _flat(store_doc)):
+        assert "only module" not in text
+
+
+def test_the_spec_and_architecture_say_how_for_taxes_and_the_household_work() -> None:
+    """SPEC § 9, § 11 and § 14 and docs/architecture.md: who decides a letter counts for taxes (``for_taxes``),
+    where the choice lives and who never reads it; the household's paragraph, its trust boundary and the
+    daily check; the pages."""
+    from ordnung.secretary.tax_choice import for_taxes
+
+    marked = Document.model_construct(id="doc_a", tax_relevant=True)
+    unmarked = Document.model_construct(id="doc_b", tax_relevant=False)
+    assert (for_taxes(marked, {}), for_taxes(unmarked, {})) == (True, False)
+    assert (for_taxes(marked, {"doc_a": False}), for_taxes(unmarked, {"doc_b": True})) == (False, True)
+    spec = _spec()
+    for words in (
+        "over the letters that count for taxes (the person's own *For taxes* choice, else Claude's mark; not those "
+        "waiting from the folder)",
+        "forget the household's filings of letters deleted for good on a computer still on 0.2.0",
+        "For a letter the person filed for someone of their household (ADR 0023)",
+        "**For taxes** (`aria-pressed`",
+        "a **Year** select (`?year=`",
+        "**Your household** (`#set-household`",
+        '"You marked this for taxes."',
+    ):
+        assert words in spec, words
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    for words in (
+        "**For taxes** is the person's own choice over Claude's mark",
+        "`Ledger.tax_choices` is read lazily: of Ask's tools only `get_document` reads it, and so does the weekly "
+        "review's snapshot",
+        "Ask's `get_document` and the weekly review's snapshot for *Weekly Ideas* follow it too, for the letters they "
+        f"may read ([ADR 0025](decisions/{_ADR_WHOSE.name})); the tax-season Idea, whose title is among the "
+        "snapshot's open Ideas, follows the choice.",
+        "**Your household** (`secretary/household.py`, a written policy;",
+        f"[ADR 0023](decisions/{_ADR_HOUSEHOLD.name})",
+        "a letter is filed for someone of the person's household only when they press",
+        "(*Yes*, *Change*, *File these N*, or *Add* with *Also file this letter* left ticked)",
+    ):
+        assert words in architecture, words
+
+
+async def test_a_tax_choice_is_kept_apart_and_followed_as_the_docs_say(data_dir: Path) -> None:
+    """d3-tax-choice against the CHANGELOG, README, SPEC and docs/architecture.md: the choice is set by the PATCH
+    and never touches Claude's mark; the letter's page, its row and the records carry it; the tax-season Idea
+    follows it; a letter waiting from the folder can't be marked; ``Ledger.tax_choices`` is lazy and the ZIP's
+    selection takes the choices."""
+    from helpers_secretary import add_doc
+
+    assert isinstance(inspect.getattr_static(Ledger, "tax_choices"), functools.cached_property)
+    assert "choices" in inspect.signature(letters_zip.matches).parameters
+    async with api_for(data_dir) as api:
+        store = api.ctx.store
+        payslip = add_doc(store, "payslip", title="Payslip March", doc_date="2025-03-31")
+        waiting = add_doc(store, "waiting", status="held", ai_private=True, doc_date="2025-04-02")
+        marked = await api.client.patch(f"/api/documents/{payslip}", json={"tax_choice": True})
+        assert marked.status_code == 200, marked.text
+        letter = store.get_document(payslip)
+        assert letter is not None and letter.tax_relevant is False  # Claude's mark, as it was
+        assert (await api.client.get(f"/api/documents/{payslip}")).json()["tax_choice"] is True
+        rows = {row["id"]: row for row in (await api.client.get("/api/documents")).json()}
+        records = {row["id"]: row for row in (await api.client.get("/api/documents.json")).json()}
+        assert rows[payslip]["tax_choice"] is True and records[payslip]["tax_choice"] is True
+        (idea,) = tax_documents(Ledger(store, date(2026, 3, 1)))
+        assert payslip in {ref.id for ref in idea.refs}
+        refused = await api.client.patch(f"/api/documents/{waiting}", json={"tax_choice": True})
+        assert refused.status_code == 409
+        cleared = await api.client.patch(f"/api/documents/{payslip}", json={"tax_choice": None})
+        assert cleared.status_code == 200 and store.tax_choices() == {}
+
+
+async def test_the_household_files_a_letter_only_on_a_press_as_the_docs_say(data_dir: Path) -> None:
+    """d3-household-core against ADR 0023, SPEC and docs/privacy.md: adding a person files nothing; a PATCH files
+    and the letter's page says so; the person's own name is refused with the docs' words; deleting the letter for
+    good leaves no trace; the daily check prunes."""
+    from ordnung import tick
+    from ordnung.secretary import household
+
+    async with api_for(data_dir) as api:
+        ids = seed_ledger(api.ctx.store)
+        empty = (await api.client.get("/api/household")).json()
+        assert (empty["members"], empty["filed"], empty["mine"]) == ([], {}, [])
+        added = await api.client.put(
+            "/api/household",
+            json={"base": empty["version"], "members": [{"id": None, "name": "Alex Rivera", "signs": True}]},
+        )
+        assert added.status_code == 200, added.text
+        (alex,) = added.json()["members"]
+        assert alex["id"].startswith("hhm_") and added.json()["filed"] == {}
+        doc = ids["doc_phone"]
+        filed = await api.client.patch("/api/household", json={"letters": {doc: alex["id"]}})
+        assert filed.status_code == 200 and filed.json()["filed"] == {doc: alex["id"]}
+        page = (await api.client.get(f"/api/documents/{doc}")).json()
+        assert page["household"]["filed_for"]["name"] == "Alex Rivera"
+        own = await api.client.put(
+            "/api/household",
+            json={
+                "base": filed.json()["version"],
+                "members": [{"id": alex["id"], "name": "Alex Rivera"}, {"id": None, "name": "Sam Rivera"}],
+            },
+        )
+        assert own.status_code == 422 and own.json()["detail"] == household.OWN_NAME
+        assert household.TOO_MANY == "Your household can have at most 12 people."
+        purged = await api.client.delete(f"/api/documents/{doc}", params={"purge": True})
+        assert purged.status_code == 200
+        assert doc not in (await api.client.get("/api/household")).json()["filed"]
+        assert doc not in (api.ctx.store.get_meta("household") or "")
+    assert "household.prune_gone" in inspect.getsource(tick)
+
+
+#: The words the docs quote from the pages, and the file each is in (d3-tax-choice, d3-household-core, d3-inbox,
+#: d3-household-surfaces).
+_CHOICE_AND_HOUSEHOLD_PAGE_WORDS = (
+    ("features/document/TaxToggle.tsx", "You marked this letter for taxes."),
+    (
+        "features/document/TaxToggle.tsx",
+        "You took this letter off your letters for taxes. Claude had marked it.",
+    ),
+    ("features/document/TaxToggle.tsx", "Claude marked this letter for taxes when it read it."),
+    ("pages/TaxYearPage.tsx", "You marked this for taxes."),
+    ("pages/TaxYearPage.tsx", "you can mark or unmark any letter on its page."),
+    ("features/inbox/InboxToolbar.tsx", "Year, by the date on the letter"),
+    ("features/inbox/InboxToolbar.tsx", "Whose letters"),
+    ("features/household/HouseholdCard.tsx", "Claude never sees this list."),
+    ("features/household/HouseholdCard.tsx", "Signs their own letters"),
+    ("features/household/LetterFor.tsx", "Who is this letter for?"),
+    ("features/household/LetterFor.tsx", "Its dates, reminders and numbers stay in your Ordnung either way."),
+    ("features/household/LetterFor.tsx", "Also file this letter for"),
+    ("features/household/FileThese.tsx", "not filed yet"),
+    ("features/letters/SignerField.tsx", "who doesn't sign letters, so it goes out in your name."),
+    ("features/settings/DataSection.tsx", "people & organisations, your household, your drafts"),
+)
+
+
+def test_the_pages_say_what_the_docs_quote() -> None:
+    """The words SPEC, README, the CHANGELOG and docs/privacy.md quote from the pages are the pages' own."""
+    web = ROOT / "web" / "src"
+    for path, words in _CHOICE_AND_HOUSEHOLD_PAGE_WORDS:
+        assert words in (web / path).read_text(encoding="utf-8"), (path, words)
+
+
+# --------------------------------------------------------------------------------------------------
+# Words in private photos are searchable, with Tesseract if the person installs it: README,
+# the CHANGELOG, CONTRIBUTING.md, docs/privacy.md, SPEC, docs/architecture.md and ADR 0024
+# --------------------------------------------------------------------------------------------------
+
+_ADR_PICTURES = (
+    ROOT / "docs" / "decisions" / "0024-words-ordnung-reads-in-a-picture-are-for-finding-not-reading.md"
+)
+
+#: What the app says where a search found a letter only in the words Ordnung read in its picture
+#: (``web/src/lib/copy.ts``).
+PICTURE_TEXT_MATCH = "Found in text Ordnung read from the picture — not checked"
+#: The letter page's note on those words, after "Ordnung read the words in this photo itself, "
+#: (``web/src/features/document/DocumentFooter.tsx``).
+PICTURE_TEXT_NOTE = (
+    "only so search can find the letter: they aren't checked, aren't shown as the letter's words and are never "
+    "sent to Claude."
+)
+#: The ADR's link, as the guide writes it.
+_ADR_PICTURES_LINK = f"[ADR 0024](decisions/{_ADR_PICTURES.name})"
+#: The guide's Install, *Words in photos (optional)*: its text, before and after its install lines.
+GUIDE_PICTURES = (
+    "To find photos and scans Claude isn't reading (kept private, waiting, or that couldn't be read) by their "
+    "words, install Tesseract 4.1 or newer with its German language data.",
+    "Ordnung doesn't install it; `ordnung doctor` says whether it found it (*Text in pictures*) and gives the same "
+    "line for your system:",
+    "Tesseract runs on the computer Ordnung runs on, one page at a time at low priority: nothing is sent anywhere "
+    "to read a picture.",
+    "The words are kept for your letter search only, marked *not checked*, and are never shown, checked or sent to "
+    f"Claude ({_ADR_PICTURES_LINK}).",
+    "Settings → Data → *Text in pictures* turns it off and deletes the words read before; `ORDNUNG_OCR=off` turns "
+    "it off on one computer ([how](privacy.md#words-in-pictures-optional)).",
+)
+#: The guide's Install gives a line per system, the doctor's own word for word (``doctor.tesseract_install``).
+TESSERACT_SYSTEMS = {"Linux": "linux", "macOS": "darwin", "Windows": "win32"}
+#: The guide's Limitations: what Ordnung's own text recognition is for and misses (it replaced "No OCR of its own").
+GUIDE_PICTURES_LIMIT = (
+    "Photos and scans are read by Claude, so reading them needs a model call; Ordnung's own text recognition "
+    "(optional, with Tesseract) is for search only.",
+    'The text a scanner adds to a PDF (a "searchable PDF") is kept for search only and isn\'t checked',
+    "With Tesseract installed, the words Ordnung reads in a photo or scan Claude isn't reading are kept the same "
+    "way, marked *not checked*; Tesseract often misreads handwriting, creased paper and small print, so such a "
+    "letter may not be found by every word on it.",
+    "Without Tesseract, a photo kept private, waiting or that couldn't be read is found only by its name.",
+)
+#: docs/privacy.md, "Words in pictures (optional)": its sentences, and what each bullet starts with.
+PRIVACY_PICTURES = (
+    "Ordnung doesn't install or ship it, but when you install it, Ordnung uses it to find the photos and scans "
+    "Claude isn't reading by their words, under the rules of a scanner's text [above](#searchable-scans).",
+    "Without Tesseract none of this happens; `ordnung doctor` says whether Ordnung found it (*Text in pictures*).",
+    "**Only for letters Claude isn't reading:** kept private, waiting from your watched folder or for Claude, or "
+    "that couldn't be read. A page with text of its own, or with a scanner's text, isn't read.",
+    "**Read here, by a program you installed.** Tesseract runs on the computer Ordnung runs on, one page at a "
+    "time at low priority. It gets a picture Ordnung made from the page, never the original file, and a private "
+    "temporary folder that is removed afterwards. Nothing goes over the network to read a picture.",
+    "**Kept only for search, never shown, checked or sent.** The words are in "
+    "`<data dir>/derived/<letter>/picture-text.json`, kept with the letter's page images (so also in backups and "
+    "hand-off sync), only for search.",
+    f"A letter found only by them says *{PICTURE_TEXT_MATCH}*, and its page says which of its pages Ordnung read.",
+    "They are never shown as the letter's words (search shows no snippet of them), never used to check a date or "
+    "an amount, and never sent to Claude: *Ask*, *Weekly Ideas*, the daily note and drafting never read them, and "
+    "they are not in the search index *Ask* uses.",
+    "**It goes with the page.** Once Claude reads a page, what Ordnung read there is removed; deleting the letter "
+    "deletes it with the page images.",
+    "**Turning it off.** Settings → Data → *Text in pictures* turns it off at once: a reading under way stops, "
+    "search ignores the words read before, and Ordnung deletes them; turned on again, Ordnung starts reading and "
+    "looks for Tesseract afresh. With hand-off sync the switch travels with your settings.",
+    "`ORDNUNG_OCR=off` (or `0`, `false`, `no`) turns it off on one computer, whatever the switch says: Tesseract "
+    "is never started, search ignores the words read before, and Ordnung removes them when it starts.",
+    # the doctor reads its own terminal's switch; setx changes no window already open, and a Start-at-login entry
+    # written while the switch was set keeps what it recorded
+    "`ordnung doctor`, run where it is set, then shows *Turned off (ORDNUNG_OCR=off)*.",
+    "On Linux and macOS, set it before `ordnung serve`, or before `ordnung autostart enable` or `ordnung "
+    "shortcut`, which record it (run them again after setting or unsetting it). On Windows, run `setx ORDNUNG_OCR "
+    "off`, then start Ordnung again from a new terminal window or the Start menu (`setx` doesn't change a window "
+    "already open), and run `ordnung autostart enable` again there if Ordnung starts at login.",
+    "With hand-off sync, set the variable the same way on every computer: one with it off removes the words the "
+    "others read, and they read them again once they are in use.",
+)
+#: SPEC: the cut list's "OCR", read today.
+SPEC_OCR_CUT = (
+    "OCR (Ordnung's own reading of a letter; Tesseract's words, for search only, came later: ADR 0024)"
+)
+#: SPEC: what it says of text in pictures.
+SPEC_PICTURES = (
+    "plus `found_in`: `letter`, `scanner_text`, `picture_text`, or `null` without a search)",
+    "`found_in` is the route's own `LetterFoundIn` (`letter`, `scanner_text` or `picture_text`), and "
+    "`LetterDetail` also carries `picture_text_pages` (the pages whose words Ordnung read in the picture, kept for "
+    "search only, never the words; § 8, ADR 0024).",
+    "normalize.py, ocr.py)",
+    "The `ocr` row (*Text in pictures*, right after the web app; ADR 0024) never fails:",
+    "info *Not installed (optional)* with the install line for this system as its fix (the CLI prints an info "
+    "row's fix as an *Optional —* tip)",
+    "info *Turned off (ORDNUNG_OCR=off)*, which wins, and info *Off (Settings → Data → Text in pictures)*",
+    "**Text in pictures** (optional, ADR 0024; `ingest/ocr.py`):",
+    "and *Text in pictures* on (`AppSettings.read_picture_text`, Settings → Data; `ORDNUNG_OCR=off` turns it off "
+    "whatever the switch says, `config.picture_text_off`)",
+    "kept private or held, waiting for Claude or failed; photos, and PDF pages with neither text of their own nor "
+    "a scanner's",
+    "at most 2400 px on its long side and 300 dpi, never enlarged",
+    "with one thread at nice 10 (`BELOW_NORMAL_PRIORITY_CLASS` on Windows), in a private temporary folder, with 120 "
+    "s a page",
+    '`derived/<doc>/picture-text.json` (the scanner text\'s format, `""` for a page with no words)',
+    '`found_in="picture_text"` (the scanner\'s text wins when both match)',
+    "`picture_text` when only the words Ordnung read in its picture did (ADR 0024; the scanner's text wins when "
+    "both match)",
+    "`picture_text_pages`: the pages whose picture text is kept for search only (`[]` while text in pictures is "
+    "off)",
+    f'it says "{PICTURE_TEXT_MATCH}"',
+    'which pages ("in this photo", "in this file", "on pages 1, 2 and 4 of this file")',
+)
+#: docs/architecture.md: what it says of text in pictures.
+ARCHITECTURE_PICTURES = (
+    f"**Text in pictures** (optional, [ADR 0024](decisions/{_ADR_PICTURES.name}))",
+    "`ingest/ocr.py` is the engine",
+    "Only `ingest/worker.py` and `doctor.py` import it.",
+    "`picture_text_due` lists the pages",
+    "`write_picture_text` checks again in a transaction",
+    "`picture_text_matches` and `picture_text_pages` serve the letter routes",
+    "`forget_scan_text_once_read`, which the text stage calls after Claude's reading, removes a page's picture "
+    "text too",
+    "`ORDNUNG_OCR=off` (`config.ocr_turned_off`, read on every call)",
+    "(`forget_all_picture_text`)",
+    "No database row is written, so Ask's fingerprint, the ledger token and the benchmark's inputs stay as they "
+    "were.",
+)
+#: An import of the engine, in any of its forms.
+_IMPORTS_OCR = re.compile(
+    r"^\s*(?:from ordnung\.ingest import .*\bocr\b|from ordnung\.ingest\.ocr |import ordnung\.ingest\.ocr)",
+    re.M,
+)
+
+
+def _slug(heading: str) -> str:
+    """The anchor GitHub gives a Markdown heading."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def _guide_pictures() -> str:
+    """The guide's *Words in photos (optional)*, in Install, with its list, flattened."""
+    return _flat(_install_part("Words in photos (optional)"))
+
+
+def test_text_in_pictures_is_documented_as_optional_and_off_switchable() -> None:
+    """The guide's install lines are the doctor's, per system (its *Not installed (optional)* row, ok, with the
+    line as its fix); the off switch is the one ``config`` reads, the doctor says *Turned off* with it, and start at
+    login and the app-menu launchers record it; docs/privacy.md names ``ORDNUNG_OCR=off`` and
+    ``picture-text.json``; the guide links ADR 0024 and privacy.md's section on it. The guide also says what text
+    in pictures finds and misses (Install's paragraph, the doctor's comment, CI on Linux and on other systems,
+    Limitations replacing "No OCR of its own"), and the decisions' index lists ADR 0024 after 0023."""
+    from ordnung import autostart, config, doctor
+
+    pictures = _guide_pictures()
+    for name, platform in TESSERACT_SYSTEMS.items():
+        line = doctor.tesseract_install(platform)
+        row = doctor.text_in_pictures_check(platform=platform, env={}, find=lambda: None)
+        assert (row.id, row.label, row.status, row.detail) == (
+            "ocr",
+            "Text in pictures",
+            "info",
+            "Not installed (optional)",
+        )
+        assert (
+            row.fix
+            == f"To find photos and scans Claude doesn't read by their words, install Tesseract: {line}"
+        )
+        assert f"- {name}: {line}" in pictures, name
+    off = doctor.text_in_pictures_check(env={config.OCR_SWITCH: "off"})
+    assert (off.status, off.detail, off.fix) == ("info", "Turned off (ORDNUNG_OCR=off)", None)
+    switched = doctor.text_in_pictures_check(read_picture_text=False, env={})
+    assert (switched.status, switched.detail) == ("info", "Off (Settings → Data → Text in pictures)")
+    assert config.picture_text_off(False, env={}) and config.picture_text_off(
+        True, env={config.OCR_SWITCH: "off"}
+    )
+    assert config.OCR_SWITCH in autostart.SWITCHES and shortcut.SWITCHES == autostart.SWITCHES
+    privacy = _privacy_section("Words in pictures (optional)")
+    assert "`ORDNUNG_OCR=off`" in privacy and "`setx ORDNUNG_OCR off`" in privacy
+    assert "`<data dir>/derived/<letter>/picture-text.json`" in privacy
+    assert _ADR_PICTURES_LINK in pictures
+    assert "([how](privacy.md#words-in-pictures-optional))" in pictures
+    for sentence in GUIDE_PICTURES:
+        assert sentence in pictures, sentence
+    line = _command_row("ordnung doctor")
+    assert "text in pictures" in line
+    install = _flat(_section(_guide(), "## Install and run").split("```", 1)[0])
+    assert "CI tests Ordnung on Linux, with a real Tesseract for text in pictures." in install
+    assert (
+        "autostart entries, app-menu shortcuts, backups and text in pictures (looking for Tesseract, which isn't "
+        "installed there)."
+    ) in install
+    limitations = _limitations()
+    for sentence in GUIDE_PICTURES_LIMIT:
+        assert sentence in limitations, sentence
+    for document in (_readme(), _guide()):
+        assert "No OCR of its own" not in document
+    assert "or waiting for Claude, is found only by its name" not in limitations
+    assert _index_row(_ADR_HOUSEHOLD) < _index_row(_ADR_PICTURES)
+
+
+def test_the_off_switch_and_the_file_are_the_ones_the_docs_name() -> None:
+    """docs/privacy.md, ADR 0024 and SPEC against d4-contract: ``ORDNUNG_OCR`` is off with "off", "0", "false" or
+    "no" in any case (read on every call); the words live in ``derived/<doc>/picture-text.json`` beside the
+    scanner's text, with its format and limit, under ``derived/``, which backups and hand-off sync carry."""
+    from ordnung import config
+
+    assert config.OCR_SWITCH == "ORDNUNG_OCR"
+    for value in ("off", "0", "false", "no", " OFF ", "No"):
+        assert config.ocr_turned_off({"ORDNUNG_OCR": value}), value
+    for value in ("", "on", "1", "yes"):
+        assert not config.ocr_turned_off({"ORDNUNG_OCR": value}), value
+    assert not config.ocr_turned_off({})
+    assert scan_text.PICTURE_NAME == "picture-text.json"
+    found = scan_text.path(Path("derived"), "doc_x", name=scan_text.PICTURE_NAME)
+    assert found == Path("derived/doc_x/picture-text.json")
+    assert "derived" in FOLDERS and "derived" in sync.SYNCED_DIRS
+    adr = _adr(_ADR_PICTURES)
+    assert f"at most {scan_text.MAX_PAGE_CHARS:,} characters a page" in adr
+    assert "`ORDNUNG_OCR=off` (also `0`, `false` or `no`, in any case)" in adr
+
+
+def test_the_privacy_page_says_where_picture_text_lives_and_how_to_turn_it_off() -> None:
+    """docs/privacy.md: a row in "At a glance" (``derived/``, with the page images, so in backups and hand-off
+    sync; never to Claude, and nothing sent to read a picture); *Delete means delete*; the section *Words in
+    pictures (optional)*, which README links to; backups and hand-off sync carry the words."""
+    text = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
+    (row,) = [line for line in text.splitlines() if line.startswith("| Text Ordnung read from a picture")]
+    for words in (
+        "`picture-text.json`",
+        SCANNER_TEXT_KEPT,
+        "never to Claude",
+        "nothing is sent anywhere to read a picture",
+        "([below](#words-in-pictures-optional))",
+    ):
+        assert words in row, words
+    assert text.index("| A scanner's text") < text.index("| Text Ordnung read from a picture")
+    assert _slug("Words in pictures (optional)") == "words-in-pictures-optional"
+    assert text.index("\n## Searchable scans\n") < text.index("\n## Words in pictures (optional)\n")
+    section = _privacy_section("Words in pictures (optional)")
+    for sentence in PRIVACY_PICTURES:
+        assert sentence in section, sentence
+    assert f"[ADR 0024](decisions/{_ADR_PICTURES.name})" in section
+    assert "computer only" not in section
+    controls = _privacy_section("Your controls")
+    assert "(and the text a scanner added to it or Ordnung read from it)" in _bullet(
+        controls, "**Delete means delete**"
+    )
+    backups = _privacy_section("Encrypted backups")
+    assert "(with the text a scanner added to a scan and the words Ordnung read in a picture)" in backups
+    sync_section = _privacy_section("Hand-off sync between your computers (optional)")
+    assert (
+        "The text a scanner added to a scan and the words Ordnung read in a picture travel with the page images."
+    ) in sync_section
+
+
+def test_adr_0024_says_found_not_read_and_its_limits_are_the_engine_s() -> None:
+    """ADR 0024 (numbered after 0023): the principle of ADR 0020 for words Ordnung reads itself, what it decided,
+    rejected and accepts; the limits it states are ``ingest/ocr.py``'s (d4-contract's constants)."""
+    from ordnung.ingest import ocr
+
+    text = _ADR_PICTURES.read_text(encoding="utf-8")
+    assert text.startswith("# ADR 0024 — Words Ordnung reads in a picture are for finding, not reading\n")
+    assert "**Status:** accepted" in text
+    assert sorted(p.name for p in _ADR_PICTURES.parent.glob("0024-*")) == [_ADR_PICTURES.name]
+    adr = _adr(_ADR_PICTURES)
+    version = ".".join(str(part) for part in ocr.MIN_VERSION)
+    for words in (
+        "## Context",
+        "## Principle",
+        "## Decision",
+        "## Rejected",
+        "## Consequences and known limits",
+        "[ADR 0020](0020-a-scanner-s-text-is-for-finding-not-reading.md)",
+        f"Tesseract {version} or newer",
+        f"at most {ocr.PICTURE_LONG_SIDE} px on its long side and {ocr.MAX_DPI} dpi, never enlarged",
+        f"`-l {'+'.join(ocr.LANGUAGES)}`",
+        f"one thread (`OMP_THREAD_LIMIT=1`), nice {ocr.NICENESS} (`BELOW_NORMAL_PRIORITY_CLASS` on Windows)",
+        f"{ocr.PAGE_TIMEOUT_S:.0f} seconds a page",
+        "a private temporary folder",
+        '`found_in="picture_text"`',
+        f"*{PICTURE_TEXT_MATCH}*",
+        "Only `ingest/worker.py` and `doctor.py` import the engine",
+        "`LetterFoundIn`",
+        "`LetterDetail.picture_text_pages`",
+        "**A Settings switch or a Health field:**",
+        "**macOS Vision or Windows.Media.Ocr:**",
+        "**Bundling Tesseract, or `pytesseract` or `tesserocr`:**",
+        "**Reading every letter, or giving Claude the words to save tokens:**",
+        "**The `pages` table or the search indexes:**",
+        "**Showing the words, or a snippet of them:**",
+        "A computer still on 0.2.0",
+        "The benchmark's inputs and Ask's are unchanged",
+    ):
+        assert words in adr, words
+    assert "computer only" not in adr
+    assert (ocr.PICTURE_LONG_SIDE, ocr.MAX_DPI, ocr.NICENESS, ocr.LANGUAGES) == (
+        2400,
+        300,
+        10,
+        ("deu", "eng"),
+    )
+
+
+def test_the_spec_and_architecture_describe_text_in_pictures() -> None:
+    """SPEC (the cut list, the layout, the route-local models, the doctor, the text stage, the API and the web
+    app) and docs/architecture.md against d4-contract's routes: ``found_in`` may say ``picture_text``
+    (``LetterFoundIn``; ``models.SearchFoundIn`` is gone) and the letter's page names ``picture_text_pages``; the
+    Settings switch and the variable; no module but the worker and the doctor imports the engine."""
+    from typing import get_args
+
+    from ordnung import models
+    from ordnung.api.routes import documents
+
+    assert set(get_args(documents.LetterFoundIn)) == {"letter", "scanner_text", "picture_text"}
+    assert not hasattr(models, "SearchFoundIn")
+    assert models.AppSettings().read_picture_text is True
+    assert "picture_text_pages" in documents.LetterDetail.model_fields
+    assert "picture_text_pages" not in models.DocumentDetail.model_fields
+    spec = _spec()
+    assert spec.count(SPEC_OCR_CUT) == 1
+    for words in SPEC_PICTURES:
+        assert words in spec, words
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    for words in ARCHITECTURE_PICTURES:
+        assert words in architecture, words
+    package = ROOT / "src" / "ordnung"
+    importers = {
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*.py")
+        if _IMPORTS_OCR.search(path.read_text("utf-8"))
+    }
+    assert importers <= {"ingest/worker.py", "doctor.py"}, importers
+
+
+def test_contributing_says_how_to_run_the_pictures_spec() -> None:
+    """CONTRIBUTING: ``ORDNUNG_E2E_OCR=on make e2e`` with Tesseract installed, as CI's end-to-end job
+    (``web/e2e/env.ts``); every pytest runs with ``ORDNUNG_OCR=off`` (``tests/conftest.py``)."""
+    contributing = _flat((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
+    assert "ORDNUNG_E2E_OCR=on make e2e" in contributing
+    assert (
+        "Every test runs with `ORDNUNG_OCR=off` (`tests/conftest.py`), so a Tesseract installed on your computer "
+        "reads none of their letters; the engine's tests use a fake one (`tests/fake_tesseract.py`)."
+    ) in contributing
+    env_ts = (ROOT / "web" / "e2e" / "env.ts").read_text(encoding="utf-8")
+    assert 'process.env.ORDNUNG_E2E_OCR === "on"' in env_ts
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+    assert 'monkeypatch.setenv(OCR_SWITCH, "off")' in conftest
+    assert (ROOT / "tests" / "fake_tesseract.py").is_file()
+
+
+def test_the_engine_store_and_worker_are_what_the_docs_say() -> None:
+    """docs/architecture.md, SPEC and ADR 0024 against d4-ocr-engine, d4-ocr-store-worker and d4-ocr-doctor-ci:
+    the store's methods, the worker's start delay and its look every five minutes, the engine finding nothing
+    while turned off, and the doctor's row right after the web app."""
+    from ordnung import config, doctor
+    from ordnung.ingest import ocr
+
+    for name in (
+        "picture_text_due",
+        "write_picture_text",
+        "picture_text_matches",
+        "picture_text_pages",
+        "picture_text_stale",
+        "forget_all_picture_text",
+        "forget_scan_text_once_read",
+    ):
+        assert callable(getattr(Store, name, None)), name
+    assert worker.CATCH_UP_DELAY_S == 30 and worker.PICTURES_POLL_S == 300
+    assert "every five minutes" in _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    assert ocr.find(refresh=True, env={config.OCR_SWITCH: "off"}) is None
+    checks = inspect.getsource(doctor.local_checks)
+    assert (
+        checks.index("web_ui_check()")
+        < checks.index("text_in_pictures_check(")
+        < checks.index("data_dir_check(")
+    )
+
+
+def test_the_pages_say_what_the_docs_quote_about_pictures() -> None:
+    """The line and the note the CHANGELOG, the privacy page, SPEC and ADR 0024 quote are the web app's own
+    (d4-ocr-web)."""
+    web = ROOT / "web" / "src"
+    copy = (web / "lib" / "copy.ts").read_text(encoding="utf-8")
+    assert f'PICTURE_TEXT_MATCH = "{PICTURE_TEXT_MATCH}"' in copy
+    footer = _flat((web / "features" / "document" / "DocumentFooter.tsx").read_text(encoding="utf-8"))
+    assert "Ordnung read the words ${where} itself, " + PICTURE_TEXT_NOTE in footer
+    for where in ('"in this photo"', '"in this file"', "of this file`"):
+        assert where in footer, where
+    assert "Ordnung read the words in this photo itself, " + PICTURE_TEXT_NOTE in _adr(_ADR_PICTURES)
+
+
+# --------------------------------------------------------------------------------------------------
+# Ask and the Ideas say whose it is, Ask follows For taxes and knows how dates repeat, a Text in
+# pictures switch, doctor info rows: README, the CHANGELOG, docs/privacy.md, SPEC, docs/architecture.md,
+# CONTRIBUTING and ADRs 0022 to 0025
+# --------------------------------------------------------------------------------------------------
+
+
+def test_the_docs_say_whose_a_number_an_idea_and_a_date_is() -> None:
+    """SPEC (My numbers, Ask, the Ideas, the calendar, the notification, the Timeline, the API), docs/privacy.md
+    (My numbers, reminders, calendar sync, other Claude clients) and docs/architecture.md against the code."""
+    spec = _spec()
+    for words in (
+        "A letter is someone's of the household only when the person filed it for them (`household.filed`, ADR "
+        "0023): its numbers and identity documents go under that person (`NumbersPage.household`; the label rule "
+        "still comes first, and whom a letter is addressed to is never read)",
+        "`get_profile` adds `household` (each person's id and name as typed, with the letters the person filed for "
+        "them, newest first, at most 50) and `household_note`",
+        "`get_document` adds `filed_for`",
+        "Private letters are left out, and `household_note` says whose a private letter is isn't known",
+        "every person those name is under `household`, by id and name alone when the answer has no numbers of "
+        "theirs",
+        "`repeats`, `following_due_date`, `replaced_by` and `replaced_from_month`",
+        '`tax_choice`: "The person marked this letter for taxes themselves." or "The person took this letter off '
+        'their letters for taxes."',
+        "**Whose an Idea is** (`triggers.named`):",
+        "are filed for one person of the household and none is kept private (`Ledger.idea_member`, "
+        '`Ledger.named_member`: an Idea\'s title reaches Claude) starts "For Alex Rivera: …"',
+        "never `tax_documents`, `calendar_outdated`, `student_permit_info`, `moved_house`, `sender_land` or "
+        "`contract_cancel_window`",
+        'a letter filed for someone of the household names them after the symbol ("⌛ Alex Rivera: Passport '
+        'expires"',
+        "Full puts the name of the person of the household a to-do's letter is filed for in front of its title",
+        "`numbers` (GET: My numbers, a `NumbersPage`",
+        "A date from a letter filed for someone in the household starts its second line with *For Alex Rivera ·*",
+        "at the start of its Coming up and recent letters rows — never a contract's action, though it comes from a "
+        "letter (its decision is the person's, ADR 0025); Today has no filter for it",
+        "the first tab is **People** once someone of the household has numbers or documents",
+    ):
+        assert words in spec, words
+    assert mcp_server.TAX_MARKED_BY_PERSON == "The person marked this letter for taxes themselves."
+    assert mcp_server.TAX_UNMARKED_BY_PERSON == "The person took this letter off their letters for taxes."
+    assert mcp_server.MAX_HOUSEHOLD_LETTERS == 50
+    assert triggers.NEVER_NAMED == {
+        "tax_documents",
+        "calendar_outdated",
+        "student_permit_info",
+        "moved_house",
+        "sender_land",
+        "contract_cancel_window",
+    }
+    numbers = _privacy_section("My numbers")
+    assert (
+        "A number on a letter you filed for someone of your household is listed under *About* them instead"
+    ) in numbers
+    reminders = _privacy_section("Reminders while Ordnung is closed")
+    assert "a to-do of a letter filed for someone of your household after that person's name" in reminders
+    calendar = _privacy_section("Calendar sync (optional)")
+    assert "the name of the person of your household its letter is filed for" in calendar
+    clients = _privacy_section("Using Ordnung from Claude Desktop or Claude Code")
+    assert "the people of your household with the letters you filed for each" in clients
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    for words in (
+        "Whose a letter is (`household.filed`) decides whose its numbers are",
+        f"[ADR 0025](decisions/{_ADR_WHOSE.name})",
+        "Ask's tools read the household only through `household.ask_view` and `Ledger.household_filed`",
+    ):
+        assert words in architecture, words
+
+
+def test_the_docs_describe_the_switch_and_the_info_rows() -> None:
+    """SPEC (settings, health, the doctor, the API and Settings → Data), ADR 0024's amendment, ADR 0022's note,
+    docs/privacy.md and docs/architecture.md against the Text in pictures switch and the doctor's info rows."""
+    from typing import get_args
+
+    from ordnung import doctor, models
+    from ordnung.sync import KEPT_WHEN_ABSENT, SYNCED_SETTINGS
+
+    assert "read_picture_text" in SYNCED_SETTINGS and KEPT_WHEN_ABSENT == (
+        "read_picture_text",
+        "second_check",
+    )
+    assert set(get_args(models.PictureTextState)) == {
+        "reading",
+        "off",
+        "off_by_variable",
+        "not_installed",
+        "not_usable",
+    }
+    assert doctor.OFF_IN_SETTINGS == "Off (Settings → Data → Text in pictures)"
+    spec = _spec()
+    for words in (
+        "`AppSettings.read_picture_text: bool = True`",
+        "`Health.picture_text` (`PictureTextStatus`: `state` — `reading`, `off`, `off_by_variable`, "
+        "`not_installed`, `not_usable` —, `detail`, `fix`; `null` for a phone)",
+        "`CheckStatus` is `ok | info | warn | fail`",
+        "an `info` row is neither ok nor a problem",
+        "on Windows an info row that says where to look (`doctor.WINDOWS_ENCRYPTION`",
+        "`KEPT_WHEN_ABSENT`",
+        "reads the default (on) until its next pull, and its push leaves the field out too, so it never turns the "
+        "switch back on elsewhere",
+        "**Text in pictures** (`#set-data-picture-text`",
+        "a save's toast says pictures are read only where Tesseract reads them, else points to that line",
+        "`settings` (GET/PUT) takes `read_picture_text`",
+    ):
+        assert words in spec, words
+    adr = _adr(_ADR_PICTURES)
+    assert "## Amended in 0.4.0" in adr
+    amended = adr.split("## Amended in 0.4.0", 1)[1]
+    for words in (
+        "**A switch in Settings.**",
+        "`ORDNUNG_OCR=off` still wins",
+        "`KEPT_WHEN_ABSENT`",
+        "pushes it without the field too, so its default never overwrites the other's choice",
+        "**Info rows.**",
+    ):
+        assert words in amended, words
+    assert "and `models.py` stays as it is (a digest file)" not in adr
+    # since 0.4.0 the code digest covers every Python file of the package, not models.py among a few
+    assert "every Python file of the package" in _flat(adr)
+    privacy = _privacy_section("Words in pictures (optional)")
+    assert "Settings → Data → *Text in pictures*" in privacy
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    assert "`IngestWorker.picture_text_changed`" in architecture
+    assert "`config.picture_text_off`" in architecture
+
+
+def test_contributing_says_when_a_recording_is_needed_and_how_to_record() -> None:
+    """CONTRIBUTING: the digest files and the recordings (a code digest keys only the local cache and a new
+    results file's fingerprint; a recording is needed when a request changes), and how to record (own venv, no
+    ``ORDNUNG_CLAUDE_MODEL``, one recorder, ``--no-serve``, a run never writes the report, replay and audit
+    after); SPEC's recording command has ``--no-serve``; the flags exist."""
+    contributing = _flat((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
+    for words in (
+        "**Digest files and recordings.**",
+        "`_code_digest` in `evals/conditions.py`",
+        "keys only your local prediction cache and the fingerprint written into a new results file",
+        "A recording is needed only when what is sent changes",
+        "**Recording, when it is time.**",
+        "its own virtual environment",
+        "`ORDNUNG_CLAUDE_MODEL` unset",
+        "one recorder at a time",
+        "`ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`",
+        "a benchmark run writes its results file and never `docs/evals.md`",
+        # since 0.4.0 the digest is every Python file of the package and of the runner, not a list of files
+        "every Python file of `src/ordnung` and the runner's own `evals/*.py`",
+        # the harness (evals/harness.py): a budget, waiting, repeats, the ledger, the lock and the cache
+        "`--max-cost-usd`",
+        "`--wait-on-limit`",
+        "`--repeat N`",
+        "`ledger.jsonl`",
+        "`python -m evals.harness unlock`",
+        "reads the prediction cache only with `--resume`",
+        # a recording is built for the day it is recorded
+        "built for the day it is recorded",
+        "`--allow-another-today`",
+    ):
+        assert words in contributing, words
+    assert "(`models.py`, `llm/schemas.py`" not in contributing  # the list it hashed until 0.4.0
+    assert "Recording: `ORDNUNG_RECORD=1 ordnung demo --live --rebuild --no-serve`." in _spec()
+    cli = (ROOT / "src" / "ordnung" / "cli.py").read_text(encoding="utf-8")
+    assert '"--serve/--no-serve"' in cli
+
+
+def test_the_readme_sends_a_newcomer_to_the_signed_in_link_not_a_bare_address() -> None:
+    """A bare ``http://127.0.0.1:<port>`` only shows "Please open Ordnung from its link" (the server wants its
+    token), so README names none, and neither do the commands of the guide's Install and run, which the README's
+    "Your own letters" sends a newcomer to. README's install block holds the commands alone, which fit a phone's
+    width, and the bullets above it say what each does and that it opens the browser signed in."""
+    readme = _readme()
+    assert "http://127.0.0.1" not in readme
+    commands = _section(_guide(), "## Install and run").split("```bash", 1)[1].split("```", 1)[0]
+    assert "http://127.0.0.1" not in commands
+    lines = readme.splitlines()
+    assert "ordnung demo" in lines and "ordnung serve" in lines
+    install = _flat(_section(readme, "## Install and run"))
+    assert "`ordnung demo` opens a sample life" in install
+    assert "**Your own letters:** `ordnung serve`," in install
+    assert "Each command opens your browser, signed in." in install
+
+
+def test_the_demo_port_in_the_docs_is_the_one_ordnung_demo_uses() -> None:
+    """SPEC §15's lines for ``serve`` and ``demo`` name ``ordnung demo``'s own port (``server.DEMO_PORT``), so the
+    demo runs beside Ordnung, which keeps ``server.DEFAULT_PORT``."""
+    from ordnung.server import DEFAULT_PORT, DEMO_PORT
+
+    assert DEMO_PORT != DEFAULT_PORT
+    commands = _spec().split("## 15. CLI", 1)[1].split(" ## ", 1)[0]
+    serve = commands.split("- `serve` — ", 1)[1].split(" - `", 1)[0]
+    demo = commands.split("- `demo` — ", 1)[1].split(" - `", 1)[0]
+    assert f"`127.0.0.1:{DEFAULT_PORT}`" in serve and f"`127.0.0.1:{DEMO_PORT}`" in demo
+
+
+def test_spec_says_what_a_checked_letter_gets_back() -> None:
+    """SPEC §21 "Scam checks": a flagged letter's dates show on its page and in the warning, and *I checked —
+    it's genuine* brings its reminders back while the letter shows the same signs, never a GiroCode
+    (``Ledger.shows_scam_signs``, ``Ledger.scam_checked``; ADR 0012)."""
+    scam = _spec().split("**Scam checks (code, not model).**", 1)[1].split("**GiroCode (EPC-QR).**", 1)[0]
+    for words in (
+        "A letter with scam signs has its to-dos set aside (`Ledger.is_set_aside`",
+        "its dates still show on its page",
+        'and in the warning ("It asks you to act by …")',
+        "*I checked — it's genuine* dismisses the warning",
+        "(`Ledger.scam_checked`), its to-dos count again",
+        "but never get a GiroCode (ADR 0012)",
+        "A new sign makes a new warning and sets them aside again.",
+    ):
+        assert words in scam, words
+    assert hasattr(Ledger, "shows_scam_signs") and hasattr(Ledger, "scam_checked")
+
+
+def test_the_docs_say_a_checked_letter_is_back_in_the_notification_and_ask() -> None:
+    """docs/privacy.md's morning notification, the architecture's answer check and SPEC's moving checklist leave
+    out a letter with scam signs only until the person checks it (``Ledger.shows_scam_signs``):
+    ``desktop.today_things``, Ask's citations and ``moving.who_to_tell`` read it."""
+    privacy = _flat((ROOT / "docs" / "privacy.md").read_text(encoding="utf-8"))
+    assert (
+        "Letters with scam signs are never in it, until you check one with the sender and press "
+        "*I checked — it's genuine*." in privacy
+    )
+    architecture = _flat((ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"))
+    assert "never a record with scam signs the person hasn't checked" in architecture
+    assert "never from a letter with scam signs the person hasn't checked" in _flat(_spec())
+    sources = [ROOT / "src" / "ordnung" / part for part in ("notify/desktop.py", "secretary/moving.py")]
+    assert all("scam_reasons(" not in path.read_text(encoding="utf-8") for path in sources)
+
+
+#: The pages whose recording commands are instructions to follow now (the decision records keep the commands of
+#: their day).
+_RECORDING_PAGES = ("README.md", "docs/guide.md", "CONTRIBUTING.md", "docs/evals.md", "evals/README.md")
+
+
+def _live_commands() -> list[tuple[str, str, list[str]]]:
+    """Every published ``python -m evals.run … --live …`` command: (page, module, its arguments)."""
+    import shlex
+
+    found = []
+    for page in _RECORDING_PAGES:
+        text = (ROOT / page).read_text(encoding="utf-8")
+        for match in re.finditer(r"python -m (evals\.run)((?: [^`\n#]*)?)", text):
+            args = shlex.split(match.group(2))
+            if "--live" in args or "--refresh" in args:
+                found.append((page, match.group(1), args))
+    return found
+
+
+def test_every_published_recording_command_is_one_the_harness_accepts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A recording made after the code freeze is built for the day it is recorded, and a live run refuses a set
+    pinned to another day: a command the project publishes must not be one the
+    harness refuses, on any day. The development sets are pinned to their own days, so their recording commands
+    say --allow-another-today (a re-recording in the open)."""
+    from datetime import UTC, datetime
+
+    from evals import harness
+    from evals import run as eval_run
+    from evals.records import load_manifest
+
+    monkeypatch.setattr(harness, "_now", lambda: datetime(2027, 3, 3, 9, tzinfo=UTC))  # no letter's day
+    commands = _live_commands()
+    assert {module for _, module, _ in commands} == {"evals.run"}, commands
+    manifest = load_manifest(eval_run.MANIFEST_PATH)
+    for page, _, args in commands:
+        config = eval_run.config_from_args(eval_run.build_parser().parse_args(args))
+        entries = [entry for entry in manifest if config.split is None or entry.split == config.split]
+        try:
+            eval_run.recording_day(config, entries)
+        except harness.HarnessError as exc:
+            pytest.fail(f"{page}: python -m evals.run {' '.join(args)} is refused: {exc}")
+
+
+#: What privacy.md says hidden text in a PDF looks like → the cases of tests/test_text.py's ``NO_INK`` that hold
+#: each of them.
+_HIDDEN_TEXT_CLAIMS = {
+    "covered": ["covered by a white rectangle", "covered, with a visible line drawn over the cover"],
+    "transparent": ["fill alpha 0"],
+    "clipped away": ["clipped away"],
+    "in a layer that is off": ["optional content off"],
+    "a cover or clip that leaves a sliver of it": [
+        "covered except a 0.7 pt strip at the baseline",
+        "clipped to a 0.7 pt strip at the baseline",
+    ],
+}
+
+
+def _no_ink_cases() -> set[str]:
+    """The names of tests/test_text.py's ``NO_INK`` constructions, read from its source."""
+    tree = ast.parse((ROOT / "tests" / "test_text.py").read_text(encoding="utf-8"))
+    [value] = [
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "NO_INK" for t in node.targets)
+    ]
+    assert isinstance(value, ast.Dict)
+    return {key.value for key in value.keys if isinstance(key, ast.Constant) and isinstance(key.value, str)}
+
+
+def test_the_hidden_text_check_is_documented_as_one_layer_with_what_its_tests_hold() -> None:
+    """The ink check on a PDF's text layer can't be complete (a sender who works at it can draw text a person
+    doesn't see that still counts as shown): privacy.md and architecture.md say it is one layer, not a
+    guarantee, and that such text is then read as printed. Each kind of hidden text privacy.md names is a
+    construction tests/test_text.py holds as hidden on every page placement."""
+    privacy = _doc("docs/privacy.md")
+    assert "Hidden (invisible) text that Ordnung finds in a PDF is removed" in privacy
+    assert "it is one layer, not a guarantee. A sender who works at it can still hide text from it" in privacy
+    assert "such text is then read as if it were printed" in privacy
+    assert "one layer, not a guarantee: a sender who works at it can still hide text" in _doc(
+        "docs/architecture.md"
+    )
+    module = _flat(inspect.getdoc(importlib.import_module("ordnung.ingest.text")) or "")
+    assert "This check is one layer, not a guarantee" in module
+    cases = _no_ink_cases()
+    for phrase, constructions in _HIDDEN_TEXT_CLAIMS.items():
+        assert phrase in privacy, phrase
+        assert set(constructions) <= cases, constructions
+    for absolute in ("always removed", "however it is hidden", "every hidden text"):
+        assert absolute not in privacy and absolute not in module, absolute
+
+
+def test_no_page_promises_that_hidden_text_in_a_pdf_is_always_found() -> None:
+    """The guide, the spec and the text layer's docstring speak of the hidden
+    text Ordnung *finds*, as one layer: text the check misses is read as printed, so it is neither shown nor
+    kept from the model. No page says text hidden in a PDF is shown, never followed."""
+    guide, spec = _doc("docs/guide.md"), _doc("docs/SPEC.md")
+    assert (
+        "Hidden text Ordnung finds in a PDF is kept from the AI and shown; instructions aimed at an AI"
+        in guide
+    )
+    assert (
+        "hidden text it finds is excluded from the prompt and raises a red banner; one layer, not a guarantee"
+        in spec
+    )
+    module = _flat(inspect.getdoc(importlib.import_module("ordnung.ingest.text")) or "")
+    assert "the ink the page shows there (fake bold)" in module
+    for name in ("README.md", "SECURITY.md", "docs/guide.md", "docs/privacy.md", "docs/architecture.md"):
+        assert "hidden in a PDF is shown" not in _doc(name), name
+    assert "invisible text is excluded from the prompt" not in spec

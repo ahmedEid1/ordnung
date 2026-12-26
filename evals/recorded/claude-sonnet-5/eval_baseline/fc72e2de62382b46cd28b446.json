@@ -1,0 +1,79 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"701f762de23e3848cc582c6b711413a01f0cd9e50477bab87affc8762733ad4a\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:17:37+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Zentralstelle für grenzüberschreitende Verkehrsbußgelder\",\"document_date\":\"2026-12-16\",\"references\":[{\"label\":\"Vorgang\",\"value\":\"ZGV-IT-2026-448190\"},{\"label\":\"Kennzeichen\",\"value\":\"PIR-WK 418\"},{\"label\":\"Verwendungszweck\",\"value\":\"ZGV-IT-2026-448190\"}],\"amounts\":[85,39,124],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay demanded fine and processing fee\",\"quote\":\"zahlbar bis zum 23.12.2026\",\"computation\":\"The letter prints a fixed calendar date for payment ('zahlbar bis zum 23.12.2026'), so no period calculation is needed; the due date is simply that printed date.\",\"due_date\":\"2026-12-23\",\"confidence\":\"high\",\"amount\":124}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"Strong scam indicators: the letter offers payment via voucher/gift cards sent by e-mail, a payment method no legitimate German or EU authority ever requests.\",\"The designated recipient IBAN (LV72 MALV...) is a private Latvian company account ('ZGV Collections SIA'), not a public authority account; legitimate cross-border enforcement of foreign traffic fines against German residents is normally handled by the German Bundesamt für Justiz, not by a private firm abroad.\",\"The threatened consequences ('Fahrverbot in allen Mitgliedstaaten', account seizure) are exaggerated and do not match the actual legal framework for collecting a foreign Verwarnungsgeld (minor warning fine) of this size, which is a typical pressure tactic used in fake fine-collection scams.\",\"No legal-remedy instructions (Rechtsbehelfsbelehrung) are given at all, which is unusual for a genuine administrative payment demand and is itself suspicious.\",\"The sender's contact details (generic email address, only a phone number, PO-style Riga address) do not match the format of an official EU/German enforcement body letterhead.\",\"The person should independently verify this claim (e.g. via the Bundesamt für Justiz or local police) before paying anything, and under no circumstances send voucher/gift-card codes.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Zentralstelle für grenzüberschreitende Verkehrsbußgelder",
+      "document_date": "2026-12-16",
+      "references": [
+        {
+          "label": "Vorgang",
+          "value": "ZGV-IT-2026-448190"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "PIR-WK 418"
+        },
+        {
+          "label": "Verwendungszweck",
+          "value": "ZGV-IT-2026-448190"
+        }
+      ],
+      "amounts": [
+        85,
+        39,
+        124
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay demanded fine and processing fee",
+          "quote": "zahlbar bis zum 23.12.2026",
+          "computation": "The letter prints a fixed calendar date for payment ('zahlbar bis zum 23.12.2026'), so no period calculation is needed; the due date is simply that printed date.",
+          "due_date": "2026-12-23",
+          "confidence": "high",
+          "amount": 124
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "Strong scam indicators: the letter offers payment via voucher/gift cards sent by e-mail, a payment method no legitimate German or EU authority ever requests.",
+        "The designated recipient IBAN (LV72 MALV...) is a private Latvian company account ('ZGV Collections SIA'), not a public authority account; legitimate cross-border enforcement of foreign traffic fines against German residents is normally handled by the German Bundesamt für Justiz, not by a private firm abroad.",
+        "The threatened consequences ('Fahrverbot in allen Mitgliedstaaten', account seizure) are exaggerated and do not match the actual legal framework for collecting a foreign Verwarnungsgeld (minor warning fine) of this size, which is a typical pressure tactic used in fake fine-collection scams.",
+        "No legal-remedy instructions (Rechtsbehelfsbelehrung) are given at all, which is unusual for a genuine administrative payment demand and is itself suspicious.",
+        "The sender's contact details (generic email address, only a phone number, PO-style Riga address) do not match the format of an official EU/German enforcement body letterhead.",
+        "The person should independently verify this claim (e.g. via the Bundesamt für Justiz or local police) before paying anything, and under no circumstances send voucher/gift-card codes."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3817,
+      "cache_read_tokens": 9472,
+      "cache_creation_tokens": 4922,
+      "cost_usd": 0.0597604,
+      "duration_ms": 37901,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

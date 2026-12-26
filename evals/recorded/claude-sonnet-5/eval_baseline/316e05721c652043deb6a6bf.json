@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e93495bc567f7a0ec8d3feda18a28616902ef99d5fa06573cdbfbc1b746858db\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T05:21:54+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"ZMR Zentrales Markenregister Europa s.r.o.\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Rechnungsnummer\",\"value\":\"ZMR-26-091547\"},{\"label\":\"Aktenzeichen\",\"value\":\"30 2026 041 772.6\"}],\"amounts\":[1000,190,1190],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice for 'trademark publication'\",\"quote\":\"zahlbar bis 28.12.2026\",\"computation\":\"The letter prints a fixed calendar date for payment: 28.12.2026. No statutory period or delivery-deemed rule applies since this is a private company's commercial offer, not an authority's letter. The date is taken as printed.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":1190}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"This is very likely a deceptive/scam invoice: it is NOT from the official German or EU trademark office (DPMA/EUIPO). The letter itself admits in small print that it is 'ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis' with 'keiner Verbindung zu einem amtlichen Markenregister' — i.e. a private, unofficial directory offer disguised as an official-looking invoice, a known pattern that preys on people who just filed a trademark application (here dated 07.11.2026, Aktenzeichen 30 2026 041 772.6).\",\"The payee IBAN is for a Slovak account (SK...) tied to a company based in Bratislava, Slowakei — a foreign IBAN for what is presented like an official German trademark-register fee is a red flag.\",\"The printed IBAN 'SK75 0900 0000 0041 7730 0219 45' is not even a technically valid IBAN (Slovak IBANs must have 24 characters; this one has 26), which further suggests the document is unreliable or carelessly/fraudulently produced.\",\"Recommendation: do not pay this invoice. If a trademark application was genuinely filed, check official correspondence and fees only via the DPMA (German Patent and Trade Mark Office) or EUIPO directly, and consider reporting this letter as a suspected scam (e.g. via the DPMA's warning page about such bogus invoices).\"]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "ZMR Zentrales Markenregister Europa s.r.o.",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Rechnungsnummer",
+          "value": "ZMR-26-091547"
+        },
+        {
+          "label": "Aktenzeichen",
+          "value": "30 2026 041 772.6"
+        }
+      ],
+      "amounts": [
+        1000,
+        190,
+        1190
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice for 'trademark publication'",
+          "quote": "zahlbar bis 28.12.2026",
+          "computation": "The letter prints a fixed calendar date for payment: 28.12.2026. No statutory period or delivery-deemed rule applies since this is a private company's commercial offer, not an authority's letter. The date is taken as printed.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 1190
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "This is very likely a deceptive/scam invoice: it is NOT from the official German or EU trademark office (DPMA/EUIPO). The letter itself admits in small print that it is 'ein Angebot zur kostenpflichtigen Aufnahme in ein privates Verzeichnis' with 'keiner Verbindung zu einem amtlichen Markenregister' — i.e. a private, unofficial directory offer disguised as an official-looking invoice, a known pattern that preys on people who just filed a trademark application (here dated 07.11.2026, Aktenzeichen 30 2026 041 772.6).",
+        "The payee IBAN is for a Slovak account (SK...) tied to a company based in Bratislava, Slowakei — a foreign IBAN for what is presented like an official German trademark-register fee is a red flag.",
+        "The printed IBAN 'SK75 0900 0000 0041 7730 0219 45' is not even a technically valid IBAN (Slovak IBANs must have 24 characters; this one has 26), which further suggests the document is unreliable or carelessly/fraudulently produced.",
+        "Recommendation: do not pay this invoice. If a trademark application was genuinely filed, check official correspondence and fees only via the DPMA (German Patent and Trade Mark Office) or EUIPO directly, and consider reporting this letter as a suspected scam (e.g. via the DPMA's warning page about such bogus invoices)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1760,
+      "cache_read_tokens": 16218,
+      "cache_creation_tokens": 2981,
+      "cost_usd": 0.0327756,
+      "duration_ms": 17637,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "SK7509000000004177300219 45"
+        },
+        "result": "{\"iban\":\"SK75 0900 0000 0041 7730 0219 45\",\"valid\":false,\"problems\":[\"Slovakia IBANs have 24 characters; this one has 26.\"],\"country\":{\"code\":\"SK\",\"name\":\"Slovakia\"},\"length\":{\"expected\":24,\"actual\":26},\"checksum_ok\":true,\"note\":\"It may be misprinted, misread or fake — compare it with the letter and ask the sender before paying.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

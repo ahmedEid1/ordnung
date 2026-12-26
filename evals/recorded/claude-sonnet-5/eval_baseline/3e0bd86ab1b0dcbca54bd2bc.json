@@ -1,0 +1,80 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"cdcdc0a434ae55e38111edd0ac451b723f37d1006a09e2445f7076d8ff42e92e\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T07:10:22+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Basaltkiez\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-3318462-0-4\"}],\"amounts\":[1284.5,37.62,51,146.92,20,1540.04],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay the total amount claimed (or object instead)\",\"quote\":\"Sie haben zwei Wochen, gerechnet ab dem Tag der Zustellung.\",\"computation\":\"The letter states an Ersatzzustellung (substitute service) occurred on Tuesday, 22.12.2026, at the business premises, with the carrier noting the date on the envelope ('der Zusteller hat das Datum auf dem Umschlag vermerkt'). This is a stated formal delivery day, which under the rules for formally served court documents counts exactly as written, with no days added and no weekend shift of the delivery day itself. Under §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 222 Abs. 1 ZPO), the two-week period for a Mahnbescheid (§ 692 Abs. 1 Nr. 3, § 694 ZPO) begins the day after service (23.12.2026) and ends two weeks later on the same weekday: Tuesday, 05.01.2027. That day is not a Saturday, Sunday or public holiday in Berlin (the court's seat), so no shift under § 222 Abs. 2 ZPO / § 193 BGB is needed. Final day: 05.01.2027.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":1540.04},{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) with the court using the enclosed form\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.\",\"computation\":\"Same two-week period as the payment obligation above, running from the stated Ersatzzustellung on Tuesday, 22.12.2026: period starts 23.12.2026 and ends two weeks later on Tuesday, 05.01.2027 (§§ 187, 188 BGB, § 222 ZPO), not falling on a weekend or Berlin public holiday, so no further shift applies.\",\"due_date\":\"2027-01-05\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The underlying claim was not checked by the court ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.'); this is a standard automated Mahnbescheid and does not confirm the debt is valid — verify the invoices FB-7713 and FB-7790 before paying or ignoring this.\",\"If no payment is made and no Widerspruch is filed in time, the creditor can request a Vollstreckungsbescheid (enforcement order) allowing seizure of the business account or cash takings.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Basaltkiez",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-3318462-0-4"
+        }
+      ],
+      "amounts": [
+        1284.5,
+        37.62,
+        51,
+        146.92,
+        20,
+        1540.04
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay the total amount claimed (or object instead)",
+          "quote": "Sie haben zwei Wochen, gerechnet ab dem Tag der Zustellung.",
+          "computation": "The letter states an Ersatzzustellung (substitute service) occurred on Tuesday, 22.12.2026, at the business premises, with the carrier noting the date on the envelope ('der Zusteller hat das Datum auf dem Umschlag vermerkt'). This is a stated formal delivery day, which under the rules for formally served court documents counts exactly as written, with no days added and no weekend shift of the delivery day itself. Under §§ 187 Abs. 1, 188 Abs. 2 BGB (via § 222 Abs. 1 ZPO), the two-week period for a Mahnbescheid (§ 692 Abs. 1 Nr. 3, § 694 ZPO) begins the day after service (23.12.2026) and ends two weeks later on the same weekday: Tuesday, 05.01.2027. That day is not a Saturday, Sunday or public holiday in Berlin (the court's seat), so no shift under § 222 Abs. 2 ZPO / § 193 BGB is needed. Final day: 05.01.2027.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": 1540.04
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) with the court using the enclosed form",
+          "quote": "Halten Sie sie ganz oder zum Teil für unbegründet, teilen Sie dem Gericht in derselben Zeit mit, in welchem Umfang Sie widersprechen.",
+          "computation": "Same two-week period as the payment obligation above, running from the stated Ersatzzustellung on Tuesday, 22.12.2026: period starts 23.12.2026 and ends two weeks later on Tuesday, 05.01.2027 (§§ 187, 188 BGB, § 222 ZPO), not falling on a weekend or Berlin public holiday, so no further shift applies.",
+          "due_date": "2027-01-05",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The underlying claim was not checked by the court ('Ob ihr die Forderung wirklich zusteht, hat das Gericht nicht geprüft.'); this is a standard automated Mahnbescheid and does not confirm the debt is valid — verify the invoices FB-7713 and FB-7790 before paying or ignoring this.",
+        "If no payment is made and no Widerspruch is filed in time, the creditor can request a Vollstreckungsbescheid (enforcement order) allowing seizure of the business account or cash takings."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4699,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2435,
+      "cost_usd": 0.0598878,
+      "duration_ms": 45942,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

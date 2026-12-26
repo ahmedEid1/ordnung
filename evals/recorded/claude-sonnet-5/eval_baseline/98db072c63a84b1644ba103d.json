@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"54ce79ab194705de90abba9b3bc8b52bc132c36e598d1c5ff9ab20dfc34f509f\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:17:50+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[100,25,3.5,128.5],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File objection (Einspruch) against the Bußgeldbescheid\",\"quote\":\"Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.\",\"computation\":\"This is a formal delivery (Postzustellungsurkunde, §182 ZPO); the attached envelope scan states 'zugestellt am 23.12.2026' (Wednesday), which under the delivery rules for formal service is the delivery day itself, no days added. Per §67 OWiG the two-week objection period runs from this delivery day. Under §§187 Abs.1, 188 Abs.2 BGB the day of delivery (23.12.2026) is not counted; a period of weeks ends on the day of the last week bearing the same name as the starting day, i.e. two Wednesdays later: 06.01.2027. 06.01.2027 is a Tuesday... check: 23.12.2026 Wed -> +1 week = 30.12.2026 Wed -> +2 weeks = 06.01.2027 Wed. 6 January (Epiphany) is a public holiday only in BW, BY and ST, not in NW where this municipal authority (Landeshundegesetz NRW) sits, so the deadline is not moved. Due date: 06.01.2027.\",\"due_date\":\"2027-01-06\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine amount once the notice is final\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is explicitly conditional on the notice becoming final (Rechtskraft), which — assuming no Einspruch is filed — occurs the day after the two-week objection period ends, i.e. 07.01.2027 (the day after 06.01.2027). The letter then gives a further two weeks to pay, counted the same way (start day 07.01.2027 not counted, period ends on the same weekday two weeks later): 07.01.2027 is a Thursday -> +2 weeks = 21.01.2027 (Thursday). This date is only valid if no objection is filed; if an Einspruch is lodged the notice is not final and no payment is due at this time.\",\"due_date\":\"2027-01-21\",\"confidence\":\"low\",\"amount\":128.5}],\"kind\":\"fine\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.1-OW 6610/26\"},{\"label\":\"Chip-Nr.\",\"value\":\"276 0981 4402 117\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Stadt Musterhämatitsiepen – Ordnungsamt, Bußgeldstelle\",\"warnings\":[\"The payment due date (21.01.2027) is conditional: it only applies if no Einspruch is filed within the two-week objection period ending 06.01.2027; the letter itself says to pay only once the notice is final, so treat this date as an estimate, not a firm obligation.\",\"The two-week payment period after Rechtskraft is calculated based on the assumption that the notice becomes final the day after the objection deadline; this is a reasonable but not explicitly stated interpretation.\"]}",
+    "data": {
+      "amounts": [
+        100,
+        25,
+        3.5,
+        128.5
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File objection (Einspruch) against the Bußgeldbescheid",
+          "quote": "Er muss binnen zwei Wochen nach der Zustellung schriftlich oder zur Niederschrift bei der Stadt Musterhämatitsiepen eingelegt werden.",
+          "computation": "This is a formal delivery (Postzustellungsurkunde, §182 ZPO); the attached envelope scan states 'zugestellt am 23.12.2026' (Wednesday), which under the delivery rules for formal service is the delivery day itself, no days added. Per §67 OWiG the two-week objection period runs from this delivery day. Under §§187 Abs.1, 188 Abs.2 BGB the day of delivery (23.12.2026) is not counted; a period of weeks ends on the day of the last week bearing the same name as the starting day, i.e. two Wednesdays later: 06.01.2027. 06.01.2027 is a Tuesday... check: 23.12.2026 Wed -> +1 week = 30.12.2026 Wed -> +2 weeks = 06.01.2027 Wed. 6 January (Epiphany) is a public holiday only in BW, BY and ST, not in NW where this municipal authority (Landeshundegesetz NRW) sits, so the deadline is not moved. Due date: 06.01.2027.",
+          "due_date": "2027-01-06",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine amount once the notice is final",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE05 4505 0001 0005 8095 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is explicitly conditional on the notice becoming final (Rechtskraft), which — assuming no Einspruch is filed — occurs the day after the two-week objection period ends, i.e. 07.01.2027 (the day after 06.01.2027). The letter then gives a further two weeks to pay, counted the same way (start day 07.01.2027 not counted, period ends on the same weekday two weeks later): 07.01.2027 is a Thursday -> +2 weeks = 21.01.2027 (Thursday). This date is only valid if no objection is filed; if an Einspruch is lodged the notice is not final and no payment is due at this time.",
+          "due_date": "2027-01-21",
+          "confidence": "low",
+          "amount": 128.5
+        }
+      ],
+      "kind": "fine",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.1-OW 6610/26"
+        },
+        {
+          "label": "Chip-Nr.",
+          "value": "276 0981 4402 117"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Stadt Musterhämatitsiepen – Ordnungsamt, Bußgeldstelle",
+      "warnings": [
+        "The payment due date (21.01.2027) is conditional: it only applies if no Einspruch is filed within the two-week objection period ending 06.01.2027; the letter itself says to pay only once the notice is final, so treat this date as an estimate, not a firm obligation.",
+        "The two-week payment period after Rechtskraft is calculated based on the assumption that the notice becomes final the day after the objection deadline; this is a reasonable but not explicitly stated interpretation."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4432,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2508,
+      "cost_usd": 0.05750979999999999,
+      "duration_ms": 42172,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

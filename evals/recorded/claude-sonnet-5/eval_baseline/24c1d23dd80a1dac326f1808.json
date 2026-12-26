@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"c5fa75a3c407f193098f91584cc7bf2a06e32087d2e8a3e64107558adc495e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-betriebskosten-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T04:27:16+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Anthrazit Wohnbau GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Vertragsnummer\",\"value\":\"AW-31-5590\"}],\"amounts\":[142.9],\"items\":[{\"kind\":\"payment\",\"title\":\"Refund of operating-cost credit balance\",\"quote\":\"Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.\",\"computation\":\"The letter was hand-delivered (Botenzustellung) on Friday, 18.12.2026 at 10:05. For the refund of the 142,90 € credit, the landlord only states it will transfer the money 'in den nächsten Tagen' (in the next days) — no calendar date or fixed period (e.g. 'within X days') is given, so no exact statutory counting method under §§ 187 ff. BGB applies here. No precise due date can be derived from this wording; at most an informal expectation of a few days from 18.12.2026.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":142.9}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The statement only promises the refund 'in den nächsten Tagen' (in the next days) without a fixed date, so no exact due date could be computed for the 142,90 € credit.\",\"The billing period ended 30.09.2025, but this statement is dated 18.12.2026 — more than 12 months later. Under § 556 Abs. 3 BGB a landlord must normally send the Betriebskostenabrechnung within 12 months of the end of the billing period; issuing it later can bar the landlord from demanding any additional payment beyond the advance payments already made (though it does not affect a credit owed to the tenant, as is the case here).\",\"No specific deadline for raising objections (Einwendungen) is stated in the letter itself; only a general invitation to contact the Kundencenter in writing is given, so no item with a due date could be created for this.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Anthrazit Wohnbau GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Vertragsnummer",
+          "value": "AW-31-5590"
+        }
+      ],
+      "amounts": [
+        142.9
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Refund of operating-cost credit balance",
+          "quote": "Ihr Guthaben von 142,90 € überweisen wir in den nächsten Tagen auf das Konto, von dem Sie Ihre Miete zahlen.",
+          "computation": "The letter was hand-delivered (Botenzustellung) on Friday, 18.12.2026 at 10:05. For the refund of the 142,90 € credit, the landlord only states it will transfer the money 'in den nächsten Tagen' (in the next days) — no calendar date or fixed period (e.g. 'within X days') is given, so no exact statutory counting method under §§ 187 ff. BGB applies here. No precise due date can be derived from this wording; at most an informal expectation of a few days from 18.12.2026.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 142.9
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The statement only promises the refund 'in den nächsten Tagen' (in the next days) without a fixed date, so no exact due date could be computed for the 142,90 € credit.",
+        "The billing period ended 30.09.2025, but this statement is dated 18.12.2026 — more than 12 months later. Under § 556 Abs. 3 BGB a landlord must normally send the Betriebskostenabrechnung within 12 months of the end of the billing period; issuing it later can bar the landlord from demanding any additional payment beyond the advance payments already made (though it does not affect a credit owed to the tenant, as is the case here).",
+        "No specific deadline for raising objections (Einwendungen) is stated in the letter itself; only a general invitation to contact the Kundencenter in writing is given, so no item with a due date could be created for this."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5414,
+      "cache_read_tokens": 29438,
+      "cache_creation_tokens": 7047,
+      "cost_usd": 0.0882276,
+      "duration_ms": 51527,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

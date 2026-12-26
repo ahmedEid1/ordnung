@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"9c9f76edf5e80dcc771992d014897f763734d6cc562701b5f68996e725375e74\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:27:59+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1070.3,214.06,902.18],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Object (Widerspruch) to pension recalculation and reclaim\",\"quote\":\"Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.\",\"computation\":\"Sender is a statutory pension insurer (gesetzliche Rentenversicherung), so social-law delivery rules (§ 37 Abs. 2 SGB X) apply: the 4th day after posting counts as Bekanntgabe, not moved for weekends/holidays. Posting day = letter's own date, 18.12.2026 (Fri), as no other posting day is stated. Counting calendar days: 19.12 (day1, Sat), 20.12 (day2, Sun), 21.12 (day3, Mon), 22.12 (day4, Tue) → Bekanntgabe = 22.12.2026. The one-month Widerspruch period (§ 84 SGG) starts the day after Bekanntgabe and ends one month later on the same day-of-month (§ 26 Abs. 1 SGB X / § 188 Abs. 2 BGB): 22.01.2027 (a Friday, not a public holiday in NRW, so no further shift needed).\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Repay overpaid widow's pension (July–November 2026)\",\"quote\":\"Bitte überweisen Sie den Betrag bis zum 15.02.2027 auf unser Konto IBAN DE31 4605 0000 0006 0004 00 und geben Sie Ihre Versicherungsnummer an.\",\"computation\":\"The letter states a fixed calendar due date for the repayment, used as written regardless of weekday (15.02.2027 is a Monday, so no adjustment is needed anyway).\",\"due_date\":\"2027-02-15\",\"confidence\":\"high\",\"amount\":1070.3}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"65 110457 B 228\"},{\"label\":\"Rentenzeichen\",\"value\":\"WR-04\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Rentenversicherung Musterjaspis-Süd\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        1070.3,
+        214.06,
+        902.18
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Object (Widerspruch) to pension recalculation and reclaim",
+          "quote": "Die Frist beträgt einen Monat; sie beginnt mit der Bekanntgabe des Bescheids.",
+          "computation": "Sender is a statutory pension insurer (gesetzliche Rentenversicherung), so social-law delivery rules (§ 37 Abs. 2 SGB X) apply: the 4th day after posting counts as Bekanntgabe, not moved for weekends/holidays. Posting day = letter's own date, 18.12.2026 (Fri), as no other posting day is stated. Counting calendar days: 19.12 (day1, Sat), 20.12 (day2, Sun), 21.12 (day3, Mon), 22.12 (day4, Tue) → Bekanntgabe = 22.12.2026. The one-month Widerspruch period (§ 84 SGG) starts the day after Bekanntgabe and ends one month later on the same day-of-month (§ 26 Abs. 1 SGB X / § 188 Abs. 2 BGB): 22.01.2027 (a Friday, not a public holiday in NRW, so no further shift needed).",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Repay overpaid widow's pension (July–November 2026)",
+          "quote": "Bitte überweisen Sie den Betrag bis zum 15.02.2027 auf unser Konto IBAN DE31 4605 0000 0006 0004 00 und geben Sie Ihre Versicherungsnummer an.",
+          "computation": "The letter states a fixed calendar due date for the repayment, used as written regardless of weekday (15.02.2027 is a Monday, so no adjustment is needed anyway).",
+          "due_date": "2027-02-15",
+          "confidence": "high",
+          "amount": 1070.3
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "65 110457 B 228"
+        },
+        {
+          "label": "Rentenzeichen",
+          "value": "WR-04"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Rentenversicherung Musterjaspis-Süd",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3124,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2520,
+      "cost_usd": 0.0444778,
+      "duration_ms": 29618,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

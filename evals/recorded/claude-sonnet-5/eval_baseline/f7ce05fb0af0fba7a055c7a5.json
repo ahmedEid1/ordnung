@@ -1,0 +1,63 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b0471f7fd1c0801ace358a3828c68e81fe42eccecb4f5f4bfafe167b02806ac7\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-year_boundary-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:42:22+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Familienkasse Musterperidot\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kindergeldnummer\",\"value\":\"412FK880317\"}],\"amounts\":[259],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against cancellation of Kindergeld for Mila\",\"quote\":\"er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.\",\"computation\":\"Familienkasse decisions on Kindergeld are treated under § 122 Abs. 2 Nr. 1 AO (tax-law delivery rules). The letter explicitly states the 'Aufgabe zur Post' (posting day) as Montag, 21.12.2026, overriding the letter's own date of 18.12.2026. Counting the 4th day after posting (21.12.): 22. (day1), 23. (day2), 24. (day3), 25.12.2026 (day4) = Friday, 1. Weihnachtsfeiertag, a nationwide public holiday. Since this is tax law, § 108 Abs. 3 AO moves a delivery date falling on a Saturday, Sunday or holiday to the next working day. 26.12.2026 (Sat, 2. Weihnachtsfeiertag, also a holiday) and 27.12.2026 (Sunday) are skipped; next working day is Monday, 28.12.2026 - this is the date of Bekanntgabe (deemed delivery). The one-month Einspruch period of § 355 Abs. 1 AO then runs from 28.12.2026 (not counted itself) to the same day number one month later: 28.01.2027 (Thursday), which is not a weekend day or public holiday, so no further shift applies.\",\"due_date\":\"2027-01-28\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Familienkasse Musterperidot",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kindergeldnummer",
+          "value": "412FK880317"
+        }
+      ],
+      "amounts": [
+        259
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against cancellation of Kindergeld for Mila",
+          "quote": "er ist binnen eines Monats nach Bekanntgabe bei der Familienkasse Musterperidot schriftlich, elektronisch oder zur Niederschrift einzulegen.",
+          "computation": "Familienkasse decisions on Kindergeld are treated under § 122 Abs. 2 Nr. 1 AO (tax-law delivery rules). The letter explicitly states the 'Aufgabe zur Post' (posting day) as Montag, 21.12.2026, overriding the letter's own date of 18.12.2026. Counting the 4th day after posting (21.12.): 22. (day1), 23. (day2), 24. (day3), 25.12.2026 (day4) = Friday, 1. Weihnachtsfeiertag, a nationwide public holiday. Since this is tax law, § 108 Abs. 3 AO moves a delivery date falling on a Saturday, Sunday or holiday to the next working day. 26.12.2026 (Sat, 2. Weihnachtsfeiertag, also a holiday) and 27.12.2026 (Sunday) are skipped; next working day is Monday, 28.12.2026 - this is the date of Bekanntgabe (deemed delivery). The one-month Einspruch period of § 355 Abs. 1 AO then runs from 28.12.2026 (not counted itself) to the same day number one month later: 28.01.2027 (Thursday), which is not a weekend day or public holiday, so no further shift applies.",
+          "due_date": "2027-01-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3951,
+      "cache_read_tokens": 33638,
+      "cache_creation_tokens": 5243,
+      "cost_usd": 0.0672176,
+      "duration_ms": 36396,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

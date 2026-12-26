@@ -1,0 +1,83 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"9049e4d7552f74de544969358f0ec22f4858c4f3aa89bab12440a33a33a5945f\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-mahnbescheid-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tag",
+    "recorded_at": "2026-12-19T22:35:00+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1180,23.61,108,41,25,1377.61],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch (objection) with the Mahngericht\",\"quote\":\"Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.\",\"computation\":\"The Widerspruchsfrist is 'zwei Wochen ab Zustellung' (§692 Abs.1 Nr.3 ZPO, computed per §222 ZPO i.V.m. §§187 ff. BGB). The Zustellungsvermerk states actual delivery (insertion into the mailbox, confirmed by the postal carrier's note on the envelope) on Saturday, 19.12.2026 - this proven actual delivery date governs, not a fictional delivery rule. Under §187 Abs.1 BGB the day of the event (19.12.2026) is not counted. Under §188 Abs.2 BGB, for a period computed in weeks starting from an event, the period ends with the day of the last week that corresponds by name (weekday) to the day the event fell on, i.e. a Saturday, two weeks after 19.12.2026 = Saturday, 02.01.2027. Since this falls on a Saturday, §193 BGB extends the deadline to the next business day: Sunday 03.01.2027 is also non-business, so the deadline moves to Monday, 04.01.2027 (no Hamburg public holiday on that date).\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total claimed amount to the Antragstellerin if the claim is accepted as justified\",\"quote\":\"Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.\",\"computation\":\"Same two-week period as the Widerspruchsfrist, running from the proven delivery on Saturday 19.12.2026. Day of delivery not counted (§187 Abs.1 BGB); two weeks by weekday-matching rule (§188 Abs.2 BGB) ends Saturday 02.01.2027; shifted under §193 BGB past the Sunday to the next business day, Monday 04.01.2027.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":1377.61}],\"kind\":\"authority_letter\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-4417092-0-3\"},{\"label\":\"Rechnung\",\"value\":\"U-26-0812\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"warnings\":[\"The court explicitly states it has not checked whether the underlying claim is actually justified ('Ob ihr der Anspruch tatsächlich zusteht, hat das Gericht nicht nachgeprüft.') - the recipient should verify the invoice (U-26-0812) and the claimed interest/collection costs herself before paying or deciding not to object.\",\"If the two-week deadline is missed, a late Widerspruch is still considered as long as no Vollstreckungsbescheid (enforcement order) has been issued yet, but acting before 2027-01-04 avoids that risk entirely.\"]}",
+    "data": {
+      "amounts": [
+        1180,
+        23.61,
+        108,
+        41,
+        25,
+        1377.61
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch (objection) with the Mahngericht",
+          "quote": "Halten Sie sie ganz oder zum Teil für unberechtigt, erklären Sie dem Gericht innerhalb derselben Frist, in welchem Umfang Sie Widerspruch einlegen.",
+          "computation": "The Widerspruchsfrist is 'zwei Wochen ab Zustellung' (§692 Abs.1 Nr.3 ZPO, computed per §222 ZPO i.V.m. §§187 ff. BGB). The Zustellungsvermerk states actual delivery (insertion into the mailbox, confirmed by the postal carrier's note on the envelope) on Saturday, 19.12.2026 - this proven actual delivery date governs, not a fictional delivery rule. Under §187 Abs.1 BGB the day of the event (19.12.2026) is not counted. Under §188 Abs.2 BGB, for a period computed in weeks starting from an event, the period ends with the day of the last week that corresponds by name (weekday) to the day the event fell on, i.e. a Saturday, two weeks after 19.12.2026 = Saturday, 02.01.2027. Since this falls on a Saturday, §193 BGB extends the deadline to the next business day: Sunday 03.01.2027 is also non-business, so the deadline moves to Monday, 04.01.2027 (no Hamburg public holiday on that date).",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total claimed amount to the Antragstellerin if the claim is accepted as justified",
+          "quote": "Halten Sie die Forderung für berechtigt, überweisen Sie den Gesamtbetrag samt den weiter anfallenden Zinsen innerhalb dieser zwei Wochen an die Antragstellerin.",
+          "computation": "Same two-week period as the Widerspruchsfrist, running from the proven delivery on Saturday 19.12.2026. Day of delivery not counted (§187 Abs.1 BGB); two weeks by weekday-matching rule (§188 Abs.2 BGB) ends Saturday 02.01.2027; shifted under §193 BGB past the Sunday to the next business day, Monday 04.01.2027.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": 1377.61
+        }
+      ],
+      "kind": "authority_letter",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-4417092-0-3"
+        },
+        {
+          "label": "Rechnung",
+          "value": "U-26-0812"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Amtsgericht Holunderfleet – Zentrales Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "warnings": [
+        "The court explicitly states it has not checked whether the underlying claim is actually justified ('Ob ihr der Anspruch tatsächlich zusteht, hat das Gericht nicht nachgeprüft.') - the recipient should verify the invoice (U-26-0812) and the claimed interest/collection costs herself before paying or deciding not to object.",
+        "If the two-week deadline is missed, a late Widerspruch is still considered as long as no Vollstreckungsbescheid (enforcement order) has been issued yet, but acting before 2027-01-04 avoids that risk entirely."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7331,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2397,
+      "cost_usd": 0.0836476,
+      "duration_ms": 75910,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

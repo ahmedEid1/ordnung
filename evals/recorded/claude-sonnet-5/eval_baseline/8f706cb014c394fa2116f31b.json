@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"82f5e7efb108cc2e57481508a4a17012a92c5adb32b81858d54078dc5820279a\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-relative_business_days-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:22:24+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"employment\",\"sender_name\":\"Weberei Beispielschuss GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Personalnummer\",\"value\":\"WS-0388\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"State preferred shift (early or late)\",\"quote\":\"Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.\",\"computation\":\"Letter is dated Friday 2026-12-18. Period is 10 'Arbeitstage' defined by the letter as every Mon-Fri weekday on which no statutory public holiday falls (NRW holidays apply). Since the reference point is 'ab dem Briefdatum' (the beginning of that calendar day) rather than an event occurring during the day, §187 Abs. 2 BGB applies, so the letter date itself counts as day 1. Counting weekdays excluding NRW public holidays (25.12. and 26.12.2026 Christmas, 01.01.2027 New Year's Day; 24.12. and 31.12. are not statutory holidays): Day1=Fri 18.12 (letter date), Day2=Mon 21.12, Day3=Tue 22.12, Day4=Wed 23.12, Day5=Thu 24.12, skip 25.12 and 26.12 (holidays) and 27.12 (Sun), Day6=Mon 28.12, Day7=Tue 29.12, Day8=Wed 30.12, Day9=Thu 31.12, skip 01.01.2027 (holiday), 02.01 (Sat), 03.01 (Sun), Day10=Mon 04.01.2027. Thus the 10th qualifying working day is 2027-01-04.\",\"due_date\":\"2027-01-04\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The phrase 'innerhalb von zehn Arbeitstagen ab dem Briefdatum' is ambiguous as to whether the letter date itself (18.12.2026, a Friday) counts as the first of the ten days; under the alternative reading that the letter date is excluded, the deadline would instead fall one working day later, on 2027-01-05 - the employee should clarify the exact deadline with HR if in doubt.\",\"This is an internal company communication with no statutory consequence stated for missing the deadline (the employer says only that staff will otherwise be assigned by departmental need), so there is no formal legal remedy (Rechtsbehelf) attached to it.\"]}",
+    "data": {
+      "kind": "employment",
+      "sender_name": "Weberei Beispielschuss GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Personalnummer",
+          "value": "WS-0388"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "State preferred shift (early or late)",
+          "quote": "Bitte teilen Sie uns innerhalb von zehn Arbeitstagen ab dem Briefdatum mit, welche Schicht Sie bevorzugen.",
+          "computation": "Letter is dated Friday 2026-12-18. Period is 10 'Arbeitstage' defined by the letter as every Mon-Fri weekday on which no statutory public holiday falls (NRW holidays apply). Since the reference point is 'ab dem Briefdatum' (the beginning of that calendar day) rather than an event occurring during the day, §187 Abs. 2 BGB applies, so the letter date itself counts as day 1. Counting weekdays excluding NRW public holidays (25.12. and 26.12.2026 Christmas, 01.01.2027 New Year's Day; 24.12. and 31.12. are not statutory holidays): Day1=Fri 18.12 (letter date), Day2=Mon 21.12, Day3=Tue 22.12, Day4=Wed 23.12, Day5=Thu 24.12, skip 25.12 and 26.12 (holidays) and 27.12 (Sun), Day6=Mon 28.12, Day7=Tue 29.12, Day8=Wed 30.12, Day9=Thu 31.12, skip 01.01.2027 (holiday), 02.01 (Sat), 03.01 (Sun), Day10=Mon 04.01.2027. Thus the 10th qualifying working day is 2027-01-04.",
+          "due_date": "2027-01-04",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The phrase 'innerhalb von zehn Arbeitstagen ab dem Briefdatum' is ambiguous as to whether the letter date itself (18.12.2026, a Friday) counts as the first of the ten days; under the alternative reading that the letter date is excluded, the deadline would instead fall one working day later, on 2027-01-05 - the employee should clarify the exact deadline with HR if in doubt.",
+        "This is an internal company communication with no statutory consequence stated for missing the deadline (the employer says only that staff will otherwise be assigned by departmental need), so there is no formal legal remedy (Rechtsbehelf) attached to it."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 7238,
+      "cache_read_tokens": 19749,
+      "cache_creation_tokens": 7971,
+      "cost_usd": 0.1082258,
+      "duration_ms": 66531,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

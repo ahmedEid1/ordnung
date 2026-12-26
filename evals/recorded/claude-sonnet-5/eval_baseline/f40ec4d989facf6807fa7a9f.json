@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"b6ed361f4f46059953bb70698e139d3258da09d2689978596b76005d115370e3\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:15:44+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[31.48,33.9,11.9,12.9,72,78],\"contract\":null,\"kind\":\"price_increase\",\"sender_name\":\"Stromversorgung Musterfilz GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"SF-4 019 227\"},{\"label\":\"Zählpunkt\",\"value\":\"DE0005550041188000\"}],\"remedy_type\":\"none\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special cancellation right due to electricity price increase\",\"quote\":\"Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen.\",\"computation\":\"The new prices apply from 2027-02-01 ('Berechnet werden die neuen Preise vom 01.02.2027 an'). The letter grants a special right to terminate without notice period effective on that day, requiring the cancellation in text form to reach the provider before that day ('vor diesem Tag'), i.e. by 2027-01-31. This matches § 41 Abs. 5 EnWG (special right to cancel an energy price increase until the day before the new price takes effect). Such a cancellation deadline is a notice-period-type deadline and is not moved for falling on a weekend or holiday (never moved per BGH III ZR 172/04 and the EnWG price-increase rule). 2027-01-31 falls on a Sunday but the date is not shifted.\",\"due_date\":\"2027-01-31\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        31.48,
+        33.9,
+        11.9,
+        12.9,
+        72,
+        78
+      ],
+      "contract": null,
+      "kind": "price_increase",
+      "sender_name": "Stromversorgung Musterfilz GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "SF-4 019 227"
+        },
+        {
+          "label": "Zählpunkt",
+          "value": "DE0005550041188000"
+        }
+      ],
+      "remedy_type": "none",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special cancellation right due to electricity price increase",
+          "quote": "Sind Sie damit nicht einverstanden, können Sie Ihren Vertrag ohne Einhaltung einer Frist auf diesen Tag kündigen.",
+          "computation": "The new prices apply from 2027-02-01 ('Berechnet werden die neuen Preise vom 01.02.2027 an'). The letter grants a special right to terminate without notice period effective on that day, requiring the cancellation in text form to reach the provider before that day ('vor diesem Tag'), i.e. by 2027-01-31. This matches § 41 Abs. 5 EnWG (special right to cancel an energy price increase until the day before the new price takes effect). Such a cancellation deadline is a notice-period-type deadline and is not moved for falling on a weekend or holiday (never moved per BGH III ZR 172/04 and the EnWG price-increase rule). 2027-01-31 falls on a Sunday but the date is not shifted.",
+          "due_date": "2027-01-31",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2502,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1965,
+      "cost_usd": 0.0360378,
+      "duration_ms": 24294,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

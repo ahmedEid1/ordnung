@@ -1,0 +1,74 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"4a83a733fce2bcf7f68d7deced38cb846c63c04667000ffac4c5f38faa38021d\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:35:57+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Beispielturmalinscheid – Der Bürgermeister – Ordnungsamt\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"task\",\"title\":\"Keep dog on max. 2m leash and muzzled outside own property\",\"quote\":\"Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.\",\"computation\":\"The order takes legal effect upon Bekanntgabe (§ 43 VwVfG NRW), not before. The Bescheid is dated 17.12.2026 (Thursday) and was sent by ordinary mail. Under § 41 Abs. 2 VwVfG NRW an ordinary letter is deemed delivered on the third day after posting (not the fourth day as the letter itself incorrectly states), i.e. 17.12.+3 days = 20.12.2026 (Sunday). Since that day is a Sunday, deemed delivery moves to the next business day, Monday 21.12.2026. The 'ab sofort' obligation to leash and muzzle the dog outside the fenced property therefore applies from that date onward.\",\"due_date\":\"2026-12-21\",\"confidence\":\"medium\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Klage (lawsuit) with the Verwaltungsgericht against the Ordnungsverfügung\",\"quote\":\"Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.\",\"computation\":\"Deemed delivery (Bekanntgabe) is 21.12.2026, computed as above (document dated Thursday 17.12.2026, +3 days for ordinary mail per § 41 Abs. 2 VwVfG NRW = Sunday 20.12.2026, shifted to the next business day, Monday 21.12.2026, since Saturday/Sunday/holiday endings of such fictional-delivery periods are moved to the next working day). The one-month Klage period begins the day after the triggering event (§ 187 Abs. 1 BGB), i.e. 22.12.2026, and ends, per § 188 Abs. 2 BGB, on the day of the following month that numerically corresponds to the day of the triggering event (21.12.2026), i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in NRW, so no further shift under § 193 BGB is needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"medium\",\"amount\":null}],\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-LHundG-0771/26\"}],\"remedy_type\":\"klage\",\"warnings\":[\"The letter claims an ordinary letter is deemed delivered 'am vierten Tag nach der Aufgabe zur Post', but § 41 Abs. 2 VwVfG NRW actually sets this at the third day after posting; the Klage deadline above was computed using the correct statutory third-day rule, not the letter's (incorrect) fourth-day claim.\",\"The deadline calculation assumes the letter was actually posted on its printing date (17.12.2026); if it was posted later, the deemed-delivery date and the one-month Klage deadline shift accordingly.\",\"The footer lists an IBAN for a 'Landeshauptkasse (Muster)' even though this letter does not request any payment; verify any payment instructions independently before transferring money, and never use bank details only because they appear in a letter footer.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "authority_letter",
+      "sender_name": "Stadt Beispielturmalinscheid – Der Bürgermeister – Ordnungsamt",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "task",
+          "title": "Keep dog on max. 2m leash and muzzled outside own property",
+          "quote": "Außerhalb Ihres eingefriedeten Grundstücks ist er ab sofort an einer höchstens zwei Meter langen Leine zu führen und muss einen Maulkorb tragen.",
+          "computation": "The order takes legal effect upon Bekanntgabe (§ 43 VwVfG NRW), not before. The Bescheid is dated 17.12.2026 (Thursday) and was sent by ordinary mail. Under § 41 Abs. 2 VwVfG NRW an ordinary letter is deemed delivered on the third day after posting (not the fourth day as the letter itself incorrectly states), i.e. 17.12.+3 days = 20.12.2026 (Sunday). Since that day is a Sunday, deemed delivery moves to the next business day, Monday 21.12.2026. The 'ab sofort' obligation to leash and muzzle the dog outside the fenced property therefore applies from that date onward.",
+          "due_date": "2026-12-21",
+          "confidence": "medium",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Klage (lawsuit) with the Verwaltungsgericht against the Ordnungsverfügung",
+          "quote": "Innerhalb eines Monats nach Bekanntgabe dieses Bescheids kann Klage beim Verwaltungsgericht Beispielsanidin, Gerichtsplatz 1, 59821 Beispielsanidin erhoben werden.",
+          "computation": "Deemed delivery (Bekanntgabe) is 21.12.2026, computed as above (document dated Thursday 17.12.2026, +3 days for ordinary mail per § 41 Abs. 2 VwVfG NRW = Sunday 20.12.2026, shifted to the next business day, Monday 21.12.2026, since Saturday/Sunday/holiday endings of such fictional-delivery periods are moved to the next working day). The one-month Klage period begins the day after the triggering event (§ 187 Abs. 1 BGB), i.e. 22.12.2026, and ends, per § 188 Abs. 2 BGB, on the day of the following month that numerically corresponds to the day of the triggering event (21.12.2026), i.e. 21.01.2027. 21.01.2027 is a Thursday and not a public holiday in NRW, so no further shift under § 193 BGB is needed.",
+          "due_date": "2027-01-21",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-LHundG-0771/26"
+        }
+      ],
+      "remedy_type": "klage",
+      "warnings": [
+        "The letter claims an ordinary letter is deemed delivered 'am vierten Tag nach der Aufgabe zur Post', but § 41 Abs. 2 VwVfG NRW actually sets this at the third day after posting; the Klage deadline above was computed using the correct statutory third-day rule, not the letter's (incorrect) fourth-day claim.",
+        "The deadline calculation assumes the letter was actually posted on its printing date (17.12.2026); if it was posted later, the deemed-delivery date and the one-month Klage deadline shift accordingly.",
+        "The footer lists an IBAN for a 'Landeshauptkasse (Muster)' even though this letter does not request any payment; verify any payment instructions independently before transferring money, and never use bank details only because they appear in a letter footer."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5490,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2202,
+      "cost_usd": 0.0644576,
+      "duration_ms": 58133,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"6ba53d0d1a1145046ac16981647d7117fa742706d64e87af410adf38c3e17b66\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-12-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-social_decision-D2"
+    ],
+    "prompt_head": "Today is Monday, 2025-12-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T13:19:44+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Muster-Rentenversicherung Bund\",\"document_date\":\"2025-11-27\",\"references\":[{\"label\":\"Versicherungsnummer\",\"value\":\"12 150388 B 512\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against account clarification notice (Kontenklärung)\",\"quote\":\"Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.\",\"computation\":\"The letter is dated 27.11.2025 (Thursday) and no separate posting/Absendevermerk date is given, so the posting day equals the letter's date. The sender is the statutory pension insurer (Rentenversicherung), a social-law body, so § 37 Abs. 2 SGB X applies: delivery (Bekanntgabe) is deemed on the 4th day after posting (PostModG, posted after 1 Jan 2025), and this 4th day is NOT shifted for weekends/holidays under social law. 27.11.2025 + 4 days = 01.12.2025 (Monday) = date of Bekanntgabe. The Widerspruch period is one month after Bekanntgabe (§ 84 SGG, § 26 Abs. 1 SGB X with §§ 187 Abs. 1, 188 Abs. 2 BGB): the day of delivery itself is not counted, so the month runs to the day with the same number in the next month: 01.12.2025 -> 01.01.2026 (Thursday). 01.01.2026 is New Year's Day, a nationwide public holiday, so under § 26 Abs. 3 SGB X / § 193 BGB the deadline moves to the next working day: Friday 02.01.2026.\",\"due_date\":\"2026-01-02\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Muster-Rentenversicherung Bund",
+      "document_date": "2025-11-27",
+      "references": [
+        {
+          "label": "Versicherungsnummer",
+          "value": "12 150388 B 512"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against account clarification notice (Kontenklärung)",
+          "quote": "Ein Widerspruch gegen diesen Bescheid ist binnen eines Monats nach dessen Bekanntgabe zulässig.",
+          "computation": "The letter is dated 27.11.2025 (Thursday) and no separate posting/Absendevermerk date is given, so the posting day equals the letter's date. The sender is the statutory pension insurer (Rentenversicherung), a social-law body, so § 37 Abs. 2 SGB X applies: delivery (Bekanntgabe) is deemed on the 4th day after posting (PostModG, posted after 1 Jan 2025), and this 4th day is NOT shifted for weekends/holidays under social law. 27.11.2025 + 4 days = 01.12.2025 (Monday) = date of Bekanntgabe. The Widerspruch period is one month after Bekanntgabe (§ 84 SGG, § 26 Abs. 1 SGB X with §§ 187 Abs. 1, 188 Abs. 2 BGB): the day of delivery itself is not counted, so the month runs to the day with the same number in the next month: 01.12.2025 -> 01.01.2026 (Thursday). 01.01.2026 is New Year's Day, a nationwide public holiday, so under § 26 Abs. 3 SGB X / § 193 BGB the deadline moves to the next working day: Friday 02.01.2026.",
+          "due_date": "2026-01-02",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3270,
+      "cache_read_tokens": 14737,
+      "cache_creation_tokens": 1904,
+      "cost_usd": 0.0432674,
+      "duration_ms": 30988,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

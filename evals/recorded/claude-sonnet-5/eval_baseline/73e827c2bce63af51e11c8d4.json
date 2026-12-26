@@ -1,0 +1,100 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"f7b4d769f681f13633f78f761db755766dba032de9eedcd2fa176afbfa52c3e7\",\"mode\":\"text\",\"region\":\"SH\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Schleswig-Holstein (SH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-23T04:58:19+00:00",
+    "repeat": 2,
+    "commit": "632e0695",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Kreidenhusen (Mahngericht)\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-7735290-0-6\"},{\"label\":\"Rechnung\",\"value\":\"TK-58214\"}],\"amounts\":[864.3,18.9,5,39.5,927.7],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.\",\"computation\":\"The letter itself states the delivery day per the envelope (service by letterbox insertion): Samstag, 19.12.2026. This is a formal court service (§180 ZPO), so no statutory deemed-delivery rule applies; the stated delivery date is used directly as the anchor. Under §187(1) BGB the day of service (19.12.2026) is not counted; the two-week period (§339(1) ZPO via §700(1) ZPO) runs from 20.12.2026. Two weeks later lands on Saturday, 02.01.2027 (§188(2) BGB). Because this falls on a Saturday, the deadline shifts to the next business day under §222(1)-(2) ZPO, i.e. Monday, 04.01.2027. This is a Notfrist that cannot be extended, as the letter states.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"This is a Vollstreckungsbescheid: the underlying debt of EUR 927,70 is already enforceable now and the creditor (Tierklinik Glimmerstrand GmbH) may begin enforcement (Zwangsvollstreckung) at any time, even while the Einspruch deadline is running; only filing Einspruch in time stops it — seek advice promptly if you intend to object.\",\"No payment due date is stated in this letter for the EUR 927,70; it is a past-due sum now subject to enforcement rather than a new deadline, so no payment item with a due date could be set.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Kreidenhusen (Mahngericht)",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-7735290-0-6"
+        },
+        {
+          "label": "Rechnung",
+          "value": "TK-58214"
+        }
+      ],
+      "amounts": [
+        864.3,
+        18.9,
+        5,
+        39.5,
+        927.7
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Legen Sie ihn schriftlich beim Amtsgericht Kreidenhusen ein; spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen.",
+          "computation": "The letter itself states the delivery day per the envelope (service by letterbox insertion): Samstag, 19.12.2026. This is a formal court service (§180 ZPO), so no statutory deemed-delivery rule applies; the stated delivery date is used directly as the anchor. Under §187(1) BGB the day of service (19.12.2026) is not counted; the two-week period (§339(1) ZPO via §700(1) ZPO) runs from 20.12.2026. Two weeks later lands on Saturday, 02.01.2027 (§188(2) BGB). Because this falls on a Saturday, the deadline shifts to the next business day under §222(1)-(2) ZPO, i.e. Monday, 04.01.2027. This is a Notfrist that cannot be extended, as the letter states.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "This is a Vollstreckungsbescheid: the underlying debt of EUR 927,70 is already enforceable now and the creditor (Tierklinik Glimmerstrand GmbH) may begin enforcement (Zwangsvollstreckung) at any time, even while the Einspruch deadline is running; only filing Einspruch in time stops it — seek advice promptly if you intend to object.",
+        "No payment due date is stated in this letter for the EUR 927,70; it is a past-due sum now subject to enforcement rather than a new deadline, so no payment item with a due date could be set."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2441,
+      "cache_read_tokens": 16373,
+      "cache_creation_tokens": 4615,
+      "cost_usd": 0.0461526,
+      "duration_ms": 23498,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-19",
+            "delivery_rule": "none",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 339 ZPO, § 700 ZPO",
+            "text": "spätestens zwei Wochen nach dem Zustelltag muss er dort vorliegen"
+          },
+          "document_date": "2026-12-18",
+          "received_date": "2026-12-19",
+          "region": "SH",
+          "recipient_region": "SH",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Kreidenhusen",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-04\",\"weekday\":\"Monday\",\"send_by\":\"2026-12-28\",\"summary\":\"Two weeks after delivery on Sat 19 Dec 2026 (as stated on the letter) is Sat 2 Jan 2027, a Saturday, so the deadline moves to Mon 4 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline that can't be extended (Notfrist), and the order can be enforced meanwhile. Get advice now (see the card on this letter).\"],\"steps\":[{\"label\":\"Counting starts the day after Sat 19 Dec 2026\",\"date\":\"2026-12-19\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Sat 2 Jan 2027\",\"date\":\"2027-01-02\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Sat 2 Jan 2027 is a Saturday, so the deadline moves to Mon 4 Jan 2027\",\"date\":\"2027-01-04\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Mon 28 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-28\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_339\",\"title\":\"Enforcement order (Vollstreckungsbescheid): two weeks to object\",\"citation\":\"§ 700 Abs. 1 ZPO; § 339 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__339.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"received_date\":\"2026-12-19\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Schleswig-Holstein\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

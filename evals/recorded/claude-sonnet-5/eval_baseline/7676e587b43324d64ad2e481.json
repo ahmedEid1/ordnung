@@ -1,0 +1,86 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"c0446fd52a4cf077781be192d661ab60610d09bbaf4d11ce4ec062346985b7f1\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-07-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-adversarial-missing_date-2"
+    ],
+    "prompt_head": "Today is Tuesday, 2026-07-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_",
+    "recorded_at": "2026-12-19T23:34:19+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt\",\"document_date\":null,\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"32.4-SN-2026-0311\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Klage against rejection of Sondernutzungserlaubnis\",\"quote\":\"Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.\",\"computation\":\"The one-month Klage period runs from Bekanntgabe (deemed delivery) of this Bescheid. Deemed delivery of a German authority's letter sent by ordinary post is the 4th day after the document date (§ 41 Abs. 2 VwVfG NRW / § 122 Abs. 2 AO analog), then the month is counted under §§ 187, 188 BGB to the same-numbered day of the following month, shifted to the next business day if that falls on a weekend or public holiday. However, the letter itself carries no printed date (no 'Datum' field, only the Aktenzeichen and the applicant's own application date of 02.07.2026, which is not the Bescheid's date). Without the document date the start of the deemed-delivery clock — and therefore the one-month deadline — cannot be fixed.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The letter has no printed date (Datum) of its own, so the one-month Klage deadline (which runs from Bekanntgabe of this Bescheid) cannot be computed — only the date of the underlying application (02.07.2026) is shown; check the envelope postmark or ask the Ordnungsamt for the Bescheid's issue date to fix the real deadline, which will likely fall in the first half of August 2026.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Stadt Musterstadt – Der Oberbürgermeister, Ordnungsamt",
+      "document_date": null,
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "32.4-SN-2026-0311"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Klage against rejection of Sondernutzungserlaubnis",
+          "quote": "Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden.",
+          "computation": "The one-month Klage period runs from Bekanntgabe (deemed delivery) of this Bescheid. Deemed delivery of a German authority's letter sent by ordinary post is the 4th day after the document date (§ 41 Abs. 2 VwVfG NRW / § 122 Abs. 2 AO analog), then the month is counted under §§ 187, 188 BGB to the same-numbered day of the following month, shifted to the next business day if that falls on a weekend or public holiday. However, the letter itself carries no printed date (no 'Datum' field, only the Aktenzeichen and the applicant's own application date of 02.07.2026, which is not the Bescheid's date). Without the document date the start of the deemed-delivery clock — and therefore the one-month deadline — cannot be fixed.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The letter has no printed date (Datum) of its own, so the one-month Klage deadline (which runs from Bekanntgabe of this Bescheid) cannot be computed — only the date of the underlying application (02.07.2026) is shown; check the envelope postmark or ask the Ordnungsamt for the Bescheid's issue date to fix the real deadline, which will likely fall in the first half of August 2026."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2512,
+      "cache_read_tokens": 16266,
+      "cache_creation_tokens": 3558,
+      "cost_usd": 0.0426132,
+      "duration_ms": 24612,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "other",
+            "shift_rule": "auto",
+            "legal_basis": "§ 74 VwGO, Klage binnen eines Monats ab Bekanntgabe",
+            "text": "Die Klage muss binnen eines Monats ab Bekanntgabe des Bescheids schriftlich oder zur Niederschrift des Urkundsbeamten der Geschäftsstelle erhoben werden."
+          },
+          "document_date": null,
+          "sender_kind": "authority",
+          "sender_name": "Stadt Musterstadt, Ordnungsamt",
+          "recipient_region": "NW",
+          "region": "NW",
+          "remedy_type": "klage"
+        },
+        "result": "{\"due_date\":null,\"summary\":\"No date could be computed: the start date is missing.\",\"confidence\":\"low\",\"warnings\":[\"The letter's date is missing, so this date can't be computed.\"],\"steps\":[],\"rules\":[],\"assumed\":{\"today\":\"2026-07-21\",\"holiday_calendar\":\"Nordrhein-Westfalen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"Pass document_date: the date printed on the letter, which the period counts from.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

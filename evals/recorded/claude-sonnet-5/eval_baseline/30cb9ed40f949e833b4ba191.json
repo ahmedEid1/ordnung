@@ -1,0 +1,103 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"bf8521f711856f53b02dbcfbd0bf4d5880ad571f81870dbabc57176d5f7bc6cb\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-kuendigung_miete-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_documen",
+    "recorded_at": "2026-12-19T22:34:01+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Wohnbau Ginsterwalde GmbH\",\"document_date\":\"2026-12-15\",\"references\":[{\"label\":\"Mietvertrag\",\"value\":\"WG-16-0207\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Object to termination (Widerspruch wegen Härtefall)\",\"quote\":\"Der Widerspruch bedarf der Textform und muss uns spätestens am 30.04.2027 zugegangen sein.\",\"computation\":\"The letter itself fixes the calendar date by which a tenant's written objection (Widerspruch nach § 574 BGB) must have reached the landlord: 30.04.2027. This is printed as a specific date, not a period to be counted, so no further calculation is needed. It is consistent with the statutory requirement that the objection may be declared until two months before the end of the tenancy (30.06.2027 minus 2 months = 30.04.2027), confirming the date is correctly set.\",\"due_date\":\"2027-04-30\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"expiry\",\"title\":\"End of tenancy / move-out date (ordentliche Kündigung)\",\"quote\":\"Wir kündigen daher das am 01.09.2020 begonnene Mietverhältnis über Ihre Wohnung ordentlich zum 30.06.2027.\",\"computation\":\"The landlord states the ordinary termination takes effect on 30.06.2027. Checking this against § 573c BGB: notice was handed over on Tue 15.12.2026, after the 3rd working day of December (Thu 03.12.2026), so under § 573c Abs. 1 S. 2 BGB the notice period runs from the start of the following month (01.01.2027). The basic notice period for the landlord is 3 months; because the tenant has lived in the flat since 01.09.2020 (more than 5 years), the period is extended by 3 months to 6 months. Six months from 01.01.2027 ends on 30.06.2027, matching the date the letter states. Tenant must vacate by this date absent a successful hardship objection.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"The termination was handed over personally rather than posted, so no deemed-delivery rule applies; the date of actual handover (15.12.2026, 10:05) was used as the start of all counting.\",\"A generic period-counting check (6 months straight from the document date) gave 15.06.2027, different from the landlord's stated 30.06.2027; the difference is explained by the special § 573c BGB rule that notice received after the 3rd working day of a month is treated as received at the start of the next month — the letter's own stated date (30.06.2027) is used as authoritative.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Wohnbau Ginsterwalde GmbH",
+      "document_date": "2026-12-15",
+      "references": [
+        {
+          "label": "Mietvertrag",
+          "value": "WG-16-0207"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Object to termination (Widerspruch wegen Härtefall)",
+          "quote": "Der Widerspruch bedarf der Textform und muss uns spätestens am 30.04.2027 zugegangen sein.",
+          "computation": "The letter itself fixes the calendar date by which a tenant's written objection (Widerspruch nach § 574 BGB) must have reached the landlord: 30.04.2027. This is printed as a specific date, not a period to be counted, so no further calculation is needed. It is consistent with the statutory requirement that the objection may be declared until two months before the end of the tenancy (30.06.2027 minus 2 months = 30.04.2027), confirming the date is correctly set.",
+          "due_date": "2027-04-30",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "expiry",
+          "title": "End of tenancy / move-out date (ordentliche Kündigung)",
+          "quote": "Wir kündigen daher das am 01.09.2020 begonnene Mietverhältnis über Ihre Wohnung ordentlich zum 30.06.2027.",
+          "computation": "The landlord states the ordinary termination takes effect on 30.06.2027. Checking this against § 573c BGB: notice was handed over on Tue 15.12.2026, after the 3rd working day of December (Thu 03.12.2026), so under § 573c Abs. 1 S. 2 BGB the notice period runs from the start of the following month (01.01.2027). The basic notice period for the landlord is 3 months; because the tenant has lived in the flat since 01.09.2020 (more than 5 years), the period is extended by 3 months to 6 months. Six months from 01.01.2027 ends on 30.06.2027, matching the date the letter states. Tenant must vacate by this date absent a successful hardship objection.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "The termination was handed over personally rather than posted, so no deemed-delivery rule applies; the date of actual handover (15.12.2026, 10:05) was used as the start of all counting.",
+        "A generic period-counting check (6 months straight from the document date) gave 15.06.2027, different from the landlord's stated 30.06.2027; the difference is explained by the special § 573c BGB rule that notice received after the 3rd working day of a month is treated as received at the start of the next month — the letter's own stated date (30.06.2027) is used as authoritative."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 6607,
+      "cache_read_tokens": 32049,
+      "cache_creation_tokens": 9737,
+      "cost_usd": 0.1114398,
+      "duration_ms": 65303,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 6,
+            "unit": "months",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-15",
+            "nature": "notice",
+            "delivery_rule": "none",
+            "shift_rule": "none",
+            "legal_basis": "§573c BGB",
+            "text": "Wir kündigen daher das am 01.09.2020 begonnene Mietverhältnis über Ihre Wohnung ordentlich zum 30.06.2027."
+          },
+          "sender_kind": "landlord",
+          "sender_name": "Wohnbau Ginsterwalde GmbH",
+          "document_date": "2026-12-15",
+          "region": "NI"
+        },
+        "result": "{\"due_date\":\"2027-06-15\",\"weekday\":\"Tuesday\",\"send_by\":\"2027-06-09\",\"safe_date\":\"2027-06-15\",\"summary\":\"Six months after Tue 15 Dec 2026 is Tue 15 Jun 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Tue 15 Dec 2026\",\"date\":\"2026-12-15\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"Six months later: Tue 15 Jun 2027\",\"date\":\"2027-06-15\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Send by Wed 9 Jun 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-06-09\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-21\",\"letter_date\":\"2026-12-15\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "NI"
+        },
+        "result": "{\"year\":2027,\"region\":\"NI\",\"calendar\":\"Niedersachsen\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

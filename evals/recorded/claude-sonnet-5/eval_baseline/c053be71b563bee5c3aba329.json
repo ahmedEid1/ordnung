@@ -1,0 +1,73 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f8b69de5a8ad74a98281727cc244aef55bf9b596a6c97ca8a97457f3c2a1a74e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2025-01-31\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-C3"
+    ],
+    "prompt_head": "Today is Friday, 2025-01-31 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-20T00:21:42+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-20",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"document_date\":\"2025-01-27\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"amounts\":[75],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay late-filing surcharge (Verspätungszuschlag)\",\"quote\":\"Bitte zahlen Sie den Betrag innerhalb eines Monats nach Bekanntgabe dieses Bescheids.\",\"computation\":\"Letter dated Monday 27.01.2025; Aufgabe zur Post assumed same day. Statutory delivery fiction under §122 Abs. 2 AO is the THIRD day after posting (not the fourth day as the letter's Rechtsbehelfsbelehrung incorrectly states) => Bekanntgabe = 30.01.2025 (Thursday). Per §108 AO i.V.m. §187 Abs.1 BGB the day of the triggering event (30.01.) is not counted; the one-month period runs to the day in the following month numerically corresponding to day 30. February 2025 (not a leap year) has only 28 days, so per §188 Abs.3 BGB the period ends on the last day of February: 28.02.2025 (Friday, not a weekend/holiday, no shift needed). Note: even using the letter's own (incorrect) 'fourth day' rule (Bekanntgabe 31.01.2025), the month would overflow to day 31 in February, which also does not exist, giving the same end date 28.02.2025 - so the result is robust to that discrepancy.\",\"due_date\":\"2025-02-28\",\"confidence\":\"high\",\"amount\":75},{\"kind\":\"deadline\",\"title\":\"File Einspruch against the surcharge assessment\",\"quote\":\"Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.\",\"computation\":\"Same Bekanntgabe/period calculation as the payment obligation: Bekanntgabe fiction (correct 3-day rule under §122 Abs.2 AO) = 30.01.2025; one-month Einspruchsfrist under §355 Abs.1 AO, counted per §108 AO/§187-188 BGB, ends 28.02.2025 because February 2025 has only 28 days. 28.02.2025 is a Friday (no weekend/holiday shift required).\",\"due_date\":\"2025-02-28\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The letter's Rechtsbehelfsbelehrung states the postal delivery fiction occurs on the 'vierten Tag nach Aufgabe zur Post' (fourth day), but the actual statutory rule in §122 Abs. 2 AO is the THIRD day after posting; I used the correct 3-day rule for the computation (the final due date happens to come out the same in this case, but this discrepancy should be double-checked, especially if the posting date ever differs from the document date).\"]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "document_date": "2025-01-27",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "amounts": [
+        75
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay late-filing surcharge (Verspätungszuschlag)",
+          "quote": "Bitte zahlen Sie den Betrag innerhalb eines Monats nach Bekanntgabe dieses Bescheids.",
+          "computation": "Letter dated Monday 27.01.2025; Aufgabe zur Post assumed same day. Statutory delivery fiction under §122 Abs. 2 AO is the THIRD day after posting (not the fourth day as the letter's Rechtsbehelfsbelehrung incorrectly states) => Bekanntgabe = 30.01.2025 (Thursday). Per §108 AO i.V.m. §187 Abs.1 BGB the day of the triggering event (30.01.) is not counted; the one-month period runs to the day in the following month numerically corresponding to day 30. February 2025 (not a leap year) has only 28 days, so per §188 Abs.3 BGB the period ends on the last day of February: 28.02.2025 (Friday, not a weekend/holiday, no shift needed). Note: even using the letter's own (incorrect) 'fourth day' rule (Bekanntgabe 31.01.2025), the month would overflow to day 31 in February, which also does not exist, giving the same end date 28.02.2025 - so the result is robust to that discrepancy.",
+          "due_date": "2025-02-28",
+          "confidence": "high",
+          "amount": 75
+        },
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the surcharge assessment",
+          "quote": "Er ist innerhalb eines Monats nach Bekanntgabe bei der erlassenden Behörde schriftlich oder elektronisch einzulegen.",
+          "computation": "Same Bekanntgabe/period calculation as the payment obligation: Bekanntgabe fiction (correct 3-day rule under §122 Abs.2 AO) = 30.01.2025; one-month Einspruchsfrist under §355 Abs.1 AO, counted per §108 AO/§187-188 BGB, ends 28.02.2025 because February 2025 has only 28 days. 28.02.2025 is a Friday (no weekend/holiday shift required).",
+          "due_date": "2025-02-28",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The letter's Rechtsbehelfsbelehrung states the postal delivery fiction occurs on the 'vierten Tag nach Aufgabe zur Post' (fourth day), but the actual statutory rule in §122 Abs. 2 AO is the THIRD day after posting; I used the correct 3-day rule for the computation (the final due date happens to come out the same in this case, but this discrepancy should be double-checked, especially if the posting date ever differs from the document date)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5561,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1821,
+      "cost_usd": 0.0636436,
+      "duration_ms": 57769,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

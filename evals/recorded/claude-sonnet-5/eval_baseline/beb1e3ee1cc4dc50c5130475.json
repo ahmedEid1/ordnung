@@ -1,0 +1,64 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"674e788ed42a2b6d8b0941605333a9a0fed644248bf707530b2d5b23caf54e85\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-tax_assessment-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T06:34:11+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[103,0],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against tax assessment\",\"quote\":\"Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Beispieldiabasbach eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.\",\"computation\":\"Letter dated Thursday 17.12.2026, presumed date of posting. §122 Abs.2 Nr.1 AO (as amended, 4-day fiction): the notice is deemed delivered on the 4th day after posting. Counting from 17.12.2026: 18.12 (1), 19.12 (2, Sat), 20.12 (3, Sun), 21.12 (4, Mon) → Bekanntgabe = Monday 21.12.2026, a regular weekday in Hessen (no weekend/holiday shift needed). The one-month Einspruchsfrist (§355 AO i.V.m. §108 AO, §188 Abs.2 BGB) runs from the day after Bekanntgabe and ends on the day of the following month bearing the same number as the Bekanntgabe day itself, i.e. 21.01.2027. 21.01.2027 is a Thursday, not a Saturday/Sunday/public holiday in Hessen, so no extension applies.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"tax_assessment\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"016 838 51924\"}],\"remedy_type\":\"einspruch\",\"sender_name\":\"Finanzamt Beispieldiabasbach\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        103,
+        0
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against tax assessment",
+          "quote": "Dieser muss innerhalb eines Monats seit Bekanntgabe beim Finanzamt Beispieldiabasbach eingehen; er kann schriftlich, elektronisch oder zur Niederschrift erklärt werden.",
+          "computation": "Letter dated Thursday 17.12.2026, presumed date of posting. §122 Abs.2 Nr.1 AO (as amended, 4-day fiction): the notice is deemed delivered on the 4th day after posting. Counting from 17.12.2026: 18.12 (1), 19.12 (2, Sat), 20.12 (3, Sun), 21.12 (4, Mon) → Bekanntgabe = Monday 21.12.2026, a regular weekday in Hessen (no weekend/holiday shift needed). The one-month Einspruchsfrist (§355 AO i.V.m. §108 AO, §188 Abs.2 BGB) runs from the day after Bekanntgabe and ends on the day of the following month bearing the same number as the Bekanntgabe day itself, i.e. 21.01.2027. 21.01.2027 is a Thursday, not a Saturday/Sunday/public holiday in Hessen, so no extension applies.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "tax_assessment",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "016 838 51924"
+        }
+      ],
+      "remedy_type": "einspruch",
+      "sender_name": "Finanzamt Beispieldiabasbach",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2450,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2174,
+      "cost_usd": 0.0339456,
+      "duration_ms": 25463,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"a14bbaa3e4c955aa2d924d9a49710998f74a2d6544e3c06ba0411fe122fdbbdb\",\"mode\":\"text\",\"region\":\"HE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-P2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hessen (HE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T03:20:21+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Regierungspräsidium Beispielsmaragdhof\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"RPS-BG 504.338.21\"},{\"label\":\"Kennzeichen\",\"value\":\"GI-SM 914\"}],\"amounts\":[240,25,3.5,268.5],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.\",\"computation\":\"The attached Zustellungsurkunde (page 2) records 'zugestellt am 19.12.2026' (a Saturday) as the formal delivery (§182 ZPO) that triggers the period, per the letter's own clause that the Einspruchsfrist 'beginnt mit dem Tag der Zustellung'. Under §188 Abs. 2 BGB (for periods beginning under §187 Abs. 1 BGB), a two-week period triggered by an event must end on the weekday matching the triggering event's own day (here Saturday, 19.12.2026), two weeks later: 19.12.2026 + 7 days = 26.12.2026 (Sat) + 7 days = 02.01.2027 (Saturday). Since that calculated last day is a Saturday, §193 BGB shifts it to the next working day: Sunday 03.01.2027 is also non-working, so the deadline moves to Monday 04.01.2027, an ordinary working day in Hessen (no holiday).\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine once the Bescheid is final (rechtskräftig)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE24 5005 0000 0003 5390 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is due only after the Bescheid becomes rechtskräftig, i.e. after the Einspruchsfrist expires unused. Based on the Einspruch calculation above, the Einspruchsfrist ends 04.01.2027; if no Einspruch is filed, Rechtskraft occurs with the expiry of that day (04.01.2027), which is the triggering event for this clause. Applying §187 Abs. 1 / §188 Abs. 2 BGB again: a two-week period from an event falling on Monday 04.01.2027 ends on the matching weekday two weeks later: 04.01.2027 + 14 days = 18.01.2027 (Monday), an ordinary working day, so no §193 BGB shift is needed. This date is conditional: it assumes no Einspruch is filed by 04.01.2027; if one is filed, this payment obligation does not arise as calculated.\",\"due_date\":\"2027-01-18\",\"confidence\":\"medium\",\"amount\":268.5}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment due date (18.01.2027) is conditional on the fine becoming final, i.e. on no Einspruch being filed by 04.01.2027; if an Einspruch is filed, this payment deadline does not apply as calculated.\",\"Double-check the recipient IBAN (DE24 5005 0000 0003 5390 00) against the official Regierungspräsidium Beispielsmaragdhof payment details before transferring any money, as a precaution against payment fraud.\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Regierungspräsidium Beispielsmaragdhof",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "RPS-BG 504.338.21"
+        },
+        {
+          "label": "Kennzeichen",
+          "value": "GI-SM 914"
+        }
+      ],
+      "amounts": [
+        240,
+        25,
+        3.5,
+        268.5
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Die Einspruchsfrist beträgt zwei Wochen; sie beginnt mit dem Tag der Zustellung dieses Bescheids.",
+          "computation": "The attached Zustellungsurkunde (page 2) records 'zugestellt am 19.12.2026' (a Saturday) as the formal delivery (§182 ZPO) that triggers the period, per the letter's own clause that the Einspruchsfrist 'beginnt mit dem Tag der Zustellung'. Under §188 Abs. 2 BGB (for periods beginning under §187 Abs. 1 BGB), a two-week period triggered by an event must end on the weekday matching the triggering event's own day (here Saturday, 19.12.2026), two weeks later: 19.12.2026 + 7 days = 26.12.2026 (Sat) + 7 days = 02.01.2027 (Saturday). Since that calculated last day is a Saturday, §193 BGB shifts it to the next working day: Sunday 03.01.2027 is also non-working, so the deadline moves to Monday 04.01.2027, an ordinary working day in Hessen (no holiday).",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine once the Bescheid is final (rechtskräftig)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE24 5005 0000 0003 5390 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is due only after the Bescheid becomes rechtskräftig, i.e. after the Einspruchsfrist expires unused. Based on the Einspruch calculation above, the Einspruchsfrist ends 04.01.2027; if no Einspruch is filed, Rechtskraft occurs with the expiry of that day (04.01.2027), which is the triggering event for this clause. Applying §187 Abs. 1 / §188 Abs. 2 BGB again: a two-week period from an event falling on Monday 04.01.2027 ends on the matching weekday two weeks later: 04.01.2027 + 14 days = 18.01.2027 (Monday), an ordinary working day, so no §193 BGB shift is needed. This date is conditional: it assumes no Einspruch is filed by 04.01.2027; if one is filed, this payment obligation does not arise as calculated.",
+          "due_date": "2027-01-18",
+          "confidence": "medium",
+          "amount": 268.5
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment due date (18.01.2027) is conditional on the fine becoming final, i.e. on no Einspruch being filed by 04.01.2027; if an Einspruch is filed, this payment deadline does not apply as calculated.",
+        "Double-check the recipient IBAN (DE24 5005 0000 0003 5390 00) against the official Regierungspräsidium Beispielsmaragdhof payment details before transferring any money, as a precaution against payment fraud."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6790,
+      "cache_read_tokens": 10135,
+      "cache_creation_tokens": 8091,
+      "cost_usd": 0.102299,
+      "duration_ms": 64441,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

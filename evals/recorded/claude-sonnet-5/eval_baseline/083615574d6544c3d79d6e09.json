@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"56b8588090a822a2d5eaf0a5733d3f8ffdb38011706a810472132a78d82f1f5d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T01:27:07+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1318.4],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against provisional Elterngeld decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist;\",\"computation\":\"Letter's own date (posting day) = 18.12.2026 (Friday). No later stated posting day, so use letter date. Social-law deemed delivery (§ 37 Abs. 2 SGB X, as the letter itself states: 'vierten Tag nach der Übergabe an die Post bekannt gegeben'): delivery day = 18.12.2026 + 4 calendar days = 22.12.2026 (Tuesday); this day is NOT shifted off a weekend/holiday for social-law delivery. One-month Widerspruch period (§ 84 SGG / § 26 Abs. 1 SGB X with §§ 187, 188 BGB) starts the day after delivery (23.12.2026) and ends on the day of the following month bearing the same number as the delivery day, i.e. 22.01.2027. 22.01.2027 is a Friday (Jan 1, 2027 is a Friday; 1,8,15,22 are all Fridays) – not a weekend or public holiday in Bayern, so no shift under § 64 Abs. 3 SGG is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Submit 2025 income tax assessment or profit/loss statement\",\"quote\":\"Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.\",\"computation\":\"The letter states an explicit calendar date, 12.02.2027, by which the 2025 Einkommensteuerbescheid (or, failing that, the Einnahmenüberschussrechnung) must be sent. 12.02.2027 is a Friday (computed from Jan 1, 2027 = Friday, so Feb 5 and Feb 12 are also Fridays), which is neither a weekend day nor a public holiday in Bayern, so no shift is needed; the printed date stands as the due date.\",\"due_date\":\"2027-02-12\",\"confidence\":\"high\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG-26-118604\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Familienamt Musterachatkirchen \\\\u2013 Elterngeldstelle\",\"warnings\":[\"The approval is provisional (§ 8 Abs. 3 BEEG) because the self-employment income for the assessment period is not yet finally taxed; the letter warns that any Elterngeld overpaid would have to be repaid once the final tax assessment is known – no date for a possible repayment can be given yet, as it depends on the outcome of the 2025 tax assessment.\",\"The 1,318.40 € monthly amount is the provisional Basiselterngeld granted for months 1–12 of Frieda's life; it is not a one-time payment amount and may be adjusted (and partly reclaimed) after the final decision.\"]}",
+    "data": {
+      "amounts": [
+        1318.4
+      ],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against provisional Elterngeld decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist;",
+          "computation": "Letter's own date (posting day) = 18.12.2026 (Friday). No later stated posting day, so use letter date. Social-law deemed delivery (§ 37 Abs. 2 SGB X, as the letter itself states: 'vierten Tag nach der Übergabe an die Post bekannt gegeben'): delivery day = 18.12.2026 + 4 calendar days = 22.12.2026 (Tuesday); this day is NOT shifted off a weekend/holiday for social-law delivery. One-month Widerspruch period (§ 84 SGG / § 26 Abs. 1 SGB X with §§ 187, 188 BGB) starts the day after delivery (23.12.2026) and ends on the day of the following month bearing the same number as the delivery day, i.e. 22.01.2027. 22.01.2027 is a Friday (Jan 1, 2027 is a Friday; 1,8,15,22 are all Fridays) – not a weekend or public holiday in Bayern, so no shift under § 64 Abs. 3 SGG is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Submit 2025 income tax assessment or profit/loss statement",
+          "quote": "Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.",
+          "computation": "The letter states an explicit calendar date, 12.02.2027, by which the 2025 Einkommensteuerbescheid (or, failing that, the Einnahmenüberschussrechnung) must be sent. 12.02.2027 is a Friday (computed from Jan 1, 2027 = Friday, so Feb 5 and Feb 12 are also Fridays), which is neither a weekend day nor a public holiday in Bayern, so no shift is needed; the printed date stands as the due date.",
+          "due_date": "2027-02-12",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG-26-118604"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Familienamt Musterachatkirchen \\u2013 Elterngeldstelle",
+      "warnings": [
+        "The approval is provisional (§ 8 Abs. 3 BEEG) because the self-employment income for the assessment period is not yet finally taxed; the letter warns that any Elterngeld overpaid would have to be repaid once the final tax assessment is known – no date for a possible repayment can be given yet, as it depends on the outcome of the 2025 tax assessment.",
+        "The 1,318.40 € monthly amount is the provisional Basiselterngeld granted for months 1–12 of Frieda's life; it is not a one-time payment amount and may be adjusted (and partly reclaimed) after the final decision."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4652,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 2157,
+      "cost_usd": 0.05830579999999999,
+      "duration_ms": 47671,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

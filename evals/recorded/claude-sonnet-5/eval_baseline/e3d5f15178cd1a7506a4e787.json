@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"aaabf3743e9c99224be2d85cdf5198afab31a0ce7c0ea59c9162d8743bd831d9\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-Q2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T01:02:51+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[923.44,904.97],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice (full net amount)\",\"quote\":\"Zahlungsbedingungen: rein netto binnen 30 Tagen ab Rechnungsdatum.\",\"computation\":\"Invoice dated 17.12.2026 (Thursday). Period 'binnen 30 Tagen ab Rechnungsdatum' runs under §187(1) BGB starting the day after the triggering event, i.e. from 18.12.2026. Counting 30 days forward: day 14 = 31.12.2026, day 30 = 16.01.2027 (17.12.2026 + 30 days = 16.01.2027). 16.01.2027 is a Saturday. Under §193 BGB, when the last day of a period for a declaration or performance falls on a Saturday, Sunday or public holiday, the period ends on the next business day. 17.01.2027 is a Sunday, so the deadline moves to Monday, 18.01.2027, which is not a public holiday in NRW.\",\"due_date\":\"2027-01-18\",\"confidence\":\"high\",\"amount\":923.44},{\"kind\":\"payment\",\"title\":\"Pay invoice early with 2% Skonto discount\",\"quote\":\"Zahlen Sie innerhalb von 14 Tagen ab Rechnungsdatum, ziehen Sie 2 % Skonto ab und überweisen nur 904,97 €.\",\"computation\":\"Invoice dated 17.12.2026. Period 'innerhalb von 14 Tagen ab Rechnungsdatum' runs under §187(1) BGB starting the day after the invoice date, i.e. from 18.12.2026. Counting 14 days forward: day 14 = 31.12.2026 (Thursday). 31.12.2026 is a weekday and not a public holiday in NRW (New Year's Eve is not a statutory holiday), so no §193 BGB extension applies.\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":904.97}],\"kind\":\"invoice\",\"references\":[{\"label\":\"Rechnung Nr.\",\"value\":\"HD 26-2207\"},{\"label\":\"Auftrag\",\"value\":\"ND-1212\"}],\"remedy_type\":\"none\",\"sender_name\":\"Heizungs- und Sanitärtechnik Musterdrillich KG\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        923.44,
+        904.97
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice (full net amount)",
+          "quote": "Zahlungsbedingungen: rein netto binnen 30 Tagen ab Rechnungsdatum.",
+          "computation": "Invoice dated 17.12.2026 (Thursday). Period 'binnen 30 Tagen ab Rechnungsdatum' runs under §187(1) BGB starting the day after the triggering event, i.e. from 18.12.2026. Counting 30 days forward: day 14 = 31.12.2026, day 30 = 16.01.2027 (17.12.2026 + 30 days = 16.01.2027). 16.01.2027 is a Saturday. Under §193 BGB, when the last day of a period for a declaration or performance falls on a Saturday, Sunday or public holiday, the period ends on the next business day. 17.01.2027 is a Sunday, so the deadline moves to Monday, 18.01.2027, which is not a public holiday in NRW.",
+          "due_date": "2027-01-18",
+          "confidence": "high",
+          "amount": 923.44
+        },
+        {
+          "kind": "payment",
+          "title": "Pay invoice early with 2% Skonto discount",
+          "quote": "Zahlen Sie innerhalb von 14 Tagen ab Rechnungsdatum, ziehen Sie 2 % Skonto ab und überweisen nur 904,97 €.",
+          "computation": "Invoice dated 17.12.2026. Period 'innerhalb von 14 Tagen ab Rechnungsdatum' runs under §187(1) BGB starting the day after the invoice date, i.e. from 18.12.2026. Counting 14 days forward: day 14 = 31.12.2026 (Thursday). 31.12.2026 is a weekday and not a public holiday in NRW (New Year's Eve is not a statutory holiday), so no §193 BGB extension applies.",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": 904.97
+        }
+      ],
+      "kind": "invoice",
+      "references": [
+        {
+          "label": "Rechnung Nr.",
+          "value": "HD 26-2207"
+        },
+        {
+          "label": "Auftrag",
+          "value": "ND-1212"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Heizungs- und Sanitärtechnik Musterdrillich KG",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2686,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1988,
+      "cost_usd": 0.0355616,
+      "duration_ms": 25529,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

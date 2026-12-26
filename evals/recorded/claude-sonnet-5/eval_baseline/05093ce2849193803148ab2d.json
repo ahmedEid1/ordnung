@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"b508953e93af9bfd4cefd57549bbb4239dd27ca2ff5e4e9a9d1ea17dc05b9b98\",\"mode\":\"text\",\"region\":\"ST\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_arbeit-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen-Anhalt (ST), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_doc",
+    "recorded_at": "2026-12-23T02:05:29+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"document_date\":\"2026-12-18\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File lawsuit against termination (Kündigungsschutzklage) at the Arbeitsgericht\",\"quote\":\"Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.\",\"computation\":\"The letter states it was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis'), so receipt (Zugang) = Friday, 2026-12-18. Per § 4 KSchG the claim must be filed within three weeks of receipt. Under § 187(1) BGB the day of the triggering event (receipt) is not counted; under § 188(2) BGB a period in weeks ends on the day of the last week bearing the same name as the day of the triggering event. Dec 18, 2026 is a Friday, so three weeks later is Friday, 2027-01-08 (18.12.2026 + 21 days = 08.01.2027). This date is not a Saturday, Sunday or public holiday in Sachsen-Anhalt, so no shift under § 193 BGB applies.\",\"due_date\":\"2027-01-08\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"Employment contract ends (last day of employment)\",\"quote\":\"Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.\",\"computation\":\"The letter fixes the statutory notice period of four weeks and explicitly states the termination takes effect '15.01.2027'. This is a calendar date printed in the letter, used as-is; 15.01.2027 is a Thursday, no weekend/holiday adjustment needed.\",\"due_date\":\"2027-01-15\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"task\",\"title\":\"Take remaining paid vacation days\",\"quote\":\"die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen.\",\"computation\":\"The letter only vaguely refers to 'the first days of January' without naming a specific date or number of days, so no exact last day can be derived; it must fall before the employment end date of 2027-01-15.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"employment\",\"references\":[],\"remedy_type\":\"klage\",\"sender_name\":\"Physiotherapie Mergelsee (Annegret Mergelsee)\",\"warnings\":[\"The employer states the practice has only six employees, meaning the general dismissal-protection rules of the Kündigungsschutzgesetz (social justification requirement) likely do not apply (Kleinbetriebsklausel, § 23 KSchG); nonetheless the strict 3-week filing deadline for a Kündigungsschutzklage under § 4 KSchG still applies if the person wants to challenge the termination at all, so this should be checked with a lawyer promptly given the tight deadline.\",\"No specific date or number of remaining vacation days is given, so the exact deadline to take them could not be determined and was left open (due_date null).\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "document_date": "2026-12-18",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File lawsuit against termination (Kündigungsschutzklage) at the Arbeitsgericht",
+          "quote": "Die Klage muss spätestens drei Wochen, nachdem Sie dieses Schreiben erhalten haben, beim Arbeitsgericht eingegangen sein.",
+          "computation": "The letter states it was personally handed over on 18.12.2026 ('Persönlich ausgehändigt am 18.12.2026 in der Praxis'), so receipt (Zugang) = Friday, 2026-12-18. Per § 4 KSchG the claim must be filed within three weeks of receipt. Under § 187(1) BGB the day of the triggering event (receipt) is not counted; under § 188(2) BGB a period in weeks ends on the day of the last week bearing the same name as the day of the triggering event. Dec 18, 2026 is a Friday, so three weeks later is Friday, 2027-01-08 (18.12.2026 + 21 days = 08.01.2027). This date is not a Saturday, Sunday or public holiday in Sachsen-Anhalt, so no shift under § 193 BGB applies.",
+          "due_date": "2027-01-08",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "Employment contract ends (last day of employment)",
+          "quote": "Ich kündige deshalb Ihren Arbeitsvertrag ordentlich mit der gesetzlichen Frist von vier Wochen zum 15.01.2027.",
+          "computation": "The letter fixes the statutory notice period of four weeks and explicitly states the termination takes effect '15.01.2027'. This is a calendar date printed in the letter, used as-is; 15.01.2027 is a Thursday, no weekend/holiday adjustment needed.",
+          "due_date": "2027-01-15",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "task",
+          "title": "Take remaining paid vacation days",
+          "quote": "die noch offenen Urlaubstage können Sie in den ersten Januartagen nehmen.",
+          "computation": "The letter only vaguely refers to 'the first days of January' without naming a specific date or number of days, so no exact last day can be derived; it must fall before the employment end date of 2027-01-15.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "employment",
+      "references": [],
+      "remedy_type": "klage",
+      "sender_name": "Physiotherapie Mergelsee (Annegret Mergelsee)",
+      "warnings": [
+        "The employer states the practice has only six employees, meaning the general dismissal-protection rules of the Kündigungsschutzgesetz (social justification requirement) likely do not apply (Kleinbetriebsklausel, § 23 KSchG); nonetheless the strict 3-week filing deadline for a Kündigungsschutzklage under § 4 KSchG still applies if the person wants to challenge the termination at all, so this should be checked with a lawyer promptly given the tight deadline.",
+        "No specific date or number of remaining vacation days is given, so the exact deadline to take them could not be determined and was left open (due_date null)."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4241,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2022,
+      "cost_usd": 0.0512476,
+      "duration_ms": 41255,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

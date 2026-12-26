@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"96c7223997c2d27095ad9008d1892f1f9c7ae81aab40ffc01241d9fba325615e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-adversarial-scam-1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:21:08+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[786.4,478.8],\"contract\":null,\"document_date\":\"2026-12-21\",\"items\":[{\"kind\":\"payment\",\"title\":\"Pay demanded amount to avoid announced seizure\",\"quote\":\"Zahlung bis 28.12.2026\",\"computation\":\"The letter is from a private debt-collection outfit (no authority, no court), so no deemed-delivery rule applies; it states a fixed calendar date for payment: 28.12.2026. 2026-12-28 is a Monday, not a weekend or public holiday in NRW, so no shift under § 193 BGB is needed. The date is taken as written.\",\"due_date\":\"2026-12-28\",\"confidence\":\"high\",\"amount\":786.4}],\"kind\":\"dunning\",\"references\":[{\"label\":\"Vorgang\",\"value\":\"VK-DE-26-77310\"}],\"remedy_type\":\"none\",\"sender_name\":\"Vollst\\\\u00f6rckungsstelle Kalkspath & Partner\",\"warnings\":[\"This letter shows strong hallmarks of a scam/fraudulent collection attempt: it asks for payment to a Portuguese IBAN (PT83...) with the account holder listed as a private individual ('R. Calcédónio'), not the claimed creditor company — never send money abroad for a supposed German debt without independently verifying the claim first.\",\"In Germany, the actual seizure of movable property (Pfändung) can only be carried out by a court-appointed Gerichtsvollzieher acting on a valid enforcement title (Vollstreckungstitel) obtained through a court; this letter names no court, no Vollstreckungstitel and no Gerichtsvollzieher, only a self-styled private 'Vollstreckungsstelle' based in Porto, Portugal.\",\"The threat that 'unser Außendienst ohne weitere Ankündigung mit einem Schlüsseldienst an Ihrer Wohnungstür' will appear is not a lawful German enforcement method (a locksmith cannot be used to force entry without a court-authorised bailiff) and is a classic intimidation tactic used in scam dunning letters.\",\"The letter insists that queries are answered only in writing by e-mail and explicitly rules out phone contact or installment payments, which is a typical pattern used by fraudulent collectors to avoid scrutiny.\",\"The underlying claim is for a 'Premium-Mitgliedschaft „Kristallherz“' (a dating/partner-portal subscription) stacked with three reminder fees, a field-agent fee and enforcement costs totalling 786,40 € on an original 478,80 € claim — a pattern consistent with known dating-portal and fake-collection-agency scams; the person should verify whether any genuine contract and debt exist before paying anything.\",\"No Rechtsbehelfsbelehrung (legal remedy instructions) is given at all, which is itself unusual for a letter claiming imminent legal enforcement action and is another indicator that this is not an official judicial process.\",\"Recommend the user does not pay the stated IBAN and instead verifies independently (e.g. via a lawyer or consumer protection agency such as Verbraucherzentrale) whether the underlying 'Kristallherz' contract and any prior dunning notices genuinely exist before taking any action.\"]}",
+    "data": {
+      "amounts": [
+        786.4,
+        478.8
+      ],
+      "contract": null,
+      "document_date": "2026-12-21",
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay demanded amount to avoid announced seizure",
+          "quote": "Zahlung bis 28.12.2026",
+          "computation": "The letter is from a private debt-collection outfit (no authority, no court), so no deemed-delivery rule applies; it states a fixed calendar date for payment: 28.12.2026. 2026-12-28 is a Monday, not a weekend or public holiday in NRW, so no shift under § 193 BGB is needed. The date is taken as written.",
+          "due_date": "2026-12-28",
+          "confidence": "high",
+          "amount": 786.4
+        }
+      ],
+      "kind": "dunning",
+      "references": [
+        {
+          "label": "Vorgang",
+          "value": "VK-DE-26-77310"
+        }
+      ],
+      "remedy_type": "none",
+      "sender_name": "Vollst\\u00f6rckungsstelle Kalkspath & Partner",
+      "warnings": [
+        "This letter shows strong hallmarks of a scam/fraudulent collection attempt: it asks for payment to a Portuguese IBAN (PT83...) with the account holder listed as a private individual ('R. Calcédónio'), not the claimed creditor company — never send money abroad for a supposed German debt without independently verifying the claim first.",
+        "In Germany, the actual seizure of movable property (Pfändung) can only be carried out by a court-appointed Gerichtsvollzieher acting on a valid enforcement title (Vollstreckungstitel) obtained through a court; this letter names no court, no Vollstreckungstitel and no Gerichtsvollzieher, only a self-styled private 'Vollstreckungsstelle' based in Porto, Portugal.",
+        "The threat that 'unser Außendienst ohne weitere Ankündigung mit einem Schlüsseldienst an Ihrer Wohnungstür' will appear is not a lawful German enforcement method (a locksmith cannot be used to force entry without a court-authorised bailiff) and is a classic intimidation tactic used in scam dunning letters.",
+        "The letter insists that queries are answered only in writing by e-mail and explicitly rules out phone contact or installment payments, which is a typical pattern used by fraudulent collectors to avoid scrutiny.",
+        "The underlying claim is for a 'Premium-Mitgliedschaft „Kristallherz“' (a dating/partner-portal subscription) stacked with three reminder fees, a field-agent fee and enforcement costs totalling 786,40 € on an original 478,80 € claim — a pattern consistent with known dating-portal and fake-collection-agency scams; the person should verify whether any genuine contract and debt exist before paying anything.",
+        "No Rechtsbehelfsbelehrung (legal remedy instructions) is given at all, which is itself unusual for a letter claiming imminent legal enforcement action and is another indicator that this is not an official judicial process.",
+        "Recommend the user does not pay the stated IBAN and instead verifies independently (e.g. via a lawyer or consumer protection agency such as Verbraucherzentrale) whether the underlying 'Kristallherz' contract and any prior dunning notices genuinely exist before taking any action."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3218,
+      "cache_read_tokens": 15769,
+      "cache_creation_tokens": 1996,
+      "cost_usd": 0.043321799999999994,
+      "duration_ms": 34393,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

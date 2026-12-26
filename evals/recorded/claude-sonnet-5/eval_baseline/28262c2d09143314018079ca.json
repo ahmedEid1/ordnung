@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r9.u2.d1.h148a1fc7",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"45a10eae156eae050518a11baddedb7f1e760aac0c24d82bdaa7e19ad453d956\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2024-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-year_boundary-D2"
+    ],
+    "prompt_head": "Today is Monday, 2024-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_d",
+    "recorded_at": "2026-12-22T13:22:11+00:00",
+    "repeat": 1,
+    "commit": "7d9c0f14",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"health_insurance\",\"sender_name\":\"Allgemeine Musterkasse\",\"document_date\":\"2024-12-20\",\"references\":[{\"label\":\"Versichertennummer\",\"value\":\"A204518872\"}],\"amounts\":[748.2],\"items\":[{\"kind\":\"deadline\",\"title\":\"Widerspruch gegen Ablehnung der Zuzahlungsbefreiung\",\"quote\":\"Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Allgemeinen Musterkasse erhoben werden.\",\"computation\":\"The letter is dated and, absent any stated later posting day, was posted on Fri 2024-12-20. Its own Rechtsbehelfsbelehrung states the pre-2025 rule: 'Ein mit einfacher Post übermittelter Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben' (the PostModG 4-day rule only applies to mail posted from 1 Jan 2025 onward, so for this letter posted 20 Dec 2024 the old 3-day rule correctly applies). Counting the 3rd day after Fri 20 Dec 2024: Sat 21, Sun 22, Mon 23 -> deemed delivery (Bekanntgabe) on Mon 2024-12-23. Social-law deemed-delivery dates are not shifted off a weekend/holiday (BSG B 14 AS 12/09 R), so Bekanntgabe stands at 23 Dec 2024. The one-month Widerspruchsfrist (§ 84 SGG) then runs under the § 26 SGB X counterpart of §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of Bekanntgabe is not counted, and the period ends on the day of the following month bearing the same number, i.e. 2025-01-23 (a Thursday, no weekend/holiday adjustment needed).\",\"due_date\":\"2025-01-23\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "health_insurance",
+      "sender_name": "Allgemeine Musterkasse",
+      "document_date": "2024-12-20",
+      "references": [
+        {
+          "label": "Versichertennummer",
+          "value": "A204518872"
+        }
+      ],
+      "amounts": [
+        748.2
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Widerspruch gegen Ablehnung der Zuzahlungsbefreiung",
+          "quote": "Widerspruch gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift bei der Allgemeinen Musterkasse erhoben werden.",
+          "computation": "The letter is dated and, absent any stated later posting day, was posted on Fri 2024-12-20. Its own Rechtsbehelfsbelehrung states the pre-2025 rule: 'Ein mit einfacher Post übermittelter Bescheid gilt am dritten Tag nach der Aufgabe zur Post als bekannt gegeben' (the PostModG 4-day rule only applies to mail posted from 1 Jan 2025 onward, so for this letter posted 20 Dec 2024 the old 3-day rule correctly applies). Counting the 3rd day after Fri 20 Dec 2024: Sat 21, Sun 22, Mon 23 -> deemed delivery (Bekanntgabe) on Mon 2024-12-23. Social-law deemed-delivery dates are not shifted off a weekend/holiday (BSG B 14 AS 12/09 R), so Bekanntgabe stands at 23 Dec 2024. The one-month Widerspruchsfrist (§ 84 SGG) then runs under the § 26 SGB X counterpart of §§ 187 Abs. 1, 188 Abs. 2 BGB: the day of Bekanntgabe is not counted, and the period ends on the day of the following month bearing the same number, i.e. 2025-01-23 (a Thursday, no weekend/holiday adjustment needed).",
+          "due_date": "2025-01-23",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4418,
+      "cache_read_tokens": 31292,
+      "cache_creation_tokens": 5509,
+      "cost_usd": 0.0724824,
+      "duration_ms": 41745,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r8.u2.d1.h700f2c33",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"a84f6a9ae89c1b9d1ecfc51df8c81e57d7de26690134a0bdc5ae55ca0dec83f8\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2024-12-19\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev-year_boundary-A1"
+    ],
+    "prompt_head": "Today is Thursday, 2024-12-19 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted",
+    "recorded_at": "2026-12-22T11:01:16+00:00",
+    "repeat": 1,
+    "commit": "c197613b",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"tax_assessment\",\"sender_name\":\"Finanzamt Neu-Musterdorf\",\"document_date\":\"2024-12-17\",\"references\":[{\"label\":\"Steuernummer\",\"value\":\"026 812 40517\"}],\"amounts\":[6918],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (tax objection) against amended 2022 income tax assessment\",\"quote\":\"Die Frist für die Einlegung des Einspruchs beträgt einen Monat.\",\"computation\":\"Letter dated Tue 17.12.2024; letter itself states the 3-day-after-posting delivery fiction ('gilt die Bekanntgabe mit dem dritten Tag nach Aufgabe zur Post als bewirkt'), applicable because posted before 1 Jan 2025. Posting day = letter date 17.12.2024 (no later posting date stated). Counting 3 days after posting: 18.12. (1st), 19.12. (2nd), 20.12.2024 (3rd) = Friday, not a weekend/holiday in NW, so no shift needed -> deemed delivery (Bekanntgabe) = 20.12.2024. One-month Einspruch period under § 355 Abs. 1 AO / § 108 Abs. 1 AO, § 187 Abs. 1 BGB: the delivery day itself is not counted, period begins with its end and runs one month to the day with the same number in the following month -> 20.01.2025 (Monday), which is not a Saturday, Sunday or public holiday in NW, so no shift under § 108 Abs. 3 AO is needed. Due date: 20.01.2025.\",\"due_date\":\"2025-01-20\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "tax_assessment",
+      "sender_name": "Finanzamt Neu-Musterdorf",
+      "document_date": "2024-12-17",
+      "references": [
+        {
+          "label": "Steuernummer",
+          "value": "026 812 40517"
+        }
+      ],
+      "amounts": [
+        6918
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (tax objection) against amended 2022 income tax assessment",
+          "quote": "Die Frist für die Einlegung des Einspruchs beträgt einen Monat.",
+          "computation": "Letter dated Tue 17.12.2024; letter itself states the 3-day-after-posting delivery fiction ('gilt die Bekanntgabe mit dem dritten Tag nach Aufgabe zur Post als bewirkt'), applicable because posted before 1 Jan 2025. Posting day = letter date 17.12.2024 (no later posting date stated). Counting 3 days after posting: 18.12. (1st), 19.12. (2nd), 20.12.2024 (3rd) = Friday, not a weekend/holiday in NW, so no shift needed -> deemed delivery (Bekanntgabe) = 20.12.2024. One-month Einspruch period under § 355 Abs. 1 AO / § 108 Abs. 1 AO, § 187 Abs. 1 BGB: the delivery day itself is not counted, period begins with its end and runs one month to the day with the same number in the following month -> 20.01.2025 (Monday), which is not a Saturday, Sunday or public holiday in NW, so no shift under § 108 Abs. 3 AO is needed. Due date: 20.01.2025.",
+          "due_date": "2025-01-20",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2403,
+      "cache_read_tokens": 14335,
+      "cache_creation_tokens": 1905,
+      "cost_usd": 0.034521,
+      "duration_ms": 23879,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

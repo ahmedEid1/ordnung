@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"05325ead94c062763f8a35d963458acdcd766f5bd7846a7bd0b103a1af0d3597\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-04-01\"}",
+    "attachments": [],
+    "doc_ids": [
+      "test-dunning_fixed-C2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-04-01 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-19T23:42:17+00:00",
+    "repeat": 1,
+    "commit": "d8c0244a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"dunning\",\"sender_name\":\"NetzMuster GmbH\",\"document_date\":\"2026-03-26\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NM-3380271\"}],\"amounts\":[44.99,5,49.99],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay outstanding invoice plus reminder fee\",\"quote\":\"Wir bitten Sie, den offenen Betrag (Zahlungseingang bis 07.04.2026) auszugleichen.\",\"computation\":\"The letter explicitly states the payment must arrive ('Zahlungseingang') by 07.04.2026. This is a fixed calendar date given directly in the text, not a period to be computed. 07.04.2026 is a Tuesday, a regular business day in NW, so no weekend/holiday adjustment under §193 BGB is needed; the stated date stands as the due date.\",\"due_date\":\"2026-04-07\",\"confidence\":\"high\",\"amount\":49.99}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The letter threatens to disconnect ('Sperre Ihres Anschlusses') for further payment delay; verify the underlying invoice amount of EUR 44.99 against your own records before paying, since this is the second reminder and no original invoice was provided for cross-checking.\",\"Double-check the IBAN (DE71 3705 0198 0001 2312 31) and sender contact details against previous, trusted correspondence from NetzMuster GmbH before transferring money, as reminder letters are a common vector for payment-redirection scams.\"]}",
+    "data": {
+      "kind": "dunning",
+      "sender_name": "NetzMuster GmbH",
+      "document_date": "2026-03-26",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NM-3380271"
+        }
+      ],
+      "amounts": [
+        44.99,
+        5,
+        49.99
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay outstanding invoice plus reminder fee",
+          "quote": "Wir bitten Sie, den offenen Betrag (Zahlungseingang bis 07.04.2026) auszugleichen.",
+          "computation": "The letter explicitly states the payment must arrive ('Zahlungseingang') by 07.04.2026. This is a fixed calendar date given directly in the text, not a period to be computed. 07.04.2026 is a Tuesday, a regular business day in NW, so no weekend/holiday adjustment under §193 BGB is needed; the stated date stands as the due date.",
+          "due_date": "2026-04-07",
+          "confidence": "high",
+          "amount": 49.99
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The letter threatens to disconnect ('Sperre Ihres Anschlusses') for further payment delay; verify the underlying invoice amount of EUR 44.99 against your own records before paying, since this is the second reminder and no original invoice was provided for cross-checking.",
+        "Double-check the IBAN (DE71 3705 0198 0001 2312 31) and sender contact details against previous, trusted correspondence from NetzMuster GmbH before transferring money, as reminder letters are a common vector for payment-redirection scams."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1849,
+      "cache_read_tokens": 9212,
+      "cache_creation_tokens": 3003,
+      "cost_usd": 0.0323524,
+      "duration_ms": 16114,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

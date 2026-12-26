@@ -1,0 +1,66 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"d7bc7ddba84def3ea404add464667760dc757de69ac0586751b0451220f5df5e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-price_increase-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T06:13:38+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"price_increase\",\"sender_name\":\"Kabelnetz Musternaht GmbH\",\"document_date\":\"2026-12-19\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Special right to cancel due to price increase\",\"quote\":\"Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.\",\"computation\":\"Private sender (telecom provider), no deemed-delivery rule applies; the letter does not state a separate arrival day, so the period starts on the letter's own date, 2026-12-19 (the earliest plausible start), per § 130 BGB. This is a phone/internet price increase under § 57 TKG: the change (2027-02-15) is about 58 days (roughly 1 month 27 days) after notification, which falls within the 'one to two months before the change' window, so the three-month cancellation period (matching the letter's own wording) applies rather than the 'day before the change' rule. Counting three months from 2026-12-19 (day of event not counted, §§ 187, 188 BGB): same day-of-month three months later = 2027-03-19. 2027-03-19 is a Friday and not a public holiday in NW, so no weekend/holiday shift under § 193 BGB is needed. Final due date: 2027-03-19.\",\"due_date\":\"2027-03-19\",\"confidence\":\"medium\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Kundennummer\",\"value\":\"KN-551 2093\"}],\"amounts\":[42.9,45.9],\"warnings\":[\"The exact day the letter actually arrived in the mailbox is not stated; the letter's own date (2026-12-19) was used as the earliest plausible start of the 3-month special cancellation period, so the computed due date (2027-03-19) could be a few days earlier than the true deadline if the letter arrived later - confidence medium.\"]}",
+    "data": {
+      "kind": "price_increase",
+      "sender_name": "Kabelnetz Musternaht GmbH",
+      "document_date": "2026-12-19",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Special right to cancel due to price increase",
+          "quote": "Innerhalb von drei Monaten nach Zugang dieses Schreibens dürfen Sie den Vertrag ohne Einhaltung einer Kündigungsfrist und kostenfrei kündigen; beendet ist er aber nicht vor dem Tag, ab dem wir den höheren Preis berechnen.",
+          "computation": "Private sender (telecom provider), no deemed-delivery rule applies; the letter does not state a separate arrival day, so the period starts on the letter's own date, 2026-12-19 (the earliest plausible start), per § 130 BGB. This is a phone/internet price increase under § 57 TKG: the change (2027-02-15) is about 58 days (roughly 1 month 27 days) after notification, which falls within the 'one to two months before the change' window, so the three-month cancellation period (matching the letter's own wording) applies rather than the 'day before the change' rule. Counting three months from 2026-12-19 (day of event not counted, §§ 187, 188 BGB): same day-of-month three months later = 2027-03-19. 2027-03-19 is a Friday and not a public holiday in NW, so no weekend/holiday shift under § 193 BGB is needed. Final due date: 2027-03-19.",
+          "due_date": "2027-03-19",
+          "confidence": "medium",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "KN-551 2093"
+        }
+      ],
+      "amounts": [
+        42.9,
+        45.9
+      ],
+      "warnings": [
+        "The exact day the letter actually arrived in the mailbox is not stated; the letter's own date (2026-12-19) was used as the earliest plausible start of the 3-month special cancellation period, so the computed due date (2027-03-19) could be a few days earlier than the true deadline if the letter arrived later - confidence medium."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 4202,
+      "cache_read_tokens": 33397,
+      "cache_creation_tokens": 5398,
+      "cost_usd": 0.07029939999999998,
+      "duration_ms": 38925,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"19414da22b5a8c00e292b67d8bae83381a6beac5e9b34199bbd8ec0a5328b41f\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-fine_bussgeld-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document>",
+    "recorded_at": "2026-12-19T22:28:16+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"fine\",\"sender_name\":\"Amt Musterdüne\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"OA 32-BG 0461/26\"}],\"amounts\":[350,28.5,3.5,382],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch (objection) against the Bußgeldbescheid\",\"quote\":\"Gegen diesen Bescheid können Sie binnen zwei Wochen ab Zustellung Einspruch erheben.\",\"computation\":\"The attached Zustellungsurkunde (postal delivery certificate, § 182 ZPO) records actual delivery on Saturday, 19.12.2026 - this documented date governs, not a fictional delivery date. Under § 187 Abs. 1 BGB the day of the triggering event (delivery) is excluded, so the two-week period runs from 20.12.2026. Per § 188 Abs. 2 BGB a period stated in weeks ends with the expiry of the day in the last week bearing the same name as the day of the event, i.e. a Saturday two weeks after 19.12.2026 = Saturday, 02.01.2027. Since that day is a Saturday, § 193 BGB shifts the deadline to the next business day; Sunday 03.01.2027 is also excluded, and Monday 04.01.2027 is not a Brandenburg public holiday, so the Einspruch must reach the Amt by then.\",\"due_date\":\"2027-01-04\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay total fine, fee and expenses (Geldbuße, Gebühr, Auslagen)\",\"quote\":\"Den Gesamtbetrag zahlen Sie nach Eintritt der Rechtskraft binnen zwei Wochen; geben Sie dabei das Aktenzeichen an.\",\"computation\":\"Payment is due two weeks after the decision becomes final (Rechtskraft), which occurs only once the Einspruchsfrist expires without an objection being filed. Assuming no Einspruch is lodged, Rechtskraft enters upon expiry of the Einspruch deadline computed above, i.e. at the end of Monday, 04.01.2027. Treating that day as the triggering event, § 187 Abs. 1 BGB excludes it from the count and, per § 188 Abs. 2 BGB, the two-week period ends on the day two weeks later bearing the same name (Monday) = 18.01.2027. This date is not a weekend day or a Brandenburg public holiday, so no § 193 BGB shift is needed. This date only applies if no Einspruch is filed; filing an Einspruch would suspend/alter this deadline entirely.\",\"due_date\":\"2027-01-18\",\"confidence\":\"medium\",\"amount\":382}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"The payment deadline is contingent on the fine becoming final (Rechtskraft), which in turn depends on no Einspruch being filed within the stated two-week period; the computed payment due date (2027-01-18) assumes no objection is filed and should be re-checked if an Einspruch is submitted.\",\"A separate decision on the costs of removing the dumped waste ('Die Kosten der Beseitigung setzen wir mit einem eigenen Bescheid fest') will follow later and is not included in the 382,00 EUR total demanded here.\",\"The Einspruch must be submitted in writing or recorded in person at the Amt; the letter explicitly states a simple email is not sufficient ('eine einfache E-Mail genügt dafür nicht').\"]}",
+    "data": {
+      "kind": "fine",
+      "sender_name": "Amt Musterdüne",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "OA 32-BG 0461/26"
+        }
+      ],
+      "amounts": [
+        350,
+        28.5,
+        3.5,
+        382
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch (objection) against the Bußgeldbescheid",
+          "quote": "Gegen diesen Bescheid können Sie binnen zwei Wochen ab Zustellung Einspruch erheben.",
+          "computation": "The attached Zustellungsurkunde (postal delivery certificate, § 182 ZPO) records actual delivery on Saturday, 19.12.2026 - this documented date governs, not a fictional delivery date. Under § 187 Abs. 1 BGB the day of the triggering event (delivery) is excluded, so the two-week period runs from 20.12.2026. Per § 188 Abs. 2 BGB a period stated in weeks ends with the expiry of the day in the last week bearing the same name as the day of the event, i.e. a Saturday two weeks after 19.12.2026 = Saturday, 02.01.2027. Since that day is a Saturday, § 193 BGB shifts the deadline to the next business day; Sunday 03.01.2027 is also excluded, and Monday 04.01.2027 is not a Brandenburg public holiday, so the Einspruch must reach the Amt by then.",
+          "due_date": "2027-01-04",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay total fine, fee and expenses (Geldbuße, Gebühr, Auslagen)",
+          "quote": "Den Gesamtbetrag zahlen Sie nach Eintritt der Rechtskraft binnen zwei Wochen; geben Sie dabei das Aktenzeichen an.",
+          "computation": "Payment is due two weeks after the decision becomes final (Rechtskraft), which occurs only once the Einspruchsfrist expires without an objection being filed. Assuming no Einspruch is lodged, Rechtskraft enters upon expiry of the Einspruch deadline computed above, i.e. at the end of Monday, 04.01.2027. Treating that day as the triggering event, § 187 Abs. 1 BGB excludes it from the count and, per § 188 Abs. 2 BGB, the two-week period ends on the day two weeks later bearing the same name (Monday) = 18.01.2027. This date is not a weekend day or a Brandenburg public holiday, so no § 193 BGB shift is needed. This date only applies if no Einspruch is filed; filing an Einspruch would suspend/alter this deadline entirely.",
+          "due_date": "2027-01-18",
+          "confidence": "medium",
+          "amount": 382
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "The payment deadline is contingent on the fine becoming final (Rechtskraft), which in turn depends on no Einspruch being filed within the stated two-week period; the computed payment due date (2027-01-18) assumes no objection is filed and should be re-checked if an Einspruch is submitted.",
+        "A separate decision on the costs of removing the dumped waste ('Die Kosten der Beseitigung setzen wir mit einem eigenen Bescheid fest') will follow later and is not included in the 382,00 EUR total demanded here.",
+        "The Einspruch must be submitted in writing or recorded in person at the Amt; the letter explicitly states a simple email is not sufficient ('eine einfache E-Mail genügt dafür nicht')."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5807,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2520,
+      "cost_usd": 0.06889959999999999,
+      "duration_ms": 54233,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

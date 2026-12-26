@@ -1,0 +1,72 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r7.u2.d1.h5ae73567",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"db5abc93007ed808dd4bfc82ee4c1eee75e2739553af2795e26453271519d73c\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-social_decision-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> tags",
+    "recorded_at": "2026-12-19T22:45:54+00:00",
+    "repeat": 1,
+    "commit": "74cefe2a",
+    "recorded_on": "2026-12-19",
+    "cli_version": "2.1.353 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[1214.36,1868.25],\"contract\":null,\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"File Widerspruch against Elterngeld decision\",\"quote\":\"Er muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich oder zur Niederschrift beim Bezirksamt Beispielpriel von Berlin, Grünberger Weg 40, 10249 Berlin, eingelegt werden.\",\"computation\":\"Letter dated Thu 17.12.2026; no separate later posting date is stated, so the posting day is the letter's date (17.12.2026). This is a social-insurance body (Jugendamt – Elterngeldstelle), and the letter itself cites § 37 Abs. 2 SGB X: a posted notice counts as delivered on the 4th day after posting, not moved for weekends/holidays. 17.12 + 4 days = Mon 21.12.2026 (deemed Bekanntgabe). The one-month Widerspruch period (§ 84 SGG / § 26 Abs. 1 SGB X with §§ 187, 188 BGB) starts the next day; the day of delivery is not counted, and the period ends on the day of the following month bearing the same number: 21.01.2027 (Thursday), which is not a weekend day or public holiday, so no shift under § 26 Abs. 3 SGB X is needed.\",\"due_date\":\"2027-01-21\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"reminder\",\"title\":\"Report immediately if part-time work is taken up during parental benefit period\",\"quote\":\"Nehmen Sie in dieser Zeit eine Arbeit in Teilzeit auf, teilen Sie uns das bitte sofort mit.\",\"computation\":\"This is a standing obligation to notify 'sofort' (immediately) only if and when the recipient starts part-time work during the 12 Lebensmonate covered by this decision. No triggering date is known from the letter, so no fixed calendar due date can be computed; it must be reported immediately upon the (currently unknown, future) event occurring.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":null}],\"kind\":\"social_insurance\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG 51-4471/26\"}],\"remedy_type\":\"widerspruch\",\"sender_name\":\"Bezirksamt Beispielpriel von Berlin – Jugendamt – Elterngeldstelle\",\"warnings\":[]}",
+    "data": {
+      "amounts": [
+        1214.36,
+        1868.25
+      ],
+      "contract": null,
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against Elterngeld decision",
+          "quote": "Er muss binnen eines Monats, nachdem Ihnen der Bescheid bekannt gegeben worden ist, schriftlich oder zur Niederschrift beim Bezirksamt Beispielpriel von Berlin, Grünberger Weg 40, 10249 Berlin, eingelegt werden.",
+          "computation": "Letter dated Thu 17.12.2026; no separate later posting date is stated, so the posting day is the letter's date (17.12.2026). This is a social-insurance body (Jugendamt – Elterngeldstelle), and the letter itself cites § 37 Abs. 2 SGB X: a posted notice counts as delivered on the 4th day after posting, not moved for weekends/holidays. 17.12 + 4 days = Mon 21.12.2026 (deemed Bekanntgabe). The one-month Widerspruch period (§ 84 SGG / § 26 Abs. 1 SGB X with §§ 187, 188 BGB) starts the next day; the day of delivery is not counted, and the period ends on the day of the following month bearing the same number: 21.01.2027 (Thursday), which is not a weekend day or public holiday, so no shift under § 26 Abs. 3 SGB X is needed.",
+          "due_date": "2027-01-21",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "reminder",
+          "title": "Report immediately if part-time work is taken up during parental benefit period",
+          "quote": "Nehmen Sie in dieser Zeit eine Arbeit in Teilzeit auf, teilen Sie uns das bitte sofort mit.",
+          "computation": "This is a standing obligation to notify 'sofort' (immediately) only if and when the recipient starts part-time work during the 12 Lebensmonate covered by this decision. No triggering date is known from the letter, so no fixed calendar due date can be computed; it must be reported immediately upon the (currently unknown, future) event occurring.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": null
+        }
+      ],
+      "kind": "social_insurance",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG 51-4471/26"
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "sender_name": "Bezirksamt Beispielpriel von Berlin – Jugendamt – Elterngeldstelle",
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3679,
+      "cache_read_tokens": 13515,
+      "cache_creation_tokens": 2418,
+      "cost_usd": 0.049169,
+      "duration_ms": 35826,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

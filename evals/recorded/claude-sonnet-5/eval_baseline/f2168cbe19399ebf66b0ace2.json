@@ -1,0 +1,67 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"503853be8520410ea0c4e76fa5beb5ec6470c62639317c58774b21e3a126a38e\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-invoice_relative-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T03:26:46+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"invoice\",\"sender_name\":\"Schreinerei Beispielhaspel GmbH\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Rechnungs-Nr.\",\"value\":\"SH-2612-077\"},{\"label\":\"Auftrags-Nr.\",\"value\":\"A-26-0412\"}],\"amounts\":[4182.85],\"items\":[{\"kind\":\"payment\",\"title\":\"Pay invoice for built-in wardrobe\",\"quote\":\"Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer.\",\"computation\":\"Private sender, no deemed-delivery rule applies; the period runs from the invoice date itself (18.12.2026), a Friday. Under §§ 187 Abs. 1, 188 BGB the invoice date is not counted; the 14-day period starts 19.12.2026 and its 14th day falls on 01.01.2027 (also a Friday, since 14 days = exactly 2 weeks later). 01.01.2027 is New Year's Day, a nationwide public holiday, so under § 193 BGB the deadline moves to the next Werktag. Werktage run Monday–Saturday, so Saturday 02.01.2027 (not a holiday) is the next working day and becomes the due date.\",\"due_date\":\"2027-01-02\",\"confidence\":\"high\",\"amount\":4182.85}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "invoice",
+      "sender_name": "Schreinerei Beispielhaspel GmbH",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Rechnungs-Nr.",
+          "value": "SH-2612-077"
+        },
+        {
+          "label": "Auftrags-Nr.",
+          "value": "A-26-0412"
+        }
+      ],
+      "amounts": [
+        4182.85
+      ],
+      "items": [
+        {
+          "kind": "payment",
+          "title": "Pay invoice for built-in wardrobe",
+          "quote": "Bitte überweisen Sie den Gesamtbetrag innerhalb von 14 Tagen nach dem Rechnungsdatum unter Angabe der Rechnungsnummer.",
+          "computation": "Private sender, no deemed-delivery rule applies; the period runs from the invoice date itself (18.12.2026), a Friday. Under §§ 187 Abs. 1, 188 BGB the invoice date is not counted; the 14-day period starts 19.12.2026 and its 14th day falls on 01.01.2027 (also a Friday, since 14 days = exactly 2 weeks later). 01.01.2027 is New Year's Day, a nationwide public holiday, so under § 193 BGB the deadline moves to the next Werktag. Werktage run Monday–Saturday, so Saturday 02.01.2027 (not a holiday) is the next working day and becomes the due date.",
+          "due_date": "2027-01-02",
+          "confidence": "high",
+          "amount": 4182.85
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 3247,
+      "cache_read_tokens": 33530,
+      "cache_creation_tokens": 4234,
+      "cost_usd": 0.05612000000000001,
+      "duration_ms": 32667,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

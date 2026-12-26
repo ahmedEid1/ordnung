@@ -1,0 +1,125 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"e927e97776633d26506490f4901e55a96bd9cf802368e3365ad2cb29b0798124\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-municipal_decision-R1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docu",
+    "recorded_at": "2026-12-23T01:14:22+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Landkreis Musterapatitstede – Straßenverkehrsamt / Fahrerlaubnisbehörde\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"FE-36.2-8812/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"task\",\"title\":\"Surrender driving licence (Führerschein) to the authority\",\"quote\":\"Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.\",\"computation\":\"The letter uses 'unverzüglich' (without undue delay, § 121 BGB sense), not a fixed number of days, so no exact statutory count applies. The earliest point at which the obligation can even be known to the person is when the letter is deemed delivered: dated Mon 21.12.2026, posted by ordinary letter, deemed delivered on the 4th day after posting (§ 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG) = Fri 25.12.2026 (this day does not shift for this delivery rule even though it is Erster Weihnachtstag). Taking that as the earliest point of knowledge, 'unverzüglich' requires action essentially immediately from then; I use 25.12.2026 as the earliest plausible due date, but the real obligation starts the moment the person actually reads the letter (which may be later) and 'unverzüglich' has no fixed outer limit in the text itself.\",\"due_date\":\"2026-12-25\",\"confidence\":\"low\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Klage (lawsuit) against the licence revocation at the Verwaltungsgericht\",\"quote\":\"Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle\",\"computation\":\"Letter dated Mon 21.12.2026, sent by ordinary post. Deemed delivered on the 4th day after posting per § 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG = Fri 25.12.2026 (no weekend/holiday shift for this deemed-delivery rule itself). Under § 187 Abs. 1 BGB the day of delivery (25.12.2026) is not counted; the one-month period (§ 188 Abs. 2 BGB) then runs from 26.12.2026 and ends on the day of the following month bearing the same number as the delivery day, i.e. Mon 25.01.2027. That day is a Monday and not a public holiday in Niedersachsen, so it stays as the deadline. The Klage must reach the Verwaltungsgericht Musternatrolith (in writing or recorded at its Geschäftsstelle) by that date; allow postal time and send well before, e.g. by 19.01.2027.\",\"due_date\":\"2027-01-25\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"klage\",\"contract\":null,\"warnings\":[\"The letter orders immediate enforcement (sofortige Vollziehung) of the licence revocation: the obligation to surrender the licence and the ban on driving apply at once and are not suspended by filing the Klage, which only challenges the decision itself.\",\"An earlier obligation mentioned in the letter's reasoning ('bis zum 30.11.2026 das Gutachten … vorzulegen') is already in the past and is background for why the licence was revoked, not a current task with its own upcoming deadline.\",\"No Widerspruch is available for this decision ('ein Widerspruch ist hier nicht vorgesehen') — only Klage directly to the Verwaltungsgericht Musternatrolith within the one-month period.\",\"The IBAN given for the Landeshauptkasse checks out as a validly formed German IBAN, but the letter does not state any amount owed, so there is nothing to pay at this time; do not send money based solely on this letter without a specific invoice.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt / Fahrerlaubnisbehörde",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "FE-36.2-8812/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "task",
+          "title": "Surrender driving licence (Führerschein) to the authority",
+          "quote": "Ihren Führerschein haben Sie unverzüglich bei uns abzuliefern.",
+          "computation": "The letter uses 'unverzüglich' (without undue delay, § 121 BGB sense), not a fixed number of days, so no exact statutory count applies. The earliest point at which the obligation can even be known to the person is when the letter is deemed delivered: dated Mon 21.12.2026, posted by ordinary letter, deemed delivered on the 4th day after posting (§ 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG) = Fri 25.12.2026 (this day does not shift for this delivery rule even though it is Erster Weihnachtstag). Taking that as the earliest point of knowledge, 'unverzüglich' requires action essentially immediately from then; I use 25.12.2026 as the earliest plausible due date, but the real obligation starts the moment the person actually reads the letter (which may be later) and 'unverzüglich' has no fixed outer limit in the text itself.",
+          "due_date": "2026-12-25",
+          "confidence": "low",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Klage (lawsuit) against the licence revocation at the Verwaltungsgericht",
+          "quote": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden, und zwar schriftlich oder zur Niederschrift der Geschäftsstelle",
+          "computation": "Letter dated Mon 21.12.2026, sent by ordinary post. Deemed delivered on the 4th day after posting per § 1 Abs. 1 NVwVfG i.V.m. § 41 Abs. 2 Satz 1 VwVfG = Fri 25.12.2026 (no weekend/holiday shift for this deemed-delivery rule itself). Under § 187 Abs. 1 BGB the day of delivery (25.12.2026) is not counted; the one-month period (§ 188 Abs. 2 BGB) then runs from 26.12.2026 and ends on the day of the following month bearing the same number as the delivery day, i.e. Mon 25.01.2027. That day is a Monday and not a public holiday in Niedersachsen, so it stays as the deadline. The Klage must reach the Verwaltungsgericht Musternatrolith (in writing or recorded at its Geschäftsstelle) by that date; allow postal time and send well before, e.g. by 19.01.2027.",
+          "due_date": "2027-01-25",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "klage",
+      "contract": null,
+      "warnings": [
+        "The letter orders immediate enforcement (sofortige Vollziehung) of the licence revocation: the obligation to surrender the licence and the ban on driving apply at once and are not suspended by filing the Klage, which only challenges the decision itself.",
+        "An earlier obligation mentioned in the letter's reasoning ('bis zum 30.11.2026 das Gutachten … vorzulegen') is already in the past and is background for why the licence was revoked, not a current task with its own upcoming deadline.",
+        "No Widerspruch is available for this decision ('ein Widerspruch ist hier nicht vorgesehen') — only Klage directly to the Verwaltungsgericht Musternatrolith within the one-month period.",
+        "The IBAN given for the Landeshauptkasse checks out as a validly formed German IBAN, but the letter does not state any amount owed, so there is nothing to pay at this time; do not send money based solely on this letter without a specific invoice."
+      ]
+    },
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 5402,
+      "cache_read_tokens": 44956,
+      "cache_creation_tokens": 9752,
+      "cost_usd": 0.1020352,
+      "duration_ms": 48786,
+      "turns": 6
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "legal_basis": "§ 1 Abs. 1 NVwVfG mit § 41 Abs. 2 Satz 1 VwVfG; Klage vor dem Verwaltungsgericht",
+            "text": "Die Klage muss innerhalb eines Monats nach Bekanntgabe des Bescheids erhoben werden"
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "authority",
+          "sender_name": "Landkreis Musterapatitstede – Straßenverkehrsamt / Fahrerlaubnisbehörde",
+          "recipient_region": "NI",
+          "region": "NI",
+          "remedy_type": "klage"
+        },
+        "result": "{\"due_date\":\"2027-01-25\",\"weekday\":\"Monday\",\"send_by\":\"2027-01-19\",\"summary\":\"Letter dated Mon 21 Dec 2026 counts as delivered on Fri 25 Dec (this day does not move for this kind of letter); one month later is Mon 25 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Mon 21 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-21\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"For general administrative letters this day does not move, even though it is a public holiday, Erster Weihnachtstag\",\"date\":\"2026-12-25\",\"rule_id\":\"vwvfg_41_2\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\"},{\"label\":\"Counting starts the day after Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Mon 25 Jan 2027\",\"date\":\"2027-01-25\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Mon 25 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-25\",\"rule_id\":\"vwvfg_31_3\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\"},{\"label\":\"Send by Tue 19 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-19\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"vwvfg_41_2\",\"title\":\"Authority letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 41 Abs. 2 VwVfG (and the Länder VwVfGs); OVG NRW 19 A 4216/99\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__41.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"vwvfg_31_3\",\"title\":\"Weekend and holiday shift (authorities)\",\"citation\":\"§ 31 Abs. 3 VwVfG; § 57 Abs. 2 VwGO with § 222 Abs. 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/vwvfg/__31.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"delivery_law\":\"general administrative law (§ 41 VwVfG)\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\",\"If the letter's own heading names only the Grundsteuer or Gewerbesteuer (no fee with it), or the letter names § 122 AO, pass sender_kind tax_office: tax law then counts the 4th day, moved off a weekend or holiday, and the deadline is Thu 28 Jan 2027.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 4,
+            "unit": "days",
+            "anchor": "explicit_date",
+            "anchor_date": "2026-12-21",
+            "delivery_rule": "none",
+            "nature": "other",
+            "shift_rule": "none",
+            "text": "gilt er am vierten Tag nach der Aufgabe zur Post als bekannt gegeben"
+          },
+          "document_date": "2026-12-21",
+          "sender_kind": "authority",
+          "region": "NI"
+        },
+        "result": "{\"due_date\":\"2026-12-25\",\"weekday\":\"Friday\",\"summary\":\"4 days after Mon 21 Dec 2026 is Fri 25 Dec 2026.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"Counting starts the day after Mon 21 Dec 2026\",\"date\":\"2026-12-21\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"4 days later: Fri 25 Dec 2026\",\"date\":\"2026-12-25\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"}],\"rules\":[{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"holiday_calendar\":\"Niedersachsen\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__check_iban",
+        "input": {
+          "iban": "DE75280501000003600700"
+        },
+        "result": "{\"iban\":\"DE75 2805 0100 0003 6007 00\",\"valid\":true,\"problems\":[],\"country\":{\"code\":\"DE\",\"name\":\"Germany\"},\"length\":{\"expected\":22,\"actual\":22},\"checksum_ok\":true,\"bank_code\":{\"label\":\"Bankleitzahl (BLZ)\",\"value\":\"28050100\"},\"account_number\":\"0003600700\",\"note\":\"A well-formed IBAN says nothing about who owns the account. Compare it with earlier letters or the sender's official website; if a letter or email says the account has changed, confirm that through contact details you already know before paying. For a euro transfer to this account the bank also checks the payee's name against the account before it is sent (Empfängerüberprüfung, required in the euro area since 9 October 2025): if it reports no match or only a close one, or says the check was not possible, do not pay until you have confirmed the account.\",\"disclaimer\":\"Information, not legal or financial advice: what the IBAN's own characters show, checked by Ordnung's code. It cannot tell whether the account exists or who holds it.\"}"
+      }
+    ]
+  }
+}

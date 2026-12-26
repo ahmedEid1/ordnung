@@ -1,0 +1,81 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"acd4653bca63142e2abd12f28452deb330cbbec11e5bb978bd6ad1f7a5750059\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-english_letter-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:41:30+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"rent_lease\",\"sender_name\":\"Beispieltrikot Serviced Residences GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Booking ref.\",\"value\":\"BTR-26-0412\"}],\"amounts\":[],\"items\":[{\"kind\":\"deadline\",\"title\":\"Reply whether extending or ending the stay\",\"quote\":\"Whatever you decide, please let Guest Relations have your answer by 7 January 2027.\",\"computation\":\"The letter states a fixed calendar date as the reply deadline: 7 January 2027. This date is a Thursday, not a weekend day or public holiday in any German Land, so no shift rule applies. The date stands as written.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The current booking for apartment 4.12 ends on 31 January 2027; the 7 January 2027 deadline is a request from the provider to state intentions (extend or leave), not a contractual cancellation deadline that keeps an auto-renewing contract alive by default — the booking appears to simply end on 31 January 2027 unless the person actively signs the extension form.\"]}",
+    "data": {
+      "kind": "rent_lease",
+      "sender_name": "Beispieltrikot Serviced Residences GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Booking ref.",
+          "value": "BTR-26-0412"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Reply whether extending or ending the stay",
+          "quote": "Whatever you decide, please let Guest Relations have your answer by 7 January 2027.",
+          "computation": "The letter states a fixed calendar date as the reply deadline: 7 January 2027. This date is a Thursday, not a weekend day or public holiday in any German Land, so no shift rule applies. The date stands as written.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The current booking for apartment 4.12 ends on 31 January 2027; the 7 January 2027 deadline is a request from the provider to state intentions (extend or leave), not a contractual cancellation deadline that keeps an auto-renewing contract alive by default — the booking appears to simply end on 31 January 2027 unless the person actively signs the extension form."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 3479,
+      "cache_read_tokens": 27684,
+      "cache_creation_tokens": 5329,
+      "cost_usd": 0.061654799999999996,
+      "duration_ms": 34097,
+      "turns": 4
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "fixed",
+            "date": "2027-01-07",
+            "nature": "other",
+            "shift_rule": "none",
+            "text": "please let Guest Relations have your answer by 7 January 2027"
+          },
+          "document_date": "2026-12-17",
+          "sender_kind": "company",
+          "recipient_region": "NW",
+          "region": "BE"
+        },
+        "result": "{\"due_date\":\"2027-01-07\",\"weekday\":\"Thursday\",\"summary\":\"The date given is Thu 7 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[],\"steps\":[{\"label\":\"The date given is Thu 7 Jan 2027\",\"date\":\"2027-01-07\",\"rule_id\":\"date_as_written\",\"citation\":\"The document's own wording\"}],\"rules\":[{\"id\":\"date_as_written\",\"title\":\"Dates stated in the letter\",\"citation\":\"The document's own wording\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-17\",\"holiday_calendar\":\"Berlin\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      }
+    ]
+  }
+}

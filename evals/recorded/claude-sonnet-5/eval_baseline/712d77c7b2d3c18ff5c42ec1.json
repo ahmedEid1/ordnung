@@ -1,0 +1,75 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"17a907660e8851410a0f803bc7847313314722f7229af074d3854cb85a7b1126\",\"mode\":\"text\",\"region\":\"BE\",\"today\":\"2026-12-23\"}|repeat=2",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-fine_bussgeld-Q1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Berlin (BE), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T03:21:17+00:00",
+    "repeat": 2,
+    "commit": "6f6104d1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[2628.5],\"contract\":null,\"kind\":\"fine\",\"sender_name\":\"Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle\",\"document_date\":\"2026-12-21\",\"remedy_type\":\"einspruch\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"ZwVb 41-0877/26\"}],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Bußgeldbescheid\",\"quote\":\"Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.\",\"computation\":\"The attached Zustellungsurkunde (page 2) documents actual formal delivery on 22.12.2026 (Tuesday), so this real delivery date governs, not the usual 3-day postal fiction. Under § 187 Abs. 1 BGB the day of the triggering event (22.12.2026) is not counted; the two-week period then runs under § 188 Abs. 2 BGB and ends on the day of the second following week that corresponds by name to the day of delivery (Tuesday). 22.12.2026 + 14 days = 05.01.2027, a Tuesday, which is not a Saturday, Sunday or Berlin public holiday, so no shift under § 193 BGB applies.\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Pay the total fine, fee and delivery costs (once the decision is final)\",\"quote\":\"Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.\",\"computation\":\"Payment is only due once the Bußgeldbescheid is rechtskräftig (final), which — assuming no Einspruch is lodged — occurs on the day after the Einspruch deadline expires, i.e. 06.01.2027 (Wednesday). Treating that day as the triggering event, § 187 Abs. 1 BGB excludes it from the count and § 188 Abs. 2 BGB lets the two-week period end on the corresponding weekday (Wednesday) two weeks later: 06.01.2027 + 14 days = 20.01.2027, a Wednesday, not a weekend day or Berlin holiday, so no § 193 BGB shift is needed. This date only applies if no Einspruch is filed by 05.01.2027; otherwise the obligation to pay is suspended pending the outcome of the Einspruch.\",\"due_date\":\"2027-01-20\",\"confidence\":\"low\",\"amount\":2628.5}],\"warnings\":[\"The payment deadline (14 days after the decision becomes final) only starts to run if no Einspruch is filed within the two-week deadline (05.01.2027); if an Einspruch is lodged, this payment date does not apply and should be disregarded until the Einspruch is resolved.\",\"The letter itself instructs the recipient not to pay until the Bescheid is rechtskräftig — this is a normal instruction from the authority itself, not a third-party demand, but double-check that no Einspruch has been filed before making any payment.\"]}",
+    "data": {
+      "amounts": [
+        2628.5
+      ],
+      "contract": null,
+      "kind": "fine",
+      "sender_name": "Bezirksamt Musterandradit von Berlin – Wohnungsaufsicht – Bußgeldstelle",
+      "document_date": "2026-12-21",
+      "remedy_type": "einspruch",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "ZwVb 41-0877/26"
+        }
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Bußgeldbescheid",
+          "quote": "Einspruch: binnen zwei Wochen ab Zustellung, schriftlich oder zur Niederschrift beim Bezirksamt Musterandradit von Berlin.",
+          "computation": "The attached Zustellungsurkunde (page 2) documents actual formal delivery on 22.12.2026 (Tuesday), so this real delivery date governs, not the usual 3-day postal fiction. Under § 187 Abs. 1 BGB the day of the triggering event (22.12.2026) is not counted; the two-week period then runs under § 188 Abs. 2 BGB and ends on the day of the second following week that corresponds by name to the day of delivery (Tuesday). 22.12.2026 + 14 days = 05.01.2027, a Tuesday, which is not a Saturday, Sunday or Berlin public holiday, so no shift under § 193 BGB applies.",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Pay the total fine, fee and delivery costs (once the decision is final)",
+          "quote": "Zahlen Sie den Gesamtbetrag erst, wenn der Bescheid rechtskräftig ist, und dann innerhalb von zwei Wochen auf das Konto IBAN DE25 1005 0000 0001 0247 00 unter Angabe des Aktenzeichens.",
+          "computation": "Payment is only due once the Bußgeldbescheid is rechtskräftig (final), which — assuming no Einspruch is lodged — occurs on the day after the Einspruch deadline expires, i.e. 06.01.2027 (Wednesday). Treating that day as the triggering event, § 187 Abs. 1 BGB excludes it from the count and § 188 Abs. 2 BGB lets the two-week period end on the corresponding weekday (Wednesday) two weeks later: 06.01.2027 + 14 days = 20.01.2027, a Wednesday, not a weekend day or Berlin holiday, so no § 193 BGB shift is needed. This date only applies if no Einspruch is filed by 05.01.2027; otherwise the obligation to pay is suspended pending the outcome of the Einspruch.",
+          "due_date": "2027-01-20",
+          "confidence": "low",
+          "amount": 2628.5
+        }
+      ],
+      "warnings": [
+        "The payment deadline (14 days after the decision becomes final) only starts to run if no Einspruch is filed within the two-week deadline (05.01.2027); if an Einspruch is lodged, this payment date does not apply and should be disregarded until the Einspruch is resolved.",
+        "The letter itself instructs the recipient not to pay until the Bescheid is rechtskräftig — this is a normal instruction from the authority itself, not a third-party demand, but double-check that no Einspruch has been filed before making any payment."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5036,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 2434,
+      "cost_usd": 0.06084559999999999,
+      "duration_ms": 48040,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

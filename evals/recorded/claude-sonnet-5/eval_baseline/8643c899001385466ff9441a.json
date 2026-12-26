@@ -1,0 +1,77 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r11.u2.d1.h6eae487b",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"ac2e28eb65cdc1afab316ed002884556f6d4cd55d511c82c400d2e70d86ab0f9\",\"mode\":\"text\",\"region\":\"TH\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-widerruf-1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Thüringen (TH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-22T18:07:50+00:00",
+    "repeat": 1,
+    "commit": "445b8ff2",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract\",\"sender_name\":\"Wohnwerk Rosmarin GmbH\",\"document_date\":\"2026-12-17\",\"references\":[{\"label\":\"Bestellnummer\",\"value\":\"WR-26-118734\"},{\"label\":\"Lieferschein\",\"value\":\"LS-2-118734\"}],\"amounts\":[2238],\"items\":[{\"kind\":\"deadline\",\"title\":\"Right of withdrawal from furniture purchase\",\"quote\":\"Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.\",\"computation\":\"This is a distance-selling (online) purchase delivered in two partial shipments: the Couchtisch arrived 2026-12-09, the Ecksofa arrived 2026-12-17 (the date of this letter, 'mit der heutigen Lieferung am 17.12.2026'). The letter states the 14-day withdrawal period under § 355/§ 356 BGB runs from the day the last item arrived, i.e. from 2026-12-17. Under §§ 187 Abs. 1, 188 Abs. 1 BGB the day of arrival itself is not counted; the 14-day period therefore starts 2026-12-18 and ends 14 days later on 2026-12-31 (a Thursday). 2026-12-31 is not a Saturday, Sunday or public holiday in Thüringen (or nationwide), so § 193 BGB causes no shift. Sending the withdrawal declaration (letter or e-mail) by this date is sufficient ('Rechtzeitig ist Ihr Widerruf, wenn Sie ihn vor dem Ende der Frist abschicken').\",\"due_date\":\"2026-12-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Refund of purchase price if withdrawal is exercised\",\"quote\":\"Widerrufen Sie, holen wir Sofa und Tisch bei Ihnen ab und erstatten Ihnen den Kaufpreis spätestens vierzehn Tage nach Eingang Ihrer Erklärung.\",\"computation\":\"This obligation only arises if and when the customer sends a withdrawal declaration; the refund is then due within 14 days of the seller receiving that declaration. Since no withdrawal has (yet) been declared and the date such a declaration might reach the seller is unknown, the final due date cannot be computed now; it would be 14 days (§§ 187, 188 BGB, moved by § 193 BGB if needed) after whatever day the seller actually receives the withdrawal.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2238}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[\"The refund deadline of 14 days after receipt of a withdrawal declaration cannot be dated because no withdrawal has been sent yet and its arrival date is unknown; it only becomes relevant if the customer withdraws by 2026-12-31.\"]}",
+    "data": {
+      "kind": "contract",
+      "sender_name": "Wohnwerk Rosmarin GmbH",
+      "document_date": "2026-12-17",
+      "references": [
+        {
+          "label": "Bestellnummer",
+          "value": "WR-26-118734"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "LS-2-118734"
+        }
+      ],
+      "amounts": [
+        2238
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Right of withdrawal from furniture purchase",
+          "quote": "Da Ihre Bestellung in zwei getrennten Lieferungen kam, läuft die Frist erst ab dem Tag, an dem die letzte Ware bei Ihnen angekommen ist, hier also ab dem Tag der Sofalieferung.",
+          "computation": "This is a distance-selling (online) purchase delivered in two partial shipments: the Couchtisch arrived 2026-12-09, the Ecksofa arrived 2026-12-17 (the date of this letter, 'mit der heutigen Lieferung am 17.12.2026'). The letter states the 14-day withdrawal period under § 355/§ 356 BGB runs from the day the last item arrived, i.e. from 2026-12-17. Under §§ 187 Abs. 1, 188 Abs. 1 BGB the day of arrival itself is not counted; the 14-day period therefore starts 2026-12-18 and ends 14 days later on 2026-12-31 (a Thursday). 2026-12-31 is not a Saturday, Sunday or public holiday in Thüringen (or nationwide), so § 193 BGB causes no shift. Sending the withdrawal declaration (letter or e-mail) by this date is sufficient ('Rechtzeitig ist Ihr Widerruf, wenn Sie ihn vor dem Ende der Frist abschicken').",
+          "due_date": "2026-12-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Refund of purchase price if withdrawal is exercised",
+          "quote": "Widerrufen Sie, holen wir Sofa und Tisch bei Ihnen ab und erstatten Ihnen den Kaufpreis spätestens vierzehn Tage nach Eingang Ihrer Erklärung.",
+          "computation": "This obligation only arises if and when the customer sends a withdrawal declaration; the refund is then due within 14 days of the seller receiving that declaration. Since no withdrawal has (yet) been declared and the date such a declaration might reach the seller is unknown, the final due date cannot be computed now; it would be 14 days (§§ 187, 188 BGB, moved by § 193 BGB if needed) after whatever day the seller actually receives the withdrawal.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2238
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": [
+        "The refund deadline of 14 days after receipt of a withdrawal declaration cannot be dated because no withdrawal has been sent yet and its arrival date is unknown; it only becomes relevant if the customer withdraws by 2026-12-31."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6215,
+      "cache_read_tokens": 33864,
+      "cache_creation_tokens": 7371,
+      "cost_usd": 0.0984148,
+      "duration_ms": 59485,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

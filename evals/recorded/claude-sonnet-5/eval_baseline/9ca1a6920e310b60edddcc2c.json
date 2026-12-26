@@ -1,0 +1,58 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f6c85f38f9a765710b074d7a00f98d9b2ba8b1abb4ff8b5e8be76178c2bdebc6\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-contract_confirmation-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T00:32:44+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"contract_change\",\"sender_name\":\"Netzwerk Beispielvlies GmbH\",\"document_date\":\"2026-12-19\",\"references\":[{\"label\":\"Kundennummer\",\"value\":\"NV-3 318 207\"}],\"amounts\":[44.99],\"items\":[],\"remedy_type\":\"none\",\"contract\":{\"current_term_end\":\"2028-12-19\",\"cancel_by\":\"2028-11-19\"},\"warnings\":[\"The 24-month minimum term end date and the resulting cancellation deadline are computed by adding 24 months to the switch date (19.12.2026); the letter does not spell out the exact calendar end date, so verify this with the provider if planning to cancel.\"]}",
+    "data": {
+      "kind": "contract_change",
+      "sender_name": "Netzwerk Beispielvlies GmbH",
+      "document_date": "2026-12-19",
+      "references": [
+        {
+          "label": "Kundennummer",
+          "value": "NV-3 318 207"
+        }
+      ],
+      "amounts": [
+        44.99
+      ],
+      "items": [],
+      "remedy_type": "none",
+      "contract": {
+        "current_term_end": "2028-12-19",
+        "cancel_by": "2028-11-19"
+      },
+      "warnings": [
+        "The 24-month minimum term end date and the resulting cancellation deadline are computed by adding 24 months to the switch date (19.12.2026); the letter does not spell out the exact calendar end date, so verify this with the provider if planning to cancel."
+      ]
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2397,
+      "cache_read_tokens": 9386,
+      "cache_creation_tokens": 3835,
+      "cost_usd": 0.0411952,
+      "duration_ms": 25656,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

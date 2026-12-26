@@ -1,0 +1,117 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"90ca9df100d69a27ea08ba38038e262e3aaaf385d15a985b7861e63e20b55c09\",\"mode\":\"text\",\"region\":\"HH\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-vollstreckungsbescheid-2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Hamburg (HH), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T02:29:14+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Granitwall – Gemeinsames Mahngericht für Hamburg und Mecklenburg-Vorpommern\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Geschäftsnummer\",\"value\":\"26-8823016-1-1\"},{\"label\":\"Lieferschein\",\"value\":\"4471\"}],\"amounts\":[1962.4,44.15,57.5,13.2,2077.25],\"items\":[{\"kind\":\"deadline\",\"title\":\"File Einspruch against the Vollstreckungsbescheid\",\"quote\":\"Reichen Sie ihn beim Amtsgericht Granitwall ein; er muss dort binnen einer Notfrist von zwei Wochen eingehen, die mit dem Tag der Zustellung zu laufen beginnt.\",\"computation\":\"The letter itself states formal personal service (Zustellungsurkunde) on Tuesday 22.12.2026, so this is the anchor under § 180/§ 166 ZPO (no deemed-delivery fiction applies to formally served court documents). Under § 187 Abs. 1 BGB the day of service itself is not counted; the two-week Notfrist (§ 700 Abs. 1, § 339 Abs. 1 ZPO) then runs and, per § 188 Abs. 2 BGB, ends on the day of the second following week that bears the same name as the day of the triggering event (Tuesday), i.e. Tuesday 05.01.2027. That day is a normal working day in Hamburg (no holiday, no weekend), so no shift under § 222 ZPO/§ 193 BGB is needed. The objection must reach the Amtsgericht Granitwall by this date (receipt, not just posting).\",\"due_date\":\"2027-01-05\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"payment\",\"title\":\"Enforceable debt from the Vollstreckungsbescheid\",\"quote\":\"Zusammen   2.077,25\",\"computation\":\"A Vollstreckungsbescheid is immediately enforceable (equivalent to a default judgment, 'vorläufig vollstreckt werden darf') once issued; the letter sets no further calendar date or payment term for voluntary payment, so there is no separate payment deadline to compute beyond the amount already being due and collectible. The only time-critical action named in the letter is the Einspruch deadline above.\",\"due_date\":null,\"confidence\":\"low\",\"amount\":2077.25}],\"remedy_type\":\"einspruch\",\"contract\":null,\"warnings\":[\"This is a Notfrist (statutory deadline) that cannot be extended by the court; filing the Einspruch does not by itself stop enforcement — a separate application for 'einstweilige Einstellung der Zwangsvollstreckung' is needed if enforcement should be paused, and the letter gives no deadline for that application.\",\"The letter states the underlying Mahnbescheid (30.10.2026) was deemed served on 03.11.2026 and that no Widerspruch was filed against it; if that earlier service is disputed, this should be raised immediately together with the Einspruch, as it affects the starting point used here.\",\"Get legal advice urgently given the short, non-extendable deadline and the sums involved.\"]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Granitwall – Gemeinsames Mahngericht für Hamburg und Mecklenburg-Vorpommern",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Geschäftsnummer",
+          "value": "26-8823016-1-1"
+        },
+        {
+          "label": "Lieferschein",
+          "value": "4471"
+        }
+      ],
+      "amounts": [
+        1962.4,
+        44.15,
+        57.5,
+        13.2,
+        2077.25
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "File Einspruch against the Vollstreckungsbescheid",
+          "quote": "Reichen Sie ihn beim Amtsgericht Granitwall ein; er muss dort binnen einer Notfrist von zwei Wochen eingehen, die mit dem Tag der Zustellung zu laufen beginnt.",
+          "computation": "The letter itself states formal personal service (Zustellungsurkunde) on Tuesday 22.12.2026, so this is the anchor under § 180/§ 166 ZPO (no deemed-delivery fiction applies to formally served court documents). Under § 187 Abs. 1 BGB the day of service itself is not counted; the two-week Notfrist (§ 700 Abs. 1, § 339 Abs. 1 ZPO) then runs and, per § 188 Abs. 2 BGB, ends on the day of the second following week that bears the same name as the day of the triggering event (Tuesday), i.e. Tuesday 05.01.2027. That day is a normal working day in Hamburg (no holiday, no weekend), so no shift under § 222 ZPO/§ 193 BGB is needed. The objection must reach the Amtsgericht Granitwall by this date (receipt, not just posting).",
+          "due_date": "2027-01-05",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "payment",
+          "title": "Enforceable debt from the Vollstreckungsbescheid",
+          "quote": "Zusammen   2.077,25",
+          "computation": "A Vollstreckungsbescheid is immediately enforceable (equivalent to a default judgment, 'vorläufig vollstreckt werden darf') once issued; the letter sets no further calendar date or payment term for voluntary payment, so there is no separate payment deadline to compute beyond the amount already being due and collectible. The only time-critical action named in the letter is the Einspruch deadline above.",
+          "due_date": null,
+          "confidence": "low",
+          "amount": 2077.25
+        }
+      ],
+      "remedy_type": "einspruch",
+      "contract": null,
+      "warnings": [
+        "This is a Notfrist (statutory deadline) that cannot be extended by the court; filing the Einspruch does not by itself stop enforcement — a separate application for 'einstweilige Einstellung der Zwangsvollstreckung' is needed if enforcement should be paused, and the letter gives no deadline for that application.",
+        "The letter states the underlying Mahnbescheid (30.10.2026) was deemed served on 03.11.2026 and that no Widerspruch was filed against it; if that earlier service is disputed, this should be raised immediately together with the Einspruch, as it affects the starting point used here.",
+        "Get legal advice urgently given the short, non-extendable deadline and the sums involved."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 5680,
+      "cache_read_tokens": 29494,
+      "cache_creation_tokens": 8854,
+      "cost_usd": 0.0981268,
+      "duration_ms": 53045,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 2,
+            "unit": "weeks",
+            "anchor": "receipt",
+            "anchor_date": "2026-12-22",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 700 ZPO, Notfrist zwei Wochen ab Zustellung",
+            "text": "er muss dort binnen einer Notfrist von zwei Wochen eingehen, die mit dem Tag der Zustellung zu laufen beginnt"
+          },
+          "document_date": "2026-12-21",
+          "received_date": "2026-12-22",
+          "sender_kind": "authority",
+          "sender_name": "Amtsgericht Granitwall",
+          "recipient_region": "HH",
+          "region": "HH",
+          "remedy_type": "einspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-05\",\"weekday\":\"Tuesday\",\"send_by\":\"2026-12-29\",\"summary\":\"Two weeks after delivery on Tue 22 Dec 2026 (as stated on the letter) is Tue 5 Jan 2027.\",\"confidence\":\"medium\",\"warnings\":[\"This is a court deadline that can't be extended (Notfrist), and the order can be enforced meanwhile. Get advice now (see the card on this letter).\"],\"steps\":[{\"label\":\"Counting starts the day after Tue 22 Dec 2026\",\"date\":\"2026-12-22\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 222 Abs. 1 ZPO; § 187 Abs. 1 BGB\"},{\"label\":\"Two weeks later: Tue 5 Jan 2027\",\"date\":\"2027-01-05\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 222 Abs. 1 ZPO; § 188 Abs. 1, 2 BGB\"},{\"label\":\"Tue 5 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-05\",\"rule_id\":\"zpo_222\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\"},{\"label\":\"Send by Tue 29 Dec 2026 to allow 4 business days for a letter to arrive\",\"date\":\"2026-12-29\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"zpo_339\",\"title\":\"Enforcement order (Vollstreckungsbescheid): two weeks to object\",\"citation\":\"§ 700 Abs. 1 ZPO; § 339 Abs. 1 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__339.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"zpo_180\",\"title\":\"Court letters count from delivery (Zustellung)\",\"citation\":\"§ 180 ZPO; § 166 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__180.html\"},{\"id\":\"zpo_222\",\"title\":\"Court deadlines: weekend and holiday shift\",\"citation\":\"§ 222 Abs. 1, 2 ZPO\",\"url\":\"https://www.gesetze-im-internet.de/zpo/__222.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-21\",\"received_date\":\"2026-12-22\",\"received_date_from\":\"spec.anchor_date: the delivery day the letter states\",\"delivery_law\":\"a court's letter: formal service (§ 180 ZPO), no deemed delivery\",\"holiday_calendar\":\"Hamburg\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "HH"
+        },
+        "result": "{\"year\":2027,\"region\":\"HH\",\"calendar\":\"Hamburg\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-10-31\",\"weekday\":\"Sunday\",\"name\":\"Reformationstag\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"56b8588090a822a2d5eaf0a5733d3f8ffdb38011706a810472132a78d82f1f5d\",\"mode\":\"text\",\"region\":\"BY\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-social_decision-O2"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Bayern (BY), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> t",
+    "recorded_at": "2026-12-23T01:27:08+00:00",
+    "repeat": 1,
+    "commit": "7de1950b",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"social_insurance\",\"sender_name\":\"Familienamt Musterachatkirchen – Elterngeldstelle\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"EG-26-118604\"}],\"amounts\":[1318.4],\"items\":[{\"kind\":\"deadline\",\"title\":\"Submit 2025 income tax assessment or profit statement\",\"quote\":\"Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.\",\"computation\":\"The letter states a fixed calendar date: 12.02.2027. This date is a Friday (checked against the 2027 Bavarian holiday calendar: no public holiday on 12 February 2027), so no weekend/holiday shift applies. Due date stands as printed.\",\"due_date\":\"2027-02-12\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"File Widerspruch against the provisional decision\",\"quote\":\"Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.\",\"computation\":\"Letter dated Fri 18.12.2026, sent by ordinary post by a German social-law authority. Under § 37 Abs. 2 SGB X it counts as delivered on the 4th day after posting (no weekend/holiday extension for this specific rule): Tue 22.12.2026. The one-month Widerspruch period starts the following day (§ 187 Abs. 1 BGB / § 26 Abs. 1 SGB X) and ends one month later on the day with the same number (§ 188 Abs. 2 BGB): 22.01.2027, a Friday, which is a working day in Bayern, so no further shift is needed.\",\"due_date\":\"2027-01-22\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"widerspruch\",\"contract\":null,\"warnings\":[\"This is a provisional (vorläufige) Elterngeld decision under § 8 Abs. 3 BEEG; once the 2025 tax documents are assessed, any overpaid Elterngeld would have to be repaid ('zu viel gezahltes Elterngeld wäre zu erstatten'), so the person should set money aside against that possibility.\"]}",
+    "data": {
+      "kind": "social_insurance",
+      "sender_name": "Familienamt Musterachatkirchen – Elterngeldstelle",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "EG-26-118604"
+        }
+      ],
+      "amounts": [
+        1318.4
+      ],
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Submit 2025 income tax assessment or profit statement",
+          "quote": "Bitte senden Sie uns bis zum 12.02.2027 Ihren Einkommensteuerbescheid für 2025 oder, wenn er bis dahin nicht vorliegt, Ihre Einnahmenüberschussrechnung für 2025.",
+          "computation": "The letter states a fixed calendar date: 12.02.2027. This date is a Friday (checked against the 2027 Bavarian holiday calendar: no public holiday on 12 February 2027), so no weekend/holiday shift applies. Due date stands as printed.",
+          "due_date": "2027-02-12",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "File Widerspruch against the provisional decision",
+          "quote": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist; der Widerspruch ist schriftlich oder zur Niederschrift an folgende Stelle zu richten: Familienamt Musterachatkirchen, Marktplatz 6, 84543 Musterachatkirchen.",
+          "computation": "Letter dated Fri 18.12.2026, sent by ordinary post by a German social-law authority. Under § 37 Abs. 2 SGB X it counts as delivered on the 4th day after posting (no weekend/holiday extension for this specific rule): Tue 22.12.2026. The one-month Widerspruch period starts the following day (§ 187 Abs. 1 BGB / § 26 Abs. 1 SGB X) and ends one month later on the day with the same number (§ 188 Abs. 2 BGB): 22.01.2027, a Friday, which is a working day in Bayern, so no further shift is needed.",
+          "due_date": "2027-01-22",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "widerspruch",
+      "contract": null,
+      "warnings": [
+        "This is a provisional (vorläufige) Elterngeld decision under § 8 Abs. 3 BEEG; once the 2025 tax documents are assessed, any overpaid Elterngeld would have to be repaid ('zu viel gezahltes Elterngeld wäre zu erstatten'), so the person should set money aside against that possibility."
+      ]
+    },
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2986,
+      "cache_read_tokens": 29288,
+      "cache_creation_tokens": 7052,
+      "cost_usd": 0.0639376,
+      "duration_ms": 24566,
+      "turns": 5
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": [
+      {
+        "name": "mcp__ordnung_rules__compute_deadline",
+        "input": {
+          "spec": {
+            "type": "relative",
+            "amount": 1,
+            "unit": "months",
+            "anchor": "deemed_delivery",
+            "delivery_rule": "de_admin_post",
+            "nature": "objection",
+            "shift_rule": "auto",
+            "legal_basis": "§ 37 Abs. 2 SGB X; Widerspruch",
+            "text": "Das ist innerhalb eines Monats möglich, nachdem Ihnen dieser Bescheid bekannt gegeben worden ist"
+          },
+          "document_date": "2026-12-18",
+          "sender_kind": "authority",
+          "sender_name": "Familienamt Musterachatkirchen",
+          "region": "BY",
+          "recipient_region": "BY",
+          "remedy_type": "widerspruch"
+        },
+        "result": "{\"due_date\":\"2027-01-22\",\"weekday\":\"Friday\",\"send_by\":\"2027-01-18\",\"summary\":\"Letter dated Fri 18 Dec 2026 counts as delivered on Tue 22 Dec; one month later is Fri 22 Jan 2027.\",\"confidence\":\"high\",\"warnings\":[\"Deemed delivery was applied: the letter counts as delivered some days after it was posted. If it was formally served instead — in a yellow envelope (Postzustellungsurkunde), or it says it was 'zugestellt' on a date — that rule does not apply and the period runs from the date written on the envelope, usually earlier.\"],\"steps\":[{\"label\":\"Posting day: Fri 18 Dec 2026 (the letter's date; the real posting day can only be later)\",\"date\":\"2026-12-18\",\"rule_id\":\"posting_day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\"},{\"label\":\"Counts as delivered on the 4th day after posting: Tue 22 Dec 2026\",\"date\":\"2026-12-22\",\"rule_id\":\"sgbx_37_2\",\"citation\":\"§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R\"},{\"label\":\"Counting starts the day after Tue 22 Dec 2026\",\"date\":\"2026-12-22\",\"rule_id\":\"bgb_187_1\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\"},{\"label\":\"One month later: Fri 22 Jan 2027\",\"date\":\"2027-01-22\",\"rule_id\":\"bgb_188\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\"},{\"label\":\"Fri 22 Jan 2027 is a working day, so it stays\",\"date\":\"2027-01-22\",\"rule_id\":\"sgbx_26_3\",\"citation\":\"§ 26 Abs. 3 SGB X; § 64 Abs. 3 SGG\"},{\"label\":\"Send by Mon 18 Jan 2027 to allow 4 business days for a letter to arrive\",\"date\":\"2027-01-18\",\"rule_id\":\"postal_buffer\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"rules\":[{\"id\":\"posting_day\",\"title\":\"The posting day\",\"citation\":\"§ 122 Abs. 2 AO; § 41 Abs. 2 VwVfG; § 37 Abs. 2 SGB X; BFH II R 52/07\",\"url\":\"https://www.gesetze-im-internet.de/ao_1977/__122.html\"},{\"id\":\"sgbx_37_2\",\"title\":\"Social-law letters: delivered on the 4th day, no weekend shift\",\"citation\":\"§ 37 Abs. 2 SGB X; BSG B 14 AS 12/09 R\",\"url\":\"https://www.gesetze-im-internet.de/sgb_10/__37.html\"},{\"id\":\"bgb_187_1\",\"title\":\"The day of the event is not counted\",\"citation\":\"§ 187 Abs. 1 BGB; § 108 Abs. 1 AO; § 31 Abs. 1 VwVfG; § 26 Abs. 1 SGB X\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__187.html\"},{\"id\":\"bgb_188\",\"title\":\"When a period ends\",\"citation\":\"§ 188 Abs. 1, 2 BGB; § 43 Abs. 1 StPO; § 64 Abs. 2 SGG\",\"url\":\"https://www.gesetze-im-internet.de/bgb/__188.html\"},{\"id\":\"sgbx_26_3\",\"title\":\"Weekend and holiday shift (social law)\",\"citation\":\"§ 26 Abs. 3 SGB X; § 64 Abs. 3 SGG\",\"url\":\"https://www.gesetze-im-internet.de/sgb_10/__26.html\"},{\"id\":\"postal_buffer\",\"title\":\"Send-by date\",\"citation\":\"Ordnung safety policy; § 18 PostG (delivery targets)\"}],\"assumed\":{\"today\":\"2026-12-23\",\"letter_date\":\"2026-12-18\",\"delivery_law\":\"social law (§ 37 SGB X)\",\"holiday_calendar\":\"Bayern\",\"holidays_from\":\"region: the Land where the deadline is met (the sender's seat)\"},\"hints\":[\"If the letter was formally served (a yellow envelope, or 'zugestellt am …'), pass spec.anchor receipt with the envelope's date as spec.anchor_date and spec.delivery_rule none.\"],\"disclaimer\":\"Information, not legal advice: computed by Ordnung's rules engine from the facts given (German law as of 2026-09-25), not reviewed by a lawyer. Check the result against the letter and get advice when a lot is at stake.\"}"
+      },
+      {
+        "name": "mcp__ordnung_rules__german_holidays",
+        "input": {
+          "year": 2027,
+          "region": "BY"
+        },
+        "result": "{\"year\":2027,\"region\":\"BY\",\"calendar\":\"Bayern\",\"holidays\":[{\"date\":\"2027-01-01\",\"weekday\":\"Friday\",\"name\":\"Neujahr\",\"nationwide\":true},{\"date\":\"2027-01-06\",\"weekday\":\"Wednesday\",\"name\":\"Heilige Drei Könige\",\"nationwide\":false},{\"date\":\"2027-03-26\",\"weekday\":\"Friday\",\"name\":\"Karfreitag\",\"nationwide\":true},{\"date\":\"2027-03-29\",\"weekday\":\"Monday\",\"name\":\"Ostermontag\",\"nationwide\":true},{\"date\":\"2027-05-01\",\"weekday\":\"Saturday\",\"name\":\"Erster Mai\",\"nationwide\":true},{\"date\":\"2027-05-06\",\"weekday\":\"Thursday\",\"name\":\"Christi Himmelfahrt\",\"nationwide\":true},{\"date\":\"2027-05-17\",\"weekday\":\"Monday\",\"name\":\"Pfingstmontag\",\"nationwide\":true},{\"date\":\"2027-05-27\",\"weekday\":\"Thursday\",\"name\":\"Fronleichnam\",\"nationwide\":false},{\"date\":\"2027-10-03\",\"weekday\":\"Sunday\",\"name\":\"Tag der Deutschen Einheit\",\"nationwide\":true},{\"date\":\"2027-11-01\",\"weekday\":\"Monday\",\"name\":\"Allerheiligen\",\"nationwide\":false},{\"date\":\"2027-12-25\",\"weekday\":\"Saturday\",\"name\":\"Erster Weihnachtstag\",\"nationwide\":true},{\"date\":\"2027-12-26\",\"weekday\":\"Sunday\",\"name\":\"Zweiter Weihnachtstag\",\"nationwide\":true}],\"note\":\"Only holidays of the whole Land are counted. Left out because they hold only in parts of it: Assumption Day (15 August) in communities with more Catholic than Protestant residents (as the Landesamt für Statistik lists them; Munich among them) and the Augsburg Peace Festival (8 August) in Augsburg. Where one of them applies, a date counted forward can only come out earlier than the real one, but a date counted backwards (a send-by date, negative working days) can come out a day late.\",\"disclaimer\":\"Information, not legal advice: the public holidays in Ordnung's calendar (German federal and Land law as of 2026-09-25), not reviewed by a lawyer.\"}"
+      }
+    ]
+  }
+}

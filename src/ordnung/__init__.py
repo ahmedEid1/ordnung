@@ -1,1 +1,3 @@
-"""Ordnung: understand an official German letter, know its deadline, answer it."""
+"""Ordnung — your private AI secretary for life admin in Germany."""
+
+__version__ = "0.5.0"

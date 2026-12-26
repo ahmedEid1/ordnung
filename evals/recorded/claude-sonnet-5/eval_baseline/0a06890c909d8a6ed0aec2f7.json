@@ -1,0 +1,60 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_text.s4.r10.u2.d1.h6e366347",
+    "cache_key": "{\"condition\":\"llm_rules_text\",\"doc\":\"fb83d55c9f274e8af12606d7c76d80e9c11a3a750be80218056b24be3d2724ee\",\"mode\":\"text\",\"region\":\"NI\",\"today\":\"2026-12-21\"}",
+    "attachments": [],
+    "doc_ids": [
+      "dev2-appointment-T1"
+    ],
+    "prompt_head": "Today is Monday, 2026-12-21 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Niedersachsen (NI), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_documen",
+    "recorded_at": "2026-12-22T17:05:23+00:00",
+    "repeat": 1,
+    "commit": "f70d0887",
+    "recorded_on": "2026-12-22",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Landkreis Musterkolk – Gesundheitsamt – Kinder- und Jugendärztlicher Dienst\",\"document_date\":\"2026-12-15\",\"items\":[{\"kind\":\"appointment\",\"title\":\"Schuleingangsuntersuchung (school entry medical exam) for Ida\",\"quote\":\"Donnerstag, 14.01.2027, 09:20 Uhr\",\"computation\":\"The letter states a fixed calendar date and time for the appointment. Appointments keep their stated date and time as written; no period calculation or delivery-rule adjustment applies.\",\"due_date\":\"2027-01-14\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"53.2-SEU-2027/0412\"}],\"amounts\":[],\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Landkreis Musterkolk – Gesundheitsamt – Kinder- und Jugendärztlicher Dienst",
+      "document_date": "2026-12-15",
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Schuleingangsuntersuchung (school entry medical exam) for Ida",
+          "quote": "Donnerstag, 14.01.2027, 09:20 Uhr",
+          "computation": "The letter states a fixed calendar date and time for the appointment. Appointments keep their stated date and time as written; no period calculation or delivery-rule adjustment applies.",
+          "due_date": "2027-01-14",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "53.2-SEU-2027/0412"
+        }
+      ],
+      "amounts": [],
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1339,
+      "cache_read_tokens": 33065,
+      "cache_creation_tokens": 3032,
+      "cost_usd": 0.032139,
+      "duration_ms": 11645,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

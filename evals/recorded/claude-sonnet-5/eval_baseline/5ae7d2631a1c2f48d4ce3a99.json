@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"1fc7b68dc324ba733cc547c8d69d374b1a0803b77939b07817b3abcb29b49337\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-mieterhoehung-4"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T07:19:06+00:00",
+    "repeat": 3,
+    "commit": "25bc43f3",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[390,438],\"contract\":null,\"kind\":\"rent_lease\",\"sender_name\":\"Dr. Konrad Flussspat\",\"document_date\":\"2026-12-17\",\"items\":[{\"kind\":\"deadline\",\"title\":\"Give consent to rent increase\",\"quote\":\"Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.\",\"computation\":\"The letter was personally handed over on 17.12.2026 ('Persönlich übergeben am 17.12.2026'), which is the date of receipt (Zugang). Under § 558b Abs. 2 BGB the tenant must declare consent to a rent increase by the end of the second calendar month following receipt of the increase request. Counting from December 2026, two full calendar months later ends on the last day of February 2027. 2027 is not a leap year, so February has 28 days, giving 28.02.2027 as the last day. This coincides with the deadline stated explicitly by the landlord.\",\"due_date\":\"2027-02-28\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"milestone\",\"title\":\"New (increased) rent takes effect\",\"quote\":\"Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.\",\"computation\":\"The letter explicitly states the requested effective date of the increased net cold rent as 01.03.2027; this is taken as given, assuming the tenant consents in time.\",\"due_date\":\"2027-03-01\",\"confidence\":\"high\",\"amount\":438}],\"references\":[],\"remedy_type\":\"none\",\"warnings\":[\"This is a private landlord-tenant rent-increase request (§ 558 BGB), not an administrative decision, so no formal Rechtsbehelfsbelehrung applies; the tenant should independently check the comparison rent and the appraisal (Gutachten vom 27.11.2026) before consenting, and consider the statutory Kappungsgrenze (cap on rent increases) and any applicable Mietspiegel for Silberhain.\"]}",
+    "data": {
+      "amounts": [
+        390,
+        438
+      ],
+      "contract": null,
+      "kind": "rent_lease",
+      "sender_name": "Dr. Konrad Flussspat",
+      "document_date": "2026-12-17",
+      "items": [
+        {
+          "kind": "deadline",
+          "title": "Give consent to rent increase",
+          "quote": "Ihre Zustimmung muss mir bis spätestens 28.02.2027 vorliegen.",
+          "computation": "The letter was personally handed over on 17.12.2026 ('Persönlich übergeben am 17.12.2026'), which is the date of receipt (Zugang). Under § 558b Abs. 2 BGB the tenant must declare consent to a rent increase by the end of the second calendar month following receipt of the increase request. Counting from December 2026, two full calendar months later ends on the last day of February 2027. 2027 is not a leap year, so February has 28 days, giving 28.02.2027 as the last day. This coincides with the deadline stated explicitly by the landlord.",
+          "due_date": "2027-02-28",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "milestone",
+          "title": "New (increased) rent takes effect",
+          "quote": "Ich bitte Sie, einer Erhöhung der Nettokaltmiete auf 438,00 € (7,30 € je m²) mit Wirkung vom 01.03.2027 an zuzustimmen.",
+          "computation": "The letter explicitly states the requested effective date of the increased net cold rent as 01.03.2027; this is taken as given, assuming the tenant consents in time.",
+          "due_date": "2027-03-01",
+          "confidence": "high",
+          "amount": 438
+        }
+      ],
+      "references": [],
+      "remedy_type": "none",
+      "warnings": [
+        "This is a private landlord-tenant rent-increase request (§ 558 BGB), not an administrative decision, so no formal Rechtsbehelfsbelehrung applies; the tenant should independently check the comparison rent and the appraisal (Gutachten vom 27.11.2026) before consenting, and consider the statutory Kappungsgrenze (cap on rent increases) and any applicable Mietspiegel for Silberhain."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2635,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1949,
+      "cost_usd": 0.0348956,
+      "duration_ms": 26007,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

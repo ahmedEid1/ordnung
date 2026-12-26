@@ -1,0 +1,70 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"8e95894dbbe3ffaff84a8d7056ed0702e1fb752dfcbeac5dd6dfa606549e4aa5\",\"mode\":\"text\",\"region\":\"NW\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-O1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Nordrhein-Westfalen (NW), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untruste",
+    "recorded_at": "2026-12-23T05:24:59+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"appointment\",\"sender_name\":\"Radiologische Praxis Beispielgobelin\",\"document_date\":\"2026-12-21\",\"references\":[{\"label\":\"Patientennummer\",\"value\":\"RG-550 218\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"MRI scan of right knee\",\"quote\":\"für die Kernspintomographie Ihres rechten Knies haben wir Sie eingeplant: Donnerstag, 07.01.2027, 07:45 Uhr.\",\"computation\":\"The letter states the appointment date and time directly: Thursday, 07.01.2027 at 07:45. No calculation needed, the date is explicit.\",\"due_date\":\"2027-01-07\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Cancel appointment if unable to attend\",\"quote\":\"Wenn Sie verhindert sind, sagen Sie bitte spätestens einen Tag vorher ab; der Termin kann dann an einen anderen Patienten gehen.\",\"computation\":\"The appointment is on Thursday 07.01.2027. 'Spätestens einen Tag vorher' means the cancellation must reach the practice at the latest one day before the appointment, i.e. by Wednesday 06.01.2027. This is a conditional task that only applies if the patient cannot attend; no weekend/holiday adjustment needed since 06.01.2027 is a weekday (and also Epiphany/Heilige Drei Könige, a holiday in some Länder but not in Bremen or NRW, so the practice is operating).\",\"due_date\":\"2027-01-06\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "appointment",
+      "sender_name": "Radiologische Praxis Beispielgobelin",
+      "document_date": "2026-12-21",
+      "references": [
+        {
+          "label": "Patientennummer",
+          "value": "RG-550 218"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "MRI scan of right knee",
+          "quote": "für die Kernspintomographie Ihres rechten Knies haben wir Sie eingeplant: Donnerstag, 07.01.2027, 07:45 Uhr.",
+          "computation": "The letter states the appointment date and time directly: Thursday, 07.01.2027 at 07:45. No calculation needed, the date is explicit.",
+          "due_date": "2027-01-07",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Cancel appointment if unable to attend",
+          "quote": "Wenn Sie verhindert sind, sagen Sie bitte spätestens einen Tag vorher ab; der Termin kann dann an einen anderen Patienten gehen.",
+          "computation": "The appointment is on Thursday 07.01.2027. 'Spätestens einen Tag vorher' means the cancellation must reach the practice at the latest one day before the appointment, i.e. by Wednesday 06.01.2027. This is a conditional task that only applies if the patient cannot attend; no weekend/holiday adjustment needed since 06.01.2027 is a weekday (and also Epiphany/Heilige Drei Könige, a holiday in some Länder but not in Bremen or NRW, so the practice is operating).",
+          "due_date": "2027-01-06",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1127,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1844,
+      "cost_usd": 0.0193956,
+      "duration_ms": 10329,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

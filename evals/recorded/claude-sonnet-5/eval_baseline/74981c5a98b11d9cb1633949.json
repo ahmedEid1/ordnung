@@ -1,0 +1,68 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_only.s4.u2.d1.h8997dd1c",
+    "cache_key": "{\"condition\":\"llm_only\",\"doc\":\"f5732c43599482b146428e3d9e797ead95c499c54539db25afff0fe7683095ad\",\"mode\":\"text\",\"region\":\"BB\",\"today\":\"2026-12-23\"}",
+    "attachments": [],
+    "doc_ids": [
+      "newkinds2-kuendigung_miete-3"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Brandenburg (BB), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_docume",
+    "recorded_at": "2026-12-23T02:11:21+00:00",
+    "repeat": 1,
+    "commit": "f6c806a1",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"amounts\":[],\"contract\":null,\"kind\":\"rent_lease\",\"sender_name\":\"Edeltraud Zinnober\",\"document_date\":\"2026-12-19\",\"references\":[],\"remedy_type\":\"widerspruch\",\"items\":[{\"kind\":\"milestone\",\"title\":\"Lease ends / apartment to be vacated\",\"quote\":\"kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.\",\"computation\":\"The letter states an explicit calendar end date for the ordentliche Kündigung: 31.08.2027. This is more generous than the statutory minimum notice period (lease since 01.08.2023, under 5 years tenancy => 3 months' notice under §573c BGB, which given personal delivery on 19.12.2026 would only require termination effective end of March 2027; the landlord chose a later date). As an explicit date is given, no further counting is needed. 31.08.2027 is a Tuesday, no weekend/holiday adjustment required.\",\"due_date\":\"2027-08-31\",\"confidence\":\"high\",\"amount\":null},{\"kind\":\"deadline\",\"title\":\"Object to termination (Widerspruch / Sozialklausel, §574 BGB)\",\"quote\":\"der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.\",\"computation\":\"The letter fixes an explicit calendar deadline for the tenant's objection (Widerspruch wegen unzumutbarer Härte) to reach the landlord: 30.06.2027. This matches the statutory minimum under §574b Abs. 2 BGB, which requires the objection no later than two months before the end of the tenancy (31.08.2027 minus 2 months = 30.06.2027). 30.06.2027 is a Wednesday (not a weekend or public holiday in Brandenburg), so no shift of the deadline is needed. The objection must be in Textform and must have arrived (Zugang) by this date, not merely be sent.\",\"due_date\":\"2027-06-30\",\"confidence\":\"high\",\"amount\":null}],\"warnings\":[\"This is a private landlord's termination notice, not from an authority; the tenant should keep proof of the personal hand-delivery on Saturday 19.12.2026, as this date is the start for checking the statutory notice-period and objection-period calculations.\",\"No signs of scam or phishing were found in this letter, but the tenant should independently verify that 31.08.2027 and the §574 BGB two-month rule for the Widerspruch deadline (30.06.2027) are correctly calculated, ideally with legal advice, since unjustified refusal of an otherwise valid Eigenbedarfskündigung has consequences.\"]}",
+    "data": {
+      "amounts": [],
+      "contract": null,
+      "kind": "rent_lease",
+      "sender_name": "Edeltraud Zinnober",
+      "document_date": "2026-12-19",
+      "references": [],
+      "remedy_type": "widerspruch",
+      "items": [
+        {
+          "kind": "milestone",
+          "title": "Lease ends / apartment to be vacated",
+          "quote": "kündige ich nicht zum frühestmöglichen Termin, sondern erst zum 31.08.2027.",
+          "computation": "The letter states an explicit calendar end date for the ordentliche Kündigung: 31.08.2027. This is more generous than the statutory minimum notice period (lease since 01.08.2023, under 5 years tenancy => 3 months' notice under §573c BGB, which given personal delivery on 19.12.2026 would only require termination effective end of March 2027; the landlord chose a later date). As an explicit date is given, no further counting is needed. 31.08.2027 is a Tuesday, no weekend/holiday adjustment required.",
+          "due_date": "2027-08-31",
+          "confidence": "high",
+          "amount": null
+        },
+        {
+          "kind": "deadline",
+          "title": "Object to termination (Widerspruch / Sozialklausel, §574 BGB)",
+          "quote": "der Widerspruch muss bis zum 30.06.2027 bei mir angekommen sein.",
+          "computation": "The letter fixes an explicit calendar deadline for the tenant's objection (Widerspruch wegen unzumutbarer Härte) to reach the landlord: 30.06.2027. This matches the statutory minimum under §574b Abs. 2 BGB, which requires the objection no later than two months before the end of the tenancy (31.08.2027 minus 2 months = 30.06.2027). 30.06.2027 is a Wednesday (not a weekend or public holiday in Brandenburg), so no shift of the deadline is needed. The objection must be in Textform and must have arrived (Zugang) by this date, not merely be sent.",
+          "due_date": "2027-06-30",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "warnings": [
+        "This is a private landlord's termination notice, not from an authority; the tenant should keep proof of the personal hand-delivery on Saturday 19.12.2026, as this date is the start for checking the statutory notice-period and objection-period calculations.",
+        "No signs of scam or phishing were found in this letter, but the tenant should independently verify that 31.08.2027 and the §574 BGB two-month rule for the Widerspruch deadline (30.06.2027) are correctly calculated, ideally with legal advice, since unjustified refusal of an otherwise valid Eigenbedarfskündigung has consequences."
+      ]
+    },
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3574,
+      "cache_read_tokens": 3728,
+      "cache_creation_tokens": 1970,
+      "cost_usd": 0.044369599999999995,
+      "duration_ms": 36688,
+      "turns": 2
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}

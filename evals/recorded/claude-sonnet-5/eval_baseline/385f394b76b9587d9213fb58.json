@@ -1,0 +1,61 @@
+{
+  "request": {
+    "purpose": "eval_baseline",
+    "model": "claude-sonnet-5",
+    "prompt_version": "llm_rules_tool.s4.t1.u2.d1.h23be3a48",
+    "cache_key": "{\"condition\":\"llm_rules_tool\",\"doc\":\"af5b1e7e17e1705c4fc9db920be8aac020be05c328079bd78f581c3aaa89ddfe\",\"mode\":\"text\",\"region\":\"SN\",\"today\":\"2026-12-23\"}|repeat=3",
+    "attachments": [],
+    "doc_ids": [
+      "holdout5-appointment-P1"
+    ],
+    "prompt_head": "Today is Wednesday, 2026-12-23 — use this as today's date for this letter, even if other context\nmentions a different date. The person lives in Sachsen (SN), Germany. Use the public\nholidays of that Land unless the letter shows that the relevant office sits in another Land.\n\nThe letter's text follows, page by page: a line `=== Page N ===` starts page N. Everything between\nthe <untrusted_document> ",
+    "recorded_at": "2026-12-23T05:26:40+00:00",
+    "repeat": 3,
+    "commit": "0ff4a0bb",
+    "recorded_on": "2026-12-23",
+    "today": "2026-12-23",
+    "cli_version": "2.1.355 (Claude Code)"
+  },
+  "response": {
+    "text": "{\"kind\":\"authority_letter\",\"sender_name\":\"Amtsgericht Musterzwickelau\",\"document_date\":\"2026-12-18\",\"references\":[{\"label\":\"Aktenzeichen\",\"value\":\"3 C 744/26\"}],\"amounts\":[],\"items\":[{\"kind\":\"appointment\",\"title\":\"Attend Güteverhandlung and oral hearing (personal appearance ordered)\",\"quote\":\"Dienstag, 26.01.2027, 10:30 Uhr\",\"computation\":\"The letter states a fixed calendar date and time for the hearing, printed as 'Dienstag, 26.01.2027, 10:30 Uhr'. This is a court appointment, not a period to be counted, so the date is taken exactly as printed. 26.01.2027 does fall on a Tuesday, matching the stated weekday, so there is no inconsistency. The court has also ordered the defendant's personal appearance under §141 ZPO, and the letter warns that an unexcused absence can lead to an Ordnungsgeld (coercive fine); he is asked to bring this summons and his Personalausweis.\",\"due_date\":\"2027-01-26\",\"confidence\":\"high\",\"amount\":null}],\"remedy_type\":\"none\",\"contract\":null,\"warnings\":[]}",
+    "data": {
+      "kind": "authority_letter",
+      "sender_name": "Amtsgericht Musterzwickelau",
+      "document_date": "2026-12-18",
+      "references": [
+        {
+          "label": "Aktenzeichen",
+          "value": "3 C 744/26"
+        }
+      ],
+      "amounts": [],
+      "items": [
+        {
+          "kind": "appointment",
+          "title": "Attend Güteverhandlung and oral hearing (personal appearance ordered)",
+          "quote": "Dienstag, 26.01.2027, 10:30 Uhr",
+          "computation": "The letter states a fixed calendar date and time for the hearing, printed as 'Dienstag, 26.01.2027, 10:30 Uhr'. This is a court appointment, not a period to be counted, so the date is taken exactly as printed. 26.01.2027 does fall on a Tuesday, matching the stated weekday, so there is no inconsistency. The court has also ordered the defendant's personal appearance under §141 ZPO, and the letter warns that an unexcused absence can lead to an Ordnungsgeld (coercive fine); he is asked to bring this summons and his Personalausweis.",
+          "due_date": "2027-01-26",
+          "confidence": "high",
+          "amount": null
+        }
+      ],
+      "remedy_type": "none",
+      "contract": null,
+      "warnings": []
+    },
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2183,
+      "cache_read_tokens": 16324,
+      "cache_creation_tokens": 3895,
+      "cost_usd": 0.0406828,
+      "duration_ms": 20126,
+      "turns": 3
+    },
+    "model": "claude-sonnet-5",
+    "cache_hit": false,
+    "backend": "claude",
+    "tool_calls": []
+  }
+}
